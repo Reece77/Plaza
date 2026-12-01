@@ -24,6 +24,7 @@
 | `org_gen` | 34 | `(org_index,)` | Generated rival organisations at creation | PL-M7 |
 | `price` | 35 | `(market, product)` | Price walk after 2025 | PL-M3b |
 | `policy` | 36 | `(year,)` | Seeded policy and enforcement shocks after 2025 | v2 |
+| `strain` | 37 | `(person_id,)` | A member's starting strain, required by simcore.people (amended 2026-11-30, Reece) | PL-M1a |
 
 **Consequences.** Every random draw is keyed and replayable; adding a system never shifts another system's draws.
 

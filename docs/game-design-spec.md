@@ -71,9 +71,9 @@ Attributes 1–20 (shown as ranges until revealed), in groups:
 
 | Group | Attributes |
 | --- | --- |
-| Operations | production, logistics, negotiation, finance, security |
+| Operations | production, logistics, negotiation, finance, security, stamina |
 | Discretion | discretion, counter-surveillance, composure |
-| Leadership | leadership, management, judgement, charisma |
+| Leadership | leadership, management, judgement, judgement of talent, charisma |
 | Mental | loyalty, ambition, greed, temperament, adaptability, risk appetite |
 | Hidden | consistency, **informant risk**, poachability, big moments |
 

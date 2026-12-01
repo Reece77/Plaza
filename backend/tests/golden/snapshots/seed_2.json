@@ -14,7 +14,7 @@
     -10000000
    ]
   ],
-  "digest": "db0155156987ae1ab6fab49bb900d962b25b9fb6d1ddc7171c3ec499f30b03b1",
+  "digest": "3f480d360be0d3d4eae1bd86dfc9df6a90c78a937c22eb7a821db9bbeb91133d",
   "kpis": [
    [
     1,
@@ -26,11 +26,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "1c17303e96323d713902d6a24ea40854ceaef6591c7c02c563d382f3b9dd7fbb",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -51,7 +56,7 @@
     -10000000
    ]
   ],
-  "digest": "a2d0b38c26b6ff1c90ebfc933abb9247398e160530745c2de3db1bac4202f444",
+  "digest": "c62651ca352f9b6f43ed953a9fcaf57f15a3abee818ff45e32dda7f02fb472c4",
   "kpis": [
    [
     1,
@@ -63,11 +68,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "b9da739397015e7f91977eb5b27882ac39a0292835cd6064b632cc439f22aa0d",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -88,7 +98,7 @@
     -10000000
    ]
   ],
-  "digest": "db623f99d185064b7f8d16af8ce4bd48960e296f8710202c7ca2188e4faf4a24",
+  "digest": "6420d5be1df4aa7d8dbe35dec1bf84abb28d388e5a08eea90cc4eb89ce3ef2ee",
   "kpis": [
    [
     1,
@@ -100,11 +110,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "61b05d42b7ab9baecae21447de5bb8cde72f33588750f7857ca3e6da02829b89",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -125,7 +140,7 @@
     -10000000
    ]
   ],
-  "digest": "52553e507200188d90b668e398515553b3378e25bf4de23456b2bee57bb34d58",
+  "digest": "ae7034bb6fe92d1ae6a52c44f8f8074fd022d0cb603e1a4a79ed4595d473469a",
   "kpis": [
    [
     1,
@@ -137,11 +152,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "61b9cbf00d913e9cc528efd58c511edef7b8709ee9b8d7a5ae83065101955907",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -162,7 +182,7 @@
     -10000000
    ]
   ],
-  "digest": "384bc1b6e4a7c18ca51c7b91f2e66348dc8f15a90d83daf9a3dc9539a2e47963",
+  "digest": "ea4da5dae157274b0ecf4b32726a501a5bc02d67a8e5dec3d6d8a3d686a833b5",
   "kpis": [
    [
     1,
@@ -174,11 +194,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "b76ed4eb72e554176a5cc253dcaf9da4e5d784f5c8ec388dc911da1fd589970c",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -199,7 +224,7 @@
     -10000000
    ]
   ],
-  "digest": "dce165f370bd06ee1b575007f4598ae47e63657744069918950045e3b1c0fbb0",
+  "digest": "7d115eea9207dfa1b0e0d8bac641a19c594be3c57c92e536f68568d7b8bf5ca3",
   "kpis": [
    [
     1,
@@ -211,11 +236,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "84fd1612c9de0cff0e822fa9819a6cd042b58d6b3df25e5b0f5d4fbb82cd98c4",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -236,7 +266,7 @@
     -10000000
    ]
   ],
-  "digest": "e3a2252fe8e83c7312cc2ac3c629127d2a26fc3c5fcc39d72895a25d5f0e1d6a",
+  "digest": "804b62723a67a27dfd7beca6a15241b848680172100d4ba3cc0c012e154ae644",
   "kpis": [
    [
     1,
@@ -248,11 +278,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "72455776bc831a1a6e559c6a9cb1042b2bbe59b0632f7a42fc46f9a2e4a34047",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -273,7 +308,7 @@
     -10000000
    ]
   ],
-  "digest": "bc8eda6c6597da3aa0cbac7b14bc0b62413fd59fb46b0a83f281889e87759416",
+  "digest": "6b25ea296d469eb50ae0e88c503e962c6872a705def0c33d2a3f8fe80574900c",
   "kpis": [
    [
     1,
@@ -285,11 +320,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "bc567a09d55190c89dda0d633dee76e90042c45544c2664f24470e69a30b32ae",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -310,7 +350,7 @@
     -10000000
    ]
   ],
-  "digest": "ab2a99057d933f2c0ded77c7ef03c724d01860e53a80f3bb857b4e6d0faa043b",
+  "digest": "1bad757973ff7dfe7e4b7921849a65b7f49f83957000539e2d2e0814e437c1f7",
   "kpis": [
    [
     1,
@@ -322,11 +362,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "7f0232741cf71d6104b38019af0e093334e29000ed113d1c9960e023bc172063",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -347,7 +392,7 @@
     -10000000
    ]
   ],
-  "digest": "d89325618bec62e1af6e71e9a38ddef308f6c61a3186bbe44815cbaa6de18698",
+  "digest": "edafa1f5fc46c626dfc66b52c608f99f2bc3887718c0eaaed9b4b668db14031d",
   "kpis": [
    [
     1,
@@ -359,11 +404,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "3ab41a7c7db03d300e22434ae5c14bcba7fab21551315cd8d0e278ab2cfa05af",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -384,7 +434,7 @@
     -10000000
    ]
   ],
-  "digest": "ea71afbbecd80bee7d5482f26809dedcedc2ed37df5113ce13933087b2d73c32",
+  "digest": "2d900142dc9b16402aeacc0a3c3a31f861fc44c623b9924a82ae0b1ce98dad09",
   "kpis": [
    [
     1,
@@ -396,11 +446,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "e66f237306ed1a7e87c2d6bcb8cd91194b046c701e4d1b06a850eec1e0f8674b",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -421,7 +476,7 @@
     -10000000
    ]
   ],
-  "digest": "69126ce99bc11f6b308c8955c755d052200e8339d9462fac2d3b10e418183d47",
+  "digest": "66c2560e9f7b7726e7d0efe4a073c561f1da9095487d206c05dda71a163d6bc2",
   "kpis": [
    [
     1,
@@ -433,11 +488,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "ed8848e6403e510c33d547af9f99e913117c5b002acde8443928cc9e7d64317e",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -458,7 +518,7 @@
     -10000000
    ]
   ],
-  "digest": "1f4bba946d17547ea2f4647ee88e9707fa1fb621126c73e2a9bc43cd9289b6fa",
+  "digest": "6b7a37e3c65f965445b784e35e1cd61e05cef5a57baf43631d0e26c780eedc4d",
   "kpis": [
    [
     1,
@@ -470,11 +530,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "6c2587965a01c5cf39727ec308340c9a2e703f2926ffa1d46a4730c4a80acb7e",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -495,7 +560,7 @@
     -10000000
    ]
   ],
-  "digest": "630edb9f8712c8d5953c60fcc4c6faba87f832664f0da8a55a1564520a369714",
+  "digest": "af6f987059116a1a7ea952c334a0c633c077d43e46dc325f288256ed852a2047",
   "kpis": [
    [
     1,
@@ -507,11 +572,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "27bf873e229445bc48a01f1338525126eec7ac7828bf9d00923510c289f00f2a",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -532,7 +602,7 @@
     -10000000
    ]
   ],
-  "digest": "333adf1aea8c29b035b8e482b7eab659d9f08f29c60a0267212043f2ef42c0af",
+  "digest": "968a930905a353167034a4196129398ede6ee83eb61ed4222c00052fe6d16bc8",
   "kpis": [
    [
     1,
@@ -544,11 +614,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "42cfe62e525c576483b448239c9a5d9f54eaf125875e58ef487a3cad06db2720",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -569,7 +644,7 @@
     -10000000
    ]
   ],
-  "digest": "73e3f6592aa74e42b62d77624ab82d6eaca69cb2f28a08f82984462bf7304a42",
+  "digest": "1579d64a6863599f3dca9a2cf2ce79202a6fe6339e51d5a82851bc3773268d4f",
   "kpis": [
    [
     1,
@@ -581,11 +656,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "7cb62c5922943c3a2fba2c59e389034665b4a1b6a410d65bb8001a7804a9f534",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -606,7 +686,7 @@
     -10000000
    ]
   ],
-  "digest": "f9830f72703261922604d681ea4590b8a31d1a44f9cab30b9a5b8bcd05953ece",
+  "digest": "5342ad7133b6e78542ac44b0d362468dc955be4828e91df83d48594f049fec1b",
   "kpis": [
    [
     1,
@@ -618,11 +698,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "d0ddc8a4955cb931bcf08d7308316e1350d494803349657d29a9fc98df345ea6",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -643,7 +728,7 @@
     -10000000
    ]
   ],
-  "digest": "b08ce9645418a902a8e7e590511df739ad7f1bd955e62ab3137e9187ddb86f4d",
+  "digest": "8d1bcec1307acd74abe11fe49022fa9c0e35174938dc9d4acc30e417ce920cf7",
   "kpis": [
    [
     1,
@@ -655,11 +740,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "57151f183075851374006c0970b9bee9a642c55ba8dd21bd1b5255d50410fd15",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -680,7 +770,7 @@
     -10000000
    ]
   ],
-  "digest": "22ab60aeec2265322f0d4f2e1325d30e42721b855810d52d81291a0465916dff",
+  "digest": "305c75e2c43363c8d98c583ef84622c512c9e54534861f5ec613b33b375c9789",
   "kpis": [
    [
     1,
@@ -692,11 +782,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "a601ce0f804d91b8dca0f1c08af429dbb62713f0dc1f0d9dbe09eec80b6bcea4",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -717,7 +812,7 @@
     -10000000
    ]
   ],
-  "digest": "66ad460bc7fea677cfe0c80cf6eb3b36281e4ac12ab0ba4db3f21cde7ac75146",
+  "digest": "ffd6a2e7591d3e9f6b1927f8527d5a95b21d6b51fff8319f4ae01c8ac4a5a8dd",
   "kpis": [
    [
     1,
@@ -729,11 +824,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "68915e255f059116f716ab330a70fab15d22e17b72dfb197ea97d09ce8250106",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -754,7 +854,7 @@
     -10000000
    ]
   ],
-  "digest": "207b13058e29f633629650117b786eda522133cbf545c6bd092a8ca4ed084d41",
+  "digest": "fc56121bb27d73d52beaef5829aa36f636a326b625da8819a5adb5dcd151c283",
   "kpis": [
    [
     1,
@@ -766,11 +866,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "67dd006b520d8b1e916b1c43a1fd7c443caf99b81821389603f5897480045161",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -791,7 +896,7 @@
     -10000000
    ]
   ],
-  "digest": "646947a434b267384a90973a5ae3c8e02856cc83fea6e0874e800ef786532eee",
+  "digest": "299438781f509eaccc5a1a13234ea78431b11f7e6697ec5cf15bfab3b2f5caaf",
   "kpis": [
    [
     1,
@@ -803,11 +908,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "bf79f722c82d3610101fbdfea55e1db39b9c04633f9105c3e8e5a8582af49774",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -828,7 +938,7 @@
     -10000000
    ]
   ],
-  "digest": "525b84ff78ccb77de43e6fef11cc97ea5563b51049992d279d41ebc28c2e7549",
+  "digest": "342c8d306a299c1e9882af960a1651ac8e2daf8aabc167122df637474ce9b525",
   "kpis": [
    [
     1,
@@ -840,11 +950,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "cb6c864e91622b16b1d20d53748c105fa110b0c57bd9bf7e5b8107dac1e0cee7",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -865,7 +980,7 @@
     -10000000
    ]
   ],
-  "digest": "c32627688f9690579b80f3d91f9633aea63bf28de3e274acee41127d24afaf60",
+  "digest": "c2d985cfdcd4179f7c0bd4ec9b1c93c2dc1d2e2230ee26006e3bc31e8c60f4d7",
   "kpis": [
    [
     1,
@@ -877,11 +992,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "6403bae09d34355b3b6f8d33b0ab145375d8744cf78275459799e8cae1b9a628",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -902,7 +1022,7 @@
     -10000000
    ]
   ],
-  "digest": "754aa4a1f332af0fd66ae0dde0874072b953bb9d70b108e86de1476b4c72d6d6",
+  "digest": "d6438d0bf5c7978f72ab93f7146e061839a15f6540b31e78c2a922844b94aa2b",
   "kpis": [
    [
     1,
@@ -914,11 +1034,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "25d09dcd80176985a295f2d5be0fd84ebb5da95aa274279fc8dc3ad842b44355",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -939,7 +1064,7 @@
     -10000000
    ]
   ],
-  "digest": "d244d34effa3c7181f8dc7983c6fb905503d4468cd3ee6c0f078bcd868327793",
+  "digest": "158e8d5c6faeef282419814452673ca0d31606001609acb3100f6c44e6eebc85",
   "kpis": [
    [
     1,
@@ -951,11 +1076,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "3cc845b957cb5139e0b20cd447dde329ba13927db449f55fc831d0befb0b66a3",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -976,7 +1106,7 @@
     -10000000
    ]
   ],
-  "digest": "8173ed79b154b74b8156de1d1bf6b17c64989efd2af8253507466691bca1d649",
+  "digest": "c7264de604951d319b7e00d0341528e168f8f173013fc894f9e8e7191feceab6",
   "kpis": [
    [
     1,
@@ -988,11 +1118,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "83e9ea0fe50ed1dd0ade2a0bdb66786456826912b748f86f55221cbeacb6b757",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -1013,7 +1148,7 @@
     -10000000
    ]
   ],
-  "digest": "72c4dd7c78217ed7b0b0e5b2aa18948009deae25a0e9c262724097b0476e8d4c",
+  "digest": "ee275e9a0c680d79aebbab6784ee0874c725dd4b236e99029a6f35d038b4b523",
   "kpis": [
    [
     1,
@@ -1025,11 +1160,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "a915341f1d490c675135fc68f3dea38e9106d73dfc6e65ecf48a5b63f05a608b",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -1050,7 +1190,7 @@
     -10000000
    ]
   ],
-  "digest": "291f0dbe30104fdaca95167f4c9e8fc15e829debd89ca5e9e7d9ab5448f083c4",
+  "digest": "266654cc3e973e2135c51b19ae432e64c948a9a168a9ce1d6cac3a3c77c4c53a",
   "kpis": [
    [
     1,
@@ -1062,11 +1202,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "ef818fbe400a2ee5b87898032f031346e975f80b0aeac3b38b2971fa8e8401c2",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
@@ -1087,7 +1232,7 @@
     -10000000
    ]
   ],
-  "digest": "51d7a4e1816f605c858ffadf7720511e9f1d4e47db0fab2e602e87c4f0648039",
+  "digest": "861d45087ac43b63973bff0432e7ebb276c1a7bf35f6290649281e7d840a52b8",
   "kpis": [
    [
     1,
@@ -1099,11 +1244,16 @@
      [
       "dirty_cash_cents",
       10000000
+     ],
+     [
+      "members",
+      9
      ]
     ]
    ]
   ],
   "subs": {
+   "members": "9c9ba10661ab1a266e0545b33078e3761afcf1f89a141a8d51b5f3f90403f2a8",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "save": "2997f41c60bc943d3bbec08e0b876712aa8e888935fc06ba792d9a4b66bf3e96"
   },
@@ -1111,7 +1261,7 @@
  },
  {
   "final_turn": 360,
-  "sha256": "1cab0e7fc077ef12872491f17e7ab3c21d4a2c80d36d783d97de490f6f36c649",
+  "sha256": "98542c82f3d8f4b03e37092e8af278e2903d6dce1a4546c927834a1c333349ad",
   "status": "campaign_complete"
  }
 ]
