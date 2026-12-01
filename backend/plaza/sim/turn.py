@@ -23,7 +23,7 @@ from plaza.sim.books import chart, check_declared
 from plaza.sim.data_models import GameData
 from plaza.sim.decisions import Decisions
 from plaza.sim.errors import GameOverError
-from plaza.sim.interfaces import CashKpis
+from plaza.sim.interfaces import CashKpis, MembersKpi
 from plaza.sim.members import members_month
 from plaza.sim.state import CAMPAIGN_COMPLETE, PLAYER_ORG_ID, SaveInfo, is_active, last_turn
 
@@ -88,7 +88,8 @@ def events(ctx: TurnContext) -> TurnContext:
 
 def snapshot(ctx: TurnContext) -> TurnContext:
     """12. The month-end snapshot from the KPI providers, on the closing balances."""
-    snap = build_snapshot(ctx.state, (CashKpis(ctx.balances),), (PLAYER_ORG_ID,))
+    providers = (CashKpis(ctx.balances), MembersKpi())
+    snap = build_snapshot(ctx.state, providers, (PLAYER_ORG_ID,))
     return replace(ctx, snapshot=snap)
 
 

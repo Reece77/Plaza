@@ -1,6 +1,8 @@
 """FastAPI app. OpenAPI is the contract; the front end's client is generated from it
 (`pnpm gen:api`, checked by `make check-api`). Adapted from Partner Track's `ptk/api/app.py`
-at PT-M0. Responses carry only public values (SC-0008): at PL-M0 there are no hidden ones.
+at PT-M0. Responses carry only public values (SC-0008): a member is returned only through
+the organisation's views (`plaza.sim.member_views`), never as a `Person`, so informant risk,
+potential and the other hidden values cannot reach a response.
 """
 
 from __future__ import annotations
@@ -12,8 +14,9 @@ from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-from simcore.kernel.calendar import format_turn
+from simcore.kernel.calendar import YearMonth, format_turn
 from simcore.kernel.errors import SimError
+from simcore.state import CoreState
 from simcore_db.turns import SaveBusyError
 from simcore_llm.settings import month_spend, reset_date, save_settings
 
@@ -24,7 +27,9 @@ from plaza.llm.kinds import llm_settings
 from plaza.sim.books import CLEAN_CASH, DIRTY_CASH, cash
 from plaza.sim.errors import (
     GameOverError,
+    InvalidLeaderAgeError,
     InvalidSaveNameError,
+    PersonNotFoundError,
     SaveExistsError,
     SaveNotFoundError,
     UnknownBackgroundError,
@@ -33,7 +38,14 @@ from plaza.sim.errors import (
     UnknownScenarioError,
 )
 from plaza.sim.interfaces import CLEAN_CASH_KPI, DIRTY_CASH_KPI
-from plaza.sim.state import Organisation, SaveInfo, last_turn
+from plaza.sim.member_views import (
+    AttrRangeView,
+    MemberSummaryView,
+    detail_view,
+    roster_view,
+)
+from plaza.sim.members import Members
+from plaza.sim.state import PLAYER_ORG_ID, Organisation, SaveInfo, is_active, last_turn
 
 _STATUS: dict[type[SimError], int] = {
     SaveNotFoundError: 404,
@@ -45,6 +57,8 @@ _STATUS: dict[type[SimError], int] = {
     UnknownScenarioError: 400,
     UnknownDifficultyError: 400,
     UnknownBackgroundError: 400,
+    InvalidLeaderAgeError: 400,
+    PersonNotFoundError: 404,
 }
 _KPI_ACCOUNTS = {DIRTY_CASH_KPI: DIRTY_CASH, CLEAN_CASH_KPI: CLEAN_CASH}
 
@@ -87,6 +101,7 @@ class NewGameIn(BaseModel):
     scenario_id: str | None = None
     ironman: bool = False
     seed: int | None = Field(default=None, ge=0, le=2**64 - 1)
+    leader_age: int | None = None  # years; the balance file's range (28-45) is checked by the sim
 
 
 class StateOut(BaseModel):
@@ -102,7 +117,47 @@ class StateOut(BaseModel):
     last_date_label: str
     dirty_cash_cents: int
     clean_cash_cents: int
+    members: int
     status: Literal["active", "campaign_complete"]
+
+
+class AttrRangeOut(BaseModel):
+    """One attribute as the organisation sees it: an integer range on 1-20."""
+
+    key: str
+    label: str
+    group: str
+    lo: int
+    hi: int
+
+
+class MemberSummaryOut(BaseModel):
+    id: int
+    first_name: str
+    last_name: str
+    age: int
+    role: str
+    role_label: str
+    rank: str
+    rank_label: str
+    is_leader: bool
+    rating: float
+    loyalty: AttrRangeOut
+    ambition: AttrRangeOut
+    strain: int
+    burnt_out: bool
+    start_turn: int
+    start_date_label: str
+
+
+class MemberDetailOut(BaseModel):
+    summary: MemberSummaryOut
+    skills: list[AttrRangeOut]
+    personality: list[AttrRangeOut]
+    potential: str
+    interests: list[str]
+    work_style: str | None
+    revealed_tags: list[str]
 
 
 class ExplainLineOut(BaseModel):
@@ -183,6 +238,7 @@ def _state(slug: str) -> StateOut:
         last_date_label=format_turn(last_turn(state), start),
         dirty_cash_cents=dirty,
         clean_cash_cents=clean,
+        members=len(state.sub(Members).active_ids(org.id)),
         status="campaign_complete" if status == "campaign_complete" else "active",
     )
 
@@ -212,6 +268,42 @@ def _map() -> MapOut:
         ],
         edges=[MapEdgeOut(a=ids[e.a], b=ids[e.b]) for e in world.edges],
     )
+
+
+def _range(r: AttrRangeView) -> AttrRangeOut:
+    return AttrRangeOut(key=r.key, label=r.label, group=r.group, lo=r.lo, hi=r.hi)
+
+
+def _summary(v: MemberSummaryView, start: YearMonth) -> MemberSummaryOut:
+    return MemberSummaryOut(
+        id=v.id,
+        first_name=v.first_name,
+        last_name=v.last_name,
+        age=v.age,
+        role=v.role,
+        role_label=v.role_label,
+        rank=v.rank,
+        rank_label=v.rank_label,
+        is_leader=v.is_leader,
+        rating=v.rating,
+        loyalty=_range(v.loyalty),
+        ambition=_range(v.ambition),
+        strain=v.strain,
+        burnt_out=v.burnt_out,
+        start_turn=v.start_turn,
+        start_date_label=format_turn(v.start_turn, start),
+    )
+
+
+def _members(slug: str) -> tuple[Members, int, YearMonth]:
+    path = saves.open_save(get_settings().resolved_save_dir(), slug)
+    state, _ = saves.read_state(path)
+    return state.sub(Members), _shown_turn(state), state.meta.start_ym
+
+
+def _shown_turn(state: CoreState) -> int:
+    """The month the player is looking at: the last one played once the campaign is over."""
+    return state.turn if is_active(state) else state.turn - 1
 
 
 def _llm() -> LlmSettingsOut:
@@ -288,6 +380,7 @@ def create_app() -> FastAPI:
             ironman=body.ironman,
             data=loader.game_data(),
             seed=body.seed,
+            leader_age=body.leader_age,
         )
         return _state(body.slug)
 
@@ -350,6 +443,38 @@ def create_app() -> FastAPI:
                 )
                 for ln in lines
             ],
+        )
+
+    @app.get(
+        "/api/saves/{slug}/people",
+        response_model=list[MemberSummaryOut],
+        responses=errors,
+        operation_id="listPeople",
+    )
+    def list_people(slug: str) -> list[MemberSummaryOut]:
+        """The organisation's members as it knows them: revealed ranges only (SC-0008)."""
+        members, turn, start = _members(slug)
+        data = loader.game_data()
+        return [_summary(v, start) for v in roster_view(members, PLAYER_ORG_ID, turn, data)]
+
+    @app.get(
+        "/api/saves/{slug}/people/{person_id}",
+        response_model=MemberDetailOut,
+        responses=errors,
+        operation_id="getPerson",
+    )
+    def get_person(slug: str, person_id: int) -> MemberDetailOut:
+        """One member as the organisation knows them: revealed ranges only (SC-0008)."""
+        members, turn, start = _members(slug)
+        v = detail_view(members, PLAYER_ORG_ID, person_id, turn, loader.game_data())
+        return MemberDetailOut(
+            summary=_summary(v.summary, start),
+            skills=[_range(r) for r in v.skills],
+            personality=[_range(r) for r in v.personality],
+            potential=v.potential,
+            interests=list(v.interests),
+            work_style=v.work_style,
+            revealed_tags=list(v.revealed_tags),
         )
 
     @app.get("/api/settings/llm", response_model=LlmSettingsOut, operation_id="getLlmSettings")

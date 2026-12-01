@@ -398,6 +398,159 @@
         }
       }
     },
+    "/api/saves/{slug}/people": {
+      "get": {
+        "summary": "List People",
+        "description": "The organisation's members as it knows them: revealed ranges only (SC-0008).",
+        "operationId": "listPeople",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MemberSummaryOut"
+                  },
+                  "title": "Response Listpeople"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/people/{person_id}": {
+      "get": {
+        "summary": "Get Person",
+        "description": "One member as the organisation knows them: revealed ranges only (SC-0008).",
+        "operationId": "getPerson",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "person_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Person Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberDetailOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/llm": {
       "get": {
         "summary": "Get Llm",
@@ -455,6 +608,40 @@
   },
   "components": {
     "schemas": {
+      "AttrRangeOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "lo": {
+            "type": "integer",
+            "title": "Lo"
+          },
+          "hi": {
+            "type": "integer",
+            "title": "Hi"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "group",
+          "lo",
+          "hi"
+        ],
+        "title": "AttrRangeOut",
+        "description": "One attribute as the organisation sees it: an integer range on 1-20."
+      },
       "ErrorBody": {
         "properties": {
           "code": {
@@ -746,6 +933,153 @@
         ],
         "title": "MapZoneOut"
       },
+      "MemberDetailOut": {
+        "properties": {
+          "summary": {
+            "$ref": "#/components/schemas/MemberSummaryOut"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/AttrRangeOut"
+            },
+            "type": "array",
+            "title": "Skills"
+          },
+          "personality": {
+            "items": {
+              "$ref": "#/components/schemas/AttrRangeOut"
+            },
+            "type": "array",
+            "title": "Personality"
+          },
+          "potential": {
+            "type": "string",
+            "title": "Potential"
+          },
+          "interests": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Interests"
+          },
+          "work_style": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Style"
+          },
+          "revealed_tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Revealed Tags"
+          }
+        },
+        "type": "object",
+        "required": [
+          "summary",
+          "skills",
+          "personality",
+          "potential",
+          "interests",
+          "work_style",
+          "revealed_tags"
+        ],
+        "title": "MemberDetailOut"
+      },
+      "MemberSummaryOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          },
+          "last_name": {
+            "type": "string",
+            "title": "Last Name"
+          },
+          "age": {
+            "type": "integer",
+            "title": "Age"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "role_label": {
+            "type": "string",
+            "title": "Role Label"
+          },
+          "rank": {
+            "type": "string",
+            "title": "Rank"
+          },
+          "rank_label": {
+            "type": "string",
+            "title": "Rank Label"
+          },
+          "is_leader": {
+            "type": "boolean",
+            "title": "Is Leader"
+          },
+          "rating": {
+            "type": "number",
+            "title": "Rating"
+          },
+          "loyalty": {
+            "$ref": "#/components/schemas/AttrRangeOut"
+          },
+          "ambition": {
+            "$ref": "#/components/schemas/AttrRangeOut"
+          },
+          "strain": {
+            "type": "integer",
+            "title": "Strain"
+          },
+          "burnt_out": {
+            "type": "boolean",
+            "title": "Burnt Out"
+          },
+          "start_turn": {
+            "type": "integer",
+            "title": "Start Turn"
+          },
+          "start_date_label": {
+            "type": "string",
+            "title": "Start Date Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "first_name",
+          "last_name",
+          "age",
+          "role",
+          "role_label",
+          "rank",
+          "rank_label",
+          "is_leader",
+          "rating",
+          "loyalty",
+          "ambition",
+          "strain",
+          "burnt_out",
+          "start_turn",
+          "start_date_label"
+        ],
+        "title": "MemberSummaryOut"
+      },
       "MetaOut": {
         "properties": {
           "scenarios": {
@@ -851,6 +1185,17 @@
               }
             ],
             "title": "Seed"
+          },
+          "leader_age": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leader Age"
           }
         },
         "type": "object",
@@ -978,6 +1323,10 @@
             "type": "integer",
             "title": "Clean Cash Cents"
           },
+          "members": {
+            "type": "integer",
+            "title": "Members"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -1001,6 +1350,7 @@
           "last_date_label",
           "dirty_cash_cents",
           "clean_cash_cents",
+          "members",
           "status"
         ],
         "title": "StateOut"

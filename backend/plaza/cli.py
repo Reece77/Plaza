@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections import Counter
+
 import typer
 from simcore.kernel.calendar import format_turn
 from simcore.kernel.money import format_money
@@ -10,6 +12,7 @@ from plaza import loader
 from plaza.config import get_settings
 from plaza.db import saves
 from plaza.sim.books import cash
+from plaza.sim.members import Members
 from plaza.sim.state import Organisation, SaveInfo, is_active
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
@@ -24,6 +27,7 @@ def new_game_cmd(
     difficulty: str | None = typer.Option(None, help="lieutenant, boss or kingpin"),
     ironman: bool = typer.Option(False, help="One save; capture or death is final"),
     seed: int | None = typer.Option(None, help="Master seed; random if omitted"),
+    leader_age: int | None = typer.Option(None, help="The leader's age, 28-45; 35 if omitted"),
 ) -> None:
     state = saves.create_save(
         get_settings().resolved_save_dir(),
@@ -35,6 +39,7 @@ def new_game_cmd(
         ironman=ironman,
         data=loader.game_data(),
         seed=seed,
+        leader_age=leader_age,
     )
     typer.echo(f"Created {name}: {org}, {format_turn(state.turn, state.meta.start_ym)}")
 
@@ -68,6 +73,11 @@ def inspect(save: str = typer.Option(...)) -> None:
     typer.echo(f"Date: {format_turn(shown, state.meta.start_ym)} (turn {shown})")
     typer.echo(f"Dirty cash: {format_money(dirty)}")
     typer.echo(f"Clean cash: {format_money(clean)}")
+    members = state.sub(Members)
+    roles = loader.game_data().roles
+    counts = Counter(p.role for p in members.people if p.id in set(members.active_ids(org.id)))
+    by_role = ", ".join(f"{roles.role(k).label} {n}" for k, n in sorted(counts.items()))
+    typer.echo(f"Members: {sum(counts.values())} ({by_role})")
     typer.echo(f"Status: {state.meta.status}")
 
 
