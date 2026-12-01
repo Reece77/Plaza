@@ -63,12 +63,18 @@ class Game:
     """The pure sim with the player's actions, in memory (PL-M1b): a new game, actions applied
     at once with their sequence numbers, and months played."""
 
-    def __init__(self, data: GameData, seed: int = 7, background: str = "smuggler") -> None:
+    def __init__(
+        self,
+        data: GameData,
+        seed: int = 7,
+        background: str = "smuggler",
+        leader_name: str = "The Leader",
+    ) -> None:
         game = new_game(
             name=f"g{seed}",
             master_seed=seed,
             org_name="The Organisation",
-            leader_name="The Leader",
+            leader_name=leader_name,
             background=background,
             scenario_id=data.scenarios.default_scenario,
             difficulty=data.scenarios.default_difficulty,

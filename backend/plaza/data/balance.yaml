@@ -201,6 +201,7 @@ morale: # morale 0-100 (TST formulas.md 9; spec 5.3); Partner Track's numbers as
   fairness_min: -8 # the fairness term's floor (points)
   leadership_per_point: 0.5 # Plaza: points per point of the leader's leadership above 10
   leadership_cap: 5 # the leadership term is clamped to +-cap points
+  band_edges: [30, 45, 65] # morale shown as a band: lower edges of low, steady and high (below the first: very low)
 desertion: # desertion chance per month in bp (TST formulas.md 10's resignation; spec 5.5)
   base_bp: 60 # bp a month at morale above the floor and loyalty 11 (about 7% a year)
   morale_floor: 50 # below it the chance rises

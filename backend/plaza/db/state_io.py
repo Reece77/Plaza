@@ -24,8 +24,10 @@ from plaza.db.models import (
     TurnLogRow,
     TurnSnapshotRow,
 )
+from plaza.db.recruitment_io import clear_recruitment, load_recruitment, write_recruitment
 from plaza.sim.books import CLEAN
 from plaza.sim.members import Members
+from plaza.sim.recruitment import Recruitment
 from plaza.sim.state import PLAYER_ORG_ID, Organisation, SaveInfo, new_state
 
 META_ID = 1
@@ -72,8 +74,32 @@ def insert_new(session: Session, state: CoreState, entries: Iterable[LedgerEntry
         )
     )
     session.flush()
-    write_members(session, state.sub(Members))
+    write_people(session, state)
     write_entries(session, entries)
+
+
+def write_people(session: Session, state: CoreState) -> None:
+    """Rewrite the members and recruitment rows (recruitment's rows point at people, so they
+    go first and come back last)."""
+    clear_recruitment(session)
+    write_members(session, state.sub(Members))
+    write_recruitment(session, state.sub(Recruitment))
+
+
+def write_log(session: Session, log_items: Iterable[LogItem]) -> None:
+    session.add_all(
+        TurnLogRow(
+            turn=i.turn,
+            entity_id=i.entity_id,
+            kind=i.kind,
+            message=i.message,
+            template=i.template,
+            params_json=json.dumps(list(i.params)),
+            link_kind=i.link_kind,
+            link_id=i.link_id,
+        )
+        for i in log_items
+    )
 
 
 def load_state(session: Session) -> CoreState:
@@ -109,6 +135,7 @@ def load_state(session: Session) -> CoreState:
             )
         )
         .with_sub(load_members(session))
+        .with_sub(load_recruitment(session))
     )
 
 
@@ -161,20 +188,8 @@ def write_turn(
     snapshot: Snapshot | None,
 ) -> None:
     write_entries(session, entries)
-    write_members(session, new_state.sub(Members))
-    session.add_all(
-        TurnLogRow(
-            turn=i.turn,
-            entity_id=i.entity_id,
-            kind=i.kind,
-            message=i.message,
-            template=i.template,
-            params_json=json.dumps(list(i.params)),
-            link_kind=i.link_kind,
-            link_id=i.link_id,
-        )
-        for i in log_items
-    )
+    write_people(session, new_state)
+    write_log(session, log_items)
     if snapshot is not None:
         session.add_all(
             TurnSnapshotRow(

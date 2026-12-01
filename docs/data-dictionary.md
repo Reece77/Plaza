@@ -1,6 +1,6 @@
 # Data dictionary
 
-Every table and column in a Plaza save (`saves/<slug>.plaza.sqlite`), schema v1 (migration `0001_initial`, PL-M0). Money is integer cents (US dollars); turn 0 is the save's `start_year`/`start_month` (January 2006 for the standard campaign). Kept current with every migration.
+Every table and column in a Plaza save (`saves/<slug>.plaza.sqlite`), schema v1 (migration `0001_initial`, PL-M0), v2 (`0002_members`, PL-M1a) and v3 (`0003_recruitment`, PL-M1b). Money is integer cents (US dollars); turn 0 is the save's `start_year`/`start_month` (January 2006 for the standard campaign). Kept current with every migration.
 
 ## save_meta (one row, id 1; updated in place)
 
@@ -59,7 +59,7 @@ Every table and column in a Plaza save (`saves/<slug>.plaza.sqlite`), schema v1 
 | id | integer | Row id |
 | turn | integer, indexed | The turn played |
 | entity_id | integer, FK organisation.id | The organisation |
-| kpis_json | text | KPI name to value at the month's close: `dirty_cash_cents`, `clean_cash_cents` |
+| kpis_json | text | KPI name to value at the month's close: `dirty_cash_cents`, `clean_cash_cents`, `members` (PL-M1a), `payroll_cents` (the month's pay bill, PL-M1b) |
 
 ## turn_log (append-only)
 
@@ -74,11 +74,11 @@ Every table and column in a Plaza save (`saves/<slug>.plaza.sqlite`), schema v1 
 | params_json | text | Template parameters as a JSON list of [name, value] pairs |
 | link_kind, link_id | string(40) null, integer null | The screen and record the item links to |
 
-No turn writes a log item at PL-M0.
+From PL-M1b the people phase and the player's actions write recruitment items (templates `recruits_arrived`, `recruit_joined`, `recruit_declined`, `member_deserted`, `member_left`, `member_lost`, `member_promoted`, `member_role_changed`); an action's items carry the turn it was taken in.
 
 ## person (schema v2, PL-M1a; current state, rewritten each turn)
 
-A member of the organisation: a sim-core `Person` (`simcore.people.models`). Hidden true values are stored here like every other value; only the API's views (`plaza.sim.member_views`) decide what is shown, and they never show the columns marked hidden (SC-0008).
+A member of the organisation, or a recruit (from PL-M1b): a sim-core `Person` (`simcore.people.models`). Hidden true values are stored here like every other value; only the API's views (`plaza.sim.member_views`) decide what is shown, and they never show the columns marked hidden (SC-0008).
 
 | Column | Type | Meaning |
 | --- | --- | --- |
@@ -93,7 +93,7 @@ A member of the organisation: a sim-core `Person` (`simcore.people.models`). Hid
 | tags_json | text | **Hidden until revealed.** Behaviour tag keys (none at PL-M1a) |
 | tier | string(40), null | Unused by Plaza (sim-core's drawn tier) |
 | admissions_json | text | Unused by Plaza (empty list) |
-| city | string(80) | Unused at PL-M1a (empty) |
+| city | string(80) | The member's region, a zone key of `plazas.yaml` (PL-M1b; empty in PL-M1a saves) |
 | strain | float | Strain, 0-100 |
 | burnout_since, last_burnout_turn | integer, null | Current burnout's start, and the latest burnout's start |
 | book_cents | bigint | Unused by Plaza (0) |
@@ -123,8 +123,8 @@ A member of the organisation: a sim-core `Person` (`simcore.people.models`). Hid
 | start_turn | integer | The turn they joined |
 | end_turn | integer, null | The turn they left |
 | status | string(20) | `active`, `notice` or `ended` |
-| end_reason | string(40), null | Why they left (from PL-M1b) |
-| salary_cents | bigint | Unused until pay (PL-M1b) |
+| end_reason | string(40), null | Why they left: `deserted`, `arrested` or `conflict` (PL-M1b) |
+| salary_cents | bigint | Pay a year (a whole number of cents a month); 0 for the leader (PL-M1b) |
 
 ## reveal_state (schema v2; current state)
 
@@ -145,6 +145,90 @@ What one observer (an organisation) knows of one person.
 | hw | float | Half-width of the shown range |
 | offset | float | Centre offset, -0.5 to 0.5 |
 | last_updated_turn | integer | The turn it last narrowed |
+
+## search (schema v3, PL-M1b; current state)
+
+A recruitment search: one region's pool worked by a sponsor through a channel (sim-core's `Search`).
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer | The search's id |
+| entity_id | integer, indexed | The organisation |
+| role | string(40) | The role recruited for |
+| channel | string(40) | `vouched` or `recruiter` (`balance.yaml` `channels`) |
+| actor_id | integer | The sponsor (a member; their judgement of talent scouts the pool) |
+| opened_turn | integer | When it opened |
+| status | string(20) | `open` or `closed` |
+| closed_turn | integer, null | When it closed |
+| level | string(40), null | Unused by Plaza (recruits' ranks come from `hiring.rank_mix`) |
+| tiers_json | text | Unused by Plaza (empty list) |
+| plan_id | integer, null | Unused by Plaza |
+| region | string(40) | The zone key it recruits in |
+
+## candidate (schema v3; current state)
+
+A recruit in a pool (sim-core's `Candidate`); the person is in `person`.
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| person_id | integer, key | The recruit |
+| entity_id | integer, indexed | The organisation |
+| search_id | integer, indexed | The search that found them |
+| channel | string(40) | The search's channel |
+| ask_cents | bigint | Pay expected a year (shown a month) |
+| created_turn, expires_turn | integer | When they came forward; when they leave the pool unless an offer is pending |
+| status | string(20) | `open`, `hired`, `declined` or `expired` |
+| resolved_turn | integer, null | When the status last changed |
+| interviewed_turn | integer, null | First meeting (needed before an offer) |
+
+## offer (schema v3; current state)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer | The offer's id |
+| entity_id | integer, indexed | The organisation |
+| candidate_id | integer, indexed | The recruit (a person id) |
+| actor_id | integer | Who made it (the sponsor while a member, else the leader) |
+| salary_cents | bigint | Pay offered a year |
+| made_turn, start_turn | integer | When made; when the recruit would join |
+| status | string(20) | `pending`, `accepted`, `declined` or `withdrawn` |
+| resolved_turn | integer, null | When it resolved |
+| plan_id, unit_id | integer, null | Unused by Plaza |
+
+## person_state (schema v3; current state)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| person_id | integer, key | The member or recruit |
+| energy | integer, null | Unused by Plaza (null) |
+| morale | float, null | Morale 0-100; shown only as a band. None for the leader |
+| pro_bono_ytd_tenths | integer | Unused by Plaza (0) |
+
+## pay_policy (schema v3; current state)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| entity_id | integer, key | The organisation |
+| mode | string(10) | `match`, `lag` or `lead` |
+| pct_bp | integer | Pay as basis points of the market rate (match: 10000) |
+
+## sponsor (schema v3; current state)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| person_id | integer, key | A recruited member |
+| sponsor_id | integer | The member who vouched for them |
+
+## action_log (schema v3; append-only)
+
+The player's immediate actions in order (TST ADR-0014).
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| seq | integer, key | The action's sequence number (its draws use stream `actions` keyed by it) |
+| turn | integer, indexed | The turn it was taken in |
+| kind | string(40) | `open_search`, `close_search`, `meet`, `check`, `make_offer`, `withdraw_offer`, `set_pay_policy`, `promote` or `change_role` |
+| payload_json | text | The action's fields, JSON object |
 
 ## alembic_version
 

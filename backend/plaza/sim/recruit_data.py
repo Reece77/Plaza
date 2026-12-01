@@ -186,6 +186,14 @@ class MoraleBalance(_Strict):
     fairness_min: float = Field(le=0)
     leadership_per_point: float = Field(ge=0)
     leadership_cap: float = Field(ge=0)
+    band_edges: tuple[float, float, float]  # shown bands: low, steady, high from these
+
+    @model_validator(mode="after")
+    def _bands(self) -> MoraleBalance:
+        a, b, c = self.band_edges
+        if not 0 < a < b < c < 100:  # tunable-exempt: morale is 0-100
+            raise ValueError("morale.band_edges must rise within 0-100")
+        return self
 
 
 class DesertionBalance(_Strict):

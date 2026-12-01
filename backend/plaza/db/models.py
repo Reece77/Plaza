@@ -1,5 +1,6 @@
 """SQLAlchemy tables for one save file (TST ADR-0004). Column reference:
-docs/data-dictionary.md. Schema v1 (migration 0001); v2 adds the members (0002, PL-M1a).
+docs/data-dictionary.md. Schema v1 (migration 0001); v2 adds the members (0002, PL-M1a);
+v3 recruitment and the action log (0003, PL-M1b).
 
 History tables (ledger, snapshots, turn log) are append-only; current-state tables
 (save_meta, organisation, and the members' person, person_attribute, employment,
@@ -156,3 +157,83 @@ class RevealRecordRow(Base):
     hw: Mapped[float] = mapped_column(Float)
     offset: Mapped[float] = mapped_column(Float)
     last_updated_turn: Mapped[int] = mapped_column(Integer)
+
+
+# --- Recruitment (schema v3, PL-M1b): sim-core's hiring tuples, the pay policy, sponsors and
+# the action log. Current state is rewritten each turn; the action log is append-only.
+
+
+class SearchRow(Base):
+    __tablename__ = "search"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    entity_id: Mapped[int] = mapped_column(ForeignKey("organisation.id"), index=True)
+    role: Mapped[str] = mapped_column(String(40))
+    channel: Mapped[str] = mapped_column(String(40))
+    actor_id: Mapped[int] = mapped_column(Integer)  # the sponsor
+    opened_turn: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(20))
+    closed_turn: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    level: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    tiers_json: Mapped[str] = mapped_column(Text)
+    plan_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    region: Mapped[str] = mapped_column(String(40))  # a zone key
+
+
+class CandidateRow(Base):
+    __tablename__ = "candidate"
+    person_id: Mapped[int] = mapped_column(ForeignKey("person.id"), primary_key=True)
+    entity_id: Mapped[int] = mapped_column(ForeignKey("organisation.id"), index=True)
+    search_id: Mapped[int] = mapped_column(ForeignKey("search.id"), index=True)
+    channel: Mapped[str] = mapped_column(String(40))
+    ask_cents: Mapped[int] = mapped_column(BigInteger)  # a year
+    created_turn: Mapped[int] = mapped_column(Integer)
+    expires_turn: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(20))
+    resolved_turn: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    interviewed_turn: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+
+class OfferRow(Base):
+    __tablename__ = "offer"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    entity_id: Mapped[int] = mapped_column(ForeignKey("organisation.id"), index=True)
+    candidate_id: Mapped[int] = mapped_column(ForeignKey("person.id"), index=True)
+    actor_id: Mapped[int] = mapped_column(Integer)
+    salary_cents: Mapped[int] = mapped_column(BigInteger)  # a year
+    made_turn: Mapped[int] = mapped_column(Integer)
+    start_turn: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(20))
+    resolved_turn: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    plan_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    unit_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+
+class PersonStateRow(Base):
+    __tablename__ = "person_state"
+    person_id: Mapped[int] = mapped_column(ForeignKey("person.id"), primary_key=True)
+    energy: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    morale: Mapped[float | None] = mapped_column(Float, nullable=True)
+    pro_bono_ytd_tenths: Mapped[int] = mapped_column(Integer)
+
+
+class PayPolicyRow(Base):
+    __tablename__ = "pay_policy"
+    entity_id: Mapped[int] = mapped_column(ForeignKey("organisation.id"), primary_key=True)
+    mode: Mapped[str] = mapped_column(String(10))  # match, lag or lead
+    pct_bp: Mapped[int] = mapped_column(Integer)
+
+
+class SponsorRow(Base):
+    __tablename__ = "sponsor"
+    person_id: Mapped[int] = mapped_column(ForeignKey("person.id"), primary_key=True)
+    sponsor_id: Mapped[int] = mapped_column(ForeignKey("person.id"))
+
+
+class ActionLogRow(Base):
+    """The player's immediate actions, in order (TST ADR-0014); append-only."""
+
+    __tablename__ = "action_log"
+    seq: Mapped[int] = mapped_column(Integer, primary_key=True)
+    turn: Mapped[int] = mapped_column(Integer, index=True)
+    kind: Mapped[str] = mapped_column(String(40))
+    payload_json: Mapped[str] = mapped_column(Text)
