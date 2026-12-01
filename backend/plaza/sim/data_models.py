@@ -29,6 +29,14 @@ from simcore.people.config import (
     check_bands,
 )
 
+from plaza.sim.org_data import (
+    AuthorityBalance,
+    CompartmentsBalance,
+    OrgBalance,
+    OrgData,
+    Seats,
+    SeatsBalance,
+)
 from plaza.sim.world_data import (
     WORLD_SECTIONS,
     Agencies,
@@ -256,6 +264,10 @@ class Balance(_Strict):
     reveal: RevealBalance
     strain: StrainBalance
     members: MembersBalance
+    org: OrgBalance
+    compartments: CompartmentsBalance
+    seats: SeatsBalance
+    authority: AuthorityBalance
 
 
 # --- skills.yaml, personality.yaml, interests.yaml, names.yaml, roles.yaml ---------------
@@ -413,6 +425,8 @@ SECTIONS: Final = (
     ("interests", Interests),
     ("names", Names),
     ("roles", Roles),
+    ("org", OrgData),  # PL-M2: unit kinds and compartment levels (plaza.sim.org_data)
+    ("seats", Seats),  # PL-M2: the four seats
 )
 
 
@@ -488,6 +502,14 @@ class GameData:
     @property
     def roles(self) -> Roles:
         return self._set.section("roles", Roles)
+
+    @property
+    def org(self) -> OrgData:
+        return self._set.section("org", OrgData)
+
+    @property
+    def seats(self) -> Seats:
+        return self._set.section("seats", Seats)
 
     @property
     def people(self) -> PeopleTables:
@@ -593,16 +615,47 @@ def check_consistency(data: GameData) -> None:
         for k in (members.work_share.model_extra or {})
         if k not in role_keys
     ]
+    problems += _org_problems(data, skills, ranks)
     if sorted(bal.reveal.strength) != sorted(REVEAL_ACTIONS):  # also checked by sim-core
         problems.append("reveal.strength must define every knowledge action")
     if problems:
         raise InvalidDataError("; ".join(problems))
 
 
+def _org_problems(data: GameData, skills: set[str], ranks: tuple[str, ...]) -> list[str]:
+    """PL-M2's checks across sections: unit kinds' and seats' ranks, seat weights and the
+    manager keys against the skills."""
+    problems = [
+        f"org unit kind {k.key}: unknown leader_min_rank {k.leader_min_rank!r}"
+        for k in data.org.unit_kinds
+        if k.leader_min_rank not in ranks
+    ]
+    for seat in data.seats.seats:
+        if seat.min_rank not in ranks:
+            problems.append(f"seat {seat.key}: unknown min_rank {seat.min_rank!r}")
+        problems += [
+            f"seat {seat.key}: unknown skill {k!r}" for k in seat.weights if k not in skills
+        ]
+    problems += [
+        f"balance org.manager_keys: unknown skill {k!r}"
+        for k in data.balance.org.manager_keys
+        if k not in skills
+    ]
+    return problems
+
+
 def _protocols_hold(data: GameData) -> None:
     """Static check only (mypy): Plaza's models satisfy sim-core's people protocols."""
+    from simcore.org.actions import ReorgTerms
+    from simcore.org.authority import QualityTerms
+    from simcore.org.formulas import OrgTerms
+    from simcore.org.seats import SeatScoreTerms
     from simcore.people.config import PeopleConfig, PeopleData, RoleLike
 
     _config: PeopleConfig = data.balance
     _data: PeopleData = data.people
     _role: RoleLike = data.roles.roles[0]
+    _org: OrgTerms = data.balance.org
+    _reorg: ReorgTerms = data.balance.org.reorg
+    _seats: SeatScoreTerms = data.balance.seats
+    _quality: QualityTerms = data.balance.authority.quality

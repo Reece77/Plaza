@@ -1,5 +1,5 @@
-"""ADR PL-0009: Plaza's rows 20-37 on sim-core's table, `council` naming `governance`
-(row 37 `strain` added at PL-M1a; Reece, 2026-12-01)."""
+"""ADR PL-0009: Plaza's rows 20-38 on sim-core's table, `council` naming `governance`
+(row 37 `strain` added at PL-M1a and row 38 `seat_act` at PL-M2; Reece, 2026-12-01)."""
 
 from __future__ import annotations
 
@@ -29,12 +29,13 @@ PL_0009 = {
     "price": 35,
     "policy": 36,
     "strain": 37,
+    "seat_act": 38,
 }
 
 
 def test_own_rows_are_pl_0009s_table() -> None:
     assert dict(OWN_ROWS) == PL_0009
-    assert sorted(OWN_ROWS.values()) == list(range(20, 38))
+    assert sorted(OWN_ROWS.values()) == list(range(20, 39))
     assert not set(OWN_ROWS.values()) & set(CORE_RESERVED)
 
 

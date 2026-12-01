@@ -18,6 +18,7 @@ Draws (TST ADR-0013; ADR PL-0009), at one call site each:
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Final
 
@@ -39,6 +40,7 @@ from plaza.sim.streams import STRAIN_STREAM
 LEADER_ROLE: Final = "leader"
 LEADER_RANK: Final = "leader"
 LEADER_ID: Final = 1  # the leader is the organisation's first person
+BP: Final = 10_000  # tunable-exempt: basis points in one
 STARTING_CREW: Final = 0  # people_gen search id of the starting crew (sim-core: search 0)
 
 
@@ -191,22 +193,36 @@ def starting_members(
     return Members(people=people, employments=employments, reveals=reveals)
 
 
-def work_month(person: Person, data: GameData) -> WorkMonth:
+def work_month(person: Person, data: GameData, overhead_bp: int = 0) -> WorkMonth:
     """A member's standard month (PL-M1a brief, sub-task 5): the month's capacity (the rank's
     yearly hours over twelve, less in burnout, as sim-core reckons it) times the role's work
     share, of which `members.substantive_share` is substantive work in the role (the learning
-    term, spec 5.3). With no areas, the hours fall outside any area."""
+    term, spec 5.3). With no areas, the hours fall outside any area.
+
+    From PL-M2 a member's coordination overhead (`overhead_bp` of those hours; ADR PL-0012)
+    is added to the month's hours (strain) and taken from its substantive hours (learning)."""
     members = data.balance.members
     capacity = monthly_capacity_tenths(person, data.balance)
     total = round(capacity * members.work_share.of(person.role))
-    substantive = round(total * members.substantive_share)
-    return WorkMonth(person_id=person.id, other_tenths=total, substantive_tenths=substantive)
+    extra = total * overhead_bp // BP
+    substantive = max(0, round(total * members.substantive_share) - extra)
+    return WorkMonth(
+        person_id=person.id, other_tenths=total + extra, substantive_tenths=substantive
+    )
 
 
-def members_month(state: CoreState, rng: RngFactory, data: GameData) -> CoreState:
-    """The people phase's body at PL-M1a: growth with learning, strain and the reveal
-    (sim-core's `people_month`), on every member on the organisation's books, in id order.
-    The strain factor is 1.0 until heat scales it (PL-M5)."""
+def members_month(
+    state: CoreState,
+    rng: RngFactory,
+    data: GameData,
+    mentoring: Mapping[int, float] | None = None,
+    overhead: Mapping[int, int] | None = None,
+) -> CoreState:
+    """The people phase's body: growth with learning, strain and the reveal (sim-core's
+    `people_month`), on every member on the organisation's books, in id order. The strain
+    factor is 1.0 until heat scales it (PL-M5). From PL-M2 each member's supervisor sets
+    their growth multiplier (`mentoring`, TST 13.5) and coordination adds to their month
+    (`overhead`, basis points)."""
     members = state.sub(Members)
     if not members.people:
         return state
@@ -216,6 +232,7 @@ def members_month(state: CoreState, rng: RngFactory, data: GameData) -> CoreStat
         employments=members.employments,
         reveals=members.reveals,
     )
-    work = {p.id: work_month(p, data) for p in members.people}
-    out = people_month(holder, state.meta.start_ym, rng, data.people, data.balance, work)
+    extra = overhead or {}
+    work = {p.id: work_month(p, data, extra.get(p.id, 0)) for p in members.people}
+    out = people_month(holder, state.meta.start_ym, rng, data.people, data.balance, work, mentoring)
     return state.with_sub(Members(out.people, out.employments, out.reveals))

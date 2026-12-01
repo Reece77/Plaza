@@ -1,8 +1,9 @@
 """Plaza's stream table (ADR PL-0009; SC-0002).
 
 Ids 1-19 are sim-core's core streams with TST's names and meanings. Plaza registers its own
-rows 20-36 exactly as PL-0009's table lists them, and row 37 `strain` (PL-M1a, Reece's
-decision of 2026-12-01; PL-0009 amended in the Claude doc on 2026-11-30). It names the core
+rows 20-36 exactly as PL-0009's table lists them, row 37 `strain` (PL-M1a, Reece's
+decision of 2026-12-01; PL-0009 amended in the Claude doc on 2026-11-30) and row 38 `seat_act`
+(PL-M2, Reece's decision 7 of 2026-12-01). It names the core
 `governance` stream (17) `council`, as TST names it `board` and PT `partnership`. Ids 200-299
 are reserved for sim-core. The table is append-only: never renumber or reuse an id, it is
 part of every draw.
@@ -40,6 +41,7 @@ OWN_ROWS: Final[Mapping[str, int]] = MappingProxyType(
         "price": 35,  # (market, product): price walk after 2025 (PL-M3b)
         "policy": 36,  # (year,): seeded policy and enforcement shocks after 2025 (v2)
         "strain": 37,  # (person_id,): a member's starting strain (PL-M1a; Reece, 2026-12-01)
+        "seat_act": 38,  # (seat_index, entity_id, slot): a seat holder's month (PL-M2; Reece)
     }
 )
 
@@ -54,3 +56,4 @@ def rng_factory(master_seed: int) -> RngFactory:
 
 
 STRAIN_STREAM: Final = "strain"  # passed to simcore.people.strain.initial_strain
+SEAT_ACT_STREAM: Final = "seat_act"  # passed to simcore.org.authority.run_holders

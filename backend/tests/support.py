@@ -57,3 +57,53 @@ def play(data: GameData, seed: int, turns: int, background: str = "smuggler") ->
         results.append(result)
         state, balances = result.new_state, dict(result.balances)
     return Played(results, state)
+
+
+def started(data: GameData, seed: int = 7) -> CoreState:
+    """A new game's state (turn 0), no month played."""
+    return new_game(
+        name=f"s{seed}",
+        master_seed=seed,
+        org_name="The Organisation",
+        leader_name="The Leader",
+        background="smuggler",
+        scenario_id=data.scenarios.default_scenario,
+        difficulty=data.scenarios.default_difficulty,
+        ironman=False,
+        data=data,
+    ).state
+
+
+def with_extra_members(state: CoreState, count: int, rank: str | None = None) -> CoreState:
+    """`count` more members, copies of the starting crew (not the leader) with new ids, for
+    tests that need a larger organisation before recruitment exists. `rank` overrides their
+    rank."""
+    from dataclasses import replace
+
+    from simcore.people.models import Employment
+
+    from plaza.sim.members import Members
+
+    m = state.sub(Members)
+    crew = [p for p in m.people if not p.is_founder]
+    next_id = max(p.id for p in m.people) + 1
+    people, jobs, reveals = list(m.people), list(m.employments), list(m.reveals)
+    for n in range(count):
+        src = crew[n % len(crew)]
+        pid = next_id + n
+        people.append(replace(src, id=pid, level=rank or src.level))
+        jobs.append(Employment(id=pid, person_id=pid, entity_id=1, start_turn=state.turn))
+        rev = next(r for r in m.reveals if r.person_id == src.id)
+        reveals.append(replace(rev, person_id=pid))
+    reveals.sort(key=lambda r: (r.observer_id, r.person_id))
+    return state.with_sub(Members(tuple(people), tuple(jobs), tuple(reveals)))
+
+
+def play_from(state: CoreState, data: GameData, turns: int) -> CoreState:
+    """The pure sim from a given state (empty balances; no ledger in play), `turns` months."""
+    rng = rng_factory(state.meta.master_seed)
+    balances: dict[tuple[int, str, str], int] = {}
+    for _ in range(turns):
+        result = advance_turn(state, Decisions(), rng, data, balances)
+        state, balances = result.new_state, dict(result.balances)
+    return state

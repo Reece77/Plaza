@@ -1,10 +1,11 @@
 """Plaza's game state: a sim-core `CoreState` with Plaza's registered sub-states (SC-0003).
 
 The state holds the save's own settings, the player's organisation and, from PL-M1a, its
-members (`plaza.sim.members`); territory, products and the rest arrive with their
-milestones, each as its own sub-state. The core `SaveMeta` carries the save name, master
-seed, game id, the month of turn 0 (`start_ym`), the first turn and the status ("active"
-or "campaign_complete").
+members (`plaza.sim.members`), and from PL-M2 its structure (sim-core's `OrgState` and
+`LeadershipState`, and each cell's compartment level, `plaza.sim.structure`); territory,
+products and the rest arrive with their milestones, each as its own sub-state. The core
+`SaveMeta` carries the save name, master seed, game id, the month of turn 0 (`start_ym`), the
+first turn and the status ("active" or "campaign_complete").
 """
 
 from __future__ import annotations
@@ -12,6 +13,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Final
 
+from simcore.org.models import EMPTY_ORG, OrgState
+from simcore.org.seat_models import EMPTY_LEADERSHIP, LeadershipState
 from simcore.state import CoreState, SaveMeta, SubStateRegistry, SubStateSpec
 
 from plaza.sim.members import Members
@@ -43,10 +46,30 @@ class Organisation:
     background: str = ""
 
 
+@dataclass(frozen=True, slots=True)
+class CellLevels:
+    """Each cell's compartment level (ADR PL-0012): (unit id, level), sorted by unit id. A
+    cell missing here is at the data's default level."""
+
+    levels: tuple[tuple[int, str], ...] = ()
+
+    def of(self, unit_id: int, default: str) -> str:
+        return next((lv for uid, lv in self.levels if uid == unit_id), default)
+
+    def put(self, unit_id: int, level: str | None) -> CellLevels:
+        rest = [(u, lv) for u, lv in self.levels if u != unit_id]
+        if level is not None:
+            rest.append((unit_id, level))
+        return CellLevels(tuple(sorted(rest)))
+
+
 SPECS: Final = (
     SubStateSpec("organisation", Organisation, Organisation()),
     SubStateSpec("save", SaveInfo, SaveInfo()),
     SubStateSpec("members", Members, Members()),
+    SubStateSpec("org", OrgState, EMPTY_ORG),  # PL-M2: units, memberships, plans, nudges
+    SubStateSpec("leadership", LeadershipState, EMPTY_LEADERSHIP),  # PL-M2: seats
+    SubStateSpec("cell_levels", CellLevels, CellLevels()),  # PL-M2: compartment levels
 )
 
 REGISTRY: Final = SubStateRegistry(SPECS).freeze()

@@ -3,7 +3,9 @@
 
 The cash KPIs (PL-M0): a `LedgerKpiProvider` (sim-core 0.4) reading the month's closing
 balances, which the snapshot phase passes to `build_snapshot`. The members KPI (PL-M1a):
-active headcount, read from the state.
+active headcount, read from the state. The coordination KPI (PL-M2; ADR PL-0012): the
+organisation's mean coordination factor, which production and logistics multiply onto output
+from PL-M3b and PL-M3c.
 """
 
 from __future__ import annotations
@@ -15,7 +17,9 @@ from simcore.kernel.ledger import LedgerBalances
 from simcore.state import CoreState
 
 from plaza.sim.books import cash
+from plaza.sim.data_models import GameData
 from plaza.sim.members import Members
+from plaza.sim.structure import coordination_bp, org_view, overhead_bp
 
 DIRTY_CASH_KPI = "dirty_cash_cents"
 CLEAN_CASH_KPI = "clean_cash_cents"
@@ -45,3 +49,21 @@ class MembersKpi:
 
     def kpis(self, state: CoreState, entity_id: int) -> Mapping[str, KpiValue]:
         return {MEMBERS_KPI: len(state.sub(Members).active_ids(entity_id))}
+
+
+COORDINATION_KPI = "coordination_bp"
+
+
+class CoordinationKpi:
+    """The mean of (1 - coordination overhead) over the members besides the leader, in basis
+    points (10,000: nothing lost to secrecy or depth)."""
+
+    key = "coordination"
+
+    def __init__(self, data: GameData) -> None:
+        self._data = data
+
+    def kpis(self, state: CoreState, entity_id: int) -> Mapping[str, KpiValue]:
+        view = org_view(state, entity_id)
+        overhead = overhead_bp(state, self._data, view)
+        return {COORDINATION_KPI: coordination_bp(overhead, view.root_leader_id)}
