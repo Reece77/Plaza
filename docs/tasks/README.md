@@ -7,4 +7,4 @@ One brief per milestone, in roadmap order (`docs/roadmap.md`). The session named
 | [PL-M0-foundation.md](PL-M0-foundation.md) | PL-M0, foundation | merged (`pl-m0-done`) |
 | [PL-M0b-seed-data-and-map.md](PL-M0b-seed-data-and-map.md) | PL-M0b, seed data and the territory map | merged |
 | [PL-M1a-members.md](PL-M1a-members.md) | PL-M1a, members | merged (`pl-m1a-done`) |
-| [PL-M2-cells-and-structure.md](PL-M2-cells-and-structure.md) | PL-M2, cells and structure | brief awaiting review |
+| [PL-M2-cells-and-structure.md](PL-M2-cells-and-structure.md) | PL-M2, cells and structure | in progress |

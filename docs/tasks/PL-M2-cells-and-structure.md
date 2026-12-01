@@ -1,6 +1,6 @@
 # PL-M2: Cells and structure (brief)
 
-Dec 1, 2026 · drafted by the PL-M2 session; **awaiting Reece's review**
+Dec 1, 2026 · drafted by the PL-M2 session; **approved by Reece: all defaults accepted (2026-12-01)**
 
 **Goal:** the organisation has a shape. The player groups members into crews, cells and regions under leaders; each leader has a span of control and a manager quality that move their people's growth; four seats (second-in-command, chief accountant, head of security, head of logistics) are filled from the members, scored, and given authority within guardrails. Each cell is set somewhere between compartmentalised and open: a tighter cell knows less of the organisation, which bounds what an informant can expose from PL-M5, but costs more to coordinate. A cell or crew leader can be given a recruitment plan to work on the organisation's behalf. The Organisation screen draws the structure as a cell diagram.
 
@@ -76,7 +76,11 @@ Recruitment pools, sponsors, searches, offers, pay, promotion, morale, desertion
 
 Start a game and open Organisation: the leader and the crew of eight at the root. Make two crews, give each a leader and move members; the leader's span falls. Appoint a second-in-command and give them authority. Press Continue 12 months; members under the better crew leader have grown more. With a save of 20 or more members (after PL-M1b), make a cell, set it tight, and see its exposure fall and its coordination overhead rise. Give a cell leader a plan for two couriers, continue, and see them join the cell. Close and reopen the save.
 
-## Questions for Reece (each with my proposed default)
+## Reece's decisions (2026-12-01)
+
+All seven defaults below are accepted: cells and regions unlock at 20 members; the compartmentalisation model as written, recorded as an ADR; all four seats open from stage 1, two of them inert until their systems; charisma and management stand for communication and mentoring; delegated recruitment is built last, after PL-M1b merges, and PL-M2 merges after PL-M1b; nudges are recorded and cleared until morale exists; row 38 `seat_act`.
+
+## Questions for Reece (as asked; answered above)
 
 1. **When cells unlock.** Spec §3 puts cells at stage 2 (20-60 members), but PL-M1a's starting crew of nine already includes a cell leader, and until PL-M1b's recruitment merges nobody can reach 20.
    - *Default:* follow the spec: crews from the start, cells and regions at 20 active members (`org.cells_unlock_members`, a balance key). The starting cell leader leads a crew until then.
