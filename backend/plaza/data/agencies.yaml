@@ -1,0 +1,18 @@
+# The adversary agency of v1 (ADR PL-0006; PL-0011: one fictional US-side federal agency).
+# Fictional: its name belongs to no real body (PL-0006 section 6). Tags: [S] sourced,
+# [D] derived, [A] assumed. Ids, keys and names are labels and carry no tag. Behaviour,
+# budget mechanics and cases arrive with PL-M5.
+agencies:
+  - id: 1
+    key: fnd
+    name: Federal Narcotics Directorate
+    short_name: FND
+    jurisdiction: United States, federal  # [A] PL-0011
+    country: US  # [A] PL-0011
+    fictional: true  # [A] PL-0006 section 6
+    budget_index: 100  # [A] January 2006 = 100; dated shocks move it from PL-M5
+    research_branches: [wiretaps, informant programmes, financial intelligence, interdiction technology]  # [A] PL-0006 section 1
+    priorities:
+      - { product: cannabis, weight_bp: 5500 }  # [A] share of attention in 2006, tune at PL-M5
+      - { product: methamphetamine, weight_bp: 4500 }  # [A] tune at PL-M5
+      - { product: fentanyl, weight_bp: 0 }  # [A] none before the fentanyl era (dossier 3)
