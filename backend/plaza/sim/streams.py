@@ -1,12 +1,14 @@
 """Plaza's stream table (ADR PL-0009; SC-0002).
 
-Ids 1-19 are sim-core's core streams with TST's names and meanings; Plaza registers its own
-rows 20-36 exactly as PL-0009's table lists them, and names the core `governance` stream
-(17) `council`, as TST names it `board` and PT `partnership`. Ids 200-299 are reserved for
-sim-core. The table is append-only: never renumber or reuse an id, it is part of every draw.
+Ids 1-19 are sim-core's core streams with TST's names and meanings. Plaza registers its own
+rows 20-36 exactly as PL-0009's table lists them, and row 37 `strain` (PL-M1a, Reece's
+decision of 2026-12-01; PL-0009 amended in the Claude doc on 2026-11-30). It names the core
+`governance` stream (17) `council`, as TST names it `board` and PT `partnership`. Ids 200-299
+are reserved for sim-core. The table is append-only: never renumber or reuse an id, it is
+part of every draw.
 
-Nothing draws on Plaza's rows at PL-M0; each row's milestone adds its one call site
-(TST ADR-0013, checked by tests/unit/test_rng_call_sites.py).
+Each row's milestone adds its one call site (TST ADR-0013, checked by
+tests/unit/test_rng_call_sites.py).
 """
 
 from __future__ import annotations
@@ -37,6 +39,7 @@ OWN_ROWS: Final[Mapping[str, int]] = MappingProxyType(
         "org_gen": 34,  # (org_index,): generated rival organisations at creation (PL-M7)
         "price": 35,  # (market, product): price walk after 2025 (PL-M3b)
         "policy": 36,  # (year,): seeded policy and enforcement shocks after 2025 (v2)
+        "strain": 37,  # (person_id,): a member's starting strain (PL-M1a; Reece, 2026-12-01)
     }
 )
 
@@ -48,3 +51,6 @@ TABLE: Final = StreamTable.build(OWN_ROWS, aliases=ALIASES)
 def rng_factory(master_seed: int) -> RngFactory:
     """The only way Plaza builds an RNG factory: the save's seed over Plaza's table."""
     return RngFactory(master_seed, TABLE)
+
+
+STRAIN_STREAM: Final = "strain"  # passed to simcore.people.strain.initial_strain
