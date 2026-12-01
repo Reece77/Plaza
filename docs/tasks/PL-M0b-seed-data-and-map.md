@@ -53,4 +53,42 @@ Open a save, press the Territory map entry (or its number key), walk the map wit
 
 ## Decisions made
 
-To be filled in as the session works.
+1. **Commits.** Sub-tasks 1 to 5 share one commit: the schemas, the six files and their tests were written and checked together. Sub-tasks 6 and 7 have a commit each.
+2. **Where the schemas live.** `plaza/sim/world_data.py`, not `data_models.py`, so a parallel PL-M1a touches as little of the same file as possible: `data_models.py` gains one line in `SECTIONS` and six `GameData` properties. Cross-file checks (`check_world`) run in the loader after the `DataRegistry` has validated each section, and fail as `InvalidDataError`.
+3. **Tags.** Each value line carries `[S]`, `[D]` or `[A]` in its comment; a line holding several kinds of value names each (`[S] spend, [D] indexes`). Ids, keys, names, titles, roles, sources, URLs, verification fields and references to another entry are labels and carry none. `tests/unit/test_world_data.py` fails on an untagged value line, and its own fixture shows the check bites.
+4. **The map.** The dossier has no map section, so the choice of plazas, their kinds, the edges and the positions are design, tagged A; the places are public geography at the level of states, cities, highways and crossings (PL-0004 section 5). Eight plazas a zone: the producing region is the Sierra Madre Occidental and the Sinaloa coast (Culiacán, Mazatlán as the port, Los Mochis, Durango, the Sierra Madre in Sinaloa, Durango and Chihuahua, and Highway 15 in northern Sinaloa); the transit corridor is Sonora and Chihuahua with four crossings (Nogales, Agua Prieta, San Luis Río Colorado, Ciudad Juárez); the market is Tucson, Phoenix's East and West Valley, Yuma, El Paso, Albuquerque and the Interstate 19 and 10 segments. A crossing is one plaza in the transit corridor, counted Mexican, joined to one Mexican and one US plaza (a validation rule). 28 undirected edges follow the main highways. Positions are latitude and longitude to 0.1 degree, for drawing only. Plaza ids are 1 to 24 in zone order.
+5. **The market.** One market, `us_southwest`, at 1,750 bp of national demand (dossier 5: 15-20%, A). Each demand point keeps RAND's national spending (S) beside the index derived from it (D), and a test recomputes every national index from the spending.
+6. **Imported cannabis (A, proposed default; Reece to confirm).** It follows the national index to 2013. Each legalisation wave then adds its own 12.5% a year decline (the midpoint of dossier 4's 10-15%), compounding, from the year it bites: the 2012 votes from 2014 (Colorado's first retail sales, January 2014), the 2014 votes from 2015, the 2016 votes from 2017 (after v1's span, so held as data only). The index runs 129 (2013), 113, 87, 66 (2016) against a national 159, 150, 153. From 2009 to 2016 that is a fall of 43%, short of the Texas Tribune's "more than half" for Border Patrol seizures (FY2009 to August of FY2016); one 12.5% rate from 2014 alone would give 24%. Tuning to the seizure target belongs to the balance milestone (PL-M10).
+7. **Fentanyl.** Unlocks January 2013, as Reece instructed and as the dossier anchors it. The spec's section 6.1 says "the late 2010s"; the spec is a copied design-pack file and stays unchanged, so the conflict is reported to Reece for the Claude doc. Its index is 2013 = 100, derived from the CDC rates (1.0, 1.8, 3.1, 6.2 per 100,000): 100, 180, 310, 620 (D), and a test ties the index to the rates stored on the shock.
+8. **Products** carry kind, unlock month and the spec's role text only; margin, bulk, heat and precursors are PL-M3b's.
+9. **Routes.** The seven categories of spec 8.1 with ratings from 1 to 5 for capacity, cost, transit time (5 is slowest), heat and seizure risk, and what each carries (product, cash or both). All A: no real figure stands behind any rating.
+10. **The agency.** The Federal Narcotics Directorate (FND), a name chosen to match no real US agency; `fictional: true` is required by the schema. Budget index 100 in 2006 and priorities of 5,500 bp cannabis, 4,500 bp methamphetamine and none on fentanyl, all A for PL-M5 to tune. Research branches are PL-0006 section 1's four names.
+11. **The policy timeline.** 18 entries from dossier 3's 15 rows: Mérida is split into its announcement and its signing, and the 2014 retail sales into Colorado and Washington. Year-only entries are dated to January (A); FY2009 is dated October 2008. Yearly series ride on their entry as integers (deaths a year; synthetic-opioid deaths per million). Every entry was checked against its source on 2026-12-01 and records the result:
+
+   | Entry | Result | Finding |
+   | --- | --- | --- |
+   | Mexican precursor import limits, 2005 | not in source | The timeline starts in 2006; general 2005 restrictions are not tied to Mexico. Date A. |
+   | Combat Methamphetamine Epidemic Act | confirmed | Signed 9 March 2006; last provisions 30 September 2006. |
+   | Military operation, December 2006 | confirmed | 11 December 2006. |
+   | Extraditions from January 2007 | partly | One extradition on 20 January 2007; "large-scale" is not in the source (A). |
+   | Deaths 2007-2010 | confirmed | All four figures; the Mérida article gives lower ones for 2007-2008. |
+   | Methamphetamine dip 2007-2008 | not in source | The NDIC page refused the request (HTTP 401). A. |
+   | Mérida announced | confirmed | 22 October 2007; US$1.6bn for three years. |
+   | Mexican precursor ban, 2007 | partly | The dossier's import ban for 2008 and use ban by 2009 are not in its source; the pseudoephedrine article dates a ban on use and trade to 23 November 2007. A. |
+   | Mérida signed | confirmed | 30 June 2008. |
+   | Border Patrol seizures FY2009-FY2016 | confirmed | More than half, to August of FY2016; no yearly figures. |
+   | Methamphetamine rebound 2009 | not in source | NDIC page unavailable (401). A. |
+   | Fragmentation and 2011 peak | partly | April 2011 was the deadliest month to then; no fragmentation or yearly peak stated. A. |
+   | Colorado and Washington votes | confirmed | 6 November 2012 (Amendment 64 article). |
+   | Synthetic opioid deaths | confirmed | 1.0, 1.8, 3.1, 6.2 per 100,000; 63,632 deaths in 2016. |
+   | Colorado retail sales | confirmed | 1 January 2014 (the dossier had this A). |
+   | Washington retail sales | partly | Licences issued for July 2014; no first day of sales. A. |
+   | Oregon, Alaska, District of Columbia votes | confirmed | November 2014. |
+   | California, Nevada, Massachusetts, Maine votes | confirmed | The November 2016 general election. |
+
+   A test holds that a confirmed entry's date is tagged S and a not-in-source entry's A. Four sources are added to the dossier's list (Mérida Initiative, pseudoephedrine, Amendment 64, Initiative 502), marked "added in PL-M0b". The dossier itself is a copied design-pack file and stays unchanged; the corrections are reported to Reece for its Claude doc.
+12. **The map endpoint** is `GET /api/saves/{slug}/map`, per save although its data is static, so PL-M3a can add holders and public values without a new route. It serves each plaza's neighbours, so the front end derives nothing from the edges.
+13. **The screen.** The SVG is one tab stop with `role="listbox"`, `aria-activedescendant` and an option per plaza. An arrow moves to the nearest plaza within 60 degrees of its direction, sideways distance counting double; every plaza is reachable from every other by arrows on the v1 map (checked once with the real positions). Labels take the side, right or left, that clips and overlaps least, chosen greedily by id. Enter and Space keep their global meaning (Continue); the map uses neither. Two crossing names are shortened to fit the map ("Agua Prieta crossing", "Ciudad Juárez crossing"); the panel shows both states.
+14. **No save change.** No migration; golden snapshots and the state cache are unchanged.
+
+**Reported to Reece.** No sim-core issue was found; v0.1.0's `DataRegistry` took six more sections unchanged. Dossier corrections for its Claude doc: the 2007 precursor ban (decision 11), the four unverified entries and the NDIC source's 401, Colorado's retail date now sourced, and the spec's "late 2010s" for fentanyl against the dossier's 2013 (decision 7). One proposed default to confirm: the imported-cannabis rule (decision 6).
