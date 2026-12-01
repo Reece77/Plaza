@@ -1,0 +1,91 @@
+# PL-M1a: Members (brief)
+
+Dec 1, 2026 · drafted by the PL-M1a session for Reece's review
+
+**Goal:** the organisation has people. A new game starts with the leader and a small crew, each a `simcore.people` person with Plaza's roles, ranks and attributes held as data. Attributes are 1-20 and are shown as ranges until revealed. Informant risk is a hidden true value that never leaves the engine. Members grow with learning and carry strain each month. The People and Person screens show what the organisation knows about its members.
+
+**ADRs:** PL-0001 (decision 1: an upgrade is its own sub-task), PL-0009 (stream table), PL-0011 (questions 10 and 16); `sim-core` SC-0002, SC-0003, SC-0008, SC-0012 · **Spec:** §5.1, §5.2, §5.3, §5.5 (loyalty only), §2.1 (the leader's build) · **Reuse map:** §1.2 (`people/` row), §4 (People, Person) · **Core:** `sim-core` v0.3.0 (`520374d`) · **Depends on:** PL-M0 (merged) · **Lane:** A
+
+## Out of scope
+
+Recruitment, sponsors and regional pools, pay, morale, desertion, defection, flipping and members lost to arrest or conflict. These belong to PL-M1b, which waits for sim-core 0.4. Also out: loyalty drift (it is driven by pay, treatment and rival offers, so it arrives with PL-M1b), cells and crews (PL-M2), informant suspicion ranges and counter-intelligence (PL-M5, questions 10), council seats (PL-M6), the leader's persona and succession (PL-M18), tag reveals (sim-core cut them to 0.3 with hiring's phases) and any player action on a member. There are no stub modules for any of these.
+
+## Sub-tasks (commit after each)
+
+1. **Upgrade sim-core v0.1.0 to v0.3.0** (*done, `ae31b02`*). Pin `v0.3.0` and lock it. Re-copy `ui/` into `frontend/src/core/` (ranges become `{lo, hi}`; no Plaza file used `attr.ts` or `byStrength`). Pin the new manifest in `tools/check_ui.py`. Nothing moved: golden snapshots and the state cache are unchanged and were not re-recorded. The CHANGELOG line says so.
+2. **People data.** Add `skills.yaml`, `personality.yaml` (personality, hidden traits, work styles), `interests.yaml`, `roles.yaml` (roles and ranks) and `names.yaml` under `backend/plaza/data/`. Add balance sections `people`, `growth`, `familiarity`, `reveal`, `strain` and `members` (the starting crew, the monthly work shares and the background leans), typed with `simcore.people.config`'s schemas. Plaza's Pydantic models satisfy sim-core's `RoleLike`, `LevelLike`, `PeopleSection`, `PeopleConfig` and `PeopleData` protocols. All of this is validated at load and linted by the content-rules guard.
+   - **Skills** (spec §5.1). Operations: production, logistics, negotiation, finance, security. Discretion: discretion, counter-surveillance, composure. Leadership: leadership, management, judgement, charisma. Two kernel keys are added (question 1).
+   - **Personality:** TST's nine as is (ambition, loyalty, professionalism, temperament, adaptability, risk appetite, ego, integrity, sociability), plus greed from spec §5.1's Mental group.
+   - **Hidden:** TST's four as is (consistency, burnout risk, big moments, poachability), plus **informant risk**, as reuse map §1.2 says ("beside poachability").
+   - **Interests and work styles:** TST's as is (spec §5.1).
+   - **Roles** (spec §5.2): lieutenant, cell leader, producer, courier, distributor, accountant, fixer, enforcer, lookout and recruiter, each with primary and secondary skills.
+   - **Ranks** as sim-core levels: associate, member, cell leader, lieutenant and council. Ranks do not step up on their own (`next_level: null`): promotion is a decision for a later milestone.
+   - A role may name a minimum rank (a lieutenant holds a plaza; a cell leader leads a cell).
+3. **Streams.** Add row **37 `strain`** to `OWN_ROWS`, key `(person_id,)`, for a member's starting strain (question 3). The other draws use core rows at one call site each: `people_gen` (key `(0, n)` for the starting crew, search 0), `founder` (key `(0,)` for the leader), `reveal`, and `growth` inside sim-core. The call-site check covers the new site.
+4. **Members sub-state and the start.** Register a `members` sub-state holding sim-core's `people`, `employments` and `reveals` tuples, sorted by id, with a protocol adapter so `people_month` runs on it.
+   - On turn 0, `setup` generates the leader and the starting crew.
+   - **The leader** (question 4) is drawn on `founder` with the role `leader`. The player's name is applied to the drawn person. The leader's age is the one chosen at New game, applied over the drawn age so no draw moves. The background lean then adds a data-set bonus to the background's skills (Smuggler: logistics; Producer: production; Enforcer: security; Accountant: finance; Fixer: negotiation and charisma), clamped. The organisation knows the leader exactly (`knows_exactly`; potential at `founder_pa_hw`).
+   - **The crew** is a fixed list in `balance.yaml` (`members.start_crew`, 8 entries of role and rank, within spec §2.1's 6-10), so the crew's size costs no draw. Each member's reveal record starts at the initial half-widths.
+5. **The people phase.** Give Plaza's `people` phase (PL-0002 §5) a body that calls sim-core's `people_month` on the members sub-state.
+   - Each active member works a standard month: the rank's capacity times a role's work share (`members.work_share`). Of those hours, `members.substantive_share` is substantive, which drives the learning term (spec §5.3). The hours fall in the home area when areas exist (question 2).
+   - Strain follows sim-core's model. The strain factor is 1.0 for now; heat scales it from PL-M5.
+   - Reveal narrows by one `employed_month` a month, with the organisation's best judgement as scout.
+   - Members are processed in id order.
+6. **Hidden values (SC-0008).** Informant risk lives in `Person.hidden`, a sim-core hidden field, so it is drawn, kept and never shown. The same holds for potential ability, every other hidden trait, unrevealed tags and portability.
+   - The API's member models are `@view(source=Person)` views built only from revealed ranges, the potential phrase, the strain band and revealed profile and tags.
+   - A `PublicFacts` builder is the only person input a future prompt may take.
+   - Guard tests: no view or response field is hidden, and a full API dump of a 24-turn game contains no hidden key and no hidden true value.
+7. **Persistence.** Alembic schema v2 adds tables for people, their attribute values, employments and reveal records, with mappers both ways. A state read back encodes exactly as the one written (SC-0003's mapper contract). Update `docs/data-dictionary.md`.
+8. **API and CLI.** `GET /api/saves/{slug}/people` (the roster) and `GET /api/saves/{slug}/people/{id}` (one member) return views only. New game gains the leader's age (28-45, default 35). `plaza inspect` prints headcount by role. A `members` KPI on the snapshot gives active headcount. Regenerate OpenAPI and the TypeScript client.
+9. **Front end.** Two screens, plus the Overview headcount:
+   - **People** is a TanStack table: name, role, rank, age, shown rating, loyalty and ambition as ranges, and a strain band. It sorts by strength through `byStrength`.
+   - **Person** shows the attribute groups with `AttributeRange` (ranges `{lo, hi}`), the potential phrase, strain, interests and work style once revealed, revealed tags and the start month.
+   - The nav, the command palette and a Playwright smoke test cover both screens.
+10. **Guards and snapshots.**
+    - Unit tests: data loading and the protocols, the leader's build and the background lean, the crew, the work month, the phase, the views, the mappers.
+    - A seeded test: same seed, same crew.
+    - Hypothesis properties: every attribute stays in 1-20 and strain in 0-100 across 360 turns, and reveal ranges always contain the true value.
+    - Golden seeds 1-3 and the state cache are re-recorded once, because people now exist. The reason goes in `CHANGELOG.md`.
+
+## Acceptance criteria
+
+- [ ] Sub-task 1: Plaza runs on sim-core v0.3.0, the UI shell matches the v0.3.0 manifest, and nothing moved (*met: `make check` green with golden snapshots and the state cache unchanged*).
+- [ ] A new game starts with the leader and 8 crew members, each with a role and rank from data. The same seed gives the same people in two processes (the determinism job).
+- [ ] Every attribute is in 1-20 internally and shown as an integer range. The leader's attributes are exact. A crew member's ranges narrow month by month and always contain the true value (property test).
+- [ ] Informant risk, potential, hidden traits and unrevealed tags never appear in any API response or prompt input. Guard tests cover the views and a full API dump.
+- [ ] Members grow with the learning term and carry strain across 360 turns, staying within bounds (property test).
+- [ ] The People and Person screens show the roster and one member, with the Playwright smoke test included.
+- [ ] `make check`, `make e2e` and CI's `check`, `e2e` and `determinism` are green. Golden snapshots and the state cache are re-recorded with a CHANGELOG line.
+- [ ] Merged through a pull request with `Milestone-Tag: pl-m1a-done`.
+
+## Manual check (Reece)
+
+Start a game with each background and open People. The leader's skills lean to the background, and the crew shows ranges. Press Continue for 12 months. A crew member's ranges have narrowed, and strain has moved. Close and reopen the save.
+
+## Questions for Reece (proposed defaults; work proceeds on the defaults unless you say otherwise)
+
+1. **Kernel keys.** `simcore.people` reads four keys by name: skills `stamina` (strain comfort) and `judgment_of_talent` (scouting in the reveal), personality `professionalism` (growth), and hidden `burnout_risk` (strain). Spec §5.1 has neither stamina nor judging talent.
+   - *Default:* add `stamina` as an Operations skill. Spec §5.1's Leadership "judgement" takes the key `judgment_of_talent`, labelled "Judgement", so there is no near-duplicate attribute. `professionalism` and `burnout_risk` arrive with TST's personality data as is.
+   - I will also report to sim-core that these keys are hard-coded and should be data.
+2. **Areas (familiarity).** sim-core's adoption note and `plaza_like` make territories (plazas) the people areas, but Plaza has no plazas until the map. PL-M0b (seed data and map) may merge first.
+   - *Default:* if PL-M0b's plaza list is on `main` when sub-task 2 starts, the areas are its plazas, and the starting crew is at home in the starting plaza.
+   - Otherwise M1a has no areas: familiarity is empty and makes no draws. PL-M3a then adds the areas through sim-core's jumped sub-stream, so no earlier draw moves.
+3. **The starting-strain stream.** sim-core 0.2 asks each game for its own strain stream. PL-0009's table is a copied design-pack file that this session may not edit (`test_design_pack.py`).
+   - *Default:* add row 37 `strain` to `OWN_ROWS` and record it here. You amend PL-0009 in the Claude doc, and the next copy of the pack picks it up.
+4. **The leader as a person.** The leader is a person (founder stream, background lean, age chosen at New game) rather than only a name.
+   - *Default:* yes, as sub-task 4 describes. Persona and succession stay in PL-M18.
+5. **Player actions on members.** Roadmap PL-M1a lists none.
+   - *Default:* the screens are read-only. Promotion and role changes arrive with pay in PL-M1b, where "promotion raises pay expectations" (spec §5.2) has a meaning.
+
+## Notes for the session
+
+- `simcore.people` is used as released. Plaza's rules are passed in: no tier, no portability (`portable=False`), no admissions, and Plaza's own strain stream. sim-core files are never edited. A defect goes to Reece.
+- `hidden_field()` still breaks `mypy --strict` for a field with no default at v0.3.0 (checked: "Attributes without a default cannot follow attributes with one"). M1a needs no Plaza field of that kind, because informant risk is a hidden trait inside sim-core's `Person.hidden`. Any later Plaza hidden field takes a default, recorded where it is added.
+- Data overlap with PL-M0b: if PL-M0b merges first with any of the people data files (names, regions), M1a takes PL-M0b's file and rebases onto it rather than shipping its own.
+- Roadmap PL-M1a lists seven roles; spec §5.2 lists ten. The brief follows the spec, which this session was asked to use.
+- Reuse map §4 lists an "informant-risk range" on the Person screen. Spec §5.1 and questions 10 put any range after counter-intelligence work (PL-M5), so M1a shows nothing for it.
+
+## Decisions made
+
+1. **Upstream commit.** sim-core `v0.3.0` (`520374d`), locked in `backend/uv.lock`. The v0.2 and v0.3 adoption steps for Plaza are applied as written. 0.3 changes nothing for a single-currency game.
+2. **No result moved at the upgrade.** `make check` passed on v0.3.0 with golden snapshots and the state cache unchanged, so neither was re-recorded at sub-task 1.

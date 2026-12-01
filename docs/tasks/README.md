@@ -6,3 +6,4 @@ One brief per milestone, in roadmap order (`docs/roadmap.md`). The session named
 | --- | --- | --- |
 | [PL-M0-foundation.md](PL-M0-foundation.md) | PL-M0, foundation | merged (`pl-m0-done`) |
 | [PL-M0b-seed-data-and-map.md](PL-M0b-seed-data-and-map.md) | PL-M0b, seed data and the territory map | in progress |
+| [PL-M1a-members.md](PL-M1a-members.md) | PL-M1a, members | brief for review |
