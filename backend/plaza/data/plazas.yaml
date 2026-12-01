@@ -29,9 +29,9 @@ plazas:
   - { id: 11, key: hermosillo, name: Hermosillo, state: Sonora, country: MX, zone: transit_corridor, kind: district, lat: 29.1, lon: -111.0 }  # [A] plaza, kind, position
   - { id: 12, key: chihuahua, name: Chihuahua, state: Chihuahua, country: MX, zone: transit_corridor, kind: district, lat: 28.6, lon: -106.1 }  # [A] plaza, kind, position
   - { id: 13, key: nogales, name: Nogales crossing, state: Sonora–Arizona, country: MX, zone: transit_corridor, kind: crossing, lat: 31.3, lon: -110.9 }  # [A] plaza, kind, position
-  - { id: 14, key: agua_prieta, name: Agua Prieta–Douglas crossing, state: Sonora–Arizona, country: MX, zone: transit_corridor, kind: crossing, lat: 31.3, lon: -109.5 }  # [A] plaza, kind, position
+  - { id: 14, key: agua_prieta, name: Agua Prieta crossing, state: Sonora–Arizona, country: MX, zone: transit_corridor, kind: crossing, lat: 31.3, lon: -109.5 }  # [A] plaza, kind, position
   - { id: 15, key: san_luis, name: San Luis Río Colorado crossing, state: Sonora–Arizona, country: MX, zone: transit_corridor, kind: crossing, lat: 32.4, lon: -114.8 }  # [A] plaza, kind, position
-  - { id: 16, key: ciudad_juarez, name: Ciudad Juárez–El Paso crossing, state: Chihuahua–Texas, country: MX, zone: transit_corridor, kind: crossing, lat: 31.6, lon: -106.5 }  # [A] plaza, kind, position
+  - { id: 16, key: ciudad_juarez, name: Ciudad Juárez crossing, state: Chihuahua–Texas, country: MX, zone: transit_corridor, kind: crossing, lat: 31.6, lon: -106.5 }  # [A] plaza, kind, position
   # --- consumer market: the US Southwest ---
   - { id: 17, key: interstate_19, name: Interstate 19 (Nogales–Tucson), state: Arizona, country: US, zone: consumer_market, kind: corridor, lat: 31.8, lon: -111.0 }  # [A] plaza, kind, position
   - { id: 18, key: tucson, name: Tucson, state: Arizona, country: US, zone: consumer_market, kind: district, lat: 32.2, lon: -110.9 }  # [A] plaza, kind, position

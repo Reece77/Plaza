@@ -6,4 +6,7 @@ export interface Screen {
   path: string; // under /game/<save>/; '' is the Overview
 }
 
-export const SCREENS: readonly Screen[] = [{ label: 'Overview', path: '' }];
+export const SCREENS: readonly Screen[] = [
+  { label: 'Overview', path: '' },
+  { label: 'Territory map', path: 'territory' }, // PL-M0b
+];
