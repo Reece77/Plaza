@@ -69,6 +69,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{slug}/map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Map
+         * @description The territory map: zones, plazas and edges (read-only).
+         */
+        get: operations["getMap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saves/{slug}/explain/{kpi}": {
         parameters: {
             query?: never;
@@ -174,6 +194,52 @@ export interface components {
             calls: number;
             /** Resets On */
             resets_on: string;
+        };
+        /** MapEdgeOut */
+        MapEdgeOut: {
+            /** A */
+            a: number;
+            /** B */
+            b: number;
+        };
+        /** MapOut */
+        MapOut: {
+            /** Zones */
+            zones: components["schemas"]["MapZoneOut"][];
+            /** Plazas */
+            plazas: components["schemas"]["MapPlazaOut"][];
+            /** Edges */
+            edges: components["schemas"]["MapEdgeOut"][];
+        };
+        /** MapPlazaOut */
+        MapPlazaOut: {
+            /** Id */
+            id: number;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** State */
+            state: string;
+            /** Country */
+            country: string;
+            /** Zone */
+            zone: string;
+            /** Kind */
+            kind: string;
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+            /** Neighbours */
+            neighbours: number[];
+        };
+        /** MapZoneOut */
+        MapZoneOut: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
         };
         /** MetaOut */
         MetaOut: {
@@ -466,6 +532,64 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StateOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getMap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapOut"];
                 };
             };
             /** @description Bad Request */

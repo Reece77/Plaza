@@ -60,3 +60,25 @@ def test_llm_settings_default_to_templates_and_save(save_dir: Path) -> None:
         "/api/settings/llm", json={"adapter": "claude", "monthly_budget_cents": 500}
     ).json()
     assert saved["adapter"] == "claude" and saved["monthly_budget_cents"] == 500
+
+
+def test_the_map_serves_plazas_yaml(save_dir: Path, data: GameData) -> None:
+    """PL-M0b: the territory map reads plazas.yaml; it is read-only and per save."""
+    client = TestClient(create_app())
+    assert client.get("/api/saves/api/map").status_code == 404
+    client.post("/api/saves", json=NEW)
+    body = client.get("/api/saves/api/map").json()
+    assert len(body["plazas"]) == len(data.plazas.plazas) == 24
+    assert len(body["edges"]) == len(data.plazas.edges)
+    assert [z["id"] for z in body["zones"]] == [z.id for z in data.plazas.zones]
+    ids = {p["id"] for p in body["plazas"]}
+    for edge in body["edges"]:
+        assert {edge["a"], edge["b"]} <= ids
+    by_id = {p["id"]: p for p in body["plazas"]}
+    for edge in body["edges"]:
+        assert edge["b"] in by_id[edge["a"]]["neighbours"]
+        assert edge["a"] in by_id[edge["b"]]["neighbours"]
+    # Nothing a later system owns is served yet (PL-M3a adds holders and control).
+    assert set(body["plazas"][0]) == {
+        "id", "key", "name", "state", "country", "zone", "kind", "lat", "lon", "neighbours",
+    }  # fmt: skip

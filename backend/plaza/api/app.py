@@ -120,6 +120,35 @@ class ExplainOut(BaseModel):
     lines: list[ExplainLineOut]
 
 
+class MapZoneOut(BaseModel):
+    id: str
+    name: str
+
+
+class MapPlazaOut(BaseModel):
+    id: int
+    key: str
+    name: str
+    state: str
+    country: str
+    zone: str
+    kind: str
+    lat: float  # drawing position only
+    lon: float
+    neighbours: list[int]  # plaza ids joined by an edge, sorted
+
+
+class MapEdgeOut(BaseModel):
+    a: int
+    b: int
+
+
+class MapOut(BaseModel):
+    zones: list[MapZoneOut]
+    plazas: list[MapPlazaOut]
+    edges: list[MapEdgeOut]
+
+
 class LlmSettingsOut(BaseModel):
     adapter: Literal["claude", "templates", "mock"]
     has_key: bool
@@ -155,6 +184,33 @@ def _state(slug: str) -> StateOut:
         dirty_cash_cents=dirty,
         clean_cash_cents=clean,
         status="campaign_complete" if status == "campaign_complete" else "active",
+    )
+
+
+def _map() -> MapOut:
+    """The v1 map from plazas.yaml (PL-M0b). Static data now; PL-M3a adds each plaza's holder
+    and its public values to the same response."""
+    world = loader.game_data().plazas
+    ids = {p.key: p.id for p in world.plazas}
+    neighbours = world.neighbours()
+    return MapOut(
+        zones=[MapZoneOut(id=z.id, name=z.name) for z in world.zones],
+        plazas=[
+            MapPlazaOut(
+                id=p.id,
+                key=p.key,
+                name=p.name,
+                state=p.state,
+                country=p.country,
+                zone=p.zone,
+                kind=p.kind,
+                lat=p.lat,
+                lon=p.lon,
+                neighbours=sorted(ids[n] for n in neighbours[p.key]),
+            )
+            for p in world.plazas
+        ],
+        edges=[MapEdgeOut(a=ids[e.a], b=ids[e.b]) for e in world.edges],
     )
 
 
@@ -254,6 +310,17 @@ def create_app() -> FastAPI:
         path = saves.open_save(get_settings().resolved_save_dir(), slug)
         saves.run_turn(path, loader.game_data())
         return _state(slug)
+
+    @app.get(
+        "/api/saves/{slug}/map",
+        response_model=MapOut,
+        responses=errors,
+        operation_id="getMap",
+    )
+    def get_map(slug: str) -> MapOut:
+        """The territory map: zones, plazas and edges (read-only)."""
+        saves.open_save(get_settings().resolved_save_dir(), slug)
+        return _map()
 
     @app.get(
         "/api/saves/{slug}/explain/{kpi}",
