@@ -111,6 +111,7 @@ class OptionView:
 class RecruitmentView:
     regions: tuple[RegionView, ...]
     roles: tuple[OptionView, ...]  # roles that can be recruited (the rest are promotions)
+    member_roles: tuple[OptionView, ...]  # every role a member may be given (role: min rank)
     channels: tuple[OptionView, ...]
     policy_mode: str
     policy_pct_bp: int
@@ -184,6 +185,11 @@ def recruitment_view(state: CoreState, data: GameData) -> RecruitmentView:
         for r in data.roles.roles
         if recruit_rank_mix(data, r.key)
     )
+    member_roles = tuple(
+        OptionView(key=r.key, label=r.label, role=r.min_rank)
+        for r in data.roles.roles
+        if not r.leader_only
+    )
     channels = tuple(
         OptionView(key=k, label=k.capitalize(), role=c.role)
         for k, c in data.balance.channels.items()
@@ -234,6 +240,7 @@ def recruitment_view(state: CoreState, data: GameData) -> RecruitmentView:
     return RecruitmentView(
         regions=regions_out,
         roles=roles,
+        member_roles=member_roles,
         channels=channels,
         policy_mode=rec.pay_policy.mode,
         policy_pct_bp=rec.pay_policy.pct_bp,

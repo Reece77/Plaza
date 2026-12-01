@@ -124,6 +124,7 @@ class EventOut(BaseModel):
 class RecruitmentOut(BaseModel):
     regions: list[RegionOut]
     roles: list[OptionOut2]
+    member_roles: list[OptionOut2]  # role is the minimum rank here
     channels: list[OptionOut2]
     policy_mode: str
     policy_pct_bp: int
@@ -319,6 +320,9 @@ def add_recruitment_routes(app: FastAPI, errors: dict[int | str, dict[str, Any]]
                 for r in v.regions
             ],
             roles=[OptionOut2(key=o.key, label=o.label, role=o.role) for o in v.roles],
+            member_roles=[
+                OptionOut2(key=o.key, label=o.label, role=o.role) for o in v.member_roles
+            ],
             channels=[OptionOut2(key=o.key, label=o.label, role=o.role) for o in v.channels],
             policy_mode=v.policy_mode,
             policy_pct_bp=v.policy_pct_bp,

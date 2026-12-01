@@ -19,9 +19,12 @@ test('break away, press Continue, reload the save', async ({ page }) => {
   await page.getByTestId('explain-dirty_cash_cents').click();
   await expect(page.getByTestId('explain-panel')).toContainText('Starting stake');
   await page.keyboard.press('Escape');
+  // PL-M1b: payroll now spends dirty cash each month, so the reload must show the same figure.
+  const cash = await page.getByTestId('dirty-cash').textContent();
+  expect(cash).not.toBe('$100,000.00');
   await page.reload();
   await expect(page.getByTestId('date')).toHaveText('Mar 2006');
-  await expect(page.getByTestId('dirty-cash')).toHaveText('$100,000.00');
+  await expect(page.getByTestId('dirty-cash')).toHaveText(cash ?? '');
   await page.keyboard.press('Control+k');
   await expect(page.getByTestId('palette-input')).toBeVisible();
   await page.keyboard.press('Escape');

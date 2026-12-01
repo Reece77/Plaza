@@ -52,7 +52,7 @@ from plaza.sim.member_views import (
     roster_view,
 )
 from plaza.sim.members import Members
-from plaza.sim.recruitment import Recruitment
+from plaza.sim.recruitment import Recruitment, monthly_payroll_cents
 from plaza.sim.state import PLAYER_ORG_ID, Organisation, SaveInfo, is_active, last_turn
 
 _STATUS: dict[type[SimError], int] = {
@@ -133,6 +133,7 @@ class StateOut(BaseModel):
     dirty_cash_cents: int
     clean_cash_cents: int
     members: int
+    payroll_cents: int  # the month's pay bill (PL-M1b)
     status: Literal["active", "campaign_complete"]
 
 
@@ -260,6 +261,7 @@ def _state(slug: str) -> StateOut:
         dirty_cash_cents=dirty,
         clean_cash_cents=clean,
         members=len(state.sub(Members).active_ids(org.id)),
+        payroll_cents=monthly_payroll_cents(state, org.id),
         status="campaign_complete" if status == "campaign_complete" else "active",
     )
 

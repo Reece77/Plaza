@@ -5,6 +5,7 @@ import { NewGameScreen } from './screens/NewGameScreen';
 import { OverviewScreen } from './screens/OverviewScreen';
 import { PeopleScreen } from './screens/PeopleScreen';
 import { PersonScreen } from './screens/PersonScreen';
+import { RecruitmentScreen } from './screens/RecruitmentScreen';
 import { SavesScreen } from './screens/SavesScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { TerritoryScreen } from './screens/TerritoryScreen';
@@ -22,6 +23,7 @@ export default function App() {
           <Route path="people" element={<PeopleScreen />} />
           <Route path="people/:personId" element={<PersonScreen />} />
           <Route path="territory" element={<TerritoryScreen />} />
+          <Route path="recruitment" element={<RecruitmentScreen />} />
         </Route>
       </Routes>
     </BrowserRouter>

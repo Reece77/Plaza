@@ -5,16 +5,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    5488000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    4512000
    ]
   ],
-  "digest": "3f480d360be0d3d4eae1bd86dfc9df6a90c78a937c22eb7a821db9bbeb91133d",
+  "digest": "d446d0e7b21a71bca217949d4316e5d7eeb092ff5db43d8ec794686e4ff1a562",
   "kpis": [
    [
     1,
@@ -25,18 +31,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      5488000
      ],
      [
       "members",
       9
+     ],
+     [
+      "payroll_cents",
+      376000
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "1c17303e96323d713902d6a24ea40854ceaef6591c7c02c563d382f3b9dd7fbb",
+   "members": "d177a0e734fe65fa5bba952ee81c0d3beab90c9ca02ad9512cf06c3adb8eb8f6",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "1e2f9a94d099d7cb6407e1a6abcbf515235f2d379ec9ecd9c7f7805d68b8b58d",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 11
@@ -47,16 +58,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    976000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    9024000
    ]
   ],
-  "digest": "c62651ca352f9b6f43ed953a9fcaf57f15a3abee818ff45e32dda7f02fb472c4",
+  "digest": "a44062dd39050cf71a6df8e84d6ca000fad77cca1084f1d4ead50114f0756e73",
   "kpis": [
    [
     1,
@@ -67,18 +84,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      976000
      ],
      [
       "members",
       9
+     ],
+     [
+      "payroll_cents",
+      376000
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "b9da739397015e7f91977eb5b27882ac39a0292835cd6064b632cc439f22aa0d",
+   "members": "c18f449104d01f3de8250b270f44c95d0a5e59476bbb2485169e1a754b96e6b0",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "4173d9b70caa142bb05f81de384827e64017861f629732b7c4d79de0eb802591",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 23
@@ -89,16 +111,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    -3536000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    13536000
    ]
   ],
-  "digest": "6420d5be1df4aa7d8dbe35dec1bf84abb28d388e5a08eea90cc4eb89ce3ef2ee",
+  "digest": "ad2111d0f58790bf26502f0cd965022c8476c51a0ccf6b197810b88703f9016a",
   "kpis": [
    [
     1,
@@ -109,18 +137,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      -3536000
      ],
      [
       "members",
       9
+     ],
+     [
+      "payroll_cents",
+      376000
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "61b05d42b7ab9baecae21447de5bb8cde72f33588750f7857ca3e6da02829b89",
+   "members": "b3e6ba0c7baf5c32f075c8466c81ed8d830dfd4d752123a3a04737ec405b469a",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "de4395a8a7bc0f2235e09618730f0cfbb8bb6a1bc9b78aa39b05e7a9f25a798f",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 35
@@ -131,16 +164,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    -7688000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    17688000
    ]
   ],
-  "digest": "ae7034bb6fe92d1ae6a52c44f8f8074fd022d0cb603e1a4a79ed4595d473469a",
+  "digest": "a425e71a532d4cda1cee8fdf710515868c0f16cabc8c209ab8f71bd0b4f99d25",
   "kpis": [
    [
     1,
@@ -151,18 +190,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      -7688000
      ],
      [
       "members",
-      9
+      8
+     ],
+     [
+      "payroll_cents",
+      346000
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "61b9cbf00d913e9cc528efd58c511edef7b8709ee9b8d7a5ae83065101955907",
+   "members": "694892b09bc11a8998ebe74b69024c4e5e49448f93b3d6e2e3a433988f7a4da9",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "0e16e23d9d036972b221c1a673434a425d5afdadfe44d441f1fce09a31014960",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 47
@@ -173,16 +217,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    -11840000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    21840000
    ]
   ],
-  "digest": "ea4da5dae157274b0ecf4b32726a501a5bc02d67a8e5dec3d6d8a3d686a833b5",
+  "digest": "e8963d8ea3e4ece2997d50260e6725414c98843a50c29cec216590aa4443f12e",
   "kpis": [
    [
     1,
@@ -193,18 +243,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      -11840000
      ],
      [
       "members",
-      9
+      8
+     ],
+     [
+      "payroll_cents",
+      346000
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "b76ed4eb72e554176a5cc253dcaf9da4e5d784f5c8ec388dc911da1fd589970c",
+   "members": "b4fafa35fbacf7434f6c2df7d9ed659a4a39add85b0fbc9c342d1d7e4daf9374",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "bd52aea555d4b6444741ab59478d1bf4f6c7304986b126d8947de9b2a3e98ef7",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 59
@@ -215,16 +270,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    -15578000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    25578000
    ]
   ],
-  "digest": "7d115eea9207dfa1b0e0d8bac641a19c594be3c57c92e536f68568d7b8bf5ca3",
+  "digest": "21b73c0e7f5074e34ffd31c34e03b6bd77c0e51fc6b6afd3fdc0bd9c1497731e",
   "kpis": [
    [
     1,
@@ -235,18 +296,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      -15578000
      ],
      [
       "members",
-      9
+      6
+     ],
+     [
+      "payroll_cents",
+      277000
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "84fd1612c9de0cff0e822fa9819a6cd042b58d6b3df25e5b0f5d4fbb82cd98c4",
+   "members": "677fa5a2be97156a00d2d9acb1727db4637745c51ebeb9784cfe40cb5d41f5cd",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "453c1ebf48a671ac8ac9f305166960c267345db9da4e93e027644d180b91a97f",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 71
@@ -257,16 +323,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    -18902000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    28902000
    ]
   ],
-  "digest": "804b62723a67a27dfd7beca6a15241b848680172100d4ba3cc0c012e154ae644",
+  "digest": "b92e34e7101c6d579322cdffe00e8a5932c162cb65f40d49e9da105f140dc2ad",
   "kpis": [
    [
     1,
@@ -277,18 +349,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      -18902000
      ],
      [
       "members",
-      9
+      6
+     ],
+     [
+      "payroll_cents",
+      277000
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "72455776bc831a1a6e559c6a9cb1042b2bbe59b0632f7a42fc46f9a2e4a34047",
+   "members": "c4f9b8964d72d1da6bb925b56118efc5f9c56a6646a9d4fc1b85fb9e87abc4be",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "d45fe76798183193b98dd0e1efb06ff7b80014358acd7f6dc982fd24874e2285",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 83
@@ -299,16 +376,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    -22226000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    32226000
    ]
   ],
-  "digest": "6b25ea296d469eb50ae0e88c503e962c6872a705def0c33d2a3f8fe80574900c",
+  "digest": "56f7c72a6cdeb74dc84833965211190dbab28e7e8a7fbc37924d2071af986a0a",
   "kpis": [
    [
     1,
@@ -319,18 +402,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      -22226000
      ],
      [
       "members",
-      9
+      6
+     ],
+     [
+      "payroll_cents",
+      277000
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "bc567a09d55190c89dda0d633dee76e90042c45544c2664f24470e69a30b32ae",
+   "members": "50675e20d2781087a21880d87c0d34824ee162b304854ac08e9431ea80a37a73",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "605358dd205a25aa30ad14bdfa6c687e2afcdc6d9e839fc9ef7d2aa3e4f39181",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 95
@@ -341,16 +429,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    -25550000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    35550000
    ]
   ],
-  "digest": "1bad757973ff7dfe7e4b7921849a65b7f49f83957000539e2d2e0814e437c1f7",
+  "digest": "e2da5281f07a29cc512453906850d0ae915227191bbdd7c57f1dff09d3664c03",
   "kpis": [
    [
     1,
@@ -361,18 +455,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      -25550000
      ],
      [
       "members",
-      9
+      6
+     ],
+     [
+      "payroll_cents",
+      277000
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "7f0232741cf71d6104b38019af0e093334e29000ed113d1c9960e023bc172063",
+   "members": "9c9d50e07c588210731a3a083ad64585664179ff9474236c9ea5fcb344e55738",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "a53cc252914c8a11060e3c01b3d45987e141a4bc5b76c5f04b6d10cbb2cfb274",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 107
@@ -383,16 +482,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    -28874000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    38874000
    ]
   ],
-  "digest": "edafa1f5fc46c626dfc66b52c608f99f2bc3887718c0eaaed9b4b668db14031d",
+  "digest": "71a4c427acb6b29dbc7b9d4d11f91fdfa6083a37d015b2eab412020442bb1b1c",
   "kpis": [
    [
     1,
@@ -403,18 +508,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      -28874000
      ],
      [
       "members",
-      9
+      6
+     ],
+     [
+      "payroll_cents",
+      277000
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "3ab41a7c7db03d300e22434ae5c14bcba7fab21551315cd8d0e278ab2cfa05af",
+   "members": "c1fa73e7ec66d816b28639eab8ea65c9a0c2d2ac987e4faf3894fb717e437eab",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "8625816c9af6e611b5fc9e3a7fb5d18440ab88579fbd3dfa08f1422a997ec5fd",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 119
@@ -425,16 +535,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    -32198000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    42198000
    ]
   ],
-  "digest": "2d900142dc9b16402aeacc0a3c3a31f861fc44c623b9924a82ae0b1ce98dad09",
+  "digest": "122415459bbffdee3e0d48d0b98576717366c6f19f0b6d35ca002a1151816b34",
   "kpis": [
    [
     1,
@@ -445,18 +561,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      -32198000
      ],
      [
       "members",
-      9
+      6
+     ],
+     [
+      "payroll_cents",
+      277000
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "e66f237306ed1a7e87c2d6bcb8cd91194b046c701e4d1b06a850eec1e0f8674b",
+   "members": "8a4dba6a0397acbcf570bf2ecea5c3c8ecd00516ff2ce8c12d0bcfffac5f9f0b",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "b67f3aaa3bae1b1559d8395cfe888cc6d571c3c4a0867f17aadde53f1513f55e",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 131
@@ -467,16 +588,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    -35372000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    45372000
    ]
   ],
-  "digest": "66c2560e9f7b7726e7d0efe4a073c561f1da9095487d206c05dda71a163d6bc2",
+  "digest": "effb9e9af8639db15cc2553b07bd639dafa5341b70dde5889c3a8786a1db76ca",
   "kpis": [
    [
     1,
@@ -487,18 +614,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      -35372000
      ],
      [
       "members",
-      9
+      5
+     ],
+     [
+      "payroll_cents",
+      227000
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "ed8848e6403e510c33d547af9f99e913117c5b002acde8443928cc9e7d64317e",
+   "members": "212eac5f4bd2b25e48673e3924acf0a27bbe68f2bd4c47424c8bb1bfcb8329b2",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "fc8c2ad0bdca97ffd97dbb2330e3a14aca955eb42e8fc239f40635f55bdb87ff",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 143
@@ -509,16 +641,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    -38096000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    48096000
    ]
   ],
-  "digest": "6b7a37e3c65f965445b784e35e1cd61e05cef5a57baf43631d0e26c780eedc4d",
+  "digest": "288f9b9d0324f3edc00a08647d3673ab7a6a9ae460522933d5c3827c2529b177",
   "kpis": [
    [
     1,
@@ -529,18 +667,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      -38096000
      ],
      [
       "members",
-      9
+      5
+     ],
+     [
+      "payroll_cents",
+      227000
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "6c2587965a01c5cf39727ec308340c9a2e703f2926ffa1d46a4730c4a80acb7e",
+   "members": "7d0bb1130e50a6bbfa2cb2a6cfd7d5051ffd288505a19ce67af9216240232030",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "a3d3e480b72b6028f28ef5e4e117d50d51151e1b7c9cdac81fad54d989b5cc22",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 155
@@ -551,16 +694,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    -40370000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    50370000
    ]
   ],
-  "digest": "af6f987059116a1a7ea952c334a0c633c077d43e46dc325f288256ed852a2047",
+  "digest": "966f9183cb55971f176ac2812b9cb0cfd7c2a52edf8e449c81961df279045348",
   "kpis": [
    [
     1,
@@ -571,18 +720,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      -40370000
      ],
      [
       "members",
-      9
+      4
+     ],
+     [
+      "payroll_cents",
+      137000
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "27bf873e229445bc48a01f1338525126eec7ac7828bf9d00923510c289f00f2a",
+   "members": "1cc208c0d93848af4572b67a09987eeba09c5fc9a90099691eeda7fb888fe546",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "54bfaf389c9fb6b6ff9f53cc72443046737a95eb07c8e677e9a8c74cd77ff63e",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 167
@@ -593,16 +747,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    -41636000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    51636000
    ]
   ],
-  "digest": "968a930905a353167034a4196129398ede6ee83eb61ed4222c00052fe6d16bc8",
+  "digest": "fb2045b66f03f1063defa99ba5f7887e7433af8f83c9cfaa2683209e5233c531",
   "kpis": [
    [
     1,
@@ -613,18 +773,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      -41636000
      ],
      [
       "members",
-      9
+      3
+     ],
+     [
+      "payroll_cents",
+      83000
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "42cfe62e525c576483b448239c9a5d9f54eaf125875e58ef487a3cad06db2720",
+   "members": "0e529fff2b7ef4b91c40304fb4eef384d6b2c580ea55e502b507f7855c414598",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "ce5f08725bc0c38b95213d319a6a179c7dcee11f932951be9de51a9748e0811d",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 179
@@ -635,16 +800,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    -42082000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    52082000
    ]
   ],
-  "digest": "1579d64a6863599f3dca9a2cf2ce79202a6fe6339e51d5a82851bc3773268d4f",
+  "digest": "1696d5bab28141f40a5ca5f2275c46ab7a43af088f0061702dc74b5389257669",
   "kpis": [
    [
     1,
@@ -655,18 +826,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      -42082000
      ],
      [
       "members",
-      9
+      2
+     ],
+     [
+      "payroll_cents",
+      33000
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "7cb62c5922943c3a2fba2c59e389034665b4a1b6a410d65bb8001a7804a9f534",
+   "members": "a59bd6eed00dc3f24aee69c9a62d9526309f88288f35f1ee2d944e6dedf45caf",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "76809175e4d857ff03a5b1115c7010174ef1d83219308cc9a53beb587be0521c",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 191
@@ -677,16 +853,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    -42478000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    52478000
    ]
   ],
-  "digest": "5342ad7133b6e78542ac44b0d362468dc955be4828e91df83d48594f049fec1b",
+  "digest": "63c30acb65dde5cc0cf07227b319ed8fb2a03645ca5bbaf6a6dc235717efc4ec",
   "kpis": [
    [
     1,
@@ -697,18 +879,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      -42478000
      ],
      [
       "members",
-      9
+      2
+     ],
+     [
+      "payroll_cents",
+      33000
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "d0ddc8a4955cb931bcf08d7308316e1350d494803349657d29a9fc98df345ea6",
+   "members": "b729db6b3f87661f14342f1ff8dca23ae02b06a4424cfe4ee6c829f51900d006",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "9028f0affaccc479fef162a23f960384e87202574ae8797d0f7f1a8ebe7815c9",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 203
@@ -719,16 +906,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    -42874000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    52874000
    ]
   ],
-  "digest": "8d1bcec1307acd74abe11fe49022fa9c0e35174938dc9d4acc30e417ce920cf7",
+  "digest": "486ae68dfdd4eae48ef7559badc1649b78ded26c12cebff509c3514ba0a5c3c0",
   "kpis": [
    [
     1,
@@ -739,18 +932,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      -42874000
      ],
      [
       "members",
-      9
+      2
+     ],
+     [
+      "payroll_cents",
+      33000
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "57151f183075851374006c0970b9bee9a642c55ba8dd21bd1b5255d50410fd15",
+   "members": "4fe3b2212494e2314918bd25c771f7cc3daf196a3384f82a4d0d3ec66d6da5ef",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "5db335f414b21718d05fa5169cf442dba35bcdcc4862c13649f937a30dc96f3b",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 215
@@ -761,16 +959,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    -43270000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    53270000
    ]
   ],
-  "digest": "305c75e2c43363c8d98c583ef84622c512c9e54534861f5ec613b33b375c9789",
+  "digest": "60ba3ef22aa1c9290dd2a74fe2d578448ddfb472e26d7926c5f032dddf002f61",
   "kpis": [
    [
     1,
@@ -781,18 +985,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      -43270000
      ],
      [
       "members",
-      9
+      2
+     ],
+     [
+      "payroll_cents",
+      33000
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "a601ce0f804d91b8dca0f1c08af429dbb62713f0dc1f0d9dbe09eec80b6bcea4",
+   "members": "95f4cb6d172a7e505821306f58632c2b3830f20a52635391d717da3f891d028b",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "565a2741a3c35e4232389bcef33d883f309c70eae117a07dfb0b6b24478de758",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 227
@@ -803,16 +1012,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    -43666000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    53666000
    ]
   ],
-  "digest": "ffd6a2e7591d3e9f6b1927f8527d5a95b21d6b51fff8319f4ae01c8ac4a5a8dd",
+  "digest": "0abd7b7fe0b2c2a5329092b1dffa782f2502db4228624f9073bf5e9fd4d8b8da",
   "kpis": [
    [
     1,
@@ -823,18 +1038,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      -43666000
      ],
      [
       "members",
-      9
+      2
+     ],
+     [
+      "payroll_cents",
+      33000
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "68915e255f059116f716ab330a70fab15d22e17b72dfb197ea97d09ce8250106",
+   "members": "b24ae31194184f5b01e49616e3cd91b3e1dbbb8499b8511475714f3eb9126b56",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "d7ca8d698cedaecc706db35120c48f02b7f2cc5d0ec4d1c6792a59598b49fd13",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 239
@@ -845,16 +1065,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    -44062000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    54062000
    ]
   ],
-  "digest": "fc56121bb27d73d52beaef5829aa36f636a326b625da8819a5adb5dcd151c283",
+  "digest": "4aceeda3c623fff8be6b933cc977732cf0284459e7a346310a6f409ffe174445",
   "kpis": [
    [
     1,
@@ -865,18 +1091,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      -44062000
      ],
      [
       "members",
-      9
+      2
+     ],
+     [
+      "payroll_cents",
+      33000
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "67dd006b520d8b1e916b1c43a1fd7c443caf99b81821389603f5897480045161",
+   "members": "d5c48840fb9b246cee4c6bd13c9eea1962edbe2f478af2fa2688f7b1511da65f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "75cea912d7fa5794481e440ab2d4da27347e6593fe34932901b7b0cfb166e321",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 251
@@ -887,16 +1118,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    -44458000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    54458000
    ]
   ],
-  "digest": "299438781f509eaccc5a1a13234ea78431b11f7e6697ec5cf15bfab3b2f5caaf",
+  "digest": "4f1e8b9b9628a6f931e6f4aec81554cde29b511e6d82e58d1e03615c6e95ae0b",
   "kpis": [
    [
     1,
@@ -907,18 +1144,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      -44458000
      ],
      [
       "members",
-      9
+      2
+     ],
+     [
+      "payroll_cents",
+      33000
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "bf79f722c82d3610101fbdfea55e1db39b9c04633f9105c3e8e5a8582af49774",
+   "members": "2c77e9d9f7e8566a9b9afedfac5e36152d34e14ca9e4ad78dfdd8ed5d4300d50",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "20b3d386c3f324b822732451a0d049c065000215c3dab687567e991c967fd6f2",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 263
@@ -929,16 +1171,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    -44788000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    54788000
    ]
   ],
-  "digest": "342c8d306a299c1e9882af960a1651ac8e2daf8aabc167122df637474ce9b525",
+  "digest": "01aed673c1a7cc20f07307891577d05e605f72b44d48359320cd89a8b6cd6b0b",
   "kpis": [
    [
     1,
@@ -949,18 +1197,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      -44788000
      ],
      [
       "members",
-      9
+      1
+     ],
+     [
+      "payroll_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "cb6c864e91622b16b1d20d53748c105fa110b0c57bd9bf7e5b8107dac1e0cee7",
+   "members": "dcc8e8eea13ba13699c9d38d025d3271d3cac1485bb126007470e723cc29d32c",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "c4b636782ae10d1d8718db73adfe4750678fc7164a194b19cb1bd349cdf66028",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 275
@@ -971,16 +1224,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    -44788000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    54788000
    ]
   ],
-  "digest": "c2d985cfdcd4179f7c0bd4ec9b1c93c2dc1d2e2230ee26006e3bc31e8c60f4d7",
+  "digest": "4b63cfa433f0064fcd6929bd018f77cbba35ff0b0dd0670b49f3150b6e5c2075",
   "kpis": [
    [
     1,
@@ -991,18 +1250,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      -44788000
      ],
      [
       "members",
-      9
+      1
+     ],
+     [
+      "payroll_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "6403bae09d34355b3b6f8d33b0ab145375d8744cf78275459799e8cae1b9a628",
+   "members": "ec61863e62d8f3a305050dbe7eda32623013bb75384fc5e027932fe53bdd6715",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "c4b636782ae10d1d8718db73adfe4750678fc7164a194b19cb1bd349cdf66028",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 287
@@ -1013,16 +1277,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    -44788000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    54788000
    ]
   ],
-  "digest": "d6438d0bf5c7978f72ab93f7146e061839a15f6540b31e78c2a922844b94aa2b",
+  "digest": "18793d7f239a79882c9c18c9f544b3be11ba749a2f4c0ebfaaa7448c819ca055",
   "kpis": [
    [
     1,
@@ -1033,18 +1303,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      -44788000
      ],
      [
       "members",
-      9
+      1
+     ],
+     [
+      "payroll_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "25d09dcd80176985a295f2d5be0fd84ebb5da95aa274279fc8dc3ad842b44355",
+   "members": "84531173a39a548f201c21f624320b254a3c30089d21d48f5fcb32b7308da5e0",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "c4b636782ae10d1d8718db73adfe4750678fc7164a194b19cb1bd349cdf66028",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 299
@@ -1055,16 +1330,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    -44788000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    54788000
    ]
   ],
-  "digest": "158e8d5c6faeef282419814452673ca0d31606001609acb3100f6c44e6eebc85",
+  "digest": "0065d51abc1795e3290262ced315f4a38dd3793295b9e9fa9941d7128e602ee8",
   "kpis": [
    [
     1,
@@ -1075,18 +1356,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      -44788000
      ],
      [
       "members",
-      9
+      1
+     ],
+     [
+      "payroll_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "3cc845b957cb5139e0b20cd447dde329ba13927db449f55fc831d0befb0b66a3",
+   "members": "ae5b5d6e3b6b918aede8a4fb5de04cedda5eb3c4a25faabfed81111e521a9f80",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "c4b636782ae10d1d8718db73adfe4750678fc7164a194b19cb1bd349cdf66028",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 311
@@ -1097,16 +1383,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    -44788000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    54788000
    ]
   ],
-  "digest": "c7264de604951d319b7e00d0341528e168f8f173013fc894f9e8e7191feceab6",
+  "digest": "89673c35c4c195b4a5f2910d992f7b3ebd2078124d046e6ed6b186877ac3e132",
   "kpis": [
    [
     1,
@@ -1117,18 +1409,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      -44788000
      ],
      [
       "members",
-      9
+      1
+     ],
+     [
+      "payroll_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "83e9ea0fe50ed1dd0ade2a0bdb66786456826912b748f86f55221cbeacb6b757",
+   "members": "79a9b6589f02a13dcf6593846bc2c71df2e2f7d23cdb1437ee960cde130355c4",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "c4b636782ae10d1d8718db73adfe4750678fc7164a194b19cb1bd349cdf66028",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 323
@@ -1139,16 +1436,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    -44788000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    54788000
    ]
   ],
-  "digest": "ee275e9a0c680d79aebbab6784ee0874c725dd4b236e99029a6f35d038b4b523",
+  "digest": "3008acec3c6ce0706e7acd2ece9720fb468581ac642d34f87a7bae6ead9266f2",
   "kpis": [
    [
     1,
@@ -1159,18 +1462,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      -44788000
      ],
      [
       "members",
-      9
+      1
+     ],
+     [
+      "payroll_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "a915341f1d490c675135fc68f3dea38e9106d73dfc6e65ecf48a5b63f05a608b",
+   "members": "174241c5b5624115fa83290f811895141d1be16ce03d1788daa54232d9fb9004",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "c4b636782ae10d1d8718db73adfe4750678fc7164a194b19cb1bd349cdf66028",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 335
@@ -1181,16 +1489,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    -44788000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    54788000
    ]
   ],
-  "digest": "266654cc3e973e2135c51b19ae432e64c948a9a168a9ce1d6cac3a3c77c4c53a",
+  "digest": "6466673e17393de2e75e299b3a4b041e2a13cccac4f7b64a6f4988141649d6e0",
   "kpis": [
    [
     1,
@@ -1201,18 +1515,23 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      -44788000
      ],
      [
       "members",
-      9
+      1
+     ],
+     [
+      "payroll_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "ef818fbe400a2ee5b87898032f031346e975f80b0aeac3b38b2971fa8e8401c2",
+   "members": "6a21193435cd0e51ea45fc7bad5dd9864aedbfb1c38b02172d3d3387f616835c",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "c4b636782ae10d1d8718db73adfe4750678fc7164a194b19cb1bd349cdf66028",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c"
   },
   "turn": 347
@@ -1223,16 +1542,22 @@
     1,
     "D1000_cash",
     "USD",
-    10000000
+    -44788000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    54788000
    ]
   ],
-  "digest": "861d45087ac43b63973bff0432e7ebb276c1a7bf35f6290649281e7d840a52b8",
+  "digest": "b01c2682c39d2dccbfbc810e62a785b029c2656925b64a39c4d8179f5939a571",
   "kpis": [
    [
     1,
@@ -1243,25 +1568,30 @@
      ],
      [
       "dirty_cash_cents",
-      10000000
+      -44788000
      ],
      [
       "members",
-      9
+      1
+     ],
+     [
+      "payroll_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
-   "members": "9c9ba10661ab1a266e0545b33078e3761afcf1f89a141a8d51b5f3f90403f2a8",
+   "members": "f624f29f3ac991c4e69b00e75d095b626b81b6fad67ef83ba2c94d1635a6d338",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "c4b636782ae10d1d8718db73adfe4750678fc7164a194b19cb1bd349cdf66028",
    "save": "2997f41c60bc943d3bbec08e0b876712aa8e888935fc06ba792d9a4b66bf3e96"
   },
   "turn": 359
  },
  {
   "final_turn": 360,
-  "sha256": "98542c82f3d8f4b03e37092e8af278e2903d6dce1a4546c927834a1c333349ad",
+  "sha256": "e54c8d187e8a0248ee068fb9d40c95026f1f269234f20b8e14dc0db29bba44c0",
   "status": "campaign_complete"
  }
 ]
