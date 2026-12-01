@@ -86,7 +86,7 @@ All seven defaults below are accepted: cells and regions unlock at 20 members; t
    - *Default:* follow the spec: crews from the start, cells and regions at 20 active members (`org.cells_unlock_members`, a balance key). The starting cell leader leads a crew until then.
    - *Alternative:* cells from the start (the cell leader leads one), regions at 20.
 2. **The compartmentalisation model** (new design; the reuse map names it, nothing specifies it). Three levels per cell (`open`, `standard`, `tight`); exposure as the share of the organisation a member can name, as sub-task 6 defines; coordination as overhead hours that add strain, slow learning and, from PL-M3b and PL-M3c, cut output through `coordination_bp`.
-   - *Default:* as written, recorded as new ADR PL-0012 (or PL-0013 if the proposed product-quantities ADR takes 0012).
+   - *Default:* as written, recorded as new ADR PL-0013 (or PL-0013 if the proposed product-quantities ADR takes 0012).
    - Should exposure later also count sites, routes and plazas a cell works? *Default:* yes, appended by PL-M3a-c when those exist, without changing the member part.
 3. **Seats whose systems are not built.** The chief accountant and head of logistics have nothing to act on until PL-M4 and PL-M3c.
    - *Default:* all four seats open from stage 1, appointable and scored now; those two have no effect and no authority until their milestones, which add them as data. The second-in-command and head of security have the effects and authority in sub-task 7.

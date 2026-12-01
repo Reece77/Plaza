@@ -3,7 +3,7 @@
 In order: members who left lose their places (from PL-M1b), seat holders with authority act
 (`plaza.sim.seat_rules`, stream `seat_act`), then each member's supervisor terms and
 coordination overhead are worked out for the members' month: M_growth as sim-core's
-`mentoring` map and the overhead as extra hours (ADR PL-0012). After the members' month the
+`mentoring` map and the overhead as extra hours (ADR PL-0013). After the members' month the
 reorganisation nudges are cleared: morale, which applies them, arrives with PL-M1b (Reece's
 decision 6).
 """

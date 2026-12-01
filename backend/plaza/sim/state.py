@@ -48,7 +48,7 @@ class Organisation:
 
 @dataclass(frozen=True, slots=True)
 class CellLevels:
-    """Each cell's compartment level (ADR PL-0012): (unit id, level), sorted by unit id. A
+    """Each cell's compartment level (ADR PL-0013): (unit id, level), sorted by unit id. A
     cell missing here is at the data's default level."""
 
     levels: tuple[tuple[int, str], ...] = ()

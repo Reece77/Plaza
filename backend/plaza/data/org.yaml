@@ -1,4 +1,4 @@
-# The organisation's structure (spec 3, 5.2; PL-M2; ADR PL-0012). Validated by
+# The organisation's structure (spec 3, 5.2; PL-M2; ADR PL-0013). Validated by
 # plaza.sim.org_data.OrgData.
 #
 # Unit kinds:
@@ -30,7 +30,7 @@ unit_kinds:
     zone: true
     unlock: cells
 
-# Compartment levels, loosest first (ADR PL-0012). What a cell's members can name beyond
+# Compartment levels, loosest first (ADR PL-0013). What a cell's members can name beyond
 # their own cell, its leader and the chain of command above it:
 compartment_levels:
   - { key: open, label: Open, summary: "Members know the members of the cells beside theirs." }

@@ -17,6 +17,7 @@ The PL ADRs are the design pack's "Plaza ADRs PL-0001 to PL-0008 v0.1" document 
 | [PL-0011](PL-0011-setting-decisions.md) | Setting decisions (questions 1-20) | Accepted |
 | [PL-0009](PL-0009-rng-streams.md) | Plaza's stream table, 20-36 | Accepted |
 | [PL-0010](PL-0010-conflict-resolution.md) | Conflict resolved abstractly, month by month | Accepted |
+| [PL-0013](PL-0013-compartmentalisation.md) | Compartmentalisation against coordination (PL-M2; not part of the pack) | Accepted 2026-12-01 |
 
 ## Inherited
 

@@ -1,4 +1,4 @@
-"""Schemas for the organisation's structure and seats (PL-M2; spec 3, 11.2; ADR PL-0012).
+"""Schemas for the organisation's structure and seats (PL-M2; spec 3, 11.2; ADR PL-0013).
 
 Data files: `org.yaml` (unit kinds and compartment levels) and `seats.yaml` (the four seats,
 sim-core's `SeatSchema` narrowed to Plaza's words). Balance sections: `org` (sim-core's

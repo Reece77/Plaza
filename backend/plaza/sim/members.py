@@ -199,7 +199,7 @@ def work_month(person: Person, data: GameData, overhead_bp: int = 0) -> WorkMont
     share, of which `members.substantive_share` is substantive work in the role (the learning
     term, spec 5.3). With no areas, the hours fall outside any area.
 
-    From PL-M2 a member's coordination overhead (`overhead_bp` of those hours; ADR PL-0012)
+    From PL-M2 a member's coordination overhead (`overhead_bp` of those hours; ADR PL-0013)
     is added to the month's hours (strain) and taken from its substantive hours (learning)."""
     members = data.balance.members
     capacity = monthly_capacity_tenths(person, data.balance)

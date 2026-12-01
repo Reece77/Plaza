@@ -1,4 +1,4 @@
-"""The organisation's structure (PL-M2; spec 3, 11.2; ADR PL-0012): crews, cells and regions
+"""The organisation's structure (PL-M2; spec 3, 11.2; ADR PL-0013): crews, cells and regions
 on sim-core's `simcore.org`, each leader's span and quality, seats and their effects,
 compartmentalisation (exposure) against coordination (overhead).
 
@@ -166,7 +166,7 @@ def _chain_leaders(view: OrgView, unit_id: int) -> set[int]:
 
 
 def known_by(view: OrgView, levels: CellLevels, default: str) -> dict[int, frozenset[int]]:
-    """Whom each active member can name (ADR PL-0012), themselves left out.
+    """Whom each active member can name (ADR PL-0013), themselves left out.
 
     - The leader knows everyone.
     - A member outside every cell (the open core: the root, crews at the root, regions)
@@ -238,7 +238,7 @@ def overhead_bp(
     view: OrgView | None = None,
     terms: Mapping[int, ManagerTerms] | None = None,
 ) -> dict[int, int]:
-    """Each member's coordination overhead (ADR PL-0012): the share of their month lost to
+    """Each member's coordination overhead (ADR PL-0013): the share of their month lost to
     secrecy and depth, in basis points. A cell's level (cut by the head of security's
     effect), plus each layer of command between the member and the leader, plus each report
     their supervisor carries above the span limit; capped. The leader's is 0."""

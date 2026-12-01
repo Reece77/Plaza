@@ -3,7 +3,7 @@
 
 The cash KPIs (PL-M0): a `LedgerKpiProvider` (sim-core 0.4) reading the month's closing
 balances, which the snapshot phase passes to `build_snapshot`. The members KPI (PL-M1a):
-active headcount, read from the state. The coordination KPI (PL-M2; ADR PL-0012): the
+active headcount, read from the state. The coordination KPI (PL-M2; ADR PL-0013): the
 organisation's mean coordination factor, which production and logistics multiply onto output
 from PL-M3b and PL-M3c.
 """

@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
+from simcore.actions import action_payload
 from simcore.kernel.calendar import format_turn
 from simcore.kernel.rng import MAX_SEED
 from simcore.state import CoreState
@@ -33,19 +34,27 @@ from plaza.db.models import (
     SaveMetaRow,
     TurnSnapshotRow,
 )
+from plaza.db.org_io import log_decision
 from plaza.db.state_io import (
     META_ID,
     Balances,
     insert_new,
     ledger_balances,
     load_state,
+    write_current,
     write_turn,
 )
 from plaza.sim.data_models import GameData
 from plaza.sim.decisions import Decisions
-from plaza.sim.errors import InvalidSaveNameError, SaveExistsError, SaveNotFoundError
+from plaza.sim.errors import (
+    GameOverError,
+    InvalidSaveNameError,
+    SaveExistsError,
+    SaveNotFoundError,
+)
+from plaza.sim.org_actions import OrgAction, apply_action
 from plaza.sim.setup import new_game
-from plaza.sim.state import PLAYER_ORG_ID
+from plaza.sim.state import PLAYER_ORG_ID, is_active
 from plaza.sim.streams import rng_factory
 from plaza.sim.turn import advance_turn
 
@@ -173,6 +182,23 @@ def run_turn(path: Path, data: GameData, decisions: Decisions | None = None) -> 
             path, result.new_state.turn, backups.keep_periodic, suffix=SAVE_SUFFIX
         )
     return result
+
+
+def run_action(path: Path, data: GameData, action: OrgAction) -> CoreState:
+    """Apply one player action at once (TST ADR-0014) and log it, in one transaction under
+    the save's write lock. A refused action raises and writes nothing."""
+
+    def persist(session: Session) -> CoreState:
+        state = load_state(session)
+        if not is_active(state):
+            raise GameOverError("the campaign has ended")
+        new = apply_action(state, action, data)
+        write_current(session, new)
+        log_decision(session, state.turn, action.kind, action_payload(action))
+        return new
+
+    with LOCKS.exclusive(path):
+        return run_in_transaction(_sessions(path), persist)
 
 
 def list_saves(save_dir: Path) -> list[SaveSummary]:

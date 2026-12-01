@@ -132,7 +132,7 @@ members: # Plaza's own member rules (PL-M1a brief, sub-tasks 4-5)
     enforcer: 0.85
     lookout: 0.85
   substantive_share: 0.6 # share of a month's hours that is substantive work in the role (learn(h))
-org: # the organisation's structure (PL-M2; TST formulas.md 13 via sim-core simcore.org; ADR PL-0012)
+org: # the organisation's structure (PL-M2; TST formulas.md 13 via sim-core simcore.org; ADR PL-0013)
   cells_unlock_members: 20 # active members (the leader included) from which cells and regions can be created (spec 3, stage 2; Reece's decision 1)
   span_base: 5 # reports; span limit L = span_base + floor(leadership / span_per_leadership) (13.2)
   span_per_leadership: 4 # attribute points of leadership per extra report in L (13.2)
@@ -156,7 +156,7 @@ org: # the organisation's structure (PL-M2; TST formulas.md 13 via sim-core simc
   layer_overhead_bp: 200 # bp of a member's month per layer of command between them and the leader (coordination)
   overspan_overhead_bp: 300 # bp of a member's month per report their supervisor has above the span limit
   max_overhead_bp: 3000 # bp; a member's coordination overhead never exceeds this
-compartments: # each cell level's coordination overhead (ADR PL-0012); placeholders until PL-M10
+compartments: # each cell level's coordination overhead (ADR PL-0013); placeholders until PL-M10
   open: { overhead_bp: 200 } # bp of each cell member's month spent on coordination
   standard: { overhead_bp: 500 }
   tight: { overhead_bp: 1000 }
