@@ -1,13 +1,29 @@
-import { Anchor, Badge, Card, Group, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core';
+import {
+  Alert,
+  Anchor,
+  Badge,
+  Button,
+  Card,
+  Group,
+  Select,
+  SimpleGrid,
+  Stack,
+  Table,
+  Text,
+  Title,
+} from '@mantine/core';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { StrainMeter } from '../components/StrainMeter';
 import { AttributeRange } from '../core/components/AttributeRange';
 import { LoadError, Loading } from '../core/components/ScreenState';
 import { byStrength } from '../core/lib/attr';
-import { usePerson, type AttrRange } from '../lib/api';
+import { formatMoney } from '../core/lib/format';
+import { useAct, usePerson, useRecruitment, type AttrRange, type MemberSummary } from '../lib/api';
 
 // Person (spec 17; PL-M1a): one member as the organisation knows them. Attributes are
-// revealed ranges; potential is a phrase. Nothing hidden reaches this screen (SC-0008).
+// revealed ranges; potential is a phrase. Nothing hidden reaches this screen (SC-0008). From
+// PL-M1b: pay, morale as a band, region, sponsor, and the promote and change-role actions.
 
 const GROUPS: readonly { key: string; label: string }[] = [
   { key: 'operations', label: 'Operations' },
@@ -34,6 +50,56 @@ function AttrTable({ title, rows }: { title: string; rows: readonly AttrRange[] 
           ))}
         </Table.Tbody>
       </Table>
+    </Card>
+  );
+}
+
+/** Promote and change role (PL-M1b): immediate actions; the server checks every rule. */
+function MemberActions({ slug, member }: { slug: string; member: MemberSummary }) {
+  const act = useAct(slug);
+  const rec = useRecruitment(slug);
+  const [role, setRole] = useState<string | null>(null);
+  const roles = (rec.data?.member_roles ?? []).filter((r) => r.key !== member.role);
+  return (
+    <Card withBorder padding="sm">
+      <Text fw={600} size="sm" mb={4}>
+        Rank and role
+      </Text>
+      <Group align="flex-end">
+        <Button
+          variant="light"
+          onClick={() => act.mutate({ kind: 'promote', person_id: member.id })}
+          loading={act.isPending}
+          data-testid="promote"
+        >
+          Promote
+        </Button>
+        <Select
+          label="New role"
+          data={roles.map((r) => ({ value: r.key, label: r.label }))}
+          value={role}
+          onChange={setRole}
+          w={200}
+          data-testid="role-select"
+        />
+        <Button
+          variant="light"
+          disabled={!role}
+          onClick={() =>
+            act.mutate({ kind: 'change_role', person_id: member.id, role: role ?? '' })
+          }
+        >
+          Change role
+        </Button>
+      </Group>
+      <Text size="xs" c="dimmed" mt={4}>
+        Pay follows the pay policy for the new rank or role at once.
+      </Text>
+      {act.error && (
+        <Alert color="red" variant="light" mt="xs" data-testid="action-error">
+          {act.error.message}
+        </Alert>
+      )}
     </Card>
   );
 }
@@ -73,11 +139,29 @@ export function PersonScreen() {
         <Text size="sm">Rating: {s.rating.toFixed(1)}</Text>
         <Text size="sm">Strongest: {top.map((r) => r.label).join(', ')}</Text>
       </Group>
+      {!s.is_leader && (
+        <Group gap="xl">
+          <Text size="sm">
+            Pay: <b data-testid="pay">{formatMoney(s.pay_monthly_cents)}</b> a month
+          </Text>
+          <Text size="sm">
+            Morale: <b data-testid="morale">{s.morale_band ?? '—'}</b>
+          </Text>
+          <Text size="sm">Region: {s.region_label}</Text>
+          <Text size="sm" data-testid="sponsor">
+            Sponsor: {s.sponsor_name ?? 'none (a founding member of the crew)'}
+          </Text>
+          <Text size="sm" data-testid="rank">
+            Rank: {s.rank_label}
+          </Text>
+        </Group>
+      )}
       <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }}>
         {GROUPS.map((g) => (
           <AttrTable key={g.key} title={g.label} rows={all.filter((r) => r.group === g.key)} />
         ))}
       </SimpleGrid>
+      {!s.is_leader && <MemberActions slug={slug} member={s} />}
       <Card withBorder padding="sm">
         <Text fw={600} size="sm" mb={4}>
           Profile

@@ -22,9 +22,10 @@ NEW = {
 
 
 def act(client: TestClient, **body: object) -> dict:  # type: ignore[type-arg]
+    """One action through PL-M1b's shared endpoint, then the organisation as it stands."""
     r = client.post("/api/saves/org/actions", json=body)
     assert r.status_code == 200, r.json()
-    return r.json()  # type: ignore[no-any-return]
+    return client.get("/api/saves/org/organisation").json()  # type: ignore[no-any-return]
 
 
 def test_structure_through_the_api(save_dir: Path, data: GameData) -> None:
@@ -56,7 +57,7 @@ def test_action_errors(save_dir: Path) -> None:
     assert missing.status_code == 404 and missing.json()["code"] == "unknown_unit"
     seat = client.post("/api/saves/org/actions", json={"kind": "vacate_seat", "seat": "nope"})
     assert seat.status_code == 404 and seat.json()["code"] == "unknown_seat"
-    bad = client.post("/api/saves/org/actions", json={"kind": "promote", "person_id": 3})
+    bad = client.post("/api/saves/org/actions", json={"kind": "teleport", "person_id": 3})
     assert bad.status_code == 422
 
 
@@ -97,3 +98,27 @@ def test_seats_show_fit_bands_only(save_dir: Path, data: GameData) -> None:
     assert s is not None
     for value in (s, e):
         assert repr(value) not in text and f"{value:.4f}" not in text
+
+
+def test_plans_through_the_api(save_dir: Path) -> None:
+    client = TestClient(create_app())
+    client.post("/api/saves", json=NEW)
+    act(client, kind="create_unit", unit_kind="crew", name="Crew A")
+    act(client, kind="move_member", person_id=2, unit_id=1)
+    org = act(client, kind="set_unit_leader", unit_id=1, person_id=2)
+    assert org["plan_owners"] == [2]
+    assert "courier" in [r["key"] for r in org["plan_roles"]]
+    assert "lieutenant" not in [r["key"] for r in org["plan_roles"]]
+    org = act(client, kind="open_plan", owner_id=2, role="courier", target=2, ratio_bp=12000)
+    plan = org["plans"][0]
+    assert (plan["owner_name"], plan["unit_id"], plan["hired"], plan["last_activity"]) == (
+        org["people"][1]["name"],
+        1,
+        0,
+        None,
+    )
+    client.post("/api/saves/org/advance")
+    plan = client.get("/api/saves/org/organisation").json()["plans"][0]
+    assert plan["last_activity"] and "opened a new search" in plan["last_activity"]
+    org = act(client, kind="close_plan", plan_id=1)
+    assert org["plans"] == []

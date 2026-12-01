@@ -439,6 +439,104 @@ function CreateUnit({ org, act, busy }: { org: Organisation; act: Act; busy: boo
   );
 }
 
+// --- recruitment plans (sub-task 9) ---------------------------------------------------------
+
+function Plans({ org, act, busy }: { org: Organisation; act: Act; busy: boolean }) {
+  const [owner, setOwner] = useState<string | null>(null);
+  const [role, setRole] = useState<string | null>(null);
+  const [target, setTarget] = useState<number>(2);
+  const [ratio, setRatio] = useState<number>(100);
+  const [channel, setChannel] = useState<string | null>('vouched');
+  const units = new Map(org.units.map((u) => [u.id, u]));
+  return (
+    <Card withBorder data-testid="plans">
+      <Title order={4} mb="xs">
+        Recruitment plans
+      </Title>
+      <Text size="xs" c="dimmed" mb="xs">
+        A crew or cell leader, or the second-in-command, works a plan each month: opens a search in
+        the unit&apos;s region, meets the best recruits and makes offers. Hires join the unit.
+      </Text>
+      {org.plans.length === 0 ? (
+        <Text size="sm" c="dimmed">
+          No plans.
+        </Text>
+      ) : (
+        <Stack gap={4}>
+          {org.plans.map((p) => (
+            <Group key={p.id} justify="space-between" data-testid="plan-row">
+              <Text size="sm">
+                {p.owner_name}: {p.hired} of {p.target} {p.role_label.toLowerCase()}
+                {p.unit_id !== null ? ` for ${units.get(p.unit_id)?.name ?? 'a unit'}` : ''} ·{' '}
+                {p.status}
+                {p.last_activity ? ` · last month ${p.last_activity}` : ''}
+              </Text>
+              <Button
+                size="xs"
+                variant="default"
+                disabled={busy}
+                onClick={() => act({ kind: 'close_plan', plan_id: p.id })}
+              >
+                Close
+              </Button>
+            </Group>
+          ))}
+        </Stack>
+      )}
+      <Group align="flex-end" gap="xs" mt="sm">
+        <Select
+          label="Delegate"
+          data-testid="plan-owner"
+          data={org.plan_owners.map((id) => ({ value: String(id), label: nameOf(org, id) }))}
+          value={owner}
+          onChange={setOwner}
+          placeholder={org.plan_owners.length ? undefined : 'No leaders yet'}
+          w={180}
+        />
+        <Select
+          label="Role"
+          data-testid="plan-role"
+          data={org.plan_roles.map((r) => ({ value: r.key, label: r.label }))}
+          value={role}
+          onChange={setRole}
+          w={170}
+        />
+        <NumberInput
+          label="Recruits"
+          min={1}
+          value={target}
+          onChange={(v) => setTarget(Number(v))}
+          w={90}
+        />
+        <NumberInput
+          label="Offer (% of ask)"
+          min={1}
+          value={ratio}
+          onChange={(v) => setRatio(Number(v))}
+          w={130}
+        />
+        <Select label="Channel" data={org.channels} value={channel} onChange={setChannel} w={120} />
+        <Button
+          data-testid="plan-submit"
+          disabled={busy || owner === null || role === null}
+          onClick={() =>
+            act({
+              kind: 'open_plan',
+              owner_id: Number(owner),
+              role: role ?? '',
+              target,
+              ratio_bp: ratio * 100,
+              channel: channel ?? 'vouched',
+            })
+          }
+        >
+          Open plan
+        </Button>
+      </Group>
+    </Card>
+  );
+}
+
 // --- the leadership panel ----------------------------------------------------------------
 
 function SeatCard({ seat, act, busy }: { seat: Seat; act: Act; busy: boolean }) {
@@ -598,6 +696,7 @@ export function OrganisationScreen() {
       </Group>
       <Stack mt="md">
         <CreateUnit org={o} act={act} busy={busy} />
+        <Plans org={o} act={act} busy={busy} />
         <Title order={3}>Leadership</Title>
         <SimpleGrid cols={{ base: 1, md: 2 }}>
           {seats.data.map((s) => (

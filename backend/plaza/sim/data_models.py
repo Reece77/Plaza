@@ -37,6 +37,14 @@ from plaza.sim.org_data import (
     Seats,
     SeatsBalance,
 )
+from plaza.sim.recruit_data import (
+    ChannelDef,
+    DesertionBalance,
+    HiringBalance,
+    MoraleBalance,
+    PayBalance,
+    RegionsBalance,
+)
 from plaza.sim.world_data import (
     WORLD_SECTIONS,
     Agencies,
@@ -264,6 +272,12 @@ class Balance(_Strict):
     reveal: RevealBalance
     strain: StrainBalance
     members: MembersBalance
+    regions: RegionsBalance  # PL-M1b: recruitment and pay regions
+    pay: PayBalance
+    hiring: HiringBalance
+    channels: dict[str, ChannelDef] = Field(min_length=1)
+    morale: MoraleBalance
+    desertion: DesertionBalance
     org: OrgBalance
     compartments: CompartmentsBalance
     seats: SeatsBalance
@@ -615,11 +629,46 @@ def check_consistency(data: GameData) -> None:
         for k in (members.work_share.model_extra or {})
         if k not in role_keys
     ]
+    problems += _recruitment_problems(data)
     problems += _org_problems(data, skills, ranks)
     if sorted(bal.reveal.strength) != sorted(REVEAL_ACTIONS):  # also checked by sim-core
         problems.append("reveal.strength must define every knowledge action")
     if problems:
         raise InvalidDataError("; ".join(problems))
+
+
+def _recruitment_problems(data: GameData) -> list[str]:
+    """PL-M1b's checks across sections: regions are zones, every paid rank has a rate, roles
+    and ranks named in pay, hiring, channels and morale exist."""
+    bal, roles = data.balance, data.roles
+    problems: list[str] = []
+    zones = {z.id for z in data.plazas.zones}
+    problems += [
+        f"regions: unknown zone {r.zone!r}" for r in bal.regions.zones if r.zone not in zones
+    ]
+    paid = [r.key for r in roles.ranks if not r.leader_only]
+    if sorted(bal.pay.rank_rate_cents) != sorted(paid):
+        problems.append(f"pay.rank_rate_cents must define exactly {paid}")
+    role_keys = {r.key for r in roles.roles if not r.leader_only}
+    problems += [
+        f"pay.role_factor_bp: unknown role {k!r}"
+        for k in bal.pay.role_factor_bp
+        if k not in role_keys
+    ]
+    problems += [
+        f"hiring.rank_mix: unknown rank {k!r}" for k in bal.hiring.rank_mix if k not in paid
+    ]
+    problems += [
+        f"channels.{key}: unknown role {c.role!r}"
+        for key, c in bal.channels.items()
+        if c.role is not None and c.role not in role_keys
+    ]
+    problems += [
+        f"morale.prospects_levels: unknown rank {k!r}"
+        for k in bal.morale.prospects_levels
+        if k not in paid
+    ]
+    return problems
 
 
 def _org_problems(data: GameData, skills: set[str], ranks: tuple[str, ...]) -> list[str]:

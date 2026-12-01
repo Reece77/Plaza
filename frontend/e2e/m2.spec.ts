@@ -11,8 +11,8 @@ test('organisation: cells diagram, units and seats', async ({ page }) => {
   await expect(page.getByTestId('date')).toHaveText('Jan 2006');
   await expect(page.getByTestId('coordination')).toHaveText(/%$/);
 
-  // The fourth screen in the navigation, by its number key.
-  await page.keyboard.press('4');
+  // The fifth screen in the navigation (after PL-M1b's Recruitment), by its number key.
+  await page.keyboard.press('5');
   await expect(page.getByRole('heading', { name: 'Organisation' })).toBeVisible();
   await expect(page.getByTestId('org-summary')).toContainText('9 members');
   await expect(page.getByTestId('org-box')).toHaveCount(1);
@@ -38,6 +38,14 @@ test('organisation: cells diagram, units and seats', async ({ page }) => {
     'no leader',
   );
 
+  // The crew's leader runs a recruitment plan for couriers (delegated recruitment).
+  await page.getByTestId('plan-owner').click();
+  await page.getByRole('option').first().click();
+  await page.getByTestId('plan-role').click();
+  await page.getByRole('option', { name: 'Courier and driver' }).click();
+  await page.getByTestId('plan-submit').click();
+  await expect(page.getByTestId('plan-row')).toHaveCount(1);
+
   // A second-in-command with authority.
   const seat = page.getByTestId('seat-second_in_command');
   await expect(seat.getByTestId('seat-holder')).toHaveText('Vacant');
@@ -47,7 +55,12 @@ test('organisation: cells diagram, units and seats', async ({ page }) => {
   await expect(seat.getByTestId('seat-holder')).not.toHaveText('Vacant');
   await expect(seat.getByTestId('seat-fit')).toHaveText(/weak|fair|good|strong/);
   await seat.getByTestId('authority-second_in_command').check();
+  // Wait for the save itself: the switch shows checked before the server has answered.
+  const saved = page.waitForResponse(
+    (r) => r.url().endsWith('/actions') && r.request().method() === 'POST',
+  );
   await seat.getByTestId('authority-save-second_in_command').click();
+  expect((await saved).ok()).toBe(true);
   await expect(seat.getByTestId('authority-second_in_command')).toBeChecked();
   await expect(page.locator('body')).not.toContainText(/informant|mistake/i);
 
@@ -56,4 +69,5 @@ test('organisation: cells diagram, units and seats', async ({ page }) => {
   await expect(page.getByTestId('date')).toHaveText('Feb 2006');
   await page.getByRole('link', { name: 'Organisation' }).click();
   await expect(page.getByTestId('org-box')).toHaveCount(2);
+  await expect(page.getByTestId('plan-row')).toContainText('last month opened a new search');
 });

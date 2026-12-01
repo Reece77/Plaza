@@ -58,6 +58,7 @@ export function useAdvance(slug: string) {
       client.setQueryData(['state', slug], state);
       void client.invalidateQueries({ queryKey: ['explain', slug] });
       void client.invalidateQueries({ queryKey: ['people', slug] });
+      void client.invalidateQueries({ queryKey: ['recruitment', slug] });
       void client.invalidateQueries({ queryKey: ['organisation', slug] });
       void client.invalidateQueries({ queryKey: ['seats', slug] });
       void client.invalidateQueries({ queryKey: ['saves'] });
@@ -123,11 +124,66 @@ export const usePerson = (slug: string, personId: number) =>
       ),
   });
 
-// PL-M2: the organisation's structure and seats, and the player's actions on them.
+// PL-M1b: recruitment, pay and the player's immediate actions.
+export type RecruitmentData = Schemas['RecruitmentOut'];
+export type Recruit = Schemas['RecruitOut'];
+export type Pool = Schemas['PoolOut'];
+export type Offer = Schemas['OfferOut'];
+export type OfferHint = Schemas['OfferHintOut'];
+export type ActionBody =
+  | Schemas['OpenSearchIn']
+  | Schemas['CloseSearchIn']
+  | Schemas['MeetIn']
+  | Schemas['CheckIn']
+  | Schemas['MakeOfferIn']
+  | Schemas['WithdrawOfferIn']
+  | Schemas['SetPayPolicyIn']
+  | Schemas['PromoteIn']
+  | Schemas['ChangeRoleIn'];
+
+export const useRecruitment = (slug: string) =>
+  useQuery({
+    queryKey: ['recruitment', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/recruitment', { params: { path: { slug } } })),
+  });
+
+export const useOfferHint = (slug: string, candidateId: number, monthlyCents: number) =>
+  useQuery({
+    queryKey: ['offer-hint', slug, candidateId, monthlyCents],
+    enabled: candidateId > 0 && monthlyCents > 0,
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/api/saves/{slug}/recruitment/offer-hint', {
+          params: {
+            path: { slug },
+            query: { candidate_id: candidateId, monthly_cents: monthlyCents },
+          },
+        }),
+      ),
+  });
+
+/** One immediate action (TST ADR-0014): every screen that shows its effects refetches. */
+export function useAct(slug: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: ActionBody) =>
+      unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
+    onSettled: () => {
+      for (const key of ['recruitment', 'people', 'state', 'offer-hint', 'organisation', 'seats']) {
+        void client.invalidateQueries({ queryKey: [key, slug] });
+      }
+    },
+  });
+}
+
+// PL-M2: the organisation's structure and seats, and the player's actions on them (the same
+// immediate-action endpoint as PL-M1b's).
 export type Organisation = Schemas['OrganisationOut'];
 export type OrgUnit = Schemas['UnitOut'];
 export type Placement = Schemas['PlacementOut'];
 export type Seat = Schemas['SeatOut'];
+export type Plan = Schemas['PlanOut'];
 export type OrgActionBody =
   | Schemas['CreateUnitIn']
   | Schemas['RenameUnitIn']
@@ -137,7 +193,9 @@ export type OrgActionBody =
   | Schemas['SetCompartmentIn']
   | Schemas['AppointSeatIn']
   | Schemas['VacateSeatIn']
-  | Schemas['SetAuthorityIn'];
+  | Schemas['SetAuthorityIn']
+  | Schemas['OpenPlanIn']
+  | Schemas['ClosePlanIn'];
 
 export const useOrganisation = (slug: string) =>
   useQuery({
@@ -158,9 +216,10 @@ export function useOrgAction(slug: string) {
   return useMutation({
     mutationFn: async (body: OrgActionBody) =>
       unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
-    onSuccess: (org) => {
-      client.setQueryData(['organisation', slug], org);
-      void client.invalidateQueries({ queryKey: ['seats', slug] });
+    onSettled: () => {
+      for (const key of ['organisation', 'seats', 'people', 'state']) {
+        void client.invalidateQueries({ queryKey: [key, slug] });
+      }
     },
   });
 }

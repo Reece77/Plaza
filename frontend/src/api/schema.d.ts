@@ -189,26 +189,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/saves/{slug}/actions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Apply
-         * @description Apply one action on the structure or the seats at once (TST ADR-0014).
-         */
-        post: operations["applyAction"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/settings/llm": {
         parameters: {
             query?: never;
@@ -227,10 +207,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{slug}/recruitment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Recruitment
+         * @description Regions and rates, the pay policy, pools, open recruits and offers (views only).
+         */
+        get: operations["getRecruitment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/recruitment/recruits/{person_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Recruit */
+        get: operations["getRecruit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/recruitment/offer-hint": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Offer Hint
+         * @description How an offer is likely to be received, from what the organisation knows.
+         */
+        get: operations["getOfferHint"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Action
+         * @description One immediate action, in its own transaction (TST ADR-0014).
+         */
+        post: operations["act"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ActionOut */
+        ActionOut: {
+            /** Messages */
+            messages: string[];
+        };
         /** AppointSeatIn */
         AppointSeatIn: {
             /**
@@ -258,6 +320,48 @@ export interface components {
             lo: number;
             /** Hi */
             hi: number;
+        };
+        /** ChangeRoleIn */
+        ChangeRoleIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "change_role";
+            /** Person Id */
+            person_id: number;
+            /** Role */
+            role: string;
+        };
+        /** CheckIn */
+        CheckIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "check";
+            /** Candidate Id */
+            candidate_id: number;
+        };
+        /** ClosePlanIn */
+        ClosePlanIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "close_plan";
+            /** Plan Id */
+            plan_id: number;
+        };
+        /** CloseSearchIn */
+        CloseSearchIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "close_search";
+            /** Search Id */
+            search_id: number;
         };
         /** CreateUnitIn */
         CreateUnitIn: {
@@ -291,6 +395,15 @@ export interface components {
             code: string;
             /** Message */
             message: string;
+        };
+        /** EventOut */
+        EventOut: {
+            /** Turn */
+            turn: number;
+            /** Date Label */
+            date_label: string;
+            /** Text */
+            text: string;
         };
         /** ExplainLineOut */
         ExplainLineOut: {
@@ -398,6 +511,18 @@ export interface components {
             /** Resets On */
             resets_on: string;
         };
+        /** MakeOfferIn */
+        MakeOfferIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "make_offer";
+            /** Candidate Id */
+            candidate_id: number;
+            /** Monthly Cents */
+            monthly_cents: number;
+        };
         /** MapEdgeOut */
         MapEdgeOut: {
             /** A */
@@ -443,6 +568,16 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+        };
+        /** MeetIn */
+        MeetIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "meet";
+            /** Candidate Id */
+            candidate_id: number;
         };
         /** MemberDetailOut */
         MemberDetailOut: {
@@ -492,6 +627,18 @@ export interface components {
             start_turn: number;
             /** Start Date Label */
             start_date_label: string;
+            /** Pay Monthly Cents */
+            pay_monthly_cents: number;
+            /** Morale Band */
+            morale_band: string | null;
+            /** Region */
+            region: string;
+            /** Region Label */
+            region_label: string;
+            /** Sponsor Id */
+            sponsor_id: number | null;
+            /** Sponsor Name */
+            sponsor_name: string | null;
         };
         /** MetaOut */
         MetaOut: {
@@ -548,6 +695,90 @@ export interface components {
             /** Leader Age */
             leader_age?: number | null;
         };
+        /** OfferHintOut */
+        OfferHintOut: {
+            /**
+             * Hint
+             * @enum {string}
+             */
+            hint: "likely" | "uncertain" | "unlikely";
+            /** Floor Monthly Cents */
+            floor_monthly_cents: number;
+            /** Ask Monthly Cents */
+            ask_monthly_cents: number;
+        };
+        /** OfferOut */
+        OfferOut: {
+            /** Id */
+            id: number;
+            /** Candidate Id */
+            candidate_id: number;
+            /** Candidate Name */
+            candidate_name: string;
+            /** Monthly Cents */
+            monthly_cents: number;
+            /** Made Label */
+            made_label: string;
+            /** Status */
+            status: string;
+        };
+        /** OpenPlanIn */
+        OpenPlanIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "open_plan";
+            /** Owner Id */
+            owner_id: number;
+            /** Role */
+            role: string;
+            /** Target */
+            target: number;
+            /**
+             * Channel
+             * @default vouched
+             */
+            channel?: string;
+            /**
+             * Ratio Bp
+             * @default 10000
+             */
+            ratio_bp?: number;
+            /** Unit Id */
+            unit_id?: number | null;
+            /**
+             * Focus
+             * @default current
+             * @enum {string}
+             */
+            focus?: "current" | "potential";
+        };
+        /** OpenSearchIn */
+        OpenSearchIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "open_search";
+            /** Sponsor Id */
+            sponsor_id: number;
+            /** Region */
+            region: string;
+            /** Role */
+            role: string;
+            /** Channel */
+            channel: string;
+        };
+        /** OptionOut2 */
+        OptionOut2: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Role */
+            role: string | null;
+        };
         /** OrganisationOut */
         OrganisationOut: {
             /** Leader Id */
@@ -572,6 +803,14 @@ export interface components {
             people: components["schemas"]["PlacementOut"][];
             /** Leaders */
             leaders: components["schemas"]["LeaderOut"][];
+            /** Plans */
+            plans: components["schemas"]["PlanOut"][];
+            /** Plan Owners */
+            plan_owners: number[];
+            /** Plan Roles */
+            plan_roles: components["schemas"]["plaza__api__org_routes__OptionOut"][];
+            /** Channels */
+            channels: string[];
         };
         /** PlacementOut */
         PlacementOut: {
@@ -593,6 +832,172 @@ export interface components {
             exposure_bp: number;
             /** Overhead Bp */
             overhead_bp: number;
+        };
+        /** PlanOut */
+        PlanOut: {
+            /** Id */
+            id: number;
+            /** Owner Id */
+            owner_id: number;
+            /** Owner Name */
+            owner_name: string;
+            /** Unit Id */
+            unit_id: number | null;
+            /** Role */
+            role: string;
+            /** Role Label */
+            role_label: string;
+            /** Target */
+            target: number;
+            /** Hired */
+            hired: number;
+            /** Status */
+            status: string;
+            /** Channel */
+            channel: string;
+            /** Ratio Bp */
+            ratio_bp: number;
+            /** Focus */
+            focus: string;
+            /** Last Activity */
+            last_activity: string | null;
+        };
+        /** PoolOut */
+        PoolOut: {
+            /** Id */
+            id: number;
+            /** Role */
+            role: string;
+            /** Role Label */
+            role_label: string;
+            /** Region */
+            region: string;
+            /** Region Label */
+            region_label: string;
+            /** Channel */
+            channel: string;
+            /** Sponsor Id */
+            sponsor_id: number;
+            /** Sponsor Name */
+            sponsor_name: string;
+            /** Opened Label */
+            opened_label: string;
+            /** Status */
+            status: string;
+            /** Open Recruits */
+            open_recruits: number;
+        };
+        /** PromoteIn */
+        PromoteIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "promote";
+            /** Person Id */
+            person_id: number;
+        };
+        /** RangeOut */
+        RangeOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Group */
+            group: string;
+            /** Lo */
+            lo: number;
+            /** Hi */
+            hi: number;
+        };
+        /** RecruitOut */
+        RecruitOut: {
+            /** Id */
+            id: number;
+            /** First Name */
+            first_name: string;
+            /** Last Name */
+            last_name: string;
+            /** Age */
+            age: number;
+            /** Role */
+            role: string;
+            /** Role Label */
+            role_label: string;
+            /** Rank */
+            rank: string;
+            /** Rank Label */
+            rank_label: string;
+            /** Region */
+            region: string;
+            /** Region Label */
+            region_label: string;
+            /** Search Id */
+            search_id: number;
+            /** Channel */
+            channel: string;
+            /** Sponsor Id */
+            sponsor_id: number;
+            /** Sponsor Name */
+            sponsor_name: string;
+            /** Ask Monthly Cents */
+            ask_monthly_cents: number;
+            /** Status */
+            status: string;
+            /** Expires Turn */
+            expires_turn: number;
+            /** Expires Label */
+            expires_label: string;
+            /** Met */
+            met: boolean;
+            /** Pending Offer Id */
+            pending_offer_id: number | null;
+            /** Rating */
+            rating: number;
+            /** Skills */
+            skills: components["schemas"]["RangeOut"][];
+            /** Personality */
+            personality: components["schemas"]["RangeOut"][];
+            /** Potential */
+            potential: string;
+        };
+        /** RecruitmentOut */
+        RecruitmentOut: {
+            /** Regions */
+            regions: components["schemas"]["RegionOut"][];
+            /** Roles */
+            roles: components["schemas"]["OptionOut2"][];
+            /** Member Roles */
+            member_roles: components["schemas"]["OptionOut2"][];
+            /** Channels */
+            channels: components["schemas"]["OptionOut2"][];
+            /** Policy Mode */
+            policy_mode: string;
+            /** Policy Pct Bp */
+            policy_pct_bp: number;
+            /** Policy Min Bp */
+            policy_min_bp: number;
+            /** Policy Max Bp */
+            policy_max_bp: number;
+            /** Pools */
+            pools: components["schemas"]["PoolOut"][];
+            /** Recruits */
+            recruits: components["schemas"]["RecruitOut"][];
+            /** Offers */
+            offers: components["schemas"]["OfferOut"][];
+            /** Recent */
+            recent: components["schemas"]["EventOut"][];
+        };
+        /** RegionOut */
+        RegionOut: {
+            /** Zone */
+            zone: string;
+            /** Label */
+            label: string;
+            /** Pay Index Bp */
+            pay_index_bp: number;
+            /** Is Home */
+            is_home: boolean;
         };
         /** RenameUnitIn */
         RenameUnitIn: {
@@ -687,6 +1092,24 @@ export interface components {
             /** Level */
             level: string;
         };
+        /** SetPayPolicyIn */
+        SetPayPolicyIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "set_pay_policy";
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "match" | "lag" | "lead";
+            /**
+             * Pct Bp
+             * @default 10000
+             */
+            pct_bp?: number;
+        };
         /** SetUnitLeaderIn */
         SetUnitLeaderIn: {
             /**
@@ -727,6 +1150,8 @@ export interface components {
             clean_cash_cents: number;
             /** Members */
             members: number;
+            /** Payroll Cents */
+            payroll_cents: number;
             /**
              * Status
              * @enum {string}
@@ -795,6 +1220,16 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** WithdrawOfferIn */
+        WithdrawOfferIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "withdraw_offer";
+            /** Offer Id */
+            offer_id: number;
         };
         /** OptionOut */
         plaza__api__app__OptionOut: {
@@ -1392,68 +1827,6 @@ export interface operations {
             };
         };
     };
-    applyAction: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrganisationOut"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     getLlmSettings: {
         parameters: {
             query?: never;
@@ -1494,6 +1867,246 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LlmSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getRecruitment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecruitmentOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getRecruit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                person_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecruitOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getOfferHint: {
+        parameters: {
+            query: {
+                candidate_id: number;
+                monthly_cents: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfferHintOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    act: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
                 };
             };
             /** @description Validation Error */

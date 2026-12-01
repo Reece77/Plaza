@@ -5,6 +5,7 @@ import { DataTable } from '../components/DataTable';
 import { StrainMeter } from '../components/StrainMeter';
 import { AttributeRange } from '../core/components/AttributeRange';
 import { LoadError, Loading } from '../core/components/ScreenState';
+import { formatMoney } from '../core/lib/format';
 import { usePeople, type MemberSummary } from '../lib/api';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 
@@ -48,6 +49,17 @@ function columns(slug: string) {
       header: 'Ambition',
       sortFn: 'basic',
       cell: (c) => <AttributeRange range={c.row.original.ambition} label="Ambition" />,
+    }),
+    helper.accessor('pay_monthly_cents', {
+      header: 'Pay a month',
+      sortFn: 'basic',
+      cell: (c) => <span className="tst-num">{formatMoney(c.getValue())}</span>,
+    }),
+    helper.accessor((m) => m.morale_band ?? '', {
+      id: 'morale',
+      header: 'Morale',
+      sortFn: 'alphanumeric',
+      cell: (c) => <span data-testid="morale-band">{c.row.original.morale_band ?? '—'}</span>,
     }),
     helper.accessor('strain', {
       header: 'Strain',

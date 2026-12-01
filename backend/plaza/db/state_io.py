@@ -27,8 +27,10 @@ from plaza.db.models import (
     TurnSnapshotRow,
 )
 from plaza.db.org_io import load_structure, write_structure
+from plaza.db.recruitment_io import clear_recruitment, load_recruitment, write_recruitment
 from plaza.sim.books import CLEAN
 from plaza.sim.members import Members
+from plaza.sim.recruitment import Recruitment
 from plaza.sim.state import PLAYER_ORG_ID, CellLevels, Organisation, SaveInfo, new_state
 
 META_ID = 1
@@ -75,14 +77,33 @@ def insert_new(session: Session, state: CoreState, entries: Iterable[LedgerEntry
         )
     )
     session.flush()
-    write_current(session, state)
+    write_people(session, state)
     write_entries(session, entries)
 
 
-def write_current(session: Session, state: CoreState) -> None:
-    """Rewrite the current-state tables of the members and the structure."""
+def write_people(session: Session, state: CoreState) -> None:
+    """Rewrite the members, recruitment and structure rows (recruitment's rows point at
+    people, so they go first and come back last): every current-state table but the save's."""
+    clear_recruitment(session)
     write_members(session, state.sub(Members))
+    write_recruitment(session, state.sub(Recruitment))
     write_structure(session, state.sub(OrgState), state.sub(LeadershipState), state.sub(CellLevels))
+
+
+def write_log(session: Session, log_items: Iterable[LogItem]) -> None:
+    session.add_all(
+        TurnLogRow(
+            turn=i.turn,
+            entity_id=i.entity_id,
+            kind=i.kind,
+            message=i.message,
+            template=i.template,
+            params_json=json.dumps(list(i.params)),
+            link_kind=i.link_kind,
+            link_id=i.link_id,
+        )
+        for i in log_items
+    )
 
 
 def load_state(session: Session) -> CoreState:
@@ -118,6 +139,7 @@ def load_state(session: Session) -> CoreState:
             )
         )
         .with_sub(load_members(session))
+        .with_sub(load_recruitment(session))
     )
     structure, leadership, levels = load_structure(session)
     return state.with_sub(structure).with_sub(leadership).with_sub(levels)
@@ -172,20 +194,8 @@ def write_turn(
     snapshot: Snapshot | None,
 ) -> None:
     write_entries(session, entries)
-    write_current(session, new_state)
-    session.add_all(
-        TurnLogRow(
-            turn=i.turn,
-            entity_id=i.entity_id,
-            kind=i.kind,
-            message=i.message,
-            template=i.template,
-            params_json=json.dumps(list(i.params)),
-            link_kind=i.link_kind,
-            link_id=i.link_id,
-        )
-        for i in log_items
-    )
+    write_people(session, new_state)
+    write_log(session, log_items)
     if snapshot is not None:
         session.add_all(
             TurnSnapshotRow(

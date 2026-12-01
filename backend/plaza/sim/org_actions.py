@@ -21,23 +21,28 @@ from simcore.org.actions import (
     add_nudge,
     change_leader,
     clean_name,
+    close,
     dissolved_org,
     find_active_unit,
+    find_live_plan,
     leader_rules,
     members_of,
+    new_plan,
     new_unit,
     place_member,
     put_unit,
 )
-from simcore.org.models import OrgState, OrgUnit
+from simcore.org.models import HiringPlan, OrgState, OrgUnit
 from simcore.org.seat_models import LeadershipState, SeatAuthority, put_authority, put_holder
 from simcore.org.seats import merged_guardrails
 from simcore.state import CoreState
 
 from plaza.sim.data_models import GameData
+from plaza.sim.delegation import may_own_plan
 from plaza.sim.errors import PersonNotFoundError
 from plaza.sim.members import Members
 from plaza.sim.org_data import PlazaSeat
+from plaza.sim.recruitment import recruit_rank_mix
 from plaza.sim.state import PLAYER_ORG_ID, CellLevels
 from plaza.sim.structure import cells_unlocked, root_leader, staff
 
@@ -108,6 +113,27 @@ class SetAuthority:
     kind: Literal["set_authority"] = "set_authority"
 
 
+@dataclass(frozen=True, slots=True)
+class OpenPlan:
+    """A recruitment plan worked by a delegate (sub-task 9): a crew or cell leader, or the
+    second-in-command."""
+
+    owner_id: int
+    role: str
+    target: int
+    channel: str = "vouched"
+    ratio_bp: int = 10_000  # tunable-exempt: offers at the ask
+    unit_id: int | None = None  # where hires join; None: the owner's unit
+    focus: Literal["current", "potential"] = "current"
+    kind: Literal["open_plan"] = "open_plan"
+
+
+@dataclass(frozen=True, slots=True)
+class ClosePlan:
+    plan_id: int
+    kind: Literal["close_plan"] = "close_plan"
+
+
 type OrgAction = (
     CreateUnit
     | RenameUnit
@@ -118,6 +144,8 @@ type OrgAction = (
     | AppointSeat
     | VacateSeat
     | SetAuthority
+    | OpenPlan
+    | ClosePlan
 )
 type Handler = Callable[[CoreState, OrgAction, GameData], CoreState]
 
@@ -325,6 +353,57 @@ def set_authority(state: CoreState, action: SetAuthority, data: GameData) -> Cor
     return state.with_sub(put_authority(ls, grant))
 
 
+# --- recruitment plans (sub-task 9) ---------------------------------------------------------
+
+
+def open_plan(state: CoreState, action: OpenPlan, data: GameData) -> CoreState:
+    _member(state, action.owner_id)
+    if not may_own_plan(state, action.owner_id):
+        raise OrgRuleError("a plan is run by a crew or cell leader or the second-in-command")
+    if not recruit_rank_mix(data, action.role):
+        raise OrgRuleError(f"a {action.role!r} is promoted, not recruited")
+    channel = data.balance.channels.get(action.channel)
+    if channel is None:
+        raise InvalidActionError(f"no channel {action.channel!r}")
+    owner = state.sub(Members).person(action.owner_id)
+    assert owner is not None
+    if channel.role is not None and owner.role != channel.role:
+        raise OrgRuleError(f"only a {channel.role} can work that channel")
+    org_bal = data.balance.org
+    if not 1 <= action.target <= org_bal.plan_target_max:
+        raise InvalidActionError(f"a plan asks for 1 to {org_bal.plan_target_max} recruits")
+    lo, hi = org_bal.plan_ratio_bp
+    if not lo <= action.ratio_bp <= hi:
+        raise InvalidActionError(f"a plan offers {lo // 100}% to {hi // 100}% of the ask")
+    org = _org(state)
+    unit_id = action.unit_id
+    if unit_id is None:
+        led = org.led_unit(action.owner_id)
+        unit_id = None if led is None else led.id
+    else:
+        _unit(state, unit_id)
+    plan = HiringPlan(
+        id=org.next_plan_id,
+        entity_id=PLAYER_ORG_ID,
+        owner_id=action.owner_id,
+        unit_id=unit_id,
+        role=action.role,
+        target=action.target,
+        channel=action.channel,
+        ratio_bp=action.ratio_bp,
+        created_turn=state.turn,
+        focus=action.focus,
+    )
+    return state.with_sub(new_plan(org, plan))
+
+
+def close_plan(state: CoreState, action: ClosePlan, data: GameData) -> CoreState:
+    del data
+    org = _org(state)
+    plan = find_live_plan(org, PLAYER_ORG_ID, action.plan_id)
+    return state.with_sub(close(org, plan, state.turn))
+
+
 # --- the registry --------------------------------------------------------------------------
 
 _KINDS: Final[tuple[tuple[str, type[OrgAction], Callable[..., CoreState]], ...]] = (
@@ -337,6 +416,8 @@ _KINDS: Final[tuple[tuple[str, type[OrgAction], Callable[..., CoreState]], ...]]
     ("appoint_seat", AppointSeat, appoint_seat),
     ("vacate_seat", VacateSeat, vacate_seat),
     ("set_authority", SetAuthority, set_authority),
+    ("open_plan", OpenPlan, open_plan),
+    ("close_plan", ClosePlan, close_plan),
 )
 
 
@@ -348,6 +429,19 @@ def _registry() -> ActionRegistry[Handler]:
 
 
 REGISTRY: Final = _registry()
+ORG_ACTION_TYPES: Final = (
+    CreateUnit,
+    RenameUnit,
+    DissolveUnit,
+    SetUnitLeader,
+    MoveMember,
+    SetCompartment,
+    AppointSeat,
+    VacateSeat,
+    SetAuthority,
+    OpenPlan,
+    ClosePlan,
+)
 
 
 def apply_action(state: CoreState, action: OrgAction, data: GameData) -> CoreState:

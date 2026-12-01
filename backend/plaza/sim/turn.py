@@ -2,7 +2,7 @@
 
 Plaza's twelve phases fill sim-core's twelve slots one each, in PL-0002's order, so the slot
 order is the phase order and `describe()` prints it (guarded by tests/unit/test_turn_order.py).
-Every phase is a pure `TurnContext -> TurnContext`. At PL-M1a all but `people` and `snapshot`
+Every phase is a pure `TurnContext -> TurnContext`. At PL-M1b all but `people` and `snapshot`
 are no-ops;
 each later milestone gives its phase a body and never moves it.
 """
@@ -23,12 +23,12 @@ from plaza.sim.books import chart, check_declared
 from plaza.sim.data_models import GameData
 from plaza.sim.decisions import Decisions
 from plaza.sim.errors import GameOverError
-from plaza.sim.interfaces import CashKpis, CoordinationKpi, MembersKpi
+from plaza.sim.interfaces import CashKpis, CoordinationKpi, MembersKpi, PayrollKpi
 from plaza.sim.org_month import people_and_org_month
 from plaza.sim.state import CAMPAIGN_COMPLETE, PLAYER_ORG_ID, SaveInfo, is_active, last_turn
 
 # The month-end KPI providers; `CashKpis` reads the closing balances (sim-core 0.4).
-KPI_PROVIDERS: Final[tuple[AnyKpiProvider, ...]] = (CashKpis(), MembersKpi())
+KPI_PROVIDERS: Final[tuple[AnyKpiProvider, ...]] = (CashKpis(), MembersKpi(), PayrollKpi())
 
 
 def world_and_policy_shocks(ctx: TurnContext) -> TurnContext:
@@ -72,12 +72,13 @@ def heat(ctx: TurnContext) -> TurnContext:
 
 
 def people(ctx: TurnContext) -> TurnContext:
-    """9. Seat holders act under authority, then growth with learning (each supervisor's
-    M_growth), strain (with coordination overhead) and the reveal (PL-M1a, PL-M2); morale
-    (PL-M1b) and informants (PL-M5) to come."""
+    """9. Seat holders act under authority (PL-M2); recruitment, pay, growth with learning
+    (each supervisor's M_growth), strain (with coordination overhead) and the reveal, morale
+    and desertion (PL-M1a, PL-M1b, PL-M2; `plaza.sim.org_month`); informants (PL-M5) to come."""
     data = ctx.data
     assert isinstance(data, GameData)
-    return replace(ctx, state=people_and_org_month(ctx.state, ctx.rng, data))
+    out = people_and_org_month(ctx.state, ctx.rng, data)
+    return ctx.with_state(out.state).post(*out.entries).log(*out.log)
 
 
 def council(ctx: TurnContext) -> TurnContext:

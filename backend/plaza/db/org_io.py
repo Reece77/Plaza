@@ -1,5 +1,6 @@
 """The structure mapper (PL-M2, schema v3): sim-core's `OrgState` and `LeadershipState` and
-Plaza's `CellLevels` <-> Plaza's tables, and the decision log.
+Plaza's `CellLevels` <-> Plaza's tables (schema v4). The player's actions go to PL-M1b's
+action log.
 
 The structure is current state: each turn, and each player action, rewrites its rows (tens
 of units at most). Order is kept where a tuple's order is not its sort order (nudges and
@@ -30,12 +31,11 @@ from simcore.org.seat_models import (
     SeatDecision,
     SeatHolder,
 )
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from plaza.db.models import (
     CellLevelRow,
-    DecisionLogRow,
     EntityLeadershipRow,
     HiringPlanRow,
     OrgCountersRow,
@@ -208,19 +208,3 @@ def load_structure(session: Session) -> tuple[OrgState, LeadershipState, CellLev
 def _pitch(raw: dict[str, Any]) -> Pitch:
     raw["params"] = _pairs(raw["params"])
     return Pitch(**raw)
-
-
-def log_decision(session: Session, turn: int, kind: str, payload: dict[str, Any]) -> None:
-    """Append one applied action to the decision log, after the turn's earlier ones."""
-    seq = session.scalar(
-        select(func.count()).select_from(DecisionLogRow).where(DecisionLogRow.turn == turn)
-    )
-    session.add(
-        DecisionLogRow(turn=turn, seq=int(seq or 0), kind=kind, payload_json=json.dumps(payload))
-    )
-
-
-def decision_log(session: Session) -> list[tuple[int, int, dict[str, Any]]]:
-    """(turn, seq, payload) of every logged action, in order."""
-    rows = session.scalars(select(DecisionLogRow).order_by(DecisionLogRow.id))
-    return [(r.turn, r.seq, json.loads(r.payload_json)) for r in rows]

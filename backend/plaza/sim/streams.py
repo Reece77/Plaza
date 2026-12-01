@@ -4,7 +4,8 @@ Ids 1-19 are sim-core's core streams with TST's names and meanings. Plaza regist
 rows 20-36 exactly as PL-0009's table lists them, row 37 `strain` (PL-M1a, Reece's
 decision of 2026-12-01; PL-0009 amended in the Claude doc on 2026-11-30) and row 38 `seat_act`
 (PL-M2, Reece's decision 7 of 2026-12-01). It names the core
-`governance` stream (17) `council`, as TST names it `board` and PT `partnership`. Ids 200-299
+`governance` stream (17) `council`, as TST names it `board` and PT `partnership`, and the
+core `resign` stream (11) `desertion` (PL-0009; PL-M1b). Ids 200-299
 are reserved for sim-core. The table is append-only: never renumber or reuse an id, it is
 part of every draw.
 
@@ -45,7 +46,10 @@ OWN_ROWS: Final[Mapping[str, int]] = MappingProxyType(
     }
 )
 
-ALIASES: Final[Mapping[str, str]] = MappingProxyType({"council": "governance"})
+# PL-0009: "resign 11 -> desertion" (PL-M1b names the core row by Plaza's word).
+ALIASES: Final[Mapping[str, str]] = MappingProxyType(
+    {"council": "governance", "desertion": "resign"}
+)
 
 TABLE: Final = StreamTable.build(OWN_ROWS, aliases=ALIASES)
 
@@ -56,4 +60,14 @@ def rng_factory(master_seed: int) -> RngFactory:
 
 
 STRAIN_STREAM: Final = "strain"  # passed to simcore.people.strain.initial_strain
+
+# PL-M1b: the streams hiring's steps draw on, passed to simcore.hiring by name (SC-0015).
+OFFER_STREAM: Final = "hiring"  # (offer_id,): an offer's acceptance
+MORALE_STREAM: Final = "morale"  # (person_id,): a member's monthly morale noise
+DESERTION_STREAM: Final = "desertion"  # (person_id,): a member's desertion roll (core row 11)
+POOL_STREAM: Final = "recruit_pool"  # (search_id, n): a regional pool's batch (row 33)
+ACTION_STREAM: Final = "actions"  # (seq,): an immediate action's draws
 SEAT_ACT_STREAM: Final = "seat_act"  # passed to simcore.org.authority.run_holders
+DELEGATE_STREAM: Final = (
+    "delegate"  # (person_id, n): a plan delegate's n-th request (core row 14; PL-M2)
+)

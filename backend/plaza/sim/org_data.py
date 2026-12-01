@@ -111,6 +111,21 @@ class ReorgBalance(_Strict):
     dissolve_members: float
 
 
+class DelegateCosts(_Strict):
+    """Energy points each of a delegate's requests costs (TST formulas.md 13.10)."""
+
+    open_search: int = Field(ge=0)
+    interview: int = Field(ge=0)
+    scout: int = Field(ge=0)
+    offer: int = Field(ge=0)
+    close_search: int = Field(ge=0)
+
+    def of(self, kind: str) -> int:
+        value = getattr(self, kind)
+        assert isinstance(value, int)
+        return value
+
+
 class OrgBalance(_Strict):
     """sim-core's `OrgTerms` and `ReorgTerms`, the unlock and Plaza's coordination terms."""
 
@@ -133,9 +148,17 @@ class OrgBalance(_Strict):
     layer_overhead_bp: int = Field(ge=0, le=10_000)
     overspan_overhead_bp: int = Field(ge=0, le=10_000)
     max_overhead_bp: int = Field(ge=0, le=10_000)
+    delegate_energy: int = Field(ge=0)
+    delegate_reserve: int = Field(ge=0)
+    delegate_costs: DelegateCosts
+    plan_target_max: int = Field(ge=1)
+    plan_ratio_bp: tuple[int, int]
 
     @model_validator(mode="after")
     def _check(self) -> OrgBalance:
+        lo, hi = self.plan_ratio_bp
+        if not 0 < lo <= hi:
+            raise ValueError("org.plan_ratio_bp must be an ascending positive range")
         if self.growth_mult_min > self.growth_mult_max:
             raise ValueError("org.growth_mult_min must not exceed growth_mult_max")
         return self

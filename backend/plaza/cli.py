@@ -13,8 +13,10 @@ from plaza import loader
 from plaza.config import get_settings
 from plaza.db import saves
 from plaza.sim.books import cash
+from plaza.sim.member_views import morale_band
 from plaza.sim.members import Members
 from plaza.sim.org_views import organisation_view, seats_view
+from plaza.sim.recruitment import Recruitment, monthly_payroll_cents
 from plaza.sim.state import Organisation, SaveInfo, is_active
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
@@ -80,6 +82,15 @@ def inspect(save: str = typer.Option(...)) -> None:
     counts = Counter(p.role for p in members.people if p.id in set(members.active_ids(org.id)))
     by_role = ", ".join(f"{roles.role(k).label} {n}" for k, n in sorted(counts.items()))
     typer.echo(f"Members: {sum(counts.values())} ({by_role})")
+    data = loader.game_data()
+    rec = state.sub(Recruitment)
+    active = set(members.active_ids(org.id))
+    bands = Counter(
+        morale_band(ps.morale, data) for ps in rec.person_states if ps.person_id in active
+    )
+    shown_bands = ", ".join(f"{b} {n}" for b, n in sorted(bands.items()) if b is not None)
+    typer.echo(f"Payroll: {format_money(monthly_payroll_cents(state, org.id))} a month")
+    typer.echo(f"Morale: {shown_bands or 'none'}")
     _structure(state)
     typer.echo(f"Status: {state.meta.status}")
 

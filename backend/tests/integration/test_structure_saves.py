@@ -1,8 +1,10 @@
-"""PL-M2 persistence: the structure and seats round-trip through schema v3, a player action
-is one transaction (a refused one writes nothing), and the decision log replays the save."""
+"""PL-M2 persistence: the structure and seats round-trip through schema v4, a player action
+is one transaction (a refused one writes nothing), and the action log (PL-M1b's) replays the
+save."""
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -10,9 +12,10 @@ from simcore.kernel.errors import OrgRuleError
 from simcore.org.models import OrgState
 from simcore.org.seat_models import LeadershipState
 from simcore.state import encode_state, sub_digests
+from sqlalchemy import select
 
 from plaza.db import saves
-from plaza.db.org_io import decision_log
+from plaza.db.models import ActionLogRow
 from plaza.sim.data_models import GameData
 from plaza.sim.org_actions import (
     REGISTRY,
@@ -25,6 +28,14 @@ from plaza.sim.org_actions import (
     apply_action,
 )
 from tests.support import make_save, play_from, started
+
+
+def action_log(path: Path) -> list[tuple[int, int, dict[str, object]]]:
+    """(turn, seq, payload with its kind) of every logged action, in order."""
+    with saves._sessions(path)() as session:
+        rows = session.scalars(select(ActionLogRow).order_by(ActionLogRow.seq))
+        return [(r.turn, r.seq, {**json.loads(r.payload_json), "kind": r.kind}) for r in rows]
+
 
 ACTIONS: tuple[OrgAction, ...] = (
     CreateUnit("crew", "Crew A"),
@@ -52,9 +63,8 @@ def test_structure_round_trips_and_the_log_replays(save_dir: Path, data: GameDat
     assert len(state.sub(LeadershipState).decisions) == 1
     assert org.nudges == ()  # cleared each month until morale exists
 
-    with saves._sessions(path)() as session:
-        logged = decision_log(session)
-    assert [(t, s) for t, s, _ in logged] == [(0, n) for n in range(len(ACTIONS))]
+    logged = action_log(path)
+    assert [(t, s) for t, s, _ in logged] == [(0, n) for n in range(1, len(ACTIONS) + 1)]
     replayed = started(data, seed=7)
     for _turn, _seq, payload in logged:
         replayed = apply_action(replayed, REGISTRY.from_payload(payload), data)
@@ -68,8 +78,7 @@ def test_a_refused_action_writes_nothing(save_dir: Path, data: GameData) -> None
     with pytest.raises(OrgRuleError):
         saves.run_action(path, data, CreateUnit("cell", "Too soon"))
     assert encode_state(saves.read_state(path)[0]) == before
-    with saves._sessions(path)() as session:
-        assert decision_log(session) == []
+    assert action_log(path) == []
 
 
 def test_a_save_without_actions_has_an_empty_structure(save_dir: Path, data: GameData) -> None:

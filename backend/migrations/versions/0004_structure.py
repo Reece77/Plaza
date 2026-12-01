@@ -1,9 +1,9 @@
-"""Schema v3 (PL-M2): the organisation's structure and seats (org_counters, org_unit,
+"""Schema v4 (PL-M2): the organisation's structure and seats (org_counters, org_unit,
 org_membership, org_person, org_nudge, hiring_plan, seat_holder, seat_authority,
-seat_decision, seat_pitch, entity_leadership, cell_level) and the decision log.
+seat_decision, seat_pitch, entity_leadership, cell_level). Actions use v3's action log.
 
-Revision ID: 0003_structure
-Revises: 0002_members
+Revision ID: 0004_structure
+Revises: 0003_recruitment
 Create Date: 2026-12-01
 """
 
@@ -12,13 +12,12 @@ from __future__ import annotations
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0003_structure"
-down_revision = "0002_members"
+revision = "0004_structure"
+down_revision = "0003_recruitment"
 branch_labels = None
 depends_on = None
 
 TABLES = (
-    "decision_log",
     "cell_level",
     "entity_leadership",
     "seat_pitch",
@@ -142,14 +141,6 @@ def upgrade() -> None:
         "cell_level",
         sa.Column("unit_id", sa.Integer, primary_key=True),
         sa.Column("level", sa.String(20), nullable=False),
-    )
-    op.create_table(
-        "decision_log",
-        sa.Column("id", sa.Integer, primary_key=True, autoincrement=True),
-        sa.Column("turn", sa.Integer, nullable=False, index=True),
-        sa.Column("seq", sa.Integer, nullable=False),
-        sa.Column("kind", sa.String(40), nullable=False),
-        sa.Column("payload_json", sa.Text, nullable=False),
     )
     # Saves made before PL-M2 have their organisation's counters at sim-core's start values.
     op.execute("INSERT INTO org_counters (id, next_unit_id, next_plan_id, next_pitch_id) VALUES (1, 1, 1, 1)")

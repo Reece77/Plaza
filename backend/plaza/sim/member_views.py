@@ -3,14 +3,16 @@
 A member's true values stay in `Person`. Everything the API returns or a prompt may read is a
 registered view built here from the organisation's `RevealState`: attributes as the ranges it
 has revealed, potential as a phrase, interests and work style once the profile is revealed,
-and only revealed tags. Hidden traits (informant risk among them), potential ability and
-portability have no field in any view (`view()` refuses one at declaration).
+and only revealed tags. From PL-M1b a member's pay (exactly: the organisation pays it), morale
+as a band, region and sponsor are shown too. Hidden traits (informant risk among them),
+potential ability and portability have no field in any view (`view()` refuses one at declaration).
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
+from simcore.kernel.calendar import MONTHS_PER_YEAR
 from simcore.kernel.hidden import view
 from simcore.people.formulas import potential_phrase
 from simcore.people.models import PA_KEY, Person, RevealState
@@ -19,6 +21,9 @@ from simcore.people.reveal import revealed_range, shown_rating
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import PersonNotFoundError
 from plaza.sim.members import Members
+from plaza.sim.recruitment import Recruitment
+
+NO_RECRUITMENT = Recruitment()
 
 
 @view(source=Person)
@@ -51,6 +56,13 @@ class MemberSummaryView:
     strain: int  # 0-100, rounded
     burnt_out: bool
     start_turn: int
+    # PL-M1b: pay (exact: the organisation pays it), morale as a band, region and sponsor
+    pay_monthly_cents: int  # 0 for the leader
+    morale_band: str | None  # very low, low, steady, high; None for the leader
+    region: str  # a zone key
+    region_label: str
+    sponsor_id: int | None
+    sponsor_name: str | None
 
 
 @view(source=Person)
@@ -88,15 +100,51 @@ def _known(members: Members, observer_id: int, person_id: int) -> tuple[Person, 
     return person, reveal
 
 
+def morale_band(morale: float | None, data: GameData) -> str | None:
+    """Morale as the player sees it: a band, never the number."""
+    if morale is None:
+        return None
+    low, steady, high = data.balance.morale.band_edges
+    if morale >= high:
+        return "high"
+    if morale >= steady:
+        return "steady"
+    return "low" if morale >= low else "very low"
+
+
+def zone_label(zone: str, data: GameData) -> str:
+    return next((z.name for z in data.plazas.zones if z.id == zone), zone)
+
+
+def full_name(person: Person) -> str:
+    return f"{person.first_name} {person.last_name}".strip()
+
+
 def summary_view(
-    members: Members, observer_id: int, person_id: int, turn: int, data: GameData
+    members: Members,
+    observer_id: int,
+    person_id: int,
+    turn: int,
+    data: GameData,
+    recruitment: Recruitment = NO_RECRUITMENT,
 ) -> MemberSummaryView:
     person, reveal = _known(members, observer_id, person_id)
+    employment = next(
+        (e for e in members.employments if e.person_id == person.id and e.entity_id == observer_id),
+        None,
+    )
+    if employment is None:
+        raise PersonNotFoundError(f"person {person_id} is not a member of {observer_id}")
     roles = data.roles
     role = roles.role(person.role)
     rank = next(r for r in roles.ranks if r.key == person.level)
     personality = _personality(person, reveal, data)
-    start = next(e.start_turn for e in members.employments if e.person_id == person.id)
+    state = next((ps for ps in recruitment.person_states if ps.person_id == person.id), None)
+    sponsor_id = next(
+        (sp.sponsor_id for sp in recruitment.sponsors if sp.person_id == person.id), None
+    )
+    sponsor = None if sponsor_id is None else members.person(sponsor_id)
+    zone = person.city or data.balance.regions.home
     return MemberSummaryView(
         id=person.id,
         first_name=person.first_name,
@@ -112,22 +160,37 @@ def summary_view(
         ambition=_pick(personality, "ambition"),
         strain=round(person.strain),
         burnt_out=person.burnt_out,
-        start_turn=start,
+        start_turn=employment.start_turn,
+        pay_monthly_cents=employment.salary_cents // MONTHS_PER_YEAR,
+        morale_band=morale_band(None if state is None else state.morale, data),
+        region=zone,
+        region_label=zone_label(zone, data),
+        sponsor_id=sponsor_id,
+        sponsor_name=None if sponsor is None else full_name(sponsor),
     )
 
 
 def roster_view(
-    members: Members, observer_id: int, turn: int, data: GameData
+    members: Members,
+    observer_id: int,
+    turn: int,
+    data: GameData,
+    recruitment: Recruitment = NO_RECRUITMENT,
 ) -> tuple[MemberSummaryView, ...]:
     """Every member on the observer's books, in id order."""
     return tuple(
-        summary_view(members, observer_id, pid, turn, data)
+        summary_view(members, observer_id, pid, turn, data, recruitment)
         for pid in members.active_ids(observer_id)
     )
 
 
 def detail_view(
-    members: Members, observer_id: int, person_id: int, turn: int, data: GameData
+    members: Members,
+    observer_id: int,
+    person_id: int,
+    turn: int,
+    data: GameData,
+    recruitment: Recruitment = NO_RECRUITMENT,
 ) -> MemberDetailView:
     person, reveal = _known(members, observer_id, person_id)
     skills = tuple(_range(person, reveal, s.key, s.label, s.group) for s in data.skills.skills)
@@ -137,7 +200,7 @@ def detail_view(
     style_labels = {w.key: w.label for w in data.personality.work_styles}
     tag_labels = {t.key: t.label for t in data.people.tags}
     return MemberDetailView(
-        summary=summary_view(members, observer_id, person_id, turn, data),
+        summary=summary_view(members, observer_id, person_id, turn, data, recruitment),
         skills=skills,
         personality=_personality(person, reveal, data),
         potential=potential_phrase(lo, hi, data.balance.reveal.pa_phrase_bounds),

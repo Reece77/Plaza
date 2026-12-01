@@ -3,9 +3,9 @@
 
 The cash KPIs (PL-M0): a `LedgerKpiProvider` (sim-core 0.4) reading the month's closing
 balances, which the snapshot phase passes to `build_snapshot`. The members KPI (PL-M1a):
-active headcount, read from the state. The coordination KPI (PL-M2; ADR PL-0013): the
-organisation's mean coordination factor, which production and logistics multiply onto output
-from PL-M3b and PL-M3c.
+active headcount, read from the state. The payroll KPI (PL-M1b). The coordination KPI (PL-M2;
+ADR PL-0013): the organisation's mean coordination factor, which production and logistics
+multiply onto output from PL-M3b and PL-M3c.
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ from plaza.sim.books import cash
 from plaza.sim.data_models import GameData
 from plaza.sim.members import Members
 from plaza.sim.org_views import shown_bp
+from plaza.sim.recruitment import monthly_payroll_cents
 from plaza.sim.structure import coordination_bp, org_view, overhead_bp
 
 DIRTY_CASH_KPI = "dirty_cash_cents"
@@ -50,6 +51,19 @@ class MembersKpi:
 
     def kpis(self, state: CoreState, entity_id: int) -> Mapping[str, KpiValue]:
         return {MEMBERS_KPI: len(state.sub(Members).active_ids(entity_id))}
+
+
+PAYROLL_KPI = "payroll_cents"
+
+
+class PayrollKpi:
+    """The month's pay bill in cents (spec 10.3; PL-M1b): every member's monthly pay, as
+    payroll posts it."""
+
+    key = "payroll"
+
+    def kpis(self, state: CoreState, entity_id: int) -> Mapping[str, KpiValue]:
+        return {PAYROLL_KPI: monthly_payroll_cents(state, entity_id)}
 
 
 COORDINATION_KPI = "coordination_bp"

@@ -1,11 +1,12 @@
-"""The Organisation screen's API (PL-M2 sub-task 11): the structure, the seats and the
-player's actions on them. Responses are built only from `plaza.sim.org_views` (SC-0008): no
+"""The Organisation screen's API (PL-M2 sub-task 11): the structure and the seats, and the
+request bodies of their actions (sent to PL-M1b's `POST /api/saves/{slug}/actions`, which
+takes every immediate action). Responses are built only from `plaza.sim.org_views` (SC-0008): no
 seat score, seat effect, mistake flag or hidden person field reaches them.
 """
 
 from __future__ import annotations
 
-from typing import Annotated, Any, Literal
+from typing import Any, Final, Literal
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
@@ -69,6 +70,22 @@ class OptionOut(BaseModel):
     summary: str = ""
 
 
+class PlanOut(BaseModel):
+    id: int
+    owner_id: int
+    owner_name: str
+    unit_id: int | None
+    role: str
+    role_label: str
+    target: int
+    hired: int
+    status: str
+    channel: str
+    ratio_bp: int
+    focus: str
+    last_activity: str | None
+
+
 class OrganisationOut(BaseModel):
     leader_id: int | None
     members: int
@@ -81,6 +98,10 @@ class OrganisationOut(BaseModel):
     units: list[UnitOut]
     people: list[PlacementOut]
     leaders: list[LeaderOut]
+    plans: list[PlanOut]
+    plan_owners: list[int]
+    plan_roles: list[OptionOut]
+    channels: list[str]
 
 
 class FitOut(BaseModel):
@@ -183,18 +204,35 @@ class SetAuthorityIn(BaseModel):
     guardrails: list[GuardrailIn] = []
 
 
-type ActionBody = Annotated[
-    CreateUnitIn
-    | RenameUnitIn
-    | DissolveUnitIn
-    | SetUnitLeaderIn
-    | MoveMemberIn
-    | SetCompartmentIn
-    | AppointSeatIn
-    | VacateSeatIn
-    | SetAuthorityIn,
-    Field(discriminator="kind"),
-]
+class OpenPlanIn(BaseModel):
+    kind: Literal["open_plan"]
+    owner_id: int
+    role: str
+    target: int
+    channel: str = "vouched"
+    ratio_bp: int = 10_000  # tunable-exempt: offers at the ask
+    unit_id: int | None = None
+    focus: Literal["current", "potential"] = "current"
+
+
+class ClosePlanIn(BaseModel):
+    kind: Literal["close_plan"]
+    plan_id: int
+
+
+ORG_BODIES: Final = (
+    CreateUnitIn,
+    RenameUnitIn,
+    DissolveUnitIn,
+    SetUnitLeaderIn,
+    MoveMemberIn,
+    SetCompartmentIn,
+    AppointSeatIn,
+    VacateSeatIn,
+    SetAuthorityIn,
+    OpenPlanIn,
+    ClosePlanIn,
+)
 
 
 def to_action(body: Any) -> acts.OrgAction:
@@ -269,6 +307,27 @@ def _org_out(slug: str) -> OrganisationOut:
             )
             for lead in v.leaders
         ],
+        plans=[
+            PlanOut(
+                id=p.id,
+                owner_id=p.owner_id,
+                owner_name=p.owner_name,
+                unit_id=p.unit_id,
+                role=p.role,
+                role_label=p.role_label,
+                target=p.target,
+                hired=p.hired,
+                status=p.status,
+                channel=p.channel,
+                ratio_bp=p.ratio_bp,
+                focus=p.focus,
+                last_activity=p.last_activity,
+            )
+            for p in v.plans
+        ],
+        plan_owners=list(v.plan_owners),
+        plan_roles=[OptionOut(key=k, label=lb) for k, lb in v.plan_roles],
+        channels=list(v.channels),
     )
 
 
@@ -333,17 +392,5 @@ def register(router_errors: dict[int | str, dict[str, Any]]) -> APIRouter:
     def get_seats(slug: str) -> list[SeatOut]:
         """The four seats: holders' fit bands, authority and guardrails, recent decisions."""
         return _seats_out(slug)
-
-    @router.post(
-        "/api/saves/{slug}/actions",
-        response_model=OrganisationOut,
-        responses=router_errors,
-        operation_id="applyAction",
-    )
-    def apply(slug: str, body: ActionBody) -> OrganisationOut:
-        """Apply one action on the structure or the seats at once (TST ADR-0014)."""
-        path = saves.open_save(get_settings().resolved_save_dir(), slug)
-        saves.run_action(path, loader.game_data(), to_action(body))
-        return _org_out(slug)
 
     return router

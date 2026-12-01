@@ -61,5 +61,6 @@ def test_state_round_trips_through_the_codec(data: GameData) -> None:
         "members",
         "org",
         "organisation",
+        "recruitment",
         "save",
     ]

@@ -19,14 +19,18 @@ from dataclasses import dataclass
 from typing import Final
 
 from simcore.kernel.scale import ATTR_NEUTRAL
+from simcore.org.delegates import activity_text
 from simcore.org.formulas import manager_label
+from simcore.org.models import HiringPlan, OrgState
 from simcore.org.seat_models import LeadershipState
 from simcore.org.seats import FitBand, fit_band_of, shown_midpoint, shown_score
 from simcore.state import CoreState
 
 from plaza.sim.data_models import GameData
+from plaza.sim.delegation import may_own_plan
 from plaza.sim.members import Members
 from plaza.sim.org_data import PlazaSeat
+from plaza.sim.recruitment import recruit_rank_mix
 from plaza.sim.state import PLAYER_ORG_ID, CellLevels
 from plaza.sim.structure import (
     cell_exposure_bp,
@@ -96,6 +100,25 @@ class KindView:
 
 
 @dataclass(frozen=True, slots=True)
+class PlanView:
+    """A recruitment plan and its delegate's last month (sub-task 9)."""
+
+    id: int
+    owner_id: int
+    owner_name: str
+    unit_id: int | None
+    role: str
+    role_label: str
+    target: int
+    hired: int
+    status: str
+    channel: str
+    ratio_bp: int
+    focus: str
+    last_activity: str | None  # "opened a new search and made 2 offers"; None before any
+
+
+@dataclass(frozen=True, slots=True)
 class OrganisationView:
     leader_id: int | None
     members: int
@@ -108,6 +131,10 @@ class OrganisationView:
     units: tuple[UnitView, ...]
     people: tuple[PlacementView, ...]
     leaders: tuple[LeaderView, ...]
+    plans: tuple[PlanView, ...]  # not closed, by id
+    plan_owners: tuple[int, ...]  # members who may run a plan now
+    plan_roles: tuple[tuple[str, str], ...]  # (key, label): roles a plan may recruit
+    channels: tuple[str, ...]
 
 
 def _name(state: CoreState, pid: int) -> str:
@@ -214,6 +241,36 @@ def organisation_view(state: CoreState, data: GameData) -> OrganisationView:
         units=tuple(units),
         people=tuple(people),
         leaders=tuple(leaders),
+        plans=tuple(_plan(state, data, p) for p in state.sub(OrgState).entity_plans(PLAYER_ORG_ID)),
+        plan_owners=tuple(p for p in staff(state) if may_own_plan(state, p)),
+        plan_roles=tuple(
+            (r.key, r.label) for r in data.roles.roles if recruit_rank_mix(data, r.key)
+        ),
+        channels=tuple(data.balance.channels),
+    )
+
+
+def _plan(state: CoreState, data: GameData, plan: HiringPlan) -> PlanView:
+    role = data.roles.role(plan.role)
+    activity = plan.last_activity
+    return PlanView(
+        id=plan.id,
+        owner_id=plan.owner_id,
+        owner_name=_name(state, plan.owner_id),
+        unit_id=plan.unit_id,
+        role=plan.role,
+        role_label=role.label,
+        target=plan.target,
+        hired=plan.hired,
+        status=plan.status,
+        channel=plan.channel,
+        ratio_bp=plan.ratio_bp,
+        focus=plan.focus,
+        last_activity=(
+            None
+            if activity is None or not activity.acted
+            else activity_text(activity, role.label.lower(), plan.focus)
+        ),
     )
 
 

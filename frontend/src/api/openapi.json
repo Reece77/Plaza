@@ -695,129 +695,6 @@
         }
       }
     },
-    "/api/saves/{slug}/actions": {
-      "post": {
-        "summary": "Apply",
-        "description": "Apply one action on the structure or the seats at once (TST ADR-0014).",
-        "operationId": "applyAction",
-        "parameters": [
-          {
-            "name": "slug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Slug"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "oneOf": [
-                  {
-                    "$ref": "#/components/schemas/CreateUnitIn"
-                  },
-                  {
-                    "$ref": "#/components/schemas/RenameUnitIn"
-                  },
-                  {
-                    "$ref": "#/components/schemas/DissolveUnitIn"
-                  },
-                  {
-                    "$ref": "#/components/schemas/SetUnitLeaderIn"
-                  },
-                  {
-                    "$ref": "#/components/schemas/MoveMemberIn"
-                  },
-                  {
-                    "$ref": "#/components/schemas/SetCompartmentIn"
-                  },
-                  {
-                    "$ref": "#/components/schemas/AppointSeatIn"
-                  },
-                  {
-                    "$ref": "#/components/schemas/VacateSeatIn"
-                  },
-                  {
-                    "$ref": "#/components/schemas/SetAuthorityIn"
-                  }
-                ],
-                "discriminator": {
-                  "propertyName": "kind",
-                  "mapping": {
-                    "create_unit": "#/components/schemas/CreateUnitIn",
-                    "rename_unit": "#/components/schemas/RenameUnitIn",
-                    "dissolve_unit": "#/components/schemas/DissolveUnitIn",
-                    "set_unit_leader": "#/components/schemas/SetUnitLeaderIn",
-                    "move_member": "#/components/schemas/MoveMemberIn",
-                    "set_compartment": "#/components/schemas/SetCompartmentIn",
-                    "appoint_seat": "#/components/schemas/AppointSeatIn",
-                    "vacate_seat": "#/components/schemas/VacateSeatIn",
-                    "set_authority": "#/components/schemas/SetAuthorityIn"
-                  }
-                },
-                "title": "Body"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OrganisationOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            },
-            "description": "Bad Request"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            },
-            "description": "Conflict"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/settings/llm": {
       "get": {
         "summary": "Get Llm",
@@ -871,10 +748,430 @@
           }
         }
       }
+    },
+    "/api/saves/{slug}/recruitment": {
+      "get": {
+        "summary": "Get Recruitment",
+        "description": "Regions and rates, the pay policy, pools, open recruits and offers (views only).",
+        "operationId": "getRecruitment",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecruitmentOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/recruitment/recruits/{person_id}": {
+      "get": {
+        "summary": "Get Recruit",
+        "operationId": "getRecruit",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "person_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Person Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecruitOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/recruitment/offer-hint": {
+      "get": {
+        "summary": "Get Offer Hint",
+        "description": "How an offer is likely to be received, from what the organisation knows.",
+        "operationId": "getOfferHint",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "candidate_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Candidate Id"
+            }
+          },
+          {
+            "name": "monthly_cents",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Monthly Cents"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferHintOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/actions": {
+      "post": {
+        "summary": "Post Action",
+        "description": "One immediate action, in its own transaction (TST ADR-0014).",
+        "operationId": "act",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/OpenSearchIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CloseSearchIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MeetIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CheckIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MakeOfferIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/WithdrawOfferIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetPayPolicyIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PromoteIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ChangeRoleIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CreateUnitIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RenameUnitIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DissolveUnitIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetUnitLeaderIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MoveMemberIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetCompartmentIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AppointSeatIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/VacateSeatIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetAuthorityIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/OpenPlanIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ClosePlanIn"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "kind",
+                  "mapping": {
+                    "open_search": "#/components/schemas/OpenSearchIn",
+                    "close_search": "#/components/schemas/CloseSearchIn",
+                    "meet": "#/components/schemas/MeetIn",
+                    "check": "#/components/schemas/CheckIn",
+                    "make_offer": "#/components/schemas/MakeOfferIn",
+                    "withdraw_offer": "#/components/schemas/WithdrawOfferIn",
+                    "set_pay_policy": "#/components/schemas/SetPayPolicyIn",
+                    "promote": "#/components/schemas/PromoteIn",
+                    "change_role": "#/components/schemas/ChangeRoleIn",
+                    "create_unit": "#/components/schemas/CreateUnitIn",
+                    "rename_unit": "#/components/schemas/RenameUnitIn",
+                    "dissolve_unit": "#/components/schemas/DissolveUnitIn",
+                    "set_unit_leader": "#/components/schemas/SetUnitLeaderIn",
+                    "move_member": "#/components/schemas/MoveMemberIn",
+                    "set_compartment": "#/components/schemas/SetCompartmentIn",
+                    "appoint_seat": "#/components/schemas/AppointSeatIn",
+                    "vacate_seat": "#/components/schemas/VacateSeatIn",
+                    "set_authority": "#/components/schemas/SetAuthorityIn",
+                    "open_plan": "#/components/schemas/OpenPlanIn",
+                    "close_plan": "#/components/schemas/ClosePlanIn"
+                  }
+                },
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "ActionOut": {
+        "properties": {
+          "messages": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Messages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "messages"
+        ],
+        "title": "ActionOut"
+      },
       "AppointSeatIn": {
         "properties": {
           "kind": {
@@ -932,6 +1229,87 @@
         ],
         "title": "AttrRangeOut",
         "description": "One attribute as the organisation sees it: an integer range on 1-20."
+      },
+      "ChangeRoleIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "change_role",
+            "title": "Kind"
+          },
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "person_id",
+          "role"
+        ],
+        "title": "ChangeRoleIn"
+      },
+      "CheckIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "check",
+            "title": "Kind"
+          },
+          "candidate_id": {
+            "type": "integer",
+            "title": "Candidate Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "candidate_id"
+        ],
+        "title": "CheckIn"
+      },
+      "ClosePlanIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "close_plan",
+            "title": "Kind"
+          },
+          "plan_id": {
+            "type": "integer",
+            "title": "Plan Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "plan_id"
+        ],
+        "title": "ClosePlanIn"
+      },
+      "CloseSearchIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "close_search",
+            "title": "Kind"
+          },
+          "search_id": {
+            "type": "integer",
+            "title": "Search Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "search_id"
+        ],
+        "title": "CloseSearchIn"
       },
       "CreateUnitIn": {
         "properties": {
@@ -1016,6 +1394,29 @@
           "message"
         ],
         "title": "ErrorBody"
+      },
+      "EventOut": {
+        "properties": {
+          "turn": {
+            "type": "integer",
+            "title": "Turn"
+          },
+          "date_label": {
+            "type": "string",
+            "title": "Date Label"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "turn",
+          "date_label",
+          "text"
+        ],
+        "title": "EventOut"
       },
       "ExplainLineOut": {
         "properties": {
@@ -1292,6 +1693,31 @@
         ],
         "title": "LlmSettingsOut"
       },
+      "MakeOfferIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "make_offer",
+            "title": "Kind"
+          },
+          "candidate_id": {
+            "type": "integer",
+            "title": "Candidate Id"
+          },
+          "monthly_cents": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Monthly Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "candidate_id",
+          "monthly_cents"
+        ],
+        "title": "MakeOfferIn"
+      },
       "MapEdgeOut": {
         "properties": {
           "a": {
@@ -1421,6 +1847,25 @@
         ],
         "title": "MapZoneOut"
       },
+      "MeetIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "meet",
+            "title": "Kind"
+          },
+          "candidate_id": {
+            "type": "integer",
+            "title": "Candidate Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "candidate_id"
+        ],
+        "title": "MeetIn"
+      },
       "MemberDetailOut": {
         "properties": {
           "summary": {
@@ -1545,6 +1990,51 @@
           "start_date_label": {
             "type": "string",
             "title": "Start Date Label"
+          },
+          "pay_monthly_cents": {
+            "type": "integer",
+            "title": "Pay Monthly Cents"
+          },
+          "morale_band": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Morale Band"
+          },
+          "region": {
+            "type": "string",
+            "title": "Region"
+          },
+          "region_label": {
+            "type": "string",
+            "title": "Region Label"
+          },
+          "sponsor_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sponsor Id"
+          },
+          "sponsor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sponsor Name"
           }
         },
         "type": "object",
@@ -1564,7 +2054,13 @@
           "strain",
           "burnt_out",
           "start_turn",
-          "start_date_label"
+          "start_date_label",
+          "pay_monthly_cents",
+          "morale_band",
+          "region",
+          "region_label",
+          "sponsor_id",
+          "sponsor_name"
         ],
         "title": "MemberSummaryOut"
       },
@@ -1741,6 +2237,195 @@
         ],
         "title": "NewGameIn"
       },
+      "OfferHintOut": {
+        "properties": {
+          "hint": {
+            "type": "string",
+            "enum": [
+              "likely",
+              "uncertain",
+              "unlikely"
+            ],
+            "title": "Hint"
+          },
+          "floor_monthly_cents": {
+            "type": "integer",
+            "title": "Floor Monthly Cents"
+          },
+          "ask_monthly_cents": {
+            "type": "integer",
+            "title": "Ask Monthly Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hint",
+          "floor_monthly_cents",
+          "ask_monthly_cents"
+        ],
+        "title": "OfferHintOut"
+      },
+      "OfferOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "candidate_id": {
+            "type": "integer",
+            "title": "Candidate Id"
+          },
+          "candidate_name": {
+            "type": "string",
+            "title": "Candidate Name"
+          },
+          "monthly_cents": {
+            "type": "integer",
+            "title": "Monthly Cents"
+          },
+          "made_label": {
+            "type": "string",
+            "title": "Made Label"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "candidate_id",
+          "candidate_name",
+          "monthly_cents",
+          "made_label",
+          "status"
+        ],
+        "title": "OfferOut"
+      },
+      "OpenPlanIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "open_plan",
+            "title": "Kind"
+          },
+          "owner_id": {
+            "type": "integer",
+            "title": "Owner Id"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "target": {
+            "type": "integer",
+            "title": "Target"
+          },
+          "channel": {
+            "type": "string",
+            "title": "Channel",
+            "default": "vouched"
+          },
+          "ratio_bp": {
+            "type": "integer",
+            "title": "Ratio Bp",
+            "default": 10000
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          },
+          "focus": {
+            "type": "string",
+            "enum": [
+              "current",
+              "potential"
+            ],
+            "title": "Focus",
+            "default": "current"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "owner_id",
+          "role",
+          "target"
+        ],
+        "title": "OpenPlanIn"
+      },
+      "OpenSearchIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "open_search",
+            "title": "Kind"
+          },
+          "sponsor_id": {
+            "type": "integer",
+            "title": "Sponsor Id"
+          },
+          "region": {
+            "type": "string",
+            "title": "Region"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "channel": {
+            "type": "string",
+            "title": "Channel"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "sponsor_id",
+          "region",
+          "role",
+          "channel"
+        ],
+        "title": "OpenSearchIn"
+      },
+      "OptionOut2": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "role"
+        ],
+        "title": "OptionOut2"
+      },
       "OrganisationOut": {
         "properties": {
           "leader_id": {
@@ -1811,6 +2496,34 @@
             },
             "type": "array",
             "title": "Leaders"
+          },
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/PlanOut"
+            },
+            "type": "array",
+            "title": "Plans"
+          },
+          "plan_owners": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Plan Owners"
+          },
+          "plan_roles": {
+            "items": {
+              "$ref": "#/components/schemas/plaza__api__org_routes__OptionOut"
+            },
+            "type": "array",
+            "title": "Plan Roles"
+          },
+          "channels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Channels"
           }
         },
         "type": "object",
@@ -1825,7 +2538,11 @@
           "zones",
           "units",
           "people",
-          "leaders"
+          "leaders",
+          "plans",
+          "plan_owners",
+          "plan_roles",
+          "channels"
         ],
         "title": "OrganisationOut"
       },
@@ -1895,6 +2612,469 @@
           "overhead_bp"
         ],
         "title": "PlacementOut"
+      },
+      "PlanOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "owner_id": {
+            "type": "integer",
+            "title": "Owner Id"
+          },
+          "owner_name": {
+            "type": "string",
+            "title": "Owner Name"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "role_label": {
+            "type": "string",
+            "title": "Role Label"
+          },
+          "target": {
+            "type": "integer",
+            "title": "Target"
+          },
+          "hired": {
+            "type": "integer",
+            "title": "Hired"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "channel": {
+            "type": "string",
+            "title": "Channel"
+          },
+          "ratio_bp": {
+            "type": "integer",
+            "title": "Ratio Bp"
+          },
+          "focus": {
+            "type": "string",
+            "title": "Focus"
+          },
+          "last_activity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Activity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "owner_id",
+          "owner_name",
+          "unit_id",
+          "role",
+          "role_label",
+          "target",
+          "hired",
+          "status",
+          "channel",
+          "ratio_bp",
+          "focus",
+          "last_activity"
+        ],
+        "title": "PlanOut"
+      },
+      "PoolOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "role_label": {
+            "type": "string",
+            "title": "Role Label"
+          },
+          "region": {
+            "type": "string",
+            "title": "Region"
+          },
+          "region_label": {
+            "type": "string",
+            "title": "Region Label"
+          },
+          "channel": {
+            "type": "string",
+            "title": "Channel"
+          },
+          "sponsor_id": {
+            "type": "integer",
+            "title": "Sponsor Id"
+          },
+          "sponsor_name": {
+            "type": "string",
+            "title": "Sponsor Name"
+          },
+          "opened_label": {
+            "type": "string",
+            "title": "Opened Label"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "open_recruits": {
+            "type": "integer",
+            "title": "Open Recruits"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "role",
+          "role_label",
+          "region",
+          "region_label",
+          "channel",
+          "sponsor_id",
+          "sponsor_name",
+          "opened_label",
+          "status",
+          "open_recruits"
+        ],
+        "title": "PoolOut"
+      },
+      "PromoteIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "promote",
+            "title": "Kind"
+          },
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "person_id"
+        ],
+        "title": "PromoteIn"
+      },
+      "RangeOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "lo": {
+            "type": "integer",
+            "title": "Lo"
+          },
+          "hi": {
+            "type": "integer",
+            "title": "Hi"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "group",
+          "lo",
+          "hi"
+        ],
+        "title": "RangeOut"
+      },
+      "RecruitOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          },
+          "last_name": {
+            "type": "string",
+            "title": "Last Name"
+          },
+          "age": {
+            "type": "integer",
+            "title": "Age"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "role_label": {
+            "type": "string",
+            "title": "Role Label"
+          },
+          "rank": {
+            "type": "string",
+            "title": "Rank"
+          },
+          "rank_label": {
+            "type": "string",
+            "title": "Rank Label"
+          },
+          "region": {
+            "type": "string",
+            "title": "Region"
+          },
+          "region_label": {
+            "type": "string",
+            "title": "Region Label"
+          },
+          "search_id": {
+            "type": "integer",
+            "title": "Search Id"
+          },
+          "channel": {
+            "type": "string",
+            "title": "Channel"
+          },
+          "sponsor_id": {
+            "type": "integer",
+            "title": "Sponsor Id"
+          },
+          "sponsor_name": {
+            "type": "string",
+            "title": "Sponsor Name"
+          },
+          "ask_monthly_cents": {
+            "type": "integer",
+            "title": "Ask Monthly Cents"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "expires_turn": {
+            "type": "integer",
+            "title": "Expires Turn"
+          },
+          "expires_label": {
+            "type": "string",
+            "title": "Expires Label"
+          },
+          "met": {
+            "type": "boolean",
+            "title": "Met"
+          },
+          "pending_offer_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending Offer Id"
+          },
+          "rating": {
+            "type": "number",
+            "title": "Rating"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/RangeOut"
+            },
+            "type": "array",
+            "title": "Skills"
+          },
+          "personality": {
+            "items": {
+              "$ref": "#/components/schemas/RangeOut"
+            },
+            "type": "array",
+            "title": "Personality"
+          },
+          "potential": {
+            "type": "string",
+            "title": "Potential"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "first_name",
+          "last_name",
+          "age",
+          "role",
+          "role_label",
+          "rank",
+          "rank_label",
+          "region",
+          "region_label",
+          "search_id",
+          "channel",
+          "sponsor_id",
+          "sponsor_name",
+          "ask_monthly_cents",
+          "status",
+          "expires_turn",
+          "expires_label",
+          "met",
+          "pending_offer_id",
+          "rating",
+          "skills",
+          "personality",
+          "potential"
+        ],
+        "title": "RecruitOut"
+      },
+      "RecruitmentOut": {
+        "properties": {
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/RegionOut"
+            },
+            "type": "array",
+            "title": "Regions"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/OptionOut2"
+            },
+            "type": "array",
+            "title": "Roles"
+          },
+          "member_roles": {
+            "items": {
+              "$ref": "#/components/schemas/OptionOut2"
+            },
+            "type": "array",
+            "title": "Member Roles"
+          },
+          "channels": {
+            "items": {
+              "$ref": "#/components/schemas/OptionOut2"
+            },
+            "type": "array",
+            "title": "Channels"
+          },
+          "policy_mode": {
+            "type": "string",
+            "title": "Policy Mode"
+          },
+          "policy_pct_bp": {
+            "type": "integer",
+            "title": "Policy Pct Bp"
+          },
+          "policy_min_bp": {
+            "type": "integer",
+            "title": "Policy Min Bp"
+          },
+          "policy_max_bp": {
+            "type": "integer",
+            "title": "Policy Max Bp"
+          },
+          "pools": {
+            "items": {
+              "$ref": "#/components/schemas/PoolOut"
+            },
+            "type": "array",
+            "title": "Pools"
+          },
+          "recruits": {
+            "items": {
+              "$ref": "#/components/schemas/RecruitOut"
+            },
+            "type": "array",
+            "title": "Recruits"
+          },
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/OfferOut"
+            },
+            "type": "array",
+            "title": "Offers"
+          },
+          "recent": {
+            "items": {
+              "$ref": "#/components/schemas/EventOut"
+            },
+            "type": "array",
+            "title": "Recent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "regions",
+          "roles",
+          "member_roles",
+          "channels",
+          "policy_mode",
+          "policy_pct_bp",
+          "policy_min_bp",
+          "policy_max_bp",
+          "pools",
+          "recruits",
+          "offers",
+          "recent"
+        ],
+        "title": "RecruitmentOut"
+      },
+      "RegionOut": {
+        "properties": {
+          "zone": {
+            "type": "string",
+            "title": "Zone"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "pay_index_bp": {
+            "type": "integer",
+            "title": "Pay Index Bp"
+          },
+          "is_home": {
+            "type": "boolean",
+            "title": "Is Home"
+          }
+        },
+        "type": "object",
+        "required": [
+          "zone",
+          "label",
+          "pay_index_bp",
+          "is_home"
+        ],
+        "title": "RegionOut"
       },
       "RenameUnitIn": {
         "properties": {
@@ -2126,6 +3306,35 @@
         ],
         "title": "SetCompartmentIn"
       },
+      "SetPayPolicyIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "set_pay_policy",
+            "title": "Kind"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "match",
+              "lag",
+              "lead"
+            ],
+            "title": "Mode"
+          },
+          "pct_bp": {
+            "type": "integer",
+            "title": "Pct Bp",
+            "default": 10000
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "mode"
+        ],
+        "title": "SetPayPolicyIn"
+      },
       "SetUnitLeaderIn": {
         "properties": {
           "kind": {
@@ -2211,6 +3420,10 @@
             "type": "integer",
             "title": "Members"
           },
+          "payroll_cents": {
+            "type": "integer",
+            "title": "Payroll Cents"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -2235,6 +3448,7 @@
           "dirty_cash_cents",
           "clean_cash_cents",
           "members",
+          "payroll_cents",
           "status"
         ],
         "title": "StateOut"
@@ -2439,6 +3653,25 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "WithdrawOfferIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "withdraw_offer",
+            "title": "Kind"
+          },
+          "offer_id": {
+            "type": "integer",
+            "title": "Offer Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "offer_id"
+        ],
+        "title": "WithdrawOfferIn"
       },
       "plaza__api__app__OptionOut": {
         "properties": {
