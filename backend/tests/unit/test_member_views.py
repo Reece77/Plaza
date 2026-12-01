@@ -26,10 +26,31 @@ from plaza.sim.member_views import (
     roster_view,
 )
 from plaza.sim.members import LEADER_ID, Members
+from plaza.sim.recruitment_views import (
+    OfferHintView,
+    OfferView,
+    OptionView,
+    PoolView,
+    RecruitmentView,
+    RecruitView,
+    RegionView,
+)
 from plaza.sim.state import PLAYER_ORG_ID
 from tests.support import play
 
-VIEWS = (AttrRangeView, MemberSummaryView, MemberDetailView)
+VIEWS = (
+    AttrRangeView,
+    MemberSummaryView,
+    MemberDetailView,
+    # PL-M1b
+    RecruitView,
+    PoolView,
+    OfferView,
+    RegionView,
+    OptionView,
+    RecruitmentView,
+    OfferHintView,
+)
 
 
 def test_informant_risk_is_a_hidden_true_value(data: GameData) -> None:

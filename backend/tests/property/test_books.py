@@ -119,3 +119,40 @@ def test_both_books_balance_every_month(data: st.DataObject, months: int) -> Non
         assert len(linked) in (0, 2)
         if linked:
             assert {e.book or CLEAN for e in linked} == {DIRTY, CLEAN}
+
+
+@given(amount=amounts, book=st.sampled_from([DIRTY, CLEAN, ""]))
+def test_a_stray_account_is_refused_by_the_chart(amount: int, book: str) -> None:
+    """Every book has a prefix and `clean` is the default (sim-core 0.4), so an account no
+    prefix claims falls into no book: the chart refuses it, in any book or the default."""
+    entry = LedgerEntry.transfer(
+        turn=0,
+        entity_id=ORG,
+        memo="x",
+        debit="X1000_cash",
+        credit="X3000_equity",
+        amount=amount,
+        book=book,
+    )
+    with pytest.raises(BookError, match="no book for"):
+        CHART.check(entry)
+
+
+def test_the_default_book_is_clean() -> None:
+    assert CHART.default.code == CLEAN
+    assert all(b.prefix for b in CHART.books)
+
+
+def test_an_undeclared_account_in_the_right_book_is_refused() -> None:
+    entry = LedgerEntry.transfer(
+        turn=0,
+        entity_id=ORG,
+        memo="x",
+        debit="D1999_unlisted",
+        credit="D1000_cash",
+        amount=1,
+        book=DIRTY,
+    )
+    CHART.check(entry)  # the chart places it in the dirty book
+    with pytest.raises(BookError, match="not declared"):
+        check_declared((entry,), DATA.accounts)

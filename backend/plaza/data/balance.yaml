@@ -132,3 +132,83 @@ members: # Plaza's own member rules (PL-M1a brief, sub-tasks 4-5)
     enforcer: 0.85
     lookout: 0.85
   substantive_share: 0.6 # share of a month's hours that is substantive work in the role (learn(h))
+regions: # recruitment and pay regions (PL-M1b brief, question 2): the zones of plazas.yaml until PL-M3a; ids are payroll places (never 0)
+  home: producing_region # the zone the breakaway crew starts in
+  zones:
+    - { id: 1, zone: producing_region, pay_index_bp: 10000 } # bp of the base pay rates (100%)
+    - { id: 2, zone: transit_corridor, pay_index_bp: 13000 } # bp: border towns pay more
+    - { id: 3, zone: consumer_market, pay_index_bp: 25000 } # bp: US wages
+pay: # monthly pay in dirty cash (spec 5.4; brief sub-task 6); all placeholders until PL-M10
+  rank_rate_cents: # cents a month at index 100 and role factor 100%, by rank (the leader is never paid)
+    associate: 30000
+    member: 45000
+    cell_leader: 90000
+    lieutenant: 200000
+    council: 400000
+  role_factor_bp: # bp of the rank's rate, by role (roles not listed: 10000)
+    producer: 11000
+    courier: 12000
+    enforcer: 11000
+    lookout: 8000
+    accountant: 13000
+    fixer: 13000
+  round_to_cents: 1000 # a market rate is rounded to whole $10s a month
+  policy_limits_bp: [7000, 15000] # lag pays at least this bp of the market; lead at most this
+  informant_floor_bp: 9000 # bp of the market rate: paid below it, a member's hidden informant risk rises
+  informant_drift: 0.5 # attribute points a month per unit of shortfall below the floor (80% pay: 0.05 a month)
+hiring: # recruits and offers (TST formulas.md 7; spec 5.6); Partner Track's numbers as placeholders
+  candidate_shelf_turns: 3 # months a recruit stays in the pool unless hired
+  lowball_ratio: 0.85 # offers below this share of the ask are always declined
+  hint_bands: { lo: -0.3, hi: 0.3 } # offer-hint score bands: unlikely / uncertain / likely
+  offer: # acceptance logistic: p = 1 / (1 + exp(-k (score - threshold)))
+    w_salary: 4.5 # score per unit of (offer / ask - 1)
+    w_fit: 0.25 # score per interest the role favours
+    w_risk: 1.0 # score lost at risk appetite 0 (none at the neutral 10)
+    k: 3.0 # logistic steepness
+    threshold: 0.1 # score at which acceptance is 50%
+  pitch_per_recruiting: 0.03 # score per point of the sponsor's charisma above 10 (sim-core names the skill "recruiting"; Plaza reads charisma)
+  ask: # a recruit's pay expectation (shown exactly)
+    noise_sd: 0.05 # relative sd of the ask around the market rate
+    round_to_cents: 12000 # asks are whole $10s a month ($120 a year)
+    tier_bp: {} # Plaza draws no tiers
+  rank_mix: { associate: 4, member: 1 } # relative weights of a recruit's rank (only ranks that can hold the role)
+channels: # how a pool is worked (brief question 5); size: recruits a month [min, max]
+  vouched: { size: [1, 2], knowledge: [reference_check] } # any member vouches for the recruits
+  recruiter: { size: [2, 4], knowledge: [interview], role: recruiter } # a recruiter works the pool
+morale: # morale 0-100 (TST formulas.md 9; spec 5.3); Partner Track's numbers as placeholders
+  new_hire: 65 # a recruit's morale on joining
+  start: 65 # the starting crew's morale
+  target_base: 56 # the target before terms
+  rate: 0.3 # share of the gap to target closed each month
+  noise_scale: 2.0 # sd of monthly noise at temperament 1 (x (21 - temperament) / 20)
+  pay_slope: 60 # P = clamp(pay_slope x (pay / market - 1), pay_min, pay_max)
+  pay_min: -20
+  pay_max: 15
+  interest_per_match: 3 # points per interest the member's role favours
+  interest_weight_from: 2 # an interest counts when the role weighs it at least this
+  hours_over_from: 1.1 # W_hours = hours_over_slope x max(0, hours / target - hours_over_from)
+  hours_over_slope: -10
+  hours_idle_below: 0.6 # below this hours / target, a member is idle
+  hours_idle: -5
+  prospects_levels: [associate, member] # ranks whose prospects depend on a sponsor
+  prospects_no_sponsor: -3 # points without an active sponsor
+  prospects_sponsor: 2 # points while their sponsor is still a member
+  bonus_slope: 30 # unused: Plaza pays no year-end bonus (cuts wait for income)
+  bonus_min: -10
+  bonus_max: 6
+  layoff_penalty: -3 # unused until members can be let go
+  fairness_slope: 30 # Plaza: points per unit of (pay / the rank's average pay - 1), below average only
+  fairness_min: -8 # the fairness term's floor (points)
+  leadership_per_point: 0.5 # Plaza: points per point of the leader's leadership above 10
+  leadership_cap: 5 # the leadership term is clamped to +-cap points
+  band_edges: [30, 45, 65] # morale shown as a band: lower edges of low, steady and high (below the first: very low)
+desertion: # desertion chance per month in bp (TST formulas.md 10's resignation; spec 5.5)
+  base_bp: 60 # bp a month at morale above the floor and loyalty 11 (about 7% a year)
+  morale_floor: 50 # below it the chance rises
+  morale_divisor: 20
+  loyalty_divisor: 10
+  job_hopper_mult: 2 # inert: Plaza has no tags
+  burnout_mult: 2 # within a burnout's effect months
+  lifer_loyalty_floor: 14 # inert: Plaza has no tags
+  cap_bp: 2000 # at most 20% a month
+  lateral_market_pull: 1.0 # a constant until rivals bid for members (PL-M7)

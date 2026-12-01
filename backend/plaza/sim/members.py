@@ -14,6 +14,9 @@ Draws (TST ADR-0013; ADR PL-0009), at one call site each:
 - each crew member's starting strain: Plaza's row 37 `strain`, key `(person_id,)`;
 - reveal offsets: stream `reveal`, key `(observer, person)`, inside sim-core;
 - monthly growth: stream `growth`, key `(person_id,)`, inside sim-core.
+
+A member's `city` is their region (PL-M1b, `plaza.sim.recruitment`): the leader and the crew
+start in the home region.
 """
 
 from __future__ import annotations
@@ -110,7 +113,7 @@ def build_leader(
         people.role(LEADER_ROLE),
         LEADER_RANK,
         person_id=LEADER_ID,
-        city="",
+        city=data.balance.regions.home,
         name_pool=members.name_pool,
         home_area=None,
     )
@@ -147,7 +150,7 @@ def build_crew(*, rng: RngFactory, turn: int, data: GameData, first_id: int) -> 
             people.role(slot.role),
             slot.rank,
             person_id=person_id,
-            city="",
+            city=data.balance.regions.home,
             name_pool=data.balance.members.name_pool,
             home_area=None,
         )

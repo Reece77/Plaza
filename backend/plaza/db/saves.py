@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import re
 import secrets
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Final
 
@@ -33,14 +33,19 @@ from plaza.db.models import (
     SaveMetaRow,
     TurnSnapshotRow,
 )
+from plaza.db.recruitment_io import append_action, next_seq
 from plaza.db.state_io import (
     META_ID,
     Balances,
     insert_new,
     ledger_balances,
     load_state,
+    write_entries,
+    write_log,
+    write_people,
     write_turn,
 )
+from plaza.sim.actions import Action, ActionResult, apply_action
 from plaza.sim.data_models import GameData
 from plaza.sim.decisions import Decisions
 from plaza.sim.errors import InvalidSaveNameError, SaveExistsError, SaveNotFoundError
@@ -142,6 +147,11 @@ def open_save(save_dir: Path, slug: str) -> Path:
     return path
 
 
+def session_for(path: Path) -> Session:
+    """A read session on a save (the caller closes it: `with session_for(path) as s`)."""
+    return _sessions(path)()
+
+
 def read_state(path: Path) -> tuple[CoreState, Balances]:
     with _sessions(path)() as session:
         return load_state(session), ledger_balances(session)
@@ -173,6 +183,26 @@ def run_turn(path: Path, data: GameData, decisions: Decisions | None = None) -> 
             path, result.new_state.turn, backups.keep_periodic, suffix=SAVE_SUFFIX
         )
     return result
+
+
+def run_action(path: Path, data: GameData, action: Action) -> ActionResult:
+    """Apply one immediate action in its own transaction (TST ADR-0014): load, apply, write
+    the people, entries and log, and append the action to the log with the next sequence
+    number. If anything raises, nothing is written."""
+
+    def persist(session: Session) -> ActionResult:
+        state = load_state(session)
+        seq = next_seq(session)
+        out = apply_action(state, action, data, rng_factory(state.meta.master_seed), seq)
+        write_entries(session, out.entries)
+        write_people(session, out.state)
+        write_log(session, out.log)
+        payload = {k: v for k, v in asdict(action).items() if k != "kind"}
+        append_action(session, seq, state.turn, action.kind, payload)
+        return out
+
+    with LOCKS.exclusive(path):
+        return run_in_transaction(_sessions(path), persist)
 
 
 def list_saves(save_dir: Path) -> list[SaveSummary]:

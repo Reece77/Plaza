@@ -34,7 +34,13 @@ export function OverviewScreen() {
           <Text c="dimmed" size="sm">
             Dirty cash <Explain kpi="dirty_cash_cents" label="dirty cash" />
           </Text>
-          <Text size="xl" fw={600} className="tst-num" data-testid="dirty-cash">
+          <Text
+            size="xl"
+            fw={600}
+            className="tst-num"
+            c={g.dirty_cash_cents < 0 ? 'red' : undefined}
+            data-testid="dirty-cash"
+          >
             {formatMoney(g.dirty_cash_cents)}
           </Text>
         </Card>
@@ -52,6 +58,14 @@ export function OverviewScreen() {
           </Text>
           <Text size="xl" fw={600} className="tst-num" data-testid="members">
             {g.members}
+          </Text>
+        </Card>
+        <Card withBorder miw={200}>
+          <Text c="dimmed" size="sm">
+            Payroll a month
+          </Text>
+          <Text size="xl" fw={600} className="tst-num" data-testid="payroll">
+            {formatMoney(g.payroll_cents)}
           </Text>
         </Card>
       </Group>

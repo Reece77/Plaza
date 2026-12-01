@@ -15,12 +15,19 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from simcore.kernel.calendar import YearMonth, format_turn
-from simcore.kernel.errors import SimError
+from simcore.kernel.errors import (
+    SimError,
+    UnknownCandidateError,
+    UnknownOfferError,
+    UnknownPersonError,
+    UnknownSearchError,
+)
 from simcore.state import CoreState
 from simcore_db.turns import SaveBusyError
 from simcore_llm.settings import month_spend, reset_date, save_settings
 
 from plaza import loader
+from plaza.api.recruitment_api import add_recruitment_routes
 from plaza.config import get_settings
 from plaza.db import saves
 from plaza.llm.kinds import llm_settings
@@ -45,6 +52,7 @@ from plaza.sim.member_views import (
     roster_view,
 )
 from plaza.sim.members import Members
+from plaza.sim.recruitment import Recruitment, monthly_payroll_cents
 from plaza.sim.state import PLAYER_ORG_ID, Organisation, SaveInfo, is_active, last_turn
 
 _STATUS: dict[type[SimError], int] = {
@@ -59,6 +67,10 @@ _STATUS: dict[type[SimError], int] = {
     UnknownBackgroundError: 400,
     InvalidLeaderAgeError: 400,
     PersonNotFoundError: 404,
+    UnknownCandidateError: 404,
+    UnknownOfferError: 404,
+    UnknownSearchError: 404,
+    UnknownPersonError: 404,
 }
 _KPI_ACCOUNTS = {DIRTY_CASH_KPI: DIRTY_CASH, CLEAN_CASH_KPI: CLEAN_CASH}
 
@@ -121,6 +133,7 @@ class StateOut(BaseModel):
     dirty_cash_cents: int
     clean_cash_cents: int
     members: int
+    payroll_cents: int  # the month's pay bill (PL-M1b)
     status: Literal["active", "campaign_complete"]
 
 
@@ -151,6 +164,12 @@ class MemberSummaryOut(BaseModel):
     burnt_out: bool
     start_turn: int
     start_date_label: str
+    pay_monthly_cents: int
+    morale_band: str | None
+    region: str
+    region_label: str
+    sponsor_id: int | None
+    sponsor_name: str | None
 
 
 class MemberDetailOut(BaseModel):
@@ -242,6 +261,7 @@ def _state(slug: str) -> StateOut:
         dirty_cash_cents=dirty,
         clean_cash_cents=clean,
         members=len(state.sub(Members).active_ids(org.id)),
+        payroll_cents=monthly_payroll_cents(state, org.id),
         status="campaign_complete" if status == "campaign_complete" else "active",
     )
 
@@ -295,13 +315,19 @@ def _summary(v: MemberSummaryView, start: YearMonth) -> MemberSummaryOut:
         burnt_out=v.burnt_out,
         start_turn=v.start_turn,
         start_date_label=format_turn(v.start_turn, start),
+        pay_monthly_cents=v.pay_monthly_cents,
+        morale_band=v.morale_band,
+        region=v.region,
+        region_label=v.region_label,
+        sponsor_id=v.sponsor_id,
+        sponsor_name=v.sponsor_name,
     )
 
 
-def _members(slug: str) -> tuple[Members, int, YearMonth]:
+def _members(slug: str) -> tuple[Members, int, YearMonth, Recruitment]:
     path = saves.open_save(get_settings().resolved_save_dir(), slug)
     state, _ = saves.read_state(path)
-    return state.sub(Members), _shown_turn(state), state.meta.start_ym
+    return state.sub(Members), _shown_turn(state), state.meta.start_ym, state.sub(Recruitment)
 
 
 def _shown_turn(state: CoreState) -> int:
@@ -460,9 +486,9 @@ def create_app() -> FastAPI:
     )
     def list_people(slug: str) -> list[MemberSummaryOut]:
         """The organisation's members as it knows them: revealed ranges only (SC-0008)."""
-        members, turn, start = _members(slug)
+        members, turn, start, rec = _members(slug)
         data = loader.game_data()
-        return [_summary(v, start) for v in roster_view(members, PLAYER_ORG_ID, turn, data)]
+        return [_summary(v, start) for v in roster_view(members, PLAYER_ORG_ID, turn, data, rec)]
 
     @app.get(
         "/api/saves/{slug}/people/{person_id}",
@@ -472,8 +498,8 @@ def create_app() -> FastAPI:
     )
     def get_person(slug: str, person_id: int) -> MemberDetailOut:
         """One member as the organisation knows them: revealed ranges only (SC-0008)."""
-        members, turn, start = _members(slug)
-        v = detail_view(members, PLAYER_ORG_ID, person_id, turn, loader.game_data())
+        members, turn, start, rec = _members(slug)
+        v = detail_view(members, PLAYER_ORG_ID, person_id, turn, loader.game_data(), rec)
         return MemberDetailOut(
             summary=_summary(v.summary, start),
             skills=[_range(r) for r in v.skills],
@@ -499,6 +525,8 @@ def create_app() -> FastAPI:
             ),
         )
         return _llm()
+
+    add_recruitment_routes(app, errors)
 
     frontend = get_settings().frontend_dir
     if frontend is not None and (frontend / "index.html").is_file():

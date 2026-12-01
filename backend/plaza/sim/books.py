@@ -6,10 +6,10 @@ crosses them: the dirty book sends the whole amount, the clean book receives it 
 leakage (sim-core's `bridge_transfer`). The fee is a separate dirty-book cost that PL-M4
 posts when fronts arrive; both rates are data in balance.yaml, unused until then.
 
-sim-core needs exactly one book with the empty prefix (the default). `clean` is that book,
-as in sim-core's Plaza-shaped consumer; `plaza.sim.data_models.Account` still requires every
-clean code to start with "C", and `check_declared` refuses any account accounts.yaml does
-not list, so a mistyped code cannot fall silently into the clean book.
+Every book has a prefix (`D` dirty, `C` clean) and `clean` is the chart's `default_book`
+(sim-core 0.4), so an account no prefix claims is refused by the chart itself and a mistyped
+code cannot fall silently into a book. `check_declared` still refuses any account
+accounts.yaml does not list in the entry's book.
 """
 
 from __future__ import annotations
@@ -45,7 +45,8 @@ LAUNDER: Final = "launder"
 def chart(balance: Balance) -> Chart:
     """The chart of books, with the laundering bridge's leakage from balance.yaml."""
     return Chart(
-        books=(Book(CLEAN, "", owner="entity"), Book(DIRTY, "D", owner="entity")),
+        books=(Book(CLEAN, "C", owner="entity"), Book(DIRTY, "D", owner="entity")),
+        default_book=CLEAN,
         bridges=(
             BookBridge(
                 LAUNDER,
@@ -62,20 +63,13 @@ def chart(balance: Balance) -> Chart:
 
 
 def check_declared(entries: Iterable[LedgerEntry], accounts: Accounts) -> None:
-    """Refuse an entry whose account accounts.yaml does not declare, or declares in the
-    other book."""
+    """Refuse an entry naming an account accounts.yaml does not declare. Which book an
+    account belongs to is the chart's own check (every book has a prefix, sim-core 0.4)."""
     declared = accounts.by_code()
     for entry in entries:
         for line in entry.lines:
-            account = declared.get(line.account)
-            if account is None:
+            if line.account not in declared:
                 raise BookError(f"entry {entry.memo!r}: account {line.account} is not declared")
-            book = entry.book or CLEAN
-            if account.book != book:
-                raise BookError(
-                    f"entry {entry.memo!r} is in book {book} but {line.account} is "
-                    f"declared in book {account.book}"
-                )
 
 
 def cash(balances: LedgerBalances, entity_id: int) -> tuple[Cents, Cents]:
