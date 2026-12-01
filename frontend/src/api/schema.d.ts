@@ -358,6 +358,12 @@ export interface components {
             default_scenario: string;
             /** Default Difficulty */
             default_difficulty: string;
+            /** Leader Age Min */
+            leader_age_min: number;
+            /** Leader Age Max */
+            leader_age_max: number;
+            /** Leader Age Default */
+            leader_age_default: number;
         };
         /** NewGameIn */
         NewGameIn: {

@@ -57,6 +57,7 @@ export function useAdvance(slug: string) {
     onSuccess: (state) => {
       client.setQueryData(['state', slug], state);
       void client.invalidateQueries({ queryKey: ['explain', slug] });
+      void client.invalidateQueries({ queryKey: ['people', slug] });
       void client.invalidateQueries({ queryKey: ['saves'] });
     },
   });
@@ -95,4 +96,27 @@ export const useMap = (slug: string) =>
     staleTime: Infinity,
     queryFn: async () =>
       unwrap(await api.GET('/api/saves/{slug}/map', { params: { path: { slug } } })),
+  });
+
+// PL-M1a: the members, as the organisation knows them (revealed ranges only).
+export type MemberSummary = Schemas['MemberSummaryOut'];
+export type MemberDetail = Schemas['MemberDetailOut'];
+export type AttrRange = Schemas['AttrRangeOut'];
+
+export const usePeople = (slug: string) =>
+  useQuery({
+    queryKey: ['people', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/people', { params: { path: { slug } } })),
+  });
+
+export const usePerson = (slug: string, personId: number) =>
+  useQuery({
+    queryKey: ['people', slug, personId],
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/api/saves/{slug}/people/{person_id}', {
+          params: { path: { slug, person_id: personId } },
+        }),
+      ),
   });

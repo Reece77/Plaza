@@ -80,6 +80,9 @@ class MetaOut(BaseModel):
     backgrounds: list[OptionOut]
     default_scenario: str
     default_difficulty: str
+    leader_age_min: int
+    leader_age_max: int
+    leader_age_default: int
 
 
 class SaveOut(BaseModel):
@@ -337,7 +340,8 @@ def create_app() -> FastAPI:
 
     @app.get("/api/meta", response_model=MetaOut, operation_id="getMeta")
     def get_meta() -> MetaOut:
-        s = loader.game_data().scenarios
+        data = loader.game_data()
+        s, members = data.scenarios, data.balance.members
         return MetaOut(
             scenarios=[
                 OptionOut(id=x.id, name=x.name, description=x.description) for x in s.scenarios
@@ -350,6 +354,9 @@ def create_app() -> FastAPI:
             ],
             default_scenario=s.default_scenario,
             default_difficulty=s.default_difficulty,
+            leader_age_min=members.leader_age_range[0],
+            leader_age_max=members.leader_age_range[1],
+            leader_age_default=members.leader_default_age,
         )
 
     @app.get("/api/saves", response_model=list[SaveOut], operation_id="listSaves")

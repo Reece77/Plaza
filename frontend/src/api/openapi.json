@@ -1110,6 +1110,18 @@
           "default_difficulty": {
             "type": "string",
             "title": "Default Difficulty"
+          },
+          "leader_age_min": {
+            "type": "integer",
+            "title": "Leader Age Min"
+          },
+          "leader_age_max": {
+            "type": "integer",
+            "title": "Leader Age Max"
+          },
+          "leader_age_default": {
+            "type": "integer",
+            "title": "Leader Age Default"
           }
         },
         "type": "object",
@@ -1118,7 +1130,10 @@
           "difficulties",
           "backgrounds",
           "default_scenario",
-          "default_difficulty"
+          "default_difficulty",
+          "leader_age_min",
+          "leader_age_max",
+          "leader_age_default"
         ],
         "title": "MetaOut"
       },
