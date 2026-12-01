@@ -146,6 +146,114 @@ What one observer (an organisation) knows of one person.
 | offset | float | Centre offset, -0.5 to 0.5 |
 | last_updated_turn | integer | The turn it last narrowed |
 
+## Schema v3 (migration 0003, PL-M2): the structure, seats and the decision log
+
+Current-state tables, rewritten each turn and after each player action, unless marked history.
+
+### org_counters
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Always 1 |
+| next_unit_id, next_plan_id, next_pitch_id | integer | The next ids sim-core's org and leadership sub-states hand out |
+
+### org_unit
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Unit id |
+| entity_id | integer, indexed | The organisation |
+| kind | string(20) | `crew`, `cell` or `region` (org.yaml) |
+| name | string(64) | Unique among the organisation's active units |
+| parent_id | integer, null | The unit it sits under; null: under the leader |
+| leader_id | integer, null | The member who leads it |
+| created_turn | integer | The turn it was made |
+| area | string(40), null | A region's zone (plazas.yaml zones) |
+| status | string(20) | `active` or `dissolved` |
+| dissolved_turn | integer, null | The turn it was dissolved |
+
+### org_membership
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| person_id | integer, key | The member |
+| unit_id | integer | Their unit (members without a row report to the leader) |
+
+### org_person
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| person_id | integer, key | The member |
+| last_raise_turn, last_promoted_turn | integer, null | sim-core's org facts (used from PL-M1b) |
+| accelerated_years | integer | sim-core's org fact (unused by Plaza) |
+
+### org_nudge
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| position | integer, key | Order recorded |
+| person_id, turn | integer | Who, and the turn recorded |
+| points | float | Morale points (applied by morale from PL-M1b; cleared each month until then) |
+| reason | string(80) | Why (moved, new leader, unit dissolved ...) |
+
+### hiring_plan
+
+sim-core's `HiringPlan` (delegated recruitment, PL-M2 sub-task 9): `id`, `entity_id`, `owner_id`, `unit_id` (null: the root), `role`, `target`, `channel`, `ratio_bp`, `created_turn`, `status`, `hired`, `closed_turn`, `last_activity_json` (the last month's activity, JSON or null), `focus`, `level` and `hires_json` (person ids hired, JSON list).
+
+### seat_holder
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| entity_id, seat, slot | key | The organisation, the seat's key (seats.yaml), slot 0 |
+| person_id | integer | The holder |
+| appointed_turn | integer | The turn appointed |
+
+### seat_authority
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| entity_id, seat, slot | key | The seat |
+| enabled | boolean | Whether the holder acts under authority |
+| guardrails_json | text | JSON list of [key, value], by key; keys left out are at the seat's default |
+
+### seat_decision
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| position | integer, key | Order taken |
+| turn, entity_id, seat, slot, person_id | integer/string | When, where and by whom |
+| action | string(40) | The action kind taken |
+| text | text | What was done, as shown |
+| mistake | boolean | Engine-only: never in a view or response (SC-0008) |
+
+### seat_pitch
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Pitch id |
+| pitch_json | text | sim-core's `Pitch` as JSON (none until a later milestone) |
+
+### entity_leadership
+
+sim-core's `EntityLeadership`: `entity_id` (key), `committee_elected`, `committee_proposed`, `last_meeting_turn` (unused by Plaza).
+
+### cell_level
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| unit_id | integer, key | A cell |
+| level | string(20) | `open`, `standard` or `tight` (ADR PL-0013) |
+
+### decision_log (history, append-only)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Row id, in order applied |
+| turn | integer, indexed | The turn the action was taken in |
+| seq | integer | Its order within the turn, from 0 |
+| kind | string(40) | The action kind |
+| payload_json | text | sim-core's `action_payload` (replayed with `REGISTRY.from_payload`) |
+
 ## alembic_version
 
 Alembic's own table: the save's schema revision.

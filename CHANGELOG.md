@@ -2,6 +2,13 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
+## PL-M2 (cells and structure)
+
+- Sub-task 1: sim-core v0.4.0 taken from PL-M1b's upgrade commit (`66bcddb`, cherry-picked unchanged; the brief's sub-task 1 allows it), so the two lanes share one upgrade.
+- The organisation's structure on `simcore.org` (sub-tasks 2-8): `org.yaml` (crews, cells, regions; compartment levels), `seats.yaml` (second-in-command, head of security, chief accountant, head of logistics), balance sections `org`, `compartments`, `seats` and `authority`; stream row 38 `seat_act`; the `org`, `leadership` and `cell_levels` sub-states; the player's first actions (units, leaders, moves, compartment levels, seats, authority); span of control and manager quality (M_growth into the people phase); exposure and coordination (ADR PL-0013); seat holders acting under authority; the `coordination_bp` KPI.
+- Schema v3 (`0003_structure`): the structure, seats and the decision log. The Organisation and seats API, `POST /actions`, the Organisation screen with the cell diagram, and `plaza inspect`'s units and seats.
+- **Golden snapshots (seeds 1-3) and the state cache re-recorded** because the structure joins the state and each member's supervisor now sets their growth multiplier (TST 13.5): the new `org`, `leadership` and `cell_levels` sub-states and the `coordination_bp` KPI enter every month, and the `members` digest moves with M_growth (the crew reports to the leader from turn 0). Checked before re-recording: every month's balances, both cash KPIs, the `members` KPI and the `organisation` and `save` digests are identical to the PL-M1a recordings.
+
 ## PL-M1b (recruitment, pay and morale)
 
 - Sub-task 1: sim-core upgraded from v0.3.0 to v0.4.0 (`94cb93d`, docs/adoption.md "0.4: Plaza"). The cash KPIs are a `LedgerKpiProvider` reading the closing balances (replacing PL-M0 decision 4's provider built inside the snapshot phase). The chart gives every book a prefix (`C` clean, `D` dirty) with `default_book="clean"`, so the chart itself refuses an account no prefix claims (replacing PL-M0 decision 5's guard); `check_declared` keeps only the accounts.yaml declaration check. `frontend/src/core/` re-copied from `ui/` at the tag (`toSaveSlug(name)`; `NewGameScreen.tsx` calls it unchanged) and `tools/check_ui.py` pins the new manifest. No result moves: golden snapshots and the state cache are unchanged, not re-recorded.

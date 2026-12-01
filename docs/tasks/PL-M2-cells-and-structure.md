@@ -1,6 +1,6 @@
 # PL-M2: Cells and structure (brief)
 
-Dec 1, 2026 · drafted by the PL-M2 session; **approved by Reece: all defaults accepted (2026-12-01)**
+Dec 1, 2026 · drafted by the PL-M2 session; **approved by Reece: all defaults accepted (2026-12-01)**; sub-tasks 1-8 and 10-13 built, sub-task 9 waits for PL-M1b
 
 **Goal:** the organisation has a shape. The player groups members into crews, cells and regions under leaders; each leader has a span of control and a manager quality that move their people's growth; four seats (second-in-command, chief accountant, head of security, head of logistics) are filled from the members, scored, and given authority within guardrails. Each cell is set somewhere between compartmentalised and open: a tighter cell knows less of the organisation, which bounds what an informant can expose from PL-M5, but costs more to coordinate. A cell or crew leader can be given a recruitment plan to work on the organisation's behalf. The Organisation screen draws the structure as a cell diagram.
 
@@ -108,4 +108,29 @@ All seven defaults below are accepted: cells and regions unlock at 20 members; t
 
 ## Decisions made
 
-*(Filled in as the milestone is built.)*
+1. **Upgrade (sub-task 1).** PL-M1b's session pushed its v0.4.0 upgrade first (`66bcddb` on its branch), so this branch cherry-picks that commit unchanged rather than repeating it. After PL-M1b merges, the rebase drops it as identical. `make check` passed on it with golden snapshots and the state cache unchanged.
+2. **ADR number.** The compartmentalisation model is ADR **PL-0013**: the design pack's proposed PL-0012 (product quantities) awaits your review. PL-0013 is not part of the pack, so `test_design_pack.py` is untouched; the ADR index lists it.
+3. **Vacant seats and poor holders.** `seats.vacant_effect` is 0: every seat opens at stage 1, and the start crew could not fill them sensibly, so a vacant seat neither helps nor harms. A poor holder (e < 0) does harm, within sim-core's `effect_range` [-0.5, 1]: a poor second-in-command lowers the leader's span limit (`floor(4 x e)`), and a poor head of security raises cell overhead (`1 - 0.3 x e`).
+4. **The leader** is the root leader (the founder on the books). The leader never sits in a unit, holds a seat or is moved.
+5. **Exposure (ADR PL-0013).** The denominator is the other active members. The leader knows everyone. A member outside every cell (the open core: the root, crews at the root, regions) knows the open core and every unit's leader. A crew inside a cell belongs to that cell's compartment.
+6. **Coordination.** A unit's own leader counts one layer less than its members. Overspan applies to the reports of a supervisor above their true span limit. Each member's overhead is capped at 3,000 bp. The overhead hours are `total x bp / 10,000` (integer), added to the month's hours and taken from its substantive hours.
+7. **What the screens show (SC-0008).**
+   - A leader's span limit is worked out from the displayed leadership midpoint.
+   - The manager label (strong, fine, stretched) comes from the true W_mgr as a coarse band, as TST 13.4 shows it.
+   - Overhead, the cell means and the `coordination_bp` KPI are rounded to whole percent, because the head of security's true effect moves them. Unrounded, they would reveal e, and through it the holder's true score.
+   - Seats show fit bands only. A decision shows its text, never its mistake flag.
+8. **Seat rules (sub-task 7).** One draw a month per holder (sim-core's `run_holders`). On a wrong month, the second-in-command picks the second-best displayed fit; with only one candidate, the pick is the same and is no mistake. A wrong month for the head of security tightens cells *under* the limit, and only when some cell is over the limit: a month with nothing to do has nothing to get wrong. Plaza tracks no energy yet, so holders are not limited by it (`authority.energy_per_month` is passed to sim-core for later).
+9. **Unlocks.** Cells and regions can be created while the active headcount is at least 20. Existing cells stay if the headcount later falls.
+10. **Action rules.**
+    - A unit leader must be a member of the unit and lead no other.
+    - Moving a unit's leader out is refused until they are removed as its leader.
+    - Dissolving a unit is refused when a child unit could not sit under the dissolved unit's parent (a crew under a cell under a region).
+    - A member holds at most one seat, and appointing to a held seat replaces its holder.
+    - A region needs one of the map's zones, one region per zone.
+    - Names are unique, case-insensitive (sim-core's `clean_name`).
+11. **Decision log.** Each applied action is a `decision_log` row (turn, seq, kind, sim-core's `action_payload`), written in the same transaction as the new state. A test replays the log on the pure sim and gets the save's sub-state digests.
+12. **Morale nudges** (Reece's decision 6): recorded at the state's turn and cleared after each month's people phase, until PL-M1b's morale applies them.
+13. **Display text.** The head of security's effect text first said "suspicions of informants". The full API dump guard (`test_api_people.py`) refuses that word in any response, so the text was reworded ("suspicions about members"), not the test.
+14. **API.** The Organisation routes live in `plaza/api/org_routes.py` (an `APIRouter`) to keep clear of PL-M1b's edits to `app.py`. `POST /api/saves/{slug}/actions` takes a body discriminated on `kind` and returns the organisation. `unknown_unit` and `unknown_seat` map to HTTP 404, and `org_rule` and `invalid_action` to 400.
+15. **Snapshots (sub-task 13).** Golden seeds 1-3 and the state cache were re-recorded once. Before re-recording I checked that every December's balances, both cash KPIs and the `members` KPI are unchanged on all three seeds. Only `org`, `leadership`, `cell_levels` and `members` (M_growth) moved, and `coordination_bp` was added. It reads 9,700 in some months of seeds 1 and 3, when the leader's eight reports exceed a span limit that falls as leadership declines.
+16. **No tags.** Plaza has no behaviour tags, so sim-core's mentor bonus never applies (`mentor_teammate` is always false).
