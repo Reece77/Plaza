@@ -1,6 +1,6 @@
 # PL-M2: Cells and structure (brief)
 
-Dec 1, 2026 · drafted by the PL-M2 session; **approved by Reece: all defaults accepted (2026-12-01)**; sub-tasks 1-8 and 10-13 built, sub-task 9 waits for PL-M1b
+Dec 1, 2026 · drafted by the PL-M2 session; **approved by Reece: all defaults accepted (2026-12-01)**; all sub-tasks built, sub-task 9 after PL-M1b merged
 
 **Goal:** the organisation has a shape. The player groups members into crews, cells and regions under leaders; each leader has a span of control and a manager quality that move their people's growth; four seats (second-in-command, chief accountant, head of security, head of logistics) are filled from the members, scored, and given authority within guardrails. Each cell is set somewhere between compartmentalised and open: a tighter cell knows less of the organisation, which bounds what an informant can expose from PL-M5, but costs more to coordinate. A cell or crew leader can be given a recruitment plan to work on the organisation's behalf. The Organisation screen draws the structure as a cell diagram.
 
@@ -62,13 +62,13 @@ Recruitment pools, sponsors, searches, offers, pay, promotion, morale, desertion
 
 ## Acceptance criteria
 
-- [ ] Sub-task 1: Plaza runs on sim-core v0.4.0, the UI shell matches its manifest, and nothing moved (or the upgrade arrived from PL-M1b).
-- [ ] The player can create, rename and dissolve crews (from the start) and cells and regions (from the unlock), set leaders within rank rules, move members and set a cell's compartment level; every refused action changes nothing.
-- [ ] Span of control and manager quality come from the supervisor's true skills; M_growth moves growth; an over-span leader is shown stretched.
-- [ ] Tightening a cell lowers its members' exposure and raises its coordination overhead, shown on the Organisation screen and in the coordination KPI (unit and property tests).
-- [ ] The four seats can be filled and vacated; holders with authority act within their guardrails, drawing on `seat_act` (seeded test); the true score and mistake flag never leave the engine.
-- [ ] A cell or crew leader works a recruitment plan through PL-M1b's recruitment, and hires join the plan's unit.
-- [ ] The Organisation screen shows the cell diagram, the leadership panel and plans, with the Playwright smoke test.
+- [x] Sub-task 1: Plaza runs on sim-core v0.4.0, the UI shell matches its manifest, and nothing moved (or the upgrade arrived from PL-M1b). *Met: PL-M1b's upgrade commit, `make check` green with snapshots unchanged.*
+- [x] The player can create, rename and dissolve crews (from the start) and cells and regions (from the unlock), set leaders within rank rules, move members and set a cell's compartment level; every refused action changes nothing. *Met: `test_structure.py`, the property test `test_structure_invariants`, `test_structure_saves.py` (a refused action writes nothing).*
+- [x] Span of control and manager quality come from the supervisor's true skills; M_growth moves growth; an over-span leader is shown stretched. *Met: `test_the_leader_supervises_the_crew_with_sim_cores_formulas`, `test_supervision_moves_growth`, `test_an_overstretched_leader_costs_coordination`; the diagram marks an over-span leader in amber.*
+- [x] Tightening a cell lowers its members' exposure and raises its coordination overhead, shown on the Organisation screen and in the coordination KPI (unit and property tests). *Met: `test_exposure_by_level`, `test_tightening_raises_overhead_and_lowers_coordination`, property `test_tightening_never_raises_exposure`.*
+- [x] The four seats can be filled and vacated; holders with authority act within their guardrails, drawing on `seat_act` (seeded test); the true score and mistake flag never leave the engine. *Met: `test_seat_rules.py` (seeded), `test_seats_show_fit_bands_only`, the full API dump.*
+- [x] A cell or crew leader works a recruitment plan through PL-M1b's recruitment, and hires join the plan's unit. *Met: `test_delegation.py` (seeded), `test_plans_through_the_api`.*
+- [x] The Organisation screen shows the cell diagram, the leadership panel and plans, with the Playwright smoke test. *Met: `e2e/m2.spec.ts`.*
 - [ ] `make check`, `make e2e` and CI's `check`, `e2e` and `determinism` are green. Golden snapshots and the state cache are re-recorded once with a CHANGELOG line.
 - [ ] Merged through a pull request with `Milestone-Tag: pl-m2-done`.
 
@@ -128,9 +128,27 @@ All seven defaults below are accepted: cells and regions unlock at 20 members; t
     - A member holds at most one seat, and appointing to a held seat replaces its holder.
     - A region needs one of the map's zones, one region per zone.
     - Names are unique, case-insensitive (sim-core's `clean_name`).
-11. **Decision log.** Each applied action is a `decision_log` row (turn, seq, kind, sim-core's `action_payload`), written in the same transaction as the new state. A test replays the log on the pure sim and gets the save's sub-state digests.
-12. **Morale nudges** (Reece's decision 6): recorded at the state's turn and cleared after each month's people phase, until PL-M1b's morale applies them.
+11. **Action log.** PL-M1b merged first with its own action log and `POST /actions`. So PL-M2's actions go through PL-M1b's dispatcher (`plaza.sim.actions` dispatches them to `plaza.sim.org_actions`), its `action_log` (sequence, turn, kind, payload) and its endpoint, whose body is discriminated on `kind`. PL-M2's own `decision_log` table and endpoint, built before the merge, were dropped. A test replays the action log on the pure sim and gets the save's sub-state digests.
+12. **Morale nudges** (Reece's decision 6). Nudges are recorded at the state's turn. After each month's people phase, sim-core's `nudged_morale` adds them to PL-M1b's morale (members whose morale is tracked and who are still on the books), and they are cleared. They therefore move morale after that month's desertion roll, not before it.
 13. **Display text.** The head of security's effect text first said "suspicions of informants". The full API dump guard (`test_api_people.py`) refuses that word in any response, so the text was reworded ("suspicions about members"), not the test.
 14. **API.** The Organisation routes live in `plaza/api/org_routes.py` (an `APIRouter`) to keep clear of PL-M1b's edits to `app.py`. `POST /api/saves/{slug}/actions` takes a body discriminated on `kind` and returns the organisation. `unknown_unit` and `unknown_seat` map to HTTP 404, and `org_rule` and `invalid_action` to 400.
 15. **Snapshots (sub-task 13).** Golden seeds 1-3 and the state cache were re-recorded once. Before re-recording I checked that every December's balances, both cash KPIs and the `members` KPI are unchanged on all three seeds. Only `org`, `leadership`, `cell_levels` and `members` (M_growth) moved, and `coordination_bp` was added. It reads 9,700 in some months of seeds 1 and 3, when the leader's eight reports exceed a span limit that falls as leadership declines.
 16. **No tags.** Plaza has no behaviour tags, so sim-core's mentor bonus never applies (`mentor_teammate` is always false).
+17. **Merging with PL-M1b (CLAUDE.md §5: merge `main` into the branch).**
+    - Schema v4 (`0004_structure`) follows PL-M1b's `0003_recruitment`, and row 38 `seat_act` is unchanged (PL-M1b added no row).
+    - The people phase (`plaza.sim.org_month`) runs in this order: members who left lose their places; seat holders act; PL-M1b's `recruitment_month` runs with each supervisor's M_growth and the coordination overhead; the plans' delegates act; the nudges are added to morale.
+    - `recruitment_month` and `work_month` gained optional `mentoring` and `overhead` arguments, so PL-M1b's hours term in morale sees the overhead hours. This is an integration edit in PL-M1b's files, which CLAUDE.md §9 rule 8 allows once its lane has merged.
+    - The organisation's routes add their request bodies to PL-M1b's action union.
+18. **The manager's morale term (W_mgr) is not applied.** PL-M1b's morale already has a leadership term (the leader's leadership against 10, for everyone). Adding sim-core's supervisor term on top would retune PL-M1b's morale, which is its milestone's system (Partner Track's rule 6, applied by analogy). W_mgr is computed and shown as the manager label; wiring it into morale is a follow-up for the next balance milestone.
+19. **Delegated recruitment (sub-task 9).**
+    - A plan is run by a crew or cell leader, or the second-in-command, never the leader.
+    - It recruits in the zone of the region its unit sits in, else the home region, through any PL-M1b channel the owner may work.
+    - It offers 80-130% of the ask (`org.plan_ratio_bp`), and PL-M1b's lowball floor still applies.
+    - Each delegate has a month's budget of 40 energy points (`org.delegate_energy`), spent per request (`org.delegate_costs`), because Plaza tracks no other energy.
+    - The delegate is the search's actor, so they sponsor the recruits, their judgement of talent scouts them, and their charisma is the offer's pitch (PL-M1b's rules).
+    - Choosing reads revealed ranges only (sim-core's `rank_candidates`): the role's shown rating, or the potential midpoint for a potential plan, which considers only associates.
+    - Hires join the plan's unit the month their offer is accepted.
+    - Plans pause when their owner stops leading or leaves (sim-core's `pause_plans`).
+    - Draws use core row 14 `delegate`; none are made, because Plaza has no tags.
+20. **Snapshots after the merge.** Golden seeds 1-3 and the state cache were re-recorded on the merged code. Against `main`'s recordings after PL-M1b, on all three seeds, every December's balances and the cash, members and payroll KPIs are identical; only the `members` digest (M_growth) and PL-M2's own sub-states moved.
+21. **A flaky smoke test step, fixed by waiting on state** (CLAUDE.md §9 rule 5). The test pressed Continue while the authority save was still in flight, because the switch shows checked before the server answers. `m2.spec.ts` now waits for the save's response.
