@@ -1,7 +1,8 @@
 """New game: the January 2006 state and the starting entry (spec 2.1; questions 16).
 
 The organisation starts with a small dirty-cash stake (debit dirty cash, credit the leader's
-equity, both in the dirty book) and an empty clean book.
+equity, both in the dirty book), an empty clean book, and its members: the leader and the
+breakaway crew (PL-M1a; `plaza.sim.members`).
 """
 
 from __future__ import annotations
@@ -19,7 +20,9 @@ from plaza.sim.errors import (
     UnknownDifficultyError,
     UnknownScenarioError,
 )
+from plaza.sim.members import starting_members
 from plaza.sim.state import GAME, PLAYER_ORG_ID, Organisation, SaveInfo, new_state
+from plaza.sim.streams import rng_factory
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,6 +42,7 @@ def new_game(
     difficulty: str,
     ironman: bool,
     data: GameData,
+    leader_age: int | None = None,
 ) -> NewGame:
     scenarios = data.scenarios
     scenario = scenarios.scenario(scenario_id)
@@ -70,6 +74,18 @@ def new_game(
                 ironman=ironman,
                 campaign_turns=scenario.campaign_turns,
             )
+        )
+    )
+    age = data.balance.members.leader_default_age if leader_age is None else leader_age
+    state = state.with_sub(
+        starting_members(
+            rng=rng_factory(meta.master_seed),
+            turn=meta.start_turn,
+            data=data,
+            entity_id=PLAYER_ORG_ID,
+            leader_name=leader_name,
+            background=background,
+            leader_age=age,
         )
     )
     stake = LedgerEntry.transfer(

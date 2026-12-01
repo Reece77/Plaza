@@ -38,3 +38,13 @@ class UnknownBackgroundError(InvalidDataError):
 
 class UnknownKpiError(NotFoundError):
     code = "unknown_kpi"
+
+
+class InvalidLeaderAgeError(SimError):
+    """The leader's age at New game is outside `members.leader_age_range` (spec 2.1)."""
+
+    code = "invalid_leader_age"
+
+
+class PersonNotFoundError(NotFoundError):
+    code = "person_not_found"

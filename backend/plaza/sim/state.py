@@ -1,9 +1,10 @@
 """Plaza's game state: a sim-core `CoreState` with Plaza's registered sub-states (SC-0003).
 
-At PL-M0 the state holds the save's own settings and the player's organisation, and nothing
-else: people, territory, products and the rest arrive with their milestones, each as its own
-sub-state. The core `SaveMeta` carries the save name, master seed, game id, the month of
-turn 0 (`start_ym`), the first turn and the status ("active" or "campaign_complete").
+The state holds the save's own settings, the player's organisation and, from PL-M1a, its
+members (`plaza.sim.members`); territory, products and the rest arrive with their
+milestones, each as its own sub-state. The core `SaveMeta` carries the save name, master
+seed, game id, the month of turn 0 (`start_ym`), the first turn and the status ("active"
+or "campaign_complete").
 """
 
 from __future__ import annotations
@@ -12,6 +13,8 @@ from dataclasses import dataclass
 from typing import Final
 
 from simcore.state import CoreState, SaveMeta, SubStateRegistry, SubStateSpec
+
+from plaza.sim.members import Members
 
 GAME: Final = "plaza"
 PLAYER_ORG_ID: Final = 1
@@ -43,6 +46,7 @@ class Organisation:
 SPECS: Final = (
     SubStateSpec("organisation", Organisation, Organisation()),
     SubStateSpec("save", SaveInfo, SaveInfo()),
+    SubStateSpec("members", Members, Members()),
 )
 
 REGISTRY: Final = SubStateRegistry(SPECS).freeze()

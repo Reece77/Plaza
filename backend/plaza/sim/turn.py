@@ -2,7 +2,8 @@
 
 Plaza's twelve phases fill sim-core's twelve slots one each, in PL-0002's order, so the slot
 order is the phase order and `describe()` prints it (guarded by tests/unit/test_turn_order.py).
-Every phase is a pure `TurnContext -> TurnContext`. At PL-M0 all but `snapshot` are no-ops;
+Every phase is a pure `TurnContext -> TurnContext`. At PL-M1a all but `people` and `snapshot`
+are no-ops;
 each later milestone gives its phase a body and never moves it.
 """
 
@@ -23,6 +24,7 @@ from plaza.sim.data_models import GameData
 from plaza.sim.decisions import Decisions
 from plaza.sim.errors import GameOverError
 from plaza.sim.interfaces import CashKpis
+from plaza.sim.members import members_month
 from plaza.sim.state import CAMPAIGN_COMPLETE, PLAYER_ORG_ID, SaveInfo, is_active, last_turn
 
 
@@ -67,8 +69,11 @@ def heat(ctx: TurnContext) -> TurnContext:
 
 
 def people(ctx: TurnContext) -> TurnContext:
-    """9. Morale, growth and informants (PL-M1a, PL-M1b, PL-M5)."""
-    return ctx
+    """9. Growth with learning, strain and the reveal (PL-M1a); morale (PL-M1b) and
+    informants (PL-M5) to come."""
+    data = ctx.data
+    assert isinstance(data, GameData)
+    return replace(ctx, state=members_month(ctx.state, ctx.rng, data))
 
 
 def council(ctx: TurnContext) -> TurnContext:
