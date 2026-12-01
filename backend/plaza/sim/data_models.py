@@ -6,10 +6,28 @@ here, and invalid data fails at start-up. Money is integer cents; rates are basi
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
+from types import MappingProxyType
 from typing import Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from simcore.data import DataRegistry, DataSet
+from simcore.kernel.errors import InvalidDataError
+from simcore.people.config import (
+    KEY_PATTERN,
+    REVEAL_ACTIONS,
+    AgeBand,
+    FamiliarityBalance,
+    GrowthBalance,
+    LevelCA,
+    NamePool,
+    RevealBalance,
+    SkillNoise,
+    Span,
+    StrainBalance,
+    Tag,
+    check_bands,
+)
 
 from plaza.sim.world_data import (
     WORLD_SECTIONS,
@@ -144,10 +162,243 @@ class BackupBalance(_Strict):
     keep_periodic: int = Field(gt=0)
 
 
+class Level(_Strict):
+    """A rank as a sim-core level (`simcore.people.config.LevelLike`)."""
+
+    kind: str = Field(pattern=KEY_PATTERN)
+    ca: LevelCA
+    age: Span
+    capacity_hours: int = Field(gt=0)  # hours a year
+    home_familiarity: Span | None = None  # None while Plaza has no areas
+    next_level: str | None = None  # ranks never step up on their own
+
+
+class PeopleBalance(_Strict):
+    """sim-core's people section (`PeopleSection`), with Plaza's ranks as its levels."""
+
+    levels: dict[str, Level]
+    ca_clip: Span
+    skill_noise_sd: SkillNoise
+    secondary_offset: float
+    other_skill_range: Span
+    ca_tolerance: float = Field(gt=0)
+    pa_gap_mean: tuple[AgeBand, ...]
+    pa_gap_sd: float = Field(ge=0)
+    personality_mean: float
+    personality_sd: float = Field(ge=0)
+    interest_count: Span
+    max_tags: int = Field(ge=0)
+    other_familiarity: Span
+    portability_bp: Span
+    class_year_month: int = Field(ge=1, le=MONTHS_PER_YEAR)
+    initial_strain: Span
+
+    @model_validator(mode="after")
+    def _check(self) -> PeopleBalance:
+        check_bands(self.pa_gap_mean, "people.pa_gap_mean")
+        for key, level in self.levels.items():
+            if level.next_level is not None and level.next_level not in self.levels:
+                raise ValueError(f"level {key}: unknown next_level {level.next_level!r}")
+        if (
+            not 0 <= self.initial_strain.lo <= self.initial_strain.hi <= 100
+        ):  # tunable-exempt: strain is 0-100
+            raise ValueError("people.initial_strain must lie in 0-100")
+        return self
+
+
+class CrewSlot(_Strict):
+    role: str
+    rank: str
+
+
+class WorkShare(_Strict):
+    model_config = ConfigDict(extra="allow", frozen=True)
+    default: float = Field(gt=0)
+
+    def of(self, role: str) -> float:
+        extra = self.model_extra or {}
+        return float(extra.get(role, self.default))
+
+    @model_validator(mode="after")
+    def _positive(self) -> WorkShare:
+        for key, value in (self.model_extra or {}).items():
+            if not isinstance(value, int | float) or value <= 0:
+                raise ValueError(f"members.work_share.{key} must be a positive number")
+        return self
+
+
+class MembersBalance(_Strict):
+    """Plaza's own member rules (PL-M1a brief, sub-tasks 4-5)."""
+
+    name_pool: str
+    leader_default_age: int
+    leader_age_range: tuple[int, int]
+    background_bonus: dict[str, dict[str, float]]
+    start_crew: tuple[CrewSlot, ...] = Field(min_length=1)
+    work_share: WorkShare
+    substantive_share: float = Field(ge=0, le=1)
+
+    @model_validator(mode="after")
+    def _check(self) -> MembersBalance:
+        lo, hi = self.leader_age_range
+        if not lo <= self.leader_default_age <= hi:
+            raise ValueError("members.leader_default_age must lie in leader_age_range")
+        return self
+
+
 class Balance(_Strict):
     start: StartBalance
     laundering: LaunderingBalance
     backups: BackupBalance
+    people: PeopleBalance
+    growth: GrowthBalance
+    familiarity: FamiliarityBalance
+    reveal: RevealBalance
+    strain: StrainBalance
+    members: MembersBalance
+
+
+# --- skills.yaml, personality.yaml, interests.yaml, names.yaml, roles.yaml ---------------
+
+type SkillGroup = Literal["operations", "discretion", "leadership"]
+
+# The attribute names sim-core's people modules read by name (reported to sim-core: they
+# should come from data). Plaza's data must define each in its place.
+KERNEL_SKILLS: Final = ("stamina", "judgment_of_talent")
+KERNEL_PERSONALITY: Final = ("professionalism",)
+KERNEL_HIDDEN: Final = ("burnout_risk",)
+INFORMANT_RISK: Final = "informant_risk"
+
+
+class Labelled(_Strict):
+    key: str = Field(pattern=KEY_PATTERN)
+    label: str = Field(min_length=1)
+
+
+class Skill(Labelled):
+    short_label: str = Field(min_length=1)
+    group: SkillGroup
+
+
+class HiddenKey(_Strict):
+    key: str = Field(pattern=KEY_PATTERN)
+
+
+def _unique(keys: Sequence[str], what: str) -> None:
+    if len(keys) != len(set(keys)):
+        raise ValueError(f"duplicate {what} keys")
+
+
+def _require(keys: Sequence[str], needed: Sequence[str], what: str) -> None:
+    missing = [k for k in needed if k not in keys]
+    if missing:
+        raise ValueError(f"{what} must define {missing} (sim-core reads them by name)")
+
+
+class Skills(_Strict):
+    skills: tuple[Skill, ...] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _check(self) -> Skills:
+        keys = [s.key for s in self.skills]
+        _unique(keys, "skill")
+        _require(keys, KERNEL_SKILLS, "skills")
+        return self
+
+
+class Personality(_Strict):
+    personality: tuple[Labelled, ...] = Field(min_length=1)
+    hidden: tuple[HiddenKey, ...] = Field(min_length=1)
+    work_styles: tuple[Labelled, ...] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _check(self) -> Personality:
+        traits = [p.key for p in self.personality]
+        hidden = [h.key for h in self.hidden]
+        _unique(traits + hidden, "personality and hidden")
+        _unique([w.key for w in self.work_styles], "work style")
+        _require(traits, KERNEL_PERSONALITY, "personality")
+        _require(hidden, (*KERNEL_HIDDEN, INFORMANT_RISK), "hidden")
+        return self
+
+
+class Interests(_Strict):
+    interests: tuple[Labelled, ...] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _check(self) -> Interests:
+        _unique([i.key for i in self.interests], "interest")
+        return self
+
+
+class Names(_Strict):
+    names: dict[str, NamePool] = Field(min_length=1)
+
+
+class Rank(Labelled):
+    leader_only: bool = False
+
+
+class Role(Labelled):
+    """A role (`simcore.people.config.RoleLike`; spec 5.2)."""
+
+    summary: str = Field(min_length=1)
+    kind: str = Field(default="member", pattern=KEY_PATTERN)
+    leader_only: bool = False
+    min_rank: str | None = None
+    primary: tuple[str, ...] = Field(min_length=1)
+    secondary: tuple[str, ...]
+    work_style_weights: dict[str, float]
+    interest_weights: dict[str, float]  # interests left out weigh 1
+
+    @property
+    def skills(self) -> tuple[str, ...]:
+        return self.primary + self.secondary
+
+    @model_validator(mode="after")
+    def _check(self) -> Role:
+        if len(set(self.skills)) != len(self.skills):
+            raise ValueError(f"role {self.key!r}: a skill is listed twice")
+        for name, weights in (
+            ("work_style_weights", self.work_style_weights),
+            ("interest_weights", self.interest_weights),
+        ):
+            if any(w < 0 for w in weights.values()):
+                raise ValueError(f"role {self.key!r}: {name} must not be negative")
+        if not any(w > 0 for w in self.work_style_weights.values()):
+            raise ValueError(f"role {self.key!r}: some work style must have a weight")
+        return self
+
+
+class Roles(_Strict):
+    ranks: tuple[Rank, ...] = Field(min_length=1)
+    roles: tuple[Role, ...] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _check(self) -> Roles:
+        ranks = [r.key for r in self.ranks]
+        _unique(ranks, "rank")
+        _unique([r.key for r in self.roles], "role")
+        for role in self.roles:
+            if role.min_rank is not None and role.min_rank not in ranks:
+                raise ValueError(f"role {role.key!r}: unknown min_rank {role.min_rank!r}")
+        return self
+
+    def rank_keys(self) -> tuple[str, ...]:
+        return tuple(r.key for r in self.ranks)
+
+    def rank_index(self, key: str) -> int:
+        return self.rank_keys().index(key)
+
+    def role(self, key: str) -> Role:
+        for role in self.roles:
+            if role.key == key:
+                return role
+        raise KeyError(key)
+
+    def holds(self, role: Role, rank: str) -> bool:
+        """Whether a member of `rank` may hold `role` (its minimum rank, spec 5.2)."""
+        return role.min_rank is None or self.rank_index(rank) >= self.rank_index(role.min_rank)
 
 
 # --- the registry --------------------------------------------------------------------------
@@ -157,6 +408,11 @@ SECTIONS: Final = (
     ("balance", Balance),
     ("scenarios", Scenarios),
     *WORLD_SECTIONS,  # PL-M0b: the v1 world (plaza.sim.world_data)
+    ("skills", Skills),
+    ("personality", Personality),
+    ("interests", Interests),
+    ("names", Names),
+    ("roles", Roles),
 )
 
 
@@ -212,3 +468,141 @@ class GameData:
     @property
     def policy_shocks(self) -> PolicyShocks:
         return self._set.section("policy_shocks", PolicyShocks)
+
+    @property
+    def skills(self) -> Skills:
+        return self._set.section("skills", Skills)
+
+    @property
+    def personality(self) -> Personality:
+        return self._set.section("personality", Personality)
+
+    @property
+    def interests(self) -> Interests:
+        return self._set.section("interests", Interests)
+
+    @property
+    def names(self) -> Names:
+        return self._set.section("names", Names)
+
+    @property
+    def roles(self) -> Roles:
+        return self._set.section("roles", Roles)
+
+    @property
+    def people(self) -> PeopleTables:
+        return PeopleTables.of(self)
+
+
+class PeopleTables:
+    """sim-core's `PeopleData` over Plaza's sections: keys in file order (the order of draws).
+
+    Plaza has no areas at PL-M1a (Reece's decision 2) and no behaviour tags yet, so both are
+    empty and draw nothing; PL-M3a appends the areas from sim-core's jumped sub-stream
+    (`familiarity_main_draws` 0), so no earlier draw moves.
+    """
+
+    __slots__ = (
+        "_roles",
+        "area_keys",
+        "familiarity_main_draws",
+        "hidden_keys",
+        "interest_keys",
+        "names",
+        "personality_keys",
+        "skill_keys",
+        "tags",
+        "work_style_keys",
+    )
+
+    def __init__(self, data: GameData) -> None:
+        self.skill_keys: tuple[str, ...] = tuple(s.key for s in data.skills.skills)
+        self.personality_keys: tuple[str, ...] = tuple(p.key for p in data.personality.personality)
+        self.hidden_keys: tuple[str, ...] = tuple(h.key for h in data.personality.hidden)
+        self.area_keys: tuple[str, ...] = ()
+        self.interest_keys: tuple[str, ...] = tuple(i.key for i in data.interests.interests)
+        self.work_style_keys: tuple[str, ...] = tuple(w.key for w in data.personality.work_styles)
+        self.tags: tuple[Tag, ...] = ()
+        self.names: Mapping[str, NamePool] = MappingProxyType(dict(data.names.names))
+        self.familiarity_main_draws = 0
+        self._roles = data.roles
+
+    @classmethod
+    def of(cls, data: GameData) -> PeopleTables:
+        return cls(data)
+
+    def role(self, key: str) -> Role:
+        return self._roles.role(key)
+
+
+def check_consistency(data: GameData) -> None:
+    """Checks across sections; invalid data fails at start-up (TST ADR-0008)."""
+    problems: list[str] = []
+    bal, roles = data.balance, data.roles
+    skills = {s.key for s in data.skills.skills}
+    ranks = roles.rank_keys()
+    if tuple(bal.people.levels) != ranks:
+        problems.append(f"balance people.levels must define exactly {list(ranks)}, in order")
+    styles = {w.key for w in data.personality.work_styles}
+    interests = {i.key for i in data.interests.interests}
+    for role in roles.roles:
+        problems += [
+            f"role {role.key}: unknown skill {k!r}" for k in role.skills if k not in skills
+        ]
+        problems += [
+            f"role {role.key}: unknown work style {k!r}"
+            for k in role.work_style_weights
+            if k not in styles
+        ]
+        problems += [
+            f"role {role.key}: unknown interest {k!r}"
+            for k in role.interest_weights
+            if k not in interests
+        ]
+        for rank in ranks:
+            level = bal.people.levels.get(rank)
+            if level is not None and level.kind != role.kind and not role.leader_only:
+                problems.append(f"role {role.key}: kind {role.kind!r} differs from rank {rank}")
+    members = bal.members
+    if members.name_pool not in data.names.names:
+        problems.append(f"members.name_pool {members.name_pool!r} is not in names.yaml")
+    backgrounds = {b.id for b in data.scenarios.backgrounds}
+    for bg, bonus in members.background_bonus.items():
+        if bg not in backgrounds:
+            problems.append(f"members.background_bonus: unknown background {bg!r}")
+        problems += [
+            f"members.background_bonus.{bg}: unknown skill {k!r}" for k in bonus if k not in skills
+        ]
+    problems += [
+        f"members.background_bonus has no entry for background {bg!r}"
+        for bg in sorted(backgrounds - set(members.background_bonus))
+    ]
+    rank_by_key = {r.key: r for r in roles.ranks}
+    role_keys = {r.key for r in roles.roles}
+    for n, slot in enumerate(members.start_crew):
+        if slot.role not in role_keys or slot.rank not in rank_by_key:
+            problems.append(f"members.start_crew[{n}]: unknown role or rank")
+            continue
+        role = roles.role(slot.role)
+        if role.leader_only or rank_by_key[slot.rank].leader_only:
+            problems.append(f"members.start_crew[{n}]: the leader's role and rank are not drawn")
+        elif not roles.holds(role, slot.rank):
+            problems.append(f"members.start_crew[{n}]: a {slot.rank} cannot hold {slot.role}")
+    problems += [
+        f"members.work_share: unknown role {k!r}"
+        for k in (members.work_share.model_extra or {})
+        if k not in role_keys
+    ]
+    if sorted(bal.reveal.strength) != sorted(REVEAL_ACTIONS):  # also checked by sim-core
+        problems.append("reveal.strength must define every knowledge action")
+    if problems:
+        raise InvalidDataError("; ".join(problems))
+
+
+def _protocols_hold(data: GameData) -> None:
+    """Static check only (mypy): Plaza's models satisfy sim-core's people protocols."""
+    from simcore.people.config import PeopleConfig, PeopleData, RoleLike
+
+    _config: PeopleConfig = data.balance
+    _data: PeopleData = data.people
+    _role: RoleLike = data.roles.roles[0]

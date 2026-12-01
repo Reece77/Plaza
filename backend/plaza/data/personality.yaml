@@ -1,0 +1,28 @@
+# Personality and hidden traits, 1-20, and work styles. Ported from TST
+# backend/data/personality.yaml at 14d9565 (spec 5.1: "as is"); greed is added from spec
+# 5.1's Mental group, and informant_risk to the hidden traits (reuse map 1.2: "beside
+# poachability"). Order is significant for random draws (TST ADR-0013): append-only.
+# Hidden traits never get reveal records, API fields or prompt facts (SC-0008); informant
+# risk stays hidden until an event reveals it (questions 10; PL-M5).
+personality:
+  - { key: ambition, label: Ambition }
+  - { key: loyalty, label: Loyalty }
+  - { key: professionalism, label: Professionalism }
+  - { key: temperament, label: Temperament }
+  - { key: adaptability, label: Adaptability }
+  - { key: risk_appetite, label: Risk appetite }
+  - { key: ego, label: Ego }
+  - { key: integrity, label: Integrity }
+  - { key: sociability, label: Sociability }
+  - { key: greed, label: Greed }
+hidden:
+  - { key: consistency }
+  - { key: burnout_risk }
+  - { key: big_moments }
+  - { key: poachability }
+  - { key: informant_risk }
+work_styles:
+  - { key: builder, label: Builder }
+  - { key: operator, label: Operator }
+  - { key: researcher, label: Researcher }
+  - { key: seller, label: Seller }

@@ -1,6 +1,6 @@
 # PL-M1a: Members (brief)
 
-Dec 1, 2026 · drafted by the PL-M1a session for Reece's review
+Dec 1, 2026 · drafted by the PL-M1a session; **approved by Reece with one change (2026-12-01)**
 
 **Goal:** the organisation has people. A new game starts with the leader and a small crew, each a `simcore.people` person with Plaza's roles, ranks and attributes held as data. Attributes are 1-20 and are shown as ranges until revealed. Informant risk is a hidden true value that never leaves the engine. Members grow with learning and carry strain each month. The People and Person screens show what the organisation knows about its members.
 
@@ -14,7 +14,7 @@ Recruitment, sponsors and regional pools, pay, morale, desertion, defection, fli
 
 1. **Upgrade sim-core v0.1.0 to v0.3.0** (*done, `ae31b02`*). Pin `v0.3.0` and lock it. Re-copy `ui/` into `frontend/src/core/` (ranges become `{lo, hi}`; no Plaza file used `attr.ts` or `byStrength`). Pin the new manifest in `tools/check_ui.py`. Nothing moved: golden snapshots and the state cache are unchanged and were not re-recorded. The CHANGELOG line says so.
 2. **People data.** Add `skills.yaml`, `personality.yaml` (personality, hidden traits, work styles), `interests.yaml`, `roles.yaml` (roles and ranks) and `names.yaml` under `backend/plaza/data/`. Add balance sections `people`, `growth`, `familiarity`, `reveal`, `strain` and `members` (the starting crew, the monthly work shares and the background leans), typed with `simcore.people.config`'s schemas. Plaza's Pydantic models satisfy sim-core's `RoleLike`, `LevelLike`, `PeopleSection`, `PeopleConfig` and `PeopleData` protocols. All of this is validated at load and linted by the content-rules guard.
-   - **Skills** (spec §5.1). Operations: production, logistics, negotiation, finance, security. Discretion: discretion, counter-surveillance, composure. Leadership: leadership, management, judgement, charisma. Two kernel keys are added (question 1).
+   - **Skills** (spec §5.1). Operations: production, logistics, negotiation, finance, security, stamina. Discretion: discretion, counter-surveillance, composure. Leadership: leadership, management, judgement, charisma, judgement of talent (`judgment_of_talent`). Stamina and judgement of talent are added (Reece's decision 1).
    - **Personality:** TST's nine as is (ambition, loyalty, professionalism, temperament, adaptability, risk appetite, ego, integrity, sociability), plus greed from spec §5.1's Mental group.
    - **Hidden:** TST's four as is (consistency, burnout risk, big moments, poachability), plus **informant risk**, as reuse map §1.2 says ("beside poachability").
    - **Interests and work styles:** TST's as is (spec §5.1).
@@ -62,7 +62,17 @@ Recruitment, sponsors and regional pools, pay, morale, desertion, defection, fli
 
 Start a game with each background and open People. The leader's skills lean to the background, and the crew shows ranges. Press Continue for 12 months. A crew member's ranges have narrowed, and strain has moved. Close and reopen the save.
 
-## Questions for Reece (proposed defaults; work proceeds on the defaults unless you say otherwise)
+## Reece's decisions (2026-12-01)
+
+1. **Attributes.** Stamina is an Operations skill. The spec's judgement stays a Leadership attribute (`judgement`). A separate Leadership attribute, "Judgement of talent" (`judgment_of_talent`), is added: the eye for recruits that sponsors and recruiters use in PL-M1b. Report to sim-core that the four attribute names `simcore.people` reads should come from data.
+2. **Areas:** the default. If PL-M0b's `plazas.yaml` is on `main` when sub-task 2 starts, the areas are the plazas. Otherwise there are none, and PL-M3a appends them without moving any earlier draw.
+3. **Strain stream:** row 37 `strain`, key `(person_id,)`. Reece amended PL-0009 and spec §5.1 in the Claude docs (2026-11-30). The amended sections are copied into `docs/` at this milestone's merge, and `test_design_pack.py`'s expected hashes are updated, with a CHANGELOG line.
+4. **The leader is a full member:** accepted.
+5. **No actions on members in PL-M1a:** accepted.
+6. **Smaller points:** ten roles per spec §5.2 (the roadmap now says so). Nothing is shown for informant risk until PL-M5 (the reuse map now says so). The starting crew of eight lives in balance data.
+7. **Before the pull request:** run `make e2e` and confirm CI is green. Merge with `Milestone-Tag: pl-m1a-done`.
+
+## Questions for Reece (as asked; answered above)
 
 1. **Kernel keys.** `simcore.people` reads four keys by name: skills `stamina` (strain comfort) and `judgment_of_talent` (scouting in the reveal), personality `professionalism` (growth), and hidden `burnout_risk` (strain). Spec §5.1 has neither stamina nor judging talent.
    - *Default:* add `stamina` as an Operations skill. Spec §5.1's Leadership "judgement" takes the key `judgment_of_talent`, labelled "Judgement", so there is no near-duplicate attribute. `professionalism` and `burnout_risk` arrive with TST's personality data as is.
@@ -89,3 +99,13 @@ Start a game with each background and open People. The leader's skills lean to t
 
 1. **Upstream commit.** sim-core `v0.3.0` (`520374d`), locked in `backend/uv.lock`. The v0.2 and v0.3 adoption steps for Plaza are applied as written. 0.3 changes nothing for a single-currency game.
 2. **No result moved at the upgrade.** `make check` passed on v0.3.0 with golden snapshots and the state cache unchanged, so neither was re-recorded at sub-task 1.
+3. **People data (sub-task 2).** `skills.yaml` (14 skills in three groups), `personality.yaml` (TST's nine traits plus greed; TST's four hidden traits plus `informant_risk`; TST's work styles), `interests.yaml` (TST's, unchanged), `names.yaml` (TST's `north_america` and `latin_america` pools, unchanged; members draw from `members.name_pool`, `latin_america`) and `roles.yaml` (ten roles and five ranks from spec §5.2, plus the leader's own role and rank, `leader_only`). The ported files name TST commit `14d9565`.
+   - The ranks are sim-core levels of one kind, `member`, in `balance.yaml`'s `people.levels`, in `roles.yaml`'s rank order. None steps up on its own, and none has a home-familiarity range: there are no areas (decision 2, since `plazas.yaml` is not on `main`).
+   - Every rank's age range starts at 18 or more (ADR PL-0008 section 4). A test checks it.
+   - The generation, growth, familiarity, strain and reveal numbers are Partner Track's (`balance.yaml` at `3a12483`), as placeholders until PL-M10. The exceptions: initial strain is 5-25, and the capacity is 2,400 hours a year (the leader's 2,600).
+   - Plaza has no behaviour tags at PL-M1a (`max_tags: 0`, no tags file): the tag reveals are sim-core's cut to 0.3. Tags are a follow-up.
+   - `check_consistency` (run by the loader) checks across sections: role skills, work styles and interests; ranks against levels; the starting crew's roles and minimum ranks; the background bonuses against the backgrounds; the name pool; and the work-share roles. A test fails if any of the attribute names sim-core reads (`stamina`, `judgment_of_talent`, `professionalism`, `burnout_risk`) or `informant_risk` is missing.
+   - Plaza's Pydantic models satisfy sim-core's `PeopleConfig`, `PeopleData` and `RoleLike` protocols, checked by mypy (`_protocols_hold`).
+
+**Reported to Reece (sim-core, none blocking):** `simcore.people` reads four attribute names as literals: skills `stamina` (strain) and `judgment_of_talent` (the reveal's scout), personality `professionalism` (growth) and hidden `burnout_risk` (strain), as does the `grinder` tag (strain). They should come from the game's data (Reece's decision 1). Also, `hidden_field()` with no default still fails `mypy --strict` at v0.3.0 ("Attributes without a default cannot follow attributes with one").
+

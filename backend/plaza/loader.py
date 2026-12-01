@@ -11,7 +11,7 @@ import yaml
 from simcore.kernel.errors import InvalidDataError
 
 from plaza.config import get_settings
-from plaza.sim.data_models import SECTIONS, GameData, registry
+from plaza.sim.data_models import SECTIONS, GameData, check_consistency, registry
 from plaza.sim.world_data import check_world
 
 
@@ -31,6 +31,7 @@ def load_game_data(data_dir: Path) -> GameData:
         check_world(data.plazas, data.products, data.markets, data.agencies, data.policy_shocks)
     except ValueError as exc:
         raise InvalidDataError(f"world data: {exc}") from exc
+    check_consistency(data)
     return data
 
 

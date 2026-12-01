@@ -1,0 +1,19 @@
+# Member skills, 1-20 (spec 5.1 as amended 2026-11-30; Reece's decision 1 in the PL-M1a brief).
+# Order is significant: it fixes the order of random draws (TST ADR-0013), so the list is
+# append-only. sim-core's people modules read stamina (strain) and judgment_of_talent (the
+# organisation's eye in the reveal) by name.
+skills:
+  - { key: production, label: Production, short_label: Production, group: operations }
+  - { key: logistics, label: Logistics, short_label: Logistics, group: operations }
+  - { key: negotiation, label: Negotiation, short_label: Negotiation, group: operations }
+  - { key: finance, label: Finance, short_label: Finance, group: operations }
+  - { key: security, label: Security, short_label: Security, group: operations }
+  - { key: stamina, label: Stamina, short_label: Stamina, group: operations }
+  - { key: discretion, label: Discretion, short_label: Discretion, group: discretion }
+  - { key: counter_surveillance, label: Counter-surveillance, short_label: Counter-surv, group: discretion }
+  - { key: composure, label: Composure, short_label: Composure, group: discretion }
+  - { key: leadership, label: Leadership, short_label: Leadership, group: leadership }
+  - { key: management, label: Management, short_label: Management, group: leadership }
+  - { key: judgement, label: Judgement, short_label: Judgement, group: leadership }
+  - { key: charisma, label: Charisma, short_label: Charisma, group: leadership }
+  - { key: judgment_of_talent, label: Judgement of talent, short_label: Judging talent, group: leadership }
