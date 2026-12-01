@@ -105,6 +105,7 @@ def create_save(
     difficulty: str | None = None,
     ironman: bool = False,
     seed: int | None = None,
+    leader_age: int | None = None,
 ) -> CoreState:
     path = save_path(save_dir, slug)
     if path.exists():
@@ -120,6 +121,7 @@ def create_save(
         difficulty=difficulty or data.scenarios.default_difficulty,
         ironman=ironman,
         data=data,
+        leader_age=leader_age,
     )
     save_dir.mkdir(parents=True, exist_ok=True)
     MIGRATOR.upgrade_new(path)

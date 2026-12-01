@@ -46,6 +46,14 @@ export function OverviewScreen() {
             {formatMoney(g.clean_cash_cents)}
           </Text>
         </Card>
+        <Card withBorder miw={200}>
+          <Text c="dimmed" size="sm">
+            Members
+          </Text>
+          <Text size="xl" fw={600} className="tst-num" data-testid="members">
+            {g.members}
+          </Text>
+        </Card>
       </Group>
       <Group mt="lg">
         <Button

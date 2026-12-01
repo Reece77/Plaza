@@ -11,3 +11,124 @@ laundering:
 backups:
   every_turns: 12  # months between periodic backups (TST ADR-0004 section 5)
   keep_periodic: 10  # periodic backups kept per save
+people: # generation (spec 5.1-5.2; sim-core simcore.people, TST formulas.md 2 as PT adapted it)
+  # Ranks as sim-core levels, in roles.yaml's rank order (spec 5.2). ca: target current
+  # ability mean and sd (10-200 scale); age: years, inclusive; capacity_hours: hours a year a
+  # member can give (held as integer tenths); every member is an adult (ADR PL-0008 section 4);
+  # home_familiarity: null while Plaza has no areas
+  # (Reece's decision 2: no plazas on main at PL-M1a); next_level: null, ranks never step up
+  # on their own (promotion is a decision, from PL-M1b).
+  levels:
+    associate: { kind: member, ca: { mean: 60, sd: 12 }, age: [18, 35], capacity_hours: 2400, home_familiarity: null, next_level: null }
+    member: { kind: member, ca: { mean: 80, sd: 12 }, age: [20, 45], capacity_hours: 2400, home_familiarity: null, next_level: null }
+    cell_leader: { kind: member, ca: { mean: 100, sd: 12 }, age: [23, 50], capacity_hours: 2400, home_familiarity: null, next_level: null }
+    lieutenant: { kind: member, ca: { mean: 120, sd: 12 }, age: [26, 55], capacity_hours: 2400, home_familiarity: null, next_level: null }
+    council: { kind: member, ca: { mean: 135, sd: 12 }, age: [30, 62], capacity_hours: 2400, home_familiarity: null, next_level: null }
+    leader: { kind: member, ca: { mean: 125, sd: 10 }, age: [28, 45], capacity_hours: 2600, home_familiarity: null, next_level: null }
+  ca_clip: [30, 190] # ability points: a target CA is clipped to this range
+  skill_noise_sd: { primary: 1.5, secondary: 2.0 } # attribute points around target / 10
+  secondary_offset: 3.0 # attribute points: secondaries start this far below the primaries
+  other_skill_range: [1, 8] # attribute points: skills outside the role, uniform
+  ca_tolerance: 2 # ability points: rescale the primaries if CA misses the target by more
+  pa_gap_mean: # ability points of headroom above CA, by age (years)
+    - { from_age: 0, value: 45 }
+    - { from_age: 25, value: 30 }
+    - { from_age: 30, value: 18 }
+    - { from_age: 35, value: 8 }
+    - { from_age: 45, value: 2 }
+  pa_gap_sd: 15 # ability points
+  personality_mean: 10.5 # attribute points, personality and hidden traits
+  personality_sd: 3.5
+  interest_count: [2, 4] # interests per member, uniform
+  max_tags: 0 # behaviour tags per member at most: Plaza has no tags at PL-M1a (a follow-up)
+  other_familiarity: [1, 6] # 1-20: familiarity outside the home area (unused until areas)
+  portability_bp: [0, 0] # bp; unused: no Plaza member draws a portability
+  class_year_month: 1 # calendar month a level would step up; unused (no next_level)
+  initial_strain: [5, 25] # 0-100: a generated member's strain when created, uniform
+growth: # monthly skill growth and decline (TST formulas.md 3), times learn(h) (spec 5.3)
+  rate: 0.12 # attribute points a month at full headroom, age factor 1, professionalism 10
+  age_factor:
+    - { from_age: 0, value: 1.3 }
+    - { from_age: 25, value: 1.0 }
+    - { from_age: 30, value: 0.7 }
+    - { from_age: 35, value: 0.4 }
+    - { from_age: 45, value: 0.1 }
+    - { from_age: 55, value: 0.0 }
+  decline: # attribute points lost a month, every skill, by age
+    - { from_age: 0, value: 0.0 }
+    - { from_age: 50, value: 0.005 }
+    - { from_age: 55, value: 0.015 }
+  noise_rel_sd: 0.25 # relative sd of the multiplicative growth noise
+  learn: # learn(h) (PT ADR PT-0006 section 4): months worked in a role
+    reference_share: 0.6 # substantive share of hours that gives learn = 1
+    clamp: [0.5, 1.4] # learn(h) bounds; a month with no hours gives the lower bound
+familiarity: # area familiarity (PT ADR PT-0006 section 2); unused until Plaza has areas
+  per_100h: 0.4 # familiarity points gained per 100 hours worked in an area
+  taper_from: 15 # above this, gains shrink linearly to nothing at 20
+  decay_per_month: 0.05 # familiarity points lost in a month with no hours in an area
+  floor_below_peak: 3 # decay stops this far below the highest familiarity reached
+  factor_at_one: 0.70 # effective-skill multiplier at familiarity 1
+  full_at: 15 # the multiplier reaches 1.0 at this familiarity
+strain: # strain and burnout (spec 5.3; PT ADR PT-0006 section 3)
+  load: 60 # strain points a month per unit of hours / capacity above comfort
+  comfort_base: 1.0 # hours / capacity tolerated at stamina 10
+  comfort_per_stamina: 0.01 # comfort added per stamina point above stamina_neutral
+  stamina_neutral: 10 # stamina at which comfort = comfort_base
+  risk_base: 0.5 # load multiplier = risk_base + burnout_risk / risk_divisor
+  risk_divisor: 20
+  grinder_load: 0.7 # load multiplier for the grinder tag (no Plaza tags yet)
+  recover: 8 # strain points lost in a month at or under comfort
+  holiday: 25 # strain points lost in a rest month (no rest months yet)
+  sabbatical: 40 # strain points lost in a long rest month (no rest months yet)
+  burnout_at: 80 # strain at or above which burnout starts
+  burnout_exit: 40 # burnout ends when strain falls below this
+  burnout_capacity: 0.7 # capacity multiplier while burnt out
+  burnout_effect_months: 6 # months from burnout's start that its effects hold
+  founder_start: 20 # 0-100: the leader's strain at the start
+reveal: # revealed ranges (TST formulas.md 4, ADR-0007)
+  initial_hw: { skill: 5.0, personality: 7.0, pa: 66.0, familiarity: 1.5 } # half-widths
+  strength: # share of hw removed per action at scout factor 1 (all but potential)
+    job_post_screen: 0.2
+    network_intro: 0.3
+    interview: 0.35
+    reference_check: 0.3
+    scouting_month: 0.25
+    employed_month: 0.08
+  pa_strength: # the same for potential
+    job_post_screen: 0.05
+    network_intro: 0.3
+    interview: 0.2
+    reference_check: 0.3
+    scouting_month: 0.6
+    employed_month: 0.08
+  scout_base: 0.5 # scout_factor = scout_base + judgment_of_talent / scout_divisor
+  scout_divisor: 40
+  pa_scout_divisor: 16 # potential's scout factor = clamp(judgment / divisor, clamp)
+  pa_scout_clamp: [0.1, 1.0]
+  founder_pa_hw: 40 # potential half-width the organisation starts with for its leader
+  pa_phrase_bounds: [70, 100, 130, 160] # lower edges of decent, good, excellent, outstanding
+members: # Plaza's own member rules (PL-M1a brief, sub-tasks 4-5)
+  name_pool: latin_america # names.yaml pool every generated member draws from
+  leader_default_age: 35 # years: the leader's age when New game names none (spec 2.1: 28-45)
+  leader_age_range: [28, 45] # years, inclusive (spec 2.1)
+  background_bonus: # attribute points added to the leader's skills by background (spec 2.1), clamped to 1-20
+    smuggler: { logistics: 4 }
+    producer: { production: 4 }
+    enforcer: { security: 4 }
+    accountant: { finance: 4 }
+    fixer: { negotiation: 2, charisma: 2 }
+  start_crew: # the breakaway crew besides the leader (spec 2.1: 6-10), in id order
+    - { role: cell_leader, rank: cell_leader }
+    - { role: producer, rank: member }
+    - { role: producer, rank: associate }
+    - { role: courier, rank: member }
+    - { role: distributor, rank: member }
+    - { role: distributor, rank: associate }
+    - { role: enforcer, rank: member }
+    - { role: lookout, rank: associate }
+  work_share: # share of the month's capacity a member in each role works (strain, spec 5.3); below the comfort of stamina 1 (0.91), so a month's pressure, not the routine, builds strain (heat scales it from PL-M5)
+    default: 0.8
+    courier: 0.85
+    enforcer: 0.85
+    lookout: 0.85
+  substantive_share: 0.6 # share of a month's hours that is substantive work in the role (learn(h))

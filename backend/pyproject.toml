@@ -6,7 +6,7 @@ requires-python = ">=3.12,<3.13"
 # ADR PL-0001 (amended 2026-11-27): Plaza depends on sim-core by tag, never by branch or commit;
 # tests/unit/test_core_pin.py fails on any other pin. The rest is TST ADR-0001's list.
 dependencies = [
-    "simcore[db,llm] @ git+https://github.com/Reece77/sim-core@v0.1.0",
+    "simcore[db,llm] @ git+https://github.com/Reece77/sim-core@v0.3.0",
     "fastapi>=0.115",
     "uvicorn[standard]>=0.30",
     "pydantic>=2.8",

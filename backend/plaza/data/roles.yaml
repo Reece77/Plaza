@@ -1,0 +1,94 @@
+# Roles and ranks (spec 5.2). A role sets which skills make a member good at it (primary and
+# secondary, TST formulas.md 1) and the draw weights for work style and interests (interests
+# left out weigh 1). A rank is a sim-core level: its generation numbers live in balance.yaml
+# under people.levels, in the same order. A role may name the lowest rank that can hold it.
+# The leader's role and rank are the player's own and are never drawn for a crew member.
+ranks:
+  - { key: associate, label: Associate }
+  - { key: member, label: Member }
+  - { key: cell_leader, label: Cell leader }
+  - { key: lieutenant, label: Lieutenant }
+  - { key: council, label: Council }
+  - { key: leader, label: Leader, leader_only: true }
+roles:
+  - key: leader
+    label: Leader
+    summary: Runs the organisation.
+    leader_only: true
+    min_rank: leader
+    primary: [leadership, judgement]
+    secondary: [management, charisma, negotiation]
+    work_style_weights: { builder: 2, operator: 1, researcher: 1, seller: 1 }
+    interest_weights: {}
+  - key: lieutenant
+    label: Lieutenant
+    summary: Holds a plaza for the organisation.
+    min_rank: lieutenant
+    primary: [leadership, management]
+    secondary: [judgement, security, composure]
+    work_style_weights: { builder: 1, operator: 2, researcher: 1, seller: 1 }
+    interest_weights: {}
+  - key: cell_leader
+    label: Cell leader
+    summary: Leads a cell and answers for it.
+    min_rank: cell_leader
+    primary: [management, leadership]
+    secondary: [discretion, judgement]
+    work_style_weights: { builder: 1, operator: 2, researcher: 1, seller: 1 }
+    interest_weights: {}
+  - key: producer
+    label: Producer
+    summary: Works at a site and keeps its output and quality up.
+    primary: [production]
+    secondary: [discretion, stamina]
+    work_style_weights: { builder: 2, operator: 2, researcher: 1, seller: 0 }
+    interest_weights: {}
+  - key: courier
+    label: Courier and driver
+    summary: Moves product and cash along the organisation's routes.
+    primary: [logistics]
+    secondary: [counter_surveillance, composure]
+    work_style_weights: { builder: 1, operator: 2, researcher: 0, seller: 1 }
+    interest_weights: {}
+  - key: distributor
+    label: Distributor
+    summary: Supplies the street markets the organisation sells into.
+    primary: [negotiation]
+    secondary: [discretion, charisma]
+    work_style_weights: { builder: 1, operator: 1, researcher: 0, seller: 3 }
+    interest_weights: {}
+  - key: accountant
+    label: Accountant
+    summary: Keeps both books and runs the fronts.
+    primary: [finance]
+    secondary: [discretion, judgement]
+    work_style_weights: { builder: 1, operator: 2, researcher: 2, seller: 0 }
+    interest_weights: { fintech: 2, crypto: 2 }
+  - key: fixer
+    label: Fixer
+    summary: Keeps contacts in local politics and business.
+    primary: [negotiation, charisma]
+    secondary: [judgement, discretion]
+    work_style_weights: { builder: 1, operator: 1, researcher: 0, seller: 3 }
+    interest_weights: { policy: 2 }
+  - key: enforcer
+    label: Enforcer
+    summary: Keeps the organisation's control of its ground.
+    primary: [security]
+    secondary: [composure, stamina]
+    work_style_weights: { builder: 1, operator: 3, researcher: 0, seller: 1 }
+    interest_weights: {}
+  - key: lookout
+    label: Lookout
+    summary: Watches a plaza and warns of trouble.
+    primary: [counter_surveillance]
+    secondary: [discretion, stamina]
+    work_style_weights: { builder: 0, operator: 3, researcher: 1, seller: 0 }
+    interest_weights: {}
+  - key: recruiter
+    label: Recruiter
+    summary: Finds and vouches for new members.
+    primary: [judgment_of_talent, charisma]
+    secondary: [judgement]
+    work_style_weights: { builder: 1, operator: 1, researcher: 1, seller: 2 }
+    interest_weights: {}

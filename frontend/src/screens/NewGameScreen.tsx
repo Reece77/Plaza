@@ -1,4 +1,14 @@
-import { Alert, Button, Select, Stack, Switch, Text, TextInput, Title } from '@mantine/core';
+import {
+  Alert,
+  Button,
+  NumberInput,
+  Select,
+  Stack,
+  Switch,
+  Text,
+  TextInput,
+  Title,
+} from '@mantine/core';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { toSaveSlug } from '../core/lib/slug';
@@ -13,6 +23,8 @@ export function NewGameScreen() {
   const [background, setBackground] = useState<string | null>(null);
   const [difficulty, setDifficulty] = useState<string | null>(null);
   const [ironman, setIronman] = useState(false);
+  const [leaderAge, setLeaderAge] = useState<number | null>(null);
+  const chosenAge = leaderAge ?? meta.data?.leader_age_default ?? null;
   const chosenDifficulty = difficulty ?? meta.data?.default_difficulty ?? null;
   const chosenBackground = background ?? meta.data?.backgrounds[0]?.id ?? null;
   const lean = meta.data?.backgrounds.find((b) => b.id === chosenBackground)?.description;
@@ -27,6 +39,7 @@ export function NewGameScreen() {
         background: chosenBackground ?? '',
         difficulty: chosenDifficulty ?? undefined,
         ironman,
+        leader_age: chosenAge ?? undefined,
       },
       { onSuccess: (state) => navigate(`/game/${state.slug}`) },
     );
@@ -43,6 +56,14 @@ export function NewGameScreen() {
         label="Leader name"
         value={leaderName}
         onChange={(e) => setLeaderName(e.currentTarget.value)}
+      />
+      <NumberInput
+        label="Leader age"
+        min={meta.data?.leader_age_min}
+        max={meta.data?.leader_age_max}
+        value={chosenAge ?? ''}
+        onChange={(v) => setLeaderAge(typeof v === 'number' ? v : null)}
+        clampBehavior="strict"
       />
       <Select
         label="Background"

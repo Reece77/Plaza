@@ -1,5 +1,5 @@
 // The in-game screens: the left navigation, the 1-9 hotkeys and the command palette all read
-// this list (TST's nav.ts pattern). PL-M0 has one in-game screen; each milestone adds its own.
+// this list (TST's nav.ts pattern). Each milestone adds its own; PL-M1a adds People.
 
 export interface Screen {
   label: string;
@@ -9,4 +9,5 @@ export interface Screen {
 export const SCREENS: readonly Screen[] = [
   { label: 'Overview', path: '' },
   { label: 'Territory map', path: 'territory' }, // PL-M0b
+  { label: 'People', path: 'people' }, // PL-M1a: appended, so earlier screens keep their hotkeys
 ];

@@ -76,6 +76,76 @@ Every table and column in a Plaza save (`saves/<slug>.plaza.sqlite`), schema v1 
 
 No turn writes a log item at PL-M0.
 
+## person (schema v2, PL-M1a; current state, rewritten each turn)
+
+A member of the organisation: a sim-core `Person` (`simcore.people.models`). Hidden true values are stored here like every other value; only the API's views (`plaza.sim.member_views`) decide what is shown, and they never show the columns marked hidden (SC-0008).
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer | The person's id (the leader is 1) |
+| first_name, last_name | string(80) | Generated names; the leader's is the player's |
+| birth_turn | integer | The turn of birth (negative before January 2006) |
+| role | string(40) | The role in `roles.yaml` (spec 5.2) |
+| level | string(40) | The rank in `roles.yaml` (a sim-core level) |
+| potential_ability | float | **Hidden.** Potential ability, 10-200 |
+| interests_json | text | Interest keys, JSON list |
+| work_style | string(40) | Work style key |
+| tags_json | text | **Hidden until revealed.** Behaviour tag keys (none at PL-M1a) |
+| tier | string(40), null | Unused by Plaza (sim-core's drawn tier) |
+| admissions_json | text | Unused by Plaza (empty list) |
+| city | string(80) | Unused at PL-M1a (empty) |
+| strain | float | Strain, 0-100 |
+| burnout_since, last_burnout_turn | integer, null | Current burnout's start, and the latest burnout's start |
+| book_cents | bigint | Unused by Plaza (0) |
+| portability_bp | integer, null | **Hidden.** Unused by Plaza (null) |
+| is_founder | boolean | True for the leader |
+| founding_member | boolean | True for the leader |
+| background | string(40), null | The leader's background; null for others |
+| real | boolean | Always false (no real people, ADR PL-0008 section 3) |
+
+## person_attribute (schema v2; current state)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| person_id | integer, key | The person |
+| kind | string(20), key | `skill`, `personality`, `hidden` (**hidden**: informant risk among them), `familiarity` or `familiarity_peak` |
+| key | string(40), key | The attribute's key in its data file |
+| position | integer | Its place in the data file's order (the order of draws) |
+| value | float | The true value, 1-20 |
+
+## employment (schema v2; current state)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer | Row id |
+| person_id | integer, indexed | The person |
+| entity_id | integer, indexed | The organisation |
+| start_turn | integer | The turn they joined |
+| end_turn | integer, null | The turn they left |
+| status | string(20) | `active`, `notice` or `ended` |
+| end_reason | string(40), null | Why they left (from PL-M1b) |
+| salary_cents | bigint | Unused until pay (PL-M1b) |
+
+## reveal_state (schema v2; current state)
+
+What one observer (an organisation) knows of one person.
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| observer_id, person_id | integer, key | The observer and the person |
+| profile_revealed_turn | integer, null | Interests and work style are shown from this turn |
+| revealed_tags_json | text | Revealed tags, JSON list of [tag, turn] |
+
+## reveal_record (schema v2; current state)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| observer_id, person_id, key | key | The observer, the person, the attribute (`potential_ability`, a skill or personality key; never a hidden trait) |
+| position | integer | Its place in sim-core's reveal order |
+| hw | float | Half-width of the shown range |
+| offset | float | Centre offset, -0.5 to 0.5 |
+| last_updated_turn | integer | The turn it last narrowed |
+
 ## alembic_version
 
 Alembic's own table: the save's schema revision.

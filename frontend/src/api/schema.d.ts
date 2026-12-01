@@ -109,6 +109,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{slug}/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List People
+         * @description The organisation's members as it knows them: revealed ranges only (SC-0008).
+         */
+        get: operations["listPeople"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/people/{person_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Person
+         * @description One member as the organisation knows them: revealed ranges only (SC-0008).
+         */
+        get: operations["getPerson"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/settings/llm": {
         parameters: {
             query?: never;
@@ -131,6 +171,22 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AttrRangeOut
+         * @description One attribute as the organisation sees it: an integer range on 1-20.
+         */
+        AttrRangeOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Group */
+            group: string;
+            /** Lo */
+            lo: number;
+            /** Hi */
+            hi: number;
+        };
         /** ErrorBody */
         ErrorBody: {
             /** Code */
@@ -241,6 +297,55 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** MemberDetailOut */
+        MemberDetailOut: {
+            summary: components["schemas"]["MemberSummaryOut"];
+            /** Skills */
+            skills: components["schemas"]["AttrRangeOut"][];
+            /** Personality */
+            personality: components["schemas"]["AttrRangeOut"][];
+            /** Potential */
+            potential: string;
+            /** Interests */
+            interests: string[];
+            /** Work Style */
+            work_style: string | null;
+            /** Revealed Tags */
+            revealed_tags: string[];
+        };
+        /** MemberSummaryOut */
+        MemberSummaryOut: {
+            /** Id */
+            id: number;
+            /** First Name */
+            first_name: string;
+            /** Last Name */
+            last_name: string;
+            /** Age */
+            age: number;
+            /** Role */
+            role: string;
+            /** Role Label */
+            role_label: string;
+            /** Rank */
+            rank: string;
+            /** Rank Label */
+            rank_label: string;
+            /** Is Leader */
+            is_leader: boolean;
+            /** Rating */
+            rating: number;
+            loyalty: components["schemas"]["AttrRangeOut"];
+            ambition: components["schemas"]["AttrRangeOut"];
+            /** Strain */
+            strain: number;
+            /** Burnt Out */
+            burnt_out: boolean;
+            /** Start Turn */
+            start_turn: number;
+            /** Start Date Label */
+            start_date_label: string;
+        };
         /** MetaOut */
         MetaOut: {
             /** Scenarios */
@@ -253,6 +358,12 @@ export interface components {
             default_scenario: string;
             /** Default Difficulty */
             default_difficulty: string;
+            /** Leader Age Min */
+            leader_age_min: number;
+            /** Leader Age Max */
+            leader_age_max: number;
+            /** Leader Age Default */
+            leader_age_default: number;
         };
         /** NewGameIn */
         NewGameIn: {
@@ -275,6 +386,8 @@ export interface components {
             ironman?: boolean;
             /** Seed */
             seed?: number | null;
+            /** Leader Age */
+            leader_age?: number | null;
         };
         /** OptionOut */
         OptionOut: {
@@ -328,6 +441,8 @@ export interface components {
             dirty_cash_cents: number;
             /** Clean Cash Cents */
             clean_cash_cents: number;
+            /** Members */
+            members: number;
             /**
              * Status
              * @enum {string}
@@ -649,6 +764,123 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExplainOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listPeople: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberSummaryOut"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getPerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                person_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberDetailOut"];
                 };
             };
             /** @description Bad Request */

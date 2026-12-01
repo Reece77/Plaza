@@ -1,0 +1,16 @@
+# Interests. Ported from TST backend/data/interests.yaml at 14d9565 unchanged (spec 5.1:
+# "as is"). Order is significant for random draws (TST ADR-0013): append-only.
+interests:
+  - { key: ai, label: AI }
+  - { key: hardware, label: Hardware }
+  - { key: crypto, label: Crypto }
+  - { key: climate, label: Climate }
+  - { key: security, label: Security }
+  - { key: gaming, label: Gaming }
+  - { key: mining, label: Mining }
+  - { key: policy, label: Policy }
+  - { key: design, label: Design }
+  - { key: fintech, label: Fintech }
+  - { key: consumer, label: Consumer }
+  - { key: enterprise, label: Enterprise }
+  - { key: open_source, label: Open source }

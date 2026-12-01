@@ -2,6 +2,13 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
+## PL-M1a (members)
+
+- Sub-task 1: sim-core upgraded from v0.1.0 to v0.3.0 (`520374d`, docs/adoption.md "0.2: Plaza" and "0.3: Plaza and Tech Startup Tycoon"). `frontend/src/core/` re-copied from `ui/` at the tag (ranges are `{lo, hi}`; no Plaza file used `attr.ts` or `byStrength`), and `tools/check_ui.py` pins the new manifest. No result moves: golden snapshots and the state cache are unchanged, not re-recorded.
+- Members (sub-tasks 2-9): people data, stream row 37 `strain`, the leader and an eight-member starting crew on `simcore.people`, the monthly people phase (growth with learning, strain, the reveal), public member views, schema v2, the People and Person API and screens, and a `members` KPI.
+- Design pack: Reece's amendments of 2026-11-30 copied from the Claude docs, at Reece's instruction: spec section 5.1 (stamina under Operations, judgement of talent under Leadership) and ADR PL-0009 (row 37 `strain`). Only those passages changed; `test_design_pack.py` and `docs/README.md` carry the new sha256s. The ADR doc's proposed PL-0012 (not accepted) is not copied.
+- **Golden snapshots (seeds 1-3) and the state cache re-recorded** because people now exist: the new `members` sub-state and the `members` KPI enter every month's snapshot and state digest. Checked before re-recording: every month's balances, both cash KPIs and the `organisation` and `save` sub-state digests are identical to the PL-M0 recordings.
+
 ## PL-M0b (seed data and the territory map)
 
 - The v1 world as validated data: `plazas.yaml` (24 plazas, 28 edges), `products.yaml`, `markets.yaml` (demand indexes 2006-2016), `routes.yaml`, `agencies.yaml` (one fictional agency) and `policy_shocks.yaml` (18 dated entries, each checked against its source), every value tagged S, D or A.
