@@ -41,9 +41,10 @@ def test_own_rows_are_pl_0009s_table() -> None:
 def test_table_holds_the_core_rows_unchanged_and_the_alias() -> None:
     for name, sid in CORE_STREAMS.items():
         assert TABLE.id_of(name) == sid
-    assert dict(ALIASES) == {"council": "governance"}
+    assert dict(ALIASES) == {"council": "governance", "desertion": "resign"}
     assert TABLE.id_of("council") == CORE_STREAMS["governance"] == 17
-    assert len(TABLE.ids) == len(CORE_STREAMS) + len(PL_0009) + 1
+    assert TABLE.id_of("desertion") == CORE_STREAMS["resign"] == 11  # PL-0009: resign -> desertion
+    assert len(TABLE.ids) == len(CORE_STREAMS) + len(PL_0009) + len(ALIASES)
 
 
 def test_registration_refuses_the_reserved_and_core_ranges() -> None:

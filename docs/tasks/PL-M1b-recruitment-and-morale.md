@@ -1,6 +1,6 @@
 # PL-M1b: Recruitment, pay and morale (brief)
 
-Dec 1, 2026 · drafted by the PL-M1b session; **for Reece's review**
+Dec 1, 2026 · drafted by the PL-M1b session; **approved by Reece as written (2026-12-01)**
 
 **Goal:** the organisation can grow and lose people. The player opens recruitment in a region with a member who vouches for the recruits; the sponsor's judgement of talent sets how much the organisation knows of each. Offers are made and accepted or declined. Every member is paid monthly in dirty cash, by role and rank against the region's rate, posted to the dirty book. Morale follows pay, fairness, prospects and leadership. Low morale and low loyalty lead to desertion. Underpaying raises desertion and the hidden informant risk. The player promotes members and changes their roles. Arrest and conflict can remove members through hooks that PL-M5 and PL-M7 will call. The Recruitment screen shows pools, recruits, offers and pay.
 
@@ -118,7 +118,7 @@ Defection to a rival with contacts (PL-M7) and flipping for the agency (PL-M5). 
 5. Promote a member and see their pay rise.
 6. Close and reopen the save.
 
-## Questions for Reece (each with my proposed default)
+## Questions for Reece (as asked; every default accepted, 2026-12-01)
 
 1. **The pool stream's key.** PL-0009 lists row 33 `recruit_pool` with key `(region, search_id)`. sim-core's batch step (`lateral_batches`) draws with the key `(search_id, 0)` and `(search_id, n)` and takes only the stream's name. A search id is unique, and its region is fixed when it opens.
    - *Default:* use row 33 with the core's key. You amend row 33's key in the PL-0009 Claude doc, as you did for row 37, and the next copy of the pack picks it up.
