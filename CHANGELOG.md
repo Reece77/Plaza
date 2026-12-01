@@ -2,6 +2,10 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
+## PL-M1b (recruitment, pay and morale)
+
+- Sub-task 1: sim-core upgraded from v0.3.0 to v0.4.0 (`94cb93d`, docs/adoption.md "0.4: Plaza"). The cash KPIs are a `LedgerKpiProvider` reading the closing balances (replacing PL-M0 decision 4's provider built inside the snapshot phase). The chart gives every book a prefix (`C` clean, `D` dirty) with `default_book="clean"`, so the chart itself refuses an account no prefix claims (replacing PL-M0 decision 5's guard); `check_declared` keeps only the accounts.yaml declaration check. `frontend/src/core/` re-copied from `ui/` at the tag (`toSaveSlug(name)`; `NewGameScreen.tsx` calls it unchanged) and `tools/check_ui.py` pins the new manifest. No result moves: golden snapshots and the state cache are unchanged, not re-recorded.
+
 ## PL-M1a (members)
 
 - Sub-task 1: sim-core upgraded from v0.1.0 to v0.3.0 (`520374d`, docs/adoption.md "0.2: Plaza" and "0.3: Plaza and Tech Startup Tycoon"). `frontend/src/core/` re-copied from `ui/` at the tag (ranges are `{lo, hi}`; no Plaza file used `attr.ts` or `byStrength`), and `tools/check_ui.py` pins the new manifest. No result moves: golden snapshots and the state cache are unchanged, not re-recorded.
