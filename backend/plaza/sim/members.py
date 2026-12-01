@@ -29,7 +29,7 @@ from simcore.people.generator import generate_person, people_gen_stream
 from simcore.people.models import Employment, Person, RevealState, WorkMonth, current_ability
 from simcore.people.phase import people_month
 from simcore.people.reveal import new_reveal_state
-from simcore.people.strain import initial_strain
+from simcore.people.strain import initial_strain, monthly_capacity_tenths
 from simcore.state import CoreState
 
 from plaza.sim.data_models import GameData
@@ -40,7 +40,6 @@ LEADER_ROLE: Final = "leader"
 LEADER_RANK: Final = "leader"
 LEADER_ID: Final = 1  # the leader is the organisation's first person
 STARTING_CREW: Final = 0  # people_gen search id of the starting crew (sim-core: search 0)
-TENTHS_PER_HOUR: Final = 10  # tunable-exempt: hours are integer tenths (PT ADR PT-0005)
 
 
 @dataclass(frozen=True, slots=True)
@@ -193,12 +192,12 @@ def starting_members(
 
 
 def work_month(person: Person, data: GameData) -> WorkMonth:
-    """A member's standard month (PL-M1a brief, sub-task 5): the rank's capacity times the
-    role's work share, of which `members.substantive_share` is substantive work in the role
-    (the learning term, spec 5.3). With no areas, the hours fall outside any area."""
+    """A member's standard month (PL-M1a brief, sub-task 5): the month's capacity (the rank's
+    yearly hours over twelve, less in burnout, as sim-core reckons it) times the role's work
+    share, of which `members.substantive_share` is substantive work in the role (the learning
+    term, spec 5.3). With no areas, the hours fall outside any area."""
     members = data.balance.members
-    level = data.balance.people.levels[person.level]
-    capacity = level.capacity_hours * TENTHS_PER_HOUR / MONTHS_PER_YEAR
+    capacity = monthly_capacity_tenths(person, data.balance)
     total = round(capacity * members.work_share.of(person.role))
     substantive = round(total * members.substantive_share)
     return WorkMonth(person_id=person.id, other_tenths=total, substantive_tenths=substantive)

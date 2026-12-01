@@ -126,9 +126,9 @@ members: # Plaza's own member rules (PL-M1a brief, sub-tasks 4-5)
     - { role: distributor, rank: associate }
     - { role: enforcer, rank: member }
     - { role: lookout, rank: associate }
-  work_share: # share of the rank's capacity a member in each role works a month (strain, spec 5.3)
-    default: 0.95
-    courier: 1.0
-    enforcer: 1.0
-    lookout: 1.0
+  work_share: # share of the month's capacity a member in each role works (strain, spec 5.3); below the comfort of stamina 1 (0.91), so a month's pressure, not the routine, builds strain (heat scales it from PL-M5)
+    default: 0.8
+    courier: 0.85
+    enforcer: 0.85
+    lookout: 0.85
   substantive_share: 0.6 # share of a month's hours that is substantive work in the role (learn(h))

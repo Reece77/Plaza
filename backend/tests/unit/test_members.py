@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import pytest
 from simcore.kernel.calendar import MONTHS_PER_YEAR
+from simcore.kernel.fastcopy import replace
 from simcore.people.models import Person, current_ability
 
 from plaza.sim.data_models import GameData
@@ -117,6 +118,10 @@ def test_a_standard_work_month(data: GameData) -> None:
     month_c, month_p = work_month(courier, data), work_month(producer, data)
     assert month_c.total_tenths == round(2400 * 10 / 12 * m.work_share.of("courier"))
     assert month_p.total_tenths == round(2400 * 10 / 12 * m.work_share.default)
+    burnt = replace(courier, burnout_since=0, last_burnout_turn=0)
+    assert work_month(burnt, data).total_tenths == round(
+        2400 * 10 / 12 * data.balance.strain.burnout_capacity * m.work_share.of("courier")
+    )
     assert month_c.substantive_tenths == round(month_c.total_tenths * m.substantive_share)
     assert month_c.area_tenths == ()
 
