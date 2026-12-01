@@ -3,12 +3,14 @@ import { useParams } from 'react-router';
 import { Explain } from '../components/Explain';
 import { LoadError, Loading } from '../core/components/ScreenState';
 import { formatMoney } from '../core/lib/format';
-import { useAdvance, useGameState } from '../lib/api';
+import { useAdvance, useGameState, useOrganisation } from '../lib/api';
+import { percent } from '../lib/orgTree';
 
 export function OverviewScreen() {
   const { slug = '' } = useParams();
   const game = useGameState(slug);
   const advance = useAdvance(slug);
+  const org = useOrganisation(slug);
   if (game.isPending) return <Loading />;
   if (!game.data) return <LoadError title="Overview" error={game.error} />;
   const g = game.data;
@@ -66,6 +68,17 @@ export function OverviewScreen() {
           </Text>
           <Text size="xl" fw={600} className="tst-num" data-testid="payroll">
             {formatMoney(g.payroll_cents)}
+          </Text>
+        </Card>
+        <Card withBorder miw={200}>
+          <Text c="dimmed" size="sm">
+            Coordination
+          </Text>
+          <Text size="xl" fw={600} className="tst-num" data-testid="coordination">
+            {org.data ? percent(org.data.coordination_bp) : '…'}
+          </Text>
+          <Text c="dimmed" size="xs">
+            Of each month not lost to secrecy and depth
           </Text>
         </Card>
       </Group>

@@ -212,3 +212,50 @@ desertion: # desertion chance per month in bp (TST formulas.md 10's resignation;
   lifer_loyalty_floor: 14 # inert: Plaza has no tags
   cap_bp: 2000 # at most 20% a month
   lateral_market_pull: 1.0 # a constant until rivals bid for members (PL-M7)
+org: # the organisation's structure (PL-M2; TST formulas.md 13 via sim-core simcore.org; ADR PL-0013)
+  cells_unlock_members: 20 # active members (the leader included) from which cells and regions can be created (spec 3, stage 2; Reece's decision 1)
+  span_base: 5 # reports; span limit L = span_base + floor(leadership / span_per_leadership) (13.2)
+  span_per_leadership: 4 # attribute points of leadership per extra report in L (13.2)
+  manager_morale_slope: 0.8 # morale points per point of supervisor quality above 10 (13.4); read by morale from PL-M1b
+  manager_morale_cap: 8 # morale points; W_mgr is clamped to [-cap, +cap] (13.4)
+  manager_label_bands: { lo: -2, hi: 2 } # morale points of W_mgr: at or below lo "stretched", at or above hi "strong", else "fine"
+  mentor_tag_bonus: 3 # attribute points when a unit-mate has the mentor tag (13.5); Plaza has no tags yet, so never applied
+  mentoring_neutral: 5 # attribute points; mentoring x S at which growth is unchanged (13.5)
+  mentoring_divisor: 20 # attribute points per +100% growth in M_growth (13.5)
+  growth_mult_min: 0.75 # multiplier; floor of M_growth (13.5)
+  growth_mult_max: 1.5 # multiplier; ceiling of M_growth (13.5)
+  pitch_per_recruiting: 0.3 # sim-core's offer pitch per (recruiting - neutral) / 10 (TST formulas.md 7); read by recruitment, not by PL-M2
+  pitch_neutral: 10 # attribute points at which the offer pitch is 0
+  raise_threshold_bp: 500 # bp; a raise this large earns the raise morale (13.8); sim-core OrgTerms field, unread by Plaza
+  manager_keys: [leadership, charisma, management] # Plaza's skills for sim-core's leadership, communication and mentoring (Reece's decision 4)
+  reorg: # one-off morale points (13.7), added to morale after the month (Reece's decision 6)
+    move: -2 # the member moved to another unit
+    new_leader_members: -1 # each other member when a unit's leader is set or replaced
+    replaced_leader: -5 # a replaced or removed leader who stays in the unit
+    dissolve_members: -2 # each member of a dissolved unit
+  layer_overhead_bp: 200 # bp of a member's month per layer of command between them and the leader (coordination)
+  overspan_overhead_bp: 300 # bp of a member's month per report their supervisor has above the span limit
+  max_overhead_bp: 3000 # bp; a member's coordination overhead never exceeds this
+  delegate_energy: 40 # energy points a plan's delegate has each month for its requests (TST formulas.md 13.10; Plaza tracks no other energy)
+  delegate_reserve: 0 # energy points a delegate keeps back from interviews and scouting
+  delegate_costs: { open_search: 10, interview: 5, scout: 5, offer: 5, close_search: 0 } # energy points per request
+  plan_target_max: 20 # recruits one plan may ask for
+  plan_ratio_bp: [8000, 13000] # bp of the recruit's ask a plan may offer (PL-M1b's lowball floor still applies)
+compartments: # each cell level's coordination overhead (ADR PL-0013); placeholders until PL-M10
+  open: { overhead_bp: 200 } # bp of each cell member's month spent on coordination
+  standard: { overhead_bp: 500 }
+  tight: { overhead_bp: 1000 }
+seats: # the four seats (spec 11.2; TST formulas.md 18.3); definitions in seats.yaml
+  vacant_effect: 0.0 # e of a vacant seat: no help and no harm, since every seat opens at stage 1
+  score_mid: 10 # e = clamp((s - score_mid) / score_span, effect_range); attribute points
+  score_span: 8 # attribute points of seat score per unit of e
+  effect_range: [-0.5, 1.0] # e's clamp: a poor holder is worse than none
+  fit_bands: [9, 12, 15] # displayed seat score (attribute points) from which the fit band is fair, good, strong
+  candidates_shown: 5 # eligible members listed for a vacant seat, best displayed fit first
+  effects:
+    second_span: 4 # reports added to the leader's span limit at e = 1 (rounded down; none for e <= 0)
+    security_overhead: 0.3 # cell compartment overhead x (1 - this x e) under the head of security
+authority: # seat holders with authority act each month in the people phase (TST formulas.md 24)
+  energy_per_month: 40 # energy points a holder has for its seat's acts (Plaza tracks no energy yet; passed to sim-core)
+  quality: { base: 0.55, per_score: 0.03, min: 0.6, max: 0.98 } # P(the right rule) = clamp(base + per_score x s), s the TRUE seat score (TST 24.2)
+  keep_decision_turns: 12 # months of seat decisions kept for the Leadership panel

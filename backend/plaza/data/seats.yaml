@@ -1,0 +1,66 @@
+# Seats (spec 11.2; TST formulas.md 18.3, 24.1; PL-M2). Validated by plaza.sim.org_data.Seats
+# (sim-core's SeatSchema). Each seat:
+# - key, label, short: ids and names shown on the Organisation screen's Leadership panel.
+# - stage: the organisation stage (spec 3) from which it can be filled: all four from stage 1.
+# - who: member (an active member at min_rank or above, never the leader); slots: one.
+# - weights: the seat score s = sum of weight x the holder's TRUE skill, 1-20 points (engine
+#   only; the panel shows a fit band from the displayed ranges). The weights add up to 1.
+# - effect: what e does (text; the coefficients are balance seats.effects).
+# - authority: what the holder does each month when given authority, and its guardrails
+#   (integers, units in the label). Empty `does`: no authority yet.
+# - milestone: for a seat whose system is not built, the milestone that gives it its effect
+#   and authority (Reece's decision 3, 2026-12-01).
+seats:
+  - key: second_in_command
+    label: Second-in-command
+    short: 2IC
+    stage: 1
+    who: member
+    slots: one
+    min_rank: member
+    weights: { leadership: 0.3, management: 0.3, judgement: 0.2, composure: 0.2 }
+    effect: "Takes part of the leader's load: more people can report to the leader before they are stretched."
+    authority:
+      does: "Puts a leader in each leaderless crew and cell: the best displayed fit among its members."
+      guardrails:
+        - { key: appointments_per_month, label: "Leaders appointed a month", default: 1, min: 0, max: 5 }
+    pitches: []
+  - key: head_of_security
+    label: Head of security
+    short: HoS
+    stage: 1
+    who: member
+    slots: one
+    min_rank: member
+    weights: { security: 0.3, counter_surveillance: 0.3, discretion: 0.2, judgement: 0.2 }
+    effect: "Keeps the cells' discipline cheaper: less of each cell member's month goes on coordination. From PL-M5, surfaces suspicions about members as ranges."
+    authority:
+      does: "Tightens a cell whose exposure is above the limit by one level."
+      guardrails:
+        - { key: exposure_limit_bp, label: "Exposure limit (bp of the organisation)", default: 4000, min: 1000, max: 10000 }
+        - { key: changes_per_month, label: "Cells tightened a month", default: 1, min: 0, max: 5 }
+    pitches: []
+  - key: chief_accountant
+    label: Chief accountant
+    short: CA
+    stage: 1
+    who: member
+    slots: one
+    min_rank: member
+    milestone: PL-M4
+    weights: { finance: 0.5, discretion: 0.3, judgement: 0.2 }
+    effect: "Keeps both books and runs the fronts, from PL-M4."
+    authority: { does: "", guardrails: [] }
+    pitches: []
+  - key: head_of_logistics
+    label: Head of logistics
+    short: HoL
+    stage: 1
+    who: member
+    slots: one
+    min_rank: member
+    milestone: PL-M3c
+    weights: { logistics: 0.5, management: 0.3, counter_surveillance: 0.2 }
+    effect: "Plans routes and shipments, from PL-M3c."
+    authority: { does: "", guardrails: [] }
+    pitches: []

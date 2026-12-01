@@ -59,6 +59,8 @@ export function useAdvance(slug: string) {
       void client.invalidateQueries({ queryKey: ['explain', slug] });
       void client.invalidateQueries({ queryKey: ['people', slug] });
       void client.invalidateQueries({ queryKey: ['recruitment', slug] });
+      void client.invalidateQueries({ queryKey: ['organisation', slug] });
+      void client.invalidateQueries({ queryKey: ['seats', slug] });
       void client.invalidateQueries({ queryKey: ['saves'] });
     },
   });
@@ -168,7 +170,54 @@ export function useAct(slug: string) {
     mutationFn: async (body: ActionBody) =>
       unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
     onSettled: () => {
-      for (const key of ['recruitment', 'people', 'state', 'offer-hint']) {
+      for (const key of ['recruitment', 'people', 'state', 'offer-hint', 'organisation', 'seats']) {
+        void client.invalidateQueries({ queryKey: [key, slug] });
+      }
+    },
+  });
+}
+
+// PL-M2: the organisation's structure and seats, and the player's actions on them (the same
+// immediate-action endpoint as PL-M1b's).
+export type Organisation = Schemas['OrganisationOut'];
+export type OrgUnit = Schemas['UnitOut'];
+export type Placement = Schemas['PlacementOut'];
+export type Seat = Schemas['SeatOut'];
+export type Plan = Schemas['PlanOut'];
+export type OrgActionBody =
+  | Schemas['CreateUnitIn']
+  | Schemas['RenameUnitIn']
+  | Schemas['DissolveUnitIn']
+  | Schemas['SetUnitLeaderIn']
+  | Schemas['MoveMemberIn']
+  | Schemas['SetCompartmentIn']
+  | Schemas['AppointSeatIn']
+  | Schemas['VacateSeatIn']
+  | Schemas['SetAuthorityIn']
+  | Schemas['OpenPlanIn']
+  | Schemas['ClosePlanIn'];
+
+export const useOrganisation = (slug: string) =>
+  useQuery({
+    queryKey: ['organisation', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/organisation', { params: { path: { slug } } })),
+  });
+
+export const useSeats = (slug: string) =>
+  useQuery({
+    queryKey: ['seats', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/seats', { params: { path: { slug } } })),
+  });
+
+export function useOrgAction(slug: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: OrgActionBody) =>
+      unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
+    onSettled: () => {
+      for (const key of ['organisation', 'seats', 'people', 'state']) {
         void client.invalidateQueries({ queryKey: [key, slug] });
       }
     },

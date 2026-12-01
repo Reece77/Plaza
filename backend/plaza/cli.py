@@ -7,6 +7,7 @@ from collections import Counter
 import typer
 from simcore.kernel.calendar import format_turn
 from simcore.kernel.money import format_money
+from simcore.state import CoreState
 
 from plaza import loader
 from plaza.config import get_settings
@@ -14,6 +15,7 @@ from plaza.db import saves
 from plaza.sim.books import cash
 from plaza.sim.member_views import morale_band
 from plaza.sim.members import Members
+from plaza.sim.org_views import organisation_view, seats_view
 from plaza.sim.recruitment import Recruitment, monthly_payroll_cents
 from plaza.sim.state import Organisation, SaveInfo, is_active
 
@@ -89,7 +91,25 @@ def inspect(save: str = typer.Option(...)) -> None:
     shown_bands = ", ".join(f"{b} {n}" for b, n in sorted(bands.items()) if b is not None)
     typer.echo(f"Payroll: {format_money(monthly_payroll_cents(state, org.id))} a month")
     typer.echo(f"Morale: {shown_bands or 'none'}")
+    _structure(state)
     typer.echo(f"Status: {state.meta.status}")
+
+
+def _structure(state: CoreState) -> None:
+    """Units with leader and headcount, and the seat holders (PL-M2)."""
+    data = loader.game_data()
+    view = organisation_view(state, data)
+    names = {p.person_id: p.name for p in view.people}
+    if not view.units:
+        typer.echo("Units: none (everyone reports to the leader)")
+    for u in view.units:
+        lead = names.get(u.leader_id, "no leader") if u.leader_id is not None else "no leader"
+        level = f", {u.level}" if u.level else ""
+        typer.echo(f"Unit: {u.kind_label} {u.name} ({lead}; {len(u.member_ids)} members{level})")
+    for seat in seats_view(state, data):
+        holder = seat.holder.name if seat.holder is not None else "vacant"
+        typer.echo(f"Seat: {seat.label}: {holder}")
+    typer.echo(f"Coordination: {view.coordination_bp / 100:.0f}%")
 
 
 @app.command("saves")

@@ -18,6 +18,7 @@ from simcore.state import CoreState
 from sqlalchemy import select
 
 from plaza import loader
+from plaza.api import org_routes as org
 from plaza.config import get_settings
 from plaza.db import saves
 from plaza.db.models import TurnLogRow
@@ -202,7 +203,18 @@ type ActionIn = Annotated[
     | WithdrawOfferIn
     | SetPayPolicyIn
     | PromoteIn
-    | ChangeRoleIn,
+    | ChangeRoleIn
+    | org.CreateUnitIn  # PL-M2: the structure and seats
+    | org.RenameUnitIn
+    | org.DissolveUnitIn
+    | org.SetUnitLeaderIn
+    | org.MoveMemberIn
+    | org.SetCompartmentIn
+    | org.AppointSeatIn
+    | org.VacateSeatIn
+    | org.SetAuthorityIn
+    | org.OpenPlanIn
+    | org.ClosePlanIn,
     Field(discriminator="kind"),
 ]
 
@@ -212,6 +224,8 @@ class ActionOut(BaseModel):
 
 
 def _action(body: Any) -> act.Action:
+    if isinstance(body, org.ORG_BODIES):  # PL-M2
+        return org.to_action(body)
     fields = body.model_dump(exclude={"kind"})
     match body.kind:
         case "open_search":

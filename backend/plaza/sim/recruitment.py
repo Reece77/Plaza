@@ -752,10 +752,20 @@ def _desertions(state: Holder) -> Holder:
     return state
 
 
-def recruitment_month(state: CoreState, rng: RngFactory, data: GameData) -> MonthOut:
+def recruitment_month(
+    state: CoreState,
+    rng: RngFactory,
+    data: GameData,
+    mentoring: Mapping[int, float] | None = None,
+    overhead: Mapping[int, int] | None = None,
+) -> MonthOut:
     """The people phase at PL-M1b, in a fixed order (brief sub-task 11): notices end, offers
     resolve, pay follows the policy, payroll; growth, strain and the reveal (PL-M1a); morale
-    and desertion; informant-risk drift; recruits leave the pool; new batches arrive."""
+    and desertion; informant-risk drift; recruits leave the pool; new batches arrive.
+
+    From PL-M2 (`plaza.sim.org_month`): each member's supervisor sets their growth multiplier
+    (`mentoring`, TST 13.5) and coordination overhead adds to their month (`overhead`, basis
+    points; ADR PL-0013). The month's work, which morale's hours term also reads, includes it."""
     ctx = PlazaRecruiting(data)
     h = holder_of(state)
     logs: list[LogItem] = []
@@ -773,8 +783,9 @@ def recruitment_month(state: CoreState, rng: RngFactory, data: GameData) -> Mont
     logs += items
 
     staff = {e.person_id for e in h.employments if e.counts_as_staff}
-    work = {p.id: work_month(p, data) for p in h.people if p.id in staff}
-    h = people_month(h, h.start_ym, rng, data.people, data.balance, work)
+    extra = overhead or {}
+    work = {p.id: work_month(p, data, extra.get(p.id, 0)) for p in h.people if p.id in staff}
+    h = people_month(h, h.start_ym, rng, data.people, data.balance, work, mentoring)
 
     h, items = morale_and_departures(
         h, rng, ctx, work, morale_stream=MORALE_STREAM, resign_stream=DESERTION_STREAM

@@ -1,0 +1,39 @@
+# The organisation's structure (spec 3, 5.2; PL-M2; ADR PL-0013). Validated by
+# plaza.sim.org_data.OrgData.
+#
+# Unit kinds:
+# - parents: where a unit of the kind may sit (root: directly under the leader).
+# - leader_min_rank: the lowest rank (roles.yaml) that may lead it.
+# - compartmented: the unit has a compartment level (cells only).
+# - zone: the unit covers one zone of the map (plazas.yaml zones); one unit per zone.
+# - unlock: start (from the first month) or cells (from balance org.cells_unlock_members
+#   active members, spec 3's stage 2).
+unit_kinds:
+  - key: crew
+    label: Crew
+    summary: A working group. Its members know the organisation's open core and every leader.
+    parents: [root, cell]
+    leader_min_rank: member
+    unlock: start
+  - key: cell
+    label: Cell
+    summary: A compartmentalised unit. Its members know less of the organisation, at a cost in coordination.
+    parents: [root, region]
+    leader_min_rank: cell_leader
+    compartmented: true
+    unlock: cells
+  - key: region
+    label: Region
+    summary: One zone of the map under a lieutenant.
+    parents: [root]
+    leader_min_rank: lieutenant
+    zone: true
+    unlock: cells
+
+# Compartment levels, loosest first (ADR PL-0013). What a cell's members can name beyond
+# their own cell, its leader and the chain of command above it:
+compartment_levels:
+  - { key: open, label: Open, summary: "Members know the members of the cells beside theirs." }
+  - { key: standard, label: Standard, summary: "Members know the leaders of the cells beside theirs." }
+  - { key: tight, label: Tight, summary: "Members know only their own cell and the chain above it." }
+default_level: standard # a new cell's level

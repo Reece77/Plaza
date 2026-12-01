@@ -21,12 +21,15 @@ from simcore.kernel.errors import (
     UnknownOfferError,
     UnknownPersonError,
     UnknownSearchError,
+    UnknownSeatError,
+    UnknownUnitError,
 )
 from simcore.state import CoreState
 from simcore_db.turns import SaveBusyError
 from simcore_llm.settings import month_spend, reset_date, save_settings
 
 from plaza import loader
+from plaza.api import org_routes
 from plaza.api.recruitment_api import add_recruitment_routes
 from plaza.config import get_settings
 from plaza.db import saves
@@ -71,6 +74,8 @@ _STATUS: dict[type[SimError], int] = {
     UnknownOfferError: 404,
     UnknownSearchError: 404,
     UnknownPersonError: 404,
+    UnknownUnitError: 404,  # PL-M2
+    UnknownSeatError: 404,
 }
 _KPI_ACCOUNTS = {DIRTY_CASH_KPI: DIRTY_CASH, CLEAN_CASH_KPI: CLEAN_CASH}
 
@@ -509,6 +514,8 @@ def create_app() -> FastAPI:
             work_style=v.work_style,
             revealed_tags=list(v.revealed_tags),
         )
+
+    app.include_router(org_routes.register(errors))  # PL-M2: Organisation
 
     @app.get("/api/settings/llm", response_model=LlmSettingsOut, operation_id="getLlmSettings")
     def get_llm() -> LlmSettingsOut:

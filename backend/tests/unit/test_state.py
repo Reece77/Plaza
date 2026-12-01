@@ -55,4 +55,12 @@ def test_state_round_trips_through_the_codec(data: GameData) -> None:
     state = _new(data, ironman=True).state  # type: ignore[attr-defined]
     again = decode_state(REGISTRY, encode_state(state))
     assert again == state and state_digest(again) == state_digest(state)
-    assert [s.key for s in REGISTRY.specs] == ["members", "organisation", "recruitment", "save"]
+    assert [s.key for s in REGISTRY.specs] == [
+        "cell_levels",
+        "leadership",
+        "members",
+        "org",
+        "organisation",
+        "recruitment",
+        "save",
+    ]

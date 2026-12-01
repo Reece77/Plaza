@@ -23,8 +23,8 @@ from plaza.sim.books import chart, check_declared
 from plaza.sim.data_models import GameData
 from plaza.sim.decisions import Decisions
 from plaza.sim.errors import GameOverError
-from plaza.sim.interfaces import CashKpis, MembersKpi, PayrollKpi
-from plaza.sim.recruitment import recruitment_month
+from plaza.sim.interfaces import CashKpis, CoordinationKpi, MembersKpi, PayrollKpi
+from plaza.sim.org_month import people_and_org_month
 from plaza.sim.state import CAMPAIGN_COMPLETE, PLAYER_ORG_ID, SaveInfo, is_active, last_turn
 
 # The month-end KPI providers; `CashKpis` reads the closing balances (sim-core 0.4).
@@ -72,11 +72,12 @@ def heat(ctx: TurnContext) -> TurnContext:
 
 
 def people(ctx: TurnContext) -> TurnContext:
-    """9. Recruitment, pay, growth with learning, strain and the reveal, morale and desertion
-    (PL-M1a, PL-M1b; `plaza.sim.recruitment.recruitment_month`); informants (PL-M5) to come."""
+    """9. Seat holders act under authority (PL-M2); recruitment, pay, growth with learning
+    (each supervisor's M_growth), strain (with coordination overhead) and the reveal, morale
+    and desertion (PL-M1a, PL-M1b, PL-M2; `plaza.sim.org_month`); informants (PL-M5) to come."""
     data = ctx.data
     assert isinstance(data, GameData)
-    out = recruitment_month(ctx.state, ctx.rng, data)
+    out = people_and_org_month(ctx.state, ctx.rng, data)
     return ctx.with_state(out.state).post(*out.entries).log(*out.log)
 
 
@@ -92,7 +93,10 @@ def events(ctx: TurnContext) -> TurnContext:
 
 def snapshot(ctx: TurnContext) -> TurnContext:
     """12. The month-end snapshot from the KPI providers, on the closing balances."""
-    snap = build_snapshot(ctx.state, KPI_PROVIDERS, (PLAYER_ORG_ID,), balances=ctx.balances)
+    data = ctx.data
+    assert isinstance(data, GameData)
+    providers = (*KPI_PROVIDERS, CoordinationKpi(data))
+    snap = build_snapshot(ctx.state, providers, (PLAYER_ORG_ID,), balances=ctx.balances)
     return replace(ctx, snapshot=snap)
 
 

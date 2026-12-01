@@ -11,6 +11,8 @@ from simcore.interfaces import Snapshot
 from simcore.kernel.ledger import DEFAULT_CURRENCY, LedgerEntry
 from simcore.kernel.log import LogItem
 from simcore.kernel.money import Cents
+from simcore.org.models import OrgState
+from simcore.org.seat_models import LeadershipState
 from simcore.state import CoreState, SaveMeta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -24,11 +26,12 @@ from plaza.db.models import (
     TurnLogRow,
     TurnSnapshotRow,
 )
+from plaza.db.org_io import load_structure, write_structure
 from plaza.db.recruitment_io import clear_recruitment, load_recruitment, write_recruitment
 from plaza.sim.books import CLEAN
 from plaza.sim.members import Members
 from plaza.sim.recruitment import Recruitment
-from plaza.sim.state import PLAYER_ORG_ID, Organisation, SaveInfo, new_state
+from plaza.sim.state import PLAYER_ORG_ID, CellLevels, Organisation, SaveInfo, new_state
 
 META_ID = 1
 _SIGN = 2**63  # SQLite integers are signed 64-bit; seeds are 0..2**64-1 (PT-M0)
@@ -79,11 +82,12 @@ def insert_new(session: Session, state: CoreState, entries: Iterable[LedgerEntry
 
 
 def write_people(session: Session, state: CoreState) -> None:
-    """Rewrite the members and recruitment rows (recruitment's rows point at people, so they
-    go first and come back last)."""
+    """Rewrite the members, recruitment and structure rows (recruitment's rows point at
+    people, so they go first and come back last): every current-state table but the save's."""
     clear_recruitment(session)
     write_members(session, state.sub(Members))
     write_recruitment(session, state.sub(Recruitment))
+    write_structure(session, state.sub(OrgState), state.sub(LeadershipState), state.sub(CellLevels))
 
 
 def write_log(session: Session, log_items: Iterable[LogItem]) -> None:
@@ -117,7 +121,7 @@ def load_state(session: Session) -> CoreState:
         start_turn=row.start_turn,
         status=row.status,
     )
-    return (
+    state = (
         new_state(meta)
         .with_turn(row.current_turn)
         .with_sub(
@@ -137,6 +141,8 @@ def load_state(session: Session) -> CoreState:
         .with_sub(load_members(session))
         .with_sub(load_recruitment(session))
     )
+    structure, leadership, levels = load_structure(session)
+    return state.with_sub(structure).with_sub(leadership).with_sub(levels)
 
 
 def ledger_balances(session: Session) -> Balances:

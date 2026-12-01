@@ -15,6 +15,9 @@ cut; sim-core's monthly scale step only ever raises pay).
 
 An action's draws (a check's tag rolls; Plaza has no tags yet, so none are made) come from
 `actions`, keyed by the action's sequence number.
+
+PL-M2 adds the structure's and seats' actions (`plaza.sim.org_actions`): the same log, the same
+endpoint, dispatched to their own handlers. They draw nothing.
 """
 
 from __future__ import annotations
@@ -36,6 +39,9 @@ from simcore.state import CoreState
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import GameOverError
 from plaza.sim.members import LEADER_ID
+from plaza.sim.org_actions import ORG_ACTION_TYPES, OrgAction
+from plaza.sim.org_actions import REGISTRY as ORG_ACTIONS
+from plaza.sim.org_actions import apply_action as apply_org_action
 from plaza.sim.recruitment import (
     Holder,
     PlazaRecruiting,
@@ -122,6 +128,7 @@ type Action = (
     | SetPayPolicy
     | Promote
     | ChangeRole
+    | OrgAction  # PL-M2
 )
 
 ACTION_KINDS: Final = (
@@ -134,6 +141,7 @@ ACTION_KINDS: Final = (
     "set_pay_policy",
     "promote",
     "change_role",
+    *ORG_ACTIONS.kinds,  # PL-M2
 )
 
 
@@ -161,6 +169,8 @@ def apply_action(
     always give the same result."""
     if not is_active(state):
         raise GameOverError("the campaign has ended")
+    if isinstance(action, ORG_ACTION_TYPES):  # PL-M2: structure and seats
+        return ActionResult(apply_org_action(state, action, data))
     ctx = PlazaRecruiting(data)
     h = holder_of(state)
 

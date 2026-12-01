@@ -77,6 +77,8 @@ def test_no_hidden_value_in_any_response(save_dir: Path, data: GameData) -> None
         client.get("/api/saves").text,
         client.get("/api/saves/ppl/state").text,
         client.get("/api/saves/ppl/people").text,
+        client.get("/api/saves/ppl/organisation").text,  # PL-M2
+        client.get("/api/saves/ppl/seats").text,
     ]
     roster = client.get("/api/saves/ppl/people").json()
     dump_parts += [client.get(f"/api/saves/ppl/people/{m['id']}").text for m in roster]

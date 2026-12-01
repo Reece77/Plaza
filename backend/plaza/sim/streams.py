@@ -1,8 +1,9 @@
 """Plaza's stream table (ADR PL-0009; SC-0002).
 
 Ids 1-19 are sim-core's core streams with TST's names and meanings. Plaza registers its own
-rows 20-36 exactly as PL-0009's table lists them, and row 37 `strain` (PL-M1a, Reece's
-decision of 2026-12-01; PL-0009 amended in the Claude doc on 2026-11-30). It names the core
+rows 20-36 exactly as PL-0009's table lists them, row 37 `strain` (PL-M1a, Reece's
+decision of 2026-12-01; PL-0009 amended in the Claude doc on 2026-11-30) and row 38 `seat_act`
+(PL-M2, Reece's decision 7 of 2026-12-01). It names the core
 `governance` stream (17) `council`, as TST names it `board` and PT `partnership`, and the
 core `resign` stream (11) `desertion` (PL-0009; PL-M1b). Ids 200-299
 are reserved for sim-core. The table is append-only: never renumber or reuse an id, it is
@@ -41,6 +42,7 @@ OWN_ROWS: Final[Mapping[str, int]] = MappingProxyType(
         "price": 35,  # (market, product): price walk after 2025 (PL-M3b)
         "policy": 36,  # (year,): seeded policy and enforcement shocks after 2025 (v2)
         "strain": 37,  # (person_id,): a member's starting strain (PL-M1a; Reece, 2026-12-01)
+        "seat_act": 38,  # (seat_index, entity_id, slot): a seat holder's month (PL-M2; Reece)
     }
 )
 
@@ -65,3 +67,7 @@ MORALE_STREAM: Final = "morale"  # (person_id,): a member's monthly morale noise
 DESERTION_STREAM: Final = "desertion"  # (person_id,): a member's desertion roll (core row 11)
 POOL_STREAM: Final = "recruit_pool"  # (search_id, n): a regional pool's batch (row 33)
 ACTION_STREAM: Final = "actions"  # (seq,): an immediate action's draws
+SEAT_ACT_STREAM: Final = "seat_act"  # passed to simcore.org.authority.run_holders
+DELEGATE_STREAM: Final = (
+    "delegate"  # (person_id, n): a plan delegate's n-th request (core row 14; PL-M2)
+)

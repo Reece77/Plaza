@@ -1,6 +1,7 @@
 """SQLAlchemy tables for one save file (TST ADR-0004). Column reference:
 docs/data-dictionary.md. Schema v1 (migration 0001); v2 adds the members (0002, PL-M1a);
-v3 recruitment and the action log (0003, PL-M1b).
+v3 recruitment and the action log (0003, PL-M1b); v4 the organisation's structure and seats
+(0004, PL-M2).
 
 History tables (ledger, snapshots, turn log) are append-only; current-state tables
 (save_meta, organisation, and the members' person, person_attribute, employment,
@@ -237,3 +238,133 @@ class ActionLogRow(Base):
     turn: Mapped[int] = mapped_column(Integer, index=True)
     kind: Mapped[str] = mapped_column(String(40))
     payload_json: Mapped[str] = mapped_column(Text)
+
+
+# --- Schema v4 (migration 0004, PL-M2): the organisation's structure and seats -----------
+# Current state (rewritten each turn and after each action): sim-core's OrgState and
+# LeadershipState and Plaza's cell levels. Actions go to the action log (v3).
+
+
+class OrgCountersRow(Base):
+    """The next ids sim-core's org and leadership sub-states hand out (one row, id 1)."""
+
+    __tablename__ = "org_counters"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    next_unit_id: Mapped[int] = mapped_column(Integer)
+    next_plan_id: Mapped[int] = mapped_column(Integer)
+    next_pitch_id: Mapped[int] = mapped_column(Integer)
+
+
+class OrgUnitRow(Base):
+    __tablename__ = "org_unit"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    entity_id: Mapped[int] = mapped_column(ForeignKey("organisation.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(20))  # crew, cell or region
+    name: Mapped[str] = mapped_column(String(64))
+    parent_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    leader_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    created_turn: Mapped[int] = mapped_column(Integer)
+    area: Mapped[str | None] = mapped_column(String(40), nullable=True)  # a region's zone
+    status: Mapped[str] = mapped_column(String(20))
+    dissolved_turn: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+
+class OrgMembershipRow(Base):
+    __tablename__ = "org_membership"
+    person_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    unit_id: Mapped[int] = mapped_column(Integer)
+
+
+class OrgPersonRow(Base):
+    __tablename__ = "org_person"
+    person_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    last_raise_turn: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    accelerated_years: Mapped[int] = mapped_column(Integer)
+    last_promoted_turn: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+
+class OrgNudgeRow(Base):
+    """A one-off morale change recorded by a reorganisation, in the order recorded."""
+
+    __tablename__ = "org_nudge"
+    position: Mapped[int] = mapped_column(Integer, primary_key=True)
+    person_id: Mapped[int] = mapped_column(Integer)
+    turn: Mapped[int] = mapped_column(Integer)
+    points: Mapped[float] = mapped_column(Float)
+    reason: Mapped[str] = mapped_column(String(80))
+
+
+class HiringPlanRow(Base):
+    __tablename__ = "hiring_plan"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    entity_id: Mapped[int] = mapped_column(ForeignKey("organisation.id"), index=True)
+    owner_id: Mapped[int] = mapped_column(Integer)
+    unit_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    role: Mapped[str] = mapped_column(String(40))
+    target: Mapped[int] = mapped_column(Integer)
+    channel: Mapped[str] = mapped_column(String(40))
+    ratio_bp: Mapped[int] = mapped_column(Integer)
+    created_turn: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(20))
+    hired: Mapped[int] = mapped_column(Integer)
+    closed_turn: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    last_activity_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    focus: Mapped[str] = mapped_column(String(20))
+    level: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    hires_json: Mapped[str] = mapped_column(Text)
+
+
+class SeatHolderRow(Base):
+    __tablename__ = "seat_holder"
+    entity_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    seat: Mapped[str] = mapped_column(String(40), primary_key=True)
+    slot: Mapped[int] = mapped_column(Integer, primary_key=True)
+    person_id: Mapped[int] = mapped_column(Integer)
+    appointed_turn: Mapped[int] = mapped_column(Integer)
+
+
+class SeatAuthorityRow(Base):
+    __tablename__ = "seat_authority"
+    entity_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    seat: Mapped[str] = mapped_column(String(40), primary_key=True)
+    slot: Mapped[int] = mapped_column(Integer, primary_key=True)
+    enabled: Mapped[bool] = mapped_column(Boolean)
+    guardrails_json: Mapped[str] = mapped_column(Text)  # [[key, value], ...] by key
+
+
+class SeatDecisionRow(Base):
+    """What a holder did under authority, in the order taken. `mistake` is engine-only: no
+    view or response carries it (SC-0008)."""
+
+    __tablename__ = "seat_decision"
+    position: Mapped[int] = mapped_column(Integer, primary_key=True)
+    turn: Mapped[int] = mapped_column(Integer)
+    entity_id: Mapped[int] = mapped_column(Integer)
+    seat: Mapped[str] = mapped_column(String(40))
+    slot: Mapped[int] = mapped_column(Integer)
+    person_id: Mapped[int] = mapped_column(Integer)
+    action: Mapped[str] = mapped_column(String(40))
+    text: Mapped[str] = mapped_column(Text)
+    mistake: Mapped[bool] = mapped_column(Boolean)
+
+
+class SeatPitchRow(Base):
+    """sim-core's pitches, as JSON (Plaza makes none until a later milestone)."""
+
+    __tablename__ = "seat_pitch"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    pitch_json: Mapped[str] = mapped_column(Text)
+
+
+class EntityLeadershipRow(Base):
+    __tablename__ = "entity_leadership"
+    entity_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    committee_elected: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    committee_proposed: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    last_meeting_turn: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+
+class CellLevelRow(Base):
+    __tablename__ = "cell_level"
+    unit_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    level: Mapped[str] = mapped_column(String(20))  # open, standard or tight

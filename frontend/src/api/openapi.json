@@ -551,6 +551,150 @@
         }
       }
     },
+    "/api/saves/{slug}/organisation": {
+      "get": {
+        "summary": "Get Organisation",
+        "description": "Units, placements, reporting lines, exposure and coordination (PL-M2).",
+        "operationId": "getOrganisation",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganisationOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/seats": {
+      "get": {
+        "summary": "Get Seats",
+        "description": "The four seats: holders' fit bands, authority and guardrails, recent decisions.",
+        "operationId": "getSeats",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SeatOut"
+                  },
+                  "title": "Response Getseats"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/llm": {
       "get": {
         "summary": "Get Llm",
@@ -890,6 +1034,39 @@
                   },
                   {
                     "$ref": "#/components/schemas/ChangeRoleIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CreateUnitIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RenameUnitIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DissolveUnitIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetUnitLeaderIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MoveMemberIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetCompartmentIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AppointSeatIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/VacateSeatIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetAuthorityIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/OpenPlanIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ClosePlanIn"
                   }
                 ],
                 "discriminator": {
@@ -903,7 +1080,18 @@
                     "withdraw_offer": "#/components/schemas/WithdrawOfferIn",
                     "set_pay_policy": "#/components/schemas/SetPayPolicyIn",
                     "promote": "#/components/schemas/PromoteIn",
-                    "change_role": "#/components/schemas/ChangeRoleIn"
+                    "change_role": "#/components/schemas/ChangeRoleIn",
+                    "create_unit": "#/components/schemas/CreateUnitIn",
+                    "rename_unit": "#/components/schemas/RenameUnitIn",
+                    "dissolve_unit": "#/components/schemas/DissolveUnitIn",
+                    "set_unit_leader": "#/components/schemas/SetUnitLeaderIn",
+                    "move_member": "#/components/schemas/MoveMemberIn",
+                    "set_compartment": "#/components/schemas/SetCompartmentIn",
+                    "appoint_seat": "#/components/schemas/AppointSeatIn",
+                    "vacate_seat": "#/components/schemas/VacateSeatIn",
+                    "set_authority": "#/components/schemas/SetAuthorityIn",
+                    "open_plan": "#/components/schemas/OpenPlanIn",
+                    "close_plan": "#/components/schemas/ClosePlanIn"
                   }
                 },
                 "title": "Body"
@@ -984,6 +1172,30 @@
         ],
         "title": "ActionOut"
       },
+      "AppointSeatIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "appoint_seat",
+            "title": "Kind"
+          },
+          "seat": {
+            "type": "string",
+            "title": "Seat"
+          },
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "seat",
+          "person_id"
+        ],
+        "title": "AppointSeatIn"
+      },
       "AttrRangeOut": {
         "properties": {
           "key": {
@@ -1061,6 +1273,25 @@
         ],
         "title": "CheckIn"
       },
+      "ClosePlanIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "close_plan",
+            "title": "Kind"
+          },
+          "plan_id": {
+            "type": "integer",
+            "title": "Plan Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "plan_id"
+        ],
+        "title": "ClosePlanIn"
+      },
       "CloseSearchIn": {
         "properties": {
           "kind": {
@@ -1079,6 +1310,72 @@
           "search_id"
         ],
         "title": "CloseSearchIn"
+      },
+      "CreateUnitIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "create_unit",
+            "title": "Kind"
+          },
+          "unit_kind": {
+            "type": "string",
+            "title": "Unit Kind"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Name"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
+          "zone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "unit_kind",
+          "name"
+        ],
+        "title": "CreateUnitIn"
+      },
+      "DissolveUnitIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "dissolve_unit",
+            "title": "Kind"
+          },
+          "unit_id": {
+            "type": "integer",
+            "title": "Unit Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "unit_id"
+        ],
+        "title": "DissolveUnitIn"
       },
       "ErrorBody": {
         "properties": {
@@ -1185,6 +1482,97 @@
         ],
         "title": "ExplainOut"
       },
+      "FitOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "rank_label": {
+            "type": "string",
+            "title": "Rank Label"
+          },
+          "fit": {
+            "type": "string",
+            "enum": [
+              "weak",
+              "fair",
+              "good",
+              "strong",
+              "unknown"
+            ],
+            "title": "Fit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "name",
+          "rank_label",
+          "fit"
+        ],
+        "title": "FitOut"
+      },
+      "GuardrailIn": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "value": {
+            "type": "integer",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "value"
+        ],
+        "title": "GuardrailIn"
+      },
+      "GuardrailOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "integer",
+            "title": "Value"
+          },
+          "default": {
+            "type": "integer",
+            "title": "Default"
+          },
+          "min": {
+            "type": "integer",
+            "title": "Min"
+          },
+          "max": {
+            "type": "integer",
+            "title": "Max"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "value",
+          "default",
+          "min",
+          "max"
+        ],
+        "title": "GuardrailOut"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1197,6 +1585,46 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "LeaderOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "reports": {
+            "type": "integer",
+            "title": "Reports"
+          },
+          "span_limit": {
+            "type": "integer",
+            "title": "Span Limit"
+          },
+          "over_span": {
+            "type": "boolean",
+            "title": "Over Span"
+          },
+          "manager_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manager Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "reports",
+          "span_limit",
+          "over_span",
+          "manager_label"
+        ],
+        "title": "LeaderOut"
       },
       "LlmSettingsIn": {
         "properties": {
@@ -1640,21 +2068,21 @@
         "properties": {
           "scenarios": {
             "items": {
-              "$ref": "#/components/schemas/OptionOut"
+              "$ref": "#/components/schemas/plaza__api__app__OptionOut"
             },
             "type": "array",
             "title": "Scenarios"
           },
           "difficulties": {
             "items": {
-              "$ref": "#/components/schemas/OptionOut"
+              "$ref": "#/components/schemas/plaza__api__app__OptionOut"
             },
             "type": "array",
             "title": "Difficulties"
           },
           "backgrounds": {
             "items": {
-              "$ref": "#/components/schemas/OptionOut"
+              "$ref": "#/components/schemas/plaza__api__app__OptionOut"
             },
             "type": "array",
             "title": "Backgrounds"
@@ -1692,6 +2120,37 @@
           "leader_age_default"
         ],
         "title": "MetaOut"
+      },
+      "MoveMemberIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "move_member",
+            "title": "Kind"
+          },
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "person_id",
+          "unit_id"
+        ],
+        "title": "MoveMemberIn"
       },
       "NewGameIn": {
         "properties": {
@@ -1844,6 +2303,65 @@
         ],
         "title": "OfferOut"
       },
+      "OpenPlanIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "open_plan",
+            "title": "Kind"
+          },
+          "owner_id": {
+            "type": "integer",
+            "title": "Owner Id"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "target": {
+            "type": "integer",
+            "title": "Target"
+          },
+          "channel": {
+            "type": "string",
+            "title": "Channel",
+            "default": "vouched"
+          },
+          "ratio_bp": {
+            "type": "integer",
+            "title": "Ratio Bp",
+            "default": 10000
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          },
+          "focus": {
+            "type": "string",
+            "enum": [
+              "current",
+              "potential"
+            ],
+            "title": "Focus",
+            "default": "current"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "owner_id",
+          "role",
+          "target"
+        ],
+        "title": "OpenPlanIn"
+      },
       "OpenSearchIn": {
         "properties": {
           "kind": {
@@ -1878,29 +2396,6 @@
         ],
         "title": "OpenSearchIn"
       },
-      "OptionOut": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "title": "Id"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "description": {
-            "type": "string",
-            "title": "Description"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "description"
-        ],
-        "title": "OptionOut"
-      },
       "OptionOut2": {
         "properties": {
           "key": {
@@ -1930,6 +2425,280 @@
           "role"
         ],
         "title": "OptionOut2"
+      },
+      "OrganisationOut": {
+        "properties": {
+          "leader_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leader Id"
+          },
+          "members": {
+            "type": "integer",
+            "title": "Members"
+          },
+          "cells_unlocked": {
+            "type": "boolean",
+            "title": "Cells Unlocked"
+          },
+          "cells_unlock_members": {
+            "type": "integer",
+            "title": "Cells Unlock Members"
+          },
+          "coordination_bp": {
+            "type": "integer",
+            "title": "Coordination Bp"
+          },
+          "kinds": {
+            "items": {
+              "$ref": "#/components/schemas/UnitKindOut"
+            },
+            "type": "array",
+            "title": "Kinds"
+          },
+          "levels": {
+            "items": {
+              "$ref": "#/components/schemas/plaza__api__org_routes__OptionOut"
+            },
+            "type": "array",
+            "title": "Levels"
+          },
+          "zones": {
+            "items": {
+              "$ref": "#/components/schemas/plaza__api__org_routes__OptionOut"
+            },
+            "type": "array",
+            "title": "Zones"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/UnitOut"
+            },
+            "type": "array",
+            "title": "Units"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/PlacementOut"
+            },
+            "type": "array",
+            "title": "People"
+          },
+          "leaders": {
+            "items": {
+              "$ref": "#/components/schemas/LeaderOut"
+            },
+            "type": "array",
+            "title": "Leaders"
+          },
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/PlanOut"
+            },
+            "type": "array",
+            "title": "Plans"
+          },
+          "plan_owners": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Plan Owners"
+          },
+          "plan_roles": {
+            "items": {
+              "$ref": "#/components/schemas/plaza__api__org_routes__OptionOut"
+            },
+            "type": "array",
+            "title": "Plan Roles"
+          },
+          "channels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Channels"
+          }
+        },
+        "type": "object",
+        "required": [
+          "leader_id",
+          "members",
+          "cells_unlocked",
+          "cells_unlock_members",
+          "coordination_bp",
+          "kinds",
+          "levels",
+          "zones",
+          "units",
+          "people",
+          "leaders",
+          "plans",
+          "plan_owners",
+          "plan_roles",
+          "channels"
+        ],
+        "title": "OrganisationOut"
+      },
+      "PlacementOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "role_label": {
+            "type": "string",
+            "title": "Role Label"
+          },
+          "rank": {
+            "type": "string",
+            "title": "Rank"
+          },
+          "rank_label": {
+            "type": "string",
+            "title": "Rank Label"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          },
+          "supervisor_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supervisor Id"
+          },
+          "exposure_bp": {
+            "type": "integer",
+            "title": "Exposure Bp"
+          },
+          "overhead_bp": {
+            "type": "integer",
+            "title": "Overhead Bp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "name",
+          "role_label",
+          "rank",
+          "rank_label",
+          "unit_id",
+          "supervisor_id",
+          "exposure_bp",
+          "overhead_bp"
+        ],
+        "title": "PlacementOut"
+      },
+      "PlanOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "owner_id": {
+            "type": "integer",
+            "title": "Owner Id"
+          },
+          "owner_name": {
+            "type": "string",
+            "title": "Owner Name"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "role_label": {
+            "type": "string",
+            "title": "Role Label"
+          },
+          "target": {
+            "type": "integer",
+            "title": "Target"
+          },
+          "hired": {
+            "type": "integer",
+            "title": "Hired"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "channel": {
+            "type": "string",
+            "title": "Channel"
+          },
+          "ratio_bp": {
+            "type": "integer",
+            "title": "Ratio Bp"
+          },
+          "focus": {
+            "type": "string",
+            "title": "Focus"
+          },
+          "last_activity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Activity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "owner_id",
+          "owner_name",
+          "unit_id",
+          "role",
+          "role_label",
+          "target",
+          "hired",
+          "status",
+          "channel",
+          "ratio_bp",
+          "focus",
+          "last_activity"
+        ],
+        "title": "PlanOut"
       },
       "PoolOut": {
         "properties": {
@@ -2307,6 +3076,31 @@
         ],
         "title": "RegionOut"
       },
+      "RenameUnitIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "rename_unit",
+            "title": "Kind"
+          },
+          "unit_id": {
+            "type": "integer",
+            "title": "Unit Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "unit_id",
+          "name"
+        ],
+        "title": "RenameUnitIn"
+      },
       "SaveOut": {
         "properties": {
           "slug": {
@@ -2350,6 +3144,168 @@
         ],
         "title": "SaveOut"
       },
+      "SeatDecisionOut": {
+        "properties": {
+          "turn": {
+            "type": "integer",
+            "title": "Turn"
+          },
+          "date_label": {
+            "type": "string",
+            "title": "Date Label"
+          },
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "turn",
+          "date_label",
+          "person_id",
+          "text"
+        ],
+        "title": "SeatDecisionOut"
+      },
+      "SeatOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "short": {
+            "type": "string",
+            "title": "Short"
+          },
+          "effect": {
+            "type": "string",
+            "title": "Effect"
+          },
+          "milestone": {
+            "type": "string",
+            "title": "Milestone"
+          },
+          "does": {
+            "type": "string",
+            "title": "Does"
+          },
+          "holder": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FitOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "guardrails": {
+            "items": {
+              "$ref": "#/components/schemas/GuardrailOut"
+            },
+            "type": "array",
+            "title": "Guardrails"
+          },
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/SeatDecisionOut"
+            },
+            "type": "array",
+            "title": "Decisions"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/FitOut"
+            },
+            "type": "array",
+            "title": "Candidates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "short",
+          "effect",
+          "milestone",
+          "does",
+          "holder",
+          "enabled",
+          "guardrails",
+          "decisions",
+          "candidates"
+        ],
+        "title": "SeatOut"
+      },
+      "SetAuthorityIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "set_authority",
+            "title": "Kind"
+          },
+          "seat": {
+            "type": "string",
+            "title": "Seat"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "guardrails": {
+            "items": {
+              "$ref": "#/components/schemas/GuardrailIn"
+            },
+            "type": "array",
+            "title": "Guardrails",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "seat",
+          "enabled"
+        ],
+        "title": "SetAuthorityIn"
+      },
+      "SetCompartmentIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "set_compartment",
+            "title": "Kind"
+          },
+          "unit_id": {
+            "type": "integer",
+            "title": "Unit Id"
+          },
+          "level": {
+            "type": "string",
+            "title": "Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "unit_id",
+          "level"
+        ],
+        "title": "SetCompartmentIn"
+      },
       "SetPayPolicyIn": {
         "properties": {
           "kind": {
@@ -2378,6 +3334,37 @@
           "mode"
         ],
         "title": "SetPayPolicyIn"
+      },
+      "SetUnitLeaderIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "set_unit_leader",
+            "title": "Kind"
+          },
+          "unit_id": {
+            "type": "integer",
+            "title": "Unit Id"
+          },
+          "person_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Person Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "unit_id",
+          "person_id"
+        ],
+        "title": "SetUnitLeaderIn"
       },
       "StateOut": {
         "properties": {
@@ -2466,6 +3453,167 @@
         ],
         "title": "StateOut"
       },
+      "UnitKindOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "parents": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Parents"
+          },
+          "leader_min_rank": {
+            "type": "string",
+            "title": "Leader Min Rank"
+          },
+          "open": {
+            "type": "boolean",
+            "title": "Open"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "summary",
+          "parents",
+          "leader_min_rank",
+          "open"
+        ],
+        "title": "UnitKindOut"
+      },
+      "UnitOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "kind_label": {
+            "type": "string",
+            "title": "Kind Label"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
+          "leader_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leader Id"
+          },
+          "zone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zone"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "member_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Member Ids"
+          },
+          "exposure_bp": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exposure Bp"
+          },
+          "overhead_bp": {
+            "type": "integer",
+            "title": "Overhead Bp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "kind_label",
+          "name",
+          "parent_id",
+          "leader_id",
+          "zone",
+          "level",
+          "member_ids",
+          "exposure_bp",
+          "overhead_bp"
+        ],
+        "title": "UnitOut"
+      },
+      "VacateSeatIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "vacate_seat",
+            "title": "Kind"
+          },
+          "seat": {
+            "type": "string",
+            "title": "Seat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "seat"
+        ],
+        "title": "VacateSeatIn"
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -2524,6 +3672,52 @@
           "offer_id"
         ],
         "title": "WithdrawOfferIn"
+      },
+      "plaza__api__app__OptionOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description"
+        ],
+        "title": "OptionOut"
+      },
+      "plaza__api__org_routes__OptionOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "OptionOut"
       }
     }
   }
