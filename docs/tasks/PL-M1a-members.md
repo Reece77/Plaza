@@ -127,5 +127,12 @@ Start a game with each background and open People. The leader's skills lean to t
 12. **Snapshots (sub-task 10).** The golden snapshots (seeds 1-3) and the state cache were re-recorded once. Before re-recording I checked that every month's balances, both cash KPIs and the `organisation` and `save` digests matched PL-M0's recordings: only the new `members` sub-state and KPI moved.
 13. **Design pack.** Reece's 2026-11-30 amendments to spec §5.1 and PL-0009 were copied at this milestone, and only those passages changed (decision 3). The ADR document's proposed PL-0012 (product quantities, "for Reece's review") is not copied, because it has not been accepted.
 
+14. **Rebased onto PL-M0b (merged 2026-12-01, during sub-task 10).**
+    - Areas stay empty. `plazas.yaml` reached `main` after sub-task 2, so decision 2's "otherwise" holds. PL-M3a appends the plazas as areas without moving any earlier draw.
+    - PL-M0b's world checks and this milestone's people checks both run at load.
+    - People is appended to the navigation after the Territory map, so earlier screens keep their number keys (PL-M0b's e2e presses 2 for the map).
+    - The API client was regenerated over both milestones' endpoints.
+    - Golden snapshots and the state cache are unaffected: PL-M0b changed no simulation.
+
 **Reported to Reece (sim-core, none blocking):** `simcore.people` reads four attribute names as literals: skills `stamina` (strain) and `judgment_of_talent` (the reveal's scout), personality `professionalism` (growth) and hidden `burnout_risk` (strain), as does the `grinder` tag (strain). They should come from the game's data (Reece's decision 1). Also, `hidden_field()` with no default still fails `mypy --strict` at v0.3.0 ("Attributes without a default cannot follow attributes with one").
 

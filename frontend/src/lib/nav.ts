@@ -8,6 +8,6 @@ export interface Screen {
 
 export const SCREENS: readonly Screen[] = [
   { label: 'Overview', path: '' },
-  { label: 'People', path: 'people' },
   { label: 'Territory map', path: 'territory' }, // PL-M0b
+  { label: 'People', path: 'people' }, // PL-M1a: appended, so earlier screens keep their hotkeys
 ];
