@@ -58,6 +58,8 @@ export function useAdvance(slug: string) {
       client.setQueryData(['state', slug], state);
       void client.invalidateQueries({ queryKey: ['explain', slug] });
       void client.invalidateQueries({ queryKey: ['people', slug] });
+      void client.invalidateQueries({ queryKey: ['organisation', slug] });
+      void client.invalidateQueries({ queryKey: ['seats', slug] });
       void client.invalidateQueries({ queryKey: ['saves'] });
     },
   });
@@ -120,3 +122,45 @@ export const usePerson = (slug: string, personId: number) =>
         }),
       ),
   });
+
+// PL-M2: the organisation's structure and seats, and the player's actions on them.
+export type Organisation = Schemas['OrganisationOut'];
+export type OrgUnit = Schemas['UnitOut'];
+export type Placement = Schemas['PlacementOut'];
+export type Seat = Schemas['SeatOut'];
+export type OrgActionBody =
+  | Schemas['CreateUnitIn']
+  | Schemas['RenameUnitIn']
+  | Schemas['DissolveUnitIn']
+  | Schemas['SetUnitLeaderIn']
+  | Schemas['MoveMemberIn']
+  | Schemas['SetCompartmentIn']
+  | Schemas['AppointSeatIn']
+  | Schemas['VacateSeatIn']
+  | Schemas['SetAuthorityIn'];
+
+export const useOrganisation = (slug: string) =>
+  useQuery({
+    queryKey: ['organisation', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/organisation', { params: { path: { slug } } })),
+  });
+
+export const useSeats = (slug: string) =>
+  useQuery({
+    queryKey: ['seats', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/seats', { params: { path: { slug } } })),
+  });
+
+export function useOrgAction(slug: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: OrgActionBody) =>
+      unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
+    onSuccess: (org) => {
+      client.setQueryData(['organisation', slug], org);
+      void client.invalidateQueries({ queryKey: ['seats', slug] });
+    },
+  });
+}
