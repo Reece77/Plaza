@@ -15,12 +15,13 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from simcore.kernel.calendar import YearMonth, format_turn
-from simcore.kernel.errors import SimError
+from simcore.kernel.errors import SimError, UnknownSeatError, UnknownUnitError
 from simcore.state import CoreState
 from simcore_db.turns import SaveBusyError
 from simcore_llm.settings import month_spend, reset_date, save_settings
 
 from plaza import loader
+from plaza.api import org_routes
 from plaza.config import get_settings
 from plaza.db import saves
 from plaza.llm.kinds import llm_settings
@@ -59,6 +60,8 @@ _STATUS: dict[type[SimError], int] = {
     UnknownBackgroundError: 400,
     InvalidLeaderAgeError: 400,
     PersonNotFoundError: 404,
+    UnknownUnitError: 404,  # PL-M2
+    UnknownSeatError: 404,
 }
 _KPI_ACCOUNTS = {DIRTY_CASH_KPI: DIRTY_CASH, CLEAN_CASH_KPI: CLEAN_CASH}
 
@@ -483,6 +486,8 @@ def create_app() -> FastAPI:
             work_style=v.work_style,
             revealed_tags=list(v.revealed_tags),
         )
+
+    app.include_router(org_routes.register(errors))  # PL-M2: Organisation
 
     @app.get("/api/settings/llm", response_model=LlmSettingsOut, operation_id="getLlmSettings")
     def get_llm() -> LlmSettingsOut:

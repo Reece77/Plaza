@@ -19,6 +19,7 @@ from simcore.state import CoreState
 from plaza.sim.books import cash
 from plaza.sim.data_models import GameData
 from plaza.sim.members import Members
+from plaza.sim.org_views import shown_bp
 from plaza.sim.structure import coordination_bp, org_view, overhead_bp
 
 DIRTY_CASH_KPI = "dirty_cash_cents"
@@ -56,7 +57,8 @@ COORDINATION_KPI = "coordination_bp"
 
 class CoordinationKpi:
     """The mean of (1 - coordination overhead) over the members besides the leader, in basis
-    points (10,000: nothing lost to secrecy or depth)."""
+    points rounded to whole percent (10,000: nothing lost to secrecy or depth). Rounded
+    because the head of security's true effect moves it (SC-0008)."""
 
     key = "coordination"
 
@@ -66,4 +68,5 @@ class CoordinationKpi:
     def kpis(self, state: CoreState, entity_id: int) -> Mapping[str, KpiValue]:
         view = org_view(state, entity_id)
         overhead = overhead_bp(state, self._data, view)
-        return {COORDINATION_KPI: coordination_bp(overhead, view.root_leader_id)}
+        value = coordination_bp(overhead, view.root_leader_id)
+        return {COORDINATION_KPI: shown_bp(value)}  # whole percent (plaza.sim.org_views)

@@ -33,7 +33,7 @@ seats:
     slots: one
     min_rank: member
     weights: { security: 0.3, counter_surveillance: 0.3, discretion: 0.2, judgement: 0.2 }
-    effect: "Keeps the cells' discipline cheaper: less of each cell member's month goes on coordination. Surfaces suspicions of informants from PL-M5."
+    effect: "Keeps the cells' discipline cheaper: less of each cell member's month goes on coordination. From PL-M5, surfaces suspicions about members as ranges."
     authority:
       does: "Tightens a cell whose exposure is above the limit by one level."
       guardrails:

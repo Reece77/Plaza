@@ -52,7 +52,7 @@ def test_structure_round_trips_and_the_log_replays(save_dir: Path, data: GameDat
     assert len(state.sub(LeadershipState).decisions) == 1
     assert org.nudges == ()  # cleared each month until morale exists
 
-    with saves._sessions(path)() as session:  # noqa: SLF001
+    with saves._sessions(path)() as session:
         logged = decision_log(session)
     assert [(t, s) for t, s, _ in logged] == [(0, n) for n in range(len(ACTIONS))]
     replayed = started(data, seed=7)
@@ -68,7 +68,7 @@ def test_a_refused_action_writes_nothing(save_dir: Path, data: GameData) -> None
     with pytest.raises(OrgRuleError):
         saves.run_action(path, data, CreateUnit("cell", "Too soon"))
     assert encode_state(saves.read_state(path)[0]) == before
-    with saves._sessions(path)() as session:  # noqa: SLF001
+    with saves._sessions(path)() as session:
         assert decision_log(session) == []
 
 

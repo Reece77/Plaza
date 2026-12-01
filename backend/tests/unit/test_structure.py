@@ -350,7 +350,9 @@ def test_authority_guardrails(data: GameData) -> None:
     grant = state.sub(LeadershipState).authority(1, "head_of_security")
     assert grant is not None and grant.enabled and grant.value("changes_per_month", 0) == 2
     with pytest.raises(InvalidActionError):
-        apply_action(state, SetAuthority("head_of_security", True, (("changes_per_month", 9),)), data)
+        apply_action(
+            state, SetAuthority("head_of_security", True, (("changes_per_month", 9),)), data
+        )
     with pytest.raises(InvalidActionError, match="PL-M4"):
         apply_action(state, SetAuthority("chief_accountant", True), data)
 
@@ -367,7 +369,9 @@ def test_the_tidy_drops_people_who_left(data: GameData) -> None:
         AppointSeat("head_of_security", 3),
     )
     m = state.sub(Members)
-    jobs = tuple(replace(e, end_turn=0, status="ended") if e.person_id == 3 else e for e in m.employments)
+    jobs = tuple(
+        replace(e, end_turn=0, status="ended") if e.person_id == 3 else e for e in m.employments
+    )
     gone = tidy(state.with_sub(replace(m, employments=jobs)))
     assert gone.sub(OrgState).unit(1).leader_id is None  # type: ignore[union-attr]
     assert gone.sub(OrgState).unit_of(3) is None

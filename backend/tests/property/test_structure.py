@@ -5,6 +5,8 @@ members when the cell is tightened; overhead stays within 0 and its cap."""
 
 from __future__ import annotations
 
+import contextlib
+
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from simcore.kernel.errors import SimError
@@ -51,10 +53,8 @@ ACTIONS = st.one_of(
 def apply_all(actions: list[OrgAction]) -> CoreState:
     state = BASE
     for a in actions:
-        try:
+        with contextlib.suppress(SimError):
             state = apply_action(state, a, DATA)
-        except SimError:
-            pass
     return state
 
 

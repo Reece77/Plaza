@@ -18,7 +18,6 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from plaza.db.members_io import load_members, write_members
-from plaza.db.org_io import load_structure, write_structure
 from plaza.db.models import (
     LedgerEntryRow,
     LedgerLineRow,
@@ -27,6 +26,7 @@ from plaza.db.models import (
     TurnLogRow,
     TurnSnapshotRow,
 )
+from plaza.db.org_io import load_structure, write_structure
 from plaza.sim.books import CLEAN
 from plaza.sim.members import Members
 from plaza.sim.state import PLAYER_ORG_ID, CellLevels, Organisation, SaveInfo, new_state
