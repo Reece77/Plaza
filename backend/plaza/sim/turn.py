@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
-from simcore.interfaces import build_snapshot
+from simcore.interfaces import AnyKpiProvider, build_snapshot
 from simcore.kernel.ledger import LedgerBalances
 from simcore.kernel.rng import RngFactory
 from simcore.state import CoreState
@@ -26,6 +26,9 @@ from plaza.sim.errors import GameOverError
 from plaza.sim.interfaces import CashKpis, MembersKpi
 from plaza.sim.members import members_month
 from plaza.sim.state import CAMPAIGN_COMPLETE, PLAYER_ORG_ID, SaveInfo, is_active, last_turn
+
+# The month-end KPI providers; `CashKpis` reads the closing balances (sim-core 0.4).
+KPI_PROVIDERS: Final[tuple[AnyKpiProvider, ...]] = (CashKpis(), MembersKpi())
 
 
 def world_and_policy_shocks(ctx: TurnContext) -> TurnContext:
@@ -88,8 +91,7 @@ def events(ctx: TurnContext) -> TurnContext:
 
 def snapshot(ctx: TurnContext) -> TurnContext:
     """12. The month-end snapshot from the KPI providers, on the closing balances."""
-    providers = (CashKpis(ctx.balances), MembersKpi())
-    snap = build_snapshot(ctx.state, providers, (PLAYER_ORG_ID,))
+    snap = build_snapshot(ctx.state, KPI_PROVIDERS, (PLAYER_ORG_ID,), balances=ctx.balances)
     return replace(ctx, snapshot=snap)
 
 
