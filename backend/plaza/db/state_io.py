@@ -15,6 +15,7 @@ from simcore.state import CoreState, SaveMeta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from plaza.db.members_io import load_members, write_members
 from plaza.db.models import (
     LedgerEntryRow,
     LedgerLineRow,
@@ -24,6 +25,7 @@ from plaza.db.models import (
     TurnSnapshotRow,
 )
 from plaza.sim.books import CLEAN
+from plaza.sim.members import Members
 from plaza.sim.state import PLAYER_ORG_ID, Organisation, SaveInfo, new_state
 
 META_ID = 1
@@ -70,6 +72,7 @@ def insert_new(session: Session, state: CoreState, entries: Iterable[LedgerEntry
         )
     )
     session.flush()
+    write_members(session, state.sub(Members))
     write_entries(session, entries)
 
 
@@ -105,6 +108,7 @@ def load_state(session: Session) -> CoreState:
                 id=org.id, name=org.name, leader_name=org.leader_name, background=org.background
             )
         )
+        .with_sub(load_members(session))
     )
 
 
@@ -157,6 +161,7 @@ def write_turn(
     snapshot: Snapshot | None,
 ) -> None:
     write_entries(session, entries)
+    write_members(session, new_state.sub(Members))
     session.add_all(
         TurnLogRow(
             turn=i.turn,

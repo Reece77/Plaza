@@ -109,7 +109,7 @@ def test_start_crew_is_within_spec_2_1(data: GameData) -> None:
         ),
         ("balance.yaml", "smuggler: { logistics: 4 }", "smuggler: { sailing: 4 }"),
         ("balance.yaml", "name_pool: latin_america", "name_pool: atlantis"),
-        ("balance.yaml", "courier: 1.0", "postman: 1.0"),
+        ("balance.yaml", "courier: 0.85", "postman: 0.85"),
         ("balance.yaml", "leader_default_age: 35", "leader_default_age: 50"),
         ("balance.yaml", "initial_strain: [5, 25]", "initial_strain: [5, 125]"),
     ],
