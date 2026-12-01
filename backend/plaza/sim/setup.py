@@ -2,7 +2,8 @@
 
 The organisation starts with a small dirty-cash stake (debit dirty cash, credit the leader's
 equity, both in the dirty book), an empty clean book, and its members: the leader and the
-breakaway crew (PL-M1a; `plaza.sim.members`).
+breakaway crew (PL-M1a; `plaza.sim.members`), paid at the match policy with starting morale
+(PL-M1b; `plaza.sim.recruitment`).
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ from plaza.sim.errors import (
     UnknownScenarioError,
 )
 from plaza.sim.members import starting_members
+from plaza.sim.recruitment import start_recruitment
 from plaza.sim.state import GAME, PLAYER_ORG_ID, Organisation, SaveInfo, new_state
 from plaza.sim.streams import rng_factory
 
@@ -88,6 +90,7 @@ def new_game(
             leader_age=age,
         )
     )
+    state = start_recruitment(state, data)  # PL-M1b: the crew's pay and morale
     stake = LedgerEntry.transfer(
         turn=meta.start_turn,
         entity_id=PLAYER_ORG_ID,

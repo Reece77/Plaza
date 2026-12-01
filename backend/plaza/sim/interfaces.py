@@ -16,6 +16,7 @@ from simcore.state import CoreState
 
 from plaza.sim.books import cash
 from plaza.sim.members import Members
+from plaza.sim.recruitment import monthly_payroll_cents
 
 DIRTY_CASH_KPI = "dirty_cash_cents"
 CLEAN_CASH_KPI = "clean_cash_cents"
@@ -45,3 +46,16 @@ class MembersKpi:
 
     def kpis(self, state: CoreState, entity_id: int) -> Mapping[str, KpiValue]:
         return {MEMBERS_KPI: len(state.sub(Members).active_ids(entity_id))}
+
+
+PAYROLL_KPI = "payroll_cents"
+
+
+class PayrollKpi:
+    """The month's pay bill in cents (spec 10.3; PL-M1b): every member's monthly pay, as
+    payroll posts it."""
+
+    key = "payroll"
+
+    def kpis(self, state: CoreState, entity_id: int) -> Mapping[str, KpiValue]:
+        return {PAYROLL_KPI: monthly_payroll_cents(state, entity_id)}
