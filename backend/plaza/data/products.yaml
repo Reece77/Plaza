@@ -1,0 +1,22 @@
+# The v1 products (spec section 6.1; roadmap decision 3; dossier sections 2 and 4).
+# Tags: [S] sourced, [D] derived from sourced figures, [A] assumed. Margin, bulk, heat and
+# precursors arrive with PL-M3b. Ids, keys, names and role texts are labels and carry no tag.
+products:
+  - id: 1
+    key: cannabis
+    name: Cannabis
+    kind: plant_based  # [A] spec 6.1
+    unlock_ym: [2006, 1]  # [A] the starting line, traded from the first month
+    role: The starting line; imported demand erodes as US states legalise from 2012.
+  - id: 2
+    key: methamphetamine
+    name: Methamphetamine
+    kind: synthetic  # [A] spec 6.1
+    unlock_ym: [2006, 1]  # [A] traded from the first month
+    role: The growth line; shaped by precursor controls.
+  - id: 3
+    key: fentanyl
+    name: Fentanyl
+    kind: emerging_synthetic  # [A] spec 6.1
+    unlock_ym: [2013, 1]  # [D] dossier 2: anchored to the CDC synthetic-opioid death rate from 2013
+    role: The emerging synthetic from 2013; high margin, extreme heat.

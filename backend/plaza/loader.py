@@ -12,6 +12,7 @@ from simcore.kernel.errors import InvalidDataError
 
 from plaza.config import get_settings
 from plaza.sim.data_models import SECTIONS, GameData, registry
+from plaza.sim.world_data import check_world
 
 
 def _read(path: Path) -> dict[str, Any]:
@@ -25,7 +26,12 @@ def _read(path: Path) -> dict[str, Any]:
 def load_game_data(data_dir: Path) -> GameData:
     """One section per file: `<section>.yaml` in `data_dir`."""
     raw = {name: _read(data_dir / f"{name}.yaml") for name, _model in SECTIONS}
-    return GameData(registry().load(raw))
+    data = GameData(registry().load(raw))
+    try:
+        check_world(data.plazas, data.products, data.markets, data.agencies, data.policy_shocks)
+    except ValueError as exc:
+        raise InvalidDataError(f"world data: {exc}") from exc
+    return data
 
 
 @lru_cache(maxsize=1)

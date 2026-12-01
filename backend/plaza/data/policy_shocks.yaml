@@ -1,0 +1,220 @@
+# The dated policy and enforcement timeline, 2005-2016 (dossier section 3; PL-0008 section 1).
+# Tags: [S] sourced, [D] derived, [A] assumed. A shock's date and title are [S] when its
+# source carries them; its game effect is the dossier's [D] or [A]. Each entry was checked
+# against its source on 2026-12-01 (PL-M0b): `verification` records the result, and where the
+# source does not carry the entry its date drops to [A]. Real governments appear only as the
+# source of dated policy; no person is named (PL-0008 section 3). No system reads these yet.
+# Ids, titles, sources and verification notes are labels and carry no tag.
+shocks:
+  - id: mx_precursor_import_limits_2005
+    ym: [2005, 1]  # [A] the dossier gives the year only
+    precision: year  # [A]
+    kind: policy  # [A]
+    title: Mexico begins phasing in tighter limits on imports of pseudoephedrine and ephedrine
+    effect: Precursor scheduling risk rises.  # [A] dossier 3
+    source: mx_timeline_wiki
+    verification:
+      checked: "2026-12-01"
+      result: not_in_source
+      note: The timeline begins in 2006. The pseudoephedrine article dates general restrictions to 2005 without tying them to Mexico. Kept as the dossier states it, tagged A.
+  - id: us_cmea_2006
+    ym: [2006, 3]  # [S] signed 9 March 2006
+    precision: day  # [S]
+    kind: policy  # [A]
+    title: US Combat Methamphetamine Epidemic Act signed (behind-the-counter sales, purchase limits, logbooks); its last provisions in force on 30 September 2006
+    effect: US small-scale supply squeezed; demand shifts to imported product.  # [D] dossier 3
+    source: cmea_wiki
+    verification:
+      checked: "2026-12-01"
+      result: confirmed
+      note: Signed 9 March 2006; the last provisions took effect on 30 September 2006. The source gives no separate date for each retail provision.
+  - id: mx_military_operation_2006
+    ym: [2006, 12]  # [S] 11 December 2006
+    precision: day  # [S]
+    kind: enforcement  # [A]
+    title: Mexico's federal government launches its first major military operation against trafficking organisations, in Michoacán
+    effect: The game's opening shock; state pressure and the agency's budget rise.  # [D] dossier 3
+    source: mx_timeline_wiki
+    verification:
+      checked: "2026-12-01"
+      result: confirmed
+      note: The timeline dates the operation's launch to 11 December 2006.
+  - id: mx_extraditions_2007
+    ym: [2007, 1]  # [S] the first extradition the timeline lists is on 20 January 2007
+    precision: month  # [S]
+    kind: enforcement  # [A]
+    title: Extraditions to the US begin in January 2007 and continue
+    effect: The extradition era begins; a leader's capture costs more.  # [A] dossier 3
+    source: mx_timeline_wiki
+    verification:
+      checked: "2026-12-01"
+      result: partly
+      note: The timeline lists one extradition on 20 January 2007 and does not say the extraditions were large-scale; "large-scale" is [A] until a better source is found.
+  - id: mx_violence_2007_2010
+    ym: [2007, 1]  # [S] the series starts in 2007
+    precision: year  # [S]
+    kind: violence  # [A]
+    title: Reported drug-related deaths in Mexico rise each year from 2007 to 2010
+    effect: A violence index for rival aggression and fragmentation.  # [D] dossier 3
+    source: mx_timeline_wiki
+    verification:
+      checked: "2026-12-01"
+      result: confirmed
+      note: All four yearly figures match the timeline. The Mérida Initiative article gives lower figures for 2007 and 2008; the dossier's ideas list already proposes official statistics before pinning.
+    figures: { 2007: 2477, 2008: 6290, 2009: 7724, 2010: 15273 }  # [S] deaths reported a year
+  - id: mx_meth_production_dip_2007
+    ym: [2007, 1]  # [A] the dossier gives 2007-2008
+    precision: year  # [A]
+    kind: market  # [A]
+    title: Mexican methamphetamine production falls; US availability declines; US small-scale production rises to fill the gap
+    effect: Methamphetamine demand dips in 2007-2008, as markets.yaml's index does.  # [D] dossier 3
+    source: ndic_2010
+    verification:
+      checked: "2026-12-01"
+      result: not_in_source
+      note: The NDIC page refused the request (HTTP 401), so the entry could not be checked; tagged A until it is. The RAND spending series in markets.yaml shows the same dip.
+  - id: merida_announced_2007
+    ym: [2007, 10]  # [S] 22 October 2007
+    precision: day  # [S]
+    kind: policy  # [A]
+    title: The Mérida Initiative is announced, a US security assistance package for Mexico of about US$1.6bn
+    effect: The agency's research and budget are boosted from 2008.  # [A] dossier 3
+    source: merida_wiki
+    verification:
+      checked: "2026-12-01"
+      result: confirmed
+      note: Announced 22 October 2007; US$1.6bn authorised for three years (2007-2010). The article also says the agreement ran to 2021.
+  - id: mx_precursor_ban_2007
+    ym: [2007, 11]  # [A] the dossier gives 2007; the pseudoephedrine article gives 23 November 2007
+    precision: month  # [A]
+    kind: policy  # [A]
+    title: Mexico bans pseudoephedrine and ephedrine
+    effect: A substitution race event.  # [D] dossier 3
+    source: pseudoephedrine_wiki
+    verification:
+      checked: "2026-12-01"
+      result: partly
+      note: The dossier says Mexico announced in 2007 an import ban for 2008 and a ban on use by 2009. Its cited timeline has no such entry; the pseudoephedrine article (in its unread tail, summarised) dates a ban on use and trade to 23 November 2007 and gives no 2008 or 2009 stages. Reported to Reece; tagged A.
+  - id: merida_signed_2008
+    ym: [2008, 6]  # [S] 30 June 2008
+    precision: day  # [S]
+    kind: policy  # [A]
+    title: The Mérida Initiative is signed into US law
+    effect: The agency's research and budget are boosted from 2008.  # [A] dossier 3
+    source: merida_wiki
+    verification:
+      checked: "2026-12-01"
+      result: confirmed
+      note: Signed into law on 30 June 2008.
+  - id: us_cannabis_seizures_fy2009
+    ym: [2008, 10]  # [S] US fiscal year 2009 begins in October 2008
+    precision: month  # [S]
+    kind: market  # [A]
+    title: Border Patrol cannabis seizures fall by more than half between FY2009 and August of FY2016 as legal domestic production fills part of the market
+    effect: The calibration target for the imported cannabis decline.  # [D] dossier 3
+    source: texas_tribune_2016
+    verification:
+      checked: "2026-12-01"
+      result: confirmed
+      note: The article gives the fall from FY2009 to August of FY2016 and no yearly figures; it links the decline to legal domestic supply without naming a single cause.
+  - id: mx_meth_rebound_2009
+    ym: [2009, 1]  # [A] the dossier gives late 2008-2009
+    precision: year  # [A]
+    kind: market  # [A]
+    title: Producers adapt to the precursor controls and Mexican methamphetamine production rebounds
+    effect: Substitution research pays off after about 12-18 months.  # [A] dossier 3
+    source: ndic_2010
+    verification:
+      checked: "2026-12-01"
+      result: not_in_source
+      note: The NDIC page refused the request (HTTP 401), so the entry could not be checked; tagged A until it is.
+  - id: mx_fragmentation_2010
+    ym: [2010, 1]  # [A] the dossier gives 2010-2011
+    precision: year  # [A]
+    kind: violence  # [A]
+    title: Organisations fragment and former allies fall into open conflict; violence peaks in 2011
+    effect: The splinter-group rate peaks in 2010-2012.  # [A] dossier 3
+    source: mx_timeline_wiki
+    verification:
+      checked: "2026-12-01"
+      result: partly
+      note: The timeline records April 2011 as the deadliest month since 2006 (the previous high August 2010) but states no fragmentation and no yearly peak; tagged A.
+  - id: us_cannabis_votes_2012
+    ym: [2012, 11]  # [S] 6 November 2012
+    precision: day  # [S]
+    kind: policy  # [A]
+    title: Colorado and Washington vote to legalise recreational cannabis
+    effect: The first legalisation shock.  # [D] dossier 3
+    source: amendment64_wiki
+    verification:
+      checked: "2026-12-01"
+      result: confirmed
+      note: The cannabis timeline gives the year; the Amendment 64 article gives the vote on 6 November 2012.
+  - id: us_synthetic_opioids_2013
+    ym: [2013, 1]  # [S] the CDC series used starts in 2013
+    precision: year  # [S]
+    kind: health  # [A]
+    title: US deaths involving synthetic opioids other than methadone rise sharply; 63,632 total overdose deaths in 2016
+    effect: The fentanyl era and a large rise in the agency's priority on synthetics.  # [D] dossier 3
+    source: cdc_db294
+    verification:
+      checked: "2026-12-01"
+      result: confirmed
+      note: Data Brief 294 gives the rates 1.0, 1.8, 3.1 and 6.2 per 100,000 for 2013-2016 and 63,632 deaths in 2016 (the MMWR gives the same total).
+    figures: { 2013: 10, 2014: 18, 2015: 31, 2016: 62 }  # [S] deaths per million, age-adjusted
+  - id: us_cannabis_retail_colorado_2014
+    ym: [2014, 1]  # [S] 1 January 2014
+    precision: day  # [S]
+    kind: market  # [A]
+    title: Retail cannabis sales begin in Colorado
+    effect: Imported cannabis demand falls.  # [D] dossier 3
+    source: amendment64_wiki
+    verification:
+      checked: "2026-12-01"
+      result: confirmed
+      note: The Amendment 64 article gives the first retail sales on 1 January 2014 (the dossier marked this date A).
+  - id: us_cannabis_retail_washington_2014
+    ym: [2014, 7]  # [A] the dossier gives 2014
+    precision: month  # [A]
+    kind: market  # [A]
+    title: Retail cannabis sales begin in Washington
+    effect: Imported cannabis demand falls.  # [D] dossier 3
+    source: i502_wiki
+    verification:
+      checked: "2026-12-01"
+      result: partly
+      note: The I-502 article says the first retail licences were issued for July 2014 but gives no first day of sales; the month stays A.
+  - id: us_cannabis_votes_2014
+    ym: [2014, 11]  # [S] November 2014
+    precision: month  # [S]
+    kind: policy  # [A]
+    title: Oregon, Alaska and the District of Columbia vote to legalise recreational cannabis
+    effect: Imported cannabis demand falls.  # [D] dossier 3
+    source: cannabis_timeline_wiki
+    verification:
+      checked: "2026-12-01"
+      result: confirmed
+      note: The timeline gives 2014 for Alaska and Oregon and November for the District of Columbia; the cited official abstract for Oregon's Measure 91 is dated 4 November 2014.
+  - id: us_cannabis_votes_2016
+    ym: [2016, 11]  # [S] the November 2016 general election
+    precision: month  # [S]
+    kind: policy  # [A]
+    title: California, Nevada, Massachusetts and Maine vote to legalise recreational cannabis
+    effect: The second legalisation shock.  # [D] dossier 3
+    source: cannabis_timeline_wiki
+    verification:
+      checked: "2026-12-01"
+      result: confirmed
+      note: The timeline names the four states for 2016; the Texas Tribune places the votes in the November general election.
+
+sources:
+  - { key: cmea_wiki, title: "Combat Methamphetamine Epidemic Act of 2005 (Wikipedia)", url: "https://en.wikipedia.org/wiki/Combat_Methamphetamine_Epidemic_Act_of_2005" }
+  - { key: mx_timeline_wiki, title: "Timeline of the Mexican drug war (Wikipedia)", url: "https://en.wikipedia.org/wiki/Timeline_of_the_Mexican_drug_war" }
+  - { key: ndic_2010, title: "US Department of Justice, NDIC methamphetamine assessment (2010)", url: "https://www.justice.gov/archive/ndic/pubs38/38661/meth.htm" }
+  - { key: merida_wiki, title: "Mérida Initiative (Wikipedia; added in PL-M0b)", url: "https://en.wikipedia.org/wiki/M%C3%A9rida_Initiative" }
+  - { key: pseudoephedrine_wiki, title: "Pseudoephedrine (Wikipedia; added in PL-M0b)", url: "https://en.wikipedia.org/wiki/Pseudoephedrine" }
+  - { key: texas_tribune_2016, title: "Texas Tribune on Border Patrol cannabis seizures (2016)", url: "https://www.texastribune.org/2016/12/09/marijuana-legalization-texas" }
+  - { key: amendment64_wiki, title: "2012 Colorado Amendment 64 (Wikipedia; added in PL-M0b)", url: "https://en.wikipedia.org/wiki/2012_Colorado_Amendment_64" }
+  - { key: i502_wiki, title: "2012 Washington Initiative 502 (Wikipedia; added in PL-M0b)", url: "https://en.wikipedia.org/wiki/2012_Washington_Initiative_502" }
+  - { key: cannabis_timeline_wiki, title: "Timeline of cannabis laws in the United States (Wikipedia)", url: "https://en.wikipedia.org/wiki/Timeline_of_cannabis_laws_in_the_United_States" }
+  - { key: cdc_db294, title: "CDC NCHS Data Brief 294, Drug Overdose Deaths 1999-2016", url: "https://cdc.gov/nchs/products/databriefs/db294.htm" }

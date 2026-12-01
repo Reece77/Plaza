@@ -84,3 +84,15 @@ export function useSaveLlmSettings() {
     onSuccess: (settings) => client.setQueryData(['llm'], settings),
   });
 }
+
+export type MapData = Schemas['MapOut'];
+export type MapPlaza = Schemas['MapPlazaOut'];
+
+/** The territory map (PL-M0b): static data now, so it is fetched once per save. */
+export const useMap = (slug: string) =>
+  useQuery({
+    queryKey: ['map', slug],
+    staleTime: Infinity,
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/map', { params: { path: { slug } } })),
+  });

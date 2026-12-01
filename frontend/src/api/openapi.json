@@ -249,6 +249,76 @@
         }
       }
     },
+    "/api/saves/{slug}/map": {
+      "get": {
+        "summary": "Get Map",
+        "description": "The territory map: zones, plazas and edges (read-only).",
+        "operationId": "getMap",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/saves/{slug}/explain/{kpi}": {
       "get": {
         "summary": "Explain",
@@ -546,6 +616,135 @@
           "resets_on"
         ],
         "title": "LlmSettingsOut"
+      },
+      "MapEdgeOut": {
+        "properties": {
+          "a": {
+            "type": "integer",
+            "title": "A"
+          },
+          "b": {
+            "type": "integer",
+            "title": "B"
+          }
+        },
+        "type": "object",
+        "required": [
+          "a",
+          "b"
+        ],
+        "title": "MapEdgeOut"
+      },
+      "MapOut": {
+        "properties": {
+          "zones": {
+            "items": {
+              "$ref": "#/components/schemas/MapZoneOut"
+            },
+            "type": "array",
+            "title": "Zones"
+          },
+          "plazas": {
+            "items": {
+              "$ref": "#/components/schemas/MapPlazaOut"
+            },
+            "type": "array",
+            "title": "Plazas"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/MapEdgeOut"
+            },
+            "type": "array",
+            "title": "Edges"
+          }
+        },
+        "type": "object",
+        "required": [
+          "zones",
+          "plazas",
+          "edges"
+        ],
+        "title": "MapOut"
+      },
+      "MapPlazaOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "zone": {
+            "type": "string",
+            "title": "Zone"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "lat": {
+            "type": "number",
+            "title": "Lat"
+          },
+          "lon": {
+            "type": "number",
+            "title": "Lon"
+          },
+          "neighbours": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Neighbours"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "key",
+          "name",
+          "state",
+          "country",
+          "zone",
+          "kind",
+          "lat",
+          "lon",
+          "neighbours"
+        ],
+        "title": "MapPlazaOut"
+      },
+      "MapZoneOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "MapZoneOut"
       },
       "MetaOut": {
         "properties": {

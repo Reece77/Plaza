@@ -1,0 +1,397 @@
+"""Schemas for the v1 world's seed data (PL-M0b; TST ADR-0008, SC-0006's DataRegistry).
+
+Six files in `backend/plaza/data/`: the map (`plazas.yaml`, ADR PL-0004), the products, the
+consumer market's demand indexes, the route method categories, the fictional agency (ADR
+PL-0006) and the dated policy timeline. Each is one registered section; `check_world` holds
+the checks that span files. Every value in the files is tagged S, D or A in a comment (the v1
+dossier's tags), and every number is data, not a rule: no system reads these yet.
+"""
+
+from __future__ import annotations
+
+from collections import deque
+from collections.abc import Sequence
+from typing import Final, Literal, Self
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+type Zone = Literal["producing_region", "transit_corridor", "consumer_market"]
+type PlazaKind = Literal["district", "crossing", "port", "corridor"]
+type Country = Literal["MX", "US"]
+type ProductKind = Literal["plant_based", "synthetic", "emerging_synthetic"]
+type Carries = Literal["product", "cash"]
+type Precision = Literal["day", "month", "year"]
+type ShockKind = Literal["policy", "enforcement", "market", "violence", "health"]
+
+MONTHS: Final = 12  # tunable-exempt: the calendar
+RATING_MIN: Final = 1  # tunable-exempt: abstract ratings run 1 (lowest) to 5 (highest)
+RATING_MAX: Final = 5  # tunable-exempt: see RATING_MIN
+INDEX_BASE: Final = 100  # tunable-exempt: an index is 100 in its base year
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+def _unique(label: str, values: Sequence[str | int]) -> None:
+    seen: set[str | int] = set()
+    for value in values:
+        if value in seen:
+            raise ValueError(f"duplicate {label} {value!r}")
+        seen.add(value)
+
+
+class Source(_Strict):
+    key: str
+    title: str
+    url: str
+
+
+# --- plazas.yaml (ADR PL-0004) -----------------------------------------------------------
+
+
+class ZoneInfo(_Strict):
+    id: Zone
+    name: str
+
+
+class Plaza(_Strict):
+    id: int = Field(gt=0)
+    key: str
+    name: str
+    state: str  # the Mexican or US state, for display
+    country: Country
+    zone: Zone
+    kind: PlazaKind
+    lat: float = Field(ge=-90, le=90)  # drawing position only, city level (PL-0004 section 5)
+    lon: float = Field(ge=-180, le=180)
+
+
+class Edge(_Strict):
+    a: str
+    b: str
+
+
+class PlazaMap(_Strict):
+    zones: tuple[ZoneInfo, ...]
+    plazas: tuple[Plaza, ...]
+    edges: tuple[Edge, ...]
+
+    @model_validator(mode="after")
+    def _graph(self) -> Self:
+        _unique("zone", [z.id for z in self.zones])
+        _unique("plaza id", [p.id for p in self.plazas])
+        _unique("plaza key", [p.key for p in self.plazas])
+        if [p.id for p in self.plazas] != sorted(p.id for p in self.plazas):
+            raise ValueError("plazas must be listed in id order")
+        zones = {z.id for z in self.zones}
+        by_key = {p.key: p for p in self.plazas}
+        pairs: set[frozenset[str]] = set()
+        for edge in self.edges:
+            for end in (edge.a, edge.b):
+                if end not in by_key:
+                    raise ValueError(f"edge {edge.a}-{edge.b}: unknown plaza {end!r}")
+            if edge.a == edge.b:
+                raise ValueError(f"edge {edge.a}-{edge.b} joins a plaza to itself")
+            pair = frozenset((edge.a, edge.b))
+            if pair in pairs:
+                raise ValueError(f"duplicate edge {edge.a}-{edge.b}")
+            pairs.add(pair)
+        for plaza in self.plazas:
+            if plaza.zone not in zones:
+                raise ValueError(f"plaza {plaza.key}: zone {plaza.zone!r} is not declared")
+        neighbours = self.neighbours()
+        for plaza in self.plazas:
+            if plaza.kind == "crossing":
+                countries = {by_key[n].country for n in neighbours[plaza.key]}
+                if countries != {"MX", "US"}:
+                    raise ValueError(f"crossing {plaza.key} must join a Mexican and a US plaza")
+        if self.plazas and len(_reachable(self.plazas[0].key, neighbours)) != len(self.plazas):
+            raise ValueError("the map is not connected")
+        return self
+
+    def neighbours(self) -> dict[str, tuple[str, ...]]:
+        """Each plaza's neighbours by key, sorted."""
+        found: dict[str, set[str]] = {p.key: set() for p in self.plazas}
+        for edge in self.edges:
+            found[edge.a].add(edge.b)
+            found[edge.b].add(edge.a)
+        return {key: tuple(sorted(keys)) for key, keys in found.items()}
+
+    def plaza(self, key: str) -> Plaza | None:
+        return next((p for p in self.plazas if p.key == key), None)
+
+
+def _reachable(start: str, neighbours: dict[str, tuple[str, ...]]) -> set[str]:
+    seen = {start}
+    queue = deque([start])
+    while queue:
+        for nxt in neighbours[queue.popleft()]:
+            if nxt not in seen:
+                seen.add(nxt)
+                queue.append(nxt)
+    return seen
+
+
+# --- products.yaml -------------------------------------------------------------------------
+
+
+class Product(_Strict):
+    id: int = Field(gt=0)
+    key: str
+    name: str
+    kind: ProductKind
+    unlock_ym: tuple[int, int]  # the first month the product can be traded
+    role: str  # spec section 6.1, shown to the player
+
+    @model_validator(mode="after")
+    def _month(self) -> Self:
+        if not 1 <= self.unlock_ym[1] <= MONTHS:
+            raise ValueError(f"product {self.key}: unlock month must be 1..12")
+        return self
+
+
+class Products(_Strict):
+    products: tuple[Product, ...]
+
+    @model_validator(mode="after")
+    def _ids(self) -> Self:
+        _unique("product id", [p.id for p in self.products])
+        _unique("product key", [p.key for p in self.products])
+        return self
+
+    def product(self, key: str) -> Product | None:
+        return next((p for p in self.products if p.key == key), None)
+
+
+# --- markets.yaml --------------------------------------------------------------------------
+
+
+class DemandPoint(_Strict):
+    year: int
+    index: int = Field(ge=0)  # the market's demand index, base year = 100
+    # The national index the market's index departs from, where it differs (imported cannabis).
+    national: int | None = Field(default=None, ge=0)
+    # RAND's national retail spending, billions of 2018 dollars, where the dossier gives it.
+    spend_bn: int | None = Field(default=None, ge=0)
+
+
+class DemandSeries(_Strict):
+    product: str
+    base_year: int
+    points: tuple[DemandPoint, ...] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _years(self) -> Self:
+        years = [p.year for p in self.points]
+        if years != list(range(years[0], years[0] + len(years))):
+            raise ValueError(f"demand for {self.product}: years must run without gaps")
+        base = next((p for p in self.points if p.year == self.base_year), None)
+        if base is None or base.index != INDEX_BASE:
+            raise ValueError(f"demand for {self.product}: the base year's index must be 100")
+        return self
+
+    def index(self, year: int) -> int | None:
+        return next((p.index for p in self.points if p.year == year), None)
+
+
+class LegalisationWave(_Strict):
+    shock: str  # the policy_shocks.yaml entry
+    decline_from_year: int  # the first year the imported market feels it
+    annual_decline_bp: int = Field(ge=0, le=10_000)  # basis points a year, compounding
+
+
+class Market(_Strict):
+    id: int = Field(gt=0)
+    key: str
+    name: str
+    zone: Zone
+    plazas: tuple[str, ...]  # the plazas where the market's demand is met
+    national_share_bp: int = Field(gt=0, le=10_000)  # the market's share of national demand
+    demand: tuple[DemandSeries, ...]
+    legalisation_waves: tuple[LegalisationWave, ...] = ()
+
+    @model_validator(mode="after")
+    def _series(self) -> Self:
+        _unique(f"demand series in {self.key}", [s.product for s in self.demand])
+        return self
+
+    def series(self, product: str) -> DemandSeries | None:
+        return next((s for s in self.demand if s.product == product), None)
+
+
+class Markets(_Strict):
+    first_year: int
+    last_year: int
+    markets: tuple[Market, ...]
+    sources: tuple[Source, ...]
+
+    @model_validator(mode="after")
+    def _span(self) -> Self:
+        _unique("market id", [m.id for m in self.markets])
+        _unique("market key", [m.key for m in self.markets])
+        for market in self.markets:
+            for series in market.demand:
+                last = series.points[-1].year
+                if series.points[0].year < self.first_year or last != self.last_year:
+                    raise ValueError(
+                        f"demand for {series.product} in {market.key} must end in "
+                        f"{self.last_year} and start no earlier than {self.first_year}"
+                    )
+        return self
+
+    def market(self, key: str) -> Market | None:
+        return next((m for m in self.markets if m.key == key), None)
+
+
+# --- routes.yaml ---------------------------------------------------------------------------
+
+type Rating = int
+
+
+class RouteMethod(_Strict):
+    id: int = Field(gt=0)
+    key: str
+    name: str
+    carries: tuple[Carries, ...] = Field(min_length=1)
+    # Abstract ratings, 1 (lowest) to 5 (highest): balance-tuned fictions (PL-0008 section 2).
+    capacity: Rating = Field(ge=RATING_MIN, le=RATING_MAX)
+    cost: Rating = Field(ge=RATING_MIN, le=RATING_MAX)
+    transit_time: Rating = Field(ge=RATING_MIN, le=RATING_MAX)
+    heat: Rating = Field(ge=RATING_MIN, le=RATING_MAX)
+    seizure_risk: Rating = Field(ge=RATING_MIN, le=RATING_MAX)
+
+
+class Routes(_Strict):
+    methods: tuple[RouteMethod, ...]
+
+    @model_validator(mode="after")
+    def _ids(self) -> Self:
+        _unique("route method id", [m.id for m in self.methods])
+        _unique("route method key", [m.key for m in self.methods])
+        return self
+
+
+# --- agencies.yaml (ADR PL-0006) -----------------------------------------------------------
+
+
+class Priority(_Strict):
+    product: str
+    weight_bp: int = Field(ge=0, le=10_000)
+
+
+class Agency(_Strict):
+    id: int = Field(gt=0)
+    key: str
+    name: str
+    short_name: str
+    jurisdiction: str
+    country: Country
+    fictional: Literal[True]  # PL-0006 section 6: agencies are generated, never real
+    budget_index: int = Field(gt=0)  # 2006 = 100
+    research_branches: tuple[str, ...] = Field(min_length=1)
+    priorities: tuple[Priority, ...] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _weights(self) -> Self:
+        _unique(f"priority in {self.key}", [p.product for p in self.priorities])
+        if sum(p.weight_bp for p in self.priorities) != 10_000:  # tunable-exempt: a whole
+            raise ValueError(f"agency {self.key}: priority weights must sum to 10,000 bp")
+        return self
+
+
+class Agencies(_Strict):
+    agencies: tuple[Agency, ...] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _ids(self) -> Self:
+        _unique("agency id", [a.id for a in self.agencies])
+        _unique("agency key", [a.key for a in self.agencies])
+        return self
+
+
+# --- policy_shocks.yaml --------------------------------------------------------------------
+
+
+class Verification(_Strict):
+    checked: str  # ISO date of the check
+    result: Literal["confirmed", "partly", "not_in_source"]
+    note: str
+
+
+class PolicyShock(_Strict):
+    id: str
+    ym: tuple[int, int]  # the month the game dates it to
+    precision: Precision  # how exact the source is; "year" means the month is assumed
+    kind: ShockKind
+    title: str
+    effect: str  # the dossier's game effect, as text; no system reads it yet
+    source: str
+    verification: Verification
+    figures: dict[int, int] | None = None  # a yearly series the entry reports
+
+    @model_validator(mode="after")
+    def _month(self) -> Self:
+        if not 1 <= self.ym[1] <= MONTHS:
+            raise ValueError(f"shock {self.id}: month must be 1..12")
+        return self
+
+
+class PolicyShocks(_Strict):
+    shocks: tuple[PolicyShock, ...]
+    sources: tuple[Source, ...]
+
+    @model_validator(mode="after")
+    def _refs(self) -> Self:
+        _unique("shock id", [s.id for s in self.shocks])
+        _unique("source key", [s.key for s in self.sources])
+        keys = {s.key for s in self.sources}
+        for shock in self.shocks:
+            if shock.source not in keys:
+                raise ValueError(f"shock {shock.id}: source {shock.source!r} is not declared")
+        if [s.ym for s in self.shocks] != sorted(s.ym for s in self.shocks):
+            raise ValueError("shocks must be listed in date order")
+        return self
+
+    def shock(self, shock_id: str) -> PolicyShock | None:
+        return next((s for s in self.shocks if s.id == shock_id), None)
+
+
+WORLD_SECTIONS: Final = (
+    ("plazas", PlazaMap),
+    ("products", Products),
+    ("markets", Markets),
+    ("routes", Routes),
+    ("agencies", Agencies),
+    ("policy_shocks", PolicyShocks),
+)
+
+
+def check_world(
+    plazas: PlazaMap,
+    products: Products,
+    markets: Markets,
+    agencies: Agencies,
+    shocks: PolicyShocks,
+) -> None:
+    """The checks that span files; raises ValueError on the first failure."""
+    for market in markets.markets:
+        for key in market.plazas:
+            plaza = plazas.plaza(key)
+            if plaza is None:
+                raise ValueError(f"market {market.key}: unknown plaza {key!r}")
+            if plaza.zone != market.zone:
+                raise ValueError(f"market {market.key}: plaza {key} is not in {market.zone}")
+        for series in market.demand:
+            product = products.product(series.product)
+            if product is None:
+                raise ValueError(f"market {market.key}: unknown product {series.product!r}")
+            if series.points[0].year > product.unlock_ym[0]:
+                raise ValueError(f"demand for {product.key} starts after the product unlocks")
+        for wave in market.legalisation_waves:
+            if shocks.shock(wave.shock) is None:
+                raise ValueError(f"market {market.key}: unknown shock {wave.shock!r}")
+    for agency in agencies.agencies:
+        for priority in agency.priorities:
+            if products.product(priority.product) is None:
+                raise ValueError(f"agency {agency.key}: unknown product {priority.product!r}")

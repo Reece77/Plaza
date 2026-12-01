@@ -1,0 +1,12 @@
+# Route method categories (spec section 8.1). Every stat is an abstract rating from 1 (lowest)
+# to 5 (highest), a balance-tuned fiction (PL-0008 sections 1 and 2): no real capacity, cost,
+# time or seizure figure stands behind any of them, so every rating is [A]. "transit_time" 5
+# is slowest. Ids, keys and names are labels and carry no tag.
+methods:
+  - { id: 1, key: maritime, name: Maritime, carries: [product], capacity: 5, cost: 2, transit_time: 4, heat: 2, seizure_risk: 3 }  # [A]
+  - { id: 2, key: semi_submersible, name: Semi-submersible, carries: [product], capacity: 4, cost: 4, transit_time: 4, heat: 2, seizure_risk: 2 }  # [A]
+  - { id: 3, key: tunnel, name: Tunnel, carries: [product], capacity: 3, cost: 5, transit_time: 1, heat: 3, seizure_risk: 2 }  # [A]
+  - { id: 4, key: cross_border_trucking, name: Cross-border trucking, carries: [product, cash], capacity: 4, cost: 2, transit_time: 2, heat: 3, seizure_risk: 3 }  # [A]
+  - { id: 5, key: mail_and_parcel, name: Mail and parcel, carries: [product], capacity: 1, cost: 1, transit_time: 2, heat: 2, seizure_risk: 3 }  # [A]
+  - { id: 6, key: air, name: Air, carries: [product], capacity: 2, cost: 4, transit_time: 1, heat: 4, seizure_risk: 4 }  # [A]
+  - { id: 7, key: cash_smuggling, name: Cash smuggling, carries: [cash], capacity: 2, cost: 2, transit_time: 2, heat: 3, seizure_risk: 3 }  # [A]

@@ -11,6 +11,16 @@ from typing import Final, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from simcore.data import DataRegistry, DataSet
 
+from plaza.sim.world_data import (
+    WORLD_SECTIONS,
+    Agencies,
+    Markets,
+    PlazaMap,
+    PolicyShocks,
+    Products,
+    Routes,
+)
+
 type AccountType = Literal["asset", "liability", "equity", "income", "cost"]
 type BookCode = Literal["dirty", "clean"]
 
@@ -142,7 +152,12 @@ class Balance(_Strict):
 
 # --- the registry --------------------------------------------------------------------------
 
-SECTIONS: Final = (("accounts", Accounts), ("balance", Balance), ("scenarios", Scenarios))
+SECTIONS: Final = (
+    ("accounts", Accounts),
+    ("balance", Balance),
+    ("scenarios", Scenarios),
+    *WORLD_SECTIONS,  # PL-M0b: the v1 world (plaza.sim.world_data)
+)
 
 
 def registry() -> DataRegistry:
@@ -171,3 +186,29 @@ class GameData:
     @property
     def scenarios(self) -> Scenarios:
         return self._set.section("scenarios", Scenarios)
+
+    # --- the v1 world (PL-M0b) ---
+
+    @property
+    def plazas(self) -> PlazaMap:
+        return self._set.section("plazas", PlazaMap)
+
+    @property
+    def products(self) -> Products:
+        return self._set.section("products", Products)
+
+    @property
+    def markets(self) -> Markets:
+        return self._set.section("markets", Markets)
+
+    @property
+    def routes(self) -> Routes:
+        return self._set.section("routes", Routes)
+
+    @property
+    def agencies(self) -> Agencies:
+        return self._set.section("agencies", Agencies)
+
+    @property
+    def policy_shocks(self) -> PolicyShocks:
+        return self._set.section("policy_shocks", PolicyShocks)
