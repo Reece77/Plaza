@@ -625,7 +625,7 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.8" },
     { name = "pydantic-settings", specifier = ">=2.4" },
     { name = "pyyaml", specifier = ">=6.0" },
-    { name = "simcore", extras = ["db", "llm"], git = "https://github.com/Reece77/sim-core?rev=v0.1.0" },
+    { name = "simcore", extras = ["db", "llm"], git = "https://github.com/Reece77/sim-core?rev=v0.3.0" },
     { name = "sqlalchemy", specifier = ">=2.0" },
     { name = "typer", specifier = ">=0.12" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.30" },
@@ -853,8 +853,8 @@ wheels = [
 
 [[package]]
 name = "simcore"
-version = "0.1.0"
-source = { git = "https://github.com/Reece77/sim-core?rev=v0.1.0#b2fc2db69e73b03c5dfed79c5f18a341a3d6e26a" }
+version = "0.3.0"
+source = { git = "https://github.com/Reece77/sim-core?rev=v0.3.0#520374d445df1da560f4debe7222f49d6e93b19e" }
 dependencies = [
     { name = "numpy" },
     { name = "pydantic" },
