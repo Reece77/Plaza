@@ -83,17 +83,17 @@ Rivals as holders, rival pressure, turf contests and their resolution (PL-M7; ev
 ## Acceptance criteria
 
 - [x] Sub-task 1: Plaza runs on sim-core v0.4.1; nothing moved. *Met: `make check` green with golden snapshots and the state cache unchanged, not re-recorded.*
-- [ ] A new game holds the start plaza; the other 23 are unaligned; the map shows holder, control and contested status.
-- [ ] The player can assign a crew or cell to a held plaza, start a claim on an adjacent unaligned plaza by assigning one there, release a plaza, and set its spending and tax level; every refused action changes nothing.
-- [ ] A claim is contested from the start at the claim control, pays no tax, costs its upkeep, becomes held when control passes the threshold, and lapses to unaligned when no unit works it; Explain shows its months-to-held range.
-- [ ] Control drifts monthly toward a target from members assigned, spending, local loyalty and pressure, drawing on `plaza` (seeded test); below the threshold the plaza is contested and keeps its holder.
-- [ ] Each held plaza's tax yield posts to the dirty book in a balanced entry, and the `plaza_tax_cents` KPI matches it (test).
-- [ ] Local loyalty rises with patronage and a lighter tax level, and falls with a heavier one (unit tests).
-- [ ] Members' familiarity grows in the plaza they work; no earlier draw moved (seeded test against `main`).
-- [ ] Explain for control and yield sums to the values shown and reveals no hidden value.
-- [ ] The interface report is written as `docs/reports/PL-M3a-core-interfaces.md`.
+- [x] A new game holds the start plaza; the other 23 are unaligned; the map shows holder, control and contested status. *Met: `test_a_new_game_holds_the_start_plaza_and_nothing_else`, `test_the_map_serves_plazas_yaml`, `e2e/m3a.spec.ts` (data-holder on every marker, the control ring and contested mark).*
+- [x] The player can assign a crew or cell to a held plaza, start a claim on an adjacent unaligned plaza by assigning one there, release a plaza, and set its spending and tax level; every refused action changes nothing. *Met: `test_assigning_to_a_neighbour_starts_a_claim`, `test_release_spending_tax_level_and_home`, `test_a_refused_action_changes_nothing` (11 refusals, state digest unchanged), the region rules, `test_claim_explain_and_refusals_through_the_api`.*
+- [x] A claim is contested from the start at the claim control, pays no tax, costs its upkeep, becomes held when control passes the threshold, and lapses to unaligned when no unit works it; Explain shows its months-to-held range. *Met: `test_a_claim_is_won_when_control_passes_the_threshold`, `test_a_claim_pays_no_tax_and_costs_its_spending`, the three lapse tests, `test_months_to_held_is_a_range`, property `test_territory_invariants`; the range on the map and in Explain (API and e2e).*
+- [x] Control drifts monthly toward a target from members assigned, spending, local loyalty and pressure, drawing on `plaza` (seeded test); below the threshold the plaza is contested and keeps its holder. *Met: `test_the_control_target_adds_its_terms`, `test_drift_closes_its_share_of_the_gap`, `test_same_seed_same_actions_same_territory`, `test_a_plazas_draws_do_not_change_when_another_is_claimed`, `test_a_stripped_plaza_turns_contested_and_keeps_its_holder`; the call-site check covers row 23.*
+- [x] Each held plaza's tax yield posts to the dirty book in a balanced entry, and the `plaza_tax_cents` KPI matches it (test). *Met: `test_the_months_tax_posts_to_the_dirty_book_and_the_kpi_matches`, `test_yield_is_the_product_of_its_terms`, the property test's balanced dirty-book entries, the 360-month cash identity in `test_saves.py`.*
+- [x] Local loyalty rises with patronage and a lighter tax level, and falls with a heavier one (unit tests). *Met: `test_loyalty_rises_with_patronage_and_restraint`.*
+- [x] Members' familiarity grows in the plaza they work; no earlier draw moved (seeded test against `main`). *Met: `test_familiarity_grows_where_a_member_works`, `test_hours_fall_in_the_plaza_worked`, `test_appending_the_plazas_as_areas_moves_no_earlier_draw`, and the 360-month comparison with `main` on seeds 1-3 (decision 11).*
+- [x] Explain for control and yield sums to the values shown and reveals no hidden value. *Met: `test_explain_control_adds_up_to_the_target`, `test_explain_yield_multiplies_to_the_yield`, the API test, and the full API dump test with the map and both Explain endpoints.*
+- [x] The interface report is written as `docs/reports/PL-M3a-core-interfaces.md`. *Met.*
 - [ ] Turn time over 360 months with recruitment and territory is measured and recorded.
-- [ ] At the merge, the amended design-pack sections (PL-0002, PL-0003 §6, PL-0009 row 33, spec §4.1 and §9) are copied from the Claude docs, `test_design_pack.py`'s hashes updated, with a CHANGELOG line.
+- [x] At the merge, the amended design-pack sections (PL-0002, PL-0003 §6, PL-0009 row 33, spec §4.1 and §9) are copied from the Claude docs, `test_design_pack.py`'s hashes updated, with a CHANGELOG line. *Met: read from the Claude docs on 2026-12-02 (ADR doc rev 11, spec rev 5); decision 16.*
 - [ ] `make check`, `make e2e` and CI's `check`, `e2e` and `determinism` green; golden snapshots and the state cache re-recorded once with a CHANGELOG line.
 - [ ] Merged through a pull request with `Milestone-Tag: pl-m3a-done`.
 
@@ -129,3 +129,56 @@ Defaults 2-8 accepted as written. Question 1 amended: assigning a crew or cell t
 ## Decisions made
 
 1. **Upgrade (sub-task 1).** sim-core `v0.4.1` (`c974fdd`), locked in `backend/uv.lock`. `git diff v0.4.0 v0.4.1 -- ui/` is empty, so the UI shell is not re-copied; `tools/check_ui.py` names the new tag with the same manifest sha256. `make check` passed with golden snapshots and the state cache unchanged.
+
+2. **Claims go through `assign_unit`** (Reece's amendment): there is no separate `claim_plaza` action. Assigning a crew or cell to an unaligned plaza next to a *held* plaza (a claim is not enough) starts the claim. Moving the last unit off a claim lapses it at once, in the same action, so the map never shows an unworked claim. The territory phase also lapses any claim no unit works (after a unit is dissolved, or its members all leave a unit chain).
+3. **Hours in plazas, and morale's hours term** (a PL-M1b defect, fixed by this milestone rather than worked around). sim-core's `hours_ratio` counts only hours in areas. Before PL-M3a, Plaza put every hour outside any area, so morale's hours term always saw no hours and gave every member the idle penalty (−5). With hours in the plaza each member works, the term reads the month as worked (about 0.8 of the target: no penalty, no overwork). The effect at 120 months, from `main`'s code with hours outside areas against this branch:
+
+   | Seeds | Mean headcount, hours outside areas | Mean headcount, hours in plazas | Seeds that differ |
+   | --- | --- | --- | --- |
+   | 1-10 | 4.60 | 4.70 | 1 (seed 2: 6 to 7) |
+   | 11-40 | 4.43 | 4.50 | 2 (seeds 31 and 34, one member each) |
+
+   This is not a target or a guard (Plaza has none until PL-M10), and morale's keys are untouched. The coupling is in the interface report for sim-core's 1.0.
+4. **What a plaza record is.** Only plazas the player holds or claims carry a `PlazaHold`; every other plaza is unaligned (holder 0), with no control, loyalty or yield. Records are sorted by plaza id; assignments are (unit id, plaza id) sorted by unit. A unit works at most one plaza; a plaza may have several units.
+5. **Placeholder numbers** (`balance.yaml` `territory`; all A until PL-M10):
+
+   | Key | Value | Meaning |
+   | --- | --- | --- |
+   | `kinds.district` / `port` / `crossing` / `corridor` | tax $4,000 / $6,000 / $8,000 / $3,000 a month; garrison 5 / 6 / 6 / 3; pressure 5 / 10 / 15 / 8 points | at `trade_bp` 10,000 |
+   | `plazas.yaml` `trade_bp` | 4,000 (the Durango and Chihuahua sierra) to 25,000 (Ciudad Juárez); start plaza 5,000 | scales tax base and garrison |
+   | `start_control_bp`, `start_loyalty_bp` | 6,000, 5,500 | the start plaza |
+   | `claim_control_bp`, `claim_loyalty_bp` | 1,500 (Reece), 3,000 | a new claim |
+   | `control.base_bp`, `presence_max_bp`, `spend_max_bp`, `loyalty_span_bp` | 2,000, 5,000, 1,500, 1,500 | target terms |
+   | `control.spend_half_bp` | 5,000 | upkeep of half the tax base gives half of `spend_max_bp` |
+   | `control.drift_bp`, `noise_sd_bp` | 1,000 (10% of the gap a month), 150 | drift and noise |
+   | `control.contest_below_bp`, `contest_clear_bp` | 2,500, 3,000 | the contested band; a claim is won at 3,000 |
+   | `loyalty.base_bp`, `patronage_max_bp`, `patronage_half_bp`, `drift_bp`, `noise_sd_bp` | 5,000, 2,000, 5,000, 500, 100 | loyalty |
+   | `role_weight` | enforcer and lieutenant 1.0, cell leader and lookout 0.75, others (the leader included) 0.5 | Reece's decision 3 |
+   | `tax_levels` | light 6,000 bp yield and +1,000 loyalty; standard 10,000 and 0; heavy 14,000 and −1,500 | Reece's decision 4 |
+   | `contested_yield_bp` | 5,000 | a contested held plaza pays half; a claim pays nothing |
+   | `max_upkeep_cents`, `max_patronage_cents` | $20,000 each a month | per plaza |
+   | `estimate_months` | 120 | how far the months-to-held estimate looks |
+   | `people.levels.*.home_familiarity` | associate 8-12, member 10-14, cell leader 11-15, lieutenant 12-16, council 13-17, leader 14-18 | the home plaza's range |
+
+   The start plaza yields about $1,200 a month at control 60, against a starting payroll of $3,760, so growth means claiming richer plazas. One member cannot carry Culiacán (garrison 10); three can take a sierra district in about four months.
+6. **Integer money.** Spending saturates in integers (`spend × max / (spend + half)`, with the half point in basis points of the tax base), because the float-money guard refuses a float on cents. The brief's `spend_half_x` and `patronage_half_x` became `spend_half_bp` and `patronage_half_bp`.
+7. **Draws.** Only held and claimed plazas draw, one generator per plaza and month on row 23 `plaza`, key `(plaza_id,)`: control noise, then loyalty noise, each a normal rounded to whole basis points. Spending, claims and actions draw nothing. The month's control noise is kept (`last_noise_bp`) and shown in Explain as "local events".
+8. **The months-to-held range** runs the drift forward at the current target with the noise held at +1 sd a month (the soonest) and −1 sd (the latest), up to `estimate_months`. An end that never reaches the threshold is shown open ("N months or more"), and neither end reaching it reads "not held at this target". It is computed from shown values only.
+9. **Members and plazas.** A member works their unit's plaza, else the nearest assigned unit above, else the home plaza; the leader works the home plaza. A unit inside a region may work only that region's zone; a region cannot be assigned. A recruit's home plaza is the organisation's lowest-id held plaza in the search's region, else that region's lowest-id plaza (no draw). This month's hires work the home plaza until the next month's view.
+10. **Rules not in the brief.** Releasing a plaza clears its assignments; the home plaza cannot be released; only a held plaza (not a claim) can be made home or have its tax level set; spending may be set on a claim. A claim's loyalty target has no tax-level term until it is held.
+11. **The check against `main` before re-recording** (CHANGELOG). Seeds 1-3, 360 months, branch with members' hours held outside any area against `main` (`cb635b0`): no difference in any recorded field. With the shipped code, only the recruitment digest (morale) differs from turn 0, and seed 2 diverges at turn 65 (one desertion fewer).
+12. **Plaza exposure** (PL-M2 question 2): a member names the plaza they work and the plazas worked by the members they can name (PL-M2's `known_by`, unchanged); the leader names every plaza. The share is of the held and claimed plazas, in basis points. The member exposure figures are unchanged (PL-M2's tests pass as they were).
+13. **API.** The map is served fresh after every month and action (no longer cached forever). `StateOut` gains `plazas_held`, `plazas_contested` and `plaza_tax_cents` for the Overview card. `plaza_not_found` maps to 404 and `territory_rule` to 400. The Person endpoint gains familiarity with each plaza as revealed ranges, labelled by plaza name.
+14. **No `EffectType` yet.** Loyalty lost to violence outcomes and seizures has no caller until PL-M5 and PL-M7; adding an effect type now would be a stub (brief, Out of scope). The interface report notes it.
+15. **Tests changed, none weakened.**
+    - `test_saves.py`'s 360-month cash identity now includes plaza tax: cash = stake − payroll + tax.
+    - `test_cli.py` no longer expects negative cash after 360 months, since plaza tax keeps it positive.
+    - The members property test now also checks familiarity ranges against the truth, which tightens it.
+    - PL-M1a's "no areas yet" test now asserts the areas are the plazas, appended.
+    - The map API test now checks the live fields.
+    - The turn-order and sub-state lists gained `territory`.
+16. **Design pack.**
+    - Read from the Claude docs on 2026-12-02 (ADR document rev 11, spec rev 5) and applied as exact text edits to the five passages you named.
+    - Your proposed PL-0012 in the ADR document is still not copied.
+    - The spec's Claude doc also carries a §5.1 amendment note (added at its rev 4, at PL-M1a's brief) that the PL-M1a copy never picked up. I have not copied it, because you named §4.1 and §9 only. Tell me if you want it.
+17. **Front end.** The map colours plazas by holder (green yours, amber a claim, grey unaligned); the zone moves to the panel's badge. Control is a ring around the marker, and a contested plaza gets a dashed red ring. The panel opens on the first plaza by id, as before, so PL-M0b's keyboard test holds.

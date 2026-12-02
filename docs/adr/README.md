@@ -7,8 +7,8 @@ The PL ADRs are the design pack's "Plaza ADRs PL-0001 to PL-0008 v0.1" document 
 | ADR | Subject | Status |
 | --- | --- | --- |
 | [PL-0001](PL-0001-code-sharing.md) | Code sharing: depend on `sim-core` by tag (v0.1.0 for PL-M0) | Accepted, amended 2026-11-27 |
-| [PL-0002](PL-0002-time-model.md) | January 2006 start, monthly turns, the December cycle, phase order | Accepted |
-| [PL-0003](PL-0003-two-book-ledger.md) | The two-book ledger: dirty and clean, laundering the only crossing | Accepted |
+| [PL-0002](PL-0002-time-model.md) | January 2006 start, monthly turns, the December cycle, phase order | Accepted, amended 2026-12-01 (territory phase) |
+| [PL-0003](PL-0003-two-book-ledger.md) | The two-book ledger: dirty and clean, laundering the only crossing | Accepted, amended 2026-12-01 (plaza upkeep and patronage) |
 | [PL-0004](PL-0004-territory.md) | Territory: plazas on a map | Accepted |
 | [PL-0005](PL-0005-heat.md) | Heat at four levels, slow decay | Accepted |
 | [PL-0006](PL-0006-law-enforcement-adversary.md) | Law enforcement as an adversary | Accepted |
