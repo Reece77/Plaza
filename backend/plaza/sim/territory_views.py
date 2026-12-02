@@ -1,0 +1,229 @@
+"""What the player sees of territory (PL-M3a; spec 9, 17; SC-0008).
+
+Territory is the player's own: holder, control, loyalty, tax level, spending and yield are
+shown exactly. Explain is built from the numbers the territory phase uses, and every term
+comes from displayed values (members by role and headcount, money, control and loyalty), so
+it reveals nothing hidden. Values are basis points (0-10,000) or cents; the front end shows
+basis points as 0-100.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Final, Literal
+
+from simcore.state import CoreState
+
+from plaza.sim.data_models import GameData
+from plaza.sim.errors import PlazaNotFoundError
+from plaza.sim.structure import org_view
+from plaza.sim.territory import (
+    control_target,
+    drift,
+    loyalty_target,
+    months_to_held,
+    neighbour_ids,
+    plaza_by_id,
+    weights_by_plaza,
+    yield_breakdown,
+)
+from plaza.sim.territory_data import BP
+from plaza.sim.territory_state import PlazaHold, Territory
+from plaza.sim.world_data import Plaza
+
+PLAYER: Final = "player"
+UNALIGNED_LABEL: Final = "unaligned"
+
+type Unit = Literal["bp", "cents", "count", "months"]
+
+
+@dataclass(frozen=True, slots=True)
+class PlazaStateView:
+    plaza_id: int
+    holder: Literal["player", "unaligned"]
+    claim: bool
+    contested: bool
+    control_bp: int | None
+    control_target_bp: int | None
+    loyalty_bp: int | None
+    tax_level: str | None
+    yield_cents: int  # last month's tax
+    upkeep_cents: int
+    patronage_cents: int
+    unit_ids: tuple[int, ...]
+    members: int  # members working the plaza
+    can_claim: bool  # unaligned and next to a held plaza
+    months_to_held: tuple[int | None, int | None] | None  # a claim's estimate (lo, hi)
+
+
+@dataclass(frozen=True, slots=True)
+class TerritoryView:
+    home_plaza_id: int
+    plazas: tuple[PlazaStateView, ...]  # every plaza on the map, by id
+
+
+@dataclass(frozen=True, slots=True)
+class ExplainLine:
+    label: str
+    value: int
+    unit: Unit
+
+
+@dataclass(frozen=True, slots=True)
+class PlazaExplain:
+    """`lines` add up to `total` (control: points of the target), or multiply to it (yield:
+    the tax base times each factor in basis points); `notes` are shown beside them."""
+
+    plaza_id: int
+    kind: Literal["control", "yield"]
+    total: int
+    unit: Unit
+    lines: tuple[ExplainLine, ...]
+    notes: tuple[ExplainLine, ...]
+
+
+def _plaza(data: GameData, plaza_id: int) -> Plaza:
+    plaza = plaza_by_id(data, plaza_id)
+    if plaza is None:
+        raise PlazaNotFoundError(f"no plaza {plaza_id}")
+    return plaza
+
+
+def territory_view(state: CoreState, data: GameData) -> TerritoryView:
+    terr = state.sub(Territory)
+    view = org_view(state)
+    weights, counts = weights_by_plaza(state, data, view)
+    held = set(terr.held_ids())
+    out = []
+    for plaza in data.plazas.plazas:
+        hold = terr.hold(plaza.id)
+        if hold is None:
+            out.append(
+                PlazaStateView(
+                    plaza_id=plaza.id,
+                    holder=UNALIGNED_LABEL,
+                    claim=False,
+                    contested=False,
+                    control_bp=None,
+                    control_target_bp=None,
+                    loyalty_bp=None,
+                    tax_level=None,
+                    yield_cents=0,
+                    upkeep_cents=0,
+                    patronage_cents=0,
+                    unit_ids=(),
+                    members=0,
+                    can_claim=bool(held.intersection(neighbour_ids(data, plaza.id))),
+                    months_to_held=None,
+                )
+            )
+            continue
+        target = control_target(
+            data, plaza, hold, weights.get(plaza.id, 0.0), counts.get(plaza.id, 0)
+        ).target
+        estimate = (
+            months_to_held(hold.control_bp, target, data.balance.territory) if hold.claim else None
+        )
+        out.append(
+            PlazaStateView(
+                plaza_id=plaza.id,
+                holder=PLAYER,
+                claim=hold.claim,
+                contested=hold.contested,
+                control_bp=hold.control_bp,
+                control_target_bp=target,
+                loyalty_bp=hold.loyalty_bp,
+                tax_level=hold.tax_level,
+                yield_cents=hold.yield_cents,
+                upkeep_cents=hold.upkeep_cents,
+                patronage_cents=hold.patronage_cents,
+                unit_ids=terr.units_at(plaza.id),
+                members=counts.get(plaza.id, 0),
+                can_claim=False,
+                months_to_held=estimate,
+            )
+        )
+    return TerritoryView(home_plaza_id=terr.home_plaza_id, plazas=tuple(out))
+
+
+def _hold(state: CoreState, data: GameData, plaza_id: int) -> tuple[Plaza, PlazaHold]:
+    plaza = _plaza(data, plaza_id)
+    hold = state.sub(Territory).hold(plaza.id)
+    if hold is None:
+        raise PlazaNotFoundError(f"{plaza.name} is unaligned: nothing to explain")
+    return plaza, hold
+
+
+def explain_control(state: CoreState, data: GameData, plaza_id: int) -> PlazaExplain:
+    """The control target's terms (they add up to the target), with the plaza's control,
+    the next month's drift before noise, the last month's change and the noise in it, and a
+    claim's months-to-held range."""
+    plaza, hold = _hold(state, data, plaza_id)
+    terms = data.balance.territory
+    weights, counts = weights_by_plaza(state, data, org_view(state))
+    ct = control_target(data, plaza, hold, weights.get(plaza.id, 0.0), counts.get(plaza.id, 0))
+    raw = ct.base + ct.presence + ct.spending + ct.loyalty - ct.pressure
+    lines = [
+        ExplainLine("Base", ct.base, "bp"),
+        ExplainLine(
+            f"Presence: {ct.members} working here, weight {ct.weight:.2f} of {ct.garrison:.2f}"
+            " needed",
+            ct.presence,
+            "bp",
+        ),
+        ExplainLine("Upkeep", ct.spending, "bp"),
+        ExplainLine("Local loyalty", ct.loyalty, "bp"),
+        ExplainLine(f"Pressure ({plaza.kind})", -ct.pressure, "bp"),
+    ]
+    if raw != ct.target:  # the target is held within 0-100
+        lines.append(ExplainLine("Held within 0-100", ct.target - raw, "bp"))
+    notes = [
+        ExplainLine("Control now", hold.control_bp, "bp"),
+        ExplainLine(
+            f"Next month's drift ({terms.control.drift_bp * 100 // BP}% of the gap)",
+            drift(hold.control_bp, ct.target, terms.control.drift_bp),
+            "bp",
+        ),
+        ExplainLine("Last month's change", hold.last_change_bp, "bp"),
+        ExplainLine("of which local events", hold.last_noise_bp, "bp"),
+    ]
+    if hold.claim:
+        lo, hi = months_to_held(hold.control_bp, ct.target, terms)
+        notes.append(ExplainLine("Held at control", terms.control.contest_clear_bp, "bp"))
+        if lo is not None:
+            notes.append(ExplainLine("Months to held, at the soonest", lo, "months"))
+        if hi is not None:
+            notes.append(ExplainLine("Months to held, at the latest", hi, "months"))
+    elif hold.contested:
+        notes.append(ExplainLine("Secure again at control", terms.control.contest_clear_bp, "bp"))
+    else:
+        notes.append(ExplainLine("Contested below control", terms.control.contest_below_bp, "bp"))
+    return PlazaExplain(plaza.id, "control", ct.target, "bp", tuple(lines), tuple(notes))
+
+
+def explain_yield(state: CoreState, data: GameData, plaza_id: int) -> PlazaExplain:
+    """The month's tax at the plaza's current control: the tax base times the level, the
+    control share and, when contested, the contested share (they multiply to the yield, in
+    whole cents rounded down). A claim pays none."""
+    plaza, hold = _hold(state, data, plaza_id)
+    yb = yield_breakdown(data, plaza, hold)
+    terms = data.balance.territory
+    lines = [
+        ExplainLine(
+            f"Tax base ({plaza.kind}, trade {plaza.trade_bp // 100}%)", yb.tax_base_cents, "cents"
+        ),
+        ExplainLine(f"Tax level: {hold.tax_level}", yb.level_bp, "bp"),
+        ExplainLine("Control", yb.control_bp, "bp"),
+        ExplainLine("Contested" if hold.contested else "Not contested", yb.contested_bp, "bp"),
+    ]
+    notes = [
+        ExplainLine("Upkeep a month", hold.upkeep_cents, "cents"),
+        ExplainLine("Patronage a month", hold.patronage_cents, "cents"),
+        ExplainLine(
+            "Loyalty target from the tax level", terms.tax_levels[hold.tax_level].loyalty_bp, "bp"
+        ),
+        ExplainLine("Loyalty target", loyalty_target(data, plaza, hold).target, "bp"),
+    ]
+    if hold.claim:
+        notes.insert(0, ExplainLine("A claim pays no tax until held", 0, "cents"))
+    return PlazaExplain(plaza.id, "yield", yb.yield_cents, "cents", tuple(lines), tuple(notes))

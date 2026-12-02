@@ -15,16 +15,16 @@ people: # generation (spec 5.1-5.2; sim-core simcore.people, TST formulas.md 2 a
   # Ranks as sim-core levels, in roles.yaml's rank order (spec 5.2). ca: target current
   # ability mean and sd (10-200 scale); age: years, inclusive; capacity_hours: hours a year a
   # member can give (held as integer tenths); every member is an adult (ADR PL-0008 section 4);
-  # home_familiarity: null while Plaza has no areas
-  # (Reece's decision 2: no plazas on main at PL-M1a); next_level: null, ranks never step up
+  # home_familiarity: the 1-20 range of a new member's familiarity with their home plaza
+  # (PL-M3a: the plazas are the areas); next_level: null, ranks never step up
   # on their own (promotion is a decision, from PL-M1b).
   levels:
-    associate: { kind: member, ca: { mean: 60, sd: 12 }, age: [18, 35], capacity_hours: 2400, home_familiarity: null, next_level: null }
-    member: { kind: member, ca: { mean: 80, sd: 12 }, age: [20, 45], capacity_hours: 2400, home_familiarity: null, next_level: null }
-    cell_leader: { kind: member, ca: { mean: 100, sd: 12 }, age: [23, 50], capacity_hours: 2400, home_familiarity: null, next_level: null }
-    lieutenant: { kind: member, ca: { mean: 120, sd: 12 }, age: [26, 55], capacity_hours: 2400, home_familiarity: null, next_level: null }
-    council: { kind: member, ca: { mean: 135, sd: 12 }, age: [30, 62], capacity_hours: 2400, home_familiarity: null, next_level: null }
-    leader: { kind: member, ca: { mean: 125, sd: 10 }, age: [28, 45], capacity_hours: 2600, home_familiarity: null, next_level: null }
+    associate: { kind: member, ca: { mean: 60, sd: 12 }, age: [18, 35], capacity_hours: 2400, home_familiarity: [8, 12], next_level: null }
+    member: { kind: member, ca: { mean: 80, sd: 12 }, age: [20, 45], capacity_hours: 2400, home_familiarity: [10, 14], next_level: null }
+    cell_leader: { kind: member, ca: { mean: 100, sd: 12 }, age: [23, 50], capacity_hours: 2400, home_familiarity: [11, 15], next_level: null }
+    lieutenant: { kind: member, ca: { mean: 120, sd: 12 }, age: [26, 55], capacity_hours: 2400, home_familiarity: [12, 16], next_level: null }
+    council: { kind: member, ca: { mean: 135, sd: 12 }, age: [30, 62], capacity_hours: 2400, home_familiarity: [13, 17], next_level: null }
+    leader: { kind: member, ca: { mean: 125, sd: 10 }, age: [28, 45], capacity_hours: 2600, home_familiarity: [14, 18], next_level: null }
   ca_clip: [30, 190] # ability points: a target CA is clipped to this range
   skill_noise_sd: { primary: 1.5, secondary: 2.0 } # attribute points around target / 10
   secondary_offset: 3.0 # attribute points: secondaries start this far below the primaries
@@ -41,7 +41,7 @@ people: # generation (spec 5.1-5.2; sim-core simcore.people, TST formulas.md 2 a
   personality_sd: 3.5
   interest_count: [2, 4] # interests per member, uniform
   max_tags: 0 # behaviour tags per member at most: Plaza has no tags at PL-M1a (a follow-up)
-  other_familiarity: [1, 6] # 1-20: familiarity outside the home area (unused until areas)
+  other_familiarity: [1, 6] # 1-20: a new member's familiarity with every plaza but their home plaza
   portability_bp: [0, 0] # bp; unused: no Plaza member draws a portability
   class_year_month: 1 # calendar month a level would step up; unused (no next_level)
   initial_strain: [5, 25] # 0-100: a generated member's strain when created, uniform
@@ -62,7 +62,7 @@ growth: # monthly skill growth and decline (TST formulas.md 3), times learn(h) (
   learn: # learn(h) (PT ADR PT-0006 section 4): months worked in a role
     reference_share: 0.6 # substantive share of hours that gives learn = 1
     clamp: [0.5, 1.4] # learn(h) bounds; a month with no hours gives the lower bound
-familiarity: # area familiarity (PT ADR PT-0006 section 2); unused until Plaza has areas
+familiarity: # familiarity with each plaza, the people areas from PL-M3a (PT ADR PT-0006 section 2)
   per_100h: 0.4 # familiarity points gained per 100 hours worked in an area
   taper_from: 15 # above this, gains shrink linearly to nothing at 20
   decay_per_month: 0.05 # familiarity points lost in a month with no hours in an area
@@ -259,3 +259,48 @@ authority: # seat holders with authority act each month in the people phase (TST
   energy_per_month: 40 # energy points a holder has for its seat's acts (Plaza tracks no energy yet; passed to sim-core)
   quality: { base: 0.55, per_score: 0.03, min: 0.6, max: 0.98 } # P(the right rule) = clamp(base + per_score x s), s the TRUE seat score (TST 24.2)
   keep_decision_turns: 12 # months of seat decisions kept for the Leadership panel
+territory: # the plazas as live state (PL-M3a; ADR PL-0004; spec 9); every number a placeholder until PL-M10
+  # By plaza kind, at trade_bp 10,000 (plazas.yaml scales each plaza by its trade_bp):
+  # tax_cents: a month's tax at full control and the standard level; garrison: the weighted
+  # members working a plaza for full presence; pressure_bp: the standing pressure on control.
+  kinds:
+    district: { tax_cents: 400000, garrison: 5.0, pressure_bp: 500 } # $4,000 a month; 5 members; 5 points
+    port: { tax_cents: 600000, garrison: 6.0, pressure_bp: 1000 } # a port's trade pays more and draws more attention
+    crossing: { tax_cents: 800000, garrison: 6.0, pressure_bp: 1500 } # crossings pay most and are pressed hardest
+    corridor: { tax_cents: 300000, garrison: 3.0, pressure_bp: 800 } # a highway segment needs few members
+  start_plaza: sierra_sinaloa # the plaza the breakaway crew holds at New game (Reece, 2026-12-02)
+  start_control_bp: 6000 # 0-10,000: the start plaza's control at New game (60)
+  start_loyalty_bp: 5500 # 0-10,000: the start plaza's local loyalty at New game (55)
+  claim_control_bp: 1500 # 0-10,000: a claim's control when it starts (15; Reece's amendment)
+  claim_loyalty_bp: 3000 # 0-10,000: a claim's local loyalty when it starts (30)
+  control: # the monthly control target and drift (brief sub-task 6)
+    base_bp: 2000 # points of target any held plaza has (20)
+    presence_max_bp: 5000 # points of target at full presence (50)
+    spend_max_bp: 1500 # points of target that upkeep approaches without reaching (15)
+    spend_half_bp: 5000 # upkeep, in bp of the plaza's tax base, giving half of spend_max_bp
+    loyalty_span_bp: 1500 # points of target at loyalty 100 (and minus this at loyalty 0)
+    drift_bp: 1000 # share of the gap to the target closed each month (10%)
+    noise_sd_bp: 150 # sd of the monthly noise on control, in points of 10,000
+    contest_below_bp: 2500 # a held plaza is contested below this control (25)
+    contest_clear_bp: 3000 # contested clears, and a claim is won, at this control or above (30)
+  loyalty: # the monthly local-loyalty target and drift
+    base_bp: 5000 # a held plaza's loyalty target before patronage and the tax level (50)
+    patronage_max_bp: 2000 # points of target that patronage approaches without reaching (20)
+    patronage_half_bp: 5000 # patronage, in bp of the tax base, giving half of patronage_max_bp
+    drift_bp: 500 # share of the gap closed each month (5%)
+    noise_sd_bp: 100 # sd of the monthly noise on loyalty, in points of 10,000
+  role_weight: # presence each member working a plaza adds, by role (Reece's decision 3; others: default)
+    default: 0.5
+    enforcer: 1.0
+    lieutenant: 1.0
+    lookout: 0.75
+    cell_leader: 0.75
+  tax_levels: # yield_bp: bp of the standard tax; loyalty_bp: points added to the loyalty target (Reece's decision 4)
+    light: { yield_bp: 6000, loyalty_bp: 1000 }
+    standard: { yield_bp: 10000, loyalty_bp: 0 }
+    heavy: { yield_bp: 14000, loyalty_bp: -1500 }
+  default_tax_level: standard # a newly held plaza's tax level
+  contested_yield_bp: 5000 # bp of its yield a contested held plaza still pays (a claim pays none)
+  max_upkeep_cents: 2000000 # the most upkeep a month the player may set on one plaza ($20,000)
+  max_patronage_cents: 2000000 # the most patronage a month on one plaza ($20,000)
+  estimate_months: 120 # months a claim's months-to-held estimate looks ahead before saying "not at this target"

@@ -45,9 +45,11 @@ def test_full_campaign_ends_in_december_2035_and_reloads_cold(
     state, balances = saves.read_state(path)
     assert state.meta.status == "campaign_complete"
     assert state.sub(SaveInfo).ended_turn == 359
-    # PL-M1b: payroll is the only cash out until income arrives (brief question 3)
+    # PL-M1b: payroll is the cash out; PL-M3a: plaza tax the cash in (no spending is set here)
     paid = balances[(1, "D5000_payroll", "USD")]
-    assert paid > 0 and balances[(1, DIRTY_CASH, "USD")] == stake - paid
+    taxed = -balances[(1, "D4100_plaza_tax", "USD")]
+    assert paid > 0 and taxed > 0
+    assert balances[(1, DIRTY_CASH, "USD")] == stake - paid + taxed
     with pytest.raises(GameOverError):
         saves.run_turn(path, data)
     backup.wait(path)

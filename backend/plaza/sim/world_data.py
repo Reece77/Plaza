@@ -65,6 +65,7 @@ class Plaza(_Strict):
     kind: PlazaKind
     lat: float = Field(ge=-90, le=90)  # drawing position only, city level (PL-0004 section 5)
     lon: float = Field(ge=-180, le=180)
+    trade_bp: int = Field(gt=0)  # PL-M3a: local trade against the kind's norm (10,000)
 
 
 class Edge(_Strict):

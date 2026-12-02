@@ -45,6 +45,7 @@ from plaza.sim.recruit_data import (
     PayBalance,
     RegionsBalance,
 )
+from plaza.sim.territory_data import TerritoryBalance
 from plaza.sim.world_data import (
     WORLD_SECTIONS,
     Agencies,
@@ -185,7 +186,7 @@ class Level(_Strict):
     ca: LevelCA
     age: Span
     capacity_hours: int = Field(gt=0)  # hours a year
-    home_familiarity: Span | None = None  # None while Plaza has no areas
+    home_familiarity: Span | None = None  # the home plaza's range (PL-M3a: plazas are areas)
     next_level: str | None = None  # ranks never step up on their own
 
 
@@ -282,6 +283,7 @@ class Balance(_Strict):
     compartments: CompartmentsBalance
     seats: SeatsBalance
     authority: AuthorityBalance
+    territory: TerritoryBalance  # PL-M3a: the plazas as live state
 
 
 # --- skills.yaml, personality.yaml, interests.yaml, names.yaml, roles.yaml ---------------
@@ -533,9 +535,9 @@ class GameData:
 class PeopleTables:
     """sim-core's `PeopleData` over Plaza's sections: keys in file order (the order of draws).
 
-    Plaza has no areas at PL-M1a (Reece's decision 2) and no behaviour tags yet, so both are
-    empty and draw nothing; PL-M3a appends the areas from sim-core's jumped sub-stream
-    (`familiarity_main_draws` 0), so no earlier draw moves.
+    The areas are the plazas, by key in id order (PL-M3a; PL-M1a decision 2). They were
+    appended after PL-M1a's draws, so all of them draw from sim-core's jumped sub-stream
+    (`familiarity_main_draws` 0) and no earlier draw moves. Plaza has no behaviour tags yet.
     """
 
     __slots__ = (
@@ -555,7 +557,7 @@ class PeopleTables:
         self.skill_keys: tuple[str, ...] = tuple(s.key for s in data.skills.skills)
         self.personality_keys: tuple[str, ...] = tuple(p.key for p in data.personality.personality)
         self.hidden_keys: tuple[str, ...] = tuple(h.key for h in data.personality.hidden)
-        self.area_keys: tuple[str, ...] = ()
+        self.area_keys: tuple[str, ...] = tuple(p.key for p in data.plazas.plazas)
         self.interest_keys: tuple[str, ...] = tuple(i.key for i in data.interests.interests)
         self.work_style_keys: tuple[str, ...] = tuple(w.key for w in data.personality.work_styles)
         self.tags: tuple[Tag, ...] = ()
@@ -631,6 +633,7 @@ def check_consistency(data: GameData) -> None:
     ]
     problems += _recruitment_problems(data)
     problems += _org_problems(data, skills, ranks)
+    problems += _territory_problems(data)
     if sorted(bal.reveal.strength) != sorted(REVEAL_ACTIONS):  # also checked by sim-core
         problems.append("reveal.strength must define every knowledge action")
     if problems:
@@ -689,6 +692,32 @@ def _org_problems(data: GameData, skills: set[str], ranks: tuple[str, ...]) -> l
         f"balance org.manager_keys: unknown skill {k!r}"
         for k in data.balance.org.manager_keys
         if k not in skills
+    ]
+    return problems
+
+
+def _territory_problems(data: GameData) -> list[str]:
+    """PL-M3a's checks across sections: every plaza kind has its norms, the start plaza is on
+    the map, the roles weighed exist, and every rank has a home familiarity range."""
+    terr = data.balance.territory
+    plazas = data.plazas
+    problems = [
+        f"territory.kinds: no norms for plaza kind {k!r}"
+        for k in sorted({p.kind for p in plazas.plazas})
+        if k not in terr.kinds
+    ]
+    if plazas.plaza(terr.start_plaza) is None:
+        problems.append(f"territory.start_plaza {terr.start_plaza!r} is not on the map")
+    role_keys = {r.key for r in data.roles.roles}
+    problems += [
+        f"territory.role_weight: unknown role {k!r}"
+        for k in terr.role_weight.roles()
+        if k not in role_keys
+    ]
+    problems += [
+        f"people.levels.{k}: home_familiarity is needed now that plazas are areas"
+        for k, level in data.balance.people.levels.items()
+        if level.home_familiarity is None
     ]
     return problems
 

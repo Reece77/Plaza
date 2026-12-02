@@ -7,7 +7,7 @@ from __future__ import annotations
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from simcore.kernel.scale import ATTR_MAX, ATTR_MIN
-from simcore.people.models import PA_KEY, Person, RevealState
+from simcore.people.models import FAM_PREFIX, PA_KEY, Person, RevealState
 from simcore.people.reveal import revealed_range
 
 from plaza.loader import load_game_data
@@ -35,6 +35,9 @@ def check_ranges(p: Person, reveal: RevealState) -> None:
             true = p.potential_ability
         elif key in p.skills:
             true = p.skills[key]
+            assert ATTR_MIN <= lo <= hi <= ATTR_MAX
+        elif key.startswith(FAM_PREFIX):  # PL-M3a: familiarity with each plaza
+            true = p.familiarity[key.removeprefix(FAM_PREFIX)]
             assert ATTR_MIN <= lo <= hi <= ATTR_MAX
         else:
             true = p.personality[key]

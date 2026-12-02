@@ -43,6 +43,8 @@ from plaza.sim.structure import (
     overhead_bp,
     staff,
 )
+from plaza.sim.territory import plaza_exposure_bp, plaza_of_members
+from plaza.sim.territory_state import Territory
 
 OVERHEAD_STEP_BP: Final = 100  # tunable-exempt: display rounding (one percent)
 
@@ -65,6 +67,7 @@ class UnitView:
     member_ids: tuple[int, ...]  # direct members, ascending (the leader among them)
     exposure_bp: int | None  # a cell's: its most exposed member's
     overhead_bp: int  # its direct members' mean coordination overhead, shown rounded
+    plaza_id: int | None = None  # PL-M3a: the plaza a crew or cell works
 
 
 @dataclass(frozen=True, slots=True)
@@ -78,6 +81,8 @@ class PlacementView:
     supervisor_id: int | None
     exposure_bp: int
     overhead_bp: int  # shown rounded
+    plaza_id: int | None = None  # PL-M3a: the plaza the member works
+    plaza_exposure_bp: int = 0  # PL-M3a: the share of the organisation's plazas they can name
 
 
 @dataclass(frozen=True, slots=True)
@@ -157,6 +162,9 @@ def organisation_view(state: CoreState, data: GameData) -> OrganisationView:
     exposure = exposure_bp(state, data, view)
     overhead = overhead_bp(state, data, view, terms)
     cells = cell_exposure_bp(view, exposure)
+    terr = state.sub(Territory)
+    plaza_exposure = plaza_exposure_bp(state, data, view)
+    works = plaza_of_members(terr, view)
     levels = state.sub(CellLevels)
     members = state.sub(Members)
     roles = data.roles
@@ -181,6 +189,7 @@ def organisation_view(state: CoreState, data: GameData) -> OrganisationView:
                 member_ids=tuple(direct),
                 exposure_bp=cells.get(uid),
                 overhead_bp=shown_bp(mean),
+                plaza_id=terr.plaza_of_unit(uid),
             )
         )
 
@@ -200,6 +209,8 @@ def organisation_view(state: CoreState, data: GameData) -> OrganisationView:
                 supervisor_id=view.manager_of.get(pid),
                 exposure_bp=exposure[pid],
                 overhead_bp=shown_bp(overhead[pid]),
+                plaza_id=works.get(pid),
+                plaza_exposure_bp=plaza_exposure.get(pid, 0),
             )
         )
 

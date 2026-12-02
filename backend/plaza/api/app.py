@@ -29,7 +29,7 @@ from simcore_db.turns import SaveBusyError
 from simcore_llm.settings import month_spend, reset_date, save_settings
 
 from plaza import loader
-from plaza.api import org_routes
+from plaza.api import org_routes, territory_routes
 from plaza.api.recruitment_api import add_recruitment_routes
 from plaza.config import get_settings
 from plaza.db import saves
@@ -57,6 +57,7 @@ from plaza.sim.member_views import (
 from plaza.sim.members import Members
 from plaza.sim.recruitment import Recruitment, monthly_payroll_cents
 from plaza.sim.state import PLAYER_ORG_ID, Organisation, SaveInfo, is_active, last_turn
+from plaza.sim.territory_views import territory_view
 
 _STATUS: dict[type[SimError], int] = {
     SaveNotFoundError: 404,
@@ -218,6 +219,22 @@ class MapPlazaOut(BaseModel):
     lat: float  # drawing position only
     lon: float
     neighbours: list[int]  # plaza ids joined by an edge, sorted
+    # PL-M3a: the plaza as live state (basis points 0-10,000, shown 0-100; money in cents)
+    holder: Literal["player", "unaligned"]
+    claim: bool
+    contested: bool
+    control_bp: int | None
+    control_target_bp: int | None
+    loyalty_bp: int | None
+    tax_level: str | None
+    yield_cents: int
+    upkeep_cents: int
+    patronage_cents: int
+    unit_ids: list[int]
+    members: int
+    can_claim: bool
+    months_to_held_lo: int | None
+    months_to_held_hi: int | None
 
 
 class MapEdgeOut(BaseModel):
@@ -229,6 +246,10 @@ class MapOut(BaseModel):
     zones: list[MapZoneOut]
     plazas: list[MapPlazaOut]
     edges: list[MapEdgeOut]
+    home_plaza_id: int  # PL-M3a
+    tax_levels: list[str]  # PL-M3a: the levels a held plaza may be set to
+    max_upkeep_cents: int  # PL-M3a: spending limits a month, per plaza
+    max_patronage_cents: int
 
 
 class LlmSettingsOut(BaseModel):
@@ -271,15 +292,21 @@ def _state(slug: str) -> StateOut:
     )
 
 
-def _map() -> MapOut:
-    """The v1 map from plazas.yaml (PL-M0b). Static data now; PL-M3a adds each plaza's holder
-    and its public values to the same response."""
-    world = loader.game_data().plazas
+def _map(state: CoreState) -> MapOut:
+    """The v1 map from plazas.yaml (PL-M0b) with each plaza's holder and public values
+    (PL-M3a; `plaza.sim.territory_views`)."""
+    data = loader.game_data()
+    world = data.plazas
     ids = {p.key: p.id for p in world.plazas}
     neighbours = world.neighbours()
-    return MapOut(
-        zones=[MapZoneOut(id=z.id, name=z.name) for z in world.zones],
-        plazas=[
+    live = territory_view(state, data)
+    by_id = {v.plaza_id: v for v in live.plazas}
+    terms = data.balance.territory
+    plazas = []
+    for p in world.plazas:
+        v = by_id[p.id]
+        lo, hi = v.months_to_held or (None, None)
+        plazas.append(
             MapPlazaOut(
                 id=p.id,
                 key=p.key,
@@ -291,10 +318,31 @@ def _map() -> MapOut:
                 lat=p.lat,
                 lon=p.lon,
                 neighbours=sorted(ids[n] for n in neighbours[p.key]),
+                holder=v.holder,
+                claim=v.claim,
+                contested=v.contested,
+                control_bp=v.control_bp,
+                control_target_bp=v.control_target_bp,
+                loyalty_bp=v.loyalty_bp,
+                tax_level=v.tax_level,
+                yield_cents=v.yield_cents,
+                upkeep_cents=v.upkeep_cents,
+                patronage_cents=v.patronage_cents,
+                unit_ids=list(v.unit_ids),
+                members=v.members,
+                can_claim=v.can_claim,
+                months_to_held_lo=lo,
+                months_to_held_hi=hi,
             )
-            for p in world.plazas
-        ],
+        )
+    return MapOut(
+        zones=[MapZoneOut(id=z.id, name=z.name) for z in world.zones],
+        plazas=plazas,
         edges=[MapEdgeOut(a=ids[e.a], b=ids[e.b]) for e in world.edges],
+        home_plaza_id=live.home_plaza_id,
+        tax_levels=list(terms.tax_levels),
+        max_upkeep_cents=terms.max_upkeep_cents,
+        max_patronage_cents=terms.max_patronage_cents,
     )
 
 
@@ -449,9 +497,11 @@ def create_app() -> FastAPI:
         operation_id="getMap",
     )
     def get_map(slug: str) -> MapOut:
-        """The territory map: zones, plazas and edges (read-only)."""
-        saves.open_save(get_settings().resolved_save_dir(), slug)
-        return _map()
+        """The territory map: zones, plazas and edges, each plaza's holder, control, loyalty,
+        contested status, yield, spending and units (PL-M3a)."""
+        path = saves.open_save(get_settings().resolved_save_dir(), slug)
+        state, _ = saves.read_state(path)
+        return _map(state)
 
     @app.get(
         "/api/saves/{slug}/explain/{kpi}",
@@ -516,6 +566,7 @@ def create_app() -> FastAPI:
         )
 
     app.include_router(org_routes.register(errors))  # PL-M2: Organisation
+    app.include_router(territory_routes.register(errors))  # PL-M3a: Territory
 
     @app.get("/api/settings/llm", response_model=LlmSettingsOut, operation_id="getLlmSettings")
     def get_llm() -> LlmSettingsOut:

@@ -7,6 +7,10 @@
 # the choice of plazas, their kinds and the edges are design [A]. Positions are approximate
 # city-level coordinates for drawing only, nudged apart where two plazas share a city [A].
 # Ids, keys and names are labels and carry no tag.
+#
+# trade_bp (PL-M3a): a plaza's local trade against its kind's norm, in basis points (10,000 =
+# the norm). It scales the plaza's tax base and the presence it needs (balance.yaml territory).
+# A sierra district trades well below the norm; a large city or busy crossing above it [A].
 
 zones:
   - { id: producing_region, name: Producing region }
@@ -15,32 +19,32 @@ zones:
 
 plazas:
   # --- producing region: the Sierra Madre Occidental and the Sinaloa coast ---
-  - { id: 1, key: culiacan, name: Culiacán, state: Sinaloa, country: MX, zone: producing_region, kind: district, lat: 24.8, lon: -107.4 }  # [A] plaza, kind, position
-  - { id: 2, key: mazatlan, name: Mazatlán, state: Sinaloa, country: MX, zone: producing_region, kind: port, lat: 23.2, lon: -106.4 }  # [A] plaza, kind, position
-  - { id: 3, key: los_mochis, name: Los Mochis, state: Sinaloa, country: MX, zone: producing_region, kind: district, lat: 25.8, lon: -109.0 }  # [A] plaza, kind, position
-  - { id: 4, key: sierra_sinaloa, name: Sierra Madre (Sinaloa), state: Sinaloa, country: MX, zone: producing_region, kind: district, lat: 25.7, lon: -107.1 }  # [A] plaza, kind, position
-  - { id: 5, key: sierra_durango, name: Sierra Madre (Durango), state: Durango, country: MX, zone: producing_region, kind: district, lat: 25.0, lon: -105.9 }  # [A] plaza, kind, position
-  - { id: 6, key: sierra_chihuahua, name: Sierra Madre (Chihuahua), state: Chihuahua, country: MX, zone: producing_region, kind: district, lat: 26.6, lon: -107.0 }  # [A] plaza, kind, position
-  - { id: 7, key: durango, name: Durango, state: Durango, country: MX, zone: producing_region, kind: district, lat: 24.0, lon: -104.7 }  # [A] plaza, kind, position
-  - { id: 8, key: highway_15_sinaloa, name: Highway 15 (northern Sinaloa), state: Sinaloa, country: MX, zone: producing_region, kind: corridor, lat: 25.4, lon: -108.3 }  # [A] plaza, kind, position
+  - { id: 1, key: culiacan, name: Culiacán, state: Sinaloa, country: MX, zone: producing_region, kind: district, lat: 24.8, lon: -107.4, trade_bp: 20000 }  # [A] plaza, kind, position, trade
+  - { id: 2, key: mazatlan, name: Mazatlán, state: Sinaloa, country: MX, zone: producing_region, kind: port, lat: 23.2, lon: -106.4, trade_bp: 15000 }  # [A] plaza, kind, position, trade
+  - { id: 3, key: los_mochis, name: Los Mochis, state: Sinaloa, country: MX, zone: producing_region, kind: district, lat: 25.8, lon: -109.0, trade_bp: 10000 }  # [A] plaza, kind, position, trade
+  - { id: 4, key: sierra_sinaloa, name: Sierra Madre (Sinaloa), state: Sinaloa, country: MX, zone: producing_region, kind: district, lat: 25.7, lon: -107.1, trade_bp: 5000 }  # [A] plaza, kind, position, trade
+  - { id: 5, key: sierra_durango, name: Sierra Madre (Durango), state: Durango, country: MX, zone: producing_region, kind: district, lat: 25.0, lon: -105.9, trade_bp: 4000 }  # [A] plaza, kind, position, trade
+  - { id: 6, key: sierra_chihuahua, name: Sierra Madre (Chihuahua), state: Chihuahua, country: MX, zone: producing_region, kind: district, lat: 26.6, lon: -107.0, trade_bp: 4000 }  # [A] plaza, kind, position, trade
+  - { id: 7, key: durango, name: Durango, state: Durango, country: MX, zone: producing_region, kind: district, lat: 24.0, lon: -104.7, trade_bp: 10000 }  # [A] plaza, kind, position, trade
+  - { id: 8, key: highway_15_sinaloa, name: Highway 15 (northern Sinaloa), state: Sinaloa, country: MX, zone: producing_region, kind: corridor, lat: 25.4, lon: -108.3, trade_bp: 8000 }  # [A] plaza, kind, position, trade
   # --- transit corridor: Sonora and Chihuahua to the border crossings ---
-  - { id: 9, key: highway_15_sonora, name: Highway 15 (southern Sonora), state: Sonora, country: MX, zone: transit_corridor, kind: corridor, lat: 27.0, lon: -109.4 }  # [A] plaza, kind, position
-  - { id: 10, key: ciudad_obregon, name: Ciudad Obregón, state: Sonora, country: MX, zone: transit_corridor, kind: district, lat: 27.5, lon: -109.9 }  # [A] plaza, kind, position
-  - { id: 11, key: hermosillo, name: Hermosillo, state: Sonora, country: MX, zone: transit_corridor, kind: district, lat: 29.1, lon: -111.0 }  # [A] plaza, kind, position
-  - { id: 12, key: chihuahua, name: Chihuahua, state: Chihuahua, country: MX, zone: transit_corridor, kind: district, lat: 28.6, lon: -106.1 }  # [A] plaza, kind, position
-  - { id: 13, key: nogales, name: Nogales crossing, state: Sonora–Arizona, country: MX, zone: transit_corridor, kind: crossing, lat: 31.3, lon: -110.9 }  # [A] plaza, kind, position
-  - { id: 14, key: agua_prieta, name: Agua Prieta crossing, state: Sonora–Arizona, country: MX, zone: transit_corridor, kind: crossing, lat: 31.3, lon: -109.5 }  # [A] plaza, kind, position
-  - { id: 15, key: san_luis, name: San Luis Río Colorado crossing, state: Sonora–Arizona, country: MX, zone: transit_corridor, kind: crossing, lat: 32.4, lon: -114.8 }  # [A] plaza, kind, position
-  - { id: 16, key: ciudad_juarez, name: Ciudad Juárez crossing, state: Chihuahua–Texas, country: MX, zone: transit_corridor, kind: crossing, lat: 31.6, lon: -106.5 }  # [A] plaza, kind, position
+  - { id: 9, key: highway_15_sonora, name: Highway 15 (southern Sonora), state: Sonora, country: MX, zone: transit_corridor, kind: corridor, lat: 27.0, lon: -109.4, trade_bp: 8000 }  # [A] plaza, kind, position, trade
+  - { id: 10, key: ciudad_obregon, name: Ciudad Obregón, state: Sonora, country: MX, zone: transit_corridor, kind: district, lat: 27.5, lon: -109.9, trade_bp: 10000 }  # [A] plaza, kind, position, trade
+  - { id: 11, key: hermosillo, name: Hermosillo, state: Sonora, country: MX, zone: transit_corridor, kind: district, lat: 29.1, lon: -111.0, trade_bp: 15000 }  # [A] plaza, kind, position, trade
+  - { id: 12, key: chihuahua, name: Chihuahua, state: Chihuahua, country: MX, zone: transit_corridor, kind: district, lat: 28.6, lon: -106.1, trade_bp: 15000 }  # [A] plaza, kind, position, trade
+  - { id: 13, key: nogales, name: Nogales crossing, state: Sonora–Arizona, country: MX, zone: transit_corridor, kind: crossing, lat: 31.3, lon: -110.9, trade_bp: 20000 }  # [A] plaza, kind, position, trade
+  - { id: 14, key: agua_prieta, name: Agua Prieta crossing, state: Sonora–Arizona, country: MX, zone: transit_corridor, kind: crossing, lat: 31.3, lon: -109.5, trade_bp: 10000 }  # [A] plaza, kind, position, trade
+  - { id: 15, key: san_luis, name: San Luis Río Colorado crossing, state: Sonora–Arizona, country: MX, zone: transit_corridor, kind: crossing, lat: 32.4, lon: -114.8, trade_bp: 12000 }  # [A] plaza, kind, position, trade
+  - { id: 16, key: ciudad_juarez, name: Ciudad Juárez crossing, state: Chihuahua–Texas, country: MX, zone: transit_corridor, kind: crossing, lat: 31.6, lon: -106.5, trade_bp: 25000 }  # [A] plaza, kind, position, trade
   # --- consumer market: the US Southwest ---
-  - { id: 17, key: interstate_19, name: Interstate 19 (Nogales–Tucson), state: Arizona, country: US, zone: consumer_market, kind: corridor, lat: 31.8, lon: -111.0 }  # [A] plaza, kind, position
-  - { id: 18, key: tucson, name: Tucson, state: Arizona, country: US, zone: consumer_market, kind: district, lat: 32.2, lon: -110.9 }  # [A] plaza, kind, position
-  - { id: 19, key: phoenix_east, name: Phoenix (East Valley), state: Arizona, country: US, zone: consumer_market, kind: district, lat: 33.4, lon: -111.8 }  # [A] plaza, kind, position
-  - { id: 20, key: phoenix_west, name: Phoenix (West Valley), state: Arizona, country: US, zone: consumer_market, kind: district, lat: 33.5, lon: -112.4 }  # [A] plaza, kind, position
-  - { id: 21, key: yuma, name: Yuma, state: Arizona, country: US, zone: consumer_market, kind: district, lat: 32.7, lon: -114.6 }  # [A] plaza, kind, position
-  - { id: 22, key: interstate_10, name: Interstate 10 (Tucson–El Paso), state: New Mexico, country: US, zone: consumer_market, kind: corridor, lat: 32.3, lon: -108.7 }  # [A] plaza, kind, position
-  - { id: 23, key: el_paso, name: El Paso, state: Texas, country: US, zone: consumer_market, kind: district, lat: 31.9, lon: -106.3 }  # [A] plaza, kind, position
-  - { id: 24, key: albuquerque, name: Albuquerque, state: New Mexico, country: US, zone: consumer_market, kind: district, lat: 35.1, lon: -106.6 }  # [A] plaza, kind, position
+  - { id: 17, key: interstate_19, name: Interstate 19 (Nogales–Tucson), state: Arizona, country: US, zone: consumer_market, kind: corridor, lat: 31.8, lon: -111.0, trade_bp: 8000 }  # [A] plaza, kind, position, trade
+  - { id: 18, key: tucson, name: Tucson, state: Arizona, country: US, zone: consumer_market, kind: district, lat: 32.2, lon: -110.9, trade_bp: 12000 }  # [A] plaza, kind, position, trade
+  - { id: 19, key: phoenix_east, name: Phoenix (East Valley), state: Arizona, country: US, zone: consumer_market, kind: district, lat: 33.4, lon: -111.8, trade_bp: 18000 }  # [A] plaza, kind, position, trade
+  - { id: 20, key: phoenix_west, name: Phoenix (West Valley), state: Arizona, country: US, zone: consumer_market, kind: district, lat: 33.5, lon: -112.4, trade_bp: 18000 }  # [A] plaza, kind, position, trade
+  - { id: 21, key: yuma, name: Yuma, state: Arizona, country: US, zone: consumer_market, kind: district, lat: 32.7, lon: -114.6, trade_bp: 8000 }  # [A] plaza, kind, position, trade
+  - { id: 22, key: interstate_10, name: Interstate 10 (Tucson–El Paso), state: New Mexico, country: US, zone: consumer_market, kind: corridor, lat: 32.3, lon: -108.7, trade_bp: 8000 }  # [A] plaza, kind, position, trade
+  - { id: 23, key: el_paso, name: El Paso, state: Texas, country: US, zone: consumer_market, kind: district, lat: 31.9, lon: -106.3, trade_bp: 15000 }  # [A] plaza, kind, position, trade
+  - { id: 24, key: albuquerque, name: Albuquerque, state: New Mexico, country: US, zone: consumer_market, kind: district, lat: 35.1, lon: -106.6, trade_bp: 12000 }  # [A] plaza, kind, position, trade
 
 # Undirected edges that routes will use (PL-0004 section 2), following the main highways.
 edges:

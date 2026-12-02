@@ -18,8 +18,8 @@ Rivals as holders, rival pressure, turf contests and their resolution (PL-M7; ev
    - `balance.yaml` gains a `territory` section:
      - by kind (`district`, `crossing`, `port`, `corridor`): `tax_cents` (a month's yield at full control and the standard tax level, before `trade_bp`), `garrison` (weighted members for full presence) and `pressure_bp` (the standing pressure of a plaza of that kind);
      - the start: `start_plaza`, `start_control_bp`, `start_loyalty_bp`; a claim: `claim_control_bp` (placeholder 1,500) and `claim_loyalty_bp`;
-     - control: `base_bp`, `presence_max_bp`, `spend_max_bp`, `spend_half_x` (spending, as a multiple of the plaza's tax base, that gives half of `spend_max_bp`), `loyalty_span_bp`, `drift_bp` (share of the gap closed each month), `noise_sd_bp`, `contest_below_bp`, `contest_clear_bp`;
-     - loyalty: `base_bp`, `patronage_max_bp`, `patronage_half_x`, `drift_bp`, `noise_sd_bp`;
+     - control: `base_bp`, `presence_max_bp`, `spend_max_bp`, `spend_half_bp` (spending, in basis points of the plaza's tax base, that gives half of `spend_max_bp`), `loyalty_span_bp`, `drift_bp` (share of the gap closed each month), `noise_sd_bp`, `contest_below_bp`, `contest_clear_bp`;
+     - loyalty: `base_bp`, `patronage_max_bp`, `patronage_half_bp`, `drift_bp`, `noise_sd_bp`;
      - `role_weight` by role (enforcer and lookout above couriers and producers; question 3);
      - `tax_levels`: `light`, `standard`, `heavy`, each with a yield factor and a loyalty term (question 4);
      - `contested_yield_bp`: the share of yield a contested plaza still pays.
@@ -43,7 +43,7 @@ Rivals as holders, rival pressure, turf contests and their resolution (PL-M7; ev
 6. **The territory phase** (question 5). A new phase `territory`, registered after `people` (in the `world` slot), so this month's hires, desertions and moves count. First, a claim with no unit working it lapses to unaligned. Then for each held or claimed plaza, in id order:
    - **Control target** `T = clamp(base + presence + spending + loyalty − pressure, 0, 10,000)`:
      - presence = `presence_max_bp × min(1, W / garrison)`, W the sum of the role weights of active members working the plaza;
-     - spending = `spend_max_bp × s / (s + spend_half_x × tax base)`, s the month's upkeep;
+     - spending = `spend_max_bp × s / (s + spend_half_bp × tax base / 10,000)`, s the month's upkeep;
      - loyalty = `loyalty_span_bp × (loyalty − 5,000) / 5,000`;
      - pressure = the kind's `pressure_bp` (PL-M5's heat and PL-M7's rivals add their terms later).
    - **Drift:** control moves by `drift_bp` of the gap to T, plus normal noise of `noise_sd_bp`, clamped 0-10,000.

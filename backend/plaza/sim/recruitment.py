@@ -232,8 +232,9 @@ def policy_pay(balance: Balance, policy: PayPolicy, person: Person) -> Cents:
 class PlazaRecruiting:
     """Plaza's `RecruitingContext[Holder, LedgerEntry, LogItem]` (SC-0015)."""
 
-    def __init__(self, data: GameData) -> None:
+    def __init__(self, data: GameData, home_areas: Mapping[str, str] | None = None) -> None:
         self._data = data
+        self._home_areas = dict(home_areas or {})  # PL-M3a: a recruit's home plaza by zone
         self._balance = data.balance
         self._tables = data.people
         self.keys = HiringKeys(recruiting="charisma")
@@ -431,6 +432,7 @@ class PlazaRecruiting:
         intake: bool,
     ) -> Person:
         zone = state.search_zone(search.id) or self._balance.regions.home
+        home_area = self._home_areas.get(zone) or zone_home_area(self._data, zone)
         return generate_person(
             gen,
             self._tables,
@@ -441,7 +443,7 @@ class PlazaRecruiting:
             person_id=person_id,
             city=zone,
             name_pool=self._balance.members.name_pool,
-            home_area=None,
+            home_area=home_area,
         )
 
     def standing(self, state: Holder, entity_id: int, role: str | None, intake: bool) -> float:
@@ -539,6 +541,12 @@ def _item(
         link_kind=link_kind,
         link_id=link_id,
     )
+
+
+def zone_home_area(data: GameData, zone: str) -> str:
+    """A zone's lowest-id plaza by key: a recruit's home plaza when the organisation holds
+    none there (PL-M3a; no draw)."""
+    return next(p.key for p in data.plazas.plazas if p.zone == zone)
 
 
 def recruit_rank_mix(data: GameData, role: str) -> Mapping[str, float]:
@@ -758,6 +766,9 @@ def recruitment_month(
     data: GameData,
     mentoring: Mapping[int, float] | None = None,
     overhead: Mapping[int, int] | None = None,
+    areas: Mapping[int, str] | None = None,
+    default_area: str | None = None,
+    home_areas: Mapping[str, str] | None = None,
 ) -> MonthOut:
     """The people phase at PL-M1b, in a fixed order (brief sub-task 11): notices end, offers
     resolve, pay follows the policy, payroll; growth, strain and the reveal (PL-M1a); morale
@@ -765,8 +776,13 @@ def recruitment_month(
 
     From PL-M2 (`plaza.sim.org_month`): each member's supervisor sets their growth multiplier
     (`mentoring`, TST 13.5) and coordination overhead adds to their month (`overhead`, basis
-    points; ADR PL-0013). The month's work, which morale's hours term also reads, includes it."""
-    ctx = PlazaRecruiting(data)
+    points; ADR PL-0013). The month's work, which morale's hours term also reads, includes it.
+
+    From PL-M3a (`plaza.sim.org_month`): each member's hours fall in the plaza they work
+    (`areas`, a plaza key by member; a member not listed, such as this month's hire, works
+    `default_area`, the home plaza), and a recruit's home plaza is their region's
+    (`home_areas`, by zone)."""
+    ctx = PlazaRecruiting(data, home_areas)
     h = holder_of(state)
     logs: list[LogItem] = []
     entries: list[LedgerEntry] = []
@@ -784,7 +800,12 @@ def recruitment_month(
 
     staff = {e.person_id for e in h.employments if e.counts_as_staff}
     extra = overhead or {}
-    work = {p.id: work_month(p, data, extra.get(p.id, 0)) for p in h.people if p.id in staff}
+    where = areas or {}
+    work = {
+        p.id: work_month(p, data, extra.get(p.id, 0), where.get(p.id, default_area))
+        for p in h.people
+        if p.id in staff
+    }
     h = people_month(h, h.start_ym, rng, data.people, data.balance, work, mentoring)
 
     h, items = morale_and_departures(

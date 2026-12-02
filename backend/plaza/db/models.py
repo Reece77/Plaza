@@ -368,3 +368,38 @@ class CellLevelRow(Base):
     __tablename__ = "cell_level"
     unit_id: Mapped[int] = mapped_column(Integer, primary_key=True)
     level: Mapped[str] = mapped_column(String(20))  # open, standard or tight
+
+
+# --- Territory (schema v5, PL-M3a): the player's holds and claims, unit assignments and the
+# home plaza. Current state, rewritten each turn and after each action (24 plazas at most).
+
+
+class TerritoryRow(Base):
+    __tablename__ = "territory"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)  # always 1
+    home_plaza_id: Mapped[int] = mapped_column(Integer)
+
+
+class PlazaHoldRow(Base):
+    """A plaza the player holds or claims (an unaligned plaza has no row)."""
+
+    __tablename__ = "plaza_hold"
+    plaza_id: Mapped[int] = mapped_column(Integer, primary_key=True)  # plazas.yaml id
+    holder: Mapped[int] = mapped_column(Integer)  # organisation id
+    claim: Mapped[bool] = mapped_column(Boolean)
+    control_bp: Mapped[int] = mapped_column(Integer)  # 0-10,000
+    loyalty_bp: Mapped[int] = mapped_column(Integer)  # 0-10,000
+    contested: Mapped[bool] = mapped_column(Boolean)
+    tax_level: Mapped[str] = mapped_column(String(20))
+    since_turn: Mapped[int] = mapped_column(Integer)
+    upkeep_cents: Mapped[int] = mapped_column(BigInteger)
+    patronage_cents: Mapped[int] = mapped_column(BigInteger)
+    yield_cents: Mapped[int] = mapped_column(BigInteger)
+    last_change_bp: Mapped[int] = mapped_column(Integer)
+    last_noise_bp: Mapped[int] = mapped_column(Integer)
+
+
+class PlazaAssignmentRow(Base):
+    __tablename__ = "plaza_assignment"
+    unit_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    plaza_id: Mapped[int] = mapped_column(Integer)

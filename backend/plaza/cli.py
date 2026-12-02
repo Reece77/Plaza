@@ -18,6 +18,8 @@ from plaza.sim.members import Members
 from plaza.sim.org_views import organisation_view, seats_view
 from plaza.sim.recruitment import Recruitment, monthly_payroll_cents
 from plaza.sim.state import Organisation, SaveInfo, is_active
+from plaza.sim.territory import pct
+from plaza.sim.territory_views import territory_view
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 
@@ -92,6 +94,7 @@ def inspect(save: str = typer.Option(...)) -> None:
     typer.echo(f"Payroll: {format_money(monthly_payroll_cents(state, org.id))} a month")
     typer.echo(f"Morale: {shown_bands or 'none'}")
     _structure(state)
+    _territory(state)
     typer.echo(f"Status: {state.meta.status}")
 
 
@@ -110,6 +113,23 @@ def _structure(state: CoreState) -> None:
         holder = seat.holder.name if seat.holder is not None else "vacant"
         typer.echo(f"Seat: {seat.label}: {holder}")
     typer.echo(f"Coordination: {view.coordination_bp / 100:.0f}%")
+
+
+def _territory(state: CoreState) -> None:
+    """Plazas held and claimed, with control, loyalty, yield and contested (PL-M3a)."""
+    data = loader.game_data()
+    names = {p.id: p.name for p in data.plazas.plazas}
+    view = territory_view(state, data)
+    ours = [v for v in view.plazas if v.holder == "player"]
+    typer.echo(
+        f"Plazas held: {sum(1 for v in ours if not v.claim)} (home {names[view.home_plaza_id]})"
+    )
+    for v in ours:
+        status = "claim" if v.claim else ("contested" if v.contested else "held")
+        typer.echo(
+            f"Plaza: {names[v.plaza_id]} ({status}; control {pct(v.control_bp or 0)},"
+            f" loyalty {pct(v.loyalty_bp or 0)}, tax {format_money(v.yield_cents)} a month)"
+        )
 
 
 @app.command("saves")

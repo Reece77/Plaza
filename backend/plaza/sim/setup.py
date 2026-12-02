@@ -3,7 +3,8 @@
 The organisation starts with a small dirty-cash stake (debit dirty cash, credit the leader's
 equity, both in the dirty book), an empty clean book, and its members: the leader and the
 breakaway crew (PL-M1a; `plaza.sim.members`), paid at the match policy with starting morale
-(PL-M1b; `plaza.sim.recruitment`).
+(PL-M1b; `plaza.sim.recruitment`). It holds the start plaza; the other plazas are
+unaligned (PL-M3a; `plaza.sim.territory`).
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ from plaza.sim.members import starting_members
 from plaza.sim.recruitment import start_recruitment
 from plaza.sim.state import GAME, PLAYER_ORG_ID, Organisation, SaveInfo, new_state
 from plaza.sim.streams import rng_factory
+from plaza.sim.territory import start_territory
 
 
 @dataclass(frozen=True, slots=True)
@@ -91,6 +93,7 @@ def new_game(
         )
     )
     state = start_recruitment(state, data)  # PL-M1b: the crew's pay and morale
+    state = state.with_sub(start_territory(data, meta.start_turn))  # PL-M3a: the start plaza
     stake = LedgerEntry.transfer(
         turn=meta.start_turn,
         entity_id=PLAYER_ORG_ID,

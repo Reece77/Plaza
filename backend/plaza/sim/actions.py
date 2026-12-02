@@ -17,7 +17,9 @@ An action's draws (a check's tag rolls; Plaza has no tags yet, so none are made)
 `actions`, keyed by the action's sequence number.
 
 PL-M2 adds the structure's and seats' actions (`plaza.sim.org_actions`): the same log, the same
-endpoint, dispatched to their own handlers. They draw nothing.
+endpoint, dispatched to their own handlers. They draw nothing. PL-M3a adds the territory's
+(`plaza.sim.territory_actions`) the same way; after a structure action, a dissolved unit's
+plaza assignment is dropped and a claim it alone worked lapses.
 """
 
 from __future__ import annotations
@@ -52,6 +54,10 @@ from plaza.sim.recruitment import (
     reprice,
 )
 from plaza.sim.state import PLAYER_ORG_ID, is_active
+from plaza.sim.territory import forget_units
+from plaza.sim.territory_actions import REGISTRY as TERRITORY_ACTIONS
+from plaza.sim.territory_actions import TERRITORY_ACTION_TYPES, TerritoryAction
+from plaza.sim.territory_actions import apply_action as apply_territory_action
 
 
 @dataclass(frozen=True, slots=True)
@@ -129,6 +135,7 @@ type Action = (
     | Promote
     | ChangeRole
     | OrgAction  # PL-M2
+    | TerritoryAction  # PL-M3a
 )
 
 ACTION_KINDS: Final = (
@@ -142,6 +149,7 @@ ACTION_KINDS: Final = (
     "promote",
     "change_role",
     *ORG_ACTIONS.kinds,  # PL-M2
+    *TERRITORY_ACTIONS.kinds,  # PL-M3a
 )
 
 
@@ -170,7 +178,12 @@ def apply_action(
     if not is_active(state):
         raise GameOverError("the campaign has ended")
     if isinstance(action, ORG_ACTION_TYPES):  # PL-M2: structure and seats
-        return ActionResult(apply_org_action(state, action, data))
+        reorganised = apply_org_action(state, action, data)
+        reorganised, lapsed = forget_units(reorganised, data)  # PL-M3a: a dissolved unit's plaza
+        return ActionResult(reorganised, log=lapsed)
+    if isinstance(action, TERRITORY_ACTION_TYPES):  # PL-M3a: territory
+        claimed, items = apply_territory_action(state, action, data)
+        return ActionResult(claimed, log=items)
     ctx = PlazaRecruiting(data)
     h = holder_of(state)
 

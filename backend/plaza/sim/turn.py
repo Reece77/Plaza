@@ -26,9 +26,16 @@ from plaza.sim.errors import GameOverError
 from plaza.sim.interfaces import CashKpis, CoordinationKpi, MembersKpi, PayrollKpi
 from plaza.sim.org_month import people_and_org_month
 from plaza.sim.state import CAMPAIGN_COMPLETE, PLAYER_ORG_ID, SaveInfo, is_active, last_turn
+from plaza.sim.structure import org_view
+from plaza.sim.territory import TerritoryKpis, territory_month
 
 # The month-end KPI providers; `CashKpis` reads the closing balances (sim-core 0.4).
-KPI_PROVIDERS: Final[tuple[AnyKpiProvider, ...]] = (CashKpis(), MembersKpi(), PayrollKpi())
+KPI_PROVIDERS: Final[tuple[AnyKpiProvider, ...]] = (
+    CashKpis(),
+    MembersKpi(),
+    PayrollKpi(),
+    TerritoryKpis(),  # PL-M3a
+)
 
 
 def world_and_policy_shocks(ctx: TurnContext) -> TurnContext:
@@ -81,6 +88,17 @@ def people(ctx: TurnContext) -> TurnContext:
     return ctx.with_state(out.state).post(*out.entries).log(*out.log)
 
 
+def territory(ctx: TurnContext) -> TurnContext:
+    """9b. Territory (PL-M3a; Reece's decision 5, PL-0002 amended): claims no unit works
+    lapse; each held or claimed plaza's control and loyalty drift (stream `plaza`); claims
+    are won and plazas contested or secured; plaza tax, upkeep and patronage post to the dirty
+    book. After `people`, so the month's hires, desertions and moves count."""
+    data = ctx.data
+    assert isinstance(data, GameData)
+    out = territory_month(ctx.state, ctx.rng, data, org_view(ctx.state))
+    return ctx.with_state(out.state).post(*out.entries).log(*out.log)
+
+
 def council(ctx: TurnContext) -> TurnContext:
     """10. The council's confidence; its meeting each December (PL-M6)."""
     return ctx
@@ -117,10 +135,19 @@ PHASES: Final[tuple[tuple[str, str, Phase], ...]] = (
 )
 
 
+# Phases added after PL-0002's twelve, each placed by its neighbours (SC-0005):
+# (slot, phase, function, after).
+EXTRA_PHASES: Final[tuple[tuple[str, str, Phase, tuple[str, ...]], ...]] = (
+    ("world", "territory", territory, ("people",)),  # PL-M3a (Reece's decision 5)
+)
+
+
 def phase_registry() -> PhaseRegistry:
     reg = PhaseRegistry()
     for slot, name, fn in PHASES:
         reg.register(slot, name, fn)
+    for slot, name, fn, after in EXTRA_PHASES:
+        reg.register(slot, name, fn, after=after)
     reg.freeze()
     return reg
 
