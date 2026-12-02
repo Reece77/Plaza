@@ -92,9 +92,9 @@ Rivals as holders, rival pressure, turf contests and their resolution (PL-M7; ev
 - [x] Members' familiarity grows in the plaza they work; no earlier draw moved (seeded test against `main`). *Met: `test_familiarity_grows_where_a_member_works`, `test_hours_fall_in_the_plaza_worked`, `test_appending_the_plazas_as_areas_moves_no_earlier_draw`, and the 360-month comparison with `main` on seeds 1-3 (decision 11).*
 - [x] Explain for control and yield sums to the values shown and reveals no hidden value. *Met: `test_explain_control_adds_up_to_the_target`, `test_explain_yield_multiplies_to_the_yield`, the API test, and the full API dump test with the map and both Explain endpoints.*
 - [x] The interface report is written as `docs/reports/PL-M3a-core-interfaces.md`. *Met.*
-- [ ] Turn time over 360 months with recruitment and territory is measured and recorded.
+- [x] Turn time over 360 months with recruitment and territory is measured and recorded. *Met: decision 18.*
 - [x] At the merge, the amended design-pack sections (PL-0002, PL-0003 §6, PL-0009 row 33, spec §4.1 and §9) are copied from the Claude docs, `test_design_pack.py`'s hashes updated, with a CHANGELOG line. *Met: read from the Claude docs on 2026-12-02 (ADR doc rev 11, spec rev 5); decision 16.*
-- [ ] `make check`, `make e2e` and CI's `check`, `e2e` and `determinism` green; golden snapshots and the state cache re-recorded once with a CHANGELOG line.
+- [x] `make check`, `make e2e` and CI's `check`, `e2e` and `determinism` green; golden snapshots and the state cache re-recorded once with a CHANGELOG line. *Met: locally and on PR #7 (`check`, `e2e`, `golden`, the determinism job).*
 - [ ] Merged through a pull request with `Milestone-Tag: pl-m3a-done`.
 
 ## Manual check (Reece)
@@ -182,3 +182,27 @@ Defaults 2-8 accepted as written. Question 1 amended: assigning a crew or cell t
     - Your proposed PL-0012 in the ADR document is still not copied.
     - The spec's Claude doc also carries a §5.1 amendment note (added at its rev 4, at PL-M1a's brief) that the PL-M1a copy never picked up. I have not copied it, because you named §4.1 and §9 only. Tell me if you want it.
 17. **Front end.** The map colours plazas by holder (green yours, amber a claim, grey unaligned); the zone moves to the panel's badge. Control is a ring around the marker, and a contested plaza gets a dashed red ring. The panel opens on the first plaza by id, as before, so PL-M0b's keyboard test holds.
+18. **Turn time** (Reece's request). Seed 1 was played for 360 months through the save, one transaction a turn. A recruitment search was kept open up to 60 members; every recruit was met and offered their ask; each January a new crew of the newest root members claimed a plaza next to one held. Only `run_turn` was timed.
+
+    | Years | Members | Plazas held | Mean turn |
+    | --- | --- | --- | --- |
+    | 1 | 15 | 1 | 134 ms |
+    | 5 | 37 | 5 | 742 ms |
+    | 10 | 56 | 10 | 1.51 s |
+    | 20 | 60 | 18 | 2.56 s |
+    | 30 | 60 | 21 | 4.11 s |
+
+    Over the whole run, the mean turn was 2.05 s, p95 3.86 s, max 5.87 s, and the total 737 s. 23 crews formed.
+
+    **Where the time goes** (cProfile of the year-30 turn):
+    - The pure simulation takes 34 ms, of which territory is 5 ms.
+    - Persistence takes the rest. `write_members` (5.5 s of 7.1 s under the profiler) rewrites every person on record each turn, and so does `load_members` (1.2 s). By year 30 that is 543 people for 60 members: recruits who were never hired stay on record (PL-M1b's own follow-up).
+    - PL-M3a's familiarity makes it worse. The 24 plaza values and their peaks are 26,064 of 41,811 attribute rows, and the plaza reveal records are 13,032 of 26,607.
+    - Turn time therefore grows with the people ever on record, not with headcount or territory.
+
+    Plaza has no turn-time budget yet. Making the people write proportional to what changed is a follow-up for persistence (below), and was not built here.
+19. **Follow-ups.**
+    - Write only the people rows that changed each turn, or prune recruits never hired (PL-M1b's follow-up, now urgent: about 4 s a turn by year 30).
+    - Territory effects (`EffectType`) when PL-M5 and PL-M7 bring seizures and conflict.
+    - The spec's §5.1 amendment note, if you want it copied (decision 16).
+    - sim-core 1.0 notes: hiring's hours coupling and `AreaContext` data (the interface report).
