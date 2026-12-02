@@ -12,8 +12,13 @@ from simcore_db.migrate import Migrator
 from simcore_db.session import make_engine
 
 from plaza.config import SQLITE_SYNC_ENV
+from plaza.db import saves
 from plaza.db.models import Base
 from plaza.db.saves import MIGRATIONS_DIR, MIGRATOR, SAVE_SUFFIX
+from plaza.sim.data_models import GameData
+from plaza.sim.members import Members
+from plaza.sim.territory_state import Territory
+from tests.support import make_save
 
 
 def _script() -> ScriptDirectory:
@@ -53,3 +58,30 @@ def test_downgrade_to_base_and_up_again(tmp_path: Path) -> None:
     assert migrator.current_revision(path) is None
     migrator.ensure_current(path)
     assert migrator.current_revision(path) == migrator.head_revision()
+
+
+def test_a_save_from_before_territory_is_brought_forward(save_dir: Path, data: GameData) -> None:
+    """PL-M3a's 0005: a save made at schema v4 holds the start plaza, its members gain
+    familiarity with every plaza (home at the rank's middle) and reveal records for it, and
+    it loads and plays on."""
+    path = make_save(save_dir, data)
+    saves.run_turn(path, data)
+    MIGRATOR.downgrade(path, "0004_structure")
+    MIGRATOR.forget(path)
+    MIGRATOR.ensure_current(path)
+    state, _ = saves.read_state(path)
+    terr = state.sub(Territory)
+    start = data.plazas.plaza(data.balance.territory.start_plaza)
+    assert start is not None and terr.home_plaza_id == start.id
+    assert [h.plaza_id for h in terr.holds] == [start.id] and terr.holds[0].held
+    members = state.sub(Members)
+    keys = data.people.area_keys
+    for person in members.people:
+        assert tuple(k for k, _ in person.familiarity.items) == keys
+        span = data.balance.people.levels[person.level].home_familiarity
+        assert span is not None
+        assert person.familiarity[start.key] == (span.lo + span.hi) / 2
+    for reveal in members.reveals:
+        fam = [k for k, _ in reveal.attributes if k.startswith("fam:")]
+        assert fam == [f"fam:{k}" for k in keys]
+    saves.run_turn(path, data)  # plays on

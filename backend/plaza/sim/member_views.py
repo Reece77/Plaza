@@ -10,12 +10,12 @@ potential ability and portability have no field in any view (`view()` refuses on
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from simcore.kernel.calendar import MONTHS_PER_YEAR
 from simcore.kernel.hidden import view
 from simcore.people.formulas import potential_phrase
-from simcore.people.models import PA_KEY, Person, RevealState
+from simcore.people.models import PA_KEY, Person, RevealState, fam_key
 from simcore.people.reveal import revealed_range, shown_rating
 
 from plaza.sim.data_models import GameData
@@ -71,6 +71,7 @@ class MemberDetailView:
     summary: MemberSummaryView
     skills: tuple[AttrRangeView, ...]  # in skills.yaml order
     personality: tuple[AttrRangeView, ...]  # in personality.yaml order
+    familiarity: tuple[AttrRangeView, ...]  # PL-M3a: each plaza, in id order (key: the plaza's)
     potential: str  # a phrase ("good", "decent to excellent"), never a number
     interests: tuple[str, ...]  # labels; empty until the profile is revealed
     work_style: str | None  # label; None until the profile is revealed
@@ -203,6 +204,10 @@ def detail_view(
         summary=summary_view(members, observer_id, person_id, turn, data, recruitment),
         skills=skills,
         personality=_personality(person, reveal, data),
+        familiarity=tuple(
+            replace(_range(person, reveal, fam_key(p.key), p.name, "familiarity"), key=p.key)
+            for p in data.plazas.plazas
+        ),
         potential=potential_phrase(lo, hi, data.balance.reveal.pa_phrase_bounds),
         interests=tuple(interest_labels[k] for k in person.interests) if profile else (),
         work_style=style_labels[person.work_style] if profile else None,

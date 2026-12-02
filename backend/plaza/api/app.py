@@ -40,8 +40,10 @@ from plaza.sim.errors import (
     InvalidLeaderAgeError,
     InvalidSaveNameError,
     PersonNotFoundError,
+    PlazaNotFoundError,
     SaveExistsError,
     SaveNotFoundError,
+    TerritoryRuleError,
     UnknownBackgroundError,
     UnknownDifficultyError,
     UnknownKpiError,
@@ -57,6 +59,7 @@ from plaza.sim.member_views import (
 from plaza.sim.members import Members
 from plaza.sim.recruitment import Recruitment, monthly_payroll_cents
 from plaza.sim.state import PLAYER_ORG_ID, Organisation, SaveInfo, is_active, last_turn
+from plaza.sim.territory import TerritoryKpis
 from plaza.sim.territory_views import territory_view
 
 _STATUS: dict[type[SimError], int] = {
@@ -71,6 +74,8 @@ _STATUS: dict[type[SimError], int] = {
     UnknownBackgroundError: 400,
     InvalidLeaderAgeError: 400,
     PersonNotFoundError: 404,
+    PlazaNotFoundError: 404,  # PL-M3a
+    TerritoryRuleError: 400,
     UnknownCandidateError: 404,
     UnknownOfferError: 404,
     UnknownSearchError: 404,
@@ -140,6 +145,9 @@ class StateOut(BaseModel):
     clean_cash_cents: int
     members: int
     payroll_cents: int  # the month's pay bill (PL-M1b)
+    plazas_held: int  # PL-M3a: held plazas (claims not counted)
+    plazas_contested: int  # PL-M3a: held plazas contested
+    plaza_tax_cents: int  # PL-M3a: last month's plaza tax
     status: Literal["active", "campaign_complete"]
 
 
@@ -182,6 +190,7 @@ class MemberDetailOut(BaseModel):
     summary: MemberSummaryOut
     skills: list[AttrRangeOut]
     personality: list[AttrRangeOut]
+    familiarity: list[AttrRangeOut]  # PL-M3a: each plaza's, key the plaza's, label its name
     potential: str
     interests: list[str]
     work_style: str | None
@@ -273,6 +282,7 @@ def _state(slug: str) -> StateOut:
     start = state.meta.start_ym
     dirty, clean = cash(balances, org.id)
     status = state.meta.status
+    territory = TerritoryKpis().kpis(state, org.id)  # PL-M3a
     return StateOut(
         slug=slug,
         org_name=org.name,
@@ -288,6 +298,9 @@ def _state(slug: str) -> StateOut:
         clean_cash_cents=clean,
         members=len(state.sub(Members).active_ids(org.id)),
         payroll_cents=monthly_payroll_cents(state, org.id),
+        plazas_held=int(territory["plazas_held"] or 0),
+        plazas_contested=int(territory["plazas_contested"] or 0),
+        plaza_tax_cents=int(territory["plaza_tax_cents"] or 0),
         status="campaign_complete" if status == "campaign_complete" else "active",
     )
 
@@ -559,6 +572,7 @@ def create_app() -> FastAPI:
             summary=_summary(v.summary, start),
             skills=[_range(r) for r in v.skills],
             personality=[_range(r) for r in v.personality],
+            familiarity=[_range(r) for r in v.familiarity],  # PL-M3a
             potential=v.potential,
             interests=list(v.interests),
             work_style=v.work_style,

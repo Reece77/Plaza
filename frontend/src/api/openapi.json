@@ -252,7 +252,7 @@
     "/api/saves/{slug}/map": {
       "get": {
         "summary": "Get Map",
-        "description": "The territory map: zones, plazas and edges (read-only).",
+        "description": "The territory map: zones, plazas and edges, each plaza's holder, control, loyalty,\ncontested status, yield, spending and units (PL-M3a).",
         "operationId": "getMap",
         "parameters": [
           {
@@ -695,6 +695,98 @@
         }
       }
     },
+    "/api/saves/{slug}/plazas/{plaza_id}/explain/{what}": {
+      "get": {
+        "summary": "Explain Plaza",
+        "description": "Explain a held or claimed plaza's control (the target's terms) or its yield.",
+        "operationId": "explainPlaza",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "plaza_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Plaza Id"
+            }
+          },
+          {
+            "name": "what",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "control",
+                "yield"
+              ],
+              "type": "string",
+              "title": "What"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlazaExplainOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/llm": {
       "get": {
         "summary": "Get Llm",
@@ -1067,6 +1159,21 @@
                   },
                   {
                     "$ref": "#/components/schemas/ClosePlanIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AssignUnitIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ReleasePlazaIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetPlazaSpendingIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetTaxLevelIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetHomePlazaIn"
                   }
                 ],
                 "discriminator": {
@@ -1091,7 +1198,12 @@
                     "vacate_seat": "#/components/schemas/VacateSeatIn",
                     "set_authority": "#/components/schemas/SetAuthorityIn",
                     "open_plan": "#/components/schemas/OpenPlanIn",
-                    "close_plan": "#/components/schemas/ClosePlanIn"
+                    "close_plan": "#/components/schemas/ClosePlanIn",
+                    "assign_unit": "#/components/schemas/AssignUnitIn",
+                    "release_plaza": "#/components/schemas/ReleasePlazaIn",
+                    "set_plaza_spending": "#/components/schemas/SetPlazaSpendingIn",
+                    "set_tax_level": "#/components/schemas/SetTaxLevelIn",
+                    "set_home_plaza": "#/components/schemas/SetHomePlazaIn"
                   }
                 },
                 "title": "Body"
@@ -1195,6 +1307,37 @@
           "person_id"
         ],
         "title": "AppointSeatIn"
+      },
+      "AssignUnitIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "assign_unit",
+            "title": "Kind"
+          },
+          "unit_id": {
+            "type": "integer",
+            "title": "Unit Id"
+          },
+          "plaza_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plaza Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "unit_id",
+          "plaza_id"
+        ],
+        "title": "AssignUnitIn"
       },
       "AttrRangeOut": {
         "properties": {
@@ -1418,39 +1561,6 @@
         ],
         "title": "EventOut"
       },
-      "ExplainLineOut": {
-        "properties": {
-          "turn": {
-            "type": "integer",
-            "title": "Turn"
-          },
-          "date_label": {
-            "type": "string",
-            "title": "Date Label"
-          },
-          "book": {
-            "type": "string",
-            "title": "Book"
-          },
-          "memo": {
-            "type": "string",
-            "title": "Memo"
-          },
-          "amount_cents": {
-            "type": "integer",
-            "title": "Amount Cents"
-          }
-        },
-        "type": "object",
-        "required": [
-          "turn",
-          "date_label",
-          "book",
-          "memo",
-          "amount_cents"
-        ],
-        "title": "ExplainLineOut"
-      },
       "ExplainOut": {
         "properties": {
           "kpi": {
@@ -1467,7 +1577,7 @@
           },
           "lines": {
             "items": {
-              "$ref": "#/components/schemas/ExplainLineOut"
+              "$ref": "#/components/schemas/plaza__api__app__ExplainLineOut"
             },
             "type": "array",
             "title": "Lines"
@@ -1758,13 +1868,36 @@
             },
             "type": "array",
             "title": "Edges"
+          },
+          "home_plaza_id": {
+            "type": "integer",
+            "title": "Home Plaza Id"
+          },
+          "tax_levels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tax Levels"
+          },
+          "max_upkeep_cents": {
+            "type": "integer",
+            "title": "Max Upkeep Cents"
+          },
+          "max_patronage_cents": {
+            "type": "integer",
+            "title": "Max Patronage Cents"
           }
         },
         "type": "object",
         "required": [
           "zones",
           "plazas",
-          "edges"
+          "edges",
+          "home_plaza_id",
+          "tax_levels",
+          "max_upkeep_cents",
+          "max_patronage_cents"
         ],
         "title": "MapOut"
       },
@@ -1812,6 +1945,115 @@
             },
             "type": "array",
             "title": "Neighbours"
+          },
+          "holder": {
+            "type": "string",
+            "enum": [
+              "player",
+              "unaligned"
+            ],
+            "title": "Holder"
+          },
+          "claim": {
+            "type": "boolean",
+            "title": "Claim"
+          },
+          "contested": {
+            "type": "boolean",
+            "title": "Contested"
+          },
+          "control_bp": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Control Bp"
+          },
+          "control_target_bp": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Control Target Bp"
+          },
+          "loyalty_bp": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loyalty Bp"
+          },
+          "tax_level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tax Level"
+          },
+          "yield_cents": {
+            "type": "integer",
+            "title": "Yield Cents"
+          },
+          "upkeep_cents": {
+            "type": "integer",
+            "title": "Upkeep Cents"
+          },
+          "patronage_cents": {
+            "type": "integer",
+            "title": "Patronage Cents"
+          },
+          "unit_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Unit Ids"
+          },
+          "members": {
+            "type": "integer",
+            "title": "Members"
+          },
+          "can_claim": {
+            "type": "boolean",
+            "title": "Can Claim"
+          },
+          "months_to_held_lo": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Months To Held Lo"
+          },
+          "months_to_held_hi": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Months To Held Hi"
           }
         },
         "type": "object",
@@ -1825,7 +2067,22 @@
           "kind",
           "lat",
           "lon",
-          "neighbours"
+          "neighbours",
+          "holder",
+          "claim",
+          "contested",
+          "control_bp",
+          "control_target_bp",
+          "loyalty_bp",
+          "tax_level",
+          "yield_cents",
+          "upkeep_cents",
+          "patronage_cents",
+          "unit_ids",
+          "members",
+          "can_claim",
+          "months_to_held_lo",
+          "months_to_held_hi"
         ],
         "title": "MapPlazaOut"
       },
@@ -1885,6 +2142,13 @@
             "type": "array",
             "title": "Personality"
           },
+          "familiarity": {
+            "items": {
+              "$ref": "#/components/schemas/AttrRangeOut"
+            },
+            "type": "array",
+            "title": "Familiarity"
+          },
           "potential": {
             "type": "string",
             "title": "Potential"
@@ -1920,6 +2184,7 @@
           "summary",
           "skills",
           "personality",
+          "familiarity",
           "potential",
           "interests",
           "work_style",
@@ -2597,6 +2862,21 @@
           "overhead_bp": {
             "type": "integer",
             "title": "Overhead Bp"
+          },
+          "plaza_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plaza Id"
+          },
+          "plaza_exposure_bp": {
+            "type": "integer",
+            "title": "Plaza Exposure Bp"
           }
         },
         "type": "object",
@@ -2609,7 +2889,9 @@
           "unit_id",
           "supervisor_id",
           "exposure_bp",
-          "overhead_bp"
+          "overhead_bp",
+          "plaza_id",
+          "plaza_exposure_bp"
         ],
         "title": "PlacementOut"
       },
@@ -2699,6 +2981,60 @@
           "last_activity"
         ],
         "title": "PlanOut"
+      },
+      "PlazaExplainOut": {
+        "properties": {
+          "plaza_id": {
+            "type": "integer",
+            "title": "Plaza Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "control",
+              "yield"
+            ],
+            "title": "Kind"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "bp",
+              "cents",
+              "count",
+              "months"
+            ],
+            "title": "Unit"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/plaza__api__territory_routes__ExplainLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/plaza__api__territory_routes__ExplainLineOut"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plaza_id",
+          "kind",
+          "total",
+          "unit",
+          "lines",
+          "notes"
+        ],
+        "title": "PlazaExplainOut"
       },
       "PoolOut": {
         "properties": {
@@ -3076,6 +3412,25 @@
         ],
         "title": "RegionOut"
       },
+      "ReleasePlazaIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "release_plaza",
+            "title": "Kind"
+          },
+          "plaza_id": {
+            "type": "integer",
+            "title": "Plaza Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "plaza_id"
+        ],
+        "title": "ReleasePlazaIn"
+      },
       "RenameUnitIn": {
         "properties": {
           "kind": {
@@ -3306,6 +3661,25 @@
         ],
         "title": "SetCompartmentIn"
       },
+      "SetHomePlazaIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "set_home_plaza",
+            "title": "Kind"
+          },
+          "plaza_id": {
+            "type": "integer",
+            "title": "Plaza Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "plaza_id"
+        ],
+        "title": "SetHomePlazaIn"
+      },
       "SetPayPolicyIn": {
         "properties": {
           "kind": {
@@ -3334,6 +3708,59 @@
           "mode"
         ],
         "title": "SetPayPolicyIn"
+      },
+      "SetPlazaSpendingIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "set_plaza_spending",
+            "title": "Kind"
+          },
+          "plaza_id": {
+            "type": "integer",
+            "title": "Plaza Id"
+          },
+          "upkeep_cents": {
+            "type": "integer",
+            "title": "Upkeep Cents"
+          },
+          "patronage_cents": {
+            "type": "integer",
+            "title": "Patronage Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "plaza_id",
+          "upkeep_cents",
+          "patronage_cents"
+        ],
+        "title": "SetPlazaSpendingIn"
+      },
+      "SetTaxLevelIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "set_tax_level",
+            "title": "Kind"
+          },
+          "plaza_id": {
+            "type": "integer",
+            "title": "Plaza Id"
+          },
+          "level": {
+            "type": "string",
+            "title": "Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "plaza_id",
+          "level"
+        ],
+        "title": "SetTaxLevelIn"
       },
       "SetUnitLeaderIn": {
         "properties": {
@@ -3424,6 +3851,18 @@
             "type": "integer",
             "title": "Payroll Cents"
           },
+          "plazas_held": {
+            "type": "integer",
+            "title": "Plazas Held"
+          },
+          "plazas_contested": {
+            "type": "integer",
+            "title": "Plazas Contested"
+          },
+          "plaza_tax_cents": {
+            "type": "integer",
+            "title": "Plaza Tax Cents"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -3449,6 +3888,9 @@
           "clean_cash_cents",
           "members",
           "payroll_cents",
+          "plazas_held",
+          "plazas_contested",
+          "plaza_tax_cents",
           "status"
         ],
         "title": "StateOut"
@@ -3577,6 +4019,17 @@
           "overhead_bp": {
             "type": "integer",
             "title": "Overhead Bp"
+          },
+          "plaza_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plaza Id"
           }
         },
         "type": "object",
@@ -3591,7 +4044,8 @@
           "level",
           "member_ids",
           "exposure_bp",
-          "overhead_bp"
+          "overhead_bp",
+          "plaza_id"
         ],
         "title": "UnitOut"
       },
@@ -3673,6 +4127,39 @@
         ],
         "title": "WithdrawOfferIn"
       },
+      "plaza__api__app__ExplainLineOut": {
+        "properties": {
+          "turn": {
+            "type": "integer",
+            "title": "Turn"
+          },
+          "date_label": {
+            "type": "string",
+            "title": "Date Label"
+          },
+          "book": {
+            "type": "string",
+            "title": "Book"
+          },
+          "memo": {
+            "type": "string",
+            "title": "Memo"
+          },
+          "amount_cents": {
+            "type": "integer",
+            "title": "Amount Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "turn",
+          "date_label",
+          "book",
+          "memo",
+          "amount_cents"
+        ],
+        "title": "ExplainLineOut"
+      },
       "plaza__api__app__OptionOut": {
         "properties": {
           "id": {
@@ -3718,6 +4205,35 @@
           "label"
         ],
         "title": "OptionOut"
+      },
+      "plaza__api__territory_routes__ExplainLineOut": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "integer",
+            "title": "Value"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "bp",
+              "cents",
+              "count",
+              "months"
+            ],
+            "title": "Unit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "value",
+          "unit"
+        ],
+        "title": "ExplainLineOut"
       }
     }
   }

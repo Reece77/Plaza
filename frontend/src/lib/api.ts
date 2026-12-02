@@ -61,6 +61,8 @@ export function useAdvance(slug: string) {
       void client.invalidateQueries({ queryKey: ['recruitment', slug] });
       void client.invalidateQueries({ queryKey: ['organisation', slug] });
       void client.invalidateQueries({ queryKey: ['seats', slug] });
+      void client.invalidateQueries({ queryKey: ['map', slug] }); // PL-M3a
+      void client.invalidateQueries({ queryKey: ['plaza-explain', slug] });
       void client.invalidateQueries({ queryKey: ['saves'] });
     },
   });
@@ -92,13 +94,53 @@ export function useSaveLlmSettings() {
 export type MapData = Schemas['MapOut'];
 export type MapPlaza = Schemas['MapPlazaOut'];
 
-/** The territory map (PL-M0b): static data now, so it is fetched once per save. */
+/** The territory map: the plazas and edges (PL-M0b) with each plaza's holder and values
+ * (PL-M3a), so it is fetched again after every month and action. */
 export const useMap = (slug: string) =>
   useQuery({
     queryKey: ['map', slug],
-    staleTime: Infinity,
     queryFn: async () =>
       unwrap(await api.GET('/api/saves/{slug}/map', { params: { path: { slug } } })),
+  });
+
+// PL-M3a: territory actions (the same immediate-action endpoint) and a plaza's Explain.
+export type PlazaExplain = Schemas['PlazaExplainOut'];
+export type PlazaExplainKind = 'control' | 'yield';
+export type TerritoryActionBody =
+  | Schemas['AssignUnitIn']
+  | Schemas['ReleasePlazaIn']
+  | Schemas['SetPlazaSpendingIn']
+  | Schemas['SetTaxLevelIn']
+  | Schemas['SetHomePlazaIn'];
+
+export function useTerritoryAction(slug: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: TerritoryActionBody) =>
+      unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
+    onSettled: () => {
+      for (const key of ['map', 'plaza-explain', 'organisation', 'state']) {
+        void client.invalidateQueries({ queryKey: [key, slug] });
+      }
+    },
+  });
+}
+
+export const usePlazaExplain = (
+  slug: string,
+  plazaId: number,
+  what: PlazaExplainKind,
+  enabled: boolean,
+) =>
+  useQuery({
+    queryKey: ['plaza-explain', slug, plazaId, what],
+    enabled,
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/api/saves/{slug}/plazas/{plaza_id}/explain/{what}', {
+          params: { path: { slug, plaza_id: plazaId, what } },
+        }),
+      ),
   });
 
 // PL-M1a: the members, as the organisation knows them (revealed ranges only).
@@ -170,7 +212,15 @@ export function useAct(slug: string) {
     mutationFn: async (body: ActionBody) =>
       unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
     onSettled: () => {
-      for (const key of ['recruitment', 'people', 'state', 'offer-hint', 'organisation', 'seats']) {
+      for (const key of [
+        'recruitment',
+        'people',
+        'state',
+        'offer-hint',
+        'organisation',
+        'seats',
+        'map',
+      ]) {
         void client.invalidateQueries({ queryKey: [key, slug] });
       }
     },
@@ -217,7 +267,7 @@ export function useOrgAction(slug: string) {
     mutationFn: async (body: OrgActionBody) =>
       unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
     onSettled: () => {
-      for (const key of ['organisation', 'seats', 'people', 'state']) {
+      for (const key of ['organisation', 'seats', 'people', 'state', 'map']) {
         void client.invalidateQueries({ queryKey: [key, slug] });
       }
     },
