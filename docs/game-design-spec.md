@@ -57,7 +57,7 @@ The campaign ends in December 2035 (v1 balance targets stop at December 2016). S
 
 ### 4.1 Turn pipeline (PL-0002)
 
-World and policy shocks → agency → rivals → production → logistics → markets and sales → laundering → heat → people (morale, growth, informants) → council → events → snapshot. December adds the council meeting, tribute settlement, the agency's budget and rivals' yearly decisions.
+World and policy shocks → agency → rivals → production → logistics → markets and sales → laundering → heat → people (morale, growth, informants) → territory → council → events → snapshot. December adds the council meeting, tribute settlement, the agency's budget and rivals' yearly decisions.
 
 ### 4.2 What the player does in a month
 
@@ -168,6 +168,8 @@ Control drifts toward a target from presence, spending, loyalty and rival pressu
 ### 9.3 Local loyalty
 
 Patronage spending and restraint raise it; violence outcomes and seizures lower it. Low loyalty feeds informants and the press.
+
+*Amended 2026-12-01 (Reece, at PL-M3a's brief):* each plaza has a **tax level** (light 60%, standard 100%, heavy 140% of its yield); light raises local loyalty and heavy lowers it. Presence counts members working a plaza by role weight, not skill, so Explain never exposes a hidden value; security skill enters with conflict strength (PL-M7). Members with no assignment work the home plaza. Before rivals exist (PL-M7), an unaligned plaza next to one held can be **claimed** by assigning a crew or cell: it starts contested at low control and becomes held only once control crosses the threshold, paying upkeep meanwhile; a held plaza cannot be lost until PL-M7. The default start plaza is a low-trade district in the producing region.
 
 ### 9.4 Contests
 

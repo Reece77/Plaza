@@ -48,3 +48,16 @@ class InvalidLeaderAgeError(SimError):
 
 class PersonNotFoundError(NotFoundError):
     code = "person_not_found"
+
+
+class PlazaNotFoundError(NotFoundError):
+    """No plaza with that id on the map (PL-M3a)."""
+
+    code = "plaza_not_found"
+
+
+class TerritoryRuleError(SimError):
+    """A territory action breaks a rule: a claim with no held neighbour, releasing the home
+    plaza, a region assigned to one plaza (PL-M3a)."""
+
+    code = "territory_rule"

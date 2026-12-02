@@ -81,6 +81,21 @@ export function OverviewScreen() {
             Of each month not lost to secrecy and depth
           </Text>
         </Card>
+        <Card withBorder miw={200}>
+          <Text c="dimmed" size="sm">
+            Territory
+          </Text>
+          <Text size="xl" fw={600} className="tst-num" data-testid="plazas-held">
+            {g.plazas_held} held
+          </Text>
+          <Text
+            size="xs"
+            c={g.plazas_contested > 0 ? 'red' : 'dimmed'}
+            data-testid="plazas-contested"
+          >
+            {g.plazas_contested} contested · {formatMoney(g.plaza_tax_cents)} tax a month
+          </Text>
+        </Card>
       </Group>
       <Group mt="lg">
         <Button

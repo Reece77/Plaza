@@ -20,7 +20,7 @@
 | `war` | 30 | `(war_id,)` | Conflict resolution draws (PL-0010) | PL-M7 |
 | `supplier` | 31 | `(supplier_id,)` | Delivery and betrayal draws | PL-M3b |
 | `council_vote` | 32 | `(vote_id, person_id)` | Each plaza holder's vote noise | PL-M6 |
-| `recruit_pool` | 33 | `(region, search_id)` | Regional recruitment pools | PL-M1b |
+| `recruit_pool` | 33 | `(search_id, n) (amended 2026-12-01: sim-core's batch key; a search's region is fixed when it opens)` | Regional recruitment pools | PL-M1b |
 | `org_gen` | 34 | `(org_index,)` | Generated rival organisations at creation | PL-M7 |
 | `price` | 35 | `(market, product)` | Price walk after 2025 | PL-M3b |
 | `policy` | 36 | `(year,)` | Seeded policy and enforcement shocks after 2025 | v2 |

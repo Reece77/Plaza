@@ -7,6 +7,9 @@ M_growth as sim-core's `mentoring` map and the overhead as extra hours (ADR PL-0
 it, the recruitment plans' delegates work their plans (`plaza.sim.delegation`; this month's
 hires join their plans' units first), and the month's reorganisation nudges are added to each
 member's morale (sim-core's `nudged_morale`, TST 13.7; Reece's decision 6) and cleared.
+
+From PL-M3a each member's hours fall in the plaza they work (`plaza.sim.territory`), so their
+familiarity grows there, and a recruit's home plaza is the organisation's in their region.
 """
 
 from __future__ import annotations
@@ -30,6 +33,7 @@ from plaza.sim.structure import (
     staff,
     tidy,
 )
+from plaza.sim.territory import home_areas_by_zone, plaza_key_of_members
 
 
 def apply_nudges(state: CoreState) -> CoreState:
@@ -55,7 +59,17 @@ def people_and_org_month(state: CoreState, rng: RngFactory, data: GameData) -> M
     view = org_view(state)
     terms = manager_terms(state, data, view)
     overhead = overhead_bp(state, data, view, terms)
-    out = recruitment_month(state, rng, data, mentoring_map(terms), overhead)
+    areas, home = plaza_key_of_members(state, data, view)
+    out = recruitment_month(
+        state,
+        rng,
+        data,
+        mentoring_map(terms),
+        overhead,
+        areas=areas,
+        default_area=home,
+        home_areas=home_areas_by_zone(state, data),
+    )
     delegated = delegates_month(out.state, rng, data)
     return MonthOut(
         apply_nudges(delegated.state),

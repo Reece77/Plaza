@@ -117,7 +117,7 @@ def build_leader(
         person_id=LEADER_ID,
         city=data.balance.regions.home,
         name_pool=members.name_pool,
-        home_area=None,
+        home_area=data.balance.territory.start_plaza,  # PL-M3a: the start plaza
     )
     birth_month = (turn - drawn.birth_turn) % MONTHS_PER_YEAR
     bonus = members.background_bonus.get(background, {})
@@ -154,7 +154,7 @@ def build_crew(*, rng: RngFactory, turn: int, data: GameData, first_id: int) -> 
             person_id=person_id,
             city=data.balance.regions.home,
             name_pool=data.balance.members.name_pool,
-            home_area=None,
+            home_area=data.balance.territory.start_plaza,  # PL-M3a: the start plaza
         )
         strain = initial_strain(rng, turn, person_id, data.balance, STRAIN_STREAM)
         crew.append(replace(person, strain=strain))
@@ -196,11 +196,14 @@ def starting_members(
     return Members(people=people, employments=employments, reveals=reveals)
 
 
-def work_month(person: Person, data: GameData, overhead_bp: int = 0) -> WorkMonth:
+def work_month(
+    person: Person, data: GameData, overhead_bp: int = 0, area: str | None = None
+) -> WorkMonth:
     """A member's standard month (PL-M1a brief, sub-task 5): the month's capacity (the rank's
     yearly hours over twelve, less in burnout, as sim-core reckons it) times the role's work
     share, of which `members.substantive_share` is substantive work in the role (the learning
-    term, spec 5.3). With no areas, the hours fall outside any area.
+    term, spec 5.3). From PL-M3a the hours fall in the plaza the member works (`area`, a plaza
+    key), where their familiarity grows; with no area they fall outside any.
 
     From PL-M2 a member's coordination overhead (`overhead_bp` of those hours; ADR PL-0013)
     is added to the month's hours (strain) and taken from its substantive hours (learning)."""
@@ -209,8 +212,12 @@ def work_month(person: Person, data: GameData, overhead_bp: int = 0) -> WorkMont
     total = round(capacity * members.work_share.of(person.role))
     extra = total * overhead_bp // BP
     substantive = max(0, round(total * members.substantive_share) - extra)
+    if area is None:
+        return WorkMonth(
+            person_id=person.id, other_tenths=total + extra, substantive_tenths=substantive
+        )
     return WorkMonth(
-        person_id=person.id, other_tenths=total + extra, substantive_tenths=substantive
+        person_id=person.id, area_tenths=((area, total + extra),), substantive_tenths=substantive
     )
 
 

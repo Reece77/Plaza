@@ -9,7 +9,7 @@
 3. **Fronts** are clean-book businesses with their own lawful revenue, which sets their capacity and their audit risk. Running a front above its plausible capacity raises its heat.
 4. **Seizure** removes dirty cash, product or clean assets through enforcement outcomes; seized clean assets are lost from the clean book with a court record.
 5. Dirty cash pays crews, suppliers and tribute; clean cash buys fronts, legitimate assets and, at the end, the legitimacy exit. Dirty cash held in quantity carries its own heat and theft risk.
-6. Chart of accounts in `accounts.yaml`, by book: assets (cash, product inventory, sites, fronts, receivables from distributors), liabilities (owed to suppliers, loans from financiers), equity, income (sales by market, plaza tax), costs (payroll, supply, logistics, protection, tribute, losses).
+6. Chart of accounts in `accounts.yaml`, by book: assets (cash, product inventory, sites, fronts, receivables from distributors), liabilities (owed to suppliers, loans from financiers), equity, income (sales by market, plaza tax), costs (payroll, supply, logistics, protection, tribute, losses, plaza upkeep and patronage — the last two added 2026-12-01, PL-M3a).
 
 **Consequences.** "Every number reconciles" holds across both books; the player always sees how much of their wealth is spendable where.
 

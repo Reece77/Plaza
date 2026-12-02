@@ -78,7 +78,8 @@ export interface paths {
         };
         /**
          * Get Map
-         * @description The territory map: zones, plazas and edges (read-only).
+         * @description The territory map: zones, plazas and edges, each plaza's holder, control, loyalty,
+         *     contested status, yield, spending and units (PL-M3a).
          */
         get: operations["getMap"];
         put?: never;
@@ -181,6 +182,26 @@ export interface paths {
          * @description The four seats: holders' fit bands, authority and guardrails, recent decisions.
          */
         get: operations["getSeats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/plazas/{plaza_id}/explain/{what}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Explain Plaza
+         * @description Explain a held or claimed plaza's control (the target's terms) or its yield.
+         */
+        get: operations["explainPlaza"];
         put?: never;
         post?: never;
         delete?: never;
@@ -305,6 +326,18 @@ export interface components {
             /** Person Id */
             person_id: number;
         };
+        /** AssignUnitIn */
+        AssignUnitIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "assign_unit";
+            /** Unit Id */
+            unit_id: number;
+            /** Plaza Id */
+            plaza_id: number | null;
+        };
         /**
          * AttrRangeOut
          * @description One attribute as the organisation sees it: an integer range on 1-20.
@@ -405,19 +438,6 @@ export interface components {
             /** Text */
             text: string;
         };
-        /** ExplainLineOut */
-        ExplainLineOut: {
-            /** Turn */
-            turn: number;
-            /** Date Label */
-            date_label: string;
-            /** Book */
-            book: string;
-            /** Memo */
-            memo: string;
-            /** Amount Cents */
-            amount_cents: number;
-        };
         /** ExplainOut */
         ExplainOut: {
             /** Kpi */
@@ -427,7 +447,7 @@ export interface components {
             /** Total Cents */
             total_cents: number;
             /** Lines */
-            lines: components["schemas"]["ExplainLineOut"][];
+            lines: components["schemas"]["plaza__api__app__ExplainLineOut"][];
         };
         /** FitOut */
         FitOut: {
@@ -538,6 +558,14 @@ export interface components {
             plazas: components["schemas"]["MapPlazaOut"][];
             /** Edges */
             edges: components["schemas"]["MapEdgeOut"][];
+            /** Home Plaza Id */
+            home_plaza_id: number;
+            /** Tax Levels */
+            tax_levels: string[];
+            /** Max Upkeep Cents */
+            max_upkeep_cents: number;
+            /** Max Patronage Cents */
+            max_patronage_cents: number;
         };
         /** MapPlazaOut */
         MapPlazaOut: {
@@ -561,6 +589,39 @@ export interface components {
             lon: number;
             /** Neighbours */
             neighbours: number[];
+            /**
+             * Holder
+             * @enum {string}
+             */
+            holder: "player" | "unaligned";
+            /** Claim */
+            claim: boolean;
+            /** Contested */
+            contested: boolean;
+            /** Control Bp */
+            control_bp: number | null;
+            /** Control Target Bp */
+            control_target_bp: number | null;
+            /** Loyalty Bp */
+            loyalty_bp: number | null;
+            /** Tax Level */
+            tax_level: string | null;
+            /** Yield Cents */
+            yield_cents: number;
+            /** Upkeep Cents */
+            upkeep_cents: number;
+            /** Patronage Cents */
+            patronage_cents: number;
+            /** Unit Ids */
+            unit_ids: number[];
+            /** Members */
+            members: number;
+            /** Can Claim */
+            can_claim: boolean;
+            /** Months To Held Lo */
+            months_to_held_lo: number | null;
+            /** Months To Held Hi */
+            months_to_held_hi: number | null;
         };
         /** MapZoneOut */
         MapZoneOut: {
@@ -586,6 +647,8 @@ export interface components {
             skills: components["schemas"]["AttrRangeOut"][];
             /** Personality */
             personality: components["schemas"]["AttrRangeOut"][];
+            /** Familiarity */
+            familiarity: components["schemas"]["AttrRangeOut"][];
             /** Potential */
             potential: string;
             /** Interests */
@@ -832,6 +895,10 @@ export interface components {
             exposure_bp: number;
             /** Overhead Bp */
             overhead_bp: number;
+            /** Plaza Id */
+            plaza_id: number | null;
+            /** Plaza Exposure Bp */
+            plaza_exposure_bp: number;
         };
         /** PlanOut */
         PlanOut: {
@@ -861,6 +928,27 @@ export interface components {
             focus: string;
             /** Last Activity */
             last_activity: string | null;
+        };
+        /** PlazaExplainOut */
+        PlazaExplainOut: {
+            /** Plaza Id */
+            plaza_id: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "control" | "yield";
+            /** Total */
+            total: number;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "bp" | "cents" | "count" | "months";
+            /** Lines */
+            lines: components["schemas"]["plaza__api__territory_routes__ExplainLineOut"][];
+            /** Notes */
+            notes: components["schemas"]["plaza__api__territory_routes__ExplainLineOut"][];
         };
         /** PoolOut */
         PoolOut: {
@@ -999,6 +1087,16 @@ export interface components {
             /** Is Home */
             is_home: boolean;
         };
+        /** ReleasePlazaIn */
+        ReleasePlazaIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "release_plaza";
+            /** Plaza Id */
+            plaza_id: number;
+        };
         /** RenameUnitIn */
         RenameUnitIn: {
             /**
@@ -1092,6 +1190,16 @@ export interface components {
             /** Level */
             level: string;
         };
+        /** SetHomePlazaIn */
+        SetHomePlazaIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "set_home_plaza";
+            /** Plaza Id */
+            plaza_id: number;
+        };
         /** SetPayPolicyIn */
         SetPayPolicyIn: {
             /**
@@ -1109,6 +1217,32 @@ export interface components {
              * @default 10000
              */
             pct_bp?: number;
+        };
+        /** SetPlazaSpendingIn */
+        SetPlazaSpendingIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "set_plaza_spending";
+            /** Plaza Id */
+            plaza_id: number;
+            /** Upkeep Cents */
+            upkeep_cents: number;
+            /** Patronage Cents */
+            patronage_cents: number;
+        };
+        /** SetTaxLevelIn */
+        SetTaxLevelIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "set_tax_level";
+            /** Plaza Id */
+            plaza_id: number;
+            /** Level */
+            level: string;
         };
         /** SetUnitLeaderIn */
         SetUnitLeaderIn: {
@@ -1152,6 +1286,12 @@ export interface components {
             members: number;
             /** Payroll Cents */
             payroll_cents: number;
+            /** Plazas Held */
+            plazas_held: number;
+            /** Plazas Contested */
+            plazas_contested: number;
+            /** Plaza Tax Cents */
+            plaza_tax_cents: number;
             /**
              * Status
              * @enum {string}
@@ -1197,6 +1337,8 @@ export interface components {
             exposure_bp: number | null;
             /** Overhead Bp */
             overhead_bp: number;
+            /** Plaza Id */
+            plaza_id: number | null;
         };
         /** VacateSeatIn */
         VacateSeatIn: {
@@ -1231,6 +1373,19 @@ export interface components {
             /** Offer Id */
             offer_id: number;
         };
+        /** ExplainLineOut */
+        plaza__api__app__ExplainLineOut: {
+            /** Turn */
+            turn: number;
+            /** Date Label */
+            date_label: string;
+            /** Book */
+            book: string;
+            /** Memo */
+            memo: string;
+            /** Amount Cents */
+            amount_cents: number;
+        };
         /** OptionOut */
         plaza__api__app__OptionOut: {
             /** Id */
@@ -1251,6 +1406,18 @@ export interface components {
              * @default
              */
             summary?: string;
+        };
+        /** ExplainLineOut */
+        plaza__api__territory_routes__ExplainLineOut: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: number;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "bp" | "cents" | "count" | "months";
         };
     };
     responses: never;
@@ -1827,6 +1994,66 @@ export interface operations {
             };
         };
     };
+    explainPlaza: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                plaza_id: number;
+                what: "control" | "yield";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlazaExplainOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     getLlmSettings: {
         parameters: {
             query?: never;
@@ -2069,7 +2296,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"];
+                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"];
             };
         };
         responses: {

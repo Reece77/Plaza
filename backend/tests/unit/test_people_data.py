@@ -68,12 +68,14 @@ def test_roles_and_ranks_follow_spec_5_2(data: GameData) -> None:
     assert roles.holds(roles.role("producer"), "associate")
 
 
-def test_no_areas_and_no_tags_yet(data: GameData) -> None:
+def test_the_areas_are_the_plazas_appended_and_no_tags_yet(data: GameData) -> None:
+    """PL-M3a (PL-M1a decision 2): the plazas are the areas, in id order, all drawn from the
+    jumped sub-stream (none from the main generator), so no earlier draw moves."""
     people = data.people
-    assert people.area_keys == ()
+    assert people.area_keys == tuple(p.key for p in data.plazas.plazas)
     assert people.tags == ()
     assert people.familiarity_main_draws == 0
-    assert all(level.home_familiarity is None for level in data.balance.people.levels.values())
+    assert all(level.home_familiarity is not None for level in data.balance.people.levels.values())
 
 
 def test_every_member_is_an_adult(data: GameData) -> None:

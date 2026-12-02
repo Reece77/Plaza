@@ -8,7 +8,7 @@ import random
 
 from simcore.turn import SLOTS, PhaseRegistry
 
-from plaza.sim.turn import PHASES, REGISTRY
+from plaza.sim.turn import EXTRA_PHASES, PHASES, REGISTRY
 
 EXPECTED = (
     "decisions.world_and_policy_shocks",
@@ -20,6 +20,7 @@ EXPECTED = (
     "financing.laundering",
     "people.heat",
     "world.people",
+    "world.territory",  # PL-M3a (Reece's decision 5; PL-0002 amended)
     "checks.council",
     "report.events",
     "requests.snapshot",
@@ -39,4 +40,6 @@ def test_registration_order_does_not_matter() -> None:
         reg = PhaseRegistry()
         for slot, name, fn in order:
             reg.register(slot, name, fn)
+        for slot, name, fn, after in reversed(EXTRA_PHASES):
+            reg.register(slot, name, fn, after=after)
         assert reg.describe() == EXPECTED

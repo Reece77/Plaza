@@ -1,6 +1,6 @@
 # Data dictionary
 
-Every table and column in a Plaza save (`saves/<slug>.plaza.sqlite`), schema v1 (migration `0001_initial`, PL-M0), v2 (`0002_members`, PL-M1a) and v3 (`0003_recruitment`, PL-M1b). Money is integer cents (US dollars); turn 0 is the save's `start_year`/`start_month` (January 2006 for the standard campaign). Kept current with every migration.
+Every table and column in a Plaza save (`saves/<slug>.plaza.sqlite`), schema v1 (migration `0001_initial`, PL-M0), v2 (`0002_members`, PL-M1a), v3 (`0003_recruitment`, PL-M1b), v4 (`0004_structure`, PL-M2) and v5 (`0005_territory`, PL-M3a). Money is integer cents (US dollars); turn 0 is the save's `start_year`/`start_month` (January 2006 for the standard campaign). Kept current with every migration.
 
 ## save_meta (one row, id 1; updated in place)
 
@@ -109,7 +109,7 @@ A member of the organisation, or a recruit (from PL-M1b): a sim-core `Person` (`
 | --- | --- | --- |
 | person_id | integer, key | The person |
 | kind | string(20), key | `skill`, `personality`, `hidden` (**hidden**: informant risk among them), `familiarity` or `familiarity_peak` |
-| key | string(40), key | The attribute's key in its data file |
+| key | string(40), key | The attribute's key in its data file; for `familiarity` and `familiarity_peak`, a plaza key in `plazas.yaml` (the people areas from PL-M3a, 24 rows each, in plaza id order) |
 | position | integer | Its place in the data file's order (the order of draws) |
 | value | float | The true value, 1-20 |
 
@@ -140,7 +140,7 @@ What one observer (an organisation) knows of one person.
 
 | Column | Type | Meaning |
 | --- | --- | --- |
-| observer_id, person_id, key | key | The observer, the person, the attribute (`potential_ability`, a skill or personality key; never a hidden trait) |
+| observer_id, person_id, key | key | The observer, the person, the attribute (`potential_ability`, a skill or personality key, or `fam:<plaza key>` from PL-M3a; never a hidden trait) |
 | position | integer | Its place in sim-core's reveal order |
 | hw | float | Half-width of the shown range |
 | offset | float | Centre offset, -0.5 to 0.5 |
@@ -326,6 +326,42 @@ sim-core's `EntityLeadership`: `entity_id` (key), `committee_elected`, `committe
 | --- | --- | --- |
 | unit_id | integer, key | A cell |
 | level | string(20) | `open`, `standard` or `tight` (ADR PL-0013) |
+
+## Schema v5 (migration 0005, PL-M3a): territory
+
+Current state, rewritten each turn and after each action. Only plazas the player holds or claims have a `plaza_hold` row; every other plaza is unaligned (until PL-M7's rivals). The migration brings a save made at v4 forward without a draw: it holds the start plaza at the start values, every person gains `familiarity` and `familiarity_peak` rows for the 24 plazas (1.0, the start plaza at the middle of the rank's home range) and every reveal record set gains `fam:` records (half-width 1.5, or 0 where the observer knows the person exactly; offset 0).
+
+### territory
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Always 1 |
+| home_plaza_id | integer | The home plaza (`plazas.yaml` id): unassigned members work it, and it cannot be released |
+
+### plaza_hold
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| plaza_id | integer, key | The plaza (`plazas.yaml` id) |
+| holder | integer | The holding organisation's id (the player, 1) |
+| claim | boolean | A claim: contested from the start, not yet held; pays no tax (Reece's amendment, 2026-12-02) |
+| control_bp | integer | Control, 0-10,000 basis points (shown 0-100) |
+| loyalty_bp | integer | Local loyalty, 0-10,000 basis points (shown 0-100) |
+| contested | boolean | Contested: a held plaza's control fell below the threshold (it keeps its holder), or a claim |
+| tax_level | string(20) | `light`, `standard` or `heavy` (balance `territory.tax_levels`) |
+| since_turn | integer | The turn the plaza was claimed, or became held |
+| upkeep_cents | bigint | The player's monthly upkeep there (dirty book, `D5600_plaza_upkeep`) |
+| patronage_cents | bigint | The player's monthly patronage there (dirty book, `D5700_patronage`) |
+| yield_cents | bigint | Last month's plaza tax (dirty book, `D4100_plaza_tax`) |
+| last_change_bp | integer | Last month's change in control |
+| last_noise_bp | integer | Of that change, the month's noise (stream `plaza`), shown as "local events" in Explain |
+
+### plaza_assignment
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| unit_id | integer, key | A crew or cell (`org_unit.id`) |
+| plaza_id | integer | The plaza it works; its members, and those of units below it without their own, work there |
 
 ## alembic_version
 

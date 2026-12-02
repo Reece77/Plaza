@@ -20,7 +20,7 @@ def test_new_game_advance_360_turns_and_inspect(save_dir: Path) -> None:
     assert played.exit_code == 0, played.output
     assert "360 turn(s) played; Dec 2035 (campaign_complete)" in played.output
     shown = runner.invoke(app, ["inspect", "--save", "cli"])
-    assert "Dirty cash: -$" in shown.output and "campaign_complete" in shown.output
+    assert "Dirty cash: " in shown.output and "campaign_complete" in shown.output  # PL-M3a: tax
     assert "Members: " in shown.output and "Payroll: $" in shown.output
     assert "Units: none" in shown.output and "Seat: Second-in-command: vacant" in shown.output
     again = runner.invoke(app, ["advance", "--save", "cli", "--turns", "1"])

@@ -33,6 +33,7 @@ class UnitOut(BaseModel):
     member_ids: list[int]
     exposure_bp: int | None
     overhead_bp: int
+    plaza_id: int | None
 
 
 class PlacementOut(BaseModel):
@@ -45,6 +46,8 @@ class PlacementOut(BaseModel):
     supervisor_id: int | None
     exposure_bp: int
     overhead_bp: int
+    plaza_id: int | None
+    plaza_exposure_bp: int
 
 
 class LeaderOut(BaseModel):
@@ -280,6 +283,7 @@ def _org_out(slug: str) -> OrganisationOut:
                 member_ids=list(u.member_ids),
                 exposure_bp=u.exposure_bp,
                 overhead_bp=u.overhead_bp,
+                plaza_id=u.plaza_id,
             )
             for u in v.units
         ],
@@ -294,6 +298,8 @@ def _org_out(slug: str) -> OrganisationOut:
                 supervisor_id=p.supervisor_id,
                 exposure_bp=p.exposure_bp,
                 overhead_bp=p.overhead_bp,
+                plaza_id=p.plaza_id,
+                plaza_exposure_bp=p.plaza_exposure_bp,
             )
             for p in v.people
         ],
