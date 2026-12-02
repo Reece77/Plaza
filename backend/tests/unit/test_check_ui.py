@@ -1,4 +1,4 @@
-"""The UI shell under frontend/src/core is sim-core v0.4.0's ui/, unchanged (SC-0010)."""
+"""The UI shell under frontend/src/core is sim-core v0.4.1's ui/, unchanged (SC-0010)."""
 
 from __future__ import annotations
 

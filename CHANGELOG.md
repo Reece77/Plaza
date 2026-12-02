@@ -2,6 +2,10 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
+## PL-M3a (territory)
+
+- Sub-task 1: sim-core pinned from v0.4.0 to v0.4.1 (`c974fdd`). 0.4.1 changes only sim-core's CI (SC-0018's downstream gate); its `ui/` and MANIFEST.json are byte-identical to v0.4.0's, so `frontend/src/core/` is not re-copied and `tools/check_ui.py` keeps the same manifest sha256 under the new tag. No result moves: golden snapshots and the state cache pass unchanged, not re-recorded.
+
 ## PL-M2 (cells and structure)
 
 - Sub-task 1: sim-core v0.4.0 taken from PL-M1b's upgrade commit (`66bcddb`, cherry-picked unchanged; the brief's sub-task 1 allows it), so the two lanes share one upgrade.
