@@ -95,16 +95,16 @@ Every new data file, comment, prompt, test name and screen string is under the g
 
 ## Acceptance criteria
 
-- [ ] The three products carry margin, bulk, heat and demand by market; fentanyl cannot be produced or sold before January 2013 (tests).
-- [ ] The supply graph loads as data linked by "requires": precursors named as in public control lists with their list cited, reagents as generic categories on the product, process families as eras; the content-rules guard passes on every new file, comment and prompt (tests).
-- [ ] The player can open, upgrade, crew, plan and close a site in a held plaza; every refused action changes nothing (tests).
-- [ ] Each month a site buys supply from generated suppliers (row 31) and produces lots at a quality (row 21), bounded by its tier's capacity and the lower of its tier's and family's ceilings (seeded tests and properties).
-- [ ] Lots sell into the market at a price that falls with the player's share and rises with quality; sales, supply, running costs and transit post balanced entries to the dirty book, and the KPIs match them (tests).
-- [ ] Demand follows `markets.yaml`'s indexes with noise on row 20 that does not depend on play (seeded test).
-- [ ] Supplier reliability is a hidden value: never served, never in Explain (full API dump test).
-- [ ] Supply chain, Sites and Markets screens work by keyboard, with Explain on output, quality and margin summing to the values shown (Vitest, Playwright).
-- [ ] The supply mapper writes only changed rows; turn time over 360 months is measured and recorded.
-- [ ] `make check`, `make e2e` and CI's `check`, `e2e` and `determinism` green; golden snapshots and the state cache re-recorded once with a CHANGELOG line.
+- [x] The three products carry margin, bulk, heat and demand by market; fentanyl cannot be produced or sold before January 2013 (tests). *Met: `test_supply_data.py`; `test_open_site_refusals_change_nothing` (fentanyl refused in 2006, allowed in 2014); `test_sales_sell_stock_up_to_demand_and_the_cap` (no fentanyl market month in 2006).*
+- [x] The supply graph loads as data linked by "requires": precursors named as in public control lists with their list cited, reagents as generic categories on the product, process families as eras; the content-rules guard passes on every new file, comment and prompt (tests). *Met: `test_supply_data.py` (citations, no precursor names another, families carry no reagent list, tags on the four new files, 18 invalid-data cases); `test_content_rules.py` passes with no change to `terms.yaml`.*
+- [x] The player can open, upgrade, crew, plan and close a site in a held plaza; every refused action changes nothing (tests). *Met: the action tests in `tests/unit/test_supply.py` compare the state digest before and after each refusal; `tests/property/test_supply.py` does the same for random action sequences; `test_api_supply.py` through `POST /actions`.*
+- [x] Each month a site buys supply from generated suppliers (row 31) and produces lots at a quality (row 21), bounded by its tier's capacity and the lower of its tier's and family's ceilings (seeded tests and properties). *Met: `test_production_posts_supply_and_running_cost_and_fills_stock`, `test_supplier_records_and_short_deliveries`, `test_production_and_sales_are_seeded`, `test_one_sites_draws_do_not_change_when_another_opens`; property `test_supply_invariants`.*
+- [x] Lots sell into the market at a price that falls with the player's share and rises with quality; sales, supply, running costs and transit post balanced entries to the dirty book, and the KPIs match them (tests). *Met: `test_demand_price_and_saturation`, `test_sales_sell_stock_up_to_demand_and_the_cap`, `test_the_kpis`; property `test_price_falls_as_the_share_rises`; the 360-month cash identity in `tests/integration/test_saves.py` now includes sales, supply, running costs and transit.*
+- [x] Demand follows `markets.yaml`'s indexes with noise on row 20 that does not depend on play (seeded test). *Met: `test_demand_draws_do_not_depend_on_play` (a sell cap of 0 and an idle site leave every month's demand draw unchanged).*
+- [x] Supplier reliability is a hidden value: never served, never in Explain (full API dump test). *Met: `test_no_supplier_reliability_in_any_response` (OpenAPI, supply chain, sites, markets, both site Explains, organisation, state); `SupplierView` is declared with `@view(source=Supplier)`; e2e checks the page text.*
+- [x] Supply chain, Sites and Markets screens work by keyboard, with Explain on output, quality and margin summing to the values shown (Vitest, Playwright). *Met: `supplyGraph.test.ts` (layout and arrow keys); `e2e/m3b.spec.ts`; the sums are checked in `test_explain_matches_the_month` and `test_api_supply.py`.*
+- [x] The supply mapper writes only changed rows; turn time over 360 months is measured and recorded. *Met: `tests/integration/test_supply_saves.py` (writing an unchanged state writes 0 rows; a month back writes exactly the rows that moved); decision 16.*
+- [ ] `make check`, `make e2e` and CI's `check`, `e2e` and `determinism` green; golden snapshots and the state cache re-recorded once with a CHANGELOG line. *Local `make check` and `make e2e` pass; re-recorded once (CHANGELOG); CI pending.*
 - [ ] Merged through a pull request with `Milestone-Tag: pl-m3b-done`.
 
 ## Manual check (Reece)
@@ -139,4 +139,63 @@ All eleven defaults accepted as written ("Accept all").
 
 ## Decisions made
 
-(Filled in as the session works.)
+Placeholder numbers are recorded here with their values; tuning is PL-M10's.
+
+1. **Supplier generation at turn -1, not turn 0.** The brief said "at turn 0". Row 31 `supplier` has one call site (`_supplier_draws`, the stream rule), and the month's delivery draws use `(turn, "supplier", supplier_id)` from turn 0. Generating at turn 0 would therefore reuse the turn-0 delivery stream. Generation draws at turn -1 (the month before the breakaway): key 0 sets each node's supplier count, then each supplier's own key draws its price, reliability and name. No other stream is touched.
+2. **Supply orders scale the tier's `supply_count`.** The brief wrote `wanted × supply_per_lot_bp`. An order of so many units per lot made would be an input-to-output figure, which proposed ADR PL-0012 would rule out. Each tier instead carries a `supply_count` (makeshift 40, small_lab 120, industrial 400, pharmaceutical_grade 600 units a month at full capacity), and a site orders `ceil(supply_count × wanted / capacity)` units of each input. Every input is ordered in the same amount. Output is limited by the scarcest input's delivered share.
+3. **The price's quality factor is linear in the preference.** `factor = 1 + (tier factor − 1) × preference`, in basis points, instead of `tier factor ^ preference`. This keeps the arithmetic in integers (as PL-M3a decision 6) and keeps Explain exact. At preference 0 the factor is 1, and at full preference it is the tier's factor, as before.
+4. **Coordination enters output** (ADR PL-0013). Wanted output is `capacity × plan × crew × coordination`, with coordination as the `coordination_bp` KPI shows it (whole percent). Explain shows it as its own line.
+5. **The root works one site**, as a unit does. Assigning the root to a site frees the one it worked. Only a site in the home plaza may take the root. A region (a zone unit) crews no site. Assigning a unit to a site moves its plaza assignment there (PL-M3a's `assign_unit`), and `tidy_sites` clears a crew whose unit was dissolved or assigned elsewhere, after every org or territory action and before each month.
+6. **Who works a site.** The first unit up a member's chain that has a plaza assignment decides. If that unit crews a site, the member works it. If no unit in the chain is assigned, the member works the root's site. This is PL-M3a's rule for plazas, carried over.
+7. **Site exposure** (ADR PL-0013, the member part unchanged). This is the share of the organisation's sites a member can name: the site they work, and the sites worked by the members they can name; the leader names all. It is shown per member on the Organisation API (`site_exposure_bp`), next to plaza exposure.
+8. **Every supplier draws every month**, whether or not it is ordered from: a uniform against its full-delivery chance, then the share delivered otherwise (2,000-8,000 bp). Markets draw demand every month from a product's unlock. So no draw depends on play (tests: one site's draws, demand).
+9. **Delivery chance** = `reliability × (1 − scheduling_risk × scheduling_weight)`, with `scheduling_weight_bp` 3,000. Reliability is drawn 6,000-9,800 bp, the price factor 8,500-12,500 bp, 2-3 suppliers per precursor and 2 per reagent category. Names are combined from two fictional lists (`supply.suppliers.name_first`, `name_second`); a repeated name takes a number.
+10. **Default suppliers.** A new site, or a site whose family changes, takes the lowest-id trading supplier for each input. A save brought forward from v5 has no suppliers until its first month generates them (`ensure_suppliers`), and then fills its sites' inputs the same way.
+11. **Crew, quality and noise (placeholders).**
+    - Crew role weights: producer 1.0, cell leader 0.5, everyone else 0.25.
+    - Crew needed for full output: makeshift 3, small_lab 5, industrial 10, pharmaceutical_grade 12.
+    - Quality reach: 6,000 with no crew, plus up to 4,000 for a full crew, times the lower ceiling.
+    - Monthly noise standard deviations: output 800 bp, quality 300 bp, demand 500 bp.
+12. **Equipment tiers (placeholders):**
+
+    | Tier | Capacity (lots) | Quality ceiling | Footprint | Detectability | Setup | Running a month |
+    | --- | --- | --- | --- | --- | --- | --- |
+    | makeshift | 40 | 4,500 | 1 | 2 | $5,000 | $600 |
+    | small_lab | 120 | 6,500 | 2 | 3 | $25,000 | $2,000 |
+    | industrial | 400 | 8,000 | 4 | 4 | $120,000 | $7,000 |
+    | pharmaceutical_grade | 600 | 10,000 | 3 | 3 | $400,000 | $15,000 |
+
+    The family ceilings are field 6,000, greenhouse 8,500, ephedrine era 9,000, P2P era 7,500 and synthetic-opioid era 9,000. Family cost factors: greenhouse 1.4, P2P era 0.8, the others 1.0.
+13. **Prices and demand (placeholders).**
+    - Reference price a lot: cannabis $200, methamphetamine $1,200, fentanyl $4,000.
+    - Demand at index 100: 20,000, 3,000 and 300 lots a month.
+    - Saturation: 6,000, 6,000 and 7,000 bp.
+    - Quality preference in the US Southwest: 6,000, 8,000 and 4,000 bp.
+    - Transit a lot by bulk 1-5: $5, $10, $15, $25 and $40.
+    - Indexes after 2016 hold their 2016 value (question 5).
+14. **Money.** The start site is free: its book value is 0, so closing it writes nothing off. Upgrading adds the tier difference to the book value. A refused action posts nothing. Inbox lines: `site_opened`, `site_upgraded`, `site_closed`, `supplier_short` (each order not delivered in full), `site_undermanned` (only when the crew factor first falls below half) and `first_sale` (once per product).
+15. **Interfaces.** `ProductionKpis` fits `KpiProvider` unchanged. Site output is not a `WorkSource`: it makes lots, not money, buys inputs first and changes stock. The production and markets phases post their own entries, as payroll does. See the addendum in `docs/reports/PL-M3a-core-interfaces.md`. No sim-core change is needed.
+16. **Turn time.** Seed 1 was played for 360 months through the save, one transaction a turn, with the default SQLite settings and no recruitment. The start field ran throughout; a small methamphetamine lab, crewed by a unit of the two producers, opened in month 13; a second (uncrewed) field opened in month 25. Only `run_turn` was timed.
+
+    | Year | Mean turn |
+    | --- | --- |
+    | 1 | 70 ms |
+    | 5 | 96 ms |
+    | 10 | 102 ms |
+    | 20 | 89 ms |
+    | 30 | 81 ms |
+
+    Over the run: mean 81 ms, p95 133 ms, max 207 ms, total 29 s. Supply's own share is small:
+    - the pure production and sales phases take 0.5 ms a call on average (1.5 ms at most);
+    - `write_supply` takes 3.6 ms a month on average (9 ms at most);
+    - it writes a mean of 12.2 rows a month (median 13, at most 24) of the 31 it holds: the three market months, the sites that worked, the stock, and the suppliers ordered from or reset.
+
+    PL-M3a's 4 s turns at year 30 came from member persistence with 60 members and 543 people on record. That is PL-M3a.1's, and this milestone does not touch it.
+17. **Golden and state cache.** Re-recorded once. Before re-recording, seeds 1-3 were played for 120 months on `main` (`d579dbf`) and on this branch with the start site removed. Every sub-state other than supply, and every ledger balance, was identical; only the new production KPIs differed.
+18. **Follow-ups.**
+    - Brand reputation (question 9).
+    - Apply ADR PL-0012 if Reece accepts it (decision 2 already avoids an input-to-output figure).
+    - Value inventory in `D1100_product_inventory` when seizures arrive (PL-M5).
+    - A per-site record of each input's ordered and delivered units. Explain shows the supplier's month across all its sites.
+    - Members drift out of the organisation without recruitment, so in the timing run the start field made 2 lots a month by year 30. Balance (PL-M10) should read production against headcount.
+    - Renumber `0006_supply` if PL-M3a.1 merges first with its own migration.
