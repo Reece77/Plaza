@@ -1,7 +1,7 @@
 """SQLAlchemy tables for one save file (TST ADR-0004). Column reference:
 docs/data-dictionary.md. Schema v1 (migration 0001); v2 adds the members (0002, PL-M1a);
 v3 recruitment and the action log (0003, PL-M1b); v4 the organisation's structure and seats
-(0004, PL-M2).
+(0004, PL-M2); v5 territory (0005, PL-M3a); v6 supply (0006, PL-M3b).
 
 History tables (ledger, snapshots, turn log) are append-only; current-state tables
 (save_meta, organisation, and the members' person, person_attribute, employment,
@@ -403,3 +403,91 @@ class PlazaAssignmentRow(Base):
     __tablename__ = "plaza_assignment"
     unit_id: Mapped[int] = mapped_column(Integer, primary_key=True)
     plaza_id: Mapped[int] = mapped_column(Integer)
+
+
+# --- Supply (schema v6, PL-M3b): sites, generated suppliers (with their hidden reliability,
+# never served), each product's stock, each market-product's last month and the sell caps.
+# Current state, written by key only where a row changed (Reece, PL-M3b).
+
+
+class SupplyMetaRow(Base):
+    __tablename__ = "supply_meta"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)  # always 1
+    next_site_id: Mapped[int] = mapped_column(Integer)
+
+
+class SiteRow(Base):
+    """A site in a held plaza (spec 7.3)."""
+
+    __tablename__ = "site"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    plaza_id: Mapped[int] = mapped_column(Integer)  # plazas.yaml id
+    kind: Mapped[str] = mapped_column(String(20))  # field, small_lab, industrial_lab
+    tier: Mapped[str] = mapped_column(String(30))  # equipment_tiers.yaml key
+    product: Mapped[str] = mapped_column(String(30))  # products.yaml key
+    family: Mapped[str] = mapped_column(String(40))  # process_families.yaml key
+    crew_unit_id: Mapped[int | None] = mapped_column(Integer, nullable=True)  # 0: the root
+    plan_pct: Mapped[int] = mapped_column(Integer)  # 0-100
+    suppliers_json: Mapped[str] = mapped_column(Text)  # [[slot, supplier id], ...] by slot
+    opened_turn: Mapped[int] = mapped_column(Integer)
+    book_value_cents: Mapped[int] = mapped_column(BigInteger)
+    last_turn: Mapped[int] = mapped_column(Integer)
+    last_crew_weight_c: Mapped[int] = mapped_column(Integer)  # hundredths
+    last_crew_bp: Mapped[int] = mapped_column(Integer)
+    last_coordination_bp: Mapped[int] = mapped_column(Integer)
+    last_wanted_lots: Mapped[int] = mapped_column(Integer)
+    last_supplied_bp: Mapped[int] = mapped_column(Integer)
+    last_output_lots: Mapped[int] = mapped_column(Integer)
+    last_output_noise_bp: Mapped[int] = mapped_column(Integer)
+    last_quality_bp: Mapped[int] = mapped_column(Integer)
+    last_quality_noise_bp: Mapped[int] = mapped_column(Integer)
+    last_supply_cents: Mapped[int] = mapped_column(BigInteger)
+    last_running_cents: Mapped[int] = mapped_column(BigInteger)
+
+
+class SupplierRow(Base):
+    """A generated supplier (spec 7.4). `reliability_bp` is hidden (SC-0008)."""
+
+    __tablename__ = "supplier"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(80))
+    node_kind: Mapped[str] = mapped_column(String(20))  # precursor or category
+    node: Mapped[str] = mapped_column(String(40))
+    source_region: Mapped[str] = mapped_column(String(40))
+    price_bp: Mapped[int] = mapped_column(Integer)
+    reliability_bp: Mapped[int] = mapped_column(Integer)  # hidden
+    available_turn: Mapped[int] = mapped_column(Integer)
+    months_ordered: Mapped[int] = mapped_column(Integer)
+    units_ordered: Mapped[int] = mapped_column(BigInteger)
+    units_delivered: Mapped[int] = mapped_column(BigInteger)
+    last_ordered: Mapped[int] = mapped_column(Integer)
+    last_delivered: Mapped[int] = mapped_column(Integer)
+
+
+class StockRow(Base):
+    __tablename__ = "stock"
+    product: Mapped[str] = mapped_column(String(30), primary_key=True)
+    lots: Mapped[int] = mapped_column(BigInteger)
+    quality_bp: Mapped[int] = mapped_column(Integer)
+    ever_sold: Mapped[bool] = mapped_column(Boolean)
+
+
+class MarketMonthRow(Base):
+    __tablename__ = "market_month"
+    market_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    product: Mapped[str] = mapped_column(String(30), primary_key=True)
+    turn: Mapped[int] = mapped_column(Integer)
+    index: Mapped[int] = mapped_column(Integer)
+    demand_lots: Mapped[int] = mapped_column(BigInteger)
+    demand_noise_bp: Mapped[int] = mapped_column(Integer)
+    sold_lots: Mapped[int] = mapped_column(BigInteger)
+    quality_bp: Mapped[int] = mapped_column(Integer)
+    price_cents: Mapped[int] = mapped_column(BigInteger)
+    revenue_cents: Mapped[int] = mapped_column(BigInteger)
+    transit_cents: Mapped[int] = mapped_column(BigInteger)
+
+
+class SellCapRow(Base):
+    __tablename__ = "sell_cap"
+    product: Mapped[str] = mapped_column(String(30), primary_key=True)
+    lots: Mapped[int] = mapped_column(BigInteger)
