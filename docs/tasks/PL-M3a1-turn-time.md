@@ -57,4 +57,46 @@ All four defaults accepted.
 
 ## Decisions made
 
-*(filled in as the session works)*
+1. **The load (sub-task 1).** Decision 18's player was not committed, so `tests/load.py` rebuilds it from decision 18's words. The search stays open all campaign, as decision 18's 543 people on record show it did. Offers are made only while members and pending offers are under 60, so the rest are never hired. Each January from the second year, a crew of the **6** newest root members claims the lowest-id unaligned plaza next to one held. Decision 18 did not record its crew size. Six matches its people exactly and comes closest on holdings:
+
+    | Year 30, seed 1 | Decision 18 | Crew of 3 | Crew of 6 (chosen) | Crew of 8 | Every root member |
+    | --- | --- | --- | --- | --- | --- |
+    | Members / people on record | 60 / 543 | 60 / 543 | 60 / 543 | 60 / 543 | 60 / 543 |
+    | Plazas held (worked: held and claimed) | 21 | 5 (8) | 17 (22) | 15 (18) | 12 (16) |
+    | Crews | 23 | 7 | 21 | 17 | 15 |
+
+    The cost is in the people rows (41,811 attribute rows at year 30, decision 18's figure exactly), so the load reproduces decision 18's persistence. The player uses the game's own actions and makes no draws.
+2. **Before** (unchanged code, this machine, fsync NORMAL; decision 18 read 2.05 s and 4.11 s on its machine):
+
+    | Year | 1 | 5 | 10 | 20 | 30 |
+    | --- | --- | --- | --- | --- | --- |
+    | Mean turn | 125 ms | 575 ms | 1,243 ms | 2,333 ms | 3,420 ms |
+
+    Mean 1,821 ms, p95 3,494 ms, max 3,952 ms, total 654 s over 359 months. cProfile of the year-30 turn: 6.57 s under the profiler, of which `write_people` took 5.31 s (`write_members` 5.21 s, building and flushing 71,071 ORM rows) and `load_state` 1.31 s (`load_members` 1.21 s). The simulation was the rest.
+3. **The open save** (`plaza/db/live.py`; question 4: recorded here and in `saves.py`'s docstring). The process keeps, per save path, the state, the ledger balances and the current-state rows of its last commit, with the file's stamp (TST's `_stamp`: the size and mtime of the file and of a non-empty WAL). `run_turn` and `run_action` start from what is kept when the stamp matches, and otherwise read the save. The kept record is replaced after the commit, under the write lock, with the session closed, and is dropped on any exception. Up to 8 saves are kept. `open_save` reads the save into memory once when nothing is kept: that is "loading reads the save once at open". If a writer holds the save, the preload is skipped rather than raising. Opening a year-30 save costs about **1.2 s, once** (three cold opens: 1,254, 1,189 and 1,275 ms). The balances come from the turn's result, normalised to read as `ledger_balances` does (zeros dropped, currency named, sorted), so the ledger is no longer summed each turn.
+4. **Check mode on for the whole suite.** `tests/conftest.py` sets `PLAZA_STATE_CACHE_CHECK=1`. Every turn and action that starts from a kept state also reads the save, and fails if the state digest, the balances (in order) or the rows differ. Golden seeds 1-3, the killed-process test and every integration test therefore check the kept state against a cold read every month. The timing tests turn it off.
+5. **Writing only what changed** (`plaza/db/rows.py`). The 26 current-state tables are split into sections and groups, one group per record: a person with their attribute rows, a reveal with its records, one candidate, unit or plaza hold, and so on. Searches, the counters, the pay policy and the territory row are each one small group. A group whose record is the same immutable object as at the last commit is skipped without encoding. Any other group is encoded and compared by primary key. Deletes run child-first, then updates and inserts parent-first, through Core `executemany`. At open, the rows are read from the tables themselves, not encoded from the loaded state, so the comparison is always against what is stored. In the year-30 month, 210 groups are encoded (the members, their reveals and person states, and an open recruit), about 3,600 rows are updated and about 130 inserted; never-hired recruits are untouched.
+6. **The writer's names.** `state_io.write_turn` is now the changed-rows writer, and the old full rewrite is `write_turn_full`. The raise-mid-turn and killed-process tests hook `saves.write_turn`, so they pass **unchanged** and now exercise the new path. `write_people` and the `*_io` writers are unchanged: they write a new save and are the reference.
+7. **Equivalence tests** (`tests/integration/test_live_saves.py`, against `tests/reference.py`, which plays as PL-M3a did). In `check`:
+    - the load for 36 months, with the dumps compared after each month's actions and after each turn;
+    - golden seed 1 for 360 months;
+    - a failed turn played again, and a failed action, each against a save that never failed;
+    - two commits by another connection, with the check off, so only the stamp can tell;
+    - the quiet-month test: rows written equal rows differing, and no never-hired recruit encoded or written.
+
+    The brief's 120 months took 645 s on six busy workers (about 10 minutes alone), so it runs in `nightly`. In `check` the file takes 81 s (36 months) and 55 s (golden seed 1) on 6 workers.
+8. **The gate** (`tests/timing/test_turn_time.py`, `make check-timing`, now in `make check` after the parallel suite). The decision-18 load is played in the pure simulation to turn 348 and written into a save by the reference writer. Three copies are each opened (read once, not timed), and year 30 is played through `run_turn` with the player's actions between turns (not timed). Each month reads its fastest of three; budget 500 ms, fsync NORMAL, check off. The fixture takes about 15 s and the test about 65 s.
+9. **The nightly reading** runs alone in `make nightly-timing` (a prerequisite of `make nightly`, so `nightly.yml` runs it unchanged): 360 months through one save, asserting a mean under 250 ms and a year-30 maximum under 500 ms (question 3). `make nightly` runs the other nightly tests after it, in parallel.
+10. **After** (same machine, fsync NORMAL, one process for 359 months):
+
+    | Year | 1 | 5 | 10 | 20 | 30 |
+    | --- | --- | --- | --- | --- | --- |
+    | Mean turn | 27 ms | 62 ms | 71 ms | 90 ms | 100 ms |
+
+    Mean **79 ms** (before: 1,821), p95 132 ms, max 213 ms (month 293; the slowest months are scattered spikes, consistent with fsync), year 30's slowest 120 ms, total 28.5 s (before: 654 s). cProfile of the year-30 turn: **0.149 s** under the profiler (before: 6.57 s). `sync` took 70 ms (encoding 29 ms, SQL 33 ms), the simulation 53 ms (the people and recruitment month 49 ms), and the ledger entries 14 ms. `make check-timing` alone: year 30 fastest-of-three 83-106 ms a month, slowest 106 ms. Inside `make check`: slowest 100 ms.
+11. **No change to results, schema or sim-core.** The golden snapshots and state cache are byte-identical and were not re-recorded. There is no migration, `docs/data-dictionary.md` is unchanged, and the sim-core pin is unchanged.
+12. **Follow-ups.**
+    - Read-only API routes still call `read_state`, which reads the whole save. They could serve the kept state (TST's `read_session`), which would make screens fast at year 30 too.
+    - The row sync could move into sim-core under the rule of two, since TST's `state_io.sync_state` does the same job.
+    - The year-30 turn is now about half simulation, mostly recruitment's morale terms (`fairness_term`, 59 members a month). That is the next place to look if PL-M10's balance runs need faster turns.
+    - Pruning never-hired recruits still waits for sim-core 0.5's opt-in rule. It is no longer needed for turn time, but saves still grow with them: 7.3 MB at year 30 on the new path, 7.1 MB on the old one. The difference is page layout, since the old path rewrote rows into fresh pages each turn.
