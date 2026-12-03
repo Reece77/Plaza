@@ -282,6 +282,12 @@ def test_the_root_works_only_a_home_site(data: GameData) -> None:
     assert site_of_members(state, org_view(state)) == {}
     state, _ = act(state, data, AssignSiteCrew(1, ROOT_CREW))
     assert set(site_of_members(state, org_view(state)).values()) == {1}
+    state, _ = act(state, data, meth_lab())
+    state, _ = act(state, data, AssignSiteCrew(2, ROOT_CREW))  # the root moves; site 1 is freed
+    s1, s2 = state.sub(Supply).site(1), state.sub(Supply).site(2)
+    assert s1 is not None and s1.crew_unit_id is None
+    assert s2 is not None and s2.crew_unit_id == ROOT_CREW
+    assert set(site_of_members(state, org_view(state)).values()) == {2}
 
 
 def test_site_exposure(data: GameData) -> None:
@@ -467,3 +473,51 @@ def test_production_and_sales_are_seeded(data: GameData) -> None:
     c = play(data, 6, 12).state.sub(Supply)
     assert a == b
     assert a.sites[0].last_output_noise_bp != c.sites[0].last_output_noise_bp or a != c
+
+
+def _months(data: GameData, state: CoreState, seed: int, n: int) -> list[CoreState]:
+    """`n` supply months (production then sales) on the pure functions, one state a month."""
+    rng, out = rng_factory(seed), []
+    for _ in range(n):
+        state = production_month(state, rng, data, org_view(state)).state
+        state = replace(sales_month(state, rng, data).state, turn=state.turn + 1)
+        out.append(state)
+    return out
+
+
+def test_one_sites_draws_do_not_change_when_another_opens(data: GameData) -> None:
+    alone = _months(data, started(data), 3, 6)
+    state, _ = act(started(data), data, meth_lab())
+    state, _ = act(state, data, AssignSiteCrew(2, ROOT_CREW))
+    state, _ = act(state, data, AssignSiteCrew(1, ROOT_CREW))  # site 1 keeps the root
+    both = _months(data, state, 3, 6)
+    for a, b in zip(alone, both, strict=True):
+        s1a, s1b = a.sub(Supply).site(1), b.sub(Supply).site(1)
+        assert s1a is not None and s1b is not None
+        assert (s1a.last_output_noise_bp, s1a.last_quality_noise_bp) == (
+            s1b.last_output_noise_bp,
+            s1b.last_quality_noise_bp,
+        )
+
+
+def test_demand_draws_do_not_depend_on_play(data: GameData) -> None:
+    played = _months(data, started(data), 4, 6)
+    held_back, _ = act(started(data), data, SetSellCap("cannabis", 0))
+    held_back, _ = act(held_back, data, SetSitePlan(1, 0))
+    idle = _months(data, held_back, 4, 6)
+    for a, b in zip(played, idle, strict=True):
+        for m in a.sub(Supply).markets:
+            other = b.sub(Supply).market(m.market_id, m.product)
+            assert other is not None and other.demand_noise_bp == m.demand_noise_bp
+            assert other.demand_lots == m.demand_lots
+    assert idle[-1].sub(Supply).market(1, "cannabis").sold_lots == 0  # type: ignore[union-attr]
+
+
+def test_supply_moves_no_other_draw(data: GameData) -> None:
+    """With the start site gone (no production, sales or supply costs), every other sub-state
+    plays exactly as with it: supply draws only on its own streams (rows 20, 21 and 31)."""
+    with_site = play(data, 2, 12).state
+    without = play(data, 2, 12, start=lambda s: s.with_sub(Supply())).state
+    assert without.sub(Supply).sites == ()
+    for key in ("members", "org", "leadership", "recruitment", "territory"):
+        assert with_site.subs[key] == without.subs[key], key

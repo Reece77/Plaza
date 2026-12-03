@@ -289,6 +289,7 @@ function OpenSiteForm({
         data={sites.held_plaza_ids.map((id) => ({ value: String(id), label: plazaName(id) }))}
         value={plaza}
         onChange={setPlaza}
+        allowDeselect={false}
         data-testid="open-site-plaza"
       />
       <Select
@@ -301,6 +302,7 @@ function OpenSiteForm({
           setTier(null);
           setFamily(null);
         }}
+        allowDeselect={false}
         data-testid="open-site-kind"
       />
       <Select
@@ -311,6 +313,7 @@ function OpenSiteForm({
           setProduct(v);
           setFamily(null);
         }}
+        allowDeselect={false}
         data-testid="open-site-product"
       />
       <Select
@@ -324,6 +327,7 @@ function OpenSiteForm({
         })}
         value={tier}
         onChange={setTier}
+        allowDeselect={false}
         data-testid="open-site-tier"
       />
       <Select
@@ -331,6 +335,7 @@ function OpenSiteForm({
         data={families.map((f) => ({ value: f.key, label: f.name }))}
         value={family}
         onChange={setFamily}
+        allowDeselect={false}
         data-testid="open-site-family"
       />
       <Button
@@ -369,8 +374,10 @@ export function SitesScreen() {
       helper.columns([
         helper.accessor('id', { header: 'Site' }),
         helper.accessor('plaza_name', { header: 'Plaza' }),
-        helper.accessor('product_name', { header: 'Product' }),
+        helper.accessor((s) => s.kind.replace('_', ' '), { id: 'kind', header: 'Kind' }),
         helper.accessor('tier_name', { header: 'Tier' }),
+        helper.accessor('product_name', { header: 'Product' }),
+        helper.accessor('family_name', { header: 'Family' }),
         helper.accessor((s) => s.crew_label ?? 'None', { id: 'crew', header: 'Crew' }),
         helper.accessor('plan_pct', {
           header: 'Plan',
@@ -380,13 +387,9 @@ export function SitesScreen() {
           header: 'Output',
           cell: ({ getValue }) => <span className="tst-num">{getValue()}</span>,
         }),
-        helper.accessor('quality_bp', {
+        helper.accessor('quality_tier', {
           header: 'Quality',
-          cell: ({ getValue }) => <span className="tst-num">{pct(getValue())}</span>,
-        }),
-        helper.accessor('supply_cents', {
-          header: 'Supply',
-          cell: ({ getValue }) => <span className="tst-num">{formatMoney(getValue())}</span>,
+          cell: ({ getValue, row }) => (row.original.produced ? getValue() : '—'),
         }),
       ]),
     [],

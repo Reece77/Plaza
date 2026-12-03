@@ -53,7 +53,7 @@ export function SupplyExplainBody({ data }: { data: SupplyExplain }) {
                 {n.label}
               </Text>
               <Text size="xs" c="dimmed" className="tst-num">
-                {n.unit === 'count' ? '' : shown(n.value, n.unit)}
+                {shown(n.value, n.unit)}
               </Text>
             </Group>
           ))}

@@ -157,6 +157,7 @@ class StateOut(BaseModel):
     output_lots: int  # PL-M3b: last month's output, all sites
     lots_sold: int  # PL-M3b: last month's lots sold, all markets
     sales_cents: int  # PL-M3b: last month's sales
+    margin_cents: int  # PL-M3b: last month's sales less supply, site running costs and transit
     status: Literal["active", "campaign_complete"]
 
 
@@ -295,6 +296,8 @@ def _state(slug: str) -> StateOut:
     territory = TerritoryKpis().kpis(state, org.id)  # PL-M3a
     supply = state.sub(Supply)  # PL-M3b: the last month played
     month = max((m.turn for m in supply.markets), default=-1)
+    worked = [x for x in supply.sites if x.last_turn == month]
+    sales = sum(m.revenue_cents for m in supply.markets if m.turn == month)
     return StateOut(
         slug=slug,
         org_name=org.name,
@@ -314,9 +317,12 @@ def _state(slug: str) -> StateOut:
         plazas_contested=int(territory["plazas_contested"] or 0),
         plaza_tax_cents=int(territory["plaza_tax_cents"] or 0),
         sites=len(supply.sites),
-        output_lots=sum(x.last_output_lots for x in supply.sites if x.last_turn == month),
+        output_lots=sum(x.last_output_lots for x in worked),
         lots_sold=sum(m.sold_lots for m in supply.markets if m.turn == month),
-        sales_cents=sum(m.revenue_cents for m in supply.markets if m.turn == month),
+        sales_cents=sales,
+        margin_cents=sales
+        - sum(x.last_supply_cents + x.last_running_cents for x in worked)
+        - sum(m.transit_cents for m in supply.markets if m.turn == month),
         status="campaign_complete" if status == "campaign_complete" else "active",
     )
 

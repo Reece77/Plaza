@@ -98,10 +98,13 @@ export function OverviewScreen() {
         </Card>
         <Card withBorder miw={200}>
           <Text c="dimmed" size="sm">
-            Production
+            Sales last month
           </Text>
           <Text size="xl" fw={600} className="tst-num" data-testid="production-sales">
             {formatMoney(g.sales_cents)}
+          </Text>
+          <Text size="xs" c={g.margin_cents < 0 ? 'red' : 'dimmed'} data-testid="production-margin">
+            {formatMoney(g.margin_cents)} margin after supply, running costs and transit
           </Text>
           <Text size="xs" c="dimmed" data-testid="production-lots">
             {g.sites} {g.sites === 1 ? 'site' : 'sites'} · {g.output_lots} lots made · {g.lots_sold}{' '}

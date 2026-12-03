@@ -220,6 +220,9 @@ def assign_site_crew(
     if unit == ROOT_CREW:
         if site.plaza_id != state.sub(Territory).home_plaza_id:
             raise SupplyRuleError("the root can only work a site in the home plaza")
+        other = supply.site_of_unit(ROOT_CREW)  # the root works one site, as a unit does
+        if other is not None and other.id != site.id:
+            supply = supply.put_site(replace(other, crew_unit_id=None))
         state = state.with_sub(supply.put_site(replace(site, crew_unit_id=ROOT_CREW)))
         return tidy_sites(state), (), ()
     org_unit = find_active_unit(state.sub(OrgState), PLAYER_ORG_ID, unit)

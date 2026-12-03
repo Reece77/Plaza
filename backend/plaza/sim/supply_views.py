@@ -30,6 +30,7 @@ from plaza.sim.supply import (
     demand_series,
     family_of,
     input_slots,
+    order_units,
     price_terms,
     product_of,
     quality_ceiling_bp,
@@ -559,8 +560,29 @@ def explain_output(state: CoreState, data: GameData, site_id: int) -> SupplyExpl
         SupplyExplainLine("Inputs delivered (the scarcest)", site.last_supplied_bp, "bp"),
         SupplyExplainLine("Local conditions", BP + site.last_output_noise_bp, "bp"),
     )
+    supply = state.sub(Supply)
+    ordered = order_units(tier, site.last_wanted_lots)
+    inputs = []
+    for slot in input_slots(data, site.product, site.family):
+        sid = site.supplier_for(slot)
+        supplier = None if sid is None else supply.supplier(sid)
+        cat = data.reagent_categories.by_key(slot)
+        label = "Precursor" if slot == PRECURSOR_SLOT else (cat.name if cat else slot)
+        if supplier is None:
+            inputs.append(SupplyExplainLine(f"{label}: no supplier", 0, "count"))
+        else:
+            inputs.append(
+                SupplyExplainLine(
+                    f"{label} from {supplier.name}: units delivered of {supplier.last_ordered}"
+                    " ordered (all its sites)",
+                    supplier.last_delivered,
+                    "count",
+                )
+            )
     notes = (
         SupplyExplainLine("Set out to make", site.last_wanted_lots, "lots"),
+        SupplyExplainLine("Units of each input ordered", ordered, "count"),
+        *inputs,
         SupplyExplainLine("Held within capacity", tier.capacity_lots, "lots"),
         SupplyExplainLine("Supply bought", site.last_supply_cents, "cents"),
         SupplyExplainLine("Running cost", site.last_running_cents, "cents"),

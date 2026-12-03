@@ -5255,6 +5255,10 @@
             "type": "integer",
             "title": "Sales Cents"
           },
+          "margin_cents": {
+            "type": "integer",
+            "title": "Margin Cents"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -5287,6 +5291,7 @@
           "output_lots",
           "lots_sold",
           "sales_cents",
+          "margin_cents",
           "status"
         ],
         "title": "StateOut"

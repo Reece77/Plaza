@@ -5,13 +5,19 @@
     1,
     "D1000_cash",
     "USD",
-    6972860
+    12457580
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -8251004
    ],
    [
     1,
@@ -24,9 +30,27 @@
     "D5000_payroll",
     "USD",
     4512000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    1013784
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    1032500
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    720000
    ]
   ],
-  "digest": "e776474b983522dff2189c3f00125487a3d047764c782384cdc52aca67c39a06",
+  "digest": "0af9426851bb57a0448882c7d769e9d43e9fea7953c8e28dfb6ca399b38d8b08",
   "kpis": [
    [
     1,
@@ -41,7 +65,19 @@
      ],
      [
       "dirty_cash_cents",
-      6972860
+      12457580
+     ],
+     [
+      "lots_sold",
+      40
+     ],
+     [
+      "lots_sold.cannabis",
+      40
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -50,6 +86,10 @@
      [
       "members",
       9
+     ],
+     [
+      "output_lots",
+      40
      ],
      [
       "payroll_cents",
@@ -66,6 +106,34 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19976
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      799040
+     ],
+     [
+      "sales_cents.cannabis",
+      799040
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      95640
      ]
     ]
    ]
@@ -78,6 +146,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "2795fb7e31f876dcff4c06030d182fe648d2e9fd74d50102b0d6022046d89fa1",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "3018113d0a7ef767bc4c3ac20949b0df8ddfc4ef34269c1bea12cd3bcbefd17a",
    "territory": "a3ecadac0442278625abebbdbf6a2797c397bb3a7ce6c02155e600f9d20dff95"
   },
   "turn": 11
@@ -88,13 +157,19 @@
     1,
     "D1000_cash",
     "USD",
-    3966300
+    15710206
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -17540370
    ],
    [
     1,
@@ -107,9 +182,27 @@
     "D5000_payroll",
     "USD",
     9024000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    2161464
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    2195000
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    1440000
    ]
   ],
-  "digest": "67fbfef82931be69324784d58905fc1ce62b669af58adbf6cd3d6d63f7c18c66",
+  "digest": "c38f1bc8c5f3c94a877bdd3d429a7b8c37932e0c99f97e6abac889e172073e99",
   "kpis": [
    [
     1,
@@ -124,7 +217,19 @@
      ],
      [
       "dirty_cash_cents",
-      3966300
+      15710206
+     ],
+     [
+      "lots_sold",
+      40
+     ],
+     [
+      "lots_sold.cannabis",
+      40
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -133,6 +238,10 @@
      [
       "members",
       9
+     ],
+     [
+      "output_lots",
+      40
      ],
      [
       "payroll_cents",
@@ -149,6 +258,34 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19974
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      798960
+     ],
+     [
+      "sales_cents.cannabis",
+      798960
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      95640
      ]
     ]
    ]
@@ -161,6 +298,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "b9f0c9586b1c83b7607c9d503b115977de74708691ab1042799454d1a4b915d6",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "55a1005735843ee0af8687ac89746eebd60efca8b83eb145390b9f189758e7be",
    "territory": "db99447b5c25595d51bda27e91def77dd9ac2e5c4534fc14fffa031e26bd024f"
   },
   "turn": 23
@@ -171,13 +309,19 @@
     1,
     "D1000_cash",
     "USD",
-    987700
+    18689619
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -26411506
    ],
    [
     1,
@@ -190,9 +334,27 @@
     "D5000_payroll",
     "USD",
     13536000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    3244587
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    3305000
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    2160000
    ]
   ],
-  "digest": "266b316fbbf65ce3045944ed3c30232fe6e19195000f39acdcbf76a92041195b",
+  "digest": "b603fdd1c9d30bf42bb869d0d568ff24e3eaf3e6acacf905d027bda4dac6938e",
   "kpis": [
    [
     1,
@@ -207,7 +369,19 @@
      ],
      [
       "dirty_cash_cents",
-      987700
+      18689619
+     ],
+     [
+      "lots_sold",
+      38
+     ],
+     [
+      "lots_sold.cannabis",
+      38
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -216,6 +390,10 @@
      [
       "members",
       9
+     ],
+     [
+      "output_lots",
+      38
      ],
      [
       "payroll_cents",
@@ -232,6 +410,34 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19980
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      759240
+     ],
+     [
+      "sales_cents.cannabis",
+      759240
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      95640
      ]
     ]
    ]
@@ -244,6 +450,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "bb55350549a77c72671d8730ca5bb9e24efd4e18c63ed1a62f214597caf3b4e7",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "729c52530ae3202d1b89d788f385cba2bd39adb5b55b2d1f658e9c4f3f00a5d5",
    "territory": "f1b29f1092d2c84e5f4c7257cc18c2b72e9c72c8e512280d9d7935ec1922bb37"
   },
   "turn": 35
@@ -254,13 +461,19 @@
     1,
     "D1000_cash",
     "USD",
-    -1684940
+    22155815
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -35563022
    ],
    [
     1,
@@ -273,9 +486,27 @@
     "D5000_payroll",
     "USD",
     17688000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    4392267
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    4450000
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    2880000
    ]
   ],
-  "digest": "9be9109adbb969782ca82cfc90b8a1671a6df175384aad3889e2f60256b220ad",
+  "digest": "7a804a504d758a33925689871a395e2d534e936b9ec4660aa6de490cbe55b565",
   "kpis": [
    [
     1,
@@ -290,7 +521,19 @@
      ],
      [
       "dirty_cash_cents",
-      -1684940
+      22155815
+     ],
+     [
+      "lots_sold",
+      40
+     ],
+     [
+      "lots_sold.cannabis",
+      40
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -299,6 +542,10 @@
      [
       "members",
       8
+     ],
+     [
+      "output_lots",
+      40
      ],
      [
       "payroll_cents",
@@ -315,6 +562,34 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19982
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      799280
+     ],
+     [
+      "sales_cents.cannabis",
+      799280
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      95640
      ]
     ]
    ]
@@ -327,6 +602,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "c0207e7c7685eed579c1e9cc5cdad6d3f2fd114e90d59b320d1a00ca4bf57ae0",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "4a07b8f8933f02f4a1accc889f3dbc8ae96ffeca0adea3f5334d0a89e1bebfca",
    "territory": "2548720e31d0e86a834deac2d006bd4d70a57c1a809148fd5714d0402cb80e31"
   },
   "turn": 47
@@ -337,13 +613,19 @@
     1,
     "D1000_cash",
     "USD",
-    -4179860
+    25870021
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -44794828
    ],
    [
     1,
@@ -356,9 +638,27 @@
     "D5000_payroll",
     "USD",
     21840000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    5539947
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    5605000
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    3600000
    ]
   ],
-  "digest": "b013b0d560ac690a7f48eef558c4907279f14aecae6463f9bc71a0f725d53449",
+  "digest": "7bcb566aa9cec6fdae43530da726e1dfc81efc23eb8225a80b53e999ef9d8d4b",
   "kpis": [
    [
     1,
@@ -373,7 +673,19 @@
      ],
      [
       "dirty_cash_cents",
-      -4179860
+      25870021
+     ],
+     [
+      "lots_sold",
+      33
+     ],
+     [
+      "lots_sold.cannabis",
+      33
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -382,6 +694,10 @@
      [
       "members",
       8
+     ],
+     [
+      "output_lots",
+      33
      ],
      [
       "payroll_cents",
@@ -398,6 +714,34 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19986
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      659538
+     ],
+     [
+      "sales_cents.cannabis",
+      659538
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      95640
      ]
     ]
    ]
@@ -410,6 +754,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "c55d66502123072d5a9b2157c6cc98b18ae34ce680aaf466a48dcbcc01ea53ed",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "92eeef2ff68da31f6e447ad3ed5b495be1cd3efc8150ac68242e7ea50c9755ca",
    "territory": "728f2d9fb39356ba66ae5fc80f7d23980cbfd9bc57cf88a458d907ef19f3c4a8"
   },
   "turn": 59
@@ -420,13 +765,19 @@
     1,
     "D1000_cash",
     "USD",
-    -6477200
+    28691301
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -52588758
    ],
    [
     1,
@@ -439,9 +790,27 @@
     "D5000_payroll",
     "USD",
     25722000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    6520257
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    6580000
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    4320000
    ]
   ],
-  "digest": "75bdd807811d35d48a5ca134e4083b57d2b0025c947b3a9d63e67b9cdc0de015",
+  "digest": "0dd873333bf312dceaf35e36fa3beb4f1bfafe7c17fa0f77e03b2ca2cc7f5951",
   "kpis": [
    [
     1,
@@ -456,7 +825,19 @@
      ],
      [
       "dirty_cash_cents",
-      -6477200
+      28691301
+     ],
+     [
+      "lots_sold",
+      9
+     ],
+     [
+      "lots_sold.cannabis",
+      9
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -465,6 +846,10 @@
      [
       "members",
       7
+     ],
+     [
+      "output_lots",
+      9
      ],
      [
       "payroll_cents",
@@ -481,6 +866,34 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19996
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      179964
+     ],
+     [
+      "sales_cents.cannabis",
+      179964
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      21519
      ]
     ]
    ]
@@ -493,6 +906,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "8009f862d2b64f66b4b407afa48126f72c5560521c209aa4639c9604e2f84b5e",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "885e5b2df0d0b93e86e7754fed42d9dba994ffc6ffacecb4643e8d313ef744f4",
    "territory": "386cb48c35b42e3af1b9eb780f0fdd15a7cc6ece0fabebc95838593286e4e72d"
   },
   "turn": 71
@@ -503,13 +917,19 @@
     1,
     "D1000_cash",
     "USD",
-    -8453440
+    32994131
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -61900508
    ],
    [
     1,
@@ -522,9 +942,27 @@
     "D5000_payroll",
     "USD",
     29334000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    7667937
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    7745000
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    5040000
    ]
   ],
-  "digest": "0e3357ebd2be6a677ff17527c32feba13b7c96fb1069b50325617ba4a585ed58",
+  "digest": "6176eb67c63418894277acb65775be03cda14068ba73d73fdeec73c673140cc9",
   "kpis": [
    [
     1,
@@ -539,7 +977,19 @@
      ],
      [
       "dirty_cash_cents",
-      -8453440
+      32994131
+     ],
+     [
+      "lots_sold",
+      39
+     ],
+     [
+      "lots_sold.cannabis",
+      39
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -548,6 +998,10 @@
      [
       "members",
       7
+     ],
+     [
+      "output_lots",
+      39
      ],
      [
       "payroll_cents",
@@ -564,6 +1018,34 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19980
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      779220
+     ],
+     [
+      "sales_cents.cannabis",
+      779220
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      95640
      ]
     ]
    ]
@@ -576,6 +1058,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "fe71f652bf47605cae43d336618b50ad1fc094cce3efdbbced5564a377421a1f",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "38770cd5561ef480f90318224d1fdda964d325c3171392d8f8c0673fd84c145b",
    "territory": "9be8a84814ccdbff39296bb1c46d522ee396694b9871b0e674b04a7b66cf9945"
   },
   "turn": 83
@@ -586,13 +1069,19 @@
     1,
     "D1000_cash",
     "USD",
-    -10465980
+    36800483
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -70653388
    ],
    [
     1,
@@ -605,9 +1094,27 @@
     "D5000_payroll",
     "USD",
     32946000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    8786925
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    8840000
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    5760000
    ]
   ],
-  "digest": "1f853641be75389a62507e676ab4f58bce7751f04d4b4ca7392abfc9ded9ce16",
+  "digest": "11fb58cf43ff5c7ad427007690247769d00a4ec2b39269b36456ea26bc5e5c62",
   "kpis": [
    [
     1,
@@ -622,7 +1129,23 @@
      ],
      [
       "dirty_cash_cents",
-      -10465980
+      36800483
+     ],
+     [
+      "lots_sold",
+      39
+     ],
+     [
+      "lots_sold.cannabis",
+      39
+     ],
+     [
+      "lots_sold.fentanyl",
+      0
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -631,6 +1154,10 @@
      [
       "members",
       7
+     ],
+     [
+      "output_lots",
+      39
      ],
      [
       "payroll_cents",
@@ -647,6 +1174,42 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19982
+     ],
+     [
+      "price_cents.fentanyl",
+      352000
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      779298
+     ],
+     [
+      "sales_cents.cannabis",
+      779298
+     ],
+     [
+      "sales_cents.fentanyl",
+      0
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      95640
      ]
     ]
    ]
@@ -659,6 +1222,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "1ca89f7d6b45e432c80a807134bed23e96af3fb1e3239450da4ef4c3cb9282d9",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "f6ea3279fa49ef3516f29ed931b8a440e8e3b710225bbda181518e417bf12d47",
    "territory": "333b7dcb4fe83efb710c0746683667078b7b3ca6d1e3c13fa8de76a783d41245"
   },
   "turn": 95
@@ -669,13 +1233,19 @@
     1,
     "D1000_cash",
     "USD",
-    -12535280
+    40443458
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -79205312
    ],
    [
     1,
@@ -688,9 +1258,27 @@
     "D5000_payroll",
     "USD",
     36558000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    9836574
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    9910000
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    6480000
    ]
   ],
-  "digest": "fc0098606c02233c95116c7d8cce38db333153a7ab426c81b5fa0d80936fd958",
+  "digest": "dbc9eeb0006ee5aae43147d06767648ae3d69a81d087cf42d2e3dc67a50583e2",
   "kpis": [
    [
     1,
@@ -705,7 +1293,23 @@
      ],
      [
       "dirty_cash_cents",
-      -12535280
+      40443458
+     ],
+     [
+      "lots_sold",
+      38
+     ],
+     [
+      "lots_sold.cannabis",
+      38
+     ],
+     [
+      "lots_sold.fentanyl",
+      0
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -714,6 +1318,10 @@
      [
       "members",
       7
+     ],
+     [
+      "output_lots",
+      38
      ],
      [
       "payroll_cents",
@@ -730,6 +1338,42 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19982
+     ],
+     [
+      "price_cents.fentanyl",
+      352000
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      759316
+     ],
+     [
+      "sales_cents.cannabis",
+      759316
+     ],
+     [
+      "sales_cents.fentanyl",
+      0
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      95640
      ]
     ]
    ]
@@ -742,6 +1386,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "9d4b9890f80f084f648dc34bf41c80cecb527cbef409089f7a3af67ab2c6dd46",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "9521f5887f7c220444d9f73fb05a43f46ba25fc9d93c6fe7f8c81ffb79d35b50",
    "territory": "0e4cef0dc2ddebc4d5c53547f7e243ccd322157f0c8e740c43318aedb1dd32b3"
   },
   "turn": 107
@@ -752,13 +1397,19 @@
     1,
     "D1000_cash",
     "USD",
-    -14552720
+    44684038
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -88493512
    ],
    [
     1,
@@ -771,9 +1422,27 @@
     "D5000_payroll",
     "USD",
     40170000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    10984254
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    11072500
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    7200000
    ]
   ],
-  "digest": "ed6df97d9271d074629ca4540924b7f6b1d20dab461c44218689e0d23e8094f6",
+  "digest": "bab1c49b4bd9ecb32b8bd6d8cd9f421574336b150ec96eecffb4b2d189c1abb7",
   "kpis": [
    [
     1,
@@ -788,7 +1457,23 @@
      ],
      [
       "dirty_cash_cents",
-      -14552720
+      44684038
+     ],
+     [
+      "lots_sold",
+      36
+     ],
+     [
+      "lots_sold.cannabis",
+      36
+     ],
+     [
+      "lots_sold.fentanyl",
+      0
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -797,6 +1482,10 @@
      [
       "members",
       7
+     ],
+     [
+      "output_lots",
+      36
      ],
      [
       "payroll_cents",
@@ -813,6 +1502,42 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19976
+     ],
+     [
+      "price_cents.fentanyl",
+      352000
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      719136
+     ],
+     [
+      "sales_cents.cannabis",
+      719136
+     ],
+     [
+      "sales_cents.fentanyl",
+      0
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      95640
      ]
     ]
    ]
@@ -825,6 +1550,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "4250332ecf1b9727668820a126a800105559fef004140fe505447a358a1effb0",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "b863754b338bae9146ff373bdbadf27b17c9b512aa17481bbfa20026c26faf1c",
    "territory": "3e5950057e78c7fc78f6b31fe30484ca05c838afad71a85442dab56ca4805725"
   },
   "turn": 119
@@ -835,13 +1561,19 @@
     1,
     "D1000_cash",
     "USD",
-    -16535220
+    48819827
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -97597962
    ],
    [
     1,
@@ -854,9 +1586,27 @@
     "D5000_payroll",
     "USD",
     43782000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    12110415
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    12212500
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    7920000
    ]
   ],
-  "digest": "9d5b1d74945c3051636f1f6c8355bbed7867836cb2cea6ca710450c4cd189572",
+  "digest": "54a4b25a0c3f75e59c1a5cb63a2edbe54d0e6bc4df26c7b8fb3ac0adf5a8a4aa",
   "kpis": [
    [
     1,
@@ -871,7 +1621,23 @@
      ],
      [
       "dirty_cash_cents",
-      -16535220
+      48819827
+     ],
+     [
+      "lots_sold",
+      32
+     ],
+     [
+      "lots_sold.cannabis",
+      32
+     ],
+     [
+      "lots_sold.fentanyl",
+      0
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -880,6 +1646,10 @@
      [
       "members",
       7
+     ],
+     [
+      "output_lots",
+      32
      ],
      [
       "payroll_cents",
@@ -896,6 +1666,42 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19972
+     ],
+     [
+      "price_cents.fentanyl",
+      352000
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      639104
+     ],
+     [
+      "sales_cents.cannabis",
+      639104
+     ],
+     [
+      "sales_cents.fentanyl",
+      0
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      74121
      ]
     ]
    ]
@@ -908,6 +1714,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "69c7b2e2d7f6f57234ba5ef71443a466689de03c5d927195742c57ef3828cd87",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "6c072ab1b2989b93e6d6d0d68ba4862a7f6dfea4714b1026ec5012ac1ed7ce42",
    "territory": "7796b3410d238a582c80adf23c4e7ccf381c6e3f1c152131269a6103418b554a"
   },
   "turn": 131
@@ -918,13 +1725,19 @@
     1,
     "D1000_cash",
     "USD",
-    -18411280
+    52197758
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -105544872
    ],
    [
     1,
@@ -937,9 +1750,27 @@
     "D5000_payroll",
     "USD",
     47244000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    13088334
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    13207500
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    8640000
    ]
   ],
-  "digest": "03b9d28e545b6bcb9cb7f39d65d63dbc0341e0fa405c5627d3aaafe40e3d4887",
+  "digest": "88958bead9a1cbd1bb03152e198f2c724c3e85c03d3db66b1f1da94c5a87db98",
   "kpis": [
    [
     1,
@@ -954,7 +1785,23 @@
      ],
      [
       "dirty_cash_cents",
-      -18411280
+      52197758
+     ],
+     [
+      "lots_sold",
+      32
+     ],
+     [
+      "lots_sold.cannabis",
+      32
+     ],
+     [
+      "lots_sold.fentanyl",
+      0
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -963,6 +1810,10 @@
      [
       "members",
       6
+     ],
+     [
+      "output_lots",
+      32
      ],
      [
       "payroll_cents",
@@ -979,6 +1830,42 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19972
+     ],
+     [
+      "price_cents.fentanyl",
+      352000
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      639104
+     ],
+     [
+      "sales_cents.cannabis",
+      639104
+     ],
+     [
+      "sales_cents.fentanyl",
+      0
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      78903
      ]
     ]
    ]
@@ -991,6 +1878,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "d2f7739c5c8136bb5b5c7f1c5d1d11a186f8c1ad95cdce193ca4fa84b9cd5062",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "11ce62da45628ef974a51d6561aa00e3b89450d8cf8cd483ecf6e8a29011fe27",
    "territory": "2941cd9f38456f6daae5b6bb728f4ca625dca411f97b34533dab1914531e0612"
   },
   "turn": 143
@@ -1001,13 +1889,19 @@
     1,
     "D1000_cash",
     "USD",
-    -19953440
+    55462810
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -112874254
    ],
    [
     1,
@@ -1020,9 +1914,27 @@
     "D5000_payroll",
     "USD",
     50256000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    13973004
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    14125000
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    9360000
    ]
   ],
-  "digest": "861e3a43c91a8a535b949b4c49365df2c27c34ca28c3bd1bbeb2ef1328421667",
+  "digest": "66d878df3d17c5e3bfe8691be7c2604b099a2d662bfd0e6be388de22663a9256",
   "kpis": [
    [
     1,
@@ -1037,7 +1949,23 @@
      ],
      [
       "dirty_cash_cents",
-      -19953440
+      55462810
+     ],
+     [
+      "lots_sold",
+      29
+     ],
+     [
+      "lots_sold.cannabis",
+      29
+     ],
+     [
+      "lots_sold.fentanyl",
+      0
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -1046,6 +1974,10 @@
      [
       "members",
       6
+     ],
+     [
+      "output_lots",
+      29
      ],
      [
       "payroll_cents",
@@ -1062,6 +1994,42 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19976
+     ],
+     [
+      "price_cents.fentanyl",
+      352000
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      579304
+     ],
+     [
+      "sales_cents.cannabis",
+      579304
+     ],
+     [
+      "sales_cents.fentanyl",
+      0
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      78903
      ]
     ]
    ]
@@ -1074,6 +2042,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "560dfc5b884eff22bfc1a8d8cacec1e96e8da3b642d4273b4ed5064bfa530dc4",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "7cc346f65e822abfedfede5b4790d00361550413d4ae0214942e6286c0ec4fcf",
    "territory": "d3f4b32b5717ba7dc8a1b269725d6f068290a5b63de41ae16255132256af59ce"
   },
   "turn": 155
@@ -1084,13 +2053,19 @@
     1,
     "D1000_cash",
     "USD",
-    -20930000
+    58755375
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -119525556
    ],
    [
     1,
@@ -1103,9 +2078,27 @@
     "D5000_payroll",
     "USD",
     52818000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    14802681
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    14957500
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    10080000
    ]
   ],
-  "digest": "d1c2a6727c70e01c103e885cd83de8a213744e68538a65c6b32c712ce3fb9519",
+  "digest": "65163dac9d0071c0bdf1d4e0bc801db874046d67ade4d0232d99f59baef33ae4",
   "kpis": [
    [
     1,
@@ -1120,7 +2113,23 @@
      ],
      [
       "dirty_cash_cents",
-      -20930000
+      58755375
+     ],
+     [
+      "lots_sold",
+      25
+     ],
+     [
+      "lots_sold.cannabis",
+      25
+     ],
+     [
+      "lots_sold.fentanyl",
+      0
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -1129,6 +2138,10 @@
      [
       "members",
       5
+     ],
+     [
+      "output_lots",
+      25
      ],
      [
       "payroll_cents",
@@ -1145,6 +2158,42 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19978
+     ],
+     [
+      "price_cents.fentanyl",
+      352000
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      499450
+     ],
+     [
+      "sales_cents.cannabis",
+      499450
+     ],
+     [
+      "sales_cents.fentanyl",
+      0
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      62166
      ]
     ]
    ]
@@ -1157,6 +2206,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "10b47508306cf2048f283a81a4aaeb13759a75dc0bd185b1572bf54f436d0fce",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "c33e9881dfc06e87c58021dc6f1df606b3274b6814f37ece37835127a1cb82ce",
    "territory": "8fcde0f442271574825226938aceeae82c4d2eabb6d34edb1a21667426042b21"
   },
   "turn": 167
@@ -1167,13 +2217,19 @@
     1,
     "D1000_cash",
     "USD",
-    -20889980
+    62263555
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -125099824
    ],
    [
     1,
@@ -1186,9 +2242,27 @@
     "D5000_payroll",
     "USD",
     54372000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    15491289
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    15655000
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    10800000
    ]
   ],
-  "digest": "2c86cd963a888cd9fca069c5602fa53d2e24d049678366771b5cf6c11b4cd6d1",
+  "digest": "34f6b57710d4cb1782b8a91aaea287841a0855cd9b2bdc98e4dc209d99138750",
   "kpis": [
    [
     1,
@@ -1203,7 +2277,23 @@
      ],
      [
       "dirty_cash_cents",
-      -20889980
+      62263555
+     ],
+     [
+      "lots_sold",
+      23
+     ],
+     [
+      "lots_sold.cannabis",
+      23
+     ],
+     [
+      "lots_sold.fentanyl",
+      0
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -1212,6 +2302,10 @@
      [
       "members",
       4
+     ],
+     [
+      "output_lots",
+      23
      ],
      [
       "payroll_cents",
@@ -1228,6 +2322,42 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19982
+     ],
+     [
+      "price_cents.fentanyl",
+      352000
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      459586
+     ],
+     [
+      "sales_cents.cannabis",
+      459586
+     ],
+     [
+      "sales_cents.fentanyl",
+      0
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      54993
      ]
     ]
    ]
@@ -1240,6 +2370,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "6037666f1f2bef54aec964c40db31976d022590252918fca185c156e73ea2986",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "12cb804fc946db8786f30b66deb7a9810e78fe22eb63f065540b5cbb2beb15cb",
    "territory": "e5a33f421b180a68378dd132173ebbccf2acf0104ee6c222c19916e349de3c0a"
   },
   "turn": 179
@@ -1250,13 +2381,19 @@
     1,
     "D1000_cash",
     "USD",
-    -20160340
+    65653803
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -129636118
    ],
    [
     1,
@@ -1269,9 +2406,27 @@
     "D5000_payroll",
     "USD",
     55106000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    16079475
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    16222500
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    11520000
    ]
   ],
-  "digest": "2e6908517ed208f7ff21fab599b243346a8bcef11e0ded0f50ba7e437e1095ec",
+  "digest": "c5bf6c20ef8b9b45f6611ce203105ef171cd1c3129049f11110e3b33a89165af",
   "kpis": [
    [
     1,
@@ -1286,7 +2441,23 @@
      ],
      [
       "dirty_cash_cents",
-      -20160340
+      65653803
+     ],
+     [
+      "lots_sold",
+      16
+     ],
+     [
+      "lots_sold.cannabis",
+      16
+     ],
+     [
+      "lots_sold.fentanyl",
+      0
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -1295,6 +2466,10 @@
      [
       "members",
       3
+     ],
+     [
+      "output_lots",
+      16
      ],
      [
       "payroll_cents",
@@ -1311,6 +2486,42 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19988
+     ],
+     [
+      "price_cents.fentanyl",
+      352000
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      319808
+     ],
+     [
+      "sales_cents.cannabis",
+      319808
+     ],
+     [
+      "sales_cents.fentanyl",
+      0
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      47820
      ]
     ]
    ]
@@ -1323,6 +2534,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "b867f53e84d7230686b8fbea5549a833b0161ca8c41b8bf36443493728c2e256",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "164d3d692d2e00543fe4739dc40c2e4a46a450474c252bea448491d2e6b61f7e",
    "territory": "26e33d8222658704e8473d222b5897ff90c87af5cebd880596f5ac7d98463d20"
   },
   "turn": 191
@@ -1333,13 +2545,19 @@
     1,
     "D1000_cash",
     "USD",
-    -19536600
+    69144551
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -134391966
    ],
    [
     1,
@@ -1352,9 +2570,27 @@
     "D5000_payroll",
     "USD",
     55790000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    16653315
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    16817500
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    12240000
    ]
   ],
-  "digest": "39341e45513bd28eda5ee87bbab1b2924d8702ea87e20c2395ad9a0eda466c56",
+  "digest": "f047fc7cddbcb1e598e3cdc4313488b2bb5596a54fac0155ee5996240662cd52",
   "kpis": [
    [
     1,
@@ -1369,7 +2605,23 @@
      ],
      [
       "dirty_cash_cents",
-      -19536600
+      69144551
+     ],
+     [
+      "lots_sold",
+      21
+     ],
+     [
+      "lots_sold.cannabis",
+      21
+     ],
+     [
+      "lots_sold.fentanyl",
+      0
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -1378,6 +2630,10 @@
      [
       "members",
       3
+     ],
+     [
+      "output_lots",
+      21
      ],
      [
       "payroll_cents",
@@ -1394,6 +2650,42 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19980
+     ],
+     [
+      "price_cents.fentanyl",
+      352000
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      419580
+     ],
+     [
+      "sales_cents.cannabis",
+      419580
+     ],
+     [
+      "sales_cents.fentanyl",
+      0
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      47820
      ]
     ]
    ]
@@ -1406,6 +2698,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "059722657aeee92ba8dccee44a44ca3f7a3c9674b396ec4858778a488d6e887b",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "a747a13485b324214728533eff0ae1dd495ff3e06280b8097f13f4e46dedae40",
    "territory": "0173034e6ec101e1922238b54efb29aa838db48a0891dc751c778edf79d92775"
   },
   "turn": 203
@@ -1416,13 +2709,19 @@
     1,
     "D1000_cash",
     "USD",
-    -19020360
+    72370659
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -138968174
    ],
    [
     1,
@@ -1435,9 +2734,27 @@
     "D5000_payroll",
     "USD",
     56474000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    17227155
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    17390000
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    12960000
    ]
   ],
-  "digest": "3f67f9bc53fd0414ce428de2672982f30c49a4535598084f589ef29e7a9f2f96",
+  "digest": "1760618f3762988e35023fece9f96879913d64b774ce68621e9f5b820044f24d",
   "kpis": [
    [
     1,
@@ -1452,7 +2769,23 @@
      ],
      [
       "dirty_cash_cents",
-      -19020360
+      72370659
+     ],
+     [
+      "lots_sold",
+      20
+     ],
+     [
+      "lots_sold.cannabis",
+      20
+     ],
+     [
+      "lots_sold.fentanyl",
+      0
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -1461,6 +2794,10 @@
      [
       "members",
       3
+     ],
+     [
+      "output_lots",
+      20
      ],
      [
       "payroll_cents",
@@ -1477,6 +2814,42 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19982
+     ],
+     [
+      "price_cents.fentanyl",
+      352000
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      399640
+     ],
+     [
+      "sales_cents.cannabis",
+      399640
+     ],
+     [
+      "sales_cents.fentanyl",
+      0
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      47820
      ]
     ]
    ]
@@ -1489,6 +2862,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "17f632a6a9f3b3ae28767b61ed5609da6897583386582c63a4682486568e40a5",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "a8c12c6daf884e783041cb33374f848230bd75f7f8e0ff61a68a5231539ff3df",
    "territory": "22a223d2a51ec0402977693830e13ebb895195280975f6251bcc5bbf1cafaf12"
   },
   "turn": 215
@@ -1499,13 +2873,19 @@
     1,
     "D1000_cash",
     "USD",
-    -18551420
+    75366052
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -143304666
    ],
    [
     1,
@@ -1518,9 +2898,27 @@
     "D5000_payroll",
     "USD",
     57158000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    17774694
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    17932500
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    13680000
    ]
   ],
-  "digest": "0b46d8b688e790f07597d9c836e2e2bd6e3f3d89314be2f06594a381d1476ff0",
+  "digest": "aa4707ce4b05aeed103bea32c8b120a395c97ca61472c51c774726c77afabfd5",
   "kpis": [
    [
     1,
@@ -1535,7 +2933,23 @@
      ],
      [
       "dirty_cash_cents",
-      -18551420
+      75366052
+     ],
+     [
+      "lots_sold",
+      19
+     ],
+     [
+      "lots_sold.cannabis",
+      19
+     ],
+     [
+      "lots_sold.fentanyl",
+      0
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -1544,6 +2958,10 @@
      [
       "members",
       3
+     ],
+     [
+      "output_lots",
+      19
      ],
      [
       "payroll_cents",
@@ -1560,6 +2978,42 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19984
+     ],
+     [
+      "price_cents.fentanyl",
+      352000
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      379696
+     ],
+     [
+      "sales_cents.cannabis",
+      379696
+     ],
+     [
+      "sales_cents.fentanyl",
+      0
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      47820
      ]
     ]
    ]
@@ -1572,6 +3026,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "f98e6ebfc19327173948c24c25782b1efe18bec8607ac1292991f5eb1539d1c4",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "0300104dc1c654bd8c8b0fd72150248c916bae26138c97ee8e0b7be2d2b47d67",
    "territory": "981a0a603e35c8d0b4e2408f64d592069ca7c9ed4abe646b3bc088e3c59944db"
   },
   "turn": 227
@@ -1582,13 +3037,19 @@
     1,
     "D1000_cash",
     "USD",
-    -18101040
+    78468545
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -147801164
    ],
    [
     1,
@@ -1601,9 +3062,27 @@
     "D5000_payroll",
     "USD",
     57842000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    18336579
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    18495000
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    14400000
    ]
   ],
-  "digest": "e67ce6deb5c61977609b0a7661e7a661252e905f47c6769f83bb520385819358",
+  "digest": "770648e57d3d943c73fa5967ec8e96e2e4367128dff397eab05f3795862e9293",
   "kpis": [
    [
     1,
@@ -1618,7 +3097,23 @@
      ],
      [
       "dirty_cash_cents",
-      -18101040
+      78468545
+     ],
+     [
+      "lots_sold",
+      18
+     ],
+     [
+      "lots_sold.cannabis",
+      18
+     ],
+     [
+      "lots_sold.fentanyl",
+      0
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -1627,6 +3122,10 @@
      [
       "members",
       3
+     ],
+     [
+      "output_lots",
+      18
      ],
      [
       "payroll_cents",
@@ -1643,6 +3142,42 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19986
+     ],
+     [
+      "price_cents.fentanyl",
+      352000
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      359748
+     ],
+     [
+      "sales_cents.cannabis",
+      359748
+     ],
+     [
+      "sales_cents.fentanyl",
+      0
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      47820
      ]
     ]
    ]
@@ -1655,6 +3190,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "3f328de653169a6892d05261819fb133cc5797dd76dd9dd54260f9f456cd972d",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "3630772c2b874c1f8c9992dd078633112676725daea962b44e1ac379613524af",
    "territory": "9cd9ca1b7024a4e72b24677603cc855bebe4d29cfc718dd17e16d5f248abbe55"
   },
   "turn": 239
@@ -1665,13 +3201,19 @@
     1,
     "D1000_cash",
     "USD",
-    -17529500
+    81889713
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -152537132
    ],
    [
     1,
@@ -1684,9 +3226,27 @@
     "D5000_payroll",
     "USD",
     58526000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    18910419
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    19087500
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    15120000
    ]
   ],
-  "digest": "7d78fed86975c3c27f5d686db70513d4e36f6c3314e153ae0e4e6346d53cc9b5",
+  "digest": "971ccecbe1305fd468853c904fb1e358cc73ed574ee4c5a845a82c568ed11fe0",
   "kpis": [
    [
     1,
@@ -1701,7 +3261,23 @@
      ],
      [
       "dirty_cash_cents",
-      -17529500
+      81889713
+     ],
+     [
+      "lots_sold",
+      19
+     ],
+     [
+      "lots_sold.cannabis",
+      19
+     ],
+     [
+      "lots_sold.fentanyl",
+      0
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -1710,6 +3286,10 @@
      [
       "members",
       3
+     ],
+     [
+      "output_lots",
+      19
      ],
      [
       "payroll_cents",
@@ -1726,6 +3306,42 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19984
+     ],
+     [
+      "price_cents.fentanyl",
+      352000
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      379696
+     ],
+     [
+      "sales_cents.cannabis",
+      379696
+     ],
+     [
+      "sales_cents.fentanyl",
+      0
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      47820
      ]
     ]
    ]
@@ -1738,6 +3354,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "80035f2fa79964ef0dee5b8159ad75d9d6a75d12f938dc79cc4a1a9d73ee374a",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "9a994988b2ef6fa5a969450b429e735225c696e1aa06d65d0b5ffea517e13b17",
    "territory": "13643380961a2ce14e9ccad22ceca21107b32399d6370bf8ed4b6e382a2d1d6a"
   },
   "turn": 251
@@ -1748,13 +3365,19 @@
     1,
     "D1000_cash",
     "USD",
-    -16884220
+    85279038
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -157133280
    ],
    [
     1,
@@ -1767,9 +3390,27 @@
     "D5000_payroll",
     "USD",
     59210000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    19467522
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    19662500
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    15840000
    ]
   ],
-  "digest": "e7040d67a97fabe48c8d452fb66968e5eb55ebd81bc604281cc1ef8ceefe570e",
+  "digest": "3037de6db41081fbcd07b24488ed6056b8f63e3460188001931fc8921684f3ab",
   "kpis": [
    [
     1,
@@ -1784,7 +3425,23 @@
      ],
      [
       "dirty_cash_cents",
-      -16884220
+      85279038
+     ],
+     [
+      "lots_sold",
+      23
+     ],
+     [
+      "lots_sold.cannabis",
+      23
+     ],
+     [
+      "lots_sold.fentanyl",
+      0
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -1793,6 +3450,10 @@
      [
       "members",
       3
+     ],
+     [
+      "output_lots",
+      23
      ],
      [
       "payroll_cents",
@@ -1809,6 +3470,42 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19982
+     ],
+     [
+      "price_cents.fentanyl",
+      352000
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      459586
+     ],
+     [
+      "sales_cents.cannabis",
+      459586
+     ],
+     [
+      "sales_cents.fentanyl",
+      0
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      47820
      ]
     ]
    ]
@@ -1821,6 +3518,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "5f1736bc3f8a3642a34bdb6db9a95c486244eca554af5c06624448b290f14cdb",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "3a399f35d5af8f9233820a68da667c829ffdde7c4d1e8e7f75219ffe2e726ba0",
    "territory": "27895a9142c72666001f7fb047155b1125efb0dca18e09c3deff66d1cd5659d6"
   },
   "turn": 263
@@ -1831,13 +3529,19 @@
     1,
     "D1000_cash",
     "USD",
-    -16343980
+    88387838
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -161509706
    ],
    [
     1,
@@ -1850,9 +3554,27 @@
     "D5000_payroll",
     "USD",
     59828000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    20007888
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    20210000
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    16560000
    ]
   ],
-  "digest": "74523c3f43789858b5a75839f6568b66f68dd597e5ab149fd376fb40ec6c9859",
+  "digest": "32e67973c793082b9ad3e1467c3f2385cab62d0abbdab1adf6028777d954c229",
   "kpis": [
    [
     1,
@@ -1867,7 +3589,23 @@
      ],
      [
       "dirty_cash_cents",
-      -16343980
+      88387838
+     ],
+     [
+      "lots_sold",
+      7
+     ],
+     [
+      "lots_sold.cannabis",
+      7
+     ],
+     [
+      "lots_sold.fentanyl",
+      0
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -1876,6 +3614,10 @@
      [
       "members",
       2
+     ],
+     [
+      "output_lots",
+      7
      ],
      [
       "payroll_cents",
@@ -1892,6 +3634,42 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19994
+     ],
+     [
+      "price_cents.fentanyl",
+      352000
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      139958
+     ],
+     [
+      "sales_cents.cannabis",
+      139958
+     ],
+     [
+      "sales_cents.fentanyl",
+      0
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      14346
      ]
     ]
    ]
@@ -1904,6 +3682,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "bd0f405b1b7ed0456d488c6b4ba6748b5c296faefa9f8d4877a3898d0e262c93",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "737b7f6b05c88ee39d3542c8a9fc5ffe915b2db09faa9184726985bd9bb93cf1",
    "territory": "bdfbd4683344cdfce69432730c38e90a01f86e0e9072a43f766230f03a2bcbcb"
   },
   "turn": 275
@@ -1914,13 +3693,19 @@
     1,
     "D1000_cash",
     "USD",
-    -15607780
+    89400000
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -162847820
    ],
    [
     1,
@@ -1933,9 +3718,27 @@
     "D5000_payroll",
     "USD",
     60116000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    20180040
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    20380000
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    17280000
    ]
   ],
-  "digest": "50071ef0c60b994ab5d1a223718b83e918df6a26b6fab8b9258796b12251b316",
+  "digest": "d36b9d1bc44830f35b04c5b372310588f68d91a63004a42a41efcd0a91f4a00c",
   "kpis": [
    [
     1,
@@ -1950,7 +3753,23 @@
      ],
      [
       "dirty_cash_cents",
-      -15607780
+      89400000
+     ],
+     [
+      "lots_sold",
+      6
+     ],
+     [
+      "lots_sold.cannabis",
+      6
+     ],
+     [
+      "lots_sold.fentanyl",
+      0
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -1959,6 +3778,10 @@
      [
       "members",
       2
+     ],
+     [
+      "output_lots",
+      6
      ],
      [
       "payroll_cents",
@@ -1975,6 +3798,42 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      16396
+     ],
+     [
+      "price_cents.fentanyl",
+      352000
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      98376
+     ],
+     [
+      "sales_cents.cannabis",
+      98376
+     ],
+     [
+      "sales_cents.fentanyl",
+      0
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      14346
      ]
     ]
    ]
@@ -1987,6 +3846,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "2068aef963be4ad8b82ae0c8bd4acdc601bec21cda38b1af3cae527dcc5db236",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "d0e8a6c40c0671ef0cc19a6a3a2ae11211f1c302d5a3b9a4fe52447f7b3fc459",
    "territory": "726538084fa80848e5e6c266f323daa956c53d278be11a484afca3eff7089731"
   },
   "turn": 287
@@ -1997,13 +3857,19 @@
     1,
     "D1000_cash",
     "USD",
-    -14988880
+    90015342
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -163835222
    ],
    [
     1,
@@ -2016,9 +3882,27 @@
     "D5000_payroll",
     "USD",
     60404000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    20323500
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    20507500
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    18000000
    ]
   ],
-  "digest": "2a983d6c83a412a4a2d4748adf69806c8d28cd421c4f1027d269b41bbfa986d2",
+  "digest": "0eabca0128bd4da130afe722ba452259934ba2cbe7bdf0f67dc9d6d42127365b",
   "kpis": [
    [
     1,
@@ -2033,7 +3917,23 @@
      ],
      [
       "dirty_cash_cents",
-      -14988880
+      90015342
+     ],
+     [
+      "lots_sold",
+      5
+     ],
+     [
+      "lots_sold.cannabis",
+      5
+     ],
+     [
+      "lots_sold.fentanyl",
+      0
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -2042,6 +3942,10 @@
      [
       "members",
       2
+     ],
+     [
+      "output_lots",
+      5
      ],
      [
       "payroll_cents",
@@ -2058,6 +3962,42 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19996
+     ],
+     [
+      "price_cents.fentanyl",
+      352000
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      99980
+     ],
+     [
+      "sales_cents.cannabis",
+      99980
+     ],
+     [
+      "sales_cents.fentanyl",
+      0
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      14346
      ]
     ]
    ]
@@ -2070,6 +4010,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "aa91da8d7b7b1d8ffd4d35d7ee782bb005cbcee706c15d90692cd687cfcac23e",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "5cb6e09b2aba48424a2f742ddb45f7e1714bec7a5f7a924bdd8a8d548d887d1a",
    "territory": "763f6f53743153327df83d8261c2d0666c5826575abedacaa10b62ede05c97fb"
   },
   "turn": 299
@@ -2080,13 +4021,19 @@
     1,
     "D1000_cash",
     "USD",
-    -14369520
+    90834471
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -165074970
    ],
    [
     1,
@@ -2099,9 +4046,27 @@
     "D5000_payroll",
     "USD",
     60692000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    20488479
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    20662500
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    18720000
    ]
   ],
-  "digest": "07c98d22502da4a8a886a8d3f421adc51837c742e38ba16601d9a5f13200c1cd",
+  "digest": "0ead22ebfd366cb66d24a8efccb76255996d9699cf406e0ef281f1a205437dde",
   "kpis": [
    [
     1,
@@ -2116,7 +4081,23 @@
      ],
      [
       "dirty_cash_cents",
-      -14369520
+      90834471
+     ],
+     [
+      "lots_sold",
+      5
+     ],
+     [
+      "lots_sold.cannabis",
+      5
+     ],
+     [
+      "lots_sold.fentanyl",
+      0
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -2125,6 +4106,10 @@
      [
       "members",
       2
+     ],
+     [
+      "output_lots",
+      5
      ],
      [
       "payroll_cents",
@@ -2141,6 +4126,42 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19996
+     ],
+     [
+      "price_cents.fentanyl",
+      352000
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      99980
+     ],
+     [
+      "sales_cents.cannabis",
+      99980
+     ],
+     [
+      "sales_cents.fentanyl",
+      0
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      14346
      ]
     ]
    ]
@@ -2153,6 +4174,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "eb2fbc62689702cd21246ae32c7240ae70a3c63eb33da74a0d7b77a466cd1aa8",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "a02c47ce1fbd60ae1b4640beca0d599ca1d3d264026ccfcc62d0949c564a6e19",
    "territory": "02082a1a9908d88bfb83e3a540ab2e85a914e877108c1f8d518993942863e2fa"
   },
   "turn": 311
@@ -2163,13 +4185,19 @@
     1,
     "D1000_cash",
     "USD",
-    -13704020
+    91723433
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -166353084
    ],
    [
     1,
@@ -2182,9 +4210,27 @@
     "D5000_payroll",
     "USD",
     60980000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    20660631
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    20825000
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    19440000
    ]
   ],
-  "digest": "9070e0f8770b19abfe9742944831c001626e69714c4359ad26e6e253c0cb4540",
+  "digest": "21769dbb267f4fee665cd4dec611c1b7db27fa2a1cd3dcaa5726214d528e3c9a",
   "kpis": [
    [
     1,
@@ -2199,7 +4245,23 @@
      ],
      [
       "dirty_cash_cents",
-      -13704020
+      91723433
+     ],
+     [
+      "lots_sold",
+      5
+     ],
+     [
+      "lots_sold.cannabis",
+      5
+     ],
+     [
+      "lots_sold.fentanyl",
+      0
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -2208,6 +4270,10 @@
      [
       "members",
       2
+     ],
+     [
+      "output_lots",
+      5
      ],
      [
       "payroll_cents",
@@ -2224,6 +4290,42 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19996
+     ],
+     [
+      "price_cents.fentanyl",
+      352000
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      99980
+     ],
+     [
+      "sales_cents.cannabis",
+      99980
+     ],
+     [
+      "sales_cents.fentanyl",
+      0
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      14346
      ]
     ]
    ]
@@ -2236,6 +4338,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "b84e642848f69d8ef1605766fe5ac0660f4e60dbf8d46e23cd1fbc4542b7235c",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "0325695286dfb363dc612a297d7480e9881c53933c8b0a3cdbd8bfa396603404",
    "territory": "611c5bfe5125a0674f917bba3db2b1f09aa1879f3f715f56c709f47fc47d557a"
   },
   "turn": 323
@@ -2246,13 +4349,19 @@
     1,
     "D1000_cash",
     "USD",
-    -12985120
+    92739909
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -167712812
    ],
    [
     1,
@@ -2265,9 +4374,27 @@
     "D5000_payroll",
     "USD",
     61268000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    20832783
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    20995000
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    20160000
    ]
   ],
-  "digest": "d6b03a5987dd94ee9cf4e24c1c477034d3ee905267cb6209993043ff6de90e20",
+  "digest": "96b5bb94ab31e7329375e4dd1419525f2c12c94d4c4b3287123b482754688147",
   "kpis": [
    [
     1,
@@ -2282,7 +4409,23 @@
      ],
      [
       "dirty_cash_cents",
-      -12985120
+      92739909
+     ],
+     [
+      "lots_sold",
+      5
+     ],
+     [
+      "lots_sold.cannabis",
+      5
+     ],
+     [
+      "lots_sold.fentanyl",
+      0
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -2291,6 +4434,10 @@
      [
       "members",
       2
+     ],
+     [
+      "output_lots",
+      5
      ],
      [
       "payroll_cents",
@@ -2307,6 +4454,42 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19996
+     ],
+     [
+      "price_cents.fentanyl",
+      352000
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      99980
+     ],
+     [
+      "sales_cents.cannabis",
+      99980
+     ],
+     [
+      "sales_cents.fentanyl",
+      0
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      14346
      ]
     ]
    ]
@@ -2319,6 +4502,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "898a378664b8d10c605129e4ad7e7fe3eac38f3f7e2e5780a141b5de9f1819aa",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "edaab12c58576965727014f17e8fa908273bba79cd4c528114f7b6db03607df3",
    "territory": "d381818e25319f85dde4df1be17a03d5e58ba9960329e8e69f8e1b9e9975d7bd"
   },
   "turn": 335
@@ -2329,13 +4513,19 @@
     1,
     "D1000_cash",
     "USD",
-    -12244480
+    93460749
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -168691036
    ],
    [
     1,
@@ -2348,9 +4538,27 @@
     "D5000_payroll",
     "USD",
     61556000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    20985807
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    21120000
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    20880000
    ]
   ],
-  "digest": "a07ceaba2cbd2998d5984e4ef4bcee071db96ccaaa18fae39331a69b859bf3c0",
+  "digest": "5ff13029bb9618599786843912f28e65310b2b580b9ea2c160e1f07c90e98f08",
   "kpis": [
    [
     1,
@@ -2365,7 +4573,23 @@
      ],
      [
       "dirty_cash_cents",
-      -12244480
+      93460749
+     ],
+     [
+      "lots_sold",
+      5
+     ],
+     [
+      "lots_sold.cannabis",
+      5
+     ],
+     [
+      "lots_sold.fentanyl",
+      0
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -2374,6 +4598,10 @@
      [
       "members",
       2
+     ],
+     [
+      "output_lots",
+      5
      ],
      [
       "payroll_cents",
@@ -2390,6 +4618,42 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19996
+     ],
+     [
+      "price_cents.fentanyl",
+      352000
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      99980
+     ],
+     [
+      "sales_cents.cannabis",
+      99980
+     ],
+     [
+      "sales_cents.fentanyl",
+      0
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      14346
      ]
     ]
    ]
@@ -2402,6 +4666,7 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "2ae66d261c1a368160979fabb59174ca4516fe6509d00fa20c94374f06550e9d",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "46209504725f18fb09894e00603aaca95cf5aafb79fd6296a357712193f64743",
    "territory": "f3096429e57c1f60251bc96134d88927355bd04bbb7d12eea2d8af7243a0c163"
   },
   "turn": 347
@@ -2412,13 +4677,19 @@
     1,
     "D1000_cash",
     "USD",
-    -11500780
+    94431537
    ],
    [
     1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -169972776
    ],
    [
     1,
@@ -2431,9 +4702,27 @@
     "D5000_payroll",
     "USD",
     61844000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    21157959
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    21282500
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    21600000
    ]
   ],
-  "digest": "bfa19c55f897d4f7340844a1a47b5e36e5311801e93cff6ab0c3ee32557868b6",
+  "digest": "8005d767e5b9aa2e23eea51fea93b033d2dde8f37465d60affa83552b57d701a",
   "kpis": [
    [
     1,
@@ -2448,7 +4737,23 @@
      ],
      [
       "dirty_cash_cents",
-      -11500780
+      94431537
+     ],
+     [
+      "lots_sold",
+      5
+     ],
+     [
+      "lots_sold.cannabis",
+      5
+     ],
+     [
+      "lots_sold.fentanyl",
+      0
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
      ],
      [
       "mean_control_pct",
@@ -2457,6 +4762,10 @@
      [
       "members",
       2
+     ],
+     [
+      "output_lots",
+      5
      ],
      [
       "payroll_cents",
@@ -2473,6 +4782,42 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "price_cents.cannabis",
+      19996
+     ],
+     [
+      "price_cents.fentanyl",
+      352000
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      99980
+     ],
+     [
+      "sales_cents.cannabis",
+      99980
+     ],
+     [
+      "sales_cents.fentanyl",
+      0
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      14346
      ]
     ]
    ]
@@ -2485,13 +4830,14 @@
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "b75a13dc1a756bae1bf0c72e9e01afa5743b6daddfc84798623740a5fce6a0f3",
    "save": "2997f41c60bc943d3bbec08e0b876712aa8e888935fc06ba792d9a4b66bf3e96",
+   "supply": "84b51e77aebafe1d930480cacb66b5d6b8f67f295ce52d3be33507c7d8490a96",
    "territory": "91d711df7070df4b5f7411450d82a0516f273aefa96bf87b1f7b992cd97610b0"
   },
   "turn": 359
  },
  {
   "final_turn": 360,
-  "sha256": "2080aed615a6a99d84b156e1a6ea6a8cb5d6f93714c9b8c3b53c6976991c6a73",
+  "sha256": "daea88f2a763519130f8f608f0040273c8377b0c108382b32dd35456450bbadb",
   "status": "campaign_complete"
  }
 ]

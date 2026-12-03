@@ -1730,6 +1730,8 @@ export interface components {
             lots_sold: number;
             /** Sales Cents */
             sales_cents: number;
+            /** Margin Cents */
+            margin_cents: number;
             /**
              * Status
              * @enum {string}

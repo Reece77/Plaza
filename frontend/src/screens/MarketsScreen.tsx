@@ -49,6 +49,30 @@ function History({ months }: { months: Month[] }) {
   );
 }
 
+const SPARK_W = 240;
+const SPARK_H = 40;
+
+/** Lots sold over the last twelve months as a line (layout only: the values are the API's). */
+function Sparkline({ months }: { months: Month[] }) {
+  if (months.length === 0) return null;
+  const top = Math.max(1, ...months.map((m) => m.lots_sold));
+  const step = months.length > 1 ? SPARK_W / (months.length - 1) : 0;
+  const points = months
+    .map((m, i) => `${i * step},${SPARK_H - (m.lots_sold / top) * (SPARK_H - 4) - 2}`)
+    .join(' ');
+  return (
+    <svg
+      width={SPARK_W}
+      height={SPARK_H}
+      role="img"
+      aria-label={`Lots sold, last ${months.length} months, up to ${top}`}
+      data-testid="market-sparkline"
+    >
+      <polyline points={points} fill="none" stroke="var(--tst-accent)" strokeWidth={1.5} />
+    </svg>
+  );
+}
+
 function CapForm({
   product,
   onSet,
@@ -173,6 +197,7 @@ function MarketCard({ slug, market }: { slug: string; market: Market }) {
             <History months={current.history} />
           </Stack>
           <Stack gap={4} w={300}>
+            <Sparkline months={current.history} />
             <Text size="sm" c="dimmed">
               Demand index {current.index ?? '—'} · quality preference{' '}
               {pct(current.quality_preference_bp)}
