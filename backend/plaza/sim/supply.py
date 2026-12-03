@@ -52,6 +52,7 @@ from plaza.sim.members import Members
 from plaza.sim.org_views import shown_bp
 from plaza.sim.state import PLAYER_ORG_ID, Organisation
 from plaza.sim.structure import active_units, coordination_bp, overhead_bp
+from plaza.sim.supply_crews import site_of_members
 from plaza.sim.supply_data import BP, EquipmentTier, ProcessFamily
 from plaza.sim.supply_state import (
     PRECURSOR_SLOT,
@@ -278,22 +279,6 @@ def start_supply(state: CoreState, rng: RngFactory, data: GameData) -> Supply:
 
 
 # --- who works where ----------------------------------------------------------------------
-
-
-def site_of_members(state: CoreState, view: OrgView) -> dict[int, int]:
-    """Each active member's site, for members who work one (see the module docstring)."""
-    supply = state.sub(Supply)
-    terr = state.sub(Territory)
-    assigned = dict(terr.assignments)
-    by_unit = {s.crew_unit_id: s.id for s in supply.sites if s.crew_unit_id is not None}
-    root_site = by_unit.get(ROOT_CREW)
-    out: dict[int, int] = {}
-    for pid, unit_id in sorted(view.unit_of.items()):
-        first = next((u for u in view.unit_chain(unit_id) if u in assigned), None)
-        site = root_site if first is None else by_unit.get(first)
-        if site is not None:
-            out[pid] = site
-    return out
 
 
 def crew_by_site(state: CoreState, data: GameData, view: OrgView) -> dict[int, tuple[float, int]]:

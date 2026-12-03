@@ -19,6 +19,7 @@ from sqlalchemy import select
 
 from plaza import loader
 from plaza.api import org_routes as org
+from plaza.api import supply_routes as sup
 from plaza.api import territory_routes as terr
 from plaza.config import get_settings
 from plaza.db import saves
@@ -220,7 +221,13 @@ type ActionIn = Annotated[
     | terr.ReleasePlazaIn
     | terr.SetPlazaSpendingIn
     | terr.SetTaxLevelIn
-    | terr.SetHomePlazaIn,
+    | terr.SetHomePlazaIn
+    | sup.OpenSiteIn  # PL-M3b: sites and sales
+    | sup.UpgradeSiteIn
+    | sup.CloseSiteIn
+    | sup.AssignSiteCrewIn
+    | sup.SetSitePlanIn
+    | sup.SetSellCapIn,
     Field(discriminator="kind"),
 ]
 
@@ -234,6 +241,8 @@ def _action(body: Any) -> act.Action:
         return org.to_action(body)
     if isinstance(body, terr.TERRITORY_BODIES):  # PL-M3a
         return terr.to_action(body)
+    if isinstance(body, sup.SUPPLY_BODIES):  # PL-M3b
+        return sup.to_action(body)
     fields = body.model_dump(exclude={"kind"})
     match body.kind:
         case "open_search":
@@ -257,7 +266,7 @@ def _action(body: Any) -> act.Action:
 
 
 def render(template: str | None, params: dict[str, Any]) -> str | None:
-    text = None if template is None else (TEMPLATES | terr.TEMPLATES).get(template)
+    text = None if template is None else (TEMPLATES | terr.TEMPLATES | sup.TEMPLATES).get(template)
     if text is None:
         return None
     return text.format_map({k: str(v) for k, v in params.items()})
