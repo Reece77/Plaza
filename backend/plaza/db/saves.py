@@ -3,6 +3,13 @@
 
 One SQLite file per save (`<slug>.plaza.sqlite`), Plaza's own Alembic chain, one write lock
 per save, and a periodic backup every `backups.every_turns` months after the turn commits.
+
+The open save (PL-M3a.1; `plaza.db.live`): a save is read once, at `open_save` or at the first
+turn or action, and the process keeps the state, ledger balances and current-state rows of its
+last commit, checked against the file's stamp. What is kept is replaced only after a commit,
+while the write lock is held, and dropped if the transaction raises; any other commit to the
+file makes the next turn read the save again. Turns and actions write only the rows that
+changed (`plaza.db.rows`).
 """
 
 from __future__ import annotations
@@ -15,17 +22,19 @@ from pathlib import Path
 from typing import Final
 
 from simcore.kernel.calendar import format_turn
+from simcore.kernel.ledger import apply_entries
 from simcore.kernel.rng import MAX_SEED
 from simcore.state import CoreState
 from simcore.turn import TurnResult
 from simcore_db import backup
 from simcore_db.migrate import Migrator
 from simcore_db.session import make_sessionmaker, shared_engine
-from simcore_db.turns import SaveLocks, run_in_transaction
+from simcore_db.turns import SaveBusyError, SaveLocks, run_in_transaction
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from plaza.config import BACKEND_DIR, SQLITE_SYNC_ENV
+from plaza.db import live
 from plaza.db.models import (
     LedgerEntryRow,
     LedgerLineRow,
@@ -34,6 +43,7 @@ from plaza.db.models import (
     TurnSnapshotRow,
 )
 from plaza.db.recruitment_io import append_action, next_seq
+from plaza.db.rows import sync
 from plaza.db.state_io import (
     META_ID,
     Balances,
@@ -42,11 +52,10 @@ from plaza.db.state_io import (
     load_state,
     write_entries,
     write_log,
-    write_people,
     write_turn,
 )
 from plaza.sim.actions import Action, ActionResult, apply_action
-from plaza.sim.books import cash
+from plaza.sim.books import cash, chart
 from plaza.sim.data_models import GameData
 from plaza.sim.decisions import Decisions
 from plaza.sim.errors import InvalidSaveNameError, SaveExistsError, SaveNotFoundError
@@ -136,6 +145,7 @@ def create_save(
         insert_new(session, game.state, game.ledger_entries)
 
     run_in_transaction(_sessions(path), persist)
+    live.forget(path)  # a new file at this path: nothing kept from an earlier one applies
     return game.state
 
 
@@ -145,7 +155,21 @@ def open_save(save_dir: Path, slug: str) -> Path:
         raise SaveNotFoundError(f"no save named {slug!r}")
     backup.wait(path)
     MIGRATOR.ensure_current(path)
+    _keep_open(path)
     return path
+
+
+def _keep_open(path: Path) -> None:
+    """Read the save into memory once, at open (PL-M3a.1), unless this process already keeps
+    it as it is on disk. A save busy with a turn or an action is left to that writer."""
+    try:
+        with LOCKS.exclusive(path):
+            if live.recall(path) is None:
+                with _sessions(path)() as session:
+                    opened = live.read(session)
+                live.remember(path, opened)
+    except SaveBusyError:
+        pass
 
 
 def session_for(path: Path) -> Session:
@@ -159,25 +183,40 @@ def read_state(path: Path) -> tuple[CoreState, Balances]:
 
 
 def run_turn(path: Path, data: GameData, decisions: Decisions | None = None) -> TurnResult:
-    """Play one month: load, advance, write everything in one transaction (TST ADR-0004
-    section 4). If anything raises, nothing of the month is written."""
+    """Play one month in one transaction (TST ADR-0004 section 4): from the state this
+    process kept at its last commit to the save, else read from the save (`plaza.db.live`);
+    only the rows that changed are written (`plaza.db.rows`). If anything raises, nothing of
+    the month is written and what was kept is dropped."""
 
-    def persist(session: Session) -> TurnResult:
-        state = load_state(session)
+    def persist(session: Session) -> tuple[TurnResult, live.Live]:
+        start = live.opened(session, kept)
         result = advance_turn(
-            state,
+            start.state,
             decisions or Decisions(),
-            rng_factory(state.meta.master_seed),
+            rng_factory(start.state.meta.master_seed),
             data,
-            ledger_balances(session),
+            start.balances,
         )
-        write_turn(
-            session, result.new_state, result.ledger_entries, result.log_items, result.snapshot
+        rows, stats = write_turn(
+            session,
+            result.new_state,
+            result.ledger_entries,
+            result.log_items,
+            result.snapshot,
+            start.rows,
         )
-        return result
+        return result, live.Live(
+            result.new_state, live.normal_balances(result.balances), rows, stats
+        )
 
     with LOCKS.exclusive(path):
-        result = run_in_transaction(_sessions(path), persist)
+        kept = live.recall(path)
+        try:
+            result, after = run_in_transaction(_sessions(path), persist)
+        except BaseException:
+            live.forget(path)
+            raise
+        live.remember(path, after)
     backups = data.balance.backups
     if result.new_state.turn % backups.every_turns == 0:
         backup.periodic_backup_in_background(
@@ -187,26 +226,36 @@ def run_turn(path: Path, data: GameData, decisions: Decisions | None = None) -> 
 
 
 def run_action(path: Path, data: GameData, action: Action) -> ActionResult:
-    """Apply one immediate action in its own transaction (TST ADR-0014): load, apply, write
-    the people, entries and log, and append the action to the log with the next sequence
-    number. If anything raises, nothing is written."""
+    """Apply one immediate action in its own transaction (TST ADR-0014), from the kept state
+    as `run_turn` does: apply, write the entries, the rows that changed and the log, and
+    append the action to the log with the next sequence number. If anything raises, nothing
+    is written and what was kept is dropped."""
 
-    def persist(session: Session) -> ActionResult:
-        state = load_state(session)
+    def persist(session: Session) -> tuple[ActionResult, live.Live]:
+        start = live.opened(session, kept)
+        state = start.state
         seq = next_seq(session)
-        dirty_cash, _clean = cash(ledger_balances(session), PLAYER_ORG_ID)
+        dirty_cash, _clean = cash(start.balances, PLAYER_ORG_ID)
         out = apply_action(
             state, action, data, rng_factory(state.meta.master_seed), seq, dirty_cash
         )
         write_entries(session, out.entries)
-        write_people(session, out.state)
+        rows, stats = sync(session, out.state, start.rows)
         write_log(session, out.log)
         payload = {k: v for k, v in asdict(action).items() if k != "kind"}
         append_action(session, seq, state.turn, action.kind, payload)
-        return out
+        balances = apply_entries(start.balances, out.entries, chart(data.balance))
+        return out, live.Live(out.state, live.normal_balances(balances), rows, stats)
 
     with LOCKS.exclusive(path):
-        return run_in_transaction(_sessions(path), persist)
+        kept = live.recall(path)
+        try:
+            out, after = run_in_transaction(_sessions(path), persist)
+        except BaseException:
+            live.forget(path)
+            raise
+        live.remember(path, after)
+    return out
 
 
 def list_saves(save_dir: Path) -> list[SaveSummary]:

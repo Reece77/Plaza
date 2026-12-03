@@ -70,4 +70,5 @@ testpaths = ["tests"]
 addopts = "-q -p simcore_testing.plugin"
 markers = [
     "nightly: the long runs (`make nightly`, CI's nightly.yml)",
+    "timing: turn-time budgets; run alone without xdist (`make check-timing`, PL-M3a.1)",
 ]

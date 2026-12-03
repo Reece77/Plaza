@@ -1,6 +1,8 @@
 """The members mapper (PL-M1a, schema v2): sim-core's people tuples <-> Plaza's tables.
 
-The members are current state: each turn rewrites their rows (a crew of tens, PL-M1a).
+The members are current state. `write_members` replaces every row: it writes a new save and
+is the reference that PL-M3a.1's turns (which write only changed rows, `plaza.db.rows`) are
+compared with.
 Order is kept explicitly (attribute and reveal-record positions) because an attribute set's
 order is the order of draws. A state read back encodes exactly as the one written (SC-0003's
 mapper contract; tests/integration/test_saves.py).
@@ -35,7 +37,7 @@ from plaza.db.models import (
 )
 from plaza.sim.members import Members
 
-_ATTR_SETS: Final = (  # (kind, Person field)
+ATTR_SETS: Final = (  # (kind, Person field)
     ("skill", "skills"),
     ("personality", "personality"),
     ("hidden", "hidden"),
@@ -53,7 +55,7 @@ def write_members(session: Session, members: Members) -> None:
     session.add_all(
         PersonAttributeRow(person_id=p.id, kind=kind, key=key, position=n, value=value)
         for p in members.people
-        for kind, field in _ATTR_SETS
+        for kind, field in ATTR_SETS
         for n, (key, value) in enumerate(getattr(p, field).items)
     )
     session.add_all(

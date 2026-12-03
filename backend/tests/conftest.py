@@ -13,6 +13,9 @@ DATA_DIR = BACKEND_DIR / "plaza" / "data"
 os.environ["PLAZA_LLM_ADAPTER"] = "mock"
 os.environ.pop("ANTHROPIC_API_KEY", None)
 os.environ.setdefault("PLAZA_SQLITE_SYNC", "OFF")
+# PL-M3a.1: every turn and action from a kept state also reads the save and compares
+# (plaza.db.live); the timing tests turn it off.
+os.environ.setdefault("PLAZA_STATE_CACHE_CHECK", "1")
 
 from plaza.loader import load_game_data  # noqa: E402
 from plaza.sim.data_models import GameData  # noqa: E402

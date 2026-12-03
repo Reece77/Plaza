@@ -1,0 +1,80 @@
+"""Turn time (PL-M3a.1; Partner Track's T12 pattern): decision 18's load (tests/load.py) on
+seed 1, through the save, at the player's fsync setting and without the suite's state check.
+
+- `make check-timing` (alone, after the parallel suite): the campaign is played in the pure
+  sim to December 2034 and written into a save; year 30 (turns 348-359) is then played through
+  `run_turn` three times from copies of that file. Each month reads the fastest of its three
+  runs, and every month must be under 500 ms (Reece, 2026-12-03, question 1).
+- nightly: 360 months through the save in one process; the mean turn must be under 250 ms
+  and year 30's slowest under 500 ms (question 3).
+"""
+
+from __future__ import annotations
+
+import shutil
+import statistics
+import time
+from pathlib import Path
+
+import pytest
+
+from plaza.db import live, saves
+from plaza.sim.data_models import GameData
+from tests.load import campaign_reading, reading_table, save_month, written_save
+
+YEAR_30_BUDGET_S = 0.5  # tunable-exempt: the gate, no year-30 month at or over 500 ms
+CAMPAIGN_MEAN_BUDGET_S = 0.25  # tunable-exempt: the nightly, the 360-month mean under 250 ms
+RUNS = 3  # tunable-exempt: replays of year 30; each month reads its fastest (question 1)
+YEAR_30 = 348  # tunable-exempt: January 2035, the campaign's 30th year
+
+
+@pytest.fixture
+def player_save_settings(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A player's save: fsync on (NORMAL), and no cold re-read to check the kept state."""
+    monkeypatch.setenv("PLAZA_SQLITE_SYNC", "NORMAL")
+    monkeypatch.delenv(live.CHECK_ENV, raising=False)
+
+
+def _copy(source: Path, slug: str) -> Path:
+    target = saves.save_path(source.parent, slug)
+    shutil.copyfile(source, target)  # the writer's connection is closed: no WAL to copy
+    return target
+
+
+@pytest.mark.timing
+def test_year_30_turns_stay_under_500_ms(
+    save_dir: Path, data: GameData, player_save_settings: None
+) -> None:
+    source = written_save(save_dir, data, "year29", YEAR_30)
+    runs: list[list[float]] = []
+    for run in range(RUNS):
+        _copy(source, f"run{run}")
+        path = saves.open_save(save_dir, f"run{run}")  # read once, at open
+        times = []
+        for _ in range(12):
+            save_month(path, data)
+            start = time.perf_counter()
+            saves.run_turn(path, data)
+            times.append(time.perf_counter() - start)
+        runs.append(times)
+    fastest = [min(month) for month in zip(*runs, strict=True)]
+    print(
+        f"\nyear 30 (fastest of {RUNS} a month): "
+        + ", ".join(f"{t * 1000:.0f}" for t in fastest)
+        + f" ms; mean {statistics.mean(fastest) * 1000:.0f} ms, max {max(fastest) * 1000:.0f} ms"
+    )
+    assert max(fastest) < YEAR_30_BUDGET_S
+
+
+@pytest.mark.nightly
+@pytest.mark.timing
+def test_the_campaign_averages_under_250_ms(
+    save_dir: Path, data: GameData, player_save_settings: None
+) -> None:
+    from tests.support import make_save
+
+    path = make_save(save_dir, data, slug="campaign", seed=1)
+    times = campaign_reading(path, data)
+    print("\n" + reading_table(times))
+    assert statistics.mean(times) < CAMPAIGN_MEAN_BUDGET_S
+    assert max(times[YEAR_30:]) < YEAR_30_BUDGET_S

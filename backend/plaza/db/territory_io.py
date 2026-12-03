@@ -1,6 +1,7 @@
 """The territory mapper (PL-M3a, schema v5): Plaza's `Territory` sub-state <-> its tables.
 
-Current state: each turn, and each player action, rewrites the rows (24 plazas at most). A
+Current state. `write_territory` replaces every row (a new save, and the reference for
+PL-M3a.1's changed-row writes, `plaza.db.rows`; 24 plazas at most). A
 state read back encodes exactly as the one written (SC-0003's mapper contract).
 """
 

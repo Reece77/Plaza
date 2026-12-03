@@ -1,8 +1,9 @@
 """The recruitment mapper (PL-M1b, schema v3): the recruitment sub-state <-> Plaza's tables,
 and the action log.
 
-Like the members, recruitment is current state and each turn rewrites its rows; the action log
-is append-only. A state read back encodes exactly as the one written (SC-0003's mapper
+Like the members, recruitment is current state; `write_recruitment` replaces every row (a new
+save, and the reference for PL-M3a.1's changed-row writes, `plaza.db.rows`); the action log is
+append-only. A state read back encodes exactly as the one written (SC-0003's mapper
 contract; tests/integration/test_saves.py). Rows that point at people are deleted before the
 members are rewritten (`clear_recruitment`) and written after them (`write_recruitment`).
 """

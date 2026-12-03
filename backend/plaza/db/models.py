@@ -5,7 +5,8 @@ v3 recruitment and the action log (0003, PL-M1b); v4 the organisation's structur
 
 History tables (ledger, snapshots, turn log) are append-only; current-state tables
 (save_meta, organisation, and the members' person, person_attribute, employment,
-reveal_state and reveal_record) are rewritten in place each turn.
+reveal_state and reveal_record) are current state: from PL-M3a.1 each turn and action
+updates only the rows that changed (plaza/db/rows.py).
 """
 
 from __future__ import annotations
@@ -161,7 +162,8 @@ class RevealRecordRow(Base):
 
 
 # --- Recruitment (schema v3, PL-M1b): sim-core's hiring tuples, the pay policy, sponsors and
-# the action log. Current state is rewritten each turn; the action log is append-only.
+# the action log. Current state (only changed rows written, PL-M3a.1); the action log is
+# append-only.
 
 
 class SearchRow(Base):
@@ -241,7 +243,7 @@ class ActionLogRow(Base):
 
 
 # --- Schema v4 (migration 0004, PL-M2): the organisation's structure and seats -----------
-# Current state (rewritten each turn and after each action): sim-core's OrgState and
+# Current state (only changed rows written each turn and action, PL-M3a.1): sim-core's OrgState and
 # LeadershipState and Plaza's cell levels. Actions go to the action log (v3).
 
 
@@ -371,7 +373,7 @@ class CellLevelRow(Base):
 
 
 # --- Territory (schema v5, PL-M3a): the player's holds and claims, unit assignments and the
-# home plaza. Current state, rewritten each turn and after each action (24 plazas at most).
+# home plaza. Current state; only changed rows are written (PL-M3a.1; 24 plazas at most).
 
 
 class TerritoryRow(Base):
