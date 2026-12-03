@@ -1,6 +1,6 @@
 # PL-M3b: Products and supply (brief)
 
-Dec 3, 2026 · drafted by the PL-M3b session from Reece's instructions of 2026-12-03; **for Reece's review, not yet approved**
+Dec 3, 2026 · drafted by the PL-M3b session from Reece's instructions of 2026-12-03; **approved by Reece as drafted (2026-12-03): all eleven defaults accepted**
 
 **Goal:** the organisation makes and sells something. The three products of PL-M0b's `products.yaml` gain margin, bulk and a heat profile, and the US Southwest market of `markets.yaml` buys them at a market price that falls as the player supplies more of it and rises with quality. Production runs at **sites** in held plazas: each site has a kind, an equipment tier that sets its capacity, quality ceiling, footprint and detectability, a process family and a crew. Each month a site buys supply from generated suppliers, produces lots at a quality, and the lots are sold into the market, the proceeds posted to the dirty book. The supply graph is data linked by "requires", never "how": products require precursors (named only as in public control lists) and reagent categories; process families are named research-era nodes. Three screens (Supply chain, Sites, Markets) show it, with Explain on output, quality and margin.
 
@@ -132,6 +132,10 @@ Start a game: the home plaza has a makeshift cannabis field worked by the breaka
 - PL-M3a's `assign_unit` and `release_plaza` gain the site rules (sub-task 3); that is an integration edit in a merged lane's files. Members' persistence, `write_members` and recruitment persistence are PL-M3a.1's and are not touched.
 - No new dependency. The supply graph stays hand-drawn SVG.
 - Placeholder numbers are recorded with their values in Decisions made; tuning is PL-M10's.
+
+## Reece's decisions (2026-12-03)
+
+All eleven defaults accepted as written ("Accept all").
 
 ## Decisions made
 

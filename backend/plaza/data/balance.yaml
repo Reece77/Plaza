@@ -304,3 +304,39 @@ territory: # the plazas as live state (PL-M3a; ADR PL-0004; spec 9); every numbe
   max_upkeep_cents: 2000000 # the most upkeep a month the player may set on one plaza ($20,000)
   max_patronage_cents: 2000000 # the most patronage a month on one plaza ($20,000)
   estimate_months: 120 # months a claim's months-to-held estimate looks ahead before saying "not at this target"
+supply: # products, sites, suppliers and the market (PL-M3b; spec 6-7); every number a balance-tuned fiction (ADR PL-0008) and a placeholder until PL-M10
+  site_kinds: # what each site kind may make, and at which equipment tiers (lowest first)
+    field: { products: [plant_based], tiers: [makeshift, small_lab, industrial] } # growing ground for the plant-based line
+    small_lab: { products: [synthetic, emerging_synthetic], tiers: [makeshift, small_lab] }
+    industrial_lab: { products: [synthetic, emerging_synthetic], tiers: [industrial, pharmaceutical_grade] }
+  role_weight: # weighted crew each member working a site adds, by role (Reece's decision 2; others: default)
+    default: 0.25
+    producer: 1.0
+    cell_leader: 0.5
+  quality_base_bp: 6000 # bp of the ceiling a site reaches with no crew (60%)
+  quality_crew_bp: 4000 # bp of the ceiling added at a full crew (so a full crew reaches 100%)
+  output_noise_sd_bp: 800 # sd of a site's monthly output noise, in bp of its output (8%)
+  quality_noise_sd_bp: 300 # sd of a site's monthly quality noise, in points of 10,000
+  quality_tiers: # the four tiers (Reece's decision 8): from_bp is the lowest quality in the tier; price_bp the price factor at full preference
+    - { key: low, label: Low, from_bp: 0, price_bp: 7000 }
+    - { key: standard, label: Standard, from_bp: 2500, price_bp: 10000 }
+    - { key: high, label: High, from_bp: 5000, price_bp: 13000 }
+    - { key: premium, label: Premium, from_bp: 7500, price_bp: 16000 }
+  demand_noise_sd_bp: 500 # sd of a market's monthly demand noise, in bp of demand (5%)
+  transit_cents_per_lot: [500, 1000, 1500, 2500, 4000] # by product bulk 1-5: a lot's flat transit to the market until PL-M3c's routes
+  scheduling_weight_bp: 3000 # bp of a precursor's scheduling risk taken off a supplier's delivery chance
+  suppliers: # generated at New game on stream `supplier` (Reece's decision 7)
+    per_precursor: [2, 3] # suppliers per precursor node (inclusive range)
+    per_category: [2, 2] # suppliers per reagent category
+    price_bp: [8500, 12500] # a supplier's price factor on the node's cost (uniform)
+    reliability_bp: [6000, 9800] # the hidden chance a supplier delivers an order in full (uniform)
+    partial_bp: [2000, 8000] # share of an order delivered when it is not delivered in full (uniform)
+    name_first: [Altamar, Bahía Norte, Cerro Azul, Dos Ríos, Estrella del Mar, Fénix, Granada, Halcón, Isla Verde, Jade Coast, Kestrel, Lotus Bay, Mirador, Nueva Era, Orion, Puerta Sur] # fictional trade names (ADR PL-0008 section 3)
+    name_second: [Trading, Imports, Supply, Distribuidora, Commerce, Logistics]
+  start_site: # the site a New game opens in the home plaza, worked by the root (Reece's decision 3)
+    kind: field
+    tier: makeshift
+    product: cannabis
+    family: field_cultivation
+    background_tier: { producer: small_lab } # a background's "better first site" (spec 2.1)
+  max_sell_cap_lots: 1000000 # the largest sell cap the player may set on one product

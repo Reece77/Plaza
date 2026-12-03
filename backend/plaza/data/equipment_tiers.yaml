@@ -1,0 +1,17 @@
+# Equipment tiers (spec 7.3; PL-M3b). A tier is a name and abstract ratings: no real equipment
+# is named. Every number is a balance-tuned fiction in abstract lots and supply units, so every
+# one is [A]:
+#   capacity_lots       a month's output at full plan, crew and supply
+#   supply_count        supply units of each required input a month at full plan (an abstract
+#                       count, never an amount tied to output)
+#   quality_ceiling_bp  the best quality the tier allows (0-10,000)
+#   footprint, detectability  1-5; stored for PL-M5, read by nothing yet
+#   crew_needed         weighted members (balance supply.role_weight) for full output
+#   setup_cents         the cost of opening a site at this tier (capitalised, D1200_sites)
+#   running_cents       a month's running cost, produced or not (D5800_site_running)
+# Ids, keys and names are labels and carry no tag. Tiers are listed lowest first.
+tiers:
+  - { id: 1, key: makeshift, name: Makeshift, capacity_lots: 40, supply_count: 40, quality_ceiling_bp: 4500, footprint: 1, detectability: 2, crew_needed: 3, setup_cents: 500000, running_cents: 60000 }  # [A]
+  - { id: 2, key: small_lab, name: Small lab, capacity_lots: 120, supply_count: 120, quality_ceiling_bp: 6500, footprint: 2, detectability: 3, crew_needed: 5, setup_cents: 2500000, running_cents: 200000 }  # [A]
+  - { id: 3, key: industrial, name: Industrial, capacity_lots: 400, supply_count: 400, quality_ceiling_bp: 8000, footprint: 4, detectability: 4, crew_needed: 10, setup_cents: 12000000, running_cents: 700000 }  # [A]
+  - { id: 4, key: pharmaceutical_grade, name: Pharmaceutical-grade, capacity_lots: 600, supply_count: 600, quality_ceiling_bp: 10000, footprint: 3, detectability: 3, crew_needed: 12, setup_cents: 40000000, running_cents: 1500000 }  # [A]
