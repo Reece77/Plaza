@@ -2,9 +2,8 @@
 
 Plaza's twelve phases fill sim-core's twelve slots one each, in PL-0002's order, so the slot
 order is the phase order and `describe()` prints it (guarded by tests/unit/test_turn_order.py).
-Every phase is a pure `TurnContext -> TurnContext`. At PL-M1b all but `people` and `snapshot`
-are no-ops;
-each later milestone gives its phase a body and never moves it.
+Every phase is a pure `TurnContext -> TurnContext`. From PL-M3b `production` and
+`markets_and_sales` have bodies too; each later milestone gives its phase a body and never moves it.
 """
 
 from __future__ import annotations
@@ -27,6 +26,7 @@ from plaza.sim.interfaces import CashKpis, CoordinationKpi, MembersKpi, PayrollK
 from plaza.sim.org_month import people_and_org_month
 from plaza.sim.state import CAMPAIGN_COMPLETE, PLAYER_ORG_ID, SaveInfo, is_active, last_turn
 from plaza.sim.structure import org_view
+from plaza.sim.supply import ProductionKpis, production_month, sales_month
 from plaza.sim.territory import TerritoryKpis, territory_month
 
 # The month-end KPI providers; `CashKpis` reads the closing balances (sim-core 0.4).
@@ -54,8 +54,13 @@ def rivals(ctx: TurnContext) -> TurnContext:
 
 
 def production(ctx: TurnContext) -> TurnContext:
-    """4. Sites produce at their capacity and quality tier (PL-M3b)."""
-    return ctx
+    """4. Sites buy supply from their suppliers (stream `supplier`) and produce lots at a
+    quality (stream `production`), into each product's inventory; supply and running costs
+    post to the dirty book (PL-M3b; `plaza.sim.supply`)."""
+    data = ctx.data
+    assert isinstance(data, GameData)
+    out = production_month(ctx.state, ctx.rng, data, org_view(ctx.state))
+    return ctx.with_state(out.state).post(*out.entries).log(*out.log)
 
 
 def logistics(ctx: TurnContext) -> TurnContext:
@@ -64,8 +69,13 @@ def logistics(ctx: TurnContext) -> TurnContext:
 
 
 def markets_and_sales(ctx: TurnContext) -> TurnContext:
-    """6. Sales by market and plaza tax into the dirty book (PL-M3a, PL-M3b)."""
-    return ctx
+    """6. Each market's demand (stream `market`); inventory sells up to demand and the sell
+    cap at the market price, and sales and the placeholder transit post to the dirty book
+    (PL-M3b; `plaza.sim.supply`). Plaza tax posts in the territory phase (PL-M3a)."""
+    data = ctx.data
+    assert isinstance(data, GameData)
+    out = sales_month(ctx.state, ctx.rng, data)
+    return ctx.with_state(out.state).post(*out.entries).log(*out.log)
 
 
 def laundering(ctx: TurnContext) -> TurnContext:
@@ -113,7 +123,7 @@ def snapshot(ctx: TurnContext) -> TurnContext:
     """12. The month-end snapshot from the KPI providers, on the closing balances."""
     data = ctx.data
     assert isinstance(data, GameData)
-    providers = (*KPI_PROVIDERS, CoordinationKpi(data))
+    providers = (*KPI_PROVIDERS, CoordinationKpi(data), ProductionKpis(data))
     snap = build_snapshot(ctx.state, providers, (PLAYER_ORG_ID,), balances=ctx.balances)
     return replace(ctx, snapshot=snap)
 

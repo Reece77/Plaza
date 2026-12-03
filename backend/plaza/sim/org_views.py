@@ -43,6 +43,7 @@ from plaza.sim.structure import (
     overhead_bp,
     staff,
 )
+from plaza.sim.supply_crews import site_exposure_bp, site_of_members
 from plaza.sim.territory import plaza_exposure_bp, plaza_of_members
 from plaza.sim.territory_state import Territory
 
@@ -83,6 +84,8 @@ class PlacementView:
     overhead_bp: int  # shown rounded
     plaza_id: int | None = None  # PL-M3a: the plaza the member works
     plaza_exposure_bp: int = 0  # PL-M3a: the share of the organisation's plazas they can name
+    site_id: int | None = None  # PL-M3b: the site they work
+    site_exposure_bp: int = 0  # PL-M3b: the share of the organisation's sites they can name
 
 
 @dataclass(frozen=True, slots=True)
@@ -164,6 +167,8 @@ def organisation_view(state: CoreState, data: GameData) -> OrganisationView:
     cells = cell_exposure_bp(view, exposure)
     terr = state.sub(Territory)
     plaza_exposure = plaza_exposure_bp(state, data, view)
+    site_exposure = site_exposure_bp(state, data, view)
+    site_of = site_of_members(state, view)
     works = plaza_of_members(terr, view)
     levels = state.sub(CellLevels)
     members = state.sub(Members)
@@ -211,6 +216,8 @@ def organisation_view(state: CoreState, data: GameData) -> OrganisationView:
                 overhead_bp=shown_bp(overhead[pid]),
                 plaza_id=works.get(pid),
                 plaza_exposure_bp=plaza_exposure.get(pid, 0),
+                site_id=site_of.get(pid),
+                site_exposure_bp=site_exposure.get(pid, 0),
             )
         )
 

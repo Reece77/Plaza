@@ -36,6 +36,7 @@ from plaza.db.models import (
     EmploymentRow,
     EntityLeadershipRow,
     HiringPlanRow,
+    MarketMonthRow,
     OfferRow,
     OrgCountersRow,
     OrgMembershipRow,
@@ -55,13 +56,20 @@ from plaza.db.models import (
     SeatDecisionRow,
     SeatHolderRow,
     SeatPitchRow,
+    SellCapRow,
+    SiteRow,
     SponsorRow,
+    StockRow,
+    SupplierRow,
+    SupplyMetaRow,
     TerritoryRow,
 )
+from plaza.db.supply_io import SUPPLY_META_ID
 from plaza.db.territory_io import TERRITORY_ID
 from plaza.sim.members import Members
 from plaza.sim.recruitment import Recruitment
 from plaza.sim.state import PLAYER_ORG_ID, CellLevels
+from plaza.sim.supply_state import Supply
 from plaza.sim.territory_state import Territory
 
 type Row = tuple[Any, ...]  # the table's columns, in the table's order
@@ -101,6 +109,12 @@ _MODELS: Final[tuple[Any, ...]] = (
     TerritoryRow,
     PlazaHoldRow,
     PlazaAssignmentRow,
+    SupplyMetaRow,  # PL-M3b
+    SiteRow,
+    SupplierRow,
+    StockRow,
+    MarketMonthRow,
+    SellCapRow,
 )
 TABLES: Final[tuple[Table, ...]] = tuple(m.__table__ for m in _MODELS)
 _BY_NAME: Final = {t.name: t for t in TABLES}
@@ -282,6 +296,17 @@ def _terr(s: CoreState) -> Territory:
     return s.sub(Territory)
 
 
+def _supply(s: CoreState) -> Supply:
+    return s.sub(Supply)
+
+
+def _site(_key: Key, site: Any) -> Encoded:
+    """As `supply_io._site_row`."""
+    row = asdict(site)
+    row["suppliers_json"] = json.dumps([list(p) for p in row.pop("suppliers")])
+    return {"site": [row]}
+
+
 SECTIONS: Final[tuple[Section, ...]] = (
     Section(
         "people",
@@ -386,6 +411,26 @@ SECTIONS: Final[tuple[Section, ...]] = (
         lambda s: _terr(s).assignments,
         lambda a: (a[0],),
         lambda _k, a: {"plaza_assignment": [{"unit_id": a[0], "plaza_id": a[1]}]},
+    ),
+    # PL-M3b's supply tables, as `supply_io.write_supply` writes them
+    Section(
+        "supply_meta",
+        lambda s: (((), _supply(s).next_site_id),),
+        lambda _k, n: {"supply_meta": [{"id": SUPPLY_META_ID, "next_site_id": n}]},
+        {"supply_meta": _whole},
+    ),
+    _items("sites", "site", lambda s: _supply(s).sites, lambda x: (x.id,), _site),
+    _items("suppliers", "supplier", lambda s: _supply(s).suppliers, lambda x: (x.id,)),
+    _items("stock", "stock", lambda s: _supply(s).stock, lambda x: (x.product,)),
+    _items(
+        "markets", "market_month", lambda s: _supply(s).markets, lambda x: (x.market_id, x.product)
+    ),
+    _items(
+        "sell_caps",
+        "sell_cap",
+        lambda s: _supply(s).sell_caps,
+        lambda c: (c[0],),
+        lambda _k, c: {"sell_cap": [{"product": c[0], "lots": c[1]}]},
     ),
 )
 

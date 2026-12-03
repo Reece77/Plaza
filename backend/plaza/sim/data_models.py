@@ -45,6 +45,14 @@ from plaza.sim.recruit_data import (
     PayBalance,
     RegionsBalance,
 )
+from plaza.sim.supply_data import (
+    SUPPLY_SECTIONS,
+    EquipmentTiers,
+    Precursors,
+    ProcessFamilies,
+    ReagentCategories,
+    SupplyBalance,
+)
 from plaza.sim.territory_data import TerritoryBalance
 from plaza.sim.world_data import (
     WORLD_SECTIONS,
@@ -284,6 +292,7 @@ class Balance(_Strict):
     seats: SeatsBalance
     authority: AuthorityBalance
     territory: TerritoryBalance  # PL-M3a: the plazas as live state
+    supply: SupplyBalance  # PL-M3b: products, sites, suppliers and the market
 
 
 # --- skills.yaml, personality.yaml, interests.yaml, names.yaml, roles.yaml ---------------
@@ -443,6 +452,7 @@ SECTIONS: Final = (
     ("roles", Roles),
     ("org", OrgData),  # PL-M2: unit kinds and compartment levels (plaza.sim.org_data)
     ("seats", Seats),  # PL-M2: the four seats
+    *SUPPLY_SECTIONS,  # PL-M3b: the supply graph (plaza.sim.supply_data)
 )
 
 
@@ -526,6 +536,24 @@ class GameData:
     @property
     def seats(self) -> Seats:
         return self._set.section("seats", Seats)
+
+    # --- the supply graph (PL-M3b) ---
+
+    @property
+    def precursors(self) -> Precursors:
+        return self._set.section("precursors", Precursors)
+
+    @property
+    def reagent_categories(self) -> ReagentCategories:
+        return self._set.section("reagent_categories", ReagentCategories)
+
+    @property
+    def process_families(self) -> ProcessFamilies:
+        return self._set.section("process_families", ProcessFamilies)
+
+    @property
+    def equipment_tiers(self) -> EquipmentTiers:
+        return self._set.section("equipment_tiers", EquipmentTiers)
 
     @property
     def people(self) -> PeopleTables:
@@ -634,6 +662,7 @@ def check_consistency(data: GameData) -> None:
     problems += _recruitment_problems(data)
     problems += _org_problems(data, skills, ranks)
     problems += _territory_problems(data)
+    problems += _supply_problems(data)
     if sorted(bal.reveal.strength) != sorted(REVEAL_ACTIONS):  # also checked by sim-core
         problems.append("reveal.strength must define every knowledge action")
     if problems:
@@ -719,6 +748,84 @@ def _territory_problems(data: GameData) -> list[str]:
         for k, level in data.balance.people.levels.items()
         if level.home_familiarity is None
     ]
+    return problems
+
+
+def _supply_problems(data: GameData) -> list[str]:
+    """PL-M3b's checks across sections: the supply graph's links, the site kinds' tiers, the
+    start site, the roles weighed, and each product's terms against the markets."""
+    sb = data.balance.supply
+    products = {p.key: p for p in data.products.products}
+    categories = {c.key for c in data.reagent_categories.categories}
+    precursors = {p.key for p in data.precursors.precursors}
+    tiers = [t.key for t in data.equipment_tiers.tiers]
+    markets = {m.key for m in data.markets.markets}
+    problems: list[str] = []
+    for product in products.values():
+        problems += [
+            f"product {product.key}: unknown reagent category {k!r}"
+            for k in product.requires
+            if k not in categories
+        ]
+        problems += [
+            f"product {product.key}: quality preference for unknown market {k!r}"
+            for k in product.quality_preference_bp
+            if k not in markets
+        ]
+        if not data.process_families.of_product(product.key):
+            problems.append(f"product {product.key}: no process family")
+        if not any(product.kind in k.products for k in sb.site_kinds.values()):
+            problems.append(f"product {product.key}: no site kind can make it")
+    for family in data.process_families.families:
+        made = products.get(family.product)
+        if made is None:
+            problems.append(f"family {family.key}: unknown product {family.product!r}")
+            continue
+        problems += [
+            f"family {family.key}: unknown precursor {k!r}"
+            for k in family.accepts
+            if k not in precursors
+        ]
+        if family.available_from < made.unlock_ym:
+            problems.append(f"family {family.key}: available before its product unlocks")
+    for kind_key, terms in sb.site_kinds.items():
+        problems += [
+            f"supply.site_kinds.{kind_key}: unknown tier {k!r}"
+            for k in terms.tiers
+            if k not in tiers
+        ]
+        known = [k for k in terms.tiers if k in tiers]
+        if known != sorted(known, key=tiers.index):
+            problems.append(f"supply.site_kinds.{kind_key}: tiers must run lowest first")
+    start = sb.start_site
+    start_family = data.process_families.by_key(start.family)
+    if start_family is None or start_family.product != start.product:
+        problems.append("supply.start_site: the family must be one of the product's")
+    start_product = products.get(start.product)
+    start_kind = sb.site_kinds.get(start.kind)
+    if start_product is None or start_kind is None or start_product.kind not in start_kind.products:
+        problems.append("supply.start_site: the kind cannot make the product")
+    for tier in (start.tier, *start.background_tier.values()):
+        if start_kind is not None and tier not in start_kind.tiers:
+            problems.append(f"supply.start_site: tier {tier!r} is not one of the kind's")
+    backgrounds = {b.id for b in data.scenarios.backgrounds}
+    problems += [
+        f"supply.start_site.background_tier: unknown background {k!r}"
+        for k in start.background_tier
+        if k not in backgrounds
+    ]
+    role_keys = {r.key for r in data.roles.roles}
+    problems += [
+        f"supply.role_weight: unknown role {k!r}"
+        for k in sb.role_weight.roles()
+        if k not in role_keys
+    ]
+    for market in data.markets.markets:
+        problems += [
+            f"product {s.product}: no quality preference in market {market.key}"
+            for s in market.demand
+            if s.product in products and market.key not in products[s.product].quality_preference_bp
+        ]
     return problems
 
 

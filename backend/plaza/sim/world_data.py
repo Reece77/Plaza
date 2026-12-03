@@ -144,6 +144,13 @@ class Product(_Strict):
     kind: ProductKind
     unlock_ym: tuple[int, int]  # the first month the product can be traded
     role: str  # spec section 6.1, shown to the player
+    # PL-M3b: trade terms, balance-tuned fictions (ADR PL-0008 section 2).
+    margin_band: Literal["low", "medium", "high"]  # shown only
+    bulk: int = Field(ge=RATING_MIN, le=RATING_MAX)  # scales the placeholder transit cost
+    heat: int = Field(ge=RATING_MIN, le=RATING_MAX)  # stored for PL-M5
+    requires: tuple[str, ...]  # reagent category keys (reagent_categories.yaml)
+    ref_price_cents: int = Field(gt=0)  # a lot's price at the standard quality tier
+    quality_preference_bp: dict[str, int]  # by market key: how far quality moves the price
 
     @model_validator(mode="after")
     def _month(self) -> Self:
@@ -180,6 +187,8 @@ class DemandPoint(_Strict):
 class DemandSeries(_Strict):
     product: str
     base_year: int
+    base_lots: int = Field(gt=0)  # PL-M3b: a month's demand in lots at index 100
+    saturation_bp: int = Field(ge=0, le=10_000)  # PL-M3b: price fall at the whole of demand
     points: tuple[DemandPoint, ...] = Field(min_length=1)
 
     @model_validator(mode="after")
@@ -194,6 +203,13 @@ class DemandSeries(_Strict):
 
     def index(self, year: int) -> int | None:
         return next((p.index for p in self.points if p.year == year), None)
+
+    def index_held(self, year: int) -> int | None:
+        """The year's index; after the last year, the last year's (PL-M3b, Reece's decision 5:
+        held until PL-M13 extends the history); None before the first."""
+        if year > self.points[-1].year:
+            return self.points[-1].index
+        return self.index(year)
 
 
 class LegalisationWave(_Strict):

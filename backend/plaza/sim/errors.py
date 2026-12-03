@@ -61,3 +61,17 @@ class TerritoryRuleError(SimError):
     plaza, a region assigned to one plaza (PL-M3a)."""
 
     code = "territory_rule"
+
+
+class SiteNotFoundError(NotFoundError):
+    """No site with that id (PL-M3b)."""
+
+    code = "site_not_found"
+
+
+class SupplyRuleError(SimError):
+    """A site or sales action breaks a rule: a site outside a held plaza, a kind that cannot
+    make the product, a family not yet open, a supplier for the wrong input, too little cash
+    (PL-M3b)."""
+
+    code = "supply_rule"

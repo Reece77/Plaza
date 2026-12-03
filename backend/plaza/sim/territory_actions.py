@@ -25,6 +25,7 @@ from simcore.state import CoreState
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import PlazaNotFoundError, TerritoryRuleError
 from plaza.sim.state import PLAYER_ORG_ID
+from plaza.sim.supply_state import Supply
 from plaza.sim.territory import (
     lapse_if_unworked,
     log_item,
@@ -136,6 +137,8 @@ def release_plaza(state: CoreState, action: ReleasePlaza, data: GameData) -> Out
         raise TerritoryRuleError(f"{plaza.name} is not yours to release")
     if plaza.id == terr.home_plaza_id:
         raise TerritoryRuleError("the home plaza cannot be released: move home first")
+    if state.sub(Supply).sites_at(plaza.id):  # PL-M3b (Reece's decision 10)
+        raise TerritoryRuleError(f"{plaza.name} has a site: close it before releasing the plaza")
     item = log_item(state.turn, "plaza_released", plaza)
     return state.with_sub(terr.drop(plaza.id)), (item,)
 

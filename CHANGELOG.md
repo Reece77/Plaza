@@ -8,6 +8,18 @@ Golden snapshots and the state cache are regenerated only with a line here sayin
 - **Golden snapshots (seeds 1-3) and the state cache unchanged, not re-recorded.** The golden seeds play through the new path, with `PLAZA_STATE_CACHE_CHECK=1` comparing the kept state with a cold read of the save every month. New equivalence tests compare every table with the full rewrite, month by month (`tests/integration/test_live_saves.py`). The raise-mid-turn and killed-process tests are unchanged.
 - `make check-timing` (in `make check`, run alone): year 30 of decision 18's load, every month under 500 ms. `make nightly-timing` (in `make nightly`): the 360-month reading, mean under 250 ms.
 
+## PL-M3b (products and supply)
+
+- Products and supply on sim-core v0.4.1 (no core change):
+  - **Data:** the requires-graph (`precursors.yaml`, `reagent_categories.yaml`, `process_families.yaml`, `equipment_tiers.yaml`), product and market terms, the `supply` balance section, and the accounts `D5800_site_running` and `D5850_site_writeoffs`.
+  - **State, actions and phases:** the `supply` sub-state (sites, generated suppliers with a hidden reliability, stock, market months, sell caps); the site actions; the production phase (stream rows 21 `production` and 31 `supplier`); the markets and sales phase (row 20 `market`) posting to the dirty book.
+  - **Views and persistence:** `ProductionKpis`; Explain for output, quality and margin; site exposure (ADR PL-0013); schema v6 (`0006_supply`, bringing older saves forward without a draw) with a mapper that writes only changed rows.
+  - **API and front end:** the supply chain, sites and markets API; the Supply chain, Sites and Markets screens; the map's site list and a Production card on the Overview; e2e `m3b.spec.ts`.
+- **Golden snapshots (seeds 1-3) and the state cache re-recorded.** The supply sub-state joins the state, the start site's supply, running costs, sales and transit enter the dirty book each month, and the production KPIs enter every snapshot.
+  - **Check before re-recording.** Seeds 1-3 were played for 120 months on `main` and on this branch with the start site removed. Every member, the org, leadership, cell levels, recruitment and territory sub-states, and every ledger balance, were identical; only the new production KPIs differed.
+  - **Why other streams are unaffected.** Suppliers are drawn at turn -1, and production and demand on their own rows, so no earlier stream moves.
+- `release_plaza` now refuses a plaza with a site (Reece's decision 10). PL-M3a's release test closes the start site first.
+
 ## PL-M3a (territory)
 
 - Sub-task 1: sim-core pinned from v0.4.0 to v0.4.1 (`c974fdd`). 0.4.1 changes only sim-core's CI (SC-0018's downstream gate); its `ui/` and MANIFEST.json are byte-identical to v0.4.0's, so `frontend/src/core/` is not re-copied and `tools/check_ui.py` keeps the same manifest sha256 under the new tag. No result moves: golden snapshots and the state cache pass unchanged, not re-recorded.

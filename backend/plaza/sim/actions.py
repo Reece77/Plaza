@@ -54,6 +54,10 @@ from plaza.sim.recruitment import (
     reprice,
 )
 from plaza.sim.state import PLAYER_ORG_ID, is_active
+from plaza.sim.supply import tidy_sites
+from plaza.sim.supply_actions import REGISTRY as SUPPLY_ACTIONS
+from plaza.sim.supply_actions import SUPPLY_ACTION_TYPES, SupplyAction
+from plaza.sim.supply_actions import apply_action as apply_supply_action
 from plaza.sim.territory import forget_units
 from plaza.sim.territory_actions import REGISTRY as TERRITORY_ACTIONS
 from plaza.sim.territory_actions import TERRITORY_ACTION_TYPES, TerritoryAction
@@ -136,6 +140,7 @@ type Action = (
     | ChangeRole
     | OrgAction  # PL-M2
     | TerritoryAction  # PL-M3a
+    | SupplyAction  # PL-M3b
 )
 
 ACTION_KINDS: Final = (
@@ -150,6 +155,7 @@ ACTION_KINDS: Final = (
     "change_role",
     *ORG_ACTIONS.kinds,  # PL-M2
     *TERRITORY_ACTIONS.kinds,  # PL-M3a
+    *SUPPLY_ACTIONS.kinds,  # PL-M3b
 )
 
 
@@ -171,19 +177,28 @@ def _offer_maker(h: Holder, candidate_id: int) -> int:
 
 
 def apply_action(
-    state: CoreState, action: Action, data: GameData, rng: RngFactory, seq: int
+    state: CoreState,
+    action: Action,
+    data: GameData,
+    rng: RngFactory,
+    seq: int,
+    dirty_cash: int = 0,
 ) -> ActionResult:
-    """Apply one action now. Pure: the same state, action, data, seed and sequence number
-    always give the same result."""
+    """Apply one action now. Pure: the same state, action, data, seed, sequence number and
+    dirty cash always give the same result. `dirty_cash` is the balance a site's setup is
+    paid from (PL-M3b)."""
     if not is_active(state):
         raise GameOverError("the campaign has ended")
     if isinstance(action, ORG_ACTION_TYPES):  # PL-M2: structure and seats
         reorganised = apply_org_action(state, action, data)
         reorganised, lapsed = forget_units(reorganised, data)  # PL-M3a: a dissolved unit's plaza
-        return ActionResult(reorganised, log=lapsed)
+        return ActionResult(tidy_sites(reorganised), log=lapsed)  # PL-M3b: its site
     if isinstance(action, TERRITORY_ACTION_TYPES):  # PL-M3a: territory
         claimed, items = apply_territory_action(state, action, data)
-        return ActionResult(claimed, log=items)
+        return ActionResult(tidy_sites(claimed), log=items)  # PL-M3b: a unit moved off a site
+    if isinstance(action, SUPPLY_ACTION_TYPES):  # PL-M3b: sites and sales
+        changed, entries, items = apply_supply_action(state, action, data, dirty_cash)
+        return ActionResult(changed, entries, items)
     ctx = PlazaRecruiting(data)
     h = holder_of(state)
 

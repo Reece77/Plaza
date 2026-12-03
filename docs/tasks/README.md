@@ -10,4 +10,5 @@ One brief per milestone, in roadmap order (`docs/roadmap.md`). The session named
 | [PL-M1b-recruitment-and-morale.md](PL-M1b-recruitment-and-morale.md) | PL-M1b, recruitment, pay and morale | merged |
 | [PL-M2-cells-and-structure.md](PL-M2-cells-and-structure.md) | PL-M2, cells and structure | merged |
 | [PL-M3a-territory.md](PL-M3a-territory.md) | PL-M3a, territory | merged (`pl-m3a-done`) |
+| [PL-M3b-products-and-supply.md](PL-M3b-products-and-supply.md) | PL-M3b, products and supply | in progress |
 | [PL-M3a1-turn-time.md](PL-M3a1-turn-time.md) | PL-M3a.1, turn time | in progress |

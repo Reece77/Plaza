@@ -1,6 +1,16 @@
 # The v1 products (spec section 6.1; roadmap decision 3; dossier sections 2 and 4).
-# Tags: [S] sourced, [D] derived from sourced figures, [A] assumed. Margin, bulk, heat and
-# precursors arrive with PL-M3b. Ids, keys, names and role texts are labels and carry no tag.
+# Tags: [S] sourced, [D] derived from sourced figures, [A] assumed. Ids, keys, names and role
+# texts are labels and carry no tag.
+#
+# PL-M3b adds each product's trade terms. Every number is a balance-tuned fiction (ADR PL-0008
+# section 2) in abstract lots, a game unit and not a weight, so every one is [A]:
+#   margin_band     shown to the player only (low, medium, high)
+#   bulk            1-5; scales the placeholder transit cost a lot until PL-M3c's routes
+#   heat            1-5; stored for PL-M5, read by nothing yet
+#   requires        the reagent categories the product requires (reagent_categories.yaml);
+#                   they attach to the product, never to a process family
+#   ref_price_cents a lot's reference price at the market, at the standard quality tier
+#   quality_preference_bp  by market: how far quality moves the price there (10,000: fully)
 products:
   - id: 1
     key: cannabis
@@ -8,15 +18,33 @@ products:
     kind: plant_based  # [A] spec 6.1
     unlock_ym: [2006, 1]  # [A] the starting line, traded from the first month
     role: The starting line; imported demand erodes as US states legalise from 2012.
+    margin_band: low  # [A]
+    bulk: 4  # [A] the bulkiest line
+    heat: 2  # [A]
+    requires: [cultivation_inputs]  # [A]
+    ref_price_cents: 20000  # [A] a lot's price at the standard tier
+    quality_preference_bp: { us_southwest: 6000 }  # [A]
   - id: 2
     key: methamphetamine
     name: Methamphetamine
     kind: synthetic  # [A] spec 6.1
     unlock_ym: [2006, 1]  # [A] traded from the first month
     role: The growth line; shaped by precursor controls.
+    margin_band: high  # [A]
+    bulk: 2  # [A]
+    heat: 3  # [A]
+    requires: [bulk_solvents, industrial_acids_and_bases, controlled_reagents]  # [A]
+    ref_price_cents: 120000  # [A] a lot's price at the standard tier
+    quality_preference_bp: { us_southwest: 8000 }  # [A]
   - id: 3
     key: fentanyl
     name: Fentanyl
     kind: emerging_synthetic  # [A] spec 6.1
     unlock_ym: [2013, 1]  # [D] dossier 2: anchored to the CDC synthetic-opioid death rate from 2013
     role: The emerging synthetic from 2013; high margin, extreme heat.
+    margin_band: high  # [A]
+    bulk: 1  # [A] the least bulky line
+    heat: 5  # [A] extreme heat (spec 6.1)
+    requires: [bulk_solvents, controlled_reagents]  # [A]
+    ref_price_cents: 400000  # [A] a lot's price at the standard tier
+    quality_preference_bp: { us_southwest: 4000 }  # [A]

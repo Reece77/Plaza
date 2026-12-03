@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -37,8 +38,15 @@ class Played:
     state: CoreState
 
 
-def play(data: GameData, seed: int, turns: int, background: str = "smuggler") -> Played:
-    """The pure sim alone, in memory: new game then `turns` months."""
+def play(
+    data: GameData,
+    seed: int,
+    turns: int,
+    background: str = "smuggler",
+    start: Callable[[CoreState], CoreState] | None = None,
+) -> Played:
+    """The pure sim alone, in memory: new game then `turns` months. `start`, if given,
+    changes the new game's state before the first month (PL-M3b: a game with no site)."""
     game = new_game(
         name=f"s{seed}",
         master_seed=seed,
@@ -51,7 +59,8 @@ def play(data: GameData, seed: int, turns: int, background: str = "smuggler") ->
         data=data,
     )
     balances = apply_entries({}, game.ledger_entries, chart(data.balance))
-    state, rng, results = game.state, rng_factory(seed), []
+    state = game.state if start is None else start(game.state)
+    rng, results = rng_factory(seed), []
     for _ in range(turns):
         result = advance_turn(state, Decisions(), rng, data, balances)
         results.append(result)

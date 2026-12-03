@@ -32,7 +32,7 @@ from sqlalchemy.orm import Session
 from plaza.db import saves
 from plaza.db.state_io import insert_new, write_log
 from plaza.sim.actions import Action, MakeOffer, Meet, OpenSearch, apply_action
-from plaza.sim.books import chart
+from plaza.sim.books import cash, chart
 from plaza.sim.data_models import GameData
 from plaza.sim.decisions import Decisions
 from plaza.sim.members import LEADER_ID, Members
@@ -149,7 +149,8 @@ class PureGame:
 
     def _act(self, state: CoreState, action: Action) -> CoreState:
         seq = len(self.actions) + 1
-        out = apply_action(state, action, self.data, self.rng, seq)
+        dirty_cash, _clean = cash(self.balances, PLAYER_ORG_ID)
+        out = apply_action(state, action, self.data, self.rng, seq, dirty_cash)
         self.actions.append((state.turn, seq, action))
         self.entries.extend(out.entries)
         self.balances = apply_entries(self.balances, out.entries, chart(self.data.balance))
