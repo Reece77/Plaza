@@ -103,7 +103,8 @@ All four defaults accepted.
 
     `main`'s year-30 profile: `write_people` 5.77 s (`write_members` 5.65 s), `load_state` 1.38 s. On CI's runner (run 47199520747, the nightly dispatched on `2eef12b`): mean 124 ms, years 1/5/10/20/30 at 38/102/119/136/147 ms, max 280 ms. The `check` run's gate read year 30 at 134-144 ms a month. Locally, `make check-timing` after the merge read 85-96 ms.
 12. **No change to results, schema or sim-core.** The golden snapshots and state cache are byte-identical and were not re-recorded. There is no migration, `docs/data-dictionary.md` is unchanged, and the sim-core pin is unchanged.
-13. **Follow-ups.**
+13. **The tag.** PR #9 merged as `66b786b` with `Milestone-Tag: pl-m3a1-done`, and `check` passed on `main`. `tag-milestone` then refused the name, because its pattern `^pl-m[0-9]+[a-z]*-done$` allows no digit after the milestone's letter. A follow-up PR widens the pattern to `[a-z0-9]*` in both places, so `pl-m3a1-done` is accepted and a name like `pl-mx-done` is still refused. That PR's merge commit carries the trailer instead (CLAUDE.md: a post-merge failure is fixed at once through another pull request).
+14. **Follow-ups.**
     - Read-only API routes still call `read_state`, which reads the whole save. They could serve the kept state (TST's `read_session`), which would make screens fast at year 30 too.
     - The row sync could move into sim-core under the rule of two, since TST's `state_io.sync_state` does the same job.
     - The year-30 turn is now about half simulation, mostly recruitment's morale terms (`fairness_term`, 59 members a month). That is the next place to look if PL-M10's balance runs need faster turns.

@@ -7,6 +7,7 @@ Golden snapshots and the state cache are regenerated only with a line here sayin
 - Turns and actions run from the save as this process last committed it (`plaza.db.live`: kept per save path and checked against the file's stamp; read once at `open_save`), and write only the current-state rows that changed (`plaza.db.rows`). The full rewrite is kept as the reference (`state_io.write_turn_full`, `write_people`). On PL-M3a decision 18's load (seed 1, 360 months, fsync on), the mean turn fell from 1,821 ms to 79 ms, and year 30's from 3,420 ms to 100 ms. No schema change, no sim-core change.
 - **Golden snapshots (seeds 1-3) and the state cache unchanged, not re-recorded.** The golden seeds play through the new path, with `PLAZA_STATE_CACHE_CHECK=1` comparing the kept state with a cold read of the save every month. New equivalence tests compare every table with the full rewrite, month by month (`tests/integration/test_live_saves.py`). The raise-mid-turn and killed-process tests are unchanged.
 - `make check-timing` (in `make check`, run alone): year 30 of decision 18's load, every month under 500 ms. `make nightly-timing` (in `make nightly`): the 360-month reading, mean under 250 ms.
+- `tag-milestone` accepts a milestone id with digits after its letter (`pl-m3a1-done`), which it had refused after PR #9.
 
 ## PL-M3b (products and supply)
 
