@@ -518,9 +518,10 @@ class SupplyExplainLine:
 
 @dataclass(frozen=True, slots=True)
 class SupplyExplain:
-    """`how` says how `lines` give `total`: `multiply` (the first line times each basis-point
-    factor, rounded down at each step), `add` (they sum to it) or `subtract` (the first line
-    less the others). `notes` are shown beside them."""
+    """`how` says how `lines` give `total`: `multiply` (output: the first four lines' product
+    is what the site set out to make, in whole lots; each later factor then applies in turn,
+    rounding down, and the result is held within capacity), `add` (they sum to it) or
+    `subtract` (the first line less the others). `notes` are shown beside them."""
 
     subject: str
     kind: Literal["output", "quality", "margin"]

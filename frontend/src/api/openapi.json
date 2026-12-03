@@ -787,6 +787,479 @@
         }
       }
     },
+    "/api/saves/{slug}/supply-chain": {
+      "get": {
+        "summary": "Get Supply Chain",
+        "description": "The supply chain as data: products, process families, precursors and reagent\ncategories, linked by `requires` and `accepts`, with each node's suppliers.",
+        "operationId": "getSupplyChain",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyChainOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/sites": {
+      "get": {
+        "summary": "Get Sites",
+        "description": "The organisation's sites, and what may be opened.",
+        "operationId": "getSites",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitesOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/sites/{site_id}": {
+      "get": {
+        "summary": "Get Site",
+        "description": "One site.",
+        "operationId": "getSite",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "site_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Site Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/sites/{site_id}/explain/{what}": {
+      "get": {
+        "summary": "Explain Site",
+        "description": "Explain a site's last month: its output or its quality.",
+        "operationId": "explainSite",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "site_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Site Id"
+            }
+          },
+          {
+            "name": "what",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "output",
+                "quality"
+              ],
+              "type": "string",
+              "title": "What"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyExplainOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/markets": {
+      "get": {
+        "summary": "Get Markets",
+        "description": "Each market's products: last month's demand, sales, price and quality, the stock\non hand, the sell cap, and the last twelve months' sales.",
+        "operationId": "getMarkets",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MarketOut"
+                  },
+                  "title": "Response Getmarkets"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/markets/{market}/products/{product}/explain/margin": {
+      "get": {
+        "summary": "Explain Product Margin",
+        "description": "Explain last month's margin a lot for a product in a market.",
+        "operationId": "explainMargin",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "market",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Market"
+            }
+          },
+          {
+            "name": "product",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Product"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyExplainOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/llm": {
       "get": {
         "summary": "Get Llm",
@@ -1174,6 +1647,24 @@
                   },
                   {
                     "$ref": "#/components/schemas/SetHomePlazaIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/OpenSiteIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/UpgradeSiteIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CloseSiteIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AssignSiteCrewIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetSitePlanIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetSellCapIn"
                   }
                 ],
                 "discriminator": {
@@ -1203,7 +1694,13 @@
                     "release_plaza": "#/components/schemas/ReleasePlazaIn",
                     "set_plaza_spending": "#/components/schemas/SetPlazaSpendingIn",
                     "set_tax_level": "#/components/schemas/SetTaxLevelIn",
-                    "set_home_plaza": "#/components/schemas/SetHomePlazaIn"
+                    "set_home_plaza": "#/components/schemas/SetHomePlazaIn",
+                    "open_site": "#/components/schemas/OpenSiteIn",
+                    "upgrade_site": "#/components/schemas/UpgradeSiteIn",
+                    "close_site": "#/components/schemas/CloseSiteIn",
+                    "assign_site_crew": "#/components/schemas/AssignSiteCrewIn",
+                    "set_site_plan": "#/components/schemas/SetSitePlanIn",
+                    "set_sell_cap": "#/components/schemas/SetSellCapIn"
                   }
                 },
                 "title": "Body"
@@ -1307,6 +1804,37 @@
           "person_id"
         ],
         "title": "AppointSeatIn"
+      },
+      "AssignSiteCrewIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "assign_site_crew",
+            "title": "Kind"
+          },
+          "site_id": {
+            "type": "integer",
+            "title": "Site Id"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "site_id",
+          "unit_id"
+        ],
+        "title": "AssignSiteCrewIn"
       },
       "AssignUnitIn": {
         "properties": {
@@ -1454,6 +1982,25 @@
         ],
         "title": "CloseSearchIn"
       },
+      "CloseSiteIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "close_site",
+            "title": "Kind"
+          },
+          "site_id": {
+            "type": "integer",
+            "title": "Site Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "site_id"
+        ],
+        "title": "CloseSiteIn"
+      },
       "CreateUnitIn": {
         "properties": {
           "kind": {
@@ -1592,6 +2139,67 @@
         ],
         "title": "ExplainOut"
       },
+      "FamilyNodeOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "product": {
+            "type": "string",
+            "title": "Product"
+          },
+          "era": {
+            "type": "string",
+            "title": "Era"
+          },
+          "open": {
+            "type": "boolean",
+            "title": "Open"
+          },
+          "available_label": {
+            "type": "string",
+            "title": "Available Label"
+          },
+          "accepts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Accepts"
+          },
+          "cost_bp": {
+            "type": "integer",
+            "title": "Cost Bp"
+          },
+          "quality_ceiling_bp": {
+            "type": "integer",
+            "title": "Quality Ceiling Bp"
+          },
+          "heat": {
+            "type": "integer",
+            "title": "Heat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "product",
+          "era",
+          "open",
+          "available_label",
+          "accepts",
+          "cost_bp",
+          "quality_ceiling_bp",
+          "heat"
+        ],
+        "title": "FamilyNodeOut"
+      },
       "FitOut": {
         "properties": {
           "person_id": {
@@ -1626,6 +2234,33 @@
           "fit"
         ],
         "title": "FitOut"
+      },
+      "GraphEdgeOut": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "requires",
+              "accepts"
+            ],
+            "title": "Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "target",
+          "kind"
+        ],
+        "title": "GraphEdgeOut"
       },
       "GuardrailIn": {
         "properties": {
@@ -2029,6 +2664,13 @@
             "type": "integer",
             "title": "Members"
           },
+          "site_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Site Ids"
+          },
           "can_claim": {
             "type": "boolean",
             "title": "Can Claim"
@@ -2080,6 +2722,7 @@
           "patronage_cents",
           "unit_ids",
           "members",
+          "site_ids",
           "can_claim",
           "months_to_held_lo",
           "months_to_held_hi"
@@ -2103,6 +2746,180 @@
           "name"
         ],
         "title": "MapZoneOut"
+      },
+      "MarketMonthOut": {
+        "properties": {
+          "turn": {
+            "type": "integer",
+            "title": "Turn"
+          },
+          "date_label": {
+            "type": "string",
+            "title": "Date Label"
+          },
+          "lots_sold": {
+            "type": "integer",
+            "title": "Lots Sold"
+          },
+          "sales_cents": {
+            "type": "integer",
+            "title": "Sales Cents"
+          },
+          "price_cents": {
+            "type": "integer",
+            "title": "Price Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "turn",
+          "date_label",
+          "lots_sold",
+          "sales_cents",
+          "price_cents"
+        ],
+        "title": "MarketMonthOut"
+      },
+      "MarketOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/MarketProductOut"
+            },
+            "type": "array",
+            "title": "Products"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "key",
+          "name",
+          "products"
+        ],
+        "title": "MarketOut"
+      },
+      "MarketProductOut": {
+        "properties": {
+          "product": {
+            "type": "string",
+            "title": "Product"
+          },
+          "product_name": {
+            "type": "string",
+            "title": "Product Name"
+          },
+          "traded": {
+            "type": "boolean",
+            "title": "Traded"
+          },
+          "index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Index"
+          },
+          "demand_lots": {
+            "type": "integer",
+            "title": "Demand Lots"
+          },
+          "sold_lots": {
+            "type": "integer",
+            "title": "Sold Lots"
+          },
+          "share_bp": {
+            "type": "integer",
+            "title": "Share Bp"
+          },
+          "price_cents": {
+            "type": "integer",
+            "title": "Price Cents"
+          },
+          "revenue_cents": {
+            "type": "integer",
+            "title": "Revenue Cents"
+          },
+          "transit_cents": {
+            "type": "integer",
+            "title": "Transit Cents"
+          },
+          "quality_bp": {
+            "type": "integer",
+            "title": "Quality Bp"
+          },
+          "quality_tier": {
+            "type": "string",
+            "title": "Quality Tier"
+          },
+          "quality_preference_bp": {
+            "type": "integer",
+            "title": "Quality Preference Bp"
+          },
+          "stock_lots": {
+            "type": "integer",
+            "title": "Stock Lots"
+          },
+          "stock_quality_bp": {
+            "type": "integer",
+            "title": "Stock Quality Bp"
+          },
+          "sell_cap": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sell Cap"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/MarketMonthOut"
+            },
+            "type": "array",
+            "title": "History"
+          }
+        },
+        "type": "object",
+        "required": [
+          "product",
+          "product_name",
+          "traded",
+          "index",
+          "demand_lots",
+          "sold_lots",
+          "share_bp",
+          "price_cents",
+          "revenue_cents",
+          "transit_cents",
+          "quality_bp",
+          "quality_tier",
+          "quality_preference_bp",
+          "stock_lots",
+          "stock_quality_bp",
+          "sell_cap",
+          "history"
+        ],
+        "title": "MarketProductOut"
       },
       "MeetIn": {
         "properties": {
@@ -2661,6 +3478,45 @@
         ],
         "title": "OpenSearchIn"
       },
+      "OpenSiteIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "open_site",
+            "title": "Kind"
+          },
+          "plaza_id": {
+            "type": "integer",
+            "title": "Plaza Id"
+          },
+          "site_kind": {
+            "type": "string",
+            "title": "Site Kind"
+          },
+          "tier": {
+            "type": "string",
+            "title": "Tier"
+          },
+          "product": {
+            "type": "string",
+            "title": "Product"
+          },
+          "family": {
+            "type": "string",
+            "title": "Family"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "plaza_id",
+          "site_kind",
+          "tier",
+          "product",
+          "family"
+        ],
+        "title": "OpenSiteIn"
+      },
       "OptionOut2": {
         "properties": {
           "key": {
@@ -2877,6 +3733,21 @@
           "plaza_exposure_bp": {
             "type": "integer",
             "title": "Plaza Exposure Bp"
+          },
+          "site_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site Id"
+          },
+          "site_exposure_bp": {
+            "type": "integer",
+            "title": "Site Exposure Bp"
           }
         },
         "type": "object",
@@ -2891,7 +3762,9 @@
           "exposure_bp",
           "overhead_bp",
           "plaza_id",
-          "plaza_exposure_bp"
+          "plaza_exposure_bp",
+          "site_id",
+          "site_exposure_bp"
         ],
         "title": "PlacementOut"
       },
@@ -3098,6 +3971,62 @@
           "open_recruits"
         ],
         "title": "PoolOut"
+      },
+      "ProductNodeOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "traded": {
+            "type": "boolean",
+            "title": "Traded"
+          },
+          "unlock_label": {
+            "type": "string",
+            "title": "Unlock Label"
+          },
+          "margin_band": {
+            "type": "string",
+            "title": "Margin Band"
+          },
+          "bulk": {
+            "type": "integer",
+            "title": "Bulk"
+          },
+          "heat": {
+            "type": "integer",
+            "title": "Heat"
+          },
+          "requires": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Requires"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "kind",
+          "traded",
+          "unlock_label",
+          "margin_band",
+          "bulk",
+          "heat",
+          "requires"
+        ],
+        "title": "ProductNodeOut"
       },
       "PromoteIn": {
         "properties": {
@@ -3738,6 +4667,79 @@
         ],
         "title": "SetPlazaSpendingIn"
       },
+      "SetSellCapIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "set_sell_cap",
+            "title": "Kind"
+          },
+          "product": {
+            "type": "string",
+            "title": "Product"
+          },
+          "lots": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lots"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "product",
+          "lots"
+        ],
+        "title": "SetSellCapIn"
+      },
+      "SetSitePlanIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "set_site_plan",
+            "title": "Kind"
+          },
+          "site_id": {
+            "type": "integer",
+            "title": "Site Id"
+          },
+          "plan_pct": {
+            "type": "integer",
+            "title": "Plan Pct"
+          },
+          "family": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Family"
+          },
+          "suppliers": {
+            "items": {
+              "$ref": "#/components/schemas/SiteSupplierIn"
+            },
+            "type": "array",
+            "title": "Suppliers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "site_id",
+          "plan_pct"
+        ],
+        "title": "SetSitePlanIn"
+      },
       "SetTaxLevelIn": {
         "properties": {
           "kind": {
@@ -3792,6 +4794,380 @@
           "person_id"
         ],
         "title": "SetUnitLeaderIn"
+      },
+      "SiteInputOut": {
+        "properties": {
+          "slot": {
+            "type": "string",
+            "title": "Slot"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "accepts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Accepts"
+          },
+          "supplier_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Id"
+          },
+          "supplier_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Name"
+          },
+          "unit_cost_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Cost Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slot",
+          "label",
+          "accepts",
+          "supplier_id",
+          "supplier_name",
+          "unit_cost_cents"
+        ],
+        "title": "SiteInputOut"
+      },
+      "SiteKindOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "products": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Products"
+          },
+          "tiers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tiers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "products",
+          "tiers"
+        ],
+        "title": "SiteKindOut"
+      },
+      "SiteOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "plaza_id": {
+            "type": "integer",
+            "title": "Plaza Id"
+          },
+          "plaza_name": {
+            "type": "string",
+            "title": "Plaza Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "tier": {
+            "type": "string",
+            "title": "Tier"
+          },
+          "tier_name": {
+            "type": "string",
+            "title": "Tier Name"
+          },
+          "product": {
+            "type": "string",
+            "title": "Product"
+          },
+          "product_name": {
+            "type": "string",
+            "title": "Product Name"
+          },
+          "family": {
+            "type": "string",
+            "title": "Family"
+          },
+          "family_name": {
+            "type": "string",
+            "title": "Family Name"
+          },
+          "crew_unit_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crew Unit Id"
+          },
+          "crew_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crew Label"
+          },
+          "crew_members": {
+            "type": "integer",
+            "title": "Crew Members"
+          },
+          "crew_weight": {
+            "type": "number",
+            "title": "Crew Weight"
+          },
+          "crew_needed": {
+            "type": "number",
+            "title": "Crew Needed"
+          },
+          "plan_pct": {
+            "type": "integer",
+            "title": "Plan Pct"
+          },
+          "capacity_lots": {
+            "type": "integer",
+            "title": "Capacity Lots"
+          },
+          "quality_ceiling_bp": {
+            "type": "integer",
+            "title": "Quality Ceiling Bp"
+          },
+          "footprint": {
+            "type": "integer",
+            "title": "Footprint"
+          },
+          "detectability": {
+            "type": "integer",
+            "title": "Detectability"
+          },
+          "running_cents": {
+            "type": "integer",
+            "title": "Running Cents"
+          },
+          "book_value_cents": {
+            "type": "integer",
+            "title": "Book Value Cents"
+          },
+          "opened_label": {
+            "type": "string",
+            "title": "Opened Label"
+          },
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/SiteInputOut"
+            },
+            "type": "array",
+            "title": "Inputs"
+          },
+          "next_tier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Tier"
+          },
+          "next_tier_cost_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Tier Cost Cents"
+          },
+          "families": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Families"
+          },
+          "produced": {
+            "type": "boolean",
+            "title": "Produced"
+          },
+          "wanted_lots": {
+            "type": "integer",
+            "title": "Wanted Lots"
+          },
+          "supplied_bp": {
+            "type": "integer",
+            "title": "Supplied Bp"
+          },
+          "output_lots": {
+            "type": "integer",
+            "title": "Output Lots"
+          },
+          "quality_bp": {
+            "type": "integer",
+            "title": "Quality Bp"
+          },
+          "quality_tier": {
+            "type": "string",
+            "title": "Quality Tier"
+          },
+          "supply_cents": {
+            "type": "integer",
+            "title": "Supply Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "plaza_id",
+          "plaza_name",
+          "kind",
+          "tier",
+          "tier_name",
+          "product",
+          "product_name",
+          "family",
+          "family_name",
+          "crew_unit_id",
+          "crew_label",
+          "crew_members",
+          "crew_weight",
+          "crew_needed",
+          "plan_pct",
+          "capacity_lots",
+          "quality_ceiling_bp",
+          "footprint",
+          "detectability",
+          "running_cents",
+          "book_value_cents",
+          "opened_label",
+          "inputs",
+          "next_tier",
+          "next_tier_cost_cents",
+          "families",
+          "produced",
+          "wanted_lots",
+          "supplied_bp",
+          "output_lots",
+          "quality_bp",
+          "quality_tier",
+          "supply_cents"
+        ],
+        "title": "SiteOut"
+      },
+      "SiteSupplierIn": {
+        "properties": {
+          "slot": {
+            "type": "string",
+            "title": "Slot"
+          },
+          "supplier_id": {
+            "type": "integer",
+            "title": "Supplier Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slot",
+          "supplier_id"
+        ],
+        "title": "SiteSupplierIn"
+      },
+      "SitesOut": {
+        "properties": {
+          "sites": {
+            "items": {
+              "$ref": "#/components/schemas/SiteOut"
+            },
+            "type": "array",
+            "title": "Sites"
+          },
+          "kinds": {
+            "items": {
+              "$ref": "#/components/schemas/SiteKindOut"
+            },
+            "type": "array",
+            "title": "Kinds"
+          },
+          "tiers": {
+            "items": {
+              "$ref": "#/components/schemas/TierOut"
+            },
+            "type": "array",
+            "title": "Tiers"
+          },
+          "families": {
+            "items": {
+              "$ref": "#/components/schemas/FamilyNodeOut"
+            },
+            "type": "array",
+            "title": "Families"
+          },
+          "held_plaza_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Held Plaza Ids"
+          },
+          "home_plaza_id": {
+            "type": "integer",
+            "title": "Home Plaza Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sites",
+          "kinds",
+          "tiers",
+          "families",
+          "held_plaza_ids",
+          "home_plaza_id"
+        ],
+        "title": "SitesOut"
       },
       "StateOut": {
         "properties": {
@@ -3863,6 +5239,22 @@
             "type": "integer",
             "title": "Plaza Tax Cents"
           },
+          "sites": {
+            "type": "integer",
+            "title": "Sites"
+          },
+          "output_lots": {
+            "type": "integer",
+            "title": "Output Lots"
+          },
+          "lots_sold": {
+            "type": "integer",
+            "title": "Lots Sold"
+          },
+          "sales_cents": {
+            "type": "integer",
+            "title": "Sales Cents"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -3891,9 +5283,345 @@
           "plazas_held",
           "plazas_contested",
           "plaza_tax_cents",
+          "sites",
+          "output_lots",
+          "lots_sold",
+          "sales_cents",
           "status"
         ],
         "title": "StateOut"
+      },
+      "SupplierOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "node_kind": {
+            "type": "string",
+            "title": "Node Kind"
+          },
+          "node": {
+            "type": "string",
+            "title": "Node"
+          },
+          "source_region": {
+            "type": "string",
+            "title": "Source Region"
+          },
+          "price_bp": {
+            "type": "integer",
+            "title": "Price Bp"
+          },
+          "trading": {
+            "type": "boolean",
+            "title": "Trading"
+          },
+          "months_ordered": {
+            "type": "integer",
+            "title": "Months Ordered"
+          },
+          "units_ordered": {
+            "type": "integer",
+            "title": "Units Ordered"
+          },
+          "units_delivered": {
+            "type": "integer",
+            "title": "Units Delivered"
+          },
+          "delivered_bp": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivered Bp"
+          },
+          "last_ordered": {
+            "type": "integer",
+            "title": "Last Ordered"
+          },
+          "last_delivered": {
+            "type": "integer",
+            "title": "Last Delivered"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "node_kind",
+          "node",
+          "source_region",
+          "price_bp",
+          "trading",
+          "months_ordered",
+          "units_ordered",
+          "units_delivered",
+          "delivered_bp",
+          "last_ordered",
+          "last_delivered"
+        ],
+        "title": "SupplierOut"
+      },
+      "SupplyChainOut": {
+        "properties": {
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/ProductNodeOut"
+            },
+            "type": "array",
+            "title": "Products"
+          },
+          "families": {
+            "items": {
+              "$ref": "#/components/schemas/FamilyNodeOut"
+            },
+            "type": "array",
+            "title": "Families"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/SupplyNodeOut"
+            },
+            "type": "array",
+            "title": "Nodes"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/GraphEdgeOut"
+            },
+            "type": "array",
+            "title": "Edges"
+          }
+        },
+        "type": "object",
+        "required": [
+          "products",
+          "families",
+          "nodes",
+          "edges"
+        ],
+        "title": "SupplyChainOut"
+      },
+      "SupplyExplainLineOut": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "integer",
+            "title": "Value"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/Unit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "value",
+          "unit"
+        ],
+        "title": "SupplyExplainLineOut"
+      },
+      "SupplyExplainOut": {
+        "properties": {
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "output",
+              "quality",
+              "margin"
+            ],
+            "title": "Kind"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/Unit"
+          },
+          "how": {
+            "type": "string",
+            "enum": [
+              "multiply",
+              "add",
+              "subtract"
+            ],
+            "title": "How"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/SupplyExplainLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/SupplyExplainLineOut"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "subject",
+          "kind",
+          "total",
+          "unit",
+          "how",
+          "lines",
+          "notes"
+        ],
+        "title": "SupplyExplainOut"
+      },
+      "SupplyNodeOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "node_kind": {
+            "type": "string",
+            "enum": [
+              "precursor",
+              "category"
+            ],
+            "title": "Node Kind"
+          },
+          "control_list": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Control List"
+          },
+          "source_region": {
+            "type": "string",
+            "title": "Source Region"
+          },
+          "cost_cents": {
+            "type": "integer",
+            "title": "Cost Cents"
+          },
+          "scheduling_risk_bp": {
+            "type": "integer",
+            "title": "Scheduling Risk Bp"
+          },
+          "tracking": {
+            "type": "integer",
+            "title": "Tracking"
+          },
+          "substitutes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Substitutes"
+          },
+          "available_label": {
+            "type": "string",
+            "title": "Available Label"
+          },
+          "suppliers": {
+            "items": {
+              "$ref": "#/components/schemas/SupplierOut"
+            },
+            "type": "array",
+            "title": "Suppliers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "node_kind",
+          "control_list",
+          "source_region",
+          "cost_cents",
+          "scheduling_risk_bp",
+          "tracking",
+          "substitutes",
+          "available_label",
+          "suppliers"
+        ],
+        "title": "SupplyNodeOut"
+      },
+      "TierOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "capacity_lots": {
+            "type": "integer",
+            "title": "Capacity Lots"
+          },
+          "quality_ceiling_bp": {
+            "type": "integer",
+            "title": "Quality Ceiling Bp"
+          },
+          "setup_cents": {
+            "type": "integer",
+            "title": "Setup Cents"
+          },
+          "running_cents": {
+            "type": "integer",
+            "title": "Running Cents"
+          },
+          "crew_needed": {
+            "type": "number",
+            "title": "Crew Needed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "capacity_lots",
+          "quality_ceiling_bp",
+          "setup_cents",
+          "running_cents",
+          "crew_needed"
+        ],
+        "title": "TierOut"
+      },
+      "Unit": {
+        "type": "string",
+        "enum": [
+          "bp",
+          "cents",
+          "lots",
+          "count"
+        ]
       },
       "UnitKindOut": {
         "properties": {
@@ -4048,6 +5776,30 @@
           "plaza_id"
         ],
         "title": "UnitOut"
+      },
+      "UpgradeSiteIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "upgrade_site",
+            "title": "Kind"
+          },
+          "site_id": {
+            "type": "integer",
+            "title": "Site Id"
+          },
+          "tier": {
+            "type": "string",
+            "title": "Tier"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "site_id",
+          "tier"
+        ],
+        "title": "UpgradeSiteIn"
       },
       "VacateSeatIn": {
         "properties": {

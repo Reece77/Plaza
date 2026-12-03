@@ -1,6 +1,6 @@
 // The in-game screens: the left navigation, the 1-9 hotkeys and the command palette all read
 // this list (TST's nav.ts pattern). Each milestone adds its own; PL-M1a adds People, PL-M1b
-// Recruitment, PL-M2 Organisation.
+// Recruitment, PL-M2 Organisation, PL-M3b Supply chain, Sites and Markets.
 
 export interface Screen {
   label: string;
@@ -13,4 +13,7 @@ export const SCREENS: readonly Screen[] = [
   { label: 'People', path: 'people' }, // PL-M1a: appended, so earlier screens keep their hotkeys
   { label: 'Recruitment', path: 'recruitment' }, // PL-M1b: appended after People
   { label: 'Organisation', path: 'organisation' }, // PL-M2: appended after People
+  { label: 'Supply chain', path: 'supply' }, // PL-M3b: appended, as are Sites and Markets
+  { label: 'Sites', path: 'sites' },
+  { label: 'Markets', path: 'markets' },
 ];

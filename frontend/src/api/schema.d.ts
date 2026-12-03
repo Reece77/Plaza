@@ -210,6 +210,128 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{slug}/supply-chain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Supply Chain
+         * @description The supply chain as data: products, process families, precursors and reagent
+         *     categories, linked by `requires` and `accepts`, with each node's suppliers.
+         */
+        get: operations["getSupplyChain"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/sites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Sites
+         * @description The organisation's sites, and what may be opened.
+         */
+        get: operations["getSites"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/sites/{site_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Site
+         * @description One site.
+         */
+        get: operations["getSite"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/sites/{site_id}/explain/{what}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Explain Site
+         * @description Explain a site's last month: its output or its quality.
+         */
+        get: operations["explainSite"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/markets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Markets
+         * @description Each market's products: last month's demand, sales, price and quality, the stock
+         *     on hand, the sell cap, and the last twelve months' sales.
+         */
+        get: operations["getMarkets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/markets/{market}/products/{product}/explain/margin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Explain Product Margin
+         * @description Explain last month's margin a lot for a product in a market.
+         */
+        get: operations["explainMargin"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/settings/llm": {
         parameters: {
             query?: never;
@@ -326,6 +448,18 @@ export interface components {
             /** Person Id */
             person_id: number;
         };
+        /** AssignSiteCrewIn */
+        AssignSiteCrewIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "assign_site_crew";
+            /** Site Id */
+            site_id: number;
+            /** Unit Id */
+            unit_id: number | null;
+        };
         /** AssignUnitIn */
         AssignUnitIn: {
             /**
@@ -396,6 +530,16 @@ export interface components {
             /** Search Id */
             search_id: number;
         };
+        /** CloseSiteIn */
+        CloseSiteIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "close_site";
+            /** Site Id */
+            site_id: number;
+        };
         /** CreateUnitIn */
         CreateUnitIn: {
             /**
@@ -449,6 +593,29 @@ export interface components {
             /** Lines */
             lines: components["schemas"]["plaza__api__app__ExplainLineOut"][];
         };
+        /** FamilyNodeOut */
+        FamilyNodeOut: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Product */
+            product: string;
+            /** Era */
+            era: string;
+            /** Open */
+            open: boolean;
+            /** Available Label */
+            available_label: string;
+            /** Accepts */
+            accepts: string[];
+            /** Cost Bp */
+            cost_bp: number;
+            /** Quality Ceiling Bp */
+            quality_ceiling_bp: number;
+            /** Heat */
+            heat: number;
+        };
         /** FitOut */
         FitOut: {
             /** Person Id */
@@ -462,6 +629,18 @@ export interface components {
              * @enum {string}
              */
             fit: "weak" | "fair" | "good" | "strong" | "unknown";
+        };
+        /** GraphEdgeOut */
+        GraphEdgeOut: {
+            /** Source */
+            source: string;
+            /** Target */
+            target: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "requires" | "accepts";
         };
         /** GuardrailIn */
         GuardrailIn: {
@@ -616,6 +795,8 @@ export interface components {
             unit_ids: number[];
             /** Members */
             members: number;
+            /** Site Ids */
+            site_ids: number[];
             /** Can Claim */
             can_claim: boolean;
             /** Months To Held Lo */
@@ -629,6 +810,67 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+        };
+        /** MarketMonthOut */
+        MarketMonthOut: {
+            /** Turn */
+            turn: number;
+            /** Date Label */
+            date_label: string;
+            /** Lots Sold */
+            lots_sold: number;
+            /** Sales Cents */
+            sales_cents: number;
+            /** Price Cents */
+            price_cents: number;
+        };
+        /** MarketOut */
+        MarketOut: {
+            /** Id */
+            id: number;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Products */
+            products: components["schemas"]["MarketProductOut"][];
+        };
+        /** MarketProductOut */
+        MarketProductOut: {
+            /** Product */
+            product: string;
+            /** Product Name */
+            product_name: string;
+            /** Traded */
+            traded: boolean;
+            /** Index */
+            index: number | null;
+            /** Demand Lots */
+            demand_lots: number;
+            /** Sold Lots */
+            sold_lots: number;
+            /** Share Bp */
+            share_bp: number;
+            /** Price Cents */
+            price_cents: number;
+            /** Revenue Cents */
+            revenue_cents: number;
+            /** Transit Cents */
+            transit_cents: number;
+            /** Quality Bp */
+            quality_bp: number;
+            /** Quality Tier */
+            quality_tier: string;
+            /** Quality Preference Bp */
+            quality_preference_bp: number;
+            /** Stock Lots */
+            stock_lots: number;
+            /** Stock Quality Bp */
+            stock_quality_bp: number;
+            /** Sell Cap */
+            sell_cap: number | null;
+            /** History */
+            history: components["schemas"]["MarketMonthOut"][];
         };
         /** MeetIn */
         MeetIn: {
@@ -833,6 +1075,24 @@ export interface components {
             /** Channel */
             channel: string;
         };
+        /** OpenSiteIn */
+        OpenSiteIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "open_site";
+            /** Plaza Id */
+            plaza_id: number;
+            /** Site Kind */
+            site_kind: string;
+            /** Tier */
+            tier: string;
+            /** Product */
+            product: string;
+            /** Family */
+            family: string;
+        };
         /** OptionOut2 */
         OptionOut2: {
             /** Key */
@@ -899,6 +1159,10 @@ export interface components {
             plaza_id: number | null;
             /** Plaza Exposure Bp */
             plaza_exposure_bp: number;
+            /** Site Id */
+            site_id: number | null;
+            /** Site Exposure Bp */
+            site_exposure_bp: number;
         };
         /** PlanOut */
         PlanOut: {
@@ -974,6 +1238,27 @@ export interface components {
             status: string;
             /** Open Recruits */
             open_recruits: number;
+        };
+        /** ProductNodeOut */
+        ProductNodeOut: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Kind */
+            kind: string;
+            /** Traded */
+            traded: boolean;
+            /** Unlock Label */
+            unlock_label: string;
+            /** Margin Band */
+            margin_band: string;
+            /** Bulk */
+            bulk: number;
+            /** Heat */
+            heat: number;
+            /** Requires */
+            requires: string[];
         };
         /** PromoteIn */
         PromoteIn: {
@@ -1232,6 +1517,34 @@ export interface components {
             /** Patronage Cents */
             patronage_cents: number;
         };
+        /** SetSellCapIn */
+        SetSellCapIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "set_sell_cap";
+            /** Product */
+            product: string;
+            /** Lots */
+            lots: number | null;
+        };
+        /** SetSitePlanIn */
+        SetSitePlanIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "set_site_plan";
+            /** Site Id */
+            site_id: number;
+            /** Plan Pct */
+            plan_pct: number;
+            /** Family */
+            family?: string | null;
+            /** Suppliers */
+            suppliers?: components["schemas"]["SiteSupplierIn"][];
+        };
         /** SetTaxLevelIn */
         SetTaxLevelIn: {
             /**
@@ -1255,6 +1568,123 @@ export interface components {
             unit_id: number;
             /** Person Id */
             person_id: number | null;
+        };
+        /** SiteInputOut */
+        SiteInputOut: {
+            /** Slot */
+            slot: string;
+            /** Label */
+            label: string;
+            /** Accepts */
+            accepts: string[];
+            /** Supplier Id */
+            supplier_id: number | null;
+            /** Supplier Name */
+            supplier_name: string | null;
+            /** Unit Cost Cents */
+            unit_cost_cents: number | null;
+        };
+        /** SiteKindOut */
+        SiteKindOut: {
+            /** Key */
+            key: string;
+            /** Products */
+            products: string[];
+            /** Tiers */
+            tiers: string[];
+        };
+        /** SiteOut */
+        SiteOut: {
+            /** Id */
+            id: number;
+            /** Plaza Id */
+            plaza_id: number;
+            /** Plaza Name */
+            plaza_name: string;
+            /** Kind */
+            kind: string;
+            /** Tier */
+            tier: string;
+            /** Tier Name */
+            tier_name: string;
+            /** Product */
+            product: string;
+            /** Product Name */
+            product_name: string;
+            /** Family */
+            family: string;
+            /** Family Name */
+            family_name: string;
+            /** Crew Unit Id */
+            crew_unit_id: number | null;
+            /** Crew Label */
+            crew_label: string | null;
+            /** Crew Members */
+            crew_members: number;
+            /** Crew Weight */
+            crew_weight: number;
+            /** Crew Needed */
+            crew_needed: number;
+            /** Plan Pct */
+            plan_pct: number;
+            /** Capacity Lots */
+            capacity_lots: number;
+            /** Quality Ceiling Bp */
+            quality_ceiling_bp: number;
+            /** Footprint */
+            footprint: number;
+            /** Detectability */
+            detectability: number;
+            /** Running Cents */
+            running_cents: number;
+            /** Book Value Cents */
+            book_value_cents: number;
+            /** Opened Label */
+            opened_label: string;
+            /** Inputs */
+            inputs: components["schemas"]["SiteInputOut"][];
+            /** Next Tier */
+            next_tier: string | null;
+            /** Next Tier Cost Cents */
+            next_tier_cost_cents: number | null;
+            /** Families */
+            families: string[];
+            /** Produced */
+            produced: boolean;
+            /** Wanted Lots */
+            wanted_lots: number;
+            /** Supplied Bp */
+            supplied_bp: number;
+            /** Output Lots */
+            output_lots: number;
+            /** Quality Bp */
+            quality_bp: number;
+            /** Quality Tier */
+            quality_tier: string;
+            /** Supply Cents */
+            supply_cents: number;
+        };
+        /** SiteSupplierIn */
+        SiteSupplierIn: {
+            /** Slot */
+            slot: string;
+            /** Supplier Id */
+            supplier_id: number;
+        };
+        /** SitesOut */
+        SitesOut: {
+            /** Sites */
+            sites: components["schemas"]["SiteOut"][];
+            /** Kinds */
+            kinds: components["schemas"]["SiteKindOut"][];
+            /** Tiers */
+            tiers: components["schemas"]["TierOut"][];
+            /** Families */
+            families: components["schemas"]["FamilyNodeOut"][];
+            /** Held Plaza Ids */
+            held_plaza_ids: number[];
+            /** Home Plaza Id */
+            home_plaza_id: number;
         };
         /** StateOut */
         StateOut: {
@@ -1292,12 +1722,137 @@ export interface components {
             plazas_contested: number;
             /** Plaza Tax Cents */
             plaza_tax_cents: number;
+            /** Sites */
+            sites: number;
+            /** Output Lots */
+            output_lots: number;
+            /** Lots Sold */
+            lots_sold: number;
+            /** Sales Cents */
+            sales_cents: number;
             /**
              * Status
              * @enum {string}
              */
             status: "active" | "campaign_complete";
         };
+        /** SupplierOut */
+        SupplierOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Node Kind */
+            node_kind: string;
+            /** Node */
+            node: string;
+            /** Source Region */
+            source_region: string;
+            /** Price Bp */
+            price_bp: number;
+            /** Trading */
+            trading: boolean;
+            /** Months Ordered */
+            months_ordered: number;
+            /** Units Ordered */
+            units_ordered: number;
+            /** Units Delivered */
+            units_delivered: number;
+            /** Delivered Bp */
+            delivered_bp: number | null;
+            /** Last Ordered */
+            last_ordered: number;
+            /** Last Delivered */
+            last_delivered: number;
+        };
+        /** SupplyChainOut */
+        SupplyChainOut: {
+            /** Products */
+            products: components["schemas"]["ProductNodeOut"][];
+            /** Families */
+            families: components["schemas"]["FamilyNodeOut"][];
+            /** Nodes */
+            nodes: components["schemas"]["SupplyNodeOut"][];
+            /** Edges */
+            edges: components["schemas"]["GraphEdgeOut"][];
+        };
+        /** SupplyExplainLineOut */
+        SupplyExplainLineOut: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: number;
+            unit: components["schemas"]["Unit"];
+        };
+        /** SupplyExplainOut */
+        SupplyExplainOut: {
+            /** Subject */
+            subject: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "output" | "quality" | "margin";
+            /** Total */
+            total: number;
+            unit: components["schemas"]["Unit"];
+            /**
+             * How
+             * @enum {string}
+             */
+            how: "multiply" | "add" | "subtract";
+            /** Lines */
+            lines: components["schemas"]["SupplyExplainLineOut"][];
+            /** Notes */
+            notes: components["schemas"]["SupplyExplainLineOut"][];
+        };
+        /** SupplyNodeOut */
+        SupplyNodeOut: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /**
+             * Node Kind
+             * @enum {string}
+             */
+            node_kind: "precursor" | "category";
+            /** Control List */
+            control_list: string | null;
+            /** Source Region */
+            source_region: string;
+            /** Cost Cents */
+            cost_cents: number;
+            /** Scheduling Risk Bp */
+            scheduling_risk_bp: number;
+            /** Tracking */
+            tracking: number;
+            /** Substitutes */
+            substitutes: string[];
+            /** Available Label */
+            available_label: string;
+            /** Suppliers */
+            suppliers: components["schemas"]["SupplierOut"][];
+        };
+        /** TierOut */
+        TierOut: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Capacity Lots */
+            capacity_lots: number;
+            /** Quality Ceiling Bp */
+            quality_ceiling_bp: number;
+            /** Setup Cents */
+            setup_cents: number;
+            /** Running Cents */
+            running_cents: number;
+            /** Crew Needed */
+            crew_needed: number;
+        };
+        /** @enum {string} */
+        Unit: "bp" | "cents" | "lots" | "count";
         /** UnitKindOut */
         UnitKindOut: {
             /** Key */
@@ -1339,6 +1894,18 @@ export interface components {
             overhead_bp: number;
             /** Plaza Id */
             plaza_id: number | null;
+        };
+        /** UpgradeSiteIn */
+        UpgradeSiteIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "upgrade_site";
+            /** Site Id */
+            site_id: number;
+            /** Tier */
+            tier: string;
         };
         /** VacateSeatIn */
         VacateSeatIn: {
@@ -2054,6 +2621,359 @@ export interface operations {
             };
         };
     };
+    getSupplyChain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplyChainOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getSites: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SitesOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getSite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                site_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explainSite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                site_id: number;
+                what: "output" | "quality";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplyExplainOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getMarkets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketOut"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explainMargin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                market: string;
+                product: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplyExplainOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     getLlmSettings: {
         parameters: {
             query?: never;
@@ -2296,7 +3216,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"];
+                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"] | components["schemas"]["OpenSiteIn"] | components["schemas"]["UpgradeSiteIn"] | components["schemas"]["CloseSiteIn"] | components["schemas"]["AssignSiteCrewIn"] | components["schemas"]["SetSitePlanIn"] | components["schemas"]["SetSellCapIn"];
             };
         };
         responses: {

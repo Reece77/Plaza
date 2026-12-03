@@ -1,0 +1,63 @@
+import { expect, test } from '@playwright/test';
+
+// PL-M3b: products and supply. A new game starts with a cannabis field in the home plaza;
+// the Supply chain shows the requires-graph; Continue works the site and sells its lots; the
+// Sites screen explains output and quality, the Markets screen the margin; a sell cap is set.
+test('supply: the chain, a site, Continue, Explain and a sell cap', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'New game' }).click();
+  await page.getByLabel('Organisation name').fill('Supply Test Org');
+  await page.getByLabel('Leader name').fill('Rosa Paz');
+  await page.getByRole('button', { name: 'Break away' }).click();
+  await expect(page.getByTestId('date')).toHaveText('Jan 2006');
+  await expect(page.getByTestId('production-lots')).toContainText('1 site');
+
+  // The Supply chain: products, families and inputs, linked by requires and accepts.
+  await page.keyboard.press('6');
+  await expect(page.getByRole('heading', { name: 'Supply chain' })).toBeVisible();
+  await expect(page.getByTestId('chain-node')).toHaveCount(17);
+  await page.locator('[data-testid="chain-node"][data-key="ephedrine"]').click();
+  await expect(page.getByTestId('chain-node-name')).toHaveText('Ephedrine');
+  await expect(page.getByTestId('chain-control-list')).toContainText('Table I');
+  await expect(page.getByTestId('supplier-row').first()).toBeVisible();
+  await page.getByTestId('chain-graph').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByTestId('chain-node-name')).not.toHaveText('Ephedrine');
+
+  // The start site, not yet worked.
+  await page.keyboard.press('7');
+  await expect(page.getByRole('heading', { name: 'Sites' })).toBeVisible();
+  await expect(page.getByTestId('site-row')).toHaveCount(1);
+  await expect(page.getByTestId('site-name')).toHaveText('Site 1: Cannabis');
+  await expect(page.getByTestId('site-not-produced')).toBeVisible();
+
+  // A month passes: the site works and its lots sell.
+  await page.getByRole('banner').getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByTestId('date')).toHaveText('Feb 2006');
+  await expect(page.getByTestId('site-output')).toHaveText(/^\d+ lots$/);
+  await page.getByTestId('explain-site-output').click();
+  await expect(page.getByTestId('supply-explain-output')).toBeVisible();
+  await expect(page.getByTestId('supply-explain-total')).toHaveText(/lots$/);
+  await page.keyboard.press('Escape');
+  await page.getByTestId('explain-site-quality').click();
+  await expect(page.getByTestId('supply-explain-quality')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  // The Markets screen: cannabis sold; its margin explained; a sell cap set.
+  await page.keyboard.press('8');
+  await expect(page.getByRole('heading', { name: 'Markets' })).toBeVisible();
+  await expect(page.getByTestId('market-row')).toHaveCount(3);
+  await expect(page.getByTestId('market-history-row')).toHaveCount(1);
+  await page.getByTestId('explain-margin-cannabis').click();
+  await expect(page.getByTestId('supply-explain-margin')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.getByTestId('market-sell-cap').fill('5');
+  await page.getByTestId('market-sell-cap-save').click();
+  await expect(page.getByTestId('market-row').first()).toContainText('5');
+
+  // The territory panel lists the home plaza's site.
+  await page.keyboard.press('2');
+  await page.locator('[data-plaza-key="sierra_sinaloa"]').click();
+  await expect(page.getByTestId('plaza-sites')).toHaveText('Sites: Site 1');
+  await expect(page.locator('body')).not.toContainText(/reliab|informant|potential_ability/i);
+});
