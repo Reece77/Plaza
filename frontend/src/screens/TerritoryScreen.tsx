@@ -20,7 +20,7 @@ import {
 } from '@mantine/core';
 import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo, useState, type KeyboardEvent } from 'react';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { LoadError, Loading } from '../core/components/ScreenState';
 import { formatMoney } from '../core/lib/format';
@@ -298,6 +298,14 @@ function PlazaPanel({
       <Text size="sm" c="dimmed">
         {plaza.state}, {plaza.country === 'US' ? 'United States' : 'Mexico'}
       </Text>
+      {plaza.site_ids.length > 0 && (
+        <Text size="sm" data-testid="plaza-sites">
+          Sites:{' '}
+          <Link to={`/game/${slug}/sites`}>
+            {plaza.site_ids.map((id) => `Site ${id}`).join(', ')}
+          </Link>
+        </Text>
+      )}
       <Text
         size="sm"
         data-testid="plaza-holder"

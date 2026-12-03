@@ -2,7 +2,9 @@
 # Tags: [S] sourced, [D] derived from sourced figures, [A] assumed, to verify or tune. Each
 # demand line reads: RAND's national retail spending (spend_bn, billions of 2018 dollars) [S],
 # the national index (2006 = 100) [D], and the index the game uses (index) [D] or [A].
-# Ids, keys and names are labels and carry no tag.
+# Ids, keys and names are labels and carry no tag. From PL-M3b each series also carries
+# base_lots (a month's demand in abstract lots at index 100) and saturation_bp, both [A]; after
+# last_year each index holds its last value until PL-M13 extends the history.
 first_year: 2006  # [A] v1's research span (dossier title)
 last_year: 2016  # [A] v1's research span; later years arrive with PL-M13
 
@@ -18,6 +20,8 @@ markets:
       # index to 2013, then falls with each legalisation wave below (dossier 4).
       - product: cannabis
         base_year: 2006  # [D]
+        base_lots: 20000  # [A] PL-M3b: a month's demand in lots at index 100, a balance-tuned fiction
+        saturation_bp: 6000  # [A] PL-M3b: the price falls this far when the player supplies all demand
         points:
           - { year: 2006, spend_bn: 34, national: 100, index: 100 }  # [S] spend, [D] indexes
           - { year: 2007, spend_bn: 33, national: 97, index: 97 }  # [S] spend, [D] indexes
@@ -33,6 +37,8 @@ markets:
       # Methamphetamine follows the national index, including the 2007-2008 dip (dossier 4).
       - product: methamphetamine
         base_year: 2006  # [D]
+        base_lots: 3000  # [A] PL-M3b
+        saturation_bp: 6000  # [A] PL-M3b
         points:
           - { year: 2006, spend_bn: 22, index: 100 }  # [S] spend, [D] index
           - { year: 2007, spend_bn: 18, index: 82 }  # [S] spend, [D] index
@@ -50,6 +56,8 @@ markets:
       # (1.0, 1.8, 3.1 and 6.2 per 100,000).
       - product: fentanyl
         base_year: 2013  # [D]
+        base_lots: 300  # [A] PL-M3b
+        saturation_bp: 7000  # [A] PL-M3b
         points:
           - { year: 2013, index: 100 }  # [D] from the CDC rate [S]
           - { year: 2014, index: 180 }  # [D] from the CDC rate [S]

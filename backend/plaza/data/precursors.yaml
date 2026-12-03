@@ -1,0 +1,65 @@
+# Precursors as supply nodes (spec 7.1; ADR PL-0008; PL-M3b). Each is named only as a public
+# control list names it, and the list is cited in `control_list`. Nodes are linked to products
+# by "requires" (through the process families that accept them, process_families.yaml) and to
+# each other only by `substitutes` (one may stand in for another at its own cost). No node is
+# made from another: there is no sequence, conversion or amount anywhere in this file.
+#
+# Tags: [S] sourced (the control-list citation), [A] assumed. Every number is a balance-tuned
+# fiction in abstract supply units (ADR PL-0008 section 2), so every one is [A]:
+#   source_region       where the node's suppliers sit (geography only)
+#   cost_cents          one supply unit's price before the supplier's factor and the family's
+#   scheduling_risk_bp  how far controls cut a supplier's delivery chance (0-10,000)
+#   tracking            1-5: how traceable an import is; stored for PL-M5, read by nothing yet
+#   available_from      the first month suppliers offer the node
+# Ids, keys and names are labels and carry no tag.
+precursors:
+  - id: 1
+    key: ephedrine
+    name: Ephedrine
+    control_list: "UN 1988 Convention, Table I; US DEA List I"  # [S]
+    source_region: South Asia  # [A]
+    cost_cents: 40000  # [A]
+    scheduling_risk_bp: 6000  # [A] controls tightening from 2005 (dossier 3)
+    tracking: 5  # [A]
+    substitutes: [pseudoephedrine]  # [A]
+    available_from: [2006, 1]  # [A]
+  - id: 2
+    key: pseudoephedrine
+    name: Pseudoephedrine
+    control_list: "UN 1988 Convention, Table I; US DEA List I"  # [S]
+    source_region: South Asia  # [A]
+    cost_cents: 35000  # [A]
+    scheduling_risk_bp: 6500  # [A]
+    tracking: 4  # [A]
+    substitutes: [ephedrine]  # [A]
+    available_from: [2006, 1]  # [A]
+  - id: 3
+    key: p2p
+    name: Phenyl-2-propanone (P2P)
+    control_list: "UN 1988 Convention, Table I; US Schedule II"  # [S]
+    source_region: East Asia  # [A]
+    cost_cents: 30000  # [A]
+    scheduling_risk_bp: 3000  # [A]
+    tracking: 3  # [A]
+    substitutes: []  # [A]
+    available_from: [2006, 1]  # [A]
+  - id: 4
+    key: npp
+    name: NPP
+    control_list: "US DEA List I (2007); UN 1988 Convention, Table I (2017)"  # [S]
+    source_region: East Asia  # [A]
+    cost_cents: 90000  # [A]
+    scheduling_risk_bp: 2000  # [A]
+    tracking: 2  # [A]
+    substitutes: [anpp]  # [A]
+    available_from: [2013, 1]  # [A] with fentanyl (products.yaml)
+  - id: 5
+    key: anpp
+    name: 4-ANPP
+    control_list: "US Schedule II (2010); UN 1988 Convention, Table I (2017)"  # [S]
+    source_region: East Asia  # [A]
+    cost_cents: 110000  # [A]
+    scheduling_risk_bp: 2500  # [A]
+    tracking: 2  # [A]
+    substitutes: [npp]  # [A]
+    available_from: [2013, 1]  # [A] with fentanyl (products.yaml)

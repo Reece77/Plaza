@@ -84,11 +84,13 @@ def test_the_map_serves_plazas_yaml(save_dir: Path, data: GameData) -> None:
         "holder", "claim", "contested", "control_bp", "control_target_bp", "loyalty_bp",
         "tax_level", "yield_cents", "upkeep_cents", "patronage_cents", "unit_ids", "members",
         "can_claim", "months_to_held_lo", "months_to_held_hi",
+        "site_ids",  # PL-M3b
     }  # fmt: skip
     start = data.plazas.plaza(data.balance.territory.start_plaza)
     assert start is not None and body["home_plaza_id"] == start.id
     held = [p for p in body["plazas"] if p["holder"] == "player"]
     assert [p["id"] for p in held] == [start.id]
+    assert held[0]["site_ids"] == [1]  # PL-M3b: the start site
     assert held[0]["control_bp"] == data.balance.territory.start_control_bp
     others = [p for p in body["plazas"] if p["holder"] == "unaligned"]
     assert len(others) == 23 and all(p["control_bp"] is None for p in others)

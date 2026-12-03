@@ -18,6 +18,7 @@ from plaza.sim.members import Members
 from plaza.sim.org_views import organisation_view, seats_view
 from plaza.sim.recruitment import Recruitment, monthly_payroll_cents
 from plaza.sim.state import Organisation, SaveInfo, is_active
+from plaza.sim.supply_views import markets_view, sites_view
 from plaza.sim.territory import pct
 from plaza.sim.territory_views import territory_view
 
@@ -95,6 +96,7 @@ def inspect(save: str = typer.Option(...)) -> None:
     typer.echo(f"Morale: {shown_bands or 'none'}")
     _structure(state)
     _territory(state)
+    _supply(state)
     typer.echo(f"Status: {state.meta.status}")
 
 
@@ -130,6 +132,27 @@ def _territory(state: CoreState) -> None:
             f"Plaza: {names[v.plaza_id]} ({status}; control {pct(v.control_bp or 0)},"
             f" loyalty {pct(v.loyalty_bp or 0)}, tax {format_money(v.yield_cents)} a month)"
         )
+
+
+def _supply(state: CoreState) -> None:
+    """Sites with their last month, and last month's sales by product (PL-M3b)."""
+    data = loader.game_data()
+    view = sites_view(state, data)
+    typer.echo(f"Sites: {len(view.sites)}")
+    for s in view.sites:
+        typer.echo(
+            f"Site {s.id}: {s.product_name} in {s.plaza_name} ({s.tier_name}, {s.family_name};"
+            f" crew {s.crew_label or 'none'}; {s.output_lots} lots at quality"
+            f" {pct(s.quality_bp)}, {s.quality_tier})"
+        )
+    for market in markets_view(state, data):
+        for p in market.products:
+            if p.sold_lots or p.stock_lots:
+                typer.echo(
+                    f"Sales: {p.product_name} in {market.name}: {p.sold_lots} lots at"
+                    f" {format_money(p.price_cents)} ({format_money(p.revenue_cents)});"
+                    f" {p.stock_lots} lots in stock"
+                )
 
 
 @app.command("saves")

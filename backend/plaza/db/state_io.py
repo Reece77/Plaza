@@ -28,11 +28,13 @@ from plaza.db.models import (
 )
 from plaza.db.org_io import load_structure, write_structure
 from plaza.db.recruitment_io import clear_recruitment, load_recruitment, write_recruitment
+from plaza.db.supply_io import load_supply, write_supply
 from plaza.db.territory_io import load_territory, write_territory
 from plaza.sim.books import CLEAN
 from plaza.sim.members import Members
 from plaza.sim.recruitment import Recruitment
 from plaza.sim.state import PLAYER_ORG_ID, CellLevels, Organisation, SaveInfo, new_state
+from plaza.sim.supply_state import Supply
 from plaza.sim.territory_state import Territory
 
 META_ID = 1
@@ -84,13 +86,15 @@ def insert_new(session: Session, state: CoreState, entries: Iterable[LedgerEntry
 
 
 def write_people(session: Session, state: CoreState) -> None:
-    """Rewrite the members, recruitment, structure and territory rows (recruitment's rows point at
+    """Rewrite the members, recruitment, structure and territory rows, and write the supply
+    rows that changed (recruitment's rows point at
     people, so they go first and come back last): every current-state table but the save's."""
     clear_recruitment(session)
     write_members(session, state.sub(Members))
     write_recruitment(session, state.sub(Recruitment))
     write_structure(session, state.sub(OrgState), state.sub(LeadershipState), state.sub(CellLevels))
     write_territory(session, state.sub(Territory))  # PL-M3a
+    write_supply(session, state.sub(Supply))  # PL-M3b: changed rows only
 
 
 def write_log(session: Session, log_items: Iterable[LogItem]) -> None:
@@ -146,7 +150,8 @@ def load_state(session: Session) -> CoreState:
     )
     structure, leadership, levels = load_structure(session)
     state = state.with_sub(structure).with_sub(leadership).with_sub(levels)
-    return state.with_sub(load_territory(session))  # PL-M3a
+    state = state.with_sub(load_territory(session))  # PL-M3a
+    return state.with_sub(load_supply(session))  # PL-M3b
 
 
 def ledger_balances(session: Session) -> Balances:

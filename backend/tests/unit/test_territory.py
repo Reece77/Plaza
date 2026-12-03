@@ -23,6 +23,7 @@ from plaza.sim.org_actions import CreateUnit, DissolveUnit, MoveMember
 from plaza.sim.org_actions import apply_action as org_action
 from plaza.sim.streams import rng_factory
 from plaza.sim.structure import org_view
+from plaza.sim.supply_state import Supply
 from plaza.sim.territory import (
     PATRONAGE,
     PLAZA_TAX,
@@ -192,6 +193,9 @@ def test_release_spending_tax_level_and_home(data: GameData) -> None:
     h = hold(state, CULIACAN)
     assert (h.upkeep_cents, h.patronage_cents, h.tax_level) == (50_000, 20_000, "heavy")
     assert state.sub(Territory).home_plaza_id == CULIACAN
+    with pytest.raises(TerritoryRuleError):  # PL-M3b: the starting site is there (decision 10)
+        act(state, data, ReleasePlaza(HOME))
+    state = state.with_sub(state.sub(Supply).drop_site(1))
     state = act(state, data, ReleasePlaza(HOME))
     terr = state.sub(Territory)
     assert terr.hold(HOME) is None and [h.plaza_id for h in terr.holds] == [CULIACAN]

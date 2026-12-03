@@ -17,6 +17,7 @@ from plaza.db.models import Base
 from plaza.db.saves import MIGRATIONS_DIR, MIGRATOR, SAVE_SUFFIX
 from plaza.sim.data_models import GameData
 from plaza.sim.members import Members
+from plaza.sim.supply_state import ROOT_CREW, Supply
 from plaza.sim.territory_state import Territory
 from tests.support import make_save
 
@@ -85,3 +86,30 @@ def test_a_save_from_before_territory_is_brought_forward(save_dir: Path, data: G
         fam = [k for k, _ in reveal.attributes if k.startswith("fam:")]
         assert fam == [f"fam:{k}" for k in keys]
     saves.run_turn(path, data)  # plays on
+
+
+def test_a_save_from_before_supply_is_brought_forward(save_dir: Path, data: GameData) -> None:
+    """PL-M3b's 0006: a save made at schema v5 gains the start site in its home plaza, worked
+    by the root (small_lab for a producer), with no suppliers yet; the first month generates
+    them and it plays on."""
+    path = make_save(save_dir, data, background="producer")
+    saves.run_turn(path, data)
+    MIGRATOR.downgrade(path, "0005_territory")
+    MIGRATOR.forget(path)
+    MIGRATOR.ensure_current(path)
+    state, _ = saves.read_state(path)
+    supply = state.sub(Supply)
+    (site,) = supply.sites
+    assert (site.id, site.plaza_id, site.tier, site.product) == (
+        1,
+        state.sub(Territory).home_plaza_id,
+        "small_lab",
+        "cannabis",
+    )
+    assert site.crew_unit_id == ROOT_CREW and site.suppliers == () and supply.next_site_id == 2
+    assert supply.suppliers == ()
+    saves.run_turn(path, data)  # plays on, generating suppliers
+    state, _ = saves.read_state(path)
+    supply = state.sub(Supply)
+    assert supply.suppliers and supply.sites[0].suppliers
+    assert supply.sites[0].last_turn == state.turn - 1

@@ -21,6 +21,8 @@ accounts:
   - { code: D5500_losses, name: "Losses (seizures and theft)", type: cost, book: dirty }
   - { code: D5600_plaza_upkeep, name: "Plaza upkeep", type: cost, book: dirty } # PL-M3a: spending on holding a plaza (Reece, 2026-12-02)
   - { code: D5700_patronage, name: "Patronage", type: cost, book: dirty } # PL-M3a: spending on local loyalty (Reece, 2026-12-02)
+  - { code: D5800_site_running, name: "Site running costs", type: cost, book: dirty } # PL-M3b: a site's monthly running cost (Reece, 2026-12-03)
+  - { code: D5850_site_writeoffs, name: "Sites written off", type: cost, book: dirty } # PL-M3b: a closed site's book value (Reece, 2026-12-03)
   - { code: D5900_laundered_out, name: "Sent to the clean book", type: cost, book: dirty }
   # --- clean book: fronts, legitimate assets, the leader's lawful wealth ---
   - { code: C1000_cash, name: "Clean cash", type: asset, book: clean }

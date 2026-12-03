@@ -46,6 +46,7 @@ from plaza.db.state_io import (
     write_turn,
 )
 from plaza.sim.actions import Action, ActionResult, apply_action
+from plaza.sim.books import cash
 from plaza.sim.data_models import GameData
 from plaza.sim.decisions import Decisions
 from plaza.sim.errors import InvalidSaveNameError, SaveExistsError, SaveNotFoundError
@@ -193,7 +194,10 @@ def run_action(path: Path, data: GameData, action: Action) -> ActionResult:
     def persist(session: Session) -> ActionResult:
         state = load_state(session)
         seq = next_seq(session)
-        out = apply_action(state, action, data, rng_factory(state.meta.master_seed), seq)
+        dirty_cash, _clean = cash(ledger_balances(session), PLAYER_ORG_ID)
+        out = apply_action(
+            state, action, data, rng_factory(state.meta.master_seed), seq, dirty_cash
+        )
         write_entries(session, out.entries)
         write_people(session, out.state)
         write_log(session, out.log)

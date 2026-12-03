@@ -36,3 +36,25 @@ sim-core's `docs/adoption.md` makes Plaza's first territory milestone the gate f
 ## What PL-M3a did not test
 
 Rival holders and contests that change hands (PL-M7), heat on a plaza (PL-M5), sites in a plaza (PL-M3b) and routes through plazas (PL-M3c) are outside this milestone. When they arrive, `EffectType` (outcomes on control and loyalty) and probably `AreaRule` (PL-M17) will be exercised against Plaza for the first time. If 1.0 is tagged before then, those two are frozen on PT's and TST's use alone.
+
+## Addendum: PL-M3b (products and supply, 2026-12-03)
+
+PL-M3b's brief (sub-task 6) asked whether a site's output fits sim-core's interfaces unchanged.
+
+| Interface | Plaza's provider (PL-M3b) | Fits unchanged? |
+| --- | --- | --- |
+| `KpiProvider` | `plaza.sim.supply.ProductionKpis` (key `production`): `output_lots`, `lots_sold`, `sales_cents`, `supply_cents`, `sites`, and `lots_sold.<product>`, `sales_cents.<product>` and `price_cents.<product>` for the Markets screen's twelve months; registered in the snapshot phase beside the other providers | Yes |
+| `WorkSource`, `gather_work` | Not used for sites | No, and not needed |
+| `LedgerEntry`/`LedgerLine` dimensions | Supply, running-cost, sales and transit lines carry `site`, `product`, `market` and `node` dimensions | Yes |
+| `@view(source=...)`, `hidden_field()` | `Supplier.reliability_bp` is hidden; `SupplierView` is declared on `Supplier` and carries no reliability | Yes |
+
+**Why a site is not a `WorkSource`.** A `WorkItem` is a unit of value an entity takes in this month, to be posted as an entry. A site's month is not that:
+
+- it makes lots, not money;
+- it buys inputs first, with a draw per supplier;
+- it changes state (stock, the supplier's record);
+- its output earns money only in the markets phase, after another draw on demand.
+
+Forcing it into `WorkItem` would mean posting a cost as negative value and keeping the stock change outside the interface. So the production and markets phases post their own entries directly, as PL-M1b's payroll does.
+
+**Effect on sim-core.** No interface change is needed, and nothing here blocks 1.0. When PL-M17 delegates a plaza's sites to an owner, `AreaRule` is the likelier fit, and that is the first time it will be exercised against Plaza.

@@ -63,6 +63,7 @@ export function useAdvance(slug: string) {
       void client.invalidateQueries({ queryKey: ['seats', slug] });
       void client.invalidateQueries({ queryKey: ['map', slug] }); // PL-M3a
       void client.invalidateQueries({ queryKey: ['plaza-explain', slug] });
+      invalidateSupply(client, slug); // PL-M3b
       void client.invalidateQueries({ queryKey: ['saves'] });
     },
   });
@@ -119,7 +120,7 @@ export function useTerritoryAction(slug: string) {
     mutationFn: async (body: TerritoryActionBody) =>
       unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
     onSettled: () => {
-      for (const key of ['map', 'plaza-explain', 'organisation', 'state']) {
+      for (const key of ['map', 'plaza-explain', 'organisation', 'state', 'sites']) {
         void client.invalidateQueries({ queryKey: [key, slug] });
       }
     },
@@ -267,7 +268,97 @@ export function useOrgAction(slug: string) {
     mutationFn: async (body: OrgActionBody) =>
       unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
     onSettled: () => {
-      for (const key of ['organisation', 'seats', 'people', 'state', 'map']) {
+      for (const key of ['organisation', 'seats', 'people', 'state', 'map', 'sites']) {
+        void client.invalidateQueries({ queryKey: [key, slug] });
+      }
+    },
+  });
+}
+
+// PL-M3b: products and supply. The supply chain (the requires-graph), sites and markets, a
+// site's or a product's Explain, and the site actions (the same immediate-action endpoint).
+export type SupplyChain = Schemas['SupplyChainOut'];
+export type SitesData = Schemas['SitesOut'];
+export type Site = Schemas['SiteOut'];
+export type Market = Schemas['MarketOut'];
+export type MarketProduct = Schemas['MarketProductOut'];
+export type SupplyExplain = Schemas['SupplyExplainOut'];
+export type SiteExplainKind = 'output' | 'quality';
+export type SupplyActionBody =
+  | Schemas['OpenSiteIn']
+  | Schemas['UpgradeSiteIn']
+  | Schemas['CloseSiteIn']
+  | Schemas['AssignSiteCrewIn']
+  | Schemas['SetSitePlanIn']
+  | Schemas['SetSellCapIn'];
+
+const SUPPLY_KEYS = ['supply-chain', 'sites', 'markets', 'supply-explain'] as const;
+
+export const useSupplyChain = (slug: string) =>
+  useQuery({
+    queryKey: ['supply-chain', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/supply-chain', { params: { path: { slug } } })),
+  });
+
+export const useSites = (slug: string) =>
+  useQuery({
+    queryKey: ['sites', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/sites', { params: { path: { slug } } })),
+  });
+
+export const useMarkets = (slug: string) =>
+  useQuery({
+    queryKey: ['markets', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/markets', { params: { path: { slug } } })),
+  });
+
+export const useSiteExplain = (
+  slug: string,
+  siteId: number,
+  what: SiteExplainKind,
+  enabled: boolean,
+) =>
+  useQuery({
+    queryKey: ['supply-explain', slug, 'site', siteId, what],
+    enabled,
+    retry: false,
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/api/saves/{slug}/sites/{site_id}/explain/{what}', {
+          params: { path: { slug, site_id: siteId, what } },
+        }),
+      ),
+  });
+
+export const useMarginExplain = (slug: string, market: string, product: string, enabled: boolean) =>
+  useQuery({
+    queryKey: ['supply-explain', slug, 'margin', market, product],
+    enabled,
+    retry: false,
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/api/saves/{slug}/markets/{market}/products/{product}/explain/margin', {
+          params: { path: { slug, market, product } },
+        }),
+      ),
+  });
+
+/** Invalidated after a month: the supply screens show last month's numbers. */
+export function invalidateSupply(client: ReturnType<typeof useQueryClient>, slug: string) {
+  for (const key of SUPPLY_KEYS) void client.invalidateQueries({ queryKey: [key, slug] });
+}
+
+export function useSupplyAction(slug: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: SupplyActionBody) =>
+      unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
+    onSettled: () => {
+      invalidateSupply(client, slug);
+      for (const key of ['map', 'organisation', 'state']) {
         void client.invalidateQueries({ queryKey: [key, slug] });
       }
     },

@@ -363,6 +363,97 @@ Current state, rewritten each turn and after each action. Only plazas the player
 | unit_id | integer, key | A crew or cell (`org_unit.id`) |
 | plaza_id | integer | The plaza it works; its members, and those of units below it without their own, work there |
 
+## Schema v6 (migration 0006, PL-M3b): products and supply
+
+Current state. The mapper (`plaza.db.supply_io`) writes only rows that change: it reads each table by key, inserts new rows, updates changed columns and deletes rows no longer in the state, so a quiet month writes only the sites, suppliers, stock and market months that moved (Reece, PL-M3b). The migration brings a save made at v5 forward without a draw: it opens the start site in the home plaza (a makeshift cannabis field, `small_lab` for the producer background, worked by the root, book value 0) with no suppliers; the first month played generates the suppliers (stream `supplier`, turn -1) and fills the site's inputs. Quantities are abstract lots and supply units; every number is a balance-tuned fiction (ADR PL-0008).
+
+### supply_meta
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Always 1 |
+| next_site_id | integer | The id the next site opened takes |
+
+### site
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Site id, from 1 |
+| plaza_id | integer | The held plaza it stands in (`plazas.yaml` id) |
+| kind | string | `field`, `small_lab` or `industrial_lab` (balance `supply.site_kinds`) |
+| tier | string | `equipment_tiers.yaml` key |
+| product | string | `products.yaml` key |
+| family | string | `process_families.yaml` key |
+| crew_unit_id | integer, null | The unit that works it; 0 for the root (home plaza only); null for none |
+| plan_pct | integer | The share of capacity the player plans, 0-100 |
+| suppliers_json | text | JSON `[[slot, supplier id], ...]` sorted by slot: `precursor` and the product's reagent categories |
+| opened_turn | integer | The turn it opened |
+| book_value_cents | bigint | Setup capitalised in `D1200_sites` (0 for the start site) |
+| last_turn | integer | The last month it worked; -1 before its first |
+| last_crew_weight_c | integer | That month's crew weight by role, in hundredths |
+| last_crew_bp | integer | The crew factor, 0-10,000 |
+| last_coordination_bp | integer | The coordination factor as shown (ADR PL-0013) |
+| last_wanted_lots | integer | What it set out to make |
+| last_supplied_bp | integer | The share of the scarcest input delivered |
+| last_output_lots | integer | Lots made |
+| last_output_noise_bp | integer | The month's draw on output (stream `production`) |
+| last_quality_bp | integer | Quality made, 0-10,000 |
+| last_quality_noise_bp | integer | The month's draw on quality |
+| last_supply_cents | bigint | Supply bought that month |
+| last_running_cents | bigint | Running cost that month |
+
+### supplier
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Supplier id |
+| name | string | A fictional trade name |
+| node_kind | string | `precursor` or `category` |
+| node | string | The precursor or reagent category key it supplies |
+| source_region | string | The node's source region |
+| price_bp | integer | Its price factor on the node's cost |
+| reliability_bp | integer | **Hidden** (SC-0008): the chance it delivers an order in full. Stored, never served |
+| available_turn | integer | The first turn it trades (its node's month) |
+| months_ordered | integer | Months the organisation has ordered from it |
+| units_ordered | bigint | Supply units ordered, all months |
+| units_delivered | bigint | Supply units delivered, all months |
+| last_ordered | integer | Units ordered last month (0 if none) |
+| last_delivered | integer | Units delivered last month |
+
+### stock
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| product | string, key | `products.yaml` key |
+| lots | bigint | Lots on hand |
+| quality_bp | integer | Their mean quality, weighted by lots |
+| ever_sold | boolean | Whether the product has sold (the first-sale inbox item) |
+
+### market_month
+
+One row per market and product traded: the last month only (history is in `turn_snapshot`'s `production` KPIs).
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| market_id | integer, key | `markets.yaml` id |
+| product | string, key | `products.yaml` key |
+| turn | integer | The month |
+| index | integer | The demand index (held at its last year after it) |
+| demand_lots | bigint | Demand that month |
+| demand_noise_bp | integer | The month's draw on demand (stream `market`) |
+| sold_lots | bigint | Lots the organisation sold |
+| quality_bp | integer | Their quality (0 if none sold) |
+| price_cents | bigint | The price a lot |
+| revenue_cents | bigint | Sales, posted to `D4000_sales` |
+| transit_cents | bigint | The placeholder transit cost, posted to `D5200_logistics` |
+
+### sell_cap
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| product | string, key | `products.yaml` key |
+| lots | bigint | The most lots to sell a month; no row means no cap |
+
 ## alembic_version
 
 Alembic's own table: the save's schema revision.

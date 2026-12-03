@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { GameLayout } from './screens/GameLayout';
 import { MainMenu } from './screens/MainMenu';
+import { MarketsScreen } from './screens/MarketsScreen';
 import { NewGameScreen } from './screens/NewGameScreen';
 import { OrganisationScreen } from './screens/OrganisationScreen';
 import { OverviewScreen } from './screens/OverviewScreen';
@@ -9,6 +10,8 @@ import { PersonScreen } from './screens/PersonScreen';
 import { RecruitmentScreen } from './screens/RecruitmentScreen';
 import { SavesScreen } from './screens/SavesScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
+import { SitesScreen } from './screens/SitesScreen';
+import { SupplyChainScreen } from './screens/SupplyChainScreen';
 import { TerritoryScreen } from './screens/TerritoryScreen';
 
 export default function App() {
@@ -26,6 +29,9 @@ export default function App() {
           <Route path="territory" element={<TerritoryScreen />} />
           <Route path="recruitment" element={<RecruitmentScreen />} />
           <Route path="organisation" element={<OrganisationScreen />} />
+          <Route path="supply" element={<SupplyChainScreen />} />
+          <Route path="sites" element={<SitesScreen />} />
+          <Route path="markets" element={<MarketsScreen />} />
         </Route>
       </Routes>
     </BrowserRouter>

@@ -29,7 +29,7 @@ from simcore_db.turns import SaveBusyError
 from simcore_llm.settings import month_spend, reset_date, save_settings
 
 from plaza import loader
-from plaza.api import org_routes, territory_routes
+from plaza.api import org_routes, supply_routes, territory_routes
 from plaza.api.recruitment_api import add_recruitment_routes
 from plaza.config import get_settings
 from plaza.db import saves
@@ -43,6 +43,8 @@ from plaza.sim.errors import (
     PlazaNotFoundError,
     SaveExistsError,
     SaveNotFoundError,
+    SiteNotFoundError,
+    SupplyRuleError,
     TerritoryRuleError,
     UnknownBackgroundError,
     UnknownDifficultyError,
@@ -59,6 +61,7 @@ from plaza.sim.member_views import (
 from plaza.sim.members import Members
 from plaza.sim.recruitment import Recruitment, monthly_payroll_cents
 from plaza.sim.state import PLAYER_ORG_ID, Organisation, SaveInfo, is_active, last_turn
+from plaza.sim.supply_state import Supply
 from plaza.sim.territory import TerritoryKpis
 from plaza.sim.territory_views import territory_view
 
@@ -76,6 +79,8 @@ _STATUS: dict[type[SimError], int] = {
     PersonNotFoundError: 404,
     PlazaNotFoundError: 404,  # PL-M3a
     TerritoryRuleError: 400,
+    SiteNotFoundError: 404,  # PL-M3b
+    SupplyRuleError: 400,
     UnknownCandidateError: 404,
     UnknownOfferError: 404,
     UnknownSearchError: 404,
@@ -148,6 +153,11 @@ class StateOut(BaseModel):
     plazas_held: int  # PL-M3a: held plazas (claims not counted)
     plazas_contested: int  # PL-M3a: held plazas contested
     plaza_tax_cents: int  # PL-M3a: last month's plaza tax
+    sites: int  # PL-M3b: sites open
+    output_lots: int  # PL-M3b: last month's output, all sites
+    lots_sold: int  # PL-M3b: last month's lots sold, all markets
+    sales_cents: int  # PL-M3b: last month's sales
+    margin_cents: int  # PL-M3b: last month's sales less supply, site running costs and transit
     status: Literal["active", "campaign_complete"]
 
 
@@ -241,6 +251,7 @@ class MapPlazaOut(BaseModel):
     patronage_cents: int
     unit_ids: list[int]
     members: int
+    site_ids: list[int]  # PL-M3b: the organisation's sites here
     can_claim: bool
     months_to_held_lo: int | None
     months_to_held_hi: int | None
@@ -283,6 +294,10 @@ def _state(slug: str) -> StateOut:
     dirty, clean = cash(balances, org.id)
     status = state.meta.status
     territory = TerritoryKpis().kpis(state, org.id)  # PL-M3a
+    supply = state.sub(Supply)  # PL-M3b: the last month played
+    month = max((m.turn for m in supply.markets), default=-1)
+    worked = [x for x in supply.sites if x.last_turn == month]
+    sales = sum(m.revenue_cents for m in supply.markets if m.turn == month)
     return StateOut(
         slug=slug,
         org_name=org.name,
@@ -301,6 +316,13 @@ def _state(slug: str) -> StateOut:
         plazas_held=int(territory["plazas_held"] or 0),
         plazas_contested=int(territory["plazas_contested"] or 0),
         plaza_tax_cents=int(territory["plaza_tax_cents"] or 0),
+        sites=len(supply.sites),
+        output_lots=sum(x.last_output_lots for x in worked),
+        lots_sold=sum(m.sold_lots for m in supply.markets if m.turn == month),
+        sales_cents=sales,
+        margin_cents=sales
+        - sum(x.last_supply_cents + x.last_running_cents for x in worked)
+        - sum(m.transit_cents for m in supply.markets if m.turn == month),
         status="campaign_complete" if status == "campaign_complete" else "active",
     )
 
@@ -343,6 +365,7 @@ def _map(state: CoreState) -> MapOut:
                 patronage_cents=v.patronage_cents,
                 unit_ids=list(v.unit_ids),
                 members=v.members,
+                site_ids=[x.id for x in state.sub(Supply).sites_at(p.id)],
                 can_claim=v.can_claim,
                 months_to_held_lo=lo,
                 months_to_held_hi=hi,
@@ -581,6 +604,7 @@ def create_app() -> FastAPI:
 
     app.include_router(org_routes.register(errors))  # PL-M2: Organisation
     app.include_router(territory_routes.register(errors))  # PL-M3a: Territory
+    app.include_router(supply_routes.register(errors))  # PL-M3b: supply chain, sites, markets
 
     @app.get("/api/settings/llm", response_model=LlmSettingsOut, operation_id="getLlmSettings")
     def get_llm() -> LlmSettingsOut:

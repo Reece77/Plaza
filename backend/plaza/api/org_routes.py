@@ -48,6 +48,8 @@ class PlacementOut(BaseModel):
     overhead_bp: int
     plaza_id: int | None
     plaza_exposure_bp: int
+    site_id: int | None
+    site_exposure_bp: int
 
 
 class LeaderOut(BaseModel):
@@ -300,6 +302,8 @@ def _org_out(slug: str) -> OrganisationOut:
                 overhead_bp=p.overhead_bp,
                 plaza_id=p.plaza_id,
                 plaza_exposure_bp=p.plaza_exposure_bp,
+                site_id=p.site_id,
+                site_exposure_bp=p.site_exposure_bp,
             )
             for p in v.people
         ],

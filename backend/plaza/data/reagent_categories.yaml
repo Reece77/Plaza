@@ -1,0 +1,12 @@
+# Reagent categories (spec 7.1; ADR PL-0008; PL-M3b): generic categories only, never a named
+# reagent. They attach to products (products.yaml `requires`), never to a process family.
+# Every number is a balance-tuned fiction in abstract supply units, so every one is [A]:
+#   source_region  where the category's suppliers sit (geography only)
+#   cost_cents     one supply unit's price before the supplier's factor and the family's
+#   tracking       1-5: how traceable a purchase is; stored for PL-M5, read by nothing yet
+# Ids, keys and names are labels and carry no tag.
+categories:
+  - { id: 1, key: bulk_solvents, name: Bulk solvents, source_region: Mexico, cost_cents: 3000, tracking: 1 }  # [A]
+  - { id: 2, key: industrial_acids_and_bases, name: Industrial acids and bases, source_region: Mexico, cost_cents: 2500, tracking: 2 }  # [A]
+  - { id: 3, key: controlled_reagents, name: Controlled reagents, source_region: East Asia, cost_cents: 8000, tracking: 3 }  # [A]
+  - { id: 4, key: cultivation_inputs, name: Cultivation inputs, source_region: Mexico, cost_cents: 2000, tracking: 1 }  # [A]

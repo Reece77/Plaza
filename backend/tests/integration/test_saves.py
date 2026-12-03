@@ -49,7 +49,14 @@ def test_full_campaign_ends_in_december_2035_and_reloads_cold(
     paid = balances[(1, "D5000_payroll", "USD")]
     taxed = -balances[(1, "D4100_plaza_tax", "USD")]
     assert paid > 0 and taxed > 0
-    assert balances[(1, DIRTY_CASH, "USD")] == stake - paid + taxed
+    # PL-M3b: the starting field's sales in, its supply, running costs and transit out
+    sold = -balances[(1, "D4000_sales", "USD")]
+    bought = balances[(1, "D5100_supply", "USD")]
+    running = balances[(1, "D5800_site_running", "USD")]
+    transit = balances[(1, "D5200_logistics", "USD")]
+    assert sold > 0 and bought > 0 and running > 0 and transit > 0
+    expected = stake - paid + taxed + sold - bought - running - transit
+    assert balances[(1, DIRTY_CASH, "USD")] == expected
     with pytest.raises(GameOverError):
         saves.run_turn(path, data)
     backup.wait(path)
