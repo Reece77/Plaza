@@ -28,6 +28,7 @@ from plaza.db.models import (
 )
 from plaza.db.org_io import load_structure, write_structure
 from plaza.db.recruitment_io import clear_recruitment, load_recruitment, write_recruitment
+from plaza.db.rows import RowCache, SyncStats, sync
 from plaza.db.territory_io import load_territory, write_territory
 from plaza.sim.books import CLEAN
 from plaza.sim.members import Members
@@ -190,15 +191,43 @@ def write_entries(session: Session, entries: Iterable[LedgerEntry]) -> None:
         )
 
 
-def write_turn(
+def write_turn_full(
     session: Session,
     new_state: CoreState,
     entries: Iterable[LedgerEntry],
     log_items: Iterable[LogItem],
     snapshot: Snapshot | None,
 ) -> None:
+    """A month written by the full rewrite: every current-state row replaced. Until PL-M3a.1
+    this was every turn's write; it is kept as the reference `write_turn` is compared with
+    (tests/integration/test_live_saves.py)."""
     write_entries(session, entries)
     write_people(session, new_state)
+    _write_month_end(session, new_state, log_items, snapshot)
+
+
+def write_turn(
+    session: Session,
+    new_state: CoreState,
+    entries: Iterable[LedgerEntry],
+    log_items: Iterable[LogItem],
+    snapshot: Snapshot | None,
+    rows: RowCache,
+) -> tuple[RowCache, SyncStats]:
+    """A month written with only the current-state rows that changed since `rows` (the rows
+    as committed; PL-M3a.1). Returns the rows to keep once the transaction commits."""
+    write_entries(session, entries)
+    kept, stats = sync(session, new_state, rows)
+    _write_month_end(session, new_state, log_items, snapshot)
+    return kept, stats
+
+
+def _write_month_end(
+    session: Session,
+    new_state: CoreState,
+    log_items: Iterable[LogItem],
+    snapshot: Snapshot | None,
+) -> None:
     write_log(session, log_items)
     if snapshot is not None:
         session.add_all(

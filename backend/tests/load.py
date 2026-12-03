@@ -1,0 +1,226 @@
+"""PL-M3a decision 18's load (PL-M3a.1 sub-task 1): a deterministic player for turn-time
+readings and the persistence equivalence tests.
+
+Each month, before the turn: keep one recruitment search open all campaign (vouched, couriers,
+in the home plaza's zone), so recruits keep arriving; meet every open recruit and offer their
+ask while members and pending offers stay under `TARGET` (the rest are never hired); and each
+January from the second year, form a crew of the `CREW` newest members directly under the leader and
+assign it to the lowest-id unaligned plaza next to one held (a claim). The player draws
+nothing of its own; the actions' draws are the game's.
+
+`act` applies one action and returns the new state: the pure dispatcher (`pure_act`) or the
+save's `run_action`, so the same player drives both.
+"""
+
+from __future__ import annotations
+
+import math
+import statistics
+import time
+from collections.abc import Callable
+from pathlib import Path
+
+from simcore.kernel.errors import SimError
+from simcore.kernel.ledger import apply_entries
+from simcore.kernel.log import LogItem
+from simcore.org.models import OrgState
+from simcore.state import CoreState
+from simcore.turn import TurnResult
+from simcore_db.turns import run_in_transaction
+from sqlalchemy.orm import Session
+
+from plaza.db import saves
+from plaza.db.state_io import insert_new, write_log
+from plaza.sim.actions import Action, MakeOffer, Meet, OpenSearch, apply_action
+from plaza.sim.books import chart
+from plaza.sim.data_models import GameData
+from plaza.sim.decisions import Decisions
+from plaza.sim.members import LEADER_ID, Members
+from plaza.sim.org_actions import CreateUnit, MoveMember
+from plaza.sim.recruitment import Recruitment
+from plaza.sim.setup import new_game
+from plaza.sim.state import PLAYER_ORG_ID
+from plaza.sim.streams import rng_factory
+from plaza.sim.territory import neighbour_ids
+from plaza.sim.territory_actions import AssignUnit
+from plaza.sim.territory_state import Territory
+from plaza.sim.turn import advance_turn
+
+TARGET = 60  # tunable-exempt: decision 18's headcount
+CREW = 6  # tunable-exempt: members in each January's crew (decision 1 of PL-M3a.1)
+FIRST_CREW_TURN = 12  # tunable-exempt: January of the second year
+
+type Act = Callable[[CoreState, Action], CoreState]
+
+
+def _home_zone(state: CoreState, data: GameData) -> str:
+    home = state.sub(Territory).home_plaza_id
+    return next(p.zone for p in data.plazas.plazas if p.id == home)
+
+
+def _try(act: Act, state: CoreState, action: Action) -> CoreState:
+    """Apply `action`; a refusal (the game's rules) leaves the state as it was."""
+    try:
+        return act(state, action)
+    except SimError:
+        return state
+
+
+def _recruit(state: CoreState, data: GameData, act: Act) -> CoreState:
+    rec, members = state.sub(Recruitment), state.sub(Members)
+    count = len(members.active_ids(PLAYER_ORG_ID))
+    if not any(s.status == "open" for s in rec.searches):
+        state = _try(
+            act, state, OpenSearch(LEADER_ID, _home_zone(state, data), "courier", "vouched")
+        )
+    rec = state.sub(Recruitment)
+    pending = {o.candidate_id for o in rec.offers if o.status == "pending"}
+    for c in rec.candidates:
+        if c.status != "open" or c.person_id in pending:
+            continue
+        if count + len(pending) >= TARGET:
+            break
+        if c.interviewed_turn is None:
+            state = _try(act, state, Meet(c.person_id))
+        before = len(state.sub(Recruitment).offers)
+        state = _try(act, state, MakeOffer(c.person_id, math.ceil(c.ask_cents / 12)))
+        if len(state.sub(Recruitment).offers) > before:
+            pending.add(c.person_id)
+    return state
+
+
+def _claim_target(state: CoreState, data: GameData) -> int | None:
+    terr = state.sub(Territory)
+    taken = {h.plaza_id for h in terr.holds}
+    near = {n for p in terr.held_ids() for n in neighbour_ids(data, p)}
+    free = sorted(near - taken)
+    return free[0] if free else None
+
+
+def _crew(state: CoreState, data: GameData, act: Act) -> CoreState:
+    org = state.sub(OrgState)
+    in_unit = {m.person_id for m in org.members}
+    root = [
+        pid
+        for pid in state.sub(Members).active_ids(PLAYER_ORG_ID)
+        if pid != LEADER_ID and pid not in in_unit
+    ]
+    if len(root) < CREW:
+        return state
+    target = _claim_target(state, data)
+    if target is None:
+        return state
+    unit_id = org.next_unit_id
+    state = act(state, CreateUnit("crew", f"Crew {unit_id}"))
+    for pid in sorted(root, reverse=True)[:CREW]:
+        state = act(state, MoveMember(pid, unit_id))
+    return _try(act, state, AssignUnit(unit_id, target))
+
+
+def month_actions(state: CoreState, data: GameData, act: Act) -> CoreState:
+    """The player's actions for the month about to be played."""
+    state = _recruit(state, data, act)
+    if state.turn >= FIRST_CREW_TURN and state.turn % 12 == 0:
+        state = _crew(state, data, act)
+    return state
+
+
+class PureGame:
+    """The pure sim in memory, driven by the player; the ledger entries and log are kept so
+    the game can be written into a save (the timing gate's fixture)."""
+
+    def __init__(self, data: GameData, seed: int = 1) -> None:
+        game = new_game(
+            name=f"load{seed}",
+            master_seed=seed,
+            org_name="The Organisation",
+            leader_name="The Leader",
+            background="smuggler",
+            scenario_id=data.scenarios.default_scenario,
+            difficulty=data.scenarios.default_difficulty,
+            ironman=False,
+            data=data,
+        )
+        self.data, self.rng, self.state = data, rng_factory(seed), game.state
+        self.balances = apply_entries({}, game.ledger_entries, chart(data.balance))
+        self.entries = list(game.ledger_entries)
+        self.log: list[LogItem] = []
+        self.actions: list[tuple[int, int, Action]] = []  # (turn, seq, action)
+
+    def _act(self, state: CoreState, action: Action) -> CoreState:
+        seq = len(self.actions) + 1
+        out = apply_action(state, action, self.data, self.rng, seq)
+        self.actions.append((state.turn, seq, action))
+        self.entries.extend(out.entries)
+        self.balances = apply_entries(self.balances, out.entries, chart(self.data.balance))
+        self.log.extend(out.log)
+        return out.state
+
+    def month(self) -> TurnResult:
+        self.state = month_actions(self.state, self.data, self._act)
+        result = advance_turn(self.state, Decisions(), self.rng, self.data, self.balances)
+        self.state, self.balances = result.new_state, dict(result.balances)
+        self.entries.extend(result.ledger_entries)
+        self.log.extend(result.log_items)
+        return result
+
+
+def written_save(save_dir: Path, data: GameData, slug: str, months: int, seed: int = 1) -> Path:
+    """The load played `months` months in the pure sim, then written into a new save by the
+    reference writer (the timing gate's fixture; the equivalence tests show the pure route
+    and the save route give the same save)."""
+    game = PureGame(data, seed)
+    for _ in range(months):
+        game.month()
+    path = saves.save_path(save_dir, slug)
+    save_dir.mkdir(parents=True, exist_ok=True)
+    saves.MIGRATOR.upgrade_new(path)
+
+    def persist(session: Session) -> None:
+        insert_new(session, game.state, game.entries)
+        write_log(session, game.log)
+
+    run_in_transaction(saves._sessions(path), persist)
+    return path
+
+
+def save_act(path: Path, data: GameData) -> Act:
+    """`act` through the save: each action in its own transaction."""
+
+    def act(_state: CoreState, action: Action) -> CoreState:
+        return saves.run_action(path, data, action).state
+
+    return act
+
+
+def save_month(path: Path, data: GameData) -> CoreState:
+    """The player's actions on the save for the coming month (not the turn itself)."""
+    state, _ = saves.read_state(path)
+    return month_actions(state, data, save_act(path, data))
+
+
+def campaign_reading(path: Path, data: GameData, turns: int = 360) -> list[float]:
+    """Play `turns` months of the load through the save at `path`; return each month's
+    `run_turn` time in seconds (only the turn is timed, as in decision 18)."""
+    times: list[float] = []
+    for _ in range(turns):
+        save_month(path, data)
+        start = time.perf_counter()
+        saves.run_turn(path, data)
+        times.append(time.perf_counter() - start)
+    return times
+
+
+def reading_table(times: list[float]) -> str:
+    """Decision 18's table: the mean turn by year, then the run's mean, p95, max and total."""
+    lines = ["| Year | Mean turn |", "| --- | --- |"]
+    for year in (1, 5, 10, 20, 30):
+        months = times[(year - 1) * 12 : year * 12]
+        if months:
+            lines.append(f"| {year} | {statistics.mean(months) * 1000:.0f} ms |")
+    p95 = sorted(times)[max(0, math.ceil(len(times) * 0.95) - 1)]
+    lines.append(
+        f"mean {statistics.mean(times) * 1000:.0f} ms, p95 {p95 * 1000:.0f} ms, "
+        f"max {max(times) * 1000:.0f} ms, total {sum(times):.1f} s"
+    )
+    return "\n".join(lines)

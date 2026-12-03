@@ -2,8 +2,9 @@
 Plaza's `CellLevels` <-> Plaza's tables (schema v4). The player's actions go to PL-M1b's
 action log.
 
-The structure is current state: each turn, and each player action, rewrites its rows (tens
-of units at most). Order is kept where a tuple's order is not its sort order (nudges and
+The structure is current state. `write_structure` replaces every row: it writes a new save
+and is the reference for PL-M3a.1's turns and actions, which write only changed rows
+(`plaza.db.rows`). Order is kept where a tuple's order is not its sort order (nudges and
 seat decisions, by position). A state read back encodes exactly as the one written (SC-0003's
 mapper contract; tests/integration/test_saves.py).
 """
