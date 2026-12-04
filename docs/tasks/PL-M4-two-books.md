@@ -86,19 +86,19 @@ Every new data file, comment, prompt, test name and screen string is under the g
 ## Acceptance criteria
 
 - [x] Sub-task 1: Plaza runs on sim-core v0.5.0; desertion, the sponsor check and energy use the core's 0.5 hooks with no result moved; never-hired recruits retire after `hiring.retire_after_months`. *Met: full backend suite green; golden and state cache unchanged (not re-recorded, CHANGELOG); `test_never_hired_recruits_retire_after_the_balance_months`.*
-- [ ] Five front types load as data with abstract stats; the content-rules guard passes on every new file, comment, prompt and screen string (tests).
-- [ ] The player buys, sells and sets the laundering amount of a front in a held plaza; every refused action changes nothing (tests).
-- [ ] Each month a front earns lawful revenue in the clean book, and the bridge moves dirty cash to clean at `dirty × (1 − fee) − leakage`, never above the front's ceiling or the dirty cash held (property tests).
-- [ ] Laundering above plausible raises exposure and the audit chance; below it exposure decays (tests).
-- [ ] Dirty cash above the floor can be stolen, on draws that do not depend on play (seeded tests).
-- [ ] Financiers lend, collect instalments, record missed instalments and defaults, and refuse a defaulter (tests).
-- [ ] When dirty cash cannot cover the pay bill, the unpaid members are owed, their morale falls, and owed pay is paid first when cash returns (tests).
-- [ ] The leader's personal account sits in the clean book and moves only within it (tests).
-- [ ] `seize` removes each kind of asset with balanced entries and a court record for clean assets (unit tests; no caller).
-- [ ] The Books screen shows both books side by side, fronts, capacity used, loans and pay owed, with Explain on every number summing to the value shown (Vitest, Playwright).
-- [ ] Financiers' patience never appears in any response or Explain (full API dump test).
-- [ ] `make check`, `make e2e` and CI's `check`, `e2e` and `determinism` green; golden snapshots and the state cache re-recorded with CHANGELOG lines.
-- [ ] Merged through a pull request with `Milestone-Tag: pl-m4-done`.
+- [x] Five front types load as data with abstract stats; the content-rules guard passes on every new file, comment, prompt and screen string (tests). *Met: `test_five_front_types_with_a_bridge_each`, `test_front_types_carry_no_free_text_beyond_a_one_line_description`, `front_types.yaml` under `test_world_data.py`'s tag guard, `tests/test_content_rules.py`.*
+- [x] The player buys, sells and sets the laundering amount of a front in a held plaza; every refused action changes nothing (tests). *Met: `test_buy_front_*`, `test_set_sell_and_the_ceiling` (state digest unchanged on refusal), `test_books_invariants`.*
+- [x] Each month a front earns lawful revenue in the clean book, and the bridge moves dirty cash to clean at `dirty × (1 − fee) − leakage`, never above the front's ceiling or the dirty cash held (property tests). *Met: `test_revenue_and_the_transfer_formula`, `test_laundering_never_exceeds_the_ceiling_or_the_dirty_cash`, `test_books_invariants`, the 360-month campaign property.*
+- [x] Laundering above plausible raises exposure and the audit chance; below it exposure decays (tests). *Met: `test_exposure_rises_above_plausible_and_decays_below`, `test_an_audit_costs_a_penalty_and_freezes_the_front`.*
+- [x] Dirty cash above the floor can be stolen, on draws that do not depend on play (seeded tests). *Met: `test_theft_chance_and_loss` (the same draw below the floor loses nothing), `test_the_books_are_seeded`.*
+- [x] Financiers lend, collect instalments, record missed instalments and defaults, and refuse a defaulter (tests). *Met: `test_financiers_are_generated_with_a_hidden_patience`, `test_borrow_repay_and_refusals`, `test_instalments_missed_default_and_refusal`, `test_a_financier_past_its_patience_lends_no_more`.*
+- [x] When dirty cash cannot cover the pay bill, the unpaid members are owed, their morale falls, and owed pay is paid first when cash returns (tests). *Met: `test_gate_payroll_owes_whom_the_cash_does_not_cover`, `test_missed_pay_is_owed_and_shocks_morale`.*
+- [x] The leader's personal account sits in the clean book and moves only within it (tests). *Met: `test_the_leader_account_moves_only_inside_the_clean_book`.*
+- [x] `seize` removes each kind of asset with balanced entries and a court record for clean assets (unit tests; no caller). *Met: `test_seizure_of_each_kind`.*
+- [x] The Books screen shows both books side by side, fronts, capacity used, loans and pay owed, with Explain on every number summing to the value shown (Vitest, Playwright). *Met: `e2e/m4.spec.ts`, `src/lib/books.test.ts`, `test_books_through_the_api` (every account's Explain sums to its balance), `test_kpis_views_and_explain_sum_to_the_values_shown`.*
+- [x] Financiers' patience never appears in any response or Explain (full API dump test). *Met: `test_no_financier_patience_in_any_response`.*
+- [x] `make check`, `make e2e` and CI's `check`, `e2e` and `determinism` green; golden snapshots and the state cache re-recorded with CHANGELOG lines. *Met: locally and on PR #11 (`95fa535`), with the nightly dispatched on the branch also green; decision 14.*
+- [x] Merged through a pull request with `Milestone-Tag: pl-m4-done`. *PR #11.*
 
 ## Manual check (Reece)
 
