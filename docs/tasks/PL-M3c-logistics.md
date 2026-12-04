@@ -149,4 +149,32 @@ All ten defaults accepted as written ("Accept").
 
 ## Decisions made
 
-*(Filled in during the milestone.)*
+1. **The phase's order: departures, then arrivals.** The brief listed arrivals first. Departures come first so that a route with zero transit months (air, the short sierra route) delivers to the market in the month it leaves, and that market sells it the same month. A consignment that left earlier and is due this month resolves in the same pass, in shipment id order. Nothing draws in arrivals.
+2. **Shipment ids.** Flow and named consignments share one counter (`next_shipment_id`, the key of row 22). A flow consignment that arrives in the month it leaves is never stored and takes no id. The Shipments screen's numbers therefore have gaps, which are the flow consignments between fixtures.
+3. **Tolls at both ends.** As the brief says ("the head included"), every unaligned plaza on the path tolls, the market plaza too. A direct air route tolls at its two ends only.
+4. **`route_full` on the first full month.** The inbox item fires when a route runs full with stock left at home and was not full the month before, including its first month.
+5. **`market_month.transit_cents`** stays as a column, written as 0 (no schema change to PL-M3b's table). The Overview's margin subtracts the month's logistics costs instead.
+6. **Calibration of the named threshold (sub-task 10).** The reference player is `tests/logistics_reference.py`: PL-M3a.1's load player recruiting to 90 (so it passes 60), for 240 months on seeds 1-10. It runs three sites in the home plaza: the start field worked by the root, plus a greenhouse and a small lab with crews of two. Its four routes are the start route carrying cash, plus Sonora to Yuma, Sierra to Juárez and Air to Phoenix. It spreads its cargo (each truck route takes at most 10 lots of a product a month, and air takes the rest).
+   - Under the rules for one's own targets, I fixed the reference script, not the game. With the root crewing all three sites, only one worked (the root crews one site). With no spreading, the start route carried the whole month's output, so at most two or three consignments existed a month.
+   - Readings (named a month, cargo and cash together, months in that stage over seeds 1-10):
+
+     | Thresholds by stage 2 / 3 (cargo; cash) | Stage 2 | Stage 3 |
+     | --- | --- | --- |
+     | Placeholder: $20,000 / $50,000; $20,000 / $50,000 | 1.92 (no spreading) | 0.52 (no spreading) |
+     | $20,000 / $20,000; $20,000 / $20,000 | 0.54 | 0.83 |
+     | $10,000 / $5,000; $20,000 / $10,000 | 1.47 | 1.24 |
+     | **$10,000 / $2,000; $20,000 / $5,000** (set) | **1.47** (1,220 months) | **3.76** (977 months) |
+     | anything named | — | 4.94 |
+
+   - Stage 3's threshold is therefore *lower* than stage 2's. Late-game production is small (about 20-30 lots a month per product, PL-M3b's scale), so about four named a month at stage 3 means naming most consignments. The brief's goal says the threshold "rises with the organisation's stage", which these values contradict. This is put to Reece (see the final report). Stage 4 is not reached by any reference and repeats stage 3's values until PL-M10.
+   - A nightly guard (`tests/integration/test_logistics_nightly.py`) holds stage 2 in 1-2 and stage 3 in 3-5.
+7. **The e2e fixture** (`tests/e2e_fixture.py`) plays the load player on seed 1 until the first named result and writes the save through the reference writer. With the calibrated thresholds, that result comes just after stage 3 begins, not at stage 2.
+8. **Check against `main` before re-recording** (CHANGELOG): seeds 1-3, 120 months, both with no player and with the load player. Every sub-state but `supply` was identical, and within `supply` only the market months moved.
+9. **Economics (for PL-M10, not tuned here).**
+   - On the start route the placeholder terms cost about 27% of cargo value in tolls (nine unaligned plazas at 3%). Cash runs pay the same tolls plus 2%, as the brief specifies. Haul is about 6% of a cannabis lot's value, and flow loses 5% of cargo and 5% of cash.
+   - Over 360 months with no player, dirty cash at December 2035 is −$3,032, −$16,690 and −$110,665 on seeds 1-3, with $4,707, $2,139 and $5,666 still away from home. On `main` it was $850,037, $944,315 and $524,243.
+   - Sierra to Juárez, from the home plaza, is cheaper and faster than the start route. Holding plazas on a path is the intended lever.
+10. **Row sync and turn time.**
+    - On the load player at month 100, logistics writes 6 rows a month: the meta row, one route and four consignments, against about 3,550 rows in all.
+    - `make check-timing`: year 30 mean 88 ms, max 92 ms (limit 500). `make nightly-timing`: 360 months, mean 84 ms, p95 170 ms, max 253 ms (PL-M3a.1: 79 ms mean).
+11. **`tests/load.py`** gains an optional headcount `target` (default unchanged, so PL-M3a.1's readings and fixtures do not move).
