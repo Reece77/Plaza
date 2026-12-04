@@ -17,6 +17,7 @@ from simcore.state import CoreState, SaveMeta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from plaza.db.logistics_io import load_logistics, write_logistics
 from plaza.db.members_io import load_members, write_members
 from plaza.db.models import (
     LedgerEntryRow,
@@ -32,6 +33,7 @@ from plaza.db.rows import RowCache, SyncStats, sync
 from plaza.db.supply_io import load_supply, write_supply
 from plaza.db.territory_io import load_territory, write_territory
 from plaza.sim.books import CLEAN
+from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.recruitment import Recruitment
 from plaza.sim.state import PLAYER_ORG_ID, CellLevels, Organisation, SaveInfo, new_state
@@ -88,7 +90,7 @@ def insert_new(session: Session, state: CoreState, entries: Iterable[LedgerEntry
 
 def write_people(session: Session, state: CoreState) -> None:
     """Rewrite the members, recruitment, structure and territory rows, and write the supply
-    rows that changed (recruitment's rows point at
+    and logistics rows that changed (recruitment's rows point at
     people, so they go first and come back last): every current-state table but the save's."""
     clear_recruitment(session)
     write_members(session, state.sub(Members))
@@ -96,6 +98,7 @@ def write_people(session: Session, state: CoreState) -> None:
     write_structure(session, state.sub(OrgState), state.sub(LeadershipState), state.sub(CellLevels))
     write_territory(session, state.sub(Territory))  # PL-M3a
     write_supply(session, state.sub(Supply))  # PL-M3b: changed rows only
+    write_logistics(session, state.sub(Logistics))  # PL-M3c: changed rows only
 
 
 def write_log(session: Session, log_items: Iterable[LogItem]) -> None:
@@ -152,7 +155,8 @@ def load_state(session: Session) -> CoreState:
     structure, leadership, levels = load_structure(session)
     state = state.with_sub(structure).with_sub(leadership).with_sub(levels)
     state = state.with_sub(load_territory(session))  # PL-M3a
-    return state.with_sub(load_supply(session))  # PL-M3b
+    state = state.with_sub(load_supply(session))  # PL-M3b
+    return state.with_sub(load_logistics(session))  # PL-M3c
 
 
 def ledger_balances(session: Session) -> Balances:

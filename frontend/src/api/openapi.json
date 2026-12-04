@@ -1260,6 +1260,322 @@
         }
       }
     },
+    "/api/saves/{slug}/routes": {
+      "get": {
+        "summary": "Get Routes",
+        "description": "Every catalogue route with its path (and who holds each plaza), its method's\nratings, whether it is open, its crew and loads, and its terms on the map as it is.",
+        "operationId": "getRoutes",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RouteOut"
+                  },
+                  "title": "Response Getroutes"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/routes/{route_id}": {
+      "get": {
+        "summary": "Get Route",
+        "operationId": "getRoute",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "route_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Route Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/routes/{route_id}/explain/{what}": {
+      "get": {
+        "summary": "Explain Route",
+        "description": "Explain a route's haul cost a lot, transit time, stored risk or capacity.",
+        "operationId": "explainRoute",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "route_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Route Id"
+            }
+          },
+          {
+            "name": "what",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "cost",
+                "transit",
+                "risk",
+                "capacity"
+              ],
+              "type": "string",
+              "title": "What"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteExplainOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/shipments": {
+      "get": {
+        "summary": "Get Shipments",
+        "description": "Consignments in transit (fixtures), named results (latest first), the month's flow\nby route, home stock, and cash away from home against cash in transit.",
+        "operationId": "getShipments",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShipmentsOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/llm": {
       "get": {
         "summary": "Get Llm",
@@ -1665,6 +1981,21 @@
                   },
                   {
                     "$ref": "#/components/schemas/SetSellCapIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/OpenRouteIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CloseRouteIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AssignRouteCrewIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetRouteLoadIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetRouteCashIn"
                   }
                 ],
                 "discriminator": {
@@ -1700,7 +2031,12 @@
                     "close_site": "#/components/schemas/CloseSiteIn",
                     "assign_site_crew": "#/components/schemas/AssignSiteCrewIn",
                     "set_site_plan": "#/components/schemas/SetSitePlanIn",
-                    "set_sell_cap": "#/components/schemas/SetSellCapIn"
+                    "set_sell_cap": "#/components/schemas/SetSellCapIn",
+                    "open_route": "#/components/schemas/OpenRouteIn",
+                    "close_route": "#/components/schemas/CloseRouteIn",
+                    "assign_route_crew": "#/components/schemas/AssignRouteCrewIn",
+                    "set_route_load": "#/components/schemas/SetRouteLoadIn",
+                    "set_route_cash": "#/components/schemas/SetRouteCashIn"
                   }
                 },
                 "title": "Body"
@@ -1804,6 +2140,37 @@
           "person_id"
         ],
         "title": "AppointSeatIn"
+      },
+      "AssignRouteCrewIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "assign_route_crew",
+            "title": "Kind"
+          },
+          "route_id": {
+            "type": "integer",
+            "title": "Route Id"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "route_id",
+          "unit_id"
+        ],
+        "title": "AssignRouteCrewIn"
       },
       "AssignSiteCrewIn": {
         "properties": {
@@ -1963,6 +2330,25 @@
         ],
         "title": "ClosePlanIn"
       },
+      "CloseRouteIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "close_route",
+            "title": "Kind"
+          },
+          "route_id": {
+            "type": "integer",
+            "title": "Route Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "route_id"
+        ],
+        "title": "CloseRouteIn"
+      },
       "CloseSearchIn": {
         "properties": {
           "kind": {
@@ -2000,6 +2386,96 @@
           "site_id"
         ],
         "title": "CloseSiteIn"
+      },
+      "ConsignmentOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "route_id": {
+            "type": "integer",
+            "title": "Route Id"
+          },
+          "route_name": {
+            "type": "string",
+            "title": "Route Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "product": {
+            "type": "string",
+            "title": "Product"
+          },
+          "lots": {
+            "type": "integer",
+            "title": "Lots"
+          },
+          "cents": {
+            "type": "integer",
+            "title": "Cents"
+          },
+          "named": {
+            "type": "boolean",
+            "title": "Named"
+          },
+          "departed_turn": {
+            "type": "integer",
+            "title": "Departed Turn"
+          },
+          "departed_label": {
+            "type": "string",
+            "title": "Departed Label"
+          },
+          "due_turn": {
+            "type": "integer",
+            "title": "Due Turn"
+          },
+          "due_label": {
+            "type": "string",
+            "title": "Due Label"
+          },
+          "delayed": {
+            "type": "boolean",
+            "title": "Delayed"
+          },
+          "crew_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crew Name"
+          },
+          "value_cents": {
+            "type": "integer",
+            "title": "Value Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "route_id",
+          "route_name",
+          "kind",
+          "product",
+          "lots",
+          "cents",
+          "named",
+          "departed_turn",
+          "departed_label",
+          "due_turn",
+          "due_label",
+          "delayed",
+          "crew_name",
+          "value_cents"
+        ],
+        "title": "ConsignmentOut"
       },
       "CreateUnitIn": {
         "properties": {
@@ -2235,6 +2711,44 @@
         ],
         "title": "FitOut"
       },
+      "FlowRowOut": {
+        "properties": {
+          "route_id": {
+            "type": "integer",
+            "title": "Route Id"
+          },
+          "route_name": {
+            "type": "string",
+            "title": "Route Name"
+          },
+          "lots": {
+            "type": "integer",
+            "title": "Lots"
+          },
+          "lost_lots": {
+            "type": "integer",
+            "title": "Lost Lots"
+          },
+          "cash_cents": {
+            "type": "integer",
+            "title": "Cash Cents"
+          },
+          "cost_cents": {
+            "type": "integer",
+            "title": "Cost Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "route_id",
+          "route_name",
+          "lots",
+          "lost_lots",
+          "cash_cents",
+          "cost_cents"
+        ],
+        "title": "FlowRowOut"
+      },
       "GraphEdgeOut": {
         "properties": {
           "source": {
@@ -2330,6 +2844,24 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "HomeStockOut": {
+        "properties": {
+          "product": {
+            "type": "string",
+            "title": "Product"
+          },
+          "lots": {
+            "type": "integer",
+            "title": "Lots"
+          }
+        },
+        "type": "object",
+        "required": [
+          "product",
+          "lots"
+        ],
+        "title": "HomeStockOut"
       },
       "LeaderOut": {
         "properties": {
@@ -2504,6 +3036,13 @@
             "type": "array",
             "title": "Edges"
           },
+          "routes": {
+            "items": {
+              "$ref": "#/components/schemas/MapRouteOut"
+            },
+            "type": "array",
+            "title": "Routes"
+          },
           "home_plaza_id": {
             "type": "integer",
             "title": "Home Plaza Id"
@@ -2529,6 +3068,7 @@
           "zones",
           "plazas",
           "edges",
+          "routes",
           "home_plaza_id",
           "tax_levels",
           "max_upkeep_cents",
@@ -2728,6 +3268,53 @@
           "months_to_held_hi"
         ],
         "title": "MapPlazaOut"
+      },
+      "MapRouteOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "path": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Path"
+          },
+          "direct": {
+            "type": "boolean",
+            "title": "Direct"
+          },
+          "open": {
+            "type": "boolean",
+            "title": "Open"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "key",
+          "name",
+          "method",
+          "path",
+          "direct",
+          "open"
+        ],
+        "title": "MapRouteOut",
+        "description": "A catalogue route drawn on the map (PL-M3c): its path as plaza ids, and whether the\nplayer runs it. Terms and Explain are on `/routes`."
       },
       "MapZoneOut": {
         "properties": {
@@ -3443,6 +4030,25 @@
           "target"
         ],
         "title": "OpenPlanIn"
+      },
+      "OpenRouteIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "open_route",
+            "title": "Kind"
+          },
+          "route_id": {
+            "type": "integer",
+            "title": "Route Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "route_id"
+        ],
+        "title": "OpenRouteIn"
       },
       "OpenSearchIn": {
         "properties": {
@@ -4385,6 +4991,420 @@
         ],
         "title": "RenameUnitIn"
       },
+      "ResultOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "route_id": {
+            "type": "integer",
+            "title": "Route Id"
+          },
+          "route_name": {
+            "type": "string",
+            "title": "Route Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "product": {
+            "type": "string",
+            "title": "Product"
+          },
+          "lots": {
+            "type": "integer",
+            "title": "Lots"
+          },
+          "cents": {
+            "type": "integer",
+            "title": "Cents"
+          },
+          "departed_turn": {
+            "type": "integer",
+            "title": "Departed Turn"
+          },
+          "resolved_turn": {
+            "type": "integer",
+            "title": "Resolved Turn"
+          },
+          "resolved_label": {
+            "type": "string",
+            "title": "Resolved Label"
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          },
+          "lost_lots": {
+            "type": "integer",
+            "title": "Lost Lots"
+          },
+          "lost_cents": {
+            "type": "integer",
+            "title": "Lost Cents"
+          },
+          "crew_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crew Name"
+          },
+          "value_cents": {
+            "type": "integer",
+            "title": "Value Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "route_id",
+          "route_name",
+          "kind",
+          "product",
+          "lots",
+          "cents",
+          "departed_turn",
+          "resolved_turn",
+          "resolved_label",
+          "outcome",
+          "lost_lots",
+          "lost_cents",
+          "crew_name",
+          "value_cents"
+        ],
+        "title": "ResultOut"
+      },
+      "RouteExplainLineOut": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "integer",
+            "title": "Value"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/plaza__api__logistics_routes__Unit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "value",
+          "unit"
+        ],
+        "title": "RouteExplainLineOut"
+      },
+      "RouteExplainOut": {
+        "properties": {
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cost",
+              "transit",
+              "risk",
+              "capacity"
+            ],
+            "title": "Kind"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/plaza__api__logistics_routes__Unit"
+          },
+          "how": {
+            "type": "string",
+            "enum": [
+              "add",
+              "multiply"
+            ],
+            "title": "How"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RouteExplainLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/RouteExplainLineOut"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "subject",
+          "kind",
+          "total",
+          "unit",
+          "how",
+          "lines",
+          "notes"
+        ],
+        "title": "RouteExplainOut"
+      },
+      "RouteLoadOut": {
+        "properties": {
+          "product": {
+            "type": "string",
+            "title": "Product"
+          },
+          "lots": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lots"
+          }
+        },
+        "type": "object",
+        "required": [
+          "product",
+          "lots"
+        ],
+        "title": "RouteLoadOut"
+      },
+      "RouteOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "method_name": {
+            "type": "string",
+            "title": "Method Name"
+          },
+          "ratings": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Ratings"
+          },
+          "path": {
+            "items": {
+              "$ref": "#/components/schemas/RouteStopOut"
+            },
+            "type": "array",
+            "title": "Path"
+          },
+          "direct": {
+            "type": "boolean",
+            "title": "Direct"
+          },
+          "carries_cargo": {
+            "type": "boolean",
+            "title": "Carries Cargo"
+          },
+          "carries_cash": {
+            "type": "boolean",
+            "title": "Carries Cash"
+          },
+          "open": {
+            "type": "boolean",
+            "title": "Open"
+          },
+          "crew_unit_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crew Unit Id"
+          },
+          "crew_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crew Name"
+          },
+          "crew_weight_c": {
+            "type": "integer",
+            "title": "Crew Weight C"
+          },
+          "crew_needed": {
+            "type": "number",
+            "title": "Crew Needed"
+          },
+          "crew_bp": {
+            "type": "integer",
+            "title": "Crew Bp"
+          },
+          "loads": {
+            "items": {
+              "$ref": "#/components/schemas/RouteLoadOut"
+            },
+            "type": "array",
+            "title": "Loads"
+          },
+          "cash": {
+            "type": "boolean",
+            "title": "Cash"
+          },
+          "capacity_lots": {
+            "type": "integer",
+            "title": "Capacity Lots"
+          },
+          "cash_capacity_cents": {
+            "type": "integer",
+            "title": "Cash Capacity Cents"
+          },
+          "haul_cents_per_lot": {
+            "type": "integer",
+            "title": "Haul Cents Per Lot"
+          },
+          "toll_bp": {
+            "type": "integer",
+            "title": "Toll Bp"
+          },
+          "transit_months": {
+            "type": "integer",
+            "title": "Transit Months"
+          },
+          "risk_bp": {
+            "type": "integer",
+            "title": "Risk Bp"
+          },
+          "heat": {
+            "type": "integer",
+            "title": "Heat"
+          },
+          "in_transit": {
+            "type": "integer",
+            "title": "In Transit"
+          },
+          "last_turn": {
+            "type": "integer",
+            "title": "Last Turn"
+          },
+          "last_lots": {
+            "type": "integer",
+            "title": "Last Lots"
+          },
+          "last_lost_lots": {
+            "type": "integer",
+            "title": "Last Lost Lots"
+          },
+          "last_cash_cents": {
+            "type": "integer",
+            "title": "Last Cash Cents"
+          },
+          "last_haul_cents": {
+            "type": "integer",
+            "title": "Last Haul Cents"
+          },
+          "last_toll_cents": {
+            "type": "integer",
+            "title": "Last Toll Cents"
+          },
+          "last_cash_cost_cents": {
+            "type": "integer",
+            "title": "Last Cash Cost Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "key",
+          "name",
+          "method",
+          "method_name",
+          "ratings",
+          "path",
+          "direct",
+          "carries_cargo",
+          "carries_cash",
+          "open",
+          "crew_unit_id",
+          "crew_name",
+          "crew_weight_c",
+          "crew_needed",
+          "crew_bp",
+          "loads",
+          "cash",
+          "capacity_lots",
+          "cash_capacity_cents",
+          "haul_cents_per_lot",
+          "toll_bp",
+          "transit_months",
+          "risk_bp",
+          "heat",
+          "in_transit",
+          "last_turn",
+          "last_lots",
+          "last_lost_lots",
+          "last_cash_cents",
+          "last_haul_cents",
+          "last_toll_cents",
+          "last_cash_cost_cents"
+        ],
+        "title": "RouteOut"
+      },
+      "RouteStopOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "status"
+        ],
+        "title": "RouteStopOut"
+      },
       "SaveOut": {
         "properties": {
           "slug": {
@@ -4667,6 +5687,66 @@
         ],
         "title": "SetPlazaSpendingIn"
       },
+      "SetRouteCashIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "set_route_cash",
+            "title": "Kind"
+          },
+          "route_id": {
+            "type": "integer",
+            "title": "Route Id"
+          },
+          "cash": {
+            "type": "boolean",
+            "title": "Cash"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "route_id",
+          "cash"
+        ],
+        "title": "SetRouteCashIn"
+      },
+      "SetRouteLoadIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "set_route_load",
+            "title": "Kind"
+          },
+          "route_id": {
+            "type": "integer",
+            "title": "Route Id"
+          },
+          "product": {
+            "type": "string",
+            "title": "Product"
+          },
+          "lots": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lots"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "route_id",
+          "product",
+          "lots"
+        ],
+        "title": "SetRouteLoadIn"
+      },
       "SetSellCapIn": {
         "properties": {
           "kind": {
@@ -4794,6 +5874,125 @@
           "person_id"
         ],
         "title": "SetUnitLeaderIn"
+      },
+      "ShipmentsOut": {
+        "properties": {
+          "turn": {
+            "type": "integer",
+            "title": "Turn"
+          },
+          "stage": {
+            "type": "integer",
+            "title": "Stage"
+          },
+          "cargo_threshold_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cargo Threshold Cents"
+          },
+          "cash_threshold_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cash Threshold Cents"
+          },
+          "flat_seizure_bp": {
+            "type": "integer",
+            "title": "Flat Seizure Bp"
+          },
+          "cash_away_cents": {
+            "type": "integer",
+            "title": "Cash Away Cents"
+          },
+          "cash_in_transit_cents": {
+            "type": "integer",
+            "title": "Cash In Transit Cents"
+          },
+          "home_stock": {
+            "items": {
+              "$ref": "#/components/schemas/HomeStockOut"
+            },
+            "type": "array",
+            "title": "Home Stock"
+          },
+          "in_transit": {
+            "items": {
+              "$ref": "#/components/schemas/ConsignmentOut"
+            },
+            "type": "array",
+            "title": "In Transit"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ResultOut"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "flow": {
+            "items": {
+              "$ref": "#/components/schemas/FlowRowOut"
+            },
+            "type": "array",
+            "title": "Flow"
+          },
+          "lots_shipped": {
+            "type": "integer",
+            "title": "Lots Shipped"
+          },
+          "lots_lost": {
+            "type": "integer",
+            "title": "Lots Lost"
+          },
+          "named_this_month": {
+            "type": "integer",
+            "title": "Named This Month"
+          },
+          "cash_home_cents": {
+            "type": "integer",
+            "title": "Cash Home Cents"
+          },
+          "cash_lost_cents": {
+            "type": "integer",
+            "title": "Cash Lost Cents"
+          },
+          "cost_cents": {
+            "type": "integer",
+            "title": "Cost Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "turn",
+          "stage",
+          "cargo_threshold_cents",
+          "cash_threshold_cents",
+          "flat_seizure_bp",
+          "cash_away_cents",
+          "cash_in_transit_cents",
+          "home_stock",
+          "in_transit",
+          "results",
+          "flow",
+          "lots_shipped",
+          "lots_lost",
+          "named_this_month",
+          "cash_home_cents",
+          "cash_lost_cents",
+          "cost_cents"
+        ],
+        "title": "ShipmentsOut"
       },
       "SiteInputOut": {
         "properties": {
@@ -5427,7 +6626,7 @@
             "title": "Value"
           },
           "unit": {
-            "$ref": "#/components/schemas/Unit"
+            "$ref": "#/components/schemas/plaza__api__supply_routes__Unit"
           }
         },
         "type": "object",
@@ -5458,7 +6657,7 @@
             "title": "Total"
           },
           "unit": {
-            "$ref": "#/components/schemas/Unit"
+            "$ref": "#/components/schemas/plaza__api__supply_routes__Unit"
           },
           "how": {
             "type": "string",
@@ -5618,15 +6817,6 @@
           "crew_needed"
         ],
         "title": "TierOut"
-      },
-      "Unit": {
-        "type": "string",
-        "enum": [
-          "bp",
-          "cents",
-          "lots",
-          "count"
-        ]
       },
       "UnitKindOut": {
         "properties": {
@@ -5940,6 +7130,16 @@
         ],
         "title": "OptionOut"
       },
+      "plaza__api__logistics_routes__Unit": {
+        "type": "string",
+        "enum": [
+          "bp",
+          "cents",
+          "lots",
+          "count",
+          "months"
+        ]
+      },
       "plaza__api__org_routes__OptionOut": {
         "properties": {
           "key": {
@@ -5962,6 +7162,15 @@
           "label"
         ],
         "title": "OptionOut"
+      },
+      "plaza__api__supply_routes__Unit": {
+        "type": "string",
+        "enum": [
+          "bp",
+          "cents",
+          "lots",
+          "count"
+        ]
       },
       "plaza__api__territory_routes__ExplainLineOut": {
         "properties": {

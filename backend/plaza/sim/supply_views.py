@@ -479,7 +479,7 @@ def markets_view(state: CoreState, data: GameData) -> tuple[MarketView, ...]:
             if demand_series(market, product.key) is None:
                 continue
             month = supply.market(market.id, product.key)
-            stock = supply.stock_of(product.key)
+            stock = state.sub(Logistics).stock_at(market.id, product.key)  # PL-M3c: arrived
             sold = month.sold_lots if month else 0
             demand = month.demand_lots if month else 0
             quality = month.quality_bp if month else 0

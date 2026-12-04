@@ -209,3 +209,52 @@ def test_a_month_writes_only_the_rows_that_changed_and_encodes_no_quiet_record(
     assert not never_hired & set(encoded_people)
     assert not never_hired & written
     assert len(encoded_people) <= len(members.active_ids(1)) + 10
+
+
+LOGISTICS_TABLES = (
+    "logistics_meta",
+    "open_route",
+    "consignment",
+    "shipment_result",
+    "market_stock",
+)
+
+
+def test_a_route_action_writes_its_route_row_alone(save_dir: Path, data: GameData) -> None:
+    """PL-M3c: the logistics tables go through the row sync; setting one route's load
+    rewrites that route's row and no other logistics row, and an action outside logistics
+    writes none."""
+    from plaza.sim.logistics_actions import SetRouteLoad
+    from plaza.sim.org_actions import CreateUnit, RenameUnit
+
+    path = make_save(save_dir, data, slug="routes", seed=1)
+    for _ in range(3):
+        saves.run_turn(path, data)
+    saves.run_action(path, data, CreateUnit("crew", "Drivers"))  # compares every record once
+    kept = live.recall(path)
+    assert kept is not None
+    before = rows.stored_rows(kept.rows)
+
+    def changed(after: dict[str, dict[Any, Any]]) -> dict[str, int]:
+        return {
+            t: sum(1 for k, r in after[t].items() if before[t].get(k) != r)
+            + sum(1 for k in before[t] if k not in after[t])
+            for t in LOGISTICS_TABLES
+        }
+
+    saves.run_action(path, data, RenameUnit(1, "Couriers"))
+    kept = live.recall(path)
+    assert kept is not None
+    assert set(changed(rows.stored_rows(kept.rows)).values()) == {0}
+
+    before = rows.stored_rows(kept.rows)
+    saves.run_action(path, data, SetRouteLoad(1, "cannabis", 5))
+    kept = live.recall(path)
+    assert kept is not None and kept.stats is not None
+    assert changed(rows.stored_rows(kept.rows)) == {
+        "logistics_meta": 0,
+        "open_route": 1,
+        "consignment": 0,
+        "shipment_result": 0,
+        "market_stock": 0,
+    }

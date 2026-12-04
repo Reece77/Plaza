@@ -61,7 +61,7 @@ def test_stage_follows_headcount(data: GameData) -> None:
     ("file", "old", "new"),
     [
         ("routes.yaml", "path: [sierra_sinaloa, sierra_chihuahua, chihuahua", "path: [sierra_sinaloa, chihuahua, sierra_chihuahua"),  # noqa: E501 no edge
-        ("routes.yaml", "path: [culiacan, phoenix_west]", "path: [culiacan, hermosillo]"),  # not a market
+        ("routes.yaml", "path: [culiacan, phoenix_west]", "path: [culiacan, hermosillo]"),  # noqa: E501 market
         ("routes.yaml", "path: [sierra_sinaloa, sierra_chihuahua, chihuahua, ciudad_juarez, el_paso], cash: true", "path: [chihuahua, ciudad_juarez, el_paso], cash: true"),  # noqa: E501 head
         ("routes.yaml", "method: tunnel, path: [sierra", "method: rowing, path: [sierra"),
         ("routes.yaml", "cash: false, direct: false }  # [A]\n  - { id: 7", "cash: true, direct: false }  # [A]\n  - { id: 7"),  # noqa: E501 tunnel carries no cash

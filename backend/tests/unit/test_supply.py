@@ -15,10 +15,10 @@ from simcore.kernel.hidden import hidden_names
 from simcore.state import CoreState, state_digest
 
 from plaza.sim.books import DIRTY, DIRTY_CASH
-from plaza.sim.logistics import CASH_AWAY
-from plaza.sim.logistics_state import Logistics, MarketStock
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import SiteNotFoundError, SupplyRuleError
+from plaza.sim.logistics import CASH_AWAY
+from plaza.sim.logistics_state import Logistics, MarketStock
 from plaza.sim.org_actions import CreateUnit, MoveMember
 from plaza.sim.org_actions import apply_action as org_action
 from plaza.sim.setup import new_game
