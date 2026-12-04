@@ -376,8 +376,12 @@ logistics: # routes, shipments and cash home (PL-M3c; spec 8); every number a ba
     delay_months: 1 # months a delay adds
   stage_members: [20, 60, 200] # active members (the leader included) from which stages 2, 3 and 4 begin (spec 3)
   named_threshold: # a consignment worth at least this is named, by stage 1-4 (null: nothing named; Reece's decision 5)
-    cargo_cents: [null, 2000000, 5000000, 15000000] # value at the reference price ($20,000 / $50,000 / $150,000)
-    cash_cents: [null, 2000000, 5000000, 15000000] # cash in one run
+    # Calibrated by tests/logistics_reference.py over seeds 1-10 (PL-M3c sub-task 10): stage 2
+    # averages 1.47 named a month, stage 3 3.76 (PL-0011: about 4). Stage 3's is lower than
+    # stage 2's because late-game production is small (PL-M3b's scale; for PL-M10). Stage 4 is
+    # not reached by any reference: it repeats stage 3 until PL-M10 calibrates it.
+    cargo_cents: [null, 1000000, 200000, 200000] # value at the reference price ($10,000 / $2,000 / $2,000)
+    cash_cents: [null, 2000000, 500000, 500000] # cash in one run ($20,000 / $5,000 / $5,000)
   start_route: 1 # the route a New game opens, uncrewed, carrying cash (Reece's decision 7)
   smuggler_risk_bp: 300 # the Smuggler's cut to the start route's stored risk (spec 2.1)
   smuggler_cost_bp: 2000 # bp cut from the start route's haul cost for the Smuggler

@@ -66,7 +66,7 @@ def _try(act: Act, state: CoreState, action: Action) -> CoreState:
         return state
 
 
-def _recruit(state: CoreState, data: GameData, act: Act) -> CoreState:
+def _recruit(state: CoreState, data: GameData, act: Act, target: int = TARGET) -> CoreState:
     rec, members = state.sub(Recruitment), state.sub(Members)
     count = len(members.active_ids(PLAYER_ORG_ID))
     if not any(s.status == "open" for s in rec.searches):
@@ -78,7 +78,7 @@ def _recruit(state: CoreState, data: GameData, act: Act) -> CoreState:
     for c in rec.candidates:
         if c.status != "open" or c.person_id in pending:
             continue
-        if count + len(pending) >= TARGET:
+        if count + len(pending) >= target:
             break
         if c.interviewed_turn is None:
             state = _try(act, state, Meet(c.person_id))
@@ -117,9 +117,10 @@ def _crew(state: CoreState, data: GameData, act: Act) -> CoreState:
     return _try(act, state, AssignUnit(unit_id, target))
 
 
-def month_actions(state: CoreState, data: GameData, act: Act) -> CoreState:
-    """The player's actions for the month about to be played."""
-    state = _recruit(state, data, act)
+def month_actions(state: CoreState, data: GameData, act: Act, target: int = TARGET) -> CoreState:
+    """The player's actions for the month about to be played (`target`: the headcount the
+    player recruits to; PL-M3c's logistics reference raises it to reach stage 3)."""
+    state = _recruit(state, data, act, target)
     if state.turn >= FIRST_CREW_TURN and state.turn % 12 == 0:
         state = _crew(state, data, act)
     return state
@@ -157,8 +158,10 @@ class PureGame:
         self.log.extend(out.log)
         return out.state
 
+    target = TARGET
+
     def month(self) -> TurnResult:
-        self.state = month_actions(self.state, self.data, self._act)
+        self.state = month_actions(self.state, self.data, self._act, self.target)
         result = advance_turn(self.state, Decisions(), self.rng, self.data, self.balances)
         self.state, self.balances = result.new_state, dict(result.balances)
         self.entries.extend(result.ledger_entries)

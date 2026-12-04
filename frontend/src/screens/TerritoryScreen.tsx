@@ -3,6 +3,9 @@
 // as a ring and a contested plaza marked. One tab stop; the arrow keys move to the nearest
 // plaza in that direction, Home and End to the first and last. The panel shows the selected
 // plaza's values with Explain for control and yield, and the player's territory actions.
+// PL-M3c draws the routes over the edges: open routes solid, the rest of the catalogue dashed
+// when shown, the selected route bold; the route panel shows its terms with Explain and the
+// route actions.
 // Every number comes from the API; this screen only formats it (basis points shown 0-100).
 import {
   Alert,
@@ -22,12 +25,14 @@ import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo, useState, type KeyboardEvent } from 'react';
 import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
+import { RoutePanel } from '../components/RoutePanel';
 import { LoadError, Loading } from '../core/components/ScreenState';
 import { formatMoney } from '../core/lib/format';
 import {
   useMap,
   useOrganisation,
   usePlazaExplain,
+  useRoutes,
   useTerritoryAction,
   type MapPlaza,
   type PlazaExplain,
@@ -462,7 +467,10 @@ export function TerritoryScreen() {
   const map = useMap(slug);
   const org = useOrganisation(slug);
   const action = useTerritoryAction(slug);
+  const routes = useRoutes(slug);
   const [selected, setSelected] = useState<number | null>(null);
+  const [routeId, setRouteId] = useState<number | null>(null);
+  const [allRoutes, setAllRoutes] = useState<'open' | 'all'>('open');
   const plazas = useMemo(() => map.data?.plazas ?? [], [map.data]);
   const placed = useMemo(() => placePoints(plazas, WIDTH, HEIGHT, MARGIN), [plazas]);
   const at = useMemo(() => new Map(placed.map((p) => [p.id, p])), [placed]);
@@ -528,6 +536,13 @@ export function TerritoryScreen() {
   const m = map.data;
   const current = byId.get(selected ?? plazas[0]?.id ?? -1);
   const act: Act = (body) => action.mutate(body);
+  const shownRoutes = m.routes.filter((r) => allRoutes === 'all' || r.open || r.id === routeId);
+  const currentRoute = (routes.data ?? []).find(
+    (r) => r.id === (routeId ?? m.routes.find((x) => x.open)?.id),
+  );
+  const crews = (org.data?.units ?? [])
+    .filter((u) => u.kind !== 'region')
+    .map((u) => ({ id: u.id, name: u.name }));
 
   function onKeyDown(event: KeyboardEvent<SVGSVGElement>) {
     if (!current) return;
@@ -583,6 +598,29 @@ export function TerritoryScreen() {
                   strokeWidth={lit ? 2 : 1.5}
                   data-testid="map-edge"
                 />
+              );
+            })}
+            {shownRoutes.map((r) => {
+              const pts = r.path.map((id) => at.get(id)).filter((x) => x !== undefined);
+              const bold = currentRoute?.id === r.id;
+              return (
+                <polyline
+                  key={`route-${r.id}`}
+                  points={pts.map((q) => `${q.x},${q.y}`).join(' ')}
+                  fill="none"
+                  stroke={r.open ? 'var(--tst-accent)' : 'var(--tst-muted)'}
+                  strokeOpacity={bold ? 1 : 0.6}
+                  strokeWidth={bold ? 4 : 2.5}
+                  strokeDasharray={r.direct || !r.open ? '6 4' : undefined}
+                  strokeLinejoin="round"
+                  onClick={() => setRouteId(r.id)}
+                  style={{ cursor: 'pointer' }}
+                  data-testid="map-route"
+                  data-route-id={r.id}
+                  data-open={r.open}
+                >
+                  <title>{r.name}</title>
+                </polyline>
               );
             })}
             {plazas.map((p) => {
@@ -679,6 +717,43 @@ export function TerritoryScreen() {
             )}
           </Card>
           <Card withBorder>
+            <Group justify="space-between" mb="xs">
+              <Text size="sm" fw={600}>
+                Routes
+              </Text>
+              <SegmentedControl
+                size="xs"
+                data={[
+                  { value: 'open', label: 'Open' },
+                  { value: 'all', label: 'All' },
+                ]}
+                value={allRoutes}
+                onChange={(v) => setAllRoutes(v as 'open' | 'all')}
+                data-testid="routes-toggle"
+              />
+            </Group>
+            <Select
+              size="xs"
+              mb="xs"
+              aria-label="Route"
+              data={m.routes.map((r) => ({
+                value: String(r.id),
+                label: `${r.name}${r.open ? ' (open)' : ''}`,
+              }))}
+              value={currentRoute ? String(currentRoute.id) : null}
+              onChange={(v) => v !== null && setRouteId(Number(v))}
+              allowDeselect={false}
+              data-testid="route-select"
+            />
+            {currentRoute ? (
+              <RoutePanel key={currentRoute.id} slug={slug} route={currentRoute} crews={crews} />
+            ) : (
+              <Text size="sm" c="dimmed">
+                {routes.isPending ? 'Loading…' : 'No route selected.'}
+              </Text>
+            )}
+          </Card>
+          <Card withBorder>
             <Text size="sm" fw={600} mb={6}>
               Legend
             </Text>
@@ -696,6 +771,9 @@ export function TerritoryScreen() {
             </Text>
             <Text size="xs" c="dimmed" mt={6}>
               ● district · ◆ crossing · ■ port · ○ corridor segment
+            </Text>
+            <Text size="xs" style={{ color: 'var(--tst-accent)' }} mt={6}>
+              ━ open route · ╍ direct (air) or not run
             </Text>
             <Text size="xs" c="dimmed" mt={6}>
               Focus the map, then use the arrow keys; Home and End jump to the first and last plaza.

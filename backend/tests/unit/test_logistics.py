@@ -322,7 +322,7 @@ def test_stage_and_threshold_name_a_shipment(data: GameData) -> None:
     assert c.named and c.lots == shipped and c.value_cents == shipped * CANNABIS_LOT  # none lost
     assert c.value_cents >= (data.balance.logistics.named_threshold.cargo_cents[1] or 0)
     assert after.sub(Logistics).month.named == 1
-    small = with_stock(big, 50)  # below the stage-2 threshold: flow
+    small = with_stock(big, 40)  # below the stage-2 threshold: flow
     (c,) = month(small, data)[0].sub(Logistics).in_transit
     assert not c.named
 

@@ -10,6 +10,7 @@ import { PersonScreen } from './screens/PersonScreen';
 import { RecruitmentScreen } from './screens/RecruitmentScreen';
 import { SavesScreen } from './screens/SavesScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
+import { ShipmentsScreen } from './screens/ShipmentsScreen';
 import { SitesScreen } from './screens/SitesScreen';
 import { SupplyChainScreen } from './screens/SupplyChainScreen';
 import { TerritoryScreen } from './screens/TerritoryScreen';
@@ -32,6 +33,7 @@ export default function App() {
           <Route path="supply" element={<SupplyChainScreen />} />
           <Route path="sites" element={<SitesScreen />} />
           <Route path="markets" element={<MarketsScreen />} />
+          <Route path="shipments" element={<ShipmentsScreen />} />
         </Route>
       </Routes>
     </BrowserRouter>
