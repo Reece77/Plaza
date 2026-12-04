@@ -1,6 +1,6 @@
 # PL-M3c: Logistics (brief)
 
-Dec 4, 2026 · drafted by the PL-M3c session from Reece's instructions of 2026-12-04; **awaiting Reece's approval**
+Dec 4, 2026 · drafted by the PL-M3c session from Reece's instructions of 2026-12-04; **approved by Reece as drafted (2026-12-04): all ten defaults accepted**
 
 **Goal:** product has to travel. Lots made in the producing region no longer reach the US Southwest by themselves. The player opens **routes**: named paths along the plaza edges of `plazas.yaml`, each using one method category from PL-M0b's `routes.yaml`. A route has an abstract capacity, cost, transit time, heat and seizure risk. Routine volume moves as monthly **flow**. A consignment worth more than a threshold that rises with the organisation's stage becomes a **named shipment**: a fixture with a route, a crew, a cargo, a departure month and an outcome (arrived, delayed, partly seized, seized, stolen), reported like a result. PL-M3b's flat transit cost gives way to real route costs. A route through an unaligned plaza pays a toll there, and plazas the player holds make the route cheaper and lower its risk. Sales in the market are paid in cash that is away from home, and that cash travels back as its own shipments, with their own risk. The Shipments screen lists fixtures and results. The Territory map draws routes, with Explain on cost, transit time and risk.
 
@@ -134,6 +134,10 @@ Start a game as a Smuggler. On the Territory map, the start route runs from Culi
 8. **Where stock is.** *Default:* stock has two places. **Home** is every site's output, organisation-wide, as PL-M3b keeps it. **Market** holds what has arrived. Hauling from a site to the route's head is not modelled. *Alternative:* stock per site, with a route drawing only from sites in plazas on its path.
 9. **Tolls and holdings.** *Default:* each unaligned plaza on the path, the head included, charges `toll_bp` (placeholder 300, 3%) of the cargo's value, or of the cash. Each held, uncontested plaza cuts the hop's cost by `held_cost_bp` (3,000) and the stored risk by `held_risk_bp` (150). A claim or a contested held plaza does neither. A route may open with no plaza held. *Alternative:* a route may open only when its head plaza is held.
 10. **sim-core.** *Default:* stay on v0.4.1. Nothing here needs a core change. When PL-M4 lands v0.5.0, it arrives through the merge from `main` (see "Running beside PL-M4"). Any defect goes to you.
+
+## Reece's decisions (2026-12-04)
+
+All ten defaults accepted as written ("Accept").
 
 ## Notes for the session
 
