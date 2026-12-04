@@ -2,6 +2,11 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
+## PL-M4 (two books)
+
+- **Sub-task 1: sim-core v0.4.1 to v0.5.0** (`fb98e32`; the UI shell is unchanged between the tags). Desertion is written by the core (`HiringText.resign_reason="deserted"`; Plaza's rename step is gone); the sponsor check moved into `PlazaRecruiting.check_search` (`SearchRequest.actor_id`; PL-M1b's dispatcher check is gone); `starting_pay` makes no energy record at `energy_per_month` 0 (Plaza's strip is gone); no `WorkedHoursRule` (Plaza's hours are already area hours). Never-hired recruits retire `hiring.retire_after_months` (12, placeholder) months after leaving the pool (`retire_unhired`).
+- **Golden snapshots (seeds 1-3) and the state cache unchanged, not re-recorded.** The golden and state-cache runs open no recruitment search, so no recruit exists to retire, and the other three moves change no result: both pass byte for byte on v0.5.0 with retirement on (and with it off). A re-record would have rewritten identical files. Retirement is covered by `test_never_hired_recruits_retire_after_the_balance_months`.
+
 ## PL-M3a.1 (turn time)
 
 - Turns and actions run from the save as this process last committed it (`plaza.db.live`: kept per save path and checked against the file's stamp; read once at `open_save`), and write only the current-state rows that changed (`plaza.db.rows`). The full rewrite is kept as the reference (`state_io.write_turn_full`, `write_people`). On PL-M3a decision 18's load (seed 1, 360 months, fsync on), the mean turn fell from 1,821 ms to 79 ms, and year 30's from 3,420 ms to 100 ms. No schema change, no sim-core change.

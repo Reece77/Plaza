@@ -272,6 +272,29 @@ def test_recruits_leave_the_pool_after_the_shelf_months(data: GameData) -> None:
     assert statuses == {"expired"}
 
 
+def test_never_hired_recruits_retire_after_the_balance_months(data: GameData) -> None:
+    """sim-core 0.5's `retire_unhired` (PL-M4 sub-task 1): a recruit who left the pool
+    unhired leaves the state `hiring.retire_after_months` months later; one who was offered a
+    place (hired here) stays, and so does the person with the highest id (SC-0002)."""
+    game = Game(data)
+    sid = _open(game)
+    hired = _hire(game, sid)
+    game.act(CloseSearch(sid))
+    pool = [pid for pid in _recruits(game, sid) if pid != hired]
+    assert pool, "the batch brought more than the one recruit hired"
+    game.advance(data.balance.hiring.candidate_shelf_turns)
+    expired = [c for c in _rec(game).candidates if c.person_id in pool]
+    assert {c.status for c in expired} == {"expired"}
+    left = max(c.resolved_turn or 0 for c in expired)
+    # month `left + after_months` retires them; the state then reads the month after
+    game.advance(left + data.balance.hiring.retire_after_months + 1 - game.state.turn)
+    people = {p.id for p in _members(game).people}
+    top = max(people)
+    assert hired in people
+    assert all(pid not in people or pid == top for pid in pool)
+    assert not [c for c in _rec(game).candidates if c.person_id in pool and c.person_id != top]
+
+
 # --- morale, desertion and informant risk ----------------------------------------------------
 
 

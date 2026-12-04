@@ -32,7 +32,7 @@ from simcore.hiring import actions as core
 from simcore.hiring.context import SearchRequest
 from simcore.hiring.models import PolicyMode
 from simcore.kernel.calendar import MONTHS_PER_YEAR
-from simcore.kernel.errors import InvalidActionError, UnknownCandidateError, UnknownPersonError
+from simcore.kernel.errors import InvalidActionError, UnknownCandidateError
 from simcore.kernel.ledger import LedgerEntry
 from simcore.kernel.log import LogItem
 from simcore.kernel.rng import RngFactory

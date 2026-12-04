@@ -22,13 +22,13 @@ Every new data file, comment, prompt, test name and screen string is under the g
 
 ## Sub-tasks (commit after each)
 
-1. **Upgrade sim-core v0.4.1 to v0.5.0** (*done before this brief*). Pin `v0.5.0` and lock it (`fb98e32`); `git diff v0.4.1 v0.5.0 -- ui/` is empty, so `tools/check_ui.py` names the new tag with the same manifest sha256.
+1. **Upgrade sim-core v0.4.1 to v0.5.0** (*done*). Pin `v0.5.0` and lock it (`fb98e32`); `git diff v0.4.1 v0.5.0 -- ui/` is empty, so `tools/check_ui.py` names the new tag with the same manifest sha256.
    - **Desertion:** `TEXT = HiringText(..., resign_reason="deserted")`; `_desertions` and `CORE_RESIGNED` are deleted.
    - **The sponsor:** `PlazaRecruiting.check_search` checks `request.actor_id` (an active member; a recruiter for the `recruiter` channel). PL-M1b's check in the action dispatcher is deleted. Errors and messages are unchanged.
    - **Energy:** `energy_per_month` stays 0 (Plaza tracks no energy), so `starting_pay` creates no energy record. `start_recruitment`'s strip is deleted.
    - **Hours:** no `WorkedHoursRule`. Since PL-M3a every hour a member works, coordination overhead included, is an area hour in their plaza, so sim-core's default `area_worked_tenths` is already Plaza's rule.
    - **Never-hired recruits:** `retire_unhired(h, after_months=hiring.retire_after_months)` runs in the people phase after `expire_candidates` (placeholder 12 months, a balance key). Plaza keeps no rows of its own for such people (sponsors are kept for hired members, regions for searches), so the retired ids need no further step.
-   - With retirement switched off (`retire_after_months` set past the campaign), golden snapshots and the state cache pass unchanged: the other three moves change no result. With 12 they move (fewer people in the state), so both are re-recorded once with a CHANGELOG line.
+   - Golden snapshots and the state cache pass unchanged with retirement off and with it on at 12: the golden and state-cache runs open no recruitment search, so nobody retires there. They were therefore not re-recorded (a re-record would rewrite identical files); the CHANGELOG line says so, and a unit test covers retirement.
 2. **Books data.** Validated at load (sim-core `DataRegistry`), cross-checked by `check_consistency`, linted by the guard, every value line tagged.
    - New `front_types.yaml`: the five types, each with `price_cents`, `revenue_cents` (a month's lawful revenue at standard), `cost_bp` (its lawful costs as a share of revenue), `plausible_bp` (plausible laundering a month as a share of its lawful revenue), `ceiling_bp` (the most it can take, as a share of plausible), `fee_bp`, `leakage_bp`, `audit_bp` (monthly audit chance at plausible), `revenue_noise_bp`, `zones` (the zones it may open in), and a one-line news-level description.
    - `balance.yaml` gains a `books` section: exposure terms (gain per unit of excess, monthly decay, cap); audit outcome (penalty as a share of the month's lawful revenue, months frozen); theft (dirty cash above which theft is possible, chance per $100,000 above it, share lost); missed pay (morale points per month owed); financier generation (count, rate range, limit range, term range, hidden patience range, name lists); the Accountant's perks (question 4). `laundering.fee_bp` and `leakage_bp` (PL-M0's placeholders) are replaced by the per-type values.
@@ -85,7 +85,7 @@ Every new data file, comment, prompt, test name and screen string is under the g
 
 ## Acceptance criteria
 
-- [ ] Sub-task 1: Plaza runs on sim-core v0.5.0; desertion, the sponsor check and energy use the core's 0.5 hooks with no result moved; never-hired recruits retire after `hiring.retire_after_months`; golden and state cache re-recorded once with a CHANGELOG line.
+- [x] Sub-task 1: Plaza runs on sim-core v0.5.0; desertion, the sponsor check and energy use the core's 0.5 hooks with no result moved; never-hired recruits retire after `hiring.retire_after_months`. *Met: full backend suite green; golden and state cache unchanged (not re-recorded, CHANGELOG); `test_never_hired_recruits_retire_after_the_balance_months`.*
 - [ ] Five front types load as data with abstract stats; the content-rules guard passes on every new file, comment, prompt and screen string (tests).
 - [ ] The player buys, sells and sets the laundering amount of a front in a held plaza; every refused action changes nothing (tests).
 - [ ] Each month a front earns lawful revenue in the clean book, and the bridge moves dirty cash to clean at `dirty × (1 − fee) − leakage`, never above the front's ceiling or the dirty cash held (property tests).
@@ -139,4 +139,4 @@ Start a game with the Accountant background: a retail front sits in the home pla
 
 1. **Upstream commit (sub-task 1).** sim-core `v0.5.0` (`fb98e32`), locked in `backend/uv.lock`. The UI shell is unchanged between the tags.
 2. **No `WorkedHoursRule` (sub-task 1).** Every hour in `plaza.sim.members.work_month` is an area hour when the member has a plaza, coordination overhead included, so the core's default reads Plaza's month as it is.
-3. **Retirement (sub-task 1).** `hiring.retire_after_months` 12 (placeholder). A check before re-recording: with it set past the campaign, golden snapshots and the state cache pass unchanged on v0.5.0.
+3. **Retirement (sub-task 1).** `hiring.retire_after_months` 12 (placeholder). A recruit who left the pool in month t is retired by month t + 12's people phase. Golden snapshots and the state cache pass unchanged with retirement off and on, because their runs open no search; they were not re-recorded.

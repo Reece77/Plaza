@@ -49,11 +49,11 @@ from simcore.hiring.phases import apply_scale as scale_step
 from simcore.hiring.phases import (
     end_notices,
     expire_candidates,
-    retire_unhired,
     lateral_batches,
     morale_and_departures,
     payroll,
     resolve_offers,
+    retire_unhired,
     starting_pay,
 )
 from simcore.hiring.records import HiringRecords, with_employment, with_people
