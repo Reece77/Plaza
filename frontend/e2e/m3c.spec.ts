@@ -77,14 +77,12 @@ test('logistics: routes on the map, Explain, route actions and Shipments', async
 });
 
 test('logistics: named shipments and their results on a fixture save', async ({ page }) => {
-  execFileSync(
-    'uv',
-    ['run', 'python', '-m', 'tests.e2e_fixture', process.env.PLAZA_E2E_SAVE_DIR!, 'named'],
-    {
-      cwd: '../backend',
-      stdio: 'ignore',
-    },
-  );
+  const saveDir = process.env.PLAZA_E2E_SAVE_DIR ?? '';
+  expect(saveDir).not.toBe(''); // playwright.config.ts sets it for the API it starts
+  execFileSync('uv', ['run', 'python', '-m', 'tests.e2e_fixture', saveDir, 'named'], {
+    cwd: '../backend',
+    stdio: 'ignore',
+  });
   await page.goto('/game/named/shipments');
   await expect(page.getByRole('heading', { name: 'Shipments' })).toBeVisible();
   await expect(page.getByTestId('shipments-threshold')).not.toHaveText('Nothing named yet');
