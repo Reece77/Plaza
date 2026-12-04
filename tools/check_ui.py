@@ -1,6 +1,6 @@
 """Check frontend/src/core against sim-core's UI shell at the pinned tag (SC-0010).
 
-frontend/src/core is a copy of sim-core's `ui/` at `v0.4.1` with its MANIFEST.json. This
+frontend/src/core is a copy of sim-core's `ui/` at `v0.5.0` with its MANIFEST.json. This
 check needs no sim-core checkout: the manifest's own sha256 is pinned here (taken from the
 tag), and every file's sha256 must match the manifest, the same digests sim-core's
 `tools/ui_manifest.py --check` computes. Upgrading sim-core re-copies `ui/` and updates both.
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 CORE = Path(__file__).resolve().parents[1] / "frontend" / "src" / "core"
-SIMCORE_TAG = "v0.4.1"
+SIMCORE_TAG = "v0.5.0"
 MANIFEST_SHA256 = "36ef6ccc728a8a65987646c3800e4e5646e19d2a100b96df139724695927671a"
 SKIP = ("MANIFEST.json", "README.md")
 

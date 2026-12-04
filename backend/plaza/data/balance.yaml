@@ -158,6 +158,7 @@ pay: # monthly pay in dirty cash (spec 5.4; brief sub-task 6); all placeholders 
   informant_drift: 0.5 # attribute points a month per unit of shortfall below the floor (80% pay: 0.05 a month)
 hiring: # recruits and offers (TST formulas.md 7; spec 5.6); Partner Track's numbers as placeholders
   candidate_shelf_turns: 3 # months a recruit stays in the pool unless hired
+  retire_after_months: 12 # months after leaving the pool that a never-hired recruit's record is dropped (sim-core 0.5 retire_unhired; placeholder, PL-M4)
   lowball_ratio: 0.85 # offers below this share of the ask are always declined
   hint_bands: { lo: -0.3, hi: 0.3 } # offer-hint score bands: unlikely / uncertain / likely
   offer: # acceptance logistic: p = 1 / (1 + exp(-k (score - threshold)))

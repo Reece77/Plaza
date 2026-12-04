@@ -49,6 +49,7 @@ from simcore.hiring.phases import apply_scale as scale_step
 from simcore.hiring.phases import (
     end_notices,
     expire_candidates,
+    retire_unhired,
     lateral_batches,
     morale_and_departures,
     payroll,
@@ -80,7 +81,6 @@ REGION_DIM: Final = "region"
 ATTR_NEUTRAL: Final = 10.0  # tunable-exempt: the 1-20 scale's midpoint
 LOSS_REASONS: Final = ("arrested", "conflict")  # members lost (hooks for PL-M5 and PL-M7)
 DESERTED: Final = "deserted"
-CORE_RESIGNED: Final = "resigned"  # sim-core's end reason for its resignation roll
 
 # Inbox templates and memos in Plaza's words (sim-core's `HiringText`).
 TEXT: Final = HiringText(
@@ -95,6 +95,7 @@ TEXT: Final = HiringText(
     costs_memo="Pay: {labels}",
     severance_memo="Settlement: {name}",
     founder_lay_off="the leader cannot be let go",
+    resign_reason=DESERTED,  # sim-core 0.5: the resignation roll ends a member as deserted
 )
 MEMBER_LOST: Final = "member_lost"
 PROMOTED: Final = "member_promoted"
@@ -455,7 +456,17 @@ class PlazaRecruiting:
     def check_search(
         self, state: Holder, entity_id: int, request: SearchRequest, balances: LedgerBalances
     ) -> None:
-        self.channel_terms(request.channel)
+        channel = self.channel_terms(request.channel)
+        # The sponsor is the search's actor (sim-core 0.5 passes it as `request.actor_id`): an
+        # active member, and for the recruiter channel a member in that role.
+        sponsor_id = request.actor_id
+        sponsor = None if sponsor_id is None else state.employment_of(sponsor_id)
+        if sponsor_id is None or sponsor is None or sponsor.status != "active":
+            raise UnknownPersonError(f"person {sponsor_id} is not an active member")
+        if channel.role is not None and state.person(sponsor_id).role != channel.role:
+            raise InvalidActionError(
+                f"only a {self.role_label(channel.role).lower()} can work that channel"
+            )
         if not recruit_rank_mix(self._data, request.role):
             raise InvalidActionError(f"a {request.role!r} is promoted, not recruited")
         zones = {r.zone for r in self._balance.regions.zones}
@@ -752,14 +763,6 @@ def _sponsor_new_hires(state: Holder, turn: int) -> Holder:
     return replace(state, sponsors=tuple(sorted([*keep, *added], key=lambda s: s.person_id)))
 
 
-def _desertions(state: Holder) -> Holder:
-    """sim-core's resignation roll ends with reason "resigned"; in Plaza it is desertion."""
-    for e in state.employments:
-        if e.status == "notice" and e.end_reason == CORE_RESIGNED:
-            state = with_employment(state, replace(e, end_reason=DESERTED))
-    return state
-
-
 def recruitment_month(
     state: CoreState,
     rng: RngFactory,
@@ -811,10 +814,13 @@ def recruitment_month(
     h, items = morale_and_departures(
         h, rng, ctx, work, morale_stream=MORALE_STREAM, resign_stream=DESERTION_STREAM
     )
-    h = _desertions(h)
     logs += items
     h = informant_drift(h, data.balance)
     h = expire_candidates(h)
+    # sim-core 0.5 (PL-M4 sub-task 1): recruits never hired leave the state some months after
+    # they left the pool. Plaza keeps no rows of its own for them (sponsors and regions are
+    # kept for hired members and searches), so the retired ids need no further step.
+    h, _retired = retire_unhired(h, after_months=data.balance.hiring.retire_after_months)
     h, items = lateral_batches(h, rng, ctx, stream=POOL_STREAM)
     logs += items
     return MonthOut(commit(state, h), tuple(entries), tuple(logs))
@@ -822,14 +828,10 @@ def recruitment_month(
 
 def start_recruitment(state: CoreState, data: GameData) -> CoreState:
     """A new game: the crew paid at the match policy and at starting morale (sim-core's
-    `starting_pay`). Plaza tracks no energy, so the leader's energy record is dropped."""
+    `starting_pay`). Plaza tracks no energy (`energy_per_month` 0), so from sim-core 0.5 the
+    leader has no energy record."""
     ctx = PlazaRecruiting(data)
-    h = starting_pay(holder_of(state), ctx)
-    h = replace(
-        h,
-        person_states=tuple(ps for ps in h.person_states if ps.morale is not None),
-    )
-    return commit(state, h)
+    return commit(state, starting_pay(holder_of(state), ctx))
 
 
 def monthly_payroll_cents(state: CoreState, entity_id: int) -> Cents:

@@ -207,14 +207,7 @@ def apply_action(
 
     match action:
         case OpenSearch():
-            channel = ctx.channel_terms(action.channel)
-            sponsor = h.employment_of(action.sponsor_id)
-            if sponsor is None or sponsor.status != "active":
-                raise UnknownPersonError(f"person {action.sponsor_id} is not an active member")
-            if channel.role is not None and h.person(action.sponsor_id).role != channel.role:
-                raise InvalidActionError(
-                    f"only a {ctx.role_label(channel.role).lower()} can work that channel"
-                )
+            # The sponsor check is `PlazaRecruiting.check_search`'s (sim-core 0.5's actor_id).
             request = SearchRequest(role=action.role, channel=action.channel, place=action.region)
             out = core.open_search(h, ctx, action.sponsor_id, request, {})
         case CloseSearch():
