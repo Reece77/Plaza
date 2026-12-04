@@ -5,7 +5,8 @@ members (`plaza.sim.members`), from PL-M1b recruitment and pay (`plaza.sim.recru
 from PL-M2 its structure (sim-core's `OrgState` and `LeadershipState`, and each cell's
 compartment level, `plaza.sim.structure`) and from PL-M3a its territory
 (`plaza.sim.territory_state`), from PL-M3b its sites, suppliers and markets
-(`plaza.sim.supply_state`); the rest arrive with their milestones, each as its own
+(`plaza.sim.supply_state`), from PL-M3c its routes and shipments
+(`plaza.sim.logistics_state`); the rest arrive with their milestones, each as its own
 sub-state. The core `SaveMeta` carries the save name, master seed, game id, the month of turn 0
 (`start_ym`), the first turn and the status ("active" or "campaign_complete").
 """
@@ -19,6 +20,7 @@ from simcore.org.models import EMPTY_ORG, OrgState
 from simcore.org.seat_models import EMPTY_LEADERSHIP, LeadershipState
 from simcore.state import CoreState, SaveMeta, SubStateRegistry, SubStateSpec
 
+from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.recruitment import Recruitment
 from plaza.sim.supply_state import Supply
@@ -78,6 +80,7 @@ SPECS: Final = (
     SubStateSpec("cell_levels", CellLevels, CellLevels()),  # PL-M2: compartment levels
     SubStateSpec("territory", Territory, Territory()),  # PL-M3a: holds, claims, assignments
     SubStateSpec("supply", Supply, Supply()),  # PL-M3b: sites, suppliers, stock, markets
+    SubStateSpec("logistics", Logistics, Logistics()),  # PL-M3c: routes, shipments, cash home
 )
 
 REGISTRY: Final = SubStateRegistry(SPECS).freeze()

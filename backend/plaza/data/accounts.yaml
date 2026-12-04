@@ -5,6 +5,7 @@
 accounts:
   # --- dirty book: every trafficking income and cost ---
   - { code: D1000_cash, name: "Dirty cash", type: asset, book: dirty }
+  - { code: D1050_cash_away, name: "Dirty cash away from home", type: asset, book: dirty } # PL-M3c: sales proceeds in the market and cash in transit home (Reece, 2026-12-04)
   - { code: D1100_product_inventory, name: "Product inventory", type: asset, book: dirty }
   - { code: D1200_sites, name: "Sites", type: asset, book: dirty }
   - { code: D1300_distributor_receivables, name: "Receivables from distributors", type: asset, book: dirty }

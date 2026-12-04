@@ -1,4 +1,4 @@
-# Route method categories (spec section 8.1). Every stat is an abstract rating from 1 (lowest)
+# Route method categories (spec section 8.1) and, from PL-M3c, the route catalogue. Every stat is an abstract rating from 1 (lowest)
 # to 5 (highest), a balance-tuned fiction (PL-0008 sections 1 and 2): no real capacity, cost,
 # time or seizure figure stands behind any of them, so every rating is [A]. "transit_time" 5
 # is slowest. Ids, keys and names are labels and carry no tag.
@@ -10,3 +10,21 @@ methods:
   - { id: 5, key: mail_and_parcel, name: Mail and parcel, carries: [product], capacity: 1, cost: 1, transit_time: 2, heat: 2, seizure_risk: 3 }  # [A]
   - { id: 6, key: air, name: Air, carries: [product], capacity: 2, cost: 4, transit_time: 1, heat: 4, seizure_risk: 4 }  # [A]
   - { id: 7, key: cash_smuggling, name: Cash smuggling, carries: [cash], capacity: 2, cost: 2, transit_time: 2, heat: 3, seizure_risk: 3 }  # [A]
+
+# The v1 route catalogue (PL-M3c; Reece's decisions 1 and 2, 2026-12-04). A route is a named
+# path along the edges of plazas.yaml, from a producing-region plaza (its head) to a plaza of
+# the US Southwest market, using one method category throughout; the method's ratings stand
+# for the whole route. Names are geography and the method only (PL-0008 section 1). `cash`:
+# the route brings dirty cash home along its path reversed (only a method that carries cash).
+# `direct`: only the two end plazas count (air). Maritime and semi-submersible have no v1
+# route: the map has no port pair (PL-M14's corridors). Every choice of path is design [A].
+routes:
+  - { id: 1, key: hwy15_nogales, name: "Highway 15 to Nogales", method: cross_border_trucking, path: [culiacan, highway_15_sinaloa, los_mochis, highway_15_sonora, ciudad_obregon, hermosillo, nogales, interstate_19, tucson], cash: true, direct: false }  # [A]
+  - { id: 2, key: nogales_tunnel, name: "Nogales tunnel", method: tunnel, path: [culiacan, highway_15_sinaloa, los_mochis, highway_15_sonora, ciudad_obregon, hermosillo, nogales, interstate_19, tucson], cash: false, direct: false }  # [A]
+  - { id: 3, key: sonora_yuma, name: "Sonora to Yuma", method: cross_border_trucking, path: [culiacan, highway_15_sinaloa, los_mochis, highway_15_sonora, ciudad_obregon, hermosillo, san_luis, yuma], cash: true, direct: false }  # [A]
+  - { id: 4, key: agua_prieta_el_paso, name: "Agua Prieta to El Paso", method: cross_border_trucking, path: [culiacan, highway_15_sinaloa, los_mochis, highway_15_sonora, ciudad_obregon, hermosillo, agua_prieta, interstate_10, el_paso], cash: true, direct: false }  # [A]
+  - { id: 5, key: sierra_juarez, name: "Sierra to Juárez", method: cross_border_trucking, path: [sierra_sinaloa, sierra_chihuahua, chihuahua, ciudad_juarez, el_paso], cash: true, direct: false }  # [A]
+  - { id: 6, key: juarez_tunnel, name: "Juárez tunnel", method: tunnel, path: [sierra_sinaloa, sierra_chihuahua, chihuahua, ciudad_juarez, el_paso], cash: false, direct: false }  # [A]
+  - { id: 7, key: parcels_phoenix, name: "Parcels to Phoenix", method: mail_and_parcel, path: [culiacan, highway_15_sinaloa, los_mochis, highway_15_sonora, ciudad_obregon, hermosillo, nogales, interstate_19, tucson, phoenix_east], cash: false, direct: false }  # [A]
+  - { id: 8, key: air_phoenix, name: "Air to Phoenix", method: air, path: [culiacan, phoenix_west], cash: false, direct: true }  # [A]
+  - { id: 9, key: cash_run_tucson, name: "Cash run, Tucson to Culiacán", method: cash_smuggling, path: [culiacan, highway_15_sinaloa, los_mochis, highway_15_sonora, ciudad_obregon, hermosillo, nogales, interstate_19, tucson], cash: true, direct: false }  # [A]

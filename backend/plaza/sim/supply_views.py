@@ -21,6 +21,7 @@ from simcore.state import CoreState
 
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import SiteNotFoundError, SupplyRuleError
+from plaza.sim.logistics_state import Logistics
 from plaza.sim.structure import active_units, org_view
 from plaza.sim.supply import (
     CREW_HUNDREDTHS,
@@ -35,7 +36,6 @@ from plaza.sim.supply import (
     product_of,
     quality_ceiling_bp,
     tier_of,
-    transit_cents_per_lot,
     unit_cost_cents,
     unlocked,
     ym,
@@ -630,8 +630,9 @@ def explain_margin(
     state: CoreState, data: GameData, market_key: str, product_key: str
 ) -> SupplyExplain:
     """Last month's margin a lot: the price a lot (reference x quality factor x what the
-    player's share leaves) less supply, running cost and transit a lot. Supply and running
-    cost a lot are the month's at every site making the product over the lots they made."""
+    player's share leaves) less supply, running cost and the month's haul and tolls a lot
+    shipped (PL-M3c). Supply and running cost a lot are the month's at every site making the
+    product over the lots they made."""
     market = data.markets.market(market_key)
     product = data.products.product(product_key)
     if market is None or product is None:
@@ -646,15 +647,14 @@ def explain_margin(
     made = sum(s.last_output_lots for s in sites)
     supply_per = sum(s.last_supply_cents for s in sites) // made if made else 0
     running_per = sum(s.last_running_cents for s in sites) // made if made else 0
-    transit_per = transit_cents_per_lot(data, product)
+    shipped, carried = state.sub(Logistics).month.shipped(product.key)
+    transit_per = carried // shipped if shipped else 0  # PL-M3c: this month's haul and tolls
     margin = terms.price_cents - supply_per - running_per - transit_per
     lines = (
         SupplyExplainLine("Price a lot", terms.price_cents, "cents"),
         SupplyExplainLine("Supply a lot", supply_per, "cents"),
         SupplyExplainLine("Running cost a lot", running_per, "cents"),
-        SupplyExplainLine(
-            f"Transit a lot (bulk {product.bulk}, until routes)", transit_per, "cents"
-        ),
+        SupplyExplainLine("Haul and tolls a lot shipped", transit_per, "cents"),
     )
     notes = (
         SupplyExplainLine("Reference price", terms.ref_cents, "cents"),

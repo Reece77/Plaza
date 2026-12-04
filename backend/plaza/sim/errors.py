@@ -75,3 +75,16 @@ class SupplyRuleError(SimError):
     (PL-M3b)."""
 
     code = "supply_rule"
+
+
+class RouteNotFoundError(NotFoundError):
+    """No route with that id in the catalogue, or not open (PL-M3c)."""
+
+    code = "route_not_found"
+
+
+class LogisticsRuleError(SimError):
+    """A route action breaks a rule: closing a route with cargo or cash in transit, a crew
+    that already works a site, cash on a method that cannot carry it (PL-M3c)."""
+
+    code = "logistics_rule"

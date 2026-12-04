@@ -23,6 +23,7 @@ from plaza.sim.errors import (
     UnknownDifficultyError,
     UnknownScenarioError,
 )
+from plaza.sim.logistics import start_logistics
 from plaza.sim.members import starting_members
 from plaza.sim.recruitment import start_recruitment
 from plaza.sim.state import GAME, PLAYER_ORG_ID, Organisation, SaveInfo, new_state
@@ -98,6 +99,7 @@ def new_game(
     state = state.with_sub(start_territory(data, meta.start_turn))  # PL-M3a: the start plaza
     # PL-M3b: the suppliers and the starting site (Reece's decisions 3 and 7)
     state = state.with_sub(start_supply(state, rng_factory(meta.master_seed), data))
+    state = state.with_sub(start_logistics(data, meta.start_turn))  # PL-M3c: the start route
     stake = LedgerEntry.transfer(
         turn=meta.start_turn,
         entity_id=PLAYER_ORG_ID,
