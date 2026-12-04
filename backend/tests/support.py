@@ -58,7 +58,7 @@ def play(
         ironman=False,
         data=data,
     )
-    balances = apply_entries({}, game.ledger_entries, chart(data.balance))
+    balances = apply_entries({}, game.ledger_entries, chart(data))
     state = game.state if start is None else start(game.state)
     rng, results = rng_factory(seed), []
     for _ in range(turns):
@@ -108,10 +108,27 @@ def with_extra_members(state: CoreState, count: int, rank: str | None = None) ->
     return state.with_sub(Members(tuple(people), tuple(jobs), tuple(reveals)))
 
 
+def opening_balances(data: GameData) -> dict[tuple[int, str, str], int]:
+    """A new game's ledger: the dirty stake, its only opening entry."""
+    stake = new_game(
+        name="o",
+        master_seed=0,
+        org_name="The Organisation",
+        leader_name="The Leader",
+        background="smuggler",
+        scenario_id=data.scenarios.default_scenario,
+        difficulty=data.scenarios.default_difficulty,
+        ironman=False,
+        data=data,
+    ).ledger_entries
+    return dict(apply_entries({}, stake, chart(data)))
+
+
 def play_from(state: CoreState, data: GameData, turns: int) -> CoreState:
-    """The pure sim from a given state (empty balances; no ledger in play), `turns` months."""
+    """The pure sim from a given state, `turns` months, from a new game's ledger (the dirty
+    stake): since PL-M4 payroll is gated on dirty cash, so an empty ledger would miss pay."""
     rng = rng_factory(state.meta.master_seed)
-    balances: dict[tuple[int, str, str], int] = {}
+    balances = opening_balances(data)
     for _ in range(turns):
         result = advance_turn(state, Decisions(), rng, data, balances)
         state, balances = result.new_state, dict(result.balances)
@@ -143,7 +160,7 @@ class Game:
         self.data = data
         self.rng = rng_factory(seed)
         self.state = game.state
-        self.balances = apply_entries({}, game.ledger_entries, chart(data.balance))
+        self.balances = apply_entries({}, game.ledger_entries, chart(data))
         self.seq = 0
         self.results: list[TurnResult] = []
         self.action_log: list[object] = []
@@ -152,9 +169,16 @@ class Game:
         from plaza.sim.actions import apply_action
 
         self.seq += 1
-        out = apply_action(self.state, action, self.data, self.rng, self.seq)  # type: ignore[arg-type]
+        out = apply_action(
+            self.state,
+            action,
+            self.data,
+            self.rng,
+            self.seq,
+            balances=self.balances,  # type: ignore[arg-type]
+        )
         self.state = out.state
-        self.balances = apply_entries(self.balances, out.entries, chart(self.data.balance))
+        self.balances = apply_entries(self.balances, out.entries, chart(self.data))
         self.action_log.append(out)
         return out
 

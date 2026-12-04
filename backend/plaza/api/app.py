@@ -29,16 +29,22 @@ from simcore_db.turns import SaveBusyError
 from simcore_llm.settings import month_spend, reset_date, save_settings
 
 from plaza import loader
-from plaza.api import org_routes, supply_routes, territory_routes
+from plaza.api import books_routes, org_routes, supply_routes, territory_routes
 from plaza.api.recruitment_api import add_recruitment_routes
 from plaza.config import get_settings
 from plaza.db import saves
 from plaza.llm.kinds import llm_settings
 from plaza.sim.books import CLEAN_CASH, DIRTY_CASH, cash
+from plaza.sim.books_state import Books
+from plaza.sim.books_views import books_view
 from plaza.sim.errors import (
+    BooksRuleError,
+    FinancierNotFoundError,
+    FrontNotFoundError,
     GameOverError,
     InvalidLeaderAgeError,
     InvalidSaveNameError,
+    LoanNotFoundError,
     PersonNotFoundError,
     PlazaNotFoundError,
     SaveExistsError,
@@ -51,6 +57,7 @@ from plaza.sim.errors import (
     UnknownKpiError,
     UnknownScenarioError,
 )
+from plaza.sim.fronts import front_type
 from plaza.sim.interfaces import CLEAN_CASH_KPI, DIRTY_CASH_KPI
 from plaza.sim.member_views import (
     AttrRangeView,
@@ -87,6 +94,10 @@ _STATUS: dict[type[SimError], int] = {
     UnknownPersonError: 404,
     UnknownUnitError: 404,  # PL-M2
     UnknownSeatError: 404,
+    FrontNotFoundError: 404,  # PL-M4
+    FinancierNotFoundError: 404,
+    LoanNotFoundError: 404,
+    BooksRuleError: 400,
 }
 _KPI_ACCOUNTS = {DIRTY_CASH_KPI: DIRTY_CASH, CLEAN_CASH_KPI: CLEAN_CASH}
 
@@ -158,6 +169,9 @@ class StateOut(BaseModel):
     lots_sold: int  # PL-M3b: last month's lots sold, all markets
     sales_cents: int  # PL-M3b: last month's sales
     margin_cents: int  # PL-M3b: last month's sales less supply, site running costs and transit
+    laundered_cents: int  # PL-M4: dirty cash the fronts took last month
+    capacity_used_bp: int  # PL-M4: of the fronts' ceilings last month
+    debt_cents: int  # PL-M4: owed to financiers
     status: Literal["active", "campaign_complete"]
 
 
@@ -252,6 +266,7 @@ class MapPlazaOut(BaseModel):
     unit_ids: list[int]
     members: int
     site_ids: list[int]  # PL-M3b: the organisation's sites here
+    fronts: list[str]  # PL-M4: the organisation's fronts here, by type and id
     can_claim: bool
     months_to_held_lo: int | None
     months_to_held_hi: int | None
@@ -295,6 +310,7 @@ def _state(slug: str) -> StateOut:
     status = state.meta.status
     territory = TerritoryKpis().kpis(state, org.id)  # PL-M3a
     supply = state.sub(Supply)  # PL-M3b: the last month played
+    books = books_view(state, loader.game_data(), balances, state.turn - 1)  # PL-M4
     month = max((m.turn for m in supply.markets), default=-1)
     worked = [x for x in supply.sites if x.last_turn == month]
     sales = sum(m.revenue_cents for m in supply.markets if m.turn == month)
@@ -323,6 +339,9 @@ def _state(slug: str) -> StateOut:
         margin_cents=sales
         - sum(x.last_supply_cents + x.last_running_cents for x in worked)
         - sum(m.transit_cents for m in supply.markets if m.turn == month),
+        laundered_cents=books.laundered_cents,  # PL-M4
+        capacity_used_bp=books.capacity_used_bp,
+        debt_cents=books.debt_cents,
         status="campaign_complete" if status == "campaign_complete" else "active",
     )
 
@@ -366,6 +385,11 @@ def _map(state: CoreState) -> MapOut:
                 unit_ids=list(v.unit_ids),
                 members=v.members,
                 site_ids=[x.id for x in state.sub(Supply).sites_at(p.id)],
+                fronts=[
+                    f"{front_type(data, f.type).name} {f.id}"
+                    for f in state.sub(Books).fronts
+                    if f.plaza_id == p.id
+                ],
                 can_claim=v.can_claim,
                 months_to_held_lo=lo,
                 months_to_held_hi=hi,
@@ -605,6 +629,7 @@ def create_app() -> FastAPI:
     app.include_router(org_routes.register(errors))  # PL-M2: Organisation
     app.include_router(territory_routes.register(errors))  # PL-M3a: Territory
     app.include_router(supply_routes.register(errors))  # PL-M3b: supply chain, sites, markets
+    app.include_router(books_routes.register(errors))  # PL-M4: the two books
 
     @app.get("/api/settings/llm", response_model=LlmSettingsOut, operation_id="getLlmSettings")
     def get_llm() -> LlmSettingsOut:

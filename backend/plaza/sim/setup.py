@@ -5,7 +5,8 @@ equity, both in the dirty book), an empty clean book, and its members: the leade
 breakaway crew (PL-M1a; `plaza.sim.members`), paid at the match policy with starting morale
 (PL-M1b; `plaza.sim.recruitment`). It holds the start plaza; the other plazas are
 unaligned (PL-M3a; `plaza.sim.territory`). Its suppliers are generated and a makeshift field
-is open in the home plaza, worked by the root (PL-M3b; `plaza.sim.supply`).
+is open in the home plaza, worked by the root (PL-M3b; `plaza.sim.supply`). Its financiers
+are generated, and the Accountant starts with a front (PL-M4; `plaza.sim.books_month`).
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from simcore.kernel.rng import check_seed
 from simcore.state import CoreState, SaveMeta
 
 from plaza.sim.books import DIRTY, DIRTY_CASH, DIRTY_EQUITY, check_declared
+from plaza.sim.books_month import start_books
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import (
     UnknownBackgroundError,
@@ -98,6 +100,8 @@ def new_game(
     state = state.with_sub(start_territory(data, meta.start_turn))  # PL-M3a: the start plaza
     # PL-M3b: the suppliers and the starting site (Reece's decisions 3 and 7)
     state = state.with_sub(start_supply(state, rng_factory(meta.master_seed), data))
+    # PL-M4: the financiers and the Accountant's front (Reece's decisions 4 and 8)
+    state = state.with_sub(start_books(state, rng_factory(meta.master_seed), data))
     stake = LedgerEntry.transfer(
         turn=meta.start_turn,
         entity_id=PLAYER_ORG_ID,

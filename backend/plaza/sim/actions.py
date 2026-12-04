@@ -32,12 +32,16 @@ from simcore.hiring import actions as core
 from simcore.hiring.context import SearchRequest
 from simcore.hiring.models import PolicyMode
 from simcore.kernel.calendar import MONTHS_PER_YEAR
-from simcore.kernel.errors import InvalidActionError, UnknownCandidateError, UnknownPersonError
-from simcore.kernel.ledger import LedgerEntry
+from simcore.kernel.errors import InvalidActionError, UnknownCandidateError
+from simcore.kernel.ledger import LedgerBalances, LedgerEntry
 from simcore.kernel.log import LogItem
 from simcore.kernel.rng import RngFactory
 from simcore.state import CoreState
 
+from plaza.sim.books import chart
+from plaza.sim.books_actions import BOOKS_ACTION_TYPES, BooksAction, Money
+from plaza.sim.books_actions import REGISTRY as BOOKS_ACTIONS
+from plaza.sim.books_actions import apply_action as apply_books_action
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import GameOverError
 from plaza.sim.members import LEADER_ID
@@ -141,6 +145,7 @@ type Action = (
     | OrgAction  # PL-M2
     | TerritoryAction  # PL-M3a
     | SupplyAction  # PL-M3b
+    | BooksAction  # PL-M4
 )
 
 ACTION_KINDS: Final = (
@@ -156,6 +161,7 @@ ACTION_KINDS: Final = (
     *ORG_ACTIONS.kinds,  # PL-M2
     *TERRITORY_ACTIONS.kinds,  # PL-M3a
     *SUPPLY_ACTIONS.kinds,  # PL-M3b
+    *BOOKS_ACTIONS.kinds,  # PL-M4
 )
 
 
@@ -183,10 +189,11 @@ def apply_action(
     rng: RngFactory,
     seq: int,
     dirty_cash: int = 0,
+    balances: LedgerBalances | None = None,
 ) -> ActionResult:
     """Apply one action now. Pure: the same state, action, data, seed, sequence number and
     dirty cash always give the same result. `dirty_cash` is the balance a site's setup is
-    paid from (PL-M3b)."""
+    paid from (PL-M3b). `balances` are the ledger's, which the books actions read (PL-M4)."""
     if not is_active(state):
         raise GameOverError("the campaign has ended")
     if isinstance(action, ORG_ACTION_TYPES):  # PL-M2: structure and seats
@@ -199,6 +206,10 @@ def apply_action(
     if isinstance(action, SUPPLY_ACTION_TYPES):  # PL-M3b: sites and sales
         changed, entries, items = apply_supply_action(state, action, data, dirty_cash)
         return ActionResult(changed, entries, items)
+    if isinstance(action, BOOKS_ACTION_TYPES):  # PL-M4: fronts, loans, the leader's account
+        money = Money({} if balances is None else balances, chart(data))
+        changed, entries, items = apply_books_action(state, action, data, money)
+        return ActionResult(changed, entries, items)
     ctx = PlazaRecruiting(data)
     h = holder_of(state)
 
@@ -207,14 +218,7 @@ def apply_action(
 
     match action:
         case OpenSearch():
-            channel = ctx.channel_terms(action.channel)
-            sponsor = h.employment_of(action.sponsor_id)
-            if sponsor is None or sponsor.status != "active":
-                raise UnknownPersonError(f"person {action.sponsor_id} is not an active member")
-            if channel.role is not None and h.person(action.sponsor_id).role != channel.role:
-                raise InvalidActionError(
-                    f"only a {ctx.role_label(channel.role).lower()} can work that channel"
-                )
+            # The sponsor check is `PlazaRecruiting.check_search`'s (sim-core 0.5's actor_id).
             request = SearchRequest(role=action.role, channel=action.channel, place=action.region)
             out = core.open_search(h, ctx, action.sponsor_id, request, {})
         case CloseSearch():

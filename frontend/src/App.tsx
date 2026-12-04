@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router';
+import { BooksScreen } from './screens/BooksScreen';
 import { GameLayout } from './screens/GameLayout';
 import { MainMenu } from './screens/MainMenu';
 import { MarketsScreen } from './screens/MarketsScreen';
@@ -32,6 +33,7 @@ export default function App() {
           <Route path="supply" element={<SupplyChainScreen />} />
           <Route path="sites" element={<SitesScreen />} />
           <Route path="markets" element={<MarketsScreen />} />
+          <Route path="books" element={<BooksScreen />} />
         </Route>
       </Routes>
     </BrowserRouter>

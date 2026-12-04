@@ -55,7 +55,10 @@ def test_full_campaign_ends_in_december_2035_and_reloads_cold(
     running = balances[(1, "D5800_site_running", "USD")]
     transit = balances[(1, "D5200_logistics", "USD")]
     assert sold > 0 and bought > 0 and running > 0 and transit > 0
-    expected = stake - paid + taxed + sold - bought - running - transit
+    # PL-M4: theft of dirty cash held above the floor, and any pay owed (paid out of nothing)
+    lost = balances.get((1, "D5500_losses", "USD"), 0)
+    owed = -balances.get((1, "D2200_pay_owed", "USD"), 0)
+    expected = stake - paid + taxed + sold - bought - running - transit - lost + owed
     assert balances[(1, DIRTY_CASH, "USD")] == expected
     with pytest.raises(GameOverError):
         saves.run_turn(path, data)

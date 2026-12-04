@@ -11,12 +11,12 @@ from simcore.kernel.errors import BookError, UnbalancedEntryError
 from simcore.kernel.ledger import LedgerEntry, LedgerLine, apply_entries, bridge_transfer
 
 from plaza.loader import load_game_data
-from plaza.sim.books import CLEAN, DIRTY, LAUNDER, chart, check_declared, totals_by_type
+from plaza.sim.books import CLEAN, DIRTY, chart, check_declared, is_laundering, totals_by_type
 from plaza.sim.data_models import GameData
 from tests.conftest import DATA_DIR
 
 DATA: GameData = load_game_data(DATA_DIR)
-CHART = chart(DATA.balance)
+CHART = chart(DATA)
 ORG = 1
 CODES = {
     book: [a.code for a in DATA.accounts.accounts if a.book == book] for book in (DIRTY, CLEAN)
@@ -75,10 +75,22 @@ def test_an_unbalanced_entry_is_refused(amount: int) -> None:
         )
 
 
-@given(amount=amounts)
-def test_the_bridge_is_two_linked_single_book_entries(amount: int) -> None:
+BRIDGES = tuple(t.bridge for t in DATA.front_types.types)  # PL-M4: one per front type
+
+
+def test_every_declared_bridge_is_a_laundering_bridge() -> None:
+    """Only laundering crosses the books (ADR PL-0003 section 1): one bridge per front type
+    (Reece's decision 2), with the type's leakage."""
+    assert {b.code for b in CHART.bridges} == set(BRIDGES)
+    assert all(is_laundering(b.code) for b in CHART.bridges)
+    leak = {t.bridge: t.leakage_bp for t in DATA.front_types.types}
+    assert all(b.leakage_bp == leak[b.code] for b in CHART.bridges)
+
+
+@given(amount=amounts, code=st.sampled_from(BRIDGES))
+def test_the_bridge_is_two_linked_single_book_entries(amount: int, code: str) -> None:
     t = bridge_transfer(
-        CHART, LAUNDER, turn=0, entity_id=ORG, memo="launder", amount=amount, link="l-1"
+        CHART, code, turn=0, entity_id=ORG, memo="launder", amount=amount, link="l-1"
     )
     assert t.sent.book == DIRTY and (t.received.book or CLEAN) == CLEAN
     assert t.sent.link == t.received.link == "l-1"
@@ -95,7 +107,7 @@ def test_the_bridge_is_two_linked_single_book_entries(amount: int) -> None:
 def test_both_books_balance_every_month(data: st.DataObject, months: int) -> None:
     """A random history of single-book entries and bridges: after every month each book still
     satisfies the accounting equation, and the only entries that move value between books
-    are the linked pairs of the declared bridge."""
+    are the linked pairs of a declared laundering bridge."""
     balances: dict[tuple[int, str, str], int] = {}
     for turn in range(months):
         entries: list[LedgerEntry] = []
@@ -104,7 +116,7 @@ def test_both_books_balance_every_month(data: st.DataObject, months: int) -> Non
         if data.draw(st.booleans()):
             t = bridge_transfer(
                 CHART,
-                LAUNDER,
+                data.draw(st.sampled_from(BRIDGES)),
                 turn=turn,
                 entity_id=ORG,
                 memo="launder",

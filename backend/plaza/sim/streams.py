@@ -32,7 +32,7 @@ OWN_ROWS: Final[Mapping[str, int]] = MappingProxyType(
         "agency": 25,  # (agency_id, year): budget, priorities and target choice (PL-M5)
         "case": 26,  # (case_id,): a case's stage progress and outcome (PL-M5)
         "informant": 27,  # (person_id,): recruitment by the agency and reveal (PL-M5)
-        "laundering": 28,  # (front_id,): leakage and audit draws (PL-M4)
+        "laundering": 28,  # (front_id,): lawful revenue noise and audit draws (PL-M4; Reece)
         "rival_org": 29,  # (*rival_key,): a rival organisation's month (PL-M7)
         "war": 30,  # (war_id,): conflict resolution draws, PL-0010 (PL-M7)
         "supplier": 31,  # (supplier_id,): delivery and betrayal draws (PL-M3b)
@@ -43,6 +43,8 @@ OWN_ROWS: Final[Mapping[str, int]] = MappingProxyType(
         "policy": 36,  # (year,): seeded policy and enforcement shocks after 2025 (v2)
         "strain": 37,  # (person_id,): a member's starting strain (PL-M1a; Reece, 2026-12-01)
         "seat_act": 38,  # (seat_index, entity_id, slot): a seat holder's month (PL-M2; Reece)
+        "theft": 39,  # (entity_id,): theft of dirty cash held in quantity (PL-M4; Reece)
+        "financier": 40,  # (financier_id,): generated financiers at New game (PL-M4; Reece)
     }
 )
 

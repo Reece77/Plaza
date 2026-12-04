@@ -1260,6 +1260,396 @@
         }
       }
     },
+    "/api/saves/{slug}/books": {
+      "get": {
+        "summary": "Get Books",
+        "description": "Both books side by side, fronts, laundering capacity and its use, financiers and\ntheir records, loans, pay owed and the leader's account.",
+        "operationId": "getBooks",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BooksOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/books/explain/account/{code}": {
+      "get": {
+        "summary": "Explain Account",
+        "description": "Any declared account's balance: every line posted to it, oldest first.",
+        "operationId": "explainAccount",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountExplainOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/books/fronts/{front_id}/explain/{what}": {
+      "get": {
+        "summary": "Explain Front",
+        "description": "Explain a front's last month: its laundering or its exposure.",
+        "operationId": "explainFront",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "front_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Front Id"
+            }
+          },
+          {
+            "name": "what",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "laundering",
+                "exposure"
+              ],
+              "type": "string",
+              "title": "What"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BooksExplainOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/books/loans/{loan_id}/explain": {
+      "get": {
+        "summary": "Explain Loan",
+        "description": "Explain a loan's last instalment and its financier's record.",
+        "operationId": "explainLoan",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "loan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Loan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BooksExplainOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/books/pay-owed/explain": {
+      "get": {
+        "summary": "Explain Owed",
+        "description": "Pay owed, by member.",
+        "operationId": "explainPayOwed",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BooksExplainOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/llm": {
       "get": {
         "summary": "Get Llm",
@@ -1665,6 +2055,27 @@
                   },
                   {
                     "$ref": "#/components/schemas/SetSellCapIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BuyFrontIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SellFrontIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetLaunderingIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PayLeaderIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PayBackIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BorrowIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RepayIn"
                   }
                 ],
                 "discriminator": {
@@ -1700,7 +2111,14 @@
                     "close_site": "#/components/schemas/CloseSiteIn",
                     "assign_site_crew": "#/components/schemas/AssignSiteCrewIn",
                     "set_site_plan": "#/components/schemas/SetSitePlanIn",
-                    "set_sell_cap": "#/components/schemas/SetSellCapIn"
+                    "set_sell_cap": "#/components/schemas/SetSellCapIn",
+                    "buy_front": "#/components/schemas/BuyFrontIn",
+                    "sell_front": "#/components/schemas/SellFrontIn",
+                    "set_laundering": "#/components/schemas/SetLaunderingIn",
+                    "pay_leader": "#/components/schemas/PayLeaderIn",
+                    "pay_back": "#/components/schemas/PayBackIn",
+                    "borrow": "#/components/schemas/BorrowIn",
+                    "repay": "#/components/schemas/RepayIn"
                   }
                 },
                 "title": "Body"
@@ -1765,6 +2183,98 @@
   },
   "components": {
     "schemas": {
+      "AccountExplainOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "book": {
+            "type": "string",
+            "title": "Book"
+          },
+          "total_cents": {
+            "type": "integer",
+            "title": "Total Cents"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/AccountLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "book",
+          "total_cents",
+          "lines"
+        ],
+        "title": "AccountExplainOut"
+      },
+      "AccountLineOut": {
+        "properties": {
+          "turn": {
+            "type": "integer",
+            "title": "Turn"
+          },
+          "date_label": {
+            "type": "string",
+            "title": "Date Label"
+          },
+          "memo": {
+            "type": "string",
+            "title": "Memo"
+          },
+          "amount_cents": {
+            "type": "integer",
+            "title": "Amount Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "turn",
+          "date_label",
+          "memo",
+          "amount_cents"
+        ],
+        "title": "AccountLineOut"
+      },
+      "AccountOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "balance_cents": {
+            "type": "integer",
+            "title": "Balance Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "type",
+          "balance_cents"
+        ],
+        "title": "AccountOut"
+      },
       "ActionOut": {
         "properties": {
           "messages": {
@@ -1901,6 +2411,298 @@
         "title": "AttrRangeOut",
         "description": "One attribute as the organisation sees it: an integer range on 1-20."
       },
+      "BookOut": {
+        "properties": {
+          "book": {
+            "type": "string",
+            "enum": [
+              "dirty",
+              "clean"
+            ],
+            "title": "Book"
+          },
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/AccountOut"
+            },
+            "type": "array",
+            "title": "Accounts"
+          },
+          "cash_cents": {
+            "type": "integer",
+            "title": "Cash Cents"
+          },
+          "type_totals": {
+            "items": {
+              "$ref": "#/components/schemas/TypeTotalOut"
+            },
+            "type": "array",
+            "title": "Type Totals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "book",
+          "accounts",
+          "cash_cents",
+          "type_totals"
+        ],
+        "title": "BookOut"
+      },
+      "BooksExplainLineOut": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "integer",
+            "title": "Value"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/plaza__api__books_routes__Unit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "value",
+          "unit"
+        ],
+        "title": "BooksExplainLineOut"
+      },
+      "BooksExplainOut": {
+        "properties": {
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "laundering",
+              "exposure",
+              "instalment",
+              "pay_owed"
+            ],
+            "title": "Kind"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/plaza__api__books_routes__Unit"
+          },
+          "how": {
+            "type": "string",
+            "enum": [
+              "add",
+              "subtract"
+            ],
+            "title": "How"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/BooksExplainLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/BooksExplainLineOut"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "subject",
+          "kind",
+          "total",
+          "unit",
+          "how",
+          "lines",
+          "notes"
+        ],
+        "title": "BooksExplainOut"
+      },
+      "BooksOut": {
+        "properties": {
+          "date_label": {
+            "type": "string",
+            "title": "Date Label"
+          },
+          "dirty": {
+            "$ref": "#/components/schemas/BookOut"
+          },
+          "clean": {
+            "$ref": "#/components/schemas/BookOut"
+          },
+          "leader_account_cents": {
+            "type": "integer",
+            "title": "Leader Account Cents"
+          },
+          "fronts": {
+            "items": {
+              "$ref": "#/components/schemas/FrontOut"
+            },
+            "type": "array",
+            "title": "Fronts"
+          },
+          "front_types": {
+            "items": {
+              "$ref": "#/components/schemas/FrontTypeOut"
+            },
+            "type": "array",
+            "title": "Front Types"
+          },
+          "laundered_cents": {
+            "type": "integer",
+            "title": "Laundered Cents"
+          },
+          "capacity_cents": {
+            "type": "integer",
+            "title": "Capacity Cents"
+          },
+          "capacity_used_bp": {
+            "type": "integer",
+            "title": "Capacity Used Bp"
+          },
+          "fees_and_leakage_cents": {
+            "type": "integer",
+            "title": "Fees And Leakage Cents"
+          },
+          "financiers": {
+            "items": {
+              "$ref": "#/components/schemas/FinancierOut"
+            },
+            "type": "array",
+            "title": "Financiers"
+          },
+          "loans": {
+            "items": {
+              "$ref": "#/components/schemas/LoanOut"
+            },
+            "type": "array",
+            "title": "Loans"
+          },
+          "debt_cents": {
+            "type": "integer",
+            "title": "Debt Cents"
+          },
+          "pay_owed": {
+            "items": {
+              "$ref": "#/components/schemas/PayOwedOut"
+            },
+            "type": "array",
+            "title": "Pay Owed"
+          },
+          "pay_owed_cents": {
+            "type": "integer",
+            "title": "Pay Owed Cents"
+          },
+          "theft_chance_bp": {
+            "type": "integer",
+            "title": "Theft Chance Bp"
+          },
+          "last_theft_cents": {
+            "type": "integer",
+            "title": "Last Theft Cents"
+          },
+          "months_of_cash_tenths": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Months Of Cash Tenths"
+          },
+          "court_records": {
+            "items": {
+              "$ref": "#/components/schemas/CourtRecordOut"
+            },
+            "type": "array",
+            "title": "Court Records"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date_label",
+          "dirty",
+          "clean",
+          "leader_account_cents",
+          "fronts",
+          "front_types",
+          "laundered_cents",
+          "capacity_cents",
+          "capacity_used_bp",
+          "fees_and_leakage_cents",
+          "financiers",
+          "loans",
+          "debt_cents",
+          "pay_owed",
+          "pay_owed_cents",
+          "theft_chance_bp",
+          "last_theft_cents",
+          "months_of_cash_tenths",
+          "court_records"
+        ],
+        "title": "BooksOut"
+      },
+      "BorrowIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "borrow",
+            "title": "Kind"
+          },
+          "financier_id": {
+            "type": "integer",
+            "title": "Financier Id"
+          },
+          "amount_cents": {
+            "type": "integer",
+            "title": "Amount Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "financier_id",
+          "amount_cents"
+        ],
+        "title": "BorrowIn"
+      },
+      "BuyFrontIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "buy_front",
+            "title": "Kind"
+          },
+          "front_type": {
+            "type": "string",
+            "title": "Front Type"
+          },
+          "plaza_id": {
+            "type": "integer",
+            "title": "Plaza Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "front_type",
+          "plaza_id"
+        ],
+        "title": "BuyFrontIn"
+      },
       "ChangeRoleIn": {
         "properties": {
           "kind": {
@@ -2000,6 +2802,39 @@
           "site_id"
         ],
         "title": "CloseSiteIn"
+      },
+      "CourtRecordOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "date_label": {
+            "type": "string",
+            "title": "Date Label"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "target": {
+            "type": "integer",
+            "title": "Target"
+          },
+          "amount_cents": {
+            "type": "integer",
+            "title": "Amount Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "date_label",
+          "kind",
+          "target",
+          "amount_cents"
+        ],
+        "title": "CourtRecordOut"
       },
       "CreateUnitIn": {
         "properties": {
@@ -2200,6 +3035,86 @@
         ],
         "title": "FamilyNodeOut"
       },
+      "FinancierOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "rate_bp": {
+            "type": "integer",
+            "title": "Rate Bp"
+          },
+          "limit_cents": {
+            "type": "integer",
+            "title": "Limit Cents"
+          },
+          "term_months": {
+            "type": "integer",
+            "title": "Term Months"
+          },
+          "owed_cents": {
+            "type": "integer",
+            "title": "Owed Cents"
+          },
+          "room_cents": {
+            "type": "integer",
+            "title": "Room Cents"
+          },
+          "will_lend": {
+            "type": "boolean",
+            "title": "Will Lend"
+          },
+          "loans_made": {
+            "type": "integer",
+            "title": "Loans Made"
+          },
+          "loans_repaid": {
+            "type": "integer",
+            "title": "Loans Repaid"
+          },
+          "missed": {
+            "type": "integer",
+            "title": "Missed"
+          },
+          "defaults": {
+            "type": "integer",
+            "title": "Defaults"
+          },
+          "last_default_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Default Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "rate_bp",
+          "limit_cents",
+          "term_months",
+          "owed_cents",
+          "room_cents",
+          "will_lend",
+          "loans_made",
+          "loans_repaid",
+          "missed",
+          "defaults",
+          "last_default_label"
+        ],
+        "title": "FinancierOut"
+      },
       "FitOut": {
         "properties": {
           "person_id": {
@@ -2234,6 +3149,256 @@
           "fit"
         ],
         "title": "FitOut"
+      },
+      "FrontOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "type_name": {
+            "type": "string",
+            "title": "Type Name"
+          },
+          "plaza_id": {
+            "type": "integer",
+            "title": "Plaza Id"
+          },
+          "plaza_name": {
+            "type": "string",
+            "title": "Plaza Name"
+          },
+          "opened_turn": {
+            "type": "integer",
+            "title": "Opened Turn"
+          },
+          "opened_label": {
+            "type": "string",
+            "title": "Opened Label"
+          },
+          "book_value_cents": {
+            "type": "integer",
+            "title": "Book Value Cents"
+          },
+          "planned_cents": {
+            "type": "integer",
+            "title": "Planned Cents"
+          },
+          "max_planned_cents": {
+            "type": "integer",
+            "title": "Max Planned Cents"
+          },
+          "fee_bp": {
+            "type": "integer",
+            "title": "Fee Bp"
+          },
+          "leakage_bp": {
+            "type": "integer",
+            "title": "Leakage Bp"
+          },
+          "frozen": {
+            "type": "boolean",
+            "title": "Frozen"
+          },
+          "frozen_until_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frozen Until Label"
+          },
+          "exposure_bp": {
+            "type": "integer",
+            "title": "Exposure Bp"
+          },
+          "exposure_band": {
+            "type": "string",
+            "enum": [
+              "low",
+              "raised",
+              "high",
+              "severe"
+            ],
+            "title": "Exposure Band"
+          },
+          "worked": {
+            "type": "boolean",
+            "title": "Worked"
+          },
+          "revenue_cents": {
+            "type": "integer",
+            "title": "Revenue Cents"
+          },
+          "costs_cents": {
+            "type": "integer",
+            "title": "Costs Cents"
+          },
+          "plausible_cents": {
+            "type": "integer",
+            "title": "Plausible Cents"
+          },
+          "ceiling_cents": {
+            "type": "integer",
+            "title": "Ceiling Cents"
+          },
+          "taken_cents": {
+            "type": "integer",
+            "title": "Taken Cents"
+          },
+          "fee_cents": {
+            "type": "integer",
+            "title": "Fee Cents"
+          },
+          "leakage_cents": {
+            "type": "integer",
+            "title": "Leakage Cents"
+          },
+          "arrived_cents": {
+            "type": "integer",
+            "title": "Arrived Cents"
+          },
+          "capacity_used_bp": {
+            "type": "integer",
+            "title": "Capacity Used Bp"
+          },
+          "exposure_delta_bp": {
+            "type": "integer",
+            "title": "Exposure Delta Bp"
+          },
+          "audit_chance_bp": {
+            "type": "integer",
+            "title": "Audit Chance Bp"
+          },
+          "audited": {
+            "type": "boolean",
+            "title": "Audited"
+          },
+          "penalty_cents": {
+            "type": "integer",
+            "title": "Penalty Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "type_name",
+          "plaza_id",
+          "plaza_name",
+          "opened_turn",
+          "opened_label",
+          "book_value_cents",
+          "planned_cents",
+          "max_planned_cents",
+          "fee_bp",
+          "leakage_bp",
+          "frozen",
+          "frozen_until_label",
+          "exposure_bp",
+          "exposure_band",
+          "worked",
+          "revenue_cents",
+          "costs_cents",
+          "plausible_cents",
+          "ceiling_cents",
+          "taken_cents",
+          "fee_cents",
+          "leakage_cents",
+          "arrived_cents",
+          "capacity_used_bp",
+          "exposure_delta_bp",
+          "audit_chance_bp",
+          "audited",
+          "penalty_cents"
+        ],
+        "title": "FrontOut"
+      },
+      "FrontTypeOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "price_cents": {
+            "type": "integer",
+            "title": "Price Cents"
+          },
+          "revenue_cents": {
+            "type": "integer",
+            "title": "Revenue Cents"
+          },
+          "plausible_bp": {
+            "type": "integer",
+            "title": "Plausible Bp"
+          },
+          "ceiling_bp": {
+            "type": "integer",
+            "title": "Ceiling Bp"
+          },
+          "fee_bp": {
+            "type": "integer",
+            "title": "Fee Bp"
+          },
+          "leakage_bp": {
+            "type": "integer",
+            "title": "Leakage Bp"
+          },
+          "audit_bp": {
+            "type": "integer",
+            "title": "Audit Bp"
+          },
+          "max_planned_cents": {
+            "type": "integer",
+            "title": "Max Planned Cents"
+          },
+          "zones": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Zones"
+          },
+          "plaza_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Plaza Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "description",
+          "price_cents",
+          "revenue_cents",
+          "plausible_bp",
+          "ceiling_bp",
+          "fee_bp",
+          "leakage_bp",
+          "audit_bp",
+          "max_planned_cents",
+          "zones",
+          "plaza_ids"
+        ],
+        "title": "FrontTypeOut"
       },
       "GraphEdgeOut": {
         "properties": {
@@ -2437,6 +3602,99 @@
           "resets_on"
         ],
         "title": "LlmSettingsOut"
+      },
+      "LoanOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "financier_id": {
+            "type": "integer",
+            "title": "Financier Id"
+          },
+          "financier_name": {
+            "type": "string",
+            "title": "Financier Name"
+          },
+          "opened_label": {
+            "type": "string",
+            "title": "Opened Label"
+          },
+          "principal_cents": {
+            "type": "integer",
+            "title": "Principal Cents"
+          },
+          "outstanding_cents": {
+            "type": "integer",
+            "title": "Outstanding Cents"
+          },
+          "principal_share_cents": {
+            "type": "integer",
+            "title": "Principal Share Cents"
+          },
+          "months_left": {
+            "type": "integer",
+            "title": "Months Left"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "repaid",
+              "defaulted"
+            ],
+            "title": "Status"
+          },
+          "missed_in_row": {
+            "type": "integer",
+            "title": "Missed In Row"
+          },
+          "rate_bp": {
+            "type": "integer",
+            "title": "Rate Bp"
+          },
+          "next_principal_cents": {
+            "type": "integer",
+            "title": "Next Principal Cents"
+          },
+          "next_interest_cents": {
+            "type": "integer",
+            "title": "Next Interest Cents"
+          },
+          "last_principal_cents": {
+            "type": "integer",
+            "title": "Last Principal Cents"
+          },
+          "last_interest_cents": {
+            "type": "integer",
+            "title": "Last Interest Cents"
+          },
+          "last_missed": {
+            "type": "boolean",
+            "title": "Last Missed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "financier_id",
+          "financier_name",
+          "opened_label",
+          "principal_cents",
+          "outstanding_cents",
+          "principal_share_cents",
+          "months_left",
+          "status",
+          "missed_in_row",
+          "rate_bp",
+          "next_principal_cents",
+          "next_interest_cents",
+          "last_principal_cents",
+          "last_interest_cents",
+          "last_missed"
+        ],
+        "title": "LoanOut"
       },
       "MakeOfferIn": {
         "properties": {
@@ -2671,6 +3929,13 @@
             "type": "array",
             "title": "Site Ids"
           },
+          "fronts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fronts"
+          },
           "can_claim": {
             "type": "boolean",
             "title": "Can Claim"
@@ -2723,6 +3988,7 @@
           "unit_ids",
           "members",
           "site_ids",
+          "fronts",
           "can_claim",
           "months_to_held_lo",
           "months_to_held_hi"
@@ -3667,6 +4933,72 @@
         ],
         "title": "OrganisationOut"
       },
+      "PayBackIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "pay_back",
+            "title": "Kind"
+          },
+          "amount_cents": {
+            "type": "integer",
+            "title": "Amount Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "amount_cents"
+        ],
+        "title": "PayBackIn"
+      },
+      "PayLeaderIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "pay_leader",
+            "title": "Kind"
+          },
+          "amount_cents": {
+            "type": "integer",
+            "title": "Amount Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "amount_cents"
+        ],
+        "title": "PayLeaderIn"
+      },
+      "PayOwedOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "owed_cents": {
+            "type": "integer",
+            "title": "Owed Cents"
+          },
+          "months_owed": {
+            "type": "integer",
+            "title": "Months Owed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "name",
+          "owed_cents",
+          "months_owed"
+        ],
+        "title": "PayOwedOut"
+      },
       "PlacementOut": {
         "properties": {
           "person_id": {
@@ -4385,6 +5717,30 @@
         ],
         "title": "RenameUnitIn"
       },
+      "RepayIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "repay",
+            "title": "Kind"
+          },
+          "loan_id": {
+            "type": "integer",
+            "title": "Loan Id"
+          },
+          "amount_cents": {
+            "type": "integer",
+            "title": "Amount Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "loan_id",
+          "amount_cents"
+        ],
+        "title": "RepayIn"
+      },
       "SaveOut": {
         "properties": {
           "slug": {
@@ -4534,6 +5890,25 @@
         ],
         "title": "SeatOut"
       },
+      "SellFrontIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "sell_front",
+            "title": "Kind"
+          },
+          "front_id": {
+            "type": "integer",
+            "title": "Front Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "front_id"
+        ],
+        "title": "SellFrontIn"
+      },
       "SetAuthorityIn": {
         "properties": {
           "kind": {
@@ -4608,6 +5983,30 @@
           "plaza_id"
         ],
         "title": "SetHomePlazaIn"
+      },
+      "SetLaunderingIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "set_laundering",
+            "title": "Kind"
+          },
+          "front_id": {
+            "type": "integer",
+            "title": "Front Id"
+          },
+          "amount_cents": {
+            "type": "integer",
+            "title": "Amount Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "front_id",
+          "amount_cents"
+        ],
+        "title": "SetLaunderingIn"
       },
       "SetPayPolicyIn": {
         "properties": {
@@ -5259,6 +6658,18 @@
             "type": "integer",
             "title": "Margin Cents"
           },
+          "laundered_cents": {
+            "type": "integer",
+            "title": "Laundered Cents"
+          },
+          "capacity_used_bp": {
+            "type": "integer",
+            "title": "Capacity Used Bp"
+          },
+          "debt_cents": {
+            "type": "integer",
+            "title": "Debt Cents"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -5292,6 +6703,9 @@
           "lots_sold",
           "sales_cents",
           "margin_cents",
+          "laundered_cents",
+          "capacity_used_bp",
+          "debt_cents",
           "status"
         ],
         "title": "StateOut"
@@ -5427,7 +6841,7 @@
             "title": "Value"
           },
           "unit": {
-            "$ref": "#/components/schemas/Unit"
+            "$ref": "#/components/schemas/plaza__api__supply_routes__Unit"
           }
         },
         "type": "object",
@@ -5458,7 +6872,7 @@
             "title": "Total"
           },
           "unit": {
-            "$ref": "#/components/schemas/Unit"
+            "$ref": "#/components/schemas/plaza__api__supply_routes__Unit"
           },
           "how": {
             "type": "string",
@@ -5619,14 +7033,23 @@
         ],
         "title": "TierOut"
       },
-      "Unit": {
-        "type": "string",
-        "enum": [
-          "bp",
-          "cents",
-          "lots",
-          "count"
-        ]
+      "TypeTotalOut": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "total_cents": {
+            "type": "integer",
+            "title": "Total Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "total_cents"
+        ],
+        "title": "TypeTotalOut"
       },
       "UnitKindOut": {
         "properties": {
@@ -5940,6 +7363,14 @@
         ],
         "title": "OptionOut"
       },
+      "plaza__api__books_routes__Unit": {
+        "type": "string",
+        "enum": [
+          "bp",
+          "cents",
+          "count"
+        ]
+      },
       "plaza__api__org_routes__OptionOut": {
         "properties": {
           "key": {
@@ -5962,6 +7393,15 @@
           "label"
         ],
         "title": "OptionOut"
+      },
+      "plaza__api__supply_routes__Unit": {
+        "type": "string",
+        "enum": [
+          "bp",
+          "cents",
+          "lots",
+          "count"
+        ]
       },
       "plaza__api__territory_routes__ExplainLineOut": {
         "properties": {

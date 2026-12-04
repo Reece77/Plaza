@@ -24,6 +24,9 @@ accounts:
   - { code: D5800_site_running, name: "Site running costs", type: cost, book: dirty } # PL-M3b: a site's monthly running cost (Reece, 2026-12-03)
   - { code: D5850_site_writeoffs, name: "Sites written off", type: cost, book: dirty } # PL-M3b: a closed site's book value (Reece, 2026-12-03)
   - { code: D5900_laundered_out, name: "Sent to the clean book", type: cost, book: dirty }
+  - { code: D2200_pay_owed, name: "Pay owed to members", type: liability, book: dirty } # PL-M4: missed pay (Reece, 2026-12-04)
+  - { code: D5250_financier_interest, name: "Financier interest", type: cost, book: dirty } # PL-M4: interest on loans (Reece, 2026-12-04)
+  - { code: D5910_laundering_fees, name: "Laundering fees", type: cost, book: dirty } # PL-M4: fronts' fees (Reece, 2026-12-04)
   # --- clean book: fronts, legitimate assets, the leader's lawful wealth ---
   - { code: C1000_cash, name: "Clean cash", type: asset, book: clean }
   - { code: C1100_fronts, name: "Fronts", type: asset, book: clean }
@@ -33,3 +36,5 @@ accounts:
   - { code: C4900_laundered_in, name: "Received from the dirty book", type: income, book: clean }
   - { code: C5000_front_costs, name: "Front costs", type: cost, book: clean }
   - { code: C5500_losses, name: "Losses (assets seized with a court record)", type: cost, book: clean }
+  - { code: C1300_leader_account, name: "Leader's personal account", type: asset, book: clean } # PL-M4: the leader's lawful wealth (Reece, 2026-12-04)
+  - { code: C5100_audit_penalties, name: "Audit penalties", type: cost, book: clean } # PL-M4: audits of fronts (Reece, 2026-12-04)

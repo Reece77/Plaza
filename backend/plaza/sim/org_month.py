@@ -53,7 +53,10 @@ def apply_nudges(state: CoreState) -> CoreState:
     return state.with_sub(replace(rec, person_states=states)).with_sub(cleared(org))
 
 
-def people_and_org_month(state: CoreState, rng: RngFactory, data: GameData) -> MonthOut:
+def people_and_org_month(
+    state: CoreState, rng: RngFactory, data: GameData, dirty_cash: int | None = None
+) -> MonthOut:
+    """`dirty_cash` (PL-M4): the balance as the phase starts, which payroll is limited by."""
     state = tidy(state)
     state = run_seats(state, rng, data).state
     view = org_view(state)
@@ -69,6 +72,7 @@ def people_and_org_month(state: CoreState, rng: RngFactory, data: GameData) -> M
         areas=areas,
         default_area=home,
         home_areas=home_areas_by_zone(state, data),
+        dirty_cash=dirty_cash,
     )
     delegated = delegates_month(out.state, rng, data)
     return MonthOut(

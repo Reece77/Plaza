@@ -4,10 +4,6 @@ start:
   # cents (2006 USD); the breakaway crew's small dirty-cash stake (questions 16). The clean
   # book starts empty.
   dirty_stake_cents: 10000000
-laundering:
-  # ADR PL-0003 section 2: clean = dirty x (1 - fee) - leakage. Data now, used from PL-M4.
-  fee_bp: 1500  # basis points of each laundered amount kept by the front as its fee
-  leakage_bp: 500  # basis points lost on the way across the bridge
 backups:
   every_turns: 12  # months between periodic backups (TST ADR-0004 section 5)
   keep_periodic: 10  # periodic backups kept per save
@@ -158,6 +154,7 @@ pay: # monthly pay in dirty cash (spec 5.4; brief sub-task 6); all placeholders 
   informant_drift: 0.5 # attribute points a month per unit of shortfall below the floor (80% pay: 0.05 a month)
 hiring: # recruits and offers (TST formulas.md 7; spec 5.6); Partner Track's numbers as placeholders
   candidate_shelf_turns: 3 # months a recruit stays in the pool unless hired
+  retire_after_months: 12 # months after leaving the pool that a never-hired recruit's record is dropped (sim-core 0.5 retire_unhired; placeholder, PL-M4)
   lowball_ratio: 0.85 # offers below this share of the ask are always declined
   hint_bands: { lo: -0.3, hi: 0.3 } # offer-hint score bands: unlikely / uncertain / likely
   offer: # acceptance logistic: p = 1 / (1 + exp(-k (score - threshold)))
@@ -340,3 +337,28 @@ supply: # products, sites, suppliers and the market (PL-M3b; spec 6-7); every nu
     family: field_cultivation
     background_tier: { producer: small_lab } # a background's "better first site" (spec 2.1)
   max_sell_cap_lots: 1000000 # the largest sell cap the player may set on one product
+books: # the two books (PL-M4; ADR PL-0003; spec 10): fronts, laundering, theft, financiers, missed pay; every number a balance-tuned fiction and a placeholder until PL-M10
+  exposure_gain_bp: 5000 # a front's exposure (0-10,000) added per plausible's worth laundered above plausible in a month
+  exposure_decay_bp: 300 # exposure lost in a month at or below plausible
+  audit_penalty_bp: 30000 # an audit's penalty, bp of the month's lawful revenue (three months)
+  audit_frozen_months: 3 # months an audited front takes nothing
+  cash_purchase_premium_bp: 2000 # extra lost when a front is bought with dirty cash through its bridge (Reece's decision 1)
+  accountant_fee_bp: 8000 # the Accountant's laundering fee, bp of the type's fee (20% lower; spec 2.1)
+  background_front: { accountant: retail } # background -> a front it starts with in the home plaza, free (spec 2.1)
+  missed_pay_morale: 6 # morale points (0-100) lost a month by each member owed pay
+  theft: # dirty cash held in quantity (ADR PL-0003 section 5)
+    floor_cents: 25000000 # $250,000 of dirty cash, above which theft is possible
+    bp_per_100k: 50 # monthly chance per $100,000 above the floor
+    cap_bp: 2500 # the monthly chance never exceeds 25%
+    share_bp: 1000 # share of the excess lost when it happens
+  financiers: # generated lenders of dirty cash (spec 10.4)
+    count: 4 # financiers at New game
+    rate_bp: [300, 600] # a month's interest
+    limit_cents: [5000000, 25000000] # $50,000-$250,000 lent at once
+    term_months: [6, 18] # months to repay, equal principal shares
+    patience: [1, 4] # hidden: missed instalments a financier tolerates before refusing new loans
+    default_after_missed: 3 # missed instalments in a row that make a default
+    memory_months: 60 # months a default bars new loans from that financier
+    rate_step_bp: 200 # the rate's rise for this organisation after each default
+    name_first: [Abasto, Banco Viejo, Casa Ortega, Don Lupe, El Prestamista, Fondo Sur, Grupo Arce, Hermanos Vela] # fictional names (ADR PL-0008 section 3)
+    name_second: [Capital, Credit, Finance, Holdings]
