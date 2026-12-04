@@ -1,10 +1,11 @@
 """Plaza's two books on sim-core's multi-book ledger (ADR PL-0003; SC-0004).
 
 `dirty` holds every trafficking income and cost; `clean` holds fronts, legitimate assets and
-the leader's lawful wealth. Every entry belongs to one book and only the `launder` bridge
+the leader's lawful wealth. Every entry belongs to one book and only a laundering bridge
 crosses them: the dirty book sends the whole amount, the clean book receives it less
-leakage (sim-core's `bridge_transfer`). The fee is a separate dirty-book cost that PL-M4
-posts when fronts arrive; both rates are data in balance.yaml, unused until then.
+leakage (sim-core's `bridge_transfer`). From PL-M4 there is one bridge per front type
+(`launder.<type>`, Reece's decision 2), each with its type's leakage from front_types.yaml;
+the fee is a separate dirty-book cost (`D5910_laundering_fees`, `plaza.sim.fronts`).
 
 Every book has a prefix (`D` dirty, `C` clean) and `clean` is the chart's `default_book`
 (sim-core 0.4), so an account no prefix claims is refused by the chart itself and a mistyped
@@ -28,7 +29,7 @@ from simcore.kernel.ledger import (
 )
 from simcore.kernel.money import Cents
 
-from plaza.sim.data_models import Accounts, AccountType, Balance
+from plaza.sim.data_models import Accounts, AccountType, GameData
 
 # Account codes the engine posts to (accounts.yaml names them all; never renumber).
 DIRTY_CASH: Final = "D1000_cash"
@@ -39,27 +40,33 @@ CLEAN_LAUNDERED_IN: Final = "C4900_laundered_in"
 
 DIRTY: Final = "dirty"
 CLEAN: Final = "clean"
-LAUNDER: Final = "launder"
+LAUNDER: Final = "launder"  # the prefix of every laundering bridge
 
 
-def chart(balance: Balance) -> Chart:
-    """The chart of books, with the laundering bridge's leakage from balance.yaml."""
+def chart(data: GameData) -> Chart:
+    """The chart of books, with one laundering bridge per front type (PL-M4)."""
     return Chart(
         books=(Book(CLEAN, "C", owner="entity"), Book(DIRTY, "D", owner="entity")),
         default_book=CLEAN,
-        bridges=(
+        bridges=tuple(
             BookBridge(
-                LAUNDER,
+                t.bridge,
                 from_book=DIRTY,
                 to_book=CLEAN,
                 from_account=DIRTY_CASH,
                 from_contra=DIRTY_LAUNDERED_OUT,
                 to_account=CLEAN_CASH,
                 to_contra=CLEAN_LAUNDERED_IN,
-                leakage_bp=balance.laundering.leakage_bp,
-            ),
+                leakage_bp=t.leakage_bp,
+            )
+            for t in data.front_types.types
         ),
     )
+
+
+def is_laundering(code: str) -> bool:
+    """A bridge code that is a laundering bridge (the only kind Plaza declares)."""
+    return code.startswith(f"{LAUNDER}.")
 
 
 def check_declared(entries: Iterable[LedgerEntry], accounts: Accounts) -> None:

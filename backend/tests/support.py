@@ -58,7 +58,7 @@ def play(
         ironman=False,
         data=data,
     )
-    balances = apply_entries({}, game.ledger_entries, chart(data.balance))
+    balances = apply_entries({}, game.ledger_entries, chart(data))
     state = game.state if start is None else start(game.state)
     rng, results = rng_factory(seed), []
     for _ in range(turns):
@@ -143,7 +143,7 @@ class Game:
         self.data = data
         self.rng = rng_factory(seed)
         self.state = game.state
-        self.balances = apply_entries({}, game.ledger_entries, chart(data.balance))
+        self.balances = apply_entries({}, game.ledger_entries, chart(data))
         self.seq = 0
         self.results: list[TurnResult] = []
         self.action_log: list[object] = []
@@ -152,9 +152,16 @@ class Game:
         from plaza.sim.actions import apply_action
 
         self.seq += 1
-        out = apply_action(self.state, action, self.data, self.rng, self.seq)  # type: ignore[arg-type]
+        out = apply_action(
+            self.state,
+            action,
+            self.data,
+            self.rng,
+            self.seq,
+            balances=self.balances,  # type: ignore[arg-type]
+        )
         self.state = out.state
-        self.balances = apply_entries(self.balances, out.entries, chart(self.data.balance))
+        self.balances = apply_entries(self.balances, out.entries, chart(self.data))
         self.action_log.append(out)
         return out
 

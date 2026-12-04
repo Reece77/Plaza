@@ -332,6 +332,107 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{slug}/books": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Books
+         * @description Both books side by side, fronts, laundering capacity and its use, financiers and
+         *     their records, loans, pay owed and the leader's account.
+         */
+        get: operations["getBooks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/books/explain/account/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Explain Account
+         * @description Any declared account's balance: every line posted to it, oldest first.
+         */
+        get: operations["explainAccount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/books/fronts/{front_id}/explain/{what}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Explain Front
+         * @description Explain a front's last month: its laundering or its exposure.
+         */
+        get: operations["explainFront"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/books/loans/{loan_id}/explain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Explain Loan
+         * @description Explain a loan's last instalment and its financier's record.
+         */
+        get: operations["explainLoan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/books/pay-owed/explain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Explain Owed
+         * @description Pay owed, by member.
+         */
+        get: operations["explainPayOwed"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/settings/llm": {
         parameters: {
             query?: never;
@@ -431,6 +532,41 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AccountExplainOut */
+        AccountExplainOut: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Book */
+            book: string;
+            /** Total Cents */
+            total_cents: number;
+            /** Lines */
+            lines: components["schemas"]["AccountLineOut"][];
+        };
+        /** AccountLineOut */
+        AccountLineOut: {
+            /** Turn */
+            turn: number;
+            /** Date Label */
+            date_label: string;
+            /** Memo */
+            memo: string;
+            /** Amount Cents */
+            amount_cents: number;
+        };
+        /** AccountOut */
+        AccountOut: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Type */
+            type: string;
+            /** Balance Cents */
+            balance_cents: number;
+        };
         /** ActionOut */
         ActionOut: {
             /** Messages */
@@ -488,6 +624,111 @@ export interface components {
             /** Hi */
             hi: number;
         };
+        /** BookOut */
+        BookOut: {
+            /**
+             * Book
+             * @enum {string}
+             */
+            book: "dirty" | "clean";
+            /** Accounts */
+            accounts: components["schemas"]["AccountOut"][];
+            /** Cash Cents */
+            cash_cents: number;
+        };
+        /** BooksExplainLineOut */
+        BooksExplainLineOut: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: number;
+            unit: components["schemas"]["plaza__api__books_routes__Unit"];
+        };
+        /** BooksExplainOut */
+        BooksExplainOut: {
+            /** Subject */
+            subject: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "laundering" | "exposure" | "instalment" | "pay_owed";
+            /** Total */
+            total: number;
+            unit: components["schemas"]["plaza__api__books_routes__Unit"];
+            /**
+             * How
+             * @enum {string}
+             */
+            how: "add" | "subtract";
+            /** Lines */
+            lines: components["schemas"]["BooksExplainLineOut"][];
+            /** Notes */
+            notes: components["schemas"]["BooksExplainLineOut"][];
+        };
+        /** BooksOut */
+        BooksOut: {
+            /** Date Label */
+            date_label: string;
+            dirty: components["schemas"]["BookOut"];
+            clean: components["schemas"]["BookOut"];
+            /** Leader Account Cents */
+            leader_account_cents: number;
+            /** Fronts */
+            fronts: components["schemas"]["FrontOut"][];
+            /** Front Types */
+            front_types: components["schemas"]["FrontTypeOut"][];
+            /** Laundered Cents */
+            laundered_cents: number;
+            /** Capacity Cents */
+            capacity_cents: number;
+            /** Capacity Used Bp */
+            capacity_used_bp: number;
+            /** Fees And Leakage Cents */
+            fees_and_leakage_cents: number;
+            /** Financiers */
+            financiers: components["schemas"]["FinancierOut"][];
+            /** Loans */
+            loans: components["schemas"]["LoanOut"][];
+            /** Debt Cents */
+            debt_cents: number;
+            /** Pay Owed */
+            pay_owed: components["schemas"]["PayOwedOut"][];
+            /** Pay Owed Cents */
+            pay_owed_cents: number;
+            /** Theft Chance Bp */
+            theft_chance_bp: number;
+            /** Last Theft Cents */
+            last_theft_cents: number;
+            /** Months Of Cash Tenths */
+            months_of_cash_tenths: number | null;
+            /** Court Records */
+            court_records: components["schemas"]["CourtRecordOut"][];
+        };
+        /** BorrowIn */
+        BorrowIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "borrow";
+            /** Financier Id */
+            financier_id: number;
+            /** Amount Cents */
+            amount_cents: number;
+        };
+        /** BuyFrontIn */
+        BuyFrontIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "buy_front";
+            /** Front Type */
+            front_type: string;
+            /** Plaza Id */
+            plaza_id: number;
+        };
         /** ChangeRoleIn */
         ChangeRoleIn: {
             /**
@@ -539,6 +780,19 @@ export interface components {
             kind: "close_site";
             /** Site Id */
             site_id: number;
+        };
+        /** CourtRecordOut */
+        CourtRecordOut: {
+            /** Id */
+            id: number;
+            /** Date Label */
+            date_label: string;
+            /** Kind */
+            kind: string;
+            /** Target */
+            target: number;
+            /** Amount Cents */
+            amount_cents: number;
         };
         /** CreateUnitIn */
         CreateUnitIn: {
@@ -616,6 +870,35 @@ export interface components {
             /** Heat */
             heat: number;
         };
+        /** FinancierOut */
+        FinancierOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Rate Bp */
+            rate_bp: number;
+            /** Limit Cents */
+            limit_cents: number;
+            /** Term Months */
+            term_months: number;
+            /** Owed Cents */
+            owed_cents: number;
+            /** Room Cents */
+            room_cents: number;
+            /** Will Lend */
+            will_lend: boolean;
+            /** Loans Made */
+            loans_made: number;
+            /** Loans Repaid */
+            loans_repaid: number;
+            /** Missed */
+            missed: number;
+            /** Defaults */
+            defaults: number;
+            /** Last Default Label */
+            last_default_label: string | null;
+        };
         /** FitOut */
         FitOut: {
             /** Person Id */
@@ -629,6 +912,101 @@ export interface components {
              * @enum {string}
              */
             fit: "weak" | "fair" | "good" | "strong" | "unknown";
+        };
+        /** FrontOut */
+        FrontOut: {
+            /** Id */
+            id: number;
+            /** Type */
+            type: string;
+            /** Type Name */
+            type_name: string;
+            /** Plaza Id */
+            plaza_id: number;
+            /** Plaza Name */
+            plaza_name: string;
+            /** Opened Turn */
+            opened_turn: number;
+            /** Opened Label */
+            opened_label: string;
+            /** Book Value Cents */
+            book_value_cents: number;
+            /** Planned Cents */
+            planned_cents: number;
+            /** Max Planned Cents */
+            max_planned_cents: number;
+            /** Fee Bp */
+            fee_bp: number;
+            /** Leakage Bp */
+            leakage_bp: number;
+            /** Frozen */
+            frozen: boolean;
+            /** Frozen Until Label */
+            frozen_until_label: string | null;
+            /** Exposure Bp */
+            exposure_bp: number;
+            /**
+             * Exposure Band
+             * @enum {string}
+             */
+            exposure_band: "low" | "raised" | "high" | "severe";
+            /** Worked */
+            worked: boolean;
+            /** Revenue Cents */
+            revenue_cents: number;
+            /** Costs Cents */
+            costs_cents: number;
+            /** Plausible Cents */
+            plausible_cents: number;
+            /** Ceiling Cents */
+            ceiling_cents: number;
+            /** Taken Cents */
+            taken_cents: number;
+            /** Fee Cents */
+            fee_cents: number;
+            /** Leakage Cents */
+            leakage_cents: number;
+            /** Arrived Cents */
+            arrived_cents: number;
+            /** Capacity Used Bp */
+            capacity_used_bp: number;
+            /** Exposure Delta Bp */
+            exposure_delta_bp: number;
+            /** Audit Chance Bp */
+            audit_chance_bp: number;
+            /** Audited */
+            audited: boolean;
+            /** Penalty Cents */
+            penalty_cents: number;
+        };
+        /** FrontTypeOut */
+        FrontTypeOut: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Price Cents */
+            price_cents: number;
+            /** Revenue Cents */
+            revenue_cents: number;
+            /** Plausible Bp */
+            plausible_bp: number;
+            /** Ceiling Bp */
+            ceiling_bp: number;
+            /** Fee Bp */
+            fee_bp: number;
+            /** Leakage Bp */
+            leakage_bp: number;
+            /** Audit Bp */
+            audit_bp: number;
+            /** Max Planned Cents */
+            max_planned_cents: number;
+            /** Zones */
+            zones: string[];
+            /** Plaza Ids */
+            plaza_ids: number[];
         };
         /** GraphEdgeOut */
         GraphEdgeOut: {
@@ -709,6 +1087,44 @@ export interface components {
             calls: number;
             /** Resets On */
             resets_on: string;
+        };
+        /** LoanOut */
+        LoanOut: {
+            /** Id */
+            id: number;
+            /** Financier Id */
+            financier_id: number;
+            /** Financier Name */
+            financier_name: string;
+            /** Opened Label */
+            opened_label: string;
+            /** Principal Cents */
+            principal_cents: number;
+            /** Outstanding Cents */
+            outstanding_cents: number;
+            /** Principal Share Cents */
+            principal_share_cents: number;
+            /** Months Left */
+            months_left: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "repaid" | "defaulted";
+            /** Missed In Row */
+            missed_in_row: number;
+            /** Rate Bp */
+            rate_bp: number;
+            /** Next Principal Cents */
+            next_principal_cents: number;
+            /** Next Interest Cents */
+            next_interest_cents: number;
+            /** Last Principal Cents */
+            last_principal_cents: number;
+            /** Last Interest Cents */
+            last_interest_cents: number;
+            /** Last Missed */
+            last_missed: boolean;
         };
         /** MakeOfferIn */
         MakeOfferIn: {
@@ -797,6 +1213,8 @@ export interface components {
             members: number;
             /** Site Ids */
             site_ids: number[];
+            /** Fronts */
+            fronts: string[];
             /** Can Claim */
             can_claim: boolean;
             /** Months To Held Lo */
@@ -1135,6 +1553,37 @@ export interface components {
             /** Channels */
             channels: string[];
         };
+        /** PayBackIn */
+        PayBackIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "pay_back";
+            /** Amount Cents */
+            amount_cents: number;
+        };
+        /** PayLeaderIn */
+        PayLeaderIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "pay_leader";
+            /** Amount Cents */
+            amount_cents: number;
+        };
+        /** PayOwedOut */
+        PayOwedOut: {
+            /** Person Id */
+            person_id: number;
+            /** Name */
+            name: string;
+            /** Owed Cents */
+            owed_cents: number;
+            /** Months Owed */
+            months_owed: number;
+        };
         /** PlacementOut */
         PlacementOut: {
             /** Person Id */
@@ -1394,6 +1843,18 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** RepayIn */
+        RepayIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "repay";
+            /** Loan Id */
+            loan_id: number;
+            /** Amount Cents */
+            amount_cents: number;
+        };
         /** SaveOut */
         SaveOut: {
             /** Slug */
@@ -1446,6 +1907,16 @@ export interface components {
             /** Candidates */
             candidates: components["schemas"]["FitOut"][];
         };
+        /** SellFrontIn */
+        SellFrontIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "sell_front";
+            /** Front Id */
+            front_id: number;
+        };
         /** SetAuthorityIn */
         SetAuthorityIn: {
             /**
@@ -1484,6 +1955,18 @@ export interface components {
             kind: "set_home_plaza";
             /** Plaza Id */
             plaza_id: number;
+        };
+        /** SetLaunderingIn */
+        SetLaunderingIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "set_laundering";
+            /** Front Id */
+            front_id: number;
+            /** Amount Cents */
+            amount_cents: number;
         };
         /** SetPayPolicyIn */
         SetPayPolicyIn: {
@@ -1732,6 +2215,12 @@ export interface components {
             sales_cents: number;
             /** Margin Cents */
             margin_cents: number;
+            /** Laundered Cents */
+            laundered_cents: number;
+            /** Capacity Used Bp */
+            capacity_used_bp: number;
+            /** Debt Cents */
+            debt_cents: number;
             /**
              * Status
              * @enum {string}
@@ -1784,7 +2273,7 @@ export interface components {
             label: string;
             /** Value */
             value: number;
-            unit: components["schemas"]["Unit"];
+            unit: components["schemas"]["plaza__api__supply_routes__Unit"];
         };
         /** SupplyExplainOut */
         SupplyExplainOut: {
@@ -1797,7 +2286,7 @@ export interface components {
             kind: "output" | "quality" | "margin";
             /** Total */
             total: number;
-            unit: components["schemas"]["Unit"];
+            unit: components["schemas"]["plaza__api__supply_routes__Unit"];
             /**
              * How
              * @enum {string}
@@ -1853,8 +2342,6 @@ export interface components {
             /** Crew Needed */
             crew_needed: number;
         };
-        /** @enum {string} */
-        Unit: "bp" | "cents" | "lots" | "count";
         /** UnitKindOut */
         UnitKindOut: {
             /** Key */
@@ -1964,6 +2451,8 @@ export interface components {
             /** Description */
             description: string;
         };
+        /** @enum {string} */
+        plaza__api__books_routes__Unit: "bp" | "cents" | "count";
         /** OptionOut */
         plaza__api__org_routes__OptionOut: {
             /** Key */
@@ -1976,6 +2465,8 @@ export interface components {
              */
             summary?: string;
         };
+        /** @enum {string} */
+        plaza__api__supply_routes__Unit: "bp" | "cents" | "lots" | "count";
         /** ExplainLineOut */
         plaza__api__territory_routes__ExplainLineOut: {
             /** Label */
@@ -2976,6 +3467,300 @@ export interface operations {
             };
         };
     };
+    getBooks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BooksOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explainAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountExplainOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explainFront: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                front_id: number;
+                what: "laundering" | "exposure";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BooksExplainOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explainLoan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                loan_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BooksExplainOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explainPayOwed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BooksExplainOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     getLlmSettings: {
         parameters: {
             query?: never;
@@ -3218,7 +4003,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"] | components["schemas"]["OpenSiteIn"] | components["schemas"]["UpgradeSiteIn"] | components["schemas"]["CloseSiteIn"] | components["schemas"]["AssignSiteCrewIn"] | components["schemas"]["SetSitePlanIn"] | components["schemas"]["SetSellCapIn"];
+                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"] | components["schemas"]["OpenSiteIn"] | components["schemas"]["UpgradeSiteIn"] | components["schemas"]["CloseSiteIn"] | components["schemas"]["AssignSiteCrewIn"] | components["schemas"]["SetSitePlanIn"] | components["schemas"]["SetSellCapIn"] | components["schemas"]["BuyFrontIn"] | components["schemas"]["SellFrontIn"] | components["schemas"]["SetLaunderingIn"] | components["schemas"]["PayLeaderIn"] | components["schemas"]["PayBackIn"] | components["schemas"]["BorrowIn"] | components["schemas"]["RepayIn"];
             };
         };
         responses: {

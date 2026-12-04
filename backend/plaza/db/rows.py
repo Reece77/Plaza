@@ -29,13 +29,19 @@ from simcore.state import CoreState
 from sqlalchemy import Table, and_, bindparam, delete, insert, select, update
 from sqlalchemy.orm import Session
 
+from plaza.db.books_io import meta_row
 from plaza.db.members_io import ATTR_SETS
 from plaza.db.models import (
+    BooksMetaRow,
     CandidateRow,
     CellLevelRow,
+    CourtRecordRow,
     EmploymentRow,
     EntityLeadershipRow,
+    FinancierRow,
+    FrontRow,
     HiringPlanRow,
+    LoanRow,
     MarketMonthRow,
     OfferRow,
     OrgCountersRow,
@@ -43,6 +49,7 @@ from plaza.db.models import (
     OrgNudgeRow,
     OrgPersonRow,
     OrgUnitRow,
+    PayOwedRow,
     PayPolicyRow,
     PersonAttributeRow,
     PersonRow,
@@ -66,6 +73,7 @@ from plaza.db.models import (
 )
 from plaza.db.supply_io import SUPPLY_META_ID
 from plaza.db.territory_io import TERRITORY_ID
+from plaza.sim.books_state import Books
 from plaza.sim.members import Members
 from plaza.sim.recruitment import Recruitment
 from plaza.sim.state import PLAYER_ORG_ID, CellLevels
@@ -115,6 +123,12 @@ _MODELS: Final[tuple[Any, ...]] = (
     StockRow,
     MarketMonthRow,
     SellCapRow,
+    BooksMetaRow,  # PL-M4
+    FrontRow,
+    FinancierRow,
+    LoanRow,
+    PayOwedRow,
+    CourtRecordRow,
 )
 TABLES: Final[tuple[Table, ...]] = tuple(m.__table__ for m in _MODELS)
 _BY_NAME: Final = {t.name: t for t in TABLES}
@@ -300,6 +314,10 @@ def _supply(s: CoreState) -> Supply:
     return s.sub(Supply)
 
 
+def _books(s: CoreState) -> Books:
+    return s.sub(Books)
+
+
 def _site(_key: Key, site: Any) -> Encoded:
     """As `supply_io._site_row`."""
     row = asdict(site)
@@ -432,6 +450,18 @@ SECTIONS: Final[tuple[Section, ...]] = (
         lambda c: (c[0],),
         lambda _k, c: {"sell_cap": [{"product": c[0], "lots": c[1]}]},
     ),
+    # PL-M4's books tables, as `books_io.write_books` writes them
+    Section(
+        "books_meta",
+        lambda s: (((), _books(s)),),
+        lambda _k, b: {"books_meta": [meta_row(b)]},
+        {"books_meta": _whole},
+    ),
+    _items("fronts", "front", lambda s: _books(s).fronts, lambda x: (x.id,)),
+    _items("financiers", "financier", lambda s: _books(s).financiers, lambda x: (x.id,)),
+    _items("loans", "loan", lambda s: _books(s).loans, lambda x: (x.id,)),
+    _items("pay_owed", "pay_owed", lambda s: _books(s).owed, lambda x: (x.person_id,)),
+    _items("court_records", "court_record", lambda s: _books(s).court_records, lambda x: (x.id,)),
 )
 
 

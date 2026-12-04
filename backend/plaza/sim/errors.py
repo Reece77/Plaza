@@ -75,3 +75,29 @@ class SupplyRuleError(SimError):
     (PL-M3b)."""
 
     code = "supply_rule"
+
+
+class FrontNotFoundError(NotFoundError):
+    """No front with that id (PL-M4)."""
+
+    code = "front_not_found"
+
+
+class FinancierNotFoundError(NotFoundError):
+    """No financier with that id (PL-M4)."""
+
+    code = "financier_not_found"
+
+
+class LoanNotFoundError(NotFoundError):
+    """No open loan with that id (PL-M4)."""
+
+    code = "loan_not_found"
+
+
+class BooksRuleError(SimError):
+    """A books action breaks a rule: a front outside a held plaza or its type's zones, too
+    little cash, an amount above a ceiling or what is owed, a financier who will not lend
+    (PL-M4)."""
+
+    code = "books_rule"

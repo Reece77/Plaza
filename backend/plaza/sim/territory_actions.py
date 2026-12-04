@@ -22,6 +22,7 @@ from simcore.org.actions import find_active_unit
 from simcore.org.models import OrgState
 from simcore.state import CoreState
 
+from plaza.sim.books_state import Books
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import PlazaNotFoundError, TerritoryRuleError
 from plaza.sim.state import PLAYER_ORG_ID
@@ -139,6 +140,8 @@ def release_plaza(state: CoreState, action: ReleasePlaza, data: GameData) -> Out
         raise TerritoryRuleError("the home plaza cannot be released: move home first")
     if state.sub(Supply).sites_at(plaza.id):  # PL-M3b (Reece's decision 10)
         raise TerritoryRuleError(f"{plaza.name} has a site: close it before releasing the plaza")
+    if state.sub(Books).fronts_at(plaza.id):  # PL-M4: as a site
+        raise TerritoryRuleError(f"{plaza.name} has a front: sell it before releasing the plaza")
     item = log_item(state.turn, "plaza_released", plaza)
     return state.with_sub(terr.drop(plaza.id)), (item,)
 

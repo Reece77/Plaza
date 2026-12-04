@@ -65,14 +65,18 @@ from simcore.kernel.ledger import AccountCode, LedgerBalances, LedgerEntry, Ledg
 from simcore.kernel.log import LogItem, ParamValue
 from simcore.kernel.money import BP_DENOMINATOR, Cents, pct_of, round_half_even
 from simcore.kernel.rng import RngFactory
+from simcore.org.actions import add_nudge
+from simcore.org.models import OrgState
 from simcore.people.generator import generate_person
 from simcore.people.models import Employment, Person, RevealState, WorkMonth
 from simcore.people.phase import people_month
 from simcore.state import CoreState
 
 from plaza.sim.books import DIRTY, DIRTY_CASH
+from plaza.sim.books_state import Books
 from plaza.sim.data_models import INFORMANT_RISK, Balance, GameData, PeopleTables
 from plaza.sim.members import Members, work_month
+from plaza.sim.missed_pay import MISSED_PAY, Due, gate_payroll, settle_owed
 from plaza.sim.recruit_data import ChannelDef, DesertionBalance, HiringBalance, MoraleBalance
 from plaza.sim.streams import DESERTION_STREAM, MORALE_STREAM, OFFER_STREAM, POOL_STREAM
 
@@ -617,10 +621,12 @@ def leadership_term(state: Holder, entity_id: int, bal: Balance) -> float:
 # --- Informant risk (question 4) ------------------------------------------------------------
 
 
-def informant_drift(state: Holder, bal: Balance) -> Holder:
+def informant_drift(state: Holder, bal: Balance, unpaid: Mapping[int, int] | None = None) -> Holder:
     """Members paid below `pay.informant_floor_bp` of their market rate gain hidden informant
     risk: `pay.informant_drift` x (floor - pay share), clamped to 1-20. No draw; it never
-    falls here."""
+    falls here. From PL-M4 a month's pay not paid (`unpaid`, cents by member) counts as
+    underpayment: the share is of the pay actually paid."""
+    missed = unpaid or {}
     floor = bal.pay.informant_floor_bp / BP_DENOMINATOR
     moved: list[Person] = []
     for e in state.employments:
@@ -631,6 +637,10 @@ def informant_drift(state: Holder, bal: Balance) -> Holder:
         if person.founding_member or market <= 0:
             continue
         share = e.salary_cents / market  # money-exact: ratio
+        owed = missed.get(e.person_id, 0)
+        monthly = monthly_salary_cents(e.salary_cents)
+        if owed and monthly > 0:
+            share *= (monthly - min(owed, monthly)) / monthly  # money-exact: ratio
         if share >= floor:
             continue
         risk = person.hidden[INFORMANT_RISK] + bal.pay.informant_drift * (floor - share)
@@ -772,6 +782,7 @@ def recruitment_month(
     areas: Mapping[int, str] | None = None,
     default_area: str | None = None,
     home_areas: Mapping[str, str] | None = None,
+    dirty_cash: int | None = None,
 ) -> MonthOut:
     """The people phase at PL-M1b, in a fixed order (brief sub-task 11): notices end, offers
     resolve, pay follows the policy, payroll; growth, strain and the reveal (PL-M1a); morale
@@ -784,7 +795,12 @@ def recruitment_month(
     From PL-M3a (`plaza.sim.org_month`): each member's hours fall in the plaza they work
     (`areas`, a plaza key by member; a member not listed, such as this month's hire, works
     `default_area`, the home plaza), and a recruit's home plaza is their region's
-    (`home_areas`, by zone)."""
+    (`home_areas`, by zone).
+
+    From PL-M4 (`dirty_cash`, the balance when the phase starts): pay owed is paid first, and
+    members the cash does not cover after payroll are owed their month, lose morale and count
+    the unpaid share as underpayment (`plaza.sim.missed_pay`). Without it pay is never short,
+    as before PL-M4."""
     ctx = PlazaRecruiting(data, home_areas)
     h = holder_of(state)
     logs: list[LogItem] = []
@@ -797,9 +813,20 @@ def recruitment_month(
     logs += items
     h = _sponsor_new_hires(h, h.turn)
     h = scale_step(h, ctx.scale_pay)
+    cash = None if dirty_cash is None else dirty_cash + _cash_moved(entries)
     posted, items = payroll(h, ctx)
     entries += posted
     logs += items
+    books = state.sub(Books)
+    unpaid: Mapping[int, int] = {}
+    if cash is not None:
+        books, posted, cash = settle_owed(books, h.turn, PLAYER_ENTITY, cash)
+        entries += posted
+        gated = gate_payroll(books, h.turn, PLAYER_ENTITY, _dues(h), cash)
+        books, unpaid = gated.books, gated.unpaid
+        entries += gated.entries
+        if unpaid:
+            logs.append(_missed_pay_item(h.turn, len(unpaid)))
 
     staff = {e.person_id for e in h.employments if e.counts_as_staff}
     extra = overhead or {}
@@ -815,7 +842,7 @@ def recruitment_month(
         h, rng, ctx, work, morale_stream=MORALE_STREAM, resign_stream=DESERTION_STREAM
     )
     logs += items
-    h = informant_drift(h, data.balance)
+    h = informant_drift(h, data.balance, unpaid)
     h = expire_candidates(h)
     # sim-core 0.5 (PL-M4 sub-task 1): recruits never hired leave the state some months after
     # they left the pool. Plaza keeps no rows of its own for them (sponsors and regions are
@@ -823,7 +850,57 @@ def recruitment_month(
     h, _retired = retire_unhired(h, after_months=data.balance.hiring.retire_after_months)
     h, items = lateral_batches(h, rng, ctx, stream=POOL_STREAM)
     logs += items
-    return MonthOut(commit(state, h), tuple(entries), tuple(logs))
+    out = commit(state, h)
+    if cash is not None:
+        out = _owed_nudges(out.with_sub(books), data)
+    return MonthOut(out, tuple(entries), tuple(logs))
+
+
+# --- missed pay (PL-M4 sub-task 8; `plaza.sim.missed_pay`) ------------------------------------
+
+PLAYER_ENTITY: Final = 1  # the player's organisation (plaza.sim.state.PLAYER_ORG_ID)
+MISSED_PAY_ITEM: Final = "pay_missed"
+
+
+def _cash_moved(entries: Sequence[LedgerEntry]) -> int:
+    """Dirty cash moved by the entries posted so far this phase (debit positive)."""
+    return sum(ln.amount for e in entries for ln in e.lines if ln.account == DIRTY_CASH)
+
+
+def _dues(h: Holder) -> list[Due]:
+    """Each member's month of pay, as payroll posts it, with the member's region."""
+    return [
+        Due(e.person_id, h.person(e.person_id).city or "", monthly_salary_cents(e.salary_cents))
+        for e in h.employments
+        if e.entity_id == PLAYER_ENTITY and e.counts_as_staff and e.salary_cents > 0
+    ]
+
+
+def _missed_pay_item(turn: int, members: int) -> LogItem:
+    return LogItem(
+        turn=turn,
+        entity_id=PLAYER_ENTITY,
+        kind=MISSED_PAY_ITEM,
+        message=f"members={members}",
+        template=MISSED_PAY_ITEM,
+        params=(("members", members),),
+        link_kind="books",
+        link_id=PLAYER_ENTITY,
+    )
+
+
+def _owed_nudges(state: CoreState, data: GameData) -> CoreState:
+    """Each member still on the books and owed pay loses `books.missed_pay_morale` this month
+    (a sim-core nudge, applied with PL-M2's after the month)."""
+    points = data.balance.books.missed_pay_morale
+    on_books = {e.person_id for e in state.sub(Members).employments if e.counts_as_staff}
+    owed = [o.person_id for o in state.sub(Books).owed if o.person_id in on_books]
+    if not owed or points == 0:
+        return state
+    org = state.sub(OrgState)
+    for pid in owed:
+        org = add_nudge(org, pid, state.turn, -points, MISSED_PAY)
+    return state.with_sub(org)
 
 
 def start_recruitment(state: CoreState, data: GameData) -> CoreState:

@@ -56,6 +56,7 @@ def test_state_round_trips_through_the_codec(data: GameData) -> None:
     again = decode_state(REGISTRY, encode_state(state))
     assert again == state and state_digest(again) == state_digest(state)
     assert [s.key for s in REGISTRY.specs] == [
+        "books",  # PL-M4
         "cell_levels",
         "leadership",
         "members",

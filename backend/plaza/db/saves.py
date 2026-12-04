@@ -237,14 +237,20 @@ def run_action(path: Path, data: GameData, action: Action) -> ActionResult:
         seq = next_seq(session)
         dirty_cash, _clean = cash(start.balances, PLAYER_ORG_ID)
         out = apply_action(
-            state, action, data, rng_factory(state.meta.master_seed), seq, dirty_cash
+            state,
+            action,
+            data,
+            rng_factory(state.meta.master_seed),
+            seq,
+            dirty_cash,
+            balances=start.balances,
         )
         write_entries(session, out.entries)
         rows, stats = sync(session, out.state, start.rows)
         write_log(session, out.log)
         payload = {k: v for k, v in asdict(action).items() if k != "kind"}
         append_action(session, seq, state.turn, action.kind, payload)
-        balances = apply_entries(start.balances, out.entries, chart(data.balance))
+        balances = apply_entries(start.balances, out.entries, chart(data))
         return out, live.Live(out.state, live.normal_balances(balances), rows, stats)
 
     with LOCKS.exclusive(path):

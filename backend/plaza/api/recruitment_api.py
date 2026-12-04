@@ -18,6 +18,7 @@ from simcore.state import CoreState
 from sqlalchemy import select
 
 from plaza import loader
+from plaza.api import books_routes as books
 from plaza.api import org_routes as org
 from plaza.api import supply_routes as sup
 from plaza.api import territory_routes as terr
@@ -227,7 +228,14 @@ type ActionIn = Annotated[
     | sup.CloseSiteIn
     | sup.AssignSiteCrewIn
     | sup.SetSitePlanIn
-    | sup.SetSellCapIn,
+    | sup.SetSellCapIn
+    | books.BuyFrontIn  # PL-M4: the books
+    | books.SellFrontIn
+    | books.SetLaunderingIn
+    | books.PayLeaderIn
+    | books.PayBackIn
+    | books.BorrowIn
+    | books.RepayIn,
     Field(discriminator="kind"),
 ]
 
@@ -243,6 +251,8 @@ def _action(body: Any) -> act.Action:
         return terr.to_action(body)
     if isinstance(body, sup.SUPPLY_BODIES):  # PL-M3b
         return sup.to_action(body)
+    if isinstance(body, books.BOOKS_BODIES):  # PL-M4
+        return books.to_action(body)
     fields = body.model_dump(exclude={"kind"})
     match body.kind:
         case "open_search":
@@ -266,7 +276,11 @@ def _action(body: Any) -> act.Action:
 
 
 def render(template: str | None, params: dict[str, Any]) -> str | None:
-    text = None if template is None else (TEMPLATES | terr.TEMPLATES | sup.TEMPLATES).get(template)
+    text = (
+        None
+        if template is None
+        else (TEMPLATES | terr.TEMPLATES | sup.TEMPLATES | books.TEMPLATES).get(template)
+    )
     if text is None:
         return None
     return text.format_map({k: str(v) for k, v in params.items()})
