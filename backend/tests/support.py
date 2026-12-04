@@ -108,10 +108,27 @@ def with_extra_members(state: CoreState, count: int, rank: str | None = None) ->
     return state.with_sub(Members(tuple(people), tuple(jobs), tuple(reveals)))
 
 
+def opening_balances(data: GameData) -> dict[tuple[int, str, str], int]:
+    """A new game's ledger: the dirty stake, its only opening entry."""
+    stake = new_game(
+        name="o",
+        master_seed=0,
+        org_name="The Organisation",
+        leader_name="The Leader",
+        background="smuggler",
+        scenario_id=data.scenarios.default_scenario,
+        difficulty=data.scenarios.default_difficulty,
+        ironman=False,
+        data=data,
+    ).ledger_entries
+    return dict(apply_entries({}, stake, chart(data)))
+
+
 def play_from(state: CoreState, data: GameData, turns: int) -> CoreState:
-    """The pure sim from a given state (empty balances; no ledger in play), `turns` months."""
+    """The pure sim from a given state, `turns` months, from a new game's ledger (the dirty
+    stake): since PL-M4 payroll is gated on dirty cash, so an empty ledger would miss pay."""
     rng = rng_factory(state.meta.master_seed)
-    balances: dict[tuple[int, str, str], int] = {}
+    balances = opening_balances(data)
     for _ in range(turns):
         result = advance_turn(state, Decisions(), rng, data, balances)
         state, balances = result.new_state, dict(result.balances)
