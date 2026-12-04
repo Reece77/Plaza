@@ -23,6 +23,7 @@ WORLD_FILES = (
     "routes.yaml",
     "agencies.yaml",
     "policy_shocks.yaml",
+    "front_types.yaml",  # PL-M4
 )
 # Keys whose values are labels or references, not facts: they need no S, D or A tag.
 LABEL_KEYS = frozenset(

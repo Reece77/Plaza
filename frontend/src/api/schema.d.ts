@@ -635,6 +635,8 @@ export interface components {
             accounts: components["schemas"]["AccountOut"][];
             /** Cash Cents */
             cash_cents: number;
+            /** Type Totals */
+            type_totals: components["schemas"]["TypeTotalOut"][];
         };
         /** BooksExplainLineOut */
         BooksExplainLineOut: {
@@ -2341,6 +2343,13 @@ export interface components {
             running_cents: number;
             /** Crew Needed */
             crew_needed: number;
+        };
+        /** TypeTotalOut */
+        TypeTotalOut: {
+            /** Type */
+            type: string;
+            /** Total Cents */
+            total_cents: number;
         };
         /** UnitKindOut */
         UnitKindOut: {

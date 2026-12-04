@@ -74,6 +74,7 @@ class BookView:
     book: Literal["dirty", "clean"]
     accounts: tuple[AccountView, ...]  # in the chart's order, grouped by type
     cash_cents: int
+    type_totals: tuple[tuple[str, int], ...]  # each account type present, with its total
 
 
 @dataclass(frozen=True, slots=True)
@@ -215,16 +216,18 @@ def _book(data: GameData, balances: LedgerBalances, book: Literal["dirty", "clea
         key=lambda a: (ACCOUNT_TYPES.index(a.type), a.code),
     )
     cash = DIRTY_CASH if book == "dirty" else CLEAN_CASH
-    return BookView(
-        book,
-        tuple(
-            AccountView(
-                a.code, a.name, a.type, a.book, account_balance(balances, PLAYER_ORG_ID, a.code)
-            )
-            for a in accounts
-        ),
-        account_balance(balances, PLAYER_ORG_ID, cash),
+    views = tuple(
+        AccountView(
+            a.code, a.name, a.type, a.book, account_balance(balances, PLAYER_ORG_ID, a.code)
+        )
+        for a in accounts
     )
+    totals = tuple(
+        (t, sum(v.balance_cents for v in views if v.type == t))
+        for t in ACCOUNT_TYPES
+        if any(v.type == t for v in views)
+    )
+    return BookView(book, views, account_balance(balances, PLAYER_ORG_ID, cash), totals)
 
 
 def front_view(state: CoreState, data: GameData, front: Front, shown_turn: int) -> FrontView:

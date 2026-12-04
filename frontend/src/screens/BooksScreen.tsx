@@ -41,6 +41,7 @@ import {
   type FrontExplainKind,
   type Loan,
 } from '../lib/api';
+import { groupAccounts, type Account } from '../lib/books';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 
 const pct = (bp: number) => `${(bp / 100).toFixed(1)}%`;
@@ -48,20 +49,11 @@ const dollars = (cents: number) => Math.round(cents / 100);
 const cents = (amount: number) => Math.round(amount * 100);
 
 type Act = (body: BooksActionBody) => void;
-type Account = BookData['accounts'][number];
 type ExplainTarget =
   | { kind: 'account'; code: string; name: string }
   | { kind: 'front'; id: number; what: FrontExplainKind }
   | { kind: 'loan'; id: number }
   | { kind: 'owed' };
-
-const TYPE_LABEL: Readonly<Record<string, string>> = {
-  asset: 'Assets',
-  liability: 'Liabilities',
-  equity: 'Equity',
-  income: 'Income',
-  cost: 'Costs',
-};
 
 function Money({
   label,
@@ -90,38 +82,33 @@ function Money({
 }
 
 function BookCard({ book, explain }: { book: BookData; explain: (a: Account) => void }) {
-  const types = Object.keys(TYPE_LABEL).filter((t) => book.accounts.some((a) => a.type === t));
   return (
     <Card withBorder data-testid={`book-${book.book}`}>
       <Title order={4} mb="xs">
         {book.book === 'dirty' ? 'Dirty book' : 'Clean book'}
       </Title>
       <Stack gap={8}>
-        {types.map((type) => {
-          const accounts = book.accounts.filter((a) => a.type === type);
-          const total = accounts.reduce((sum, a) => sum + a.balance_cents, 0);
-          return (
-            <Stack gap={2} key={type}>
-              <Group justify="space-between">
-                <Text size="xs" fw={600} tt="uppercase" c="dimmed">
-                  {TYPE_LABEL[type]}
-                </Text>
-                <Text size="xs" fw={600} className="tst-num" c="dimmed">
-                  {formatMoney(total)}
-                </Text>
-              </Group>
-              {accounts.map((a) => (
-                <Money
-                  key={a.code}
-                  label={a.name}
-                  value={a.balance_cents}
-                  onExplain={() => explain(a)}
-                  testId={`account-${a.code}`}
-                />
-              ))}
-            </Stack>
-          );
-        })}
+        {groupAccounts(book).map((group) => (
+          <Stack gap={2} key={group.type}>
+            <Group justify="space-between">
+              <Text size="xs" fw={600} tt="uppercase" c="dimmed">
+                {group.label}
+              </Text>
+              <Text size="xs" fw={600} className="tst-num" c="dimmed">
+                {formatMoney(group.totalCents)}
+              </Text>
+            </Group>
+            {group.accounts.map((a) => (
+              <Money
+                key={a.code}
+                label={a.name}
+                value={a.balance_cents}
+                onExplain={() => explain(a)}
+                testId={`account-${a.code}`}
+              />
+            ))}
+          </Stack>
+        ))}
       </Stack>
     </Card>
   );

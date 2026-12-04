@@ -2431,13 +2431,21 @@
           "cash_cents": {
             "type": "integer",
             "title": "Cash Cents"
+          },
+          "type_totals": {
+            "items": {
+              "$ref": "#/components/schemas/TypeTotalOut"
+            },
+            "type": "array",
+            "title": "Type Totals"
           }
         },
         "type": "object",
         "required": [
           "book",
           "accounts",
-          "cash_cents"
+          "cash_cents",
+          "type_totals"
         ],
         "title": "BookOut"
       },
@@ -7024,6 +7032,24 @@
           "crew_needed"
         ],
         "title": "TierOut"
+      },
+      "TypeTotalOut": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "total_cents": {
+            "type": "integer",
+            "title": "Total Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "total_cents"
+        ],
+        "title": "TypeTotalOut"
       },
       "UnitKindOut": {
         "properties": {

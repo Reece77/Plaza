@@ -57,10 +57,16 @@ class AccountOut(BaseModel):
     balance_cents: int
 
 
+class TypeTotalOut(BaseModel):
+    type: str
+    total_cents: int
+
+
 class BookOut(BaseModel):
     book: Literal["dirty", "clean"]
     accounts: list[AccountOut]
     cash_cents: int
+    type_totals: list[TypeTotalOut]  # each account type present, in the chart's order
 
 
 class FrontOut(BaseModel):
@@ -298,6 +304,7 @@ def _book(v: BookView) -> BookOut:
             for a in v.accounts
         ],
         cash_cents=v.cash_cents,
+        type_totals=[TypeTotalOut(type=t, total_cents=n) for t, n in v.type_totals],
     )
 
 
