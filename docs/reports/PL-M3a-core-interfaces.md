@@ -58,3 +58,18 @@ PL-M3b's brief (sub-task 6) asked whether a site's output fits sim-core's interf
 Forcing it into `WorkItem` would mean posting a cost as negative value and keeping the stock change outside the interface. So the production and markets phases post their own entries directly, as PL-M1b's payroll does.
 
 **Effect on sim-core.** No interface change is needed, and nothing here blocks 1.0. When PL-M17 delegates a plaza's sites to an owner, `AreaRule` is the likelier fit, and that is the first time it will be exercised against Plaza.
+
+## Addendum: PL-M3c (logistics, 2026-12-04)
+
+| Interface | Used for | Fit |
+| --- | --- | --- |
+| `KpiProvider` | `plaza.sim.logistics.LogisticsKpis` (key `logistics`): `lots_shipped`, `lots_lost`, `named_shipments`, `cash_home_cents`, `cash_lost_cents`, `logistics_cents` | Yes |
+| `LedgerKpiProvider` | `plaza.sim.logistics.CashAwayKpi` (key `cash_away`): `cash_away_cents`, the balance of `D1050_cash_away` | Yes |
+| `WorkSource`, `gather_work` | Not used for routes | No, and not needed |
+| `LedgerEntry`/`LedgerLine` dimensions | Haul, toll, cash-run, loss and cash-home lines carry `route`, `product`, `kind` and `shipment` dimensions | Yes |
+| `RngFactory.stream` | Row 22 `shipment`, key `(shipment id,)`: one call site, two draws a named shipment whatever its outcome | Yes |
+| Multi-book chart | `D1050_cash_away` is a dirty-book asset; sales land there and the cash run moves it to `D1000`; no bridge is crossed | Yes |
+
+**Why a route is not a `WorkSource`.** For the same reasons as a site: a route's month moves lots and cash between places and between two dirty accounts. It earns nothing, costs haul and tolls, and changes state (home stock, consignments, market stock). A named shipment's outcome is drawn when it leaves and resolved months later. None of that is a `WorkItem` taken in this month, so the logistics phase posts its own entries.
+
+**Effect on sim-core.** None. Named versus flow fidelity (ADR PL-0002) needed nothing from the core beyond keyed streams. A future shared "consignment in transit" record would be a module under the rule of two, once TST's supply chains need one. That is not a 1.0 item.

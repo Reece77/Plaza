@@ -60,17 +60,33 @@ def test_stage_follows_headcount(data: GameData) -> None:
 @pytest.mark.parametrize(
     ("file", "old", "new"),
     [
-        ("routes.yaml", "path: [sierra_sinaloa, sierra_chihuahua, chihuahua", "path: [sierra_sinaloa, chihuahua, sierra_chihuahua"),  # noqa: E501 no edge
-        ("routes.yaml", "path: [culiacan, phoenix_west]", "path: [culiacan, hermosillo]"),  # noqa: E501 market
-        ("routes.yaml", "path: [sierra_sinaloa, sierra_chihuahua, chihuahua, ciudad_juarez, el_paso], cash: true", "path: [chihuahua, ciudad_juarez, el_paso], cash: true"),  # noqa: E501 head
+        (
+            "routes.yaml",
+            "path: [sierra_sinaloa, sierra_chihuahua, chihuahua",
+            "path: [sierra_sinaloa, chihuahua, sierra_chihuahua",
+        ),  # no edge
+        ("routes.yaml", "path: [culiacan, phoenix_west]", "path: [culiacan, hermosillo]"),
+        (
+            "routes.yaml",
+            "path: [sierra_sinaloa, sierra_chihuahua, chihuahua, ciudad_juarez",
+            "path: [chihuahua, ciudad_juarez",
+        ),  # the head is not in the producing region
         ("routes.yaml", "method: tunnel, path: [sierra", "method: rowing, path: [sierra"),
-        ("routes.yaml", "cash: false, direct: false }  # [A]\n  - { id: 7", "cash: true, direct: false }  # [A]\n  - { id: 7"),  # noqa: E501 tunnel carries no cash
+        (
+            "routes.yaml",
+            "cash: false, direct: false }  # [A]\n  - { id: 7",
+            "cash: true, direct: false }  # [A]\n  - { id: 7",
+        ),  # tunnel carries no cash
         ("routes.yaml", "cash: false, direct: true", "cash: false, direct: false"),
         ("routes.yaml", "{ id: 9, key: cash_run_tucson", "{ id: 8, key: cash_run_tucson"),
         ("balance.yaml", "  start_route: 1 #", "  start_route: 2 #"),  # a tunnel: no cash
         ("balance.yaml", "    courier: 1.0", "    smuggler_pilot: 1.0"),
         ("balance.yaml", "    cash_smuggling: 2\n", ""),
-        ("balance.yaml", "capacity_lots: [20, 60, 150, 300, 600]", "capacity_lots: [20, 60, 15, 300, 600]"),  # noqa: E501
+        (
+            "balance.yaml",
+            "capacity_lots: [20, 60, 150, 300, 600]",
+            "capacity_lots: [20, 60, 15, 300, 600]",
+        ),
         ("balance.yaml", "stage_members: [20, 60, 200]", "stage_members: [60, 20, 200]"),
         ("balance.yaml", "    delayed_bp: 800", "    delayed_bp: 9000"),
     ],

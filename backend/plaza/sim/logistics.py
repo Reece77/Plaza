@@ -652,7 +652,8 @@ def logistics_month(
             m.logs.append(
                 log_item(turn, "route_undermanned", "route", route.route_id, route=rdef.name)
             )
-        if full_with_stock and route.last_lots < route.last_capacity_lots:
+        was_full = 0 < route.last_capacity_lots <= route.last_lots
+        if full_with_stock and not was_full:
             m.logs.append(log_item(turn, "route_full", "route", route.route_id, route=rdef.name))
         m.add(
             lots_shipped=moved, lots_lost=lost_lots, cost_cents=haul_total + toll_total + cash_cost
