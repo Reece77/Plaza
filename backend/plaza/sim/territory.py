@@ -214,11 +214,12 @@ class ControlTarget:
     members: int
     garrison: float
     no_holder: int = 0  # PL-M6: a plaza beyond the leader's own with no holder (Reece's decision 2)
+    heat: int = 0  # PL-M5a: pressure by the plaza's heat band
 
     @property
     def target(self) -> int:
         gains = self.base + self.presence + self.spending + self.loyalty
-        return _clamp(gains - self.pressure - self.no_holder)
+        return _clamp(gains - self.pressure - self.no_holder - self.heat)
 
 
 @dataclass(frozen=True, slots=True)
@@ -239,6 +240,7 @@ def control_target(
     weight: float,
     members: int,
     no_holder_bp: int = 0,
+    heat_bp: int = 0,
 ) -> ControlTarget:
     terms = data.balance.territory
     c = terms.control
@@ -255,6 +257,7 @@ def control_target(
         members=members,
         garrison=need,
         no_holder=no_holder_bp,
+        heat=heat_bp,
     )
 
 
@@ -269,6 +272,13 @@ def loyalty_target(data: GameData, plaza: Plaza, hold: PlazaHold) -> LoyaltyTarg
         ),
         tax_level=terms.tax_levels[hold.tax_level].loyalty_bp if hold.held else 0,
     )
+
+
+def _heat_pressure(state: CoreState, data: GameData, view: OrgView) -> dict[int, int]:
+    """PL-M5a: the control pressure each plaza's heat band adds (`plaza.sim.heat`)."""
+    from plaza.sim.heat import heat_pressure_bp
+
+    return heat_pressure_bp(state, data, view)
 
 
 def drift(current: int, target: int, drift_bp: int) -> int:
@@ -425,6 +435,7 @@ def territory_month(
     c, lt = terms.control, terms.loyalty
     penalised = penalised_plazas(state, data)  # PL-M6
     penalty = data.balance.council.no_holder_penalty_bp
+    pressure = _heat_pressure(state, data, view)  # PL-M5a
     for hold in terr.holds:
         plaza = plaza_by_id(data, hold.plaza_id)
         assert plaza is not None
@@ -435,6 +446,7 @@ def territory_month(
             weights.get(plaza.id, 0.0),
             counts.get(plaza.id, 0),
             penalty if plaza.id in penalised else 0,
+            pressure.get(plaza.id, 0),
         )
         ly = loyalty_target(data, plaza, hold)
         gen = rng.stream(state.turn, "plaza", plaza.id)

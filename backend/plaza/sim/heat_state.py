@@ -87,11 +87,15 @@ class HeatRecord:
 
 @dataclass(frozen=True, slots=True)
 class Heat:
-    """The heat sub-state: records sorted by (level, id); the marks the heat phase keeps to
-    see what changed since its last month (the leader's account, the sit-downs the council
-    counted, the plazas seen contested)."""
+    """The heat sub-state: records sorted by (level, id); the organisation's heat as the last
+    heat phase computed it, with the figures its trend needs (kept, not a record: question 3);
+    and the marks the heat phase keeps to see what changed since its last month (the leader's
+    account, the sit-downs the council counted, the plazas seen contested)."""
 
     records: tuple[HeatRecord, ...] = ()
+    org_bp: int = hidden_field(default=0)
+    org_prev_bp: int = hidden_field(default=0)
+    org_mean_bp: int = hidden_field(default=0)
     leader_mark_cents: int = 0
     sitdowns_seen: int = 0
     contested_seen: tuple[int, ...] = ()

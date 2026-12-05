@@ -40,6 +40,7 @@ class PlazaTerms(_Strict):
     held_bp: dict[str, int]  # a month on the members working a held plaza, by plaza kind
     claim_bp: int = Field(ge=0)  # a claim
     contested_bp: int = Field(ge=0)  # a contested plaza, held or claimed
+    heavy_tax_level: str  # the territory tax level that counts as heavy
     heavy_tax_bp: int = Field(ge=0)  # a held plaza at the heavy tax level
     low_loyalty_line_bp: int = Field(ge=0, le=BP)  # local loyalty below this adds heat
     low_loyalty_per_point_bp: int = Field(ge=0)  # per point (100 bp) of loyalty below the line
@@ -55,6 +56,7 @@ class SpendingTerms(_Strict):
 
 class LeaderTerms(_Strict):
     sitdown_bp: int = Field(ge=0)  # per lobbying sit-down (spec 2.2: personal attention)
+    gain_background: str  # the background whose leader draws more heat (spec 2.1: the Enforcer)
     enforcer_gain_bp: int = Field(ge=BP)  # the Enforcer's additions to their own heat (spec 2.1)
 
 

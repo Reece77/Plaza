@@ -484,6 +484,7 @@ heat: # heat at person, site and route level, the organisation a roll-up (PL-M5a
     held_bp: { district: 20, corridor: 20, port: 40, crossing: 60 } # a month by plaza kind
     claim_bp: 40 # a claim
     contested_bp: 60 # a contested plaza, held or claimed
+    heavy_tax_level: heavy # the territory tax level that counts as heavy
     heavy_tax_bp: 60 # a held plaza at the heavy tax level
     low_loyalty_line_bp: 4000 # local loyalty below 40 adds heat
     low_loyalty_per_point_bp: 4 # per point of loyalty below the line
@@ -495,6 +496,7 @@ heat: # heat at person, site and route level, the organisation a roll-up (PL-M5a
     mixed_purchase_bp: 60 # per $10,000 of dirty cash bridged to buy a front (PL-M4 follow-up 15e)
   leader: # question 7
     sitdown_bp: 150 # per lobbying sit-down (spec 2.2: personal attention)
+    gain_background: enforcer # the background whose leader draws more heat (spec 2.1)
     enforcer_gain_bp: 12500 # the Enforcer's additions to their own heat x1.25 (spec 2.1)
   organisation: # the roll-up, computed and never stored (question 3)
     leader_bp: 2500 # weight of the leader's heat

@@ -86,7 +86,7 @@ class AddHeat:
         if level not in LEVELS:
             raise InvalidEffectError(f"add_heat: unknown level {level!r}")
         source = _str_param(effect, "source")
-        if source not in SOURCES[level]:  # type: ignore[index]
+        if source not in SOURCES[level]:
             raise InvalidEffectError(f"add_heat: unknown source {source!r} for {level}")
         _int_param(effect, "points_bp")
         return clamp_param(effect, "points_bp", -self._max, self._max)
@@ -122,7 +122,12 @@ class _PlazaValue:
             raise InvalidEffectError(f"{self.name}: plaza {effect.target} is not held or claimed")
         before: int = getattr(hold, self._field)
         after = min(BP, max(0, before + _int_param(effect, "delta_bp")))
-        return state.with_sub(terr.put(replace(hold, **{self._field: after})))
+        new = (
+            replace(hold, control_bp=after)
+            if self._field == "control_bp"
+            else (replace(hold, loyalty_bp=after))
+        )
+        return state.with_sub(terr.put(new))
 
 
 class PlazaControl(_PlazaValue):
