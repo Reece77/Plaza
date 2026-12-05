@@ -1,4 +1,4 @@
-import { AppShell, Button, Group, NavLink, Text } from '@mantine/core';
+import { Alert, AppShell, Button, Group, NavLink, Text } from '@mantine/core';
 import { useCallback, useState } from 'react';
 import { Link, Outlet, useNavigate, useParams } from 'react-router';
 import { CommandPalette } from '../components/CommandPalette';
@@ -49,6 +49,12 @@ export function GameLayout() {
         <NavLink component={Link} to="/" label="Main menu" />
       </AppShell.Navbar>
       <AppShell.Main>
+        {game.data?.standing === 'holder' && (
+          <Alert color="orange" mb="md" data-testid="standing-holder">
+            You were deposed and play on as a plaza holder: you act only on your home plaza, its
+            units and your own recruiting, and you vote on the council. Other actions are refused.
+          </Alert>
+        )}
         <ScreenErrorBoundary>
           <Outlet />
         </ScreenErrorBoundary>

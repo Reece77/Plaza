@@ -22,6 +22,7 @@ import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo, useState, type KeyboardEvent } from 'react';
 import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
+import { PlazaHolder } from '../components/PlazaHolder';
 import { LoadError, Loading } from '../core/components/ScreenState';
 import { formatMoney } from '../core/lib/format';
 import {
@@ -318,6 +319,7 @@ function PlazaPanel({
       >
         {holderLabel(plaza)}
       </Text>
+      {ours && <PlazaHolder slug={slug} plaza={plaza} />}
       {ours && (
         <Stack gap={2}>
           <Group justify="space-between">

@@ -19,7 +19,15 @@ import { AttributeRange } from '../core/components/AttributeRange';
 import { LoadError, Loading } from '../core/components/ScreenState';
 import { byStrength } from '../core/lib/attr';
 import { formatMoney } from '../core/lib/format';
-import { useAct, usePerson, useRecruitment, type AttrRange, type MemberSummary } from '../lib/api';
+import {
+  useAct,
+  useCouncil,
+  usePerson,
+  useRecruitment,
+  type AttrRange,
+  type MemberSummary,
+} from '../lib/api';
+import { confidenceText } from '../lib/council';
 
 // Person (spec 17; PL-M1a): one member as the organisation knows them. Attributes are
 // revealed ranges; potential is a phrase. Nothing hidden reaches this screen (SC-0008). From
@@ -107,12 +115,14 @@ function MemberActions({ slug, member }: { slug: string; member: MemberSummary }
 export function PersonScreen() {
   const { slug = '', personId = '' } = useParams();
   const person = usePerson(slug, Number(personId));
+  const council = useCouncil(slug); // PL-M6: the plaza they hold, if any
   if (person.isPending) return <Loading />;
   if (!person.data) return <LoadError title="Person" error={person.error} />;
   const p = person.data;
   const s = p.summary;
   const all = [...p.skills, ...p.personality];
   const top = [...p.skills].sort(byStrength).slice(0, 3);
+  const holds = council.data?.members.find((m) => m.person_id === Number(personId));
   return (
     <Stack gap="md">
       <Anchor component={Link} to={`/game/${slug}/people`} size="sm">
@@ -155,6 +165,14 @@ export function PersonScreen() {
             Rank: {s.rank_label}
           </Text>
         </Group>
+      )}
+      {holds && (
+        <Text size="sm" data-testid="person-holds">
+          Holds <Link to={`/game/${slug}/territory`}>{holds.plaza_name}</Link>
+          {holds.confidence !== null && `, confidence ${confidenceText(holds.confidence)}`}
+          {holds.seated ? ' · a council seat' : ' · no council seat'} (
+          <Link to={`/game/${slug}/council`}>Council</Link>)
+        </Text>
       )}
       <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }}>
         {GROUPS.map((g) => (

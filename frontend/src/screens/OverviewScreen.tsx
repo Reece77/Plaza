@@ -4,6 +4,7 @@ import { Explain } from '../components/Explain';
 import { LoadError, Loading } from '../core/components/ScreenState';
 import { formatMoney } from '../core/lib/format';
 import { useAdvance, useGameState, useOrganisation } from '../lib/api';
+import { confidenceText } from '../lib/council';
 import { percent } from '../lib/orgTree';
 
 export function OverviewScreen() {
@@ -124,6 +125,29 @@ export function OverviewScreen() {
           </Text>
           <Text size="xs" c={g.debt_cents > 0 ? 'orange' : 'dimmed'} data-testid="books-debt">
             {formatMoney(g.debt_cents)} owed to financiers
+          </Text>
+        </Card>
+        <Card withBorder miw={200} data-testid="overview-council">
+          <Text c="dimmed" size="sm">
+            Council
+          </Text>
+          <Text
+            size="xl"
+            fw={600}
+            className="tst-num"
+            c={g.months_low > 0 ? 'red' : undefined}
+            data-testid="council-mean-confidence"
+          >
+            {g.mean_confidence === null
+              ? 'No seats'
+              : `${confidenceText(g.mean_confidence)} confidence`}
+          </Text>
+          <Text size="xs" c={g.months_low > 0 ? 'red' : 'dimmed'} data-testid="council-months-low">
+            {g.council_seats} {g.council_seats === 1 ? 'seat' : 'seats'} · {g.months_low}{' '}
+            {g.months_low === 1 ? 'month' : 'months'} below the line
+          </Text>
+          <Text size="xs" c="dimmed" data-testid="council-next-meeting">
+            Next meeting {g.next_meeting_label}
           </Text>
         </Card>
       </Group>
