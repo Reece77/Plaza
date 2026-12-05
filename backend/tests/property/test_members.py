@@ -54,7 +54,10 @@ def check_ranges(p: Person, reveal: RevealState) -> None:
 def test_members_stay_in_bounds_and_ranges_hold_the_truth(
     seed: int, turns: int, background: str
 ) -> None:
-    members = play(DATA, seed, turns, background=background).state.sub(Members)
+    # PL-M5b: a no-action game can end early, its leader captured with no successor; the
+    # members are checked as the game ended.
+    played = play(DATA, seed, turns, background=background, to_the_end=True)
+    members = played.state.sub(Members)
     assert len(members.people) == 1 + len(DATA.balance.members.start_crew)
     for p in members.people:
         check_bounds(p)

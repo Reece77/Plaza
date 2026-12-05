@@ -72,10 +72,14 @@ class ReferenceGame(PureGame):
 
 
 def named_by_stage(data: GameData, seed: int, months: int = MONTHS) -> dict[int, list[int]]:
-    """Named shipments (cargo and cash) each month, grouped by the month's stage."""
+    """Named shipments (cargo and cash) each month, grouped by the month's stage. From PL-M5b a
+    game can end early, its leader captured with no successor (the reference names none): its
+    months end there."""
     game = ReferenceGame(data, seed)
     out: dict[int, list[int]] = defaultdict(list)
     for _ in range(months):
+        if game.state.meta.status != "active":
+            break
         game.month()
         month = game.state.sub(Logistics).month
         out[month.stage].append(month.named)
@@ -83,8 +87,14 @@ def named_by_stage(data: GameData, seed: int, months: int = MONTHS) -> dict[int,
 
 
 def readings(seeds: range = range(1, 11)) -> dict[int, tuple[float, int]]:
-    """Each stage's mean named shipments a month over the seeds, with its month count."""
-    data = game_data()
+    """Each stage's mean named shipments a month over the seeds, with its month count.
+
+    PL-M5b (Reece, 2026-12-05): measured with the agency disabled (`agency.enabled: false`,
+    the equivalence switch). The reference calibrates the named thresholds by stage, not
+    survival under enforcement, and the agency raids its sites."""
+    from tests.support import agency_disabled
+
+    data = agency_disabled(game_data())
     pooled: dict[int, list[int]] = defaultdict(list)
     for seed in seeds:
         for stage_no, counts in named_by_stage(data, seed).items():

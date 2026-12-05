@@ -64,6 +64,7 @@ from plaza.sim.logistics_state import (
     ShipmentResult,
 )
 from plaza.sim.members import Members
+from plaza.sim.seizure_odds import seizure_rates
 from plaza.sim.state import PLAYER_ORG_ID, Organisation
 from plaza.sim.structure import active_units
 from plaza.sim.supply import log_item, org_coordination_bp
@@ -354,15 +355,20 @@ def threshold_cents(data: GameData, stage_no: int, kind: str) -> int | None:
     return values[stage_no - 1]
 
 
-def outcome_bands(lb: LogisticsBalance, crew_bp: int) -> tuple[tuple[Outcome, int], ...]:
-    """The cumulative upper bounds (bp) of each outcome, in draw order; arrived is the rest."""
+def outcome_bands(
+    lb: LogisticsBalance, crew_bp: int, rates: tuple[int, int] | None = None
+) -> tuple[tuple[Outcome, int], ...]:
+    """The cumulative upper bounds (bp) of each outcome, in draw order; arrived is the rest.
+    `rates` are the month's (seized, partly seized) rates from PL-M5b's seizure odds; PL-M3c's
+    flat rates without them."""
     o = lb.outcomes
     cut = BP - o.crew_cut_bp * crew_bp // BP
+    seized, partial = (o.seizure_bp, o.partial_bp) if rates is None else rates
     out: list[tuple[Outcome, int]] = []
     edge = 0
     for name, rate in (
-        ("seized", o.seizure_bp),
-        ("partly_seized", o.partial_bp),
+        ("seized", seized),
+        ("partly_seized", partial),
         ("stolen", o.stolen_bp * cut // BP),
         ("delayed", o.delayed_bp * cut // BP),
     ):
@@ -372,7 +378,12 @@ def outcome_bands(lb: LogisticsBalance, crew_bp: int) -> tuple[tuple[Outcome, in
 
 
 def draw_outcome(
-    rng: RngFactory, lb: LogisticsBalance, turn: int, shipment_id: int, crew_bp: int
+    rng: RngFactory,
+    lb: LogisticsBalance,
+    turn: int,
+    shipment_id: int,
+    crew_bp: int,
+    rates: tuple[int, int] | None = None,
 ) -> tuple[Outcome, int]:
     """A named shipment's outcome and, if partly seized, the share lost. Always two draws."""
     gen = rng.stream(turn, "shipment", shipment_id)
@@ -380,7 +391,7 @@ def draw_outcome(
     s = float(gen.random())
     lo, hi = lb.outcomes.partial_share_bp
     share = lo + round(s * (hi - lo))
-    for name, edge in outcome_bands(lb, crew_bp):
+    for name, edge in outcome_bands(lb, crew_bp, rates):
         if u < edge:
             return name, share if name == "partly_seized" else 0
     return "arrived", 0
@@ -529,8 +540,9 @@ def logistics_month(
             moved += lots
             limit = threshold_cents(data, stage_no, "cargo")
             named = limit is not None and value >= limit
+            rates = seizure_rates(state, data, route.route_id, terms.risk_bp, product.key)
             if named:
-                outcome, share = draw_outcome(rng, lb, turn, next_id, crew_bp)
+                outcome, share = draw_outcome(rng, lb, turn, next_id, crew_bp, rates)
                 pending.append(
                     Consignment(
                         id=next_id,
@@ -554,7 +566,7 @@ def logistics_month(
                 next_id += 1
                 m.add(named=1)
                 continue
-            lost = lots * lb.outcomes.seizure_bp // BP
+            lost = lots * rates[0] // BP
             lost_lots += lost
             if months == 0:
                 logistics = _arrive_cargo(
@@ -594,8 +606,9 @@ def logistics_month(
                 _dims(route.route_id, **{KIND_DIM: "cash_run"}),
             )
             limit = threshold_cents(data, stage_no, "cash")
+            cash_rates = seizure_rates(state, data, route.route_id, terms.risk_bp, None)
             if limit is not None and cents >= limit:
-                outcome, share = draw_outcome(rng, lb, turn, next_id, crew_bp)
+                outcome, share = draw_outcome(rng, lb, turn, next_id, crew_bp, cash_rates)
                 pending.append(
                     Consignment(
                         id=next_id,
@@ -619,7 +632,7 @@ def logistics_month(
                 next_id += 1
                 m.add(named=1)
             else:
-                lost = cents * lb.outcomes.seizure_bp // BP
+                lost = cents * cash_rates[0] // BP
                 m.post(
                     "Cash seized in flow",
                     LOSSES,

@@ -1,7 +1,7 @@
 # The adversary agency of v1 (ADR PL-0006; PL-0011: one fictional US-side federal agency).
 # Fictional: its name belongs to no real body (PL-0006 section 6). Tags: [S] sourced,
 # [D] derived, [A] assumed. Ids, keys and names are labels and carry no tag. Behaviour,
-# budget mechanics and cases arrive with PL-M5.
+# budget mechanics and cases arrive with PL-M5b (capabilities, cycle and responses below).
 agencies:
   - id: 1
     key: fnd
@@ -11,8 +11,31 @@ agencies:
     country: US  # [A] PL-0011
     fictional: true  # [A] PL-0006 section 6
     budget_index: 100  # [A] January 2006 = 100; dated shocks move it from PL-M5
-    research_branches: [wiretaps, informant programmes, financial intelligence, interdiction technology]  # [A] PL-0006 section 1
     priorities:
       - { product: cannabis, weight_bp: 5500 }  # [A] share of attention in 2006, tune at PL-M5
       - { product: methamphetamine, weight_bp: 4500 }  # [A] tune at PL-M5
       - { product: fentanyl, weight_bp: 0 }  # [A] none before the fentanyl era (dossier 3)
+    # PL-M5b (Reece, question 2): four capability levels 0-5 that rise with budget. A level
+    # is a name and a number; nothing says how the agency works. weight_bp: the share of the
+    # year's research points the capability takes (they sum to 10,000).
+    capabilities:
+      - { key: surveillance, start_level: 1, weight_bp: 3000 }  # [A]
+      - { key: informant_programmes, start_level: 1, weight_bp: 2500 }  # [A]
+      - { key: financial_intelligence, start_level: 1, weight_bp: 2000 }  # [A]
+      - { key: interdiction, start_level: 1, weight_bp: 2500 }  # [A]
+    # An abstract political cycle (question 3): no election, office or party is named.
+    cycle:
+      years: 4  # [A] the cycle's length
+      anchor_year: 2005  # [A] the cycle's year 0 (so 2008 is a last year, 2009 a first)
+      last_year_pressure_bp: 500  # [A] pressure added through the cycle's last year
+      first_year_budget_bp: 200  # [A] extra budget growth in the cycle's first December
+    # The agency's response to dated shocks, by policy_shocks.yaml id (question 3). A shock
+    # not listed here changes nothing for the agency.
+    responses:
+      - { shock: mx_military_operation_2006, budget_bp: 1000, pressure_bp: 2000 }  # [A] the 2006 escalation
+      - { shock: mx_extraditions_2007, era: extradition }  # [A] the extradition era
+      - { shock: merida_announced_2007, pressure_bp: 1000 }  # [A]
+      - { shock: merida_signed_2008, budget_bp: 1500, points: { surveillance: 100, interdiction: 100 } }  # [A]
+      - { shock: us_synthetic_opioids_2013, shifts: [{ from: cannabis, to: fentanyl, weight_bp: 2500 }] }  # [A] the synthetics era
+      - { shock: us_cannabis_votes_2014, shifts: [{ from: cannabis, to: methamphetamine, weight_bp: 500 }] }  # [A]
+      - { shock: us_cannabis_votes_2016, shifts: [{ from: cannabis, to: methamphetamine, weight_bp: 500 }] }  # [A]

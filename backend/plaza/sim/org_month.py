@@ -23,6 +23,7 @@ from simcore.state import CoreState
 
 from plaza.sim.data_models import GameData
 from plaza.sim.delegation import delegates_month
+from plaza.sim.informants import cut_out_overhead
 from plaza.sim.recruitment import MonthOut, Recruitment, recruitment_month
 from plaza.sim.seat_rules import run_seats
 from plaza.sim.structure import (
@@ -62,6 +63,9 @@ def people_and_org_month(
     view = org_view(state)
     terms = manager_terms(state, data, view)
     overhead = overhead_bp(state, data, view, terms)
+    extra = cut_out_overhead(state, data)  # PL-M5b: cut-out members lose part of their month
+    if extra:
+        overhead = {p: overhead.get(p, 0) + extra.get(p, 0) for p in set(overhead) | set(extra)}
     areas, home = plaza_key_of_members(state, data, view)
     out = recruitment_month(
         state,

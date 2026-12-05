@@ -2,6 +2,21 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
+## PL-M5b (the agency and cases)
+
+- **The agency and cases (sub-tasks 1-14)** on sim-core v0.5.0, unchanged:
+  - **Data:** the `agency` balance section, every value a placeholder tagged A. The brief's decision 1 lists the placeholders changed after the readings. The dirty account `D5470_legal_costs`. `heat.feeds.informant_line_bp` moves from 6,000 to 2,000 (question 9).
+  - **State and phase:** the `agency` and `enforcement` sub-states. The agency phase runs dated shocks and pressure, and in December the budget, research and the target table (row 25 `agency`). Cases run through five stages on `simcore.cases` (row 26 `case`). Their outcomes go through five new effect types (`raid_site`, `arrest`, `interdict_route`, `seize_assets`, `custody`). Seizure odds by route replace PL-M3c's flat rates. Informants (row 27 `informant`) feed cases and suspicion readings. The player's responses and the three suspect actions are immediate. A leader in custody counts at reduced influence and is succeeded on conviction. Heat feeds strain and morale.
+  - **Views, persistence and API:** bands and ranges only, with intel never shown. Schema v11 (`0011_agency`). The Agency, cases and Explain endpoints, suspicion on Person, and case counts on the Overview. `plaza inspect` prints the agency.
+  - **Front end:** the Investigations and Agency screens, Person's suspicion range and actions, the Overview's Cases card, and e2e `m5b.spec.ts`.
+- **Golden snapshots (seeds 1-3) and the state cache re-recorded.** The two new sub-states join the state, and the agency acts in every game: it opens cases, sets seizure odds, recruits informants and feeds people.
+  - **Check before re-recording.** Seeds 1-3 were played for 120 months on `main` (`0466e9c`) and on this branch, with `agency.enabled: false` and the informant line back at 6,000. Every sub-state of `main` and the ledger balances had identical digests on all three seeds.
+- **Earlier milestones' tests:**
+  - PL-M3c's two flow tests read the route's seized rate.
+  - The state registry list gains `agency` and `enforcement`.
+  - The member-bounds property test and PL-M3c's logistics reference stop when a game ends, its leader captured with no successor (brief decisions 14-16).
+  - PL-M3c's named-shipment calibration and its e2e fixture run with the agency disabled (Reece's decision; brief decisions 17-18). The calibration's readings are `main`'s exactly.
+
 ## PL-M5a (heat)
 
 - **Heat (sub-tasks 1-13)** on sim-core v0.5.0, unchanged:

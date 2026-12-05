@@ -50,6 +50,7 @@ from plaza.sim.logistics_state import NO_CREW, Consignment, Logistics
 from plaza.sim.logistics_views import EXPLAINS, routes_view, shipments_view
 from plaza.sim.org_actions import CreateUnit, DissolveUnit, MoveMember
 from plaza.sim.org_actions import apply_action as org_action
+from plaza.sim.seizure_odds import seizure_rates
 from plaza.sim.state import Organisation
 from plaza.sim.streams import rng_factory
 from plaza.sim.structure import org_view
@@ -217,12 +218,13 @@ def test_a_dissolved_crew_leaves_the_route(data: GameData) -> None:
 # --- the month: flow ------------------------------------------------------------------------
 
 
-def test_flow_ships_loses_a_flat_share_and_arrives_after_transit(data: GameData) -> None:
-    lb = data.balance.logistics
+def test_flow_ships_loses_its_seizure_share_and_arrives_after_transit(data: GameData) -> None:
     state = with_stock(no_cash(started(data)), 100)
     after, entries, logs = month(state, data)
     lg = after.sub(Logistics)
-    lost = 100 * lb.outcomes.seizure_bp // BP
+    # PL-M5b: the route's seized rate (PL-M3c's flat rate with the agency disabled)
+    seized_bp, _ = seizure_rates(state, data, 1, route_terms(state, data, 1).risk_bp, "cannabis")
+    lost = 100 * seized_bp // BP
     (c,) = lg.in_transit
     assert (c.kind, c.lots, c.named, c.due_turn, c.crew_unit_id) == (
         "cargo",
@@ -281,7 +283,8 @@ def test_cash_comes_home_as_its_own_shipment(data: GameData) -> None:
     state = started(data)
     after, entries, _ = month(state, data, away=1_000_000)
     lg = after.sub(Logistics)
-    lost = 1_000_000 * lb.outcomes.seizure_bp // BP
+    seized_bp, _ = seizure_rates(state, data, 1, route_terms(state, data, 1).risk_bp, None)
+    lost = 1_000_000 * seized_bp // BP  # PL-M5b: the route's seized rate
     (c,) = lg.in_transit
     assert (c.kind, c.cents, c.due_turn) == ("cash", 1_000_000 - lost, 1)
     terms = route_terms(state, data, 1)

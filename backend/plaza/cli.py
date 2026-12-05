@@ -14,6 +14,7 @@ from simcore.state import CoreState
 from plaza import loader
 from plaza.config import get_settings
 from plaza.db import saves
+from plaza.sim.agency_views import agency_view, discovered_cases
 from plaza.sim.books import cash
 from plaza.sim.books_views import books_view
 from plaza.sim.council_views import council_view
@@ -108,7 +109,24 @@ def inspect(save: str = typer.Option(...)) -> None:
     _logistics(state, balances)  # PL-M3c
     _council(state)
     _heat(state, balances)  # PL-M5a
+    _agency(state)  # PL-M5b
     typer.echo(f"Status: {state.meta.status}")
+
+
+def _agency(state: CoreState) -> None:
+    """The agency and the discovered cases by band and range (PL-M5b)."""
+    data = loader.game_data()
+    v = agency_view(state, data)
+    caps = ", ".join(f"{c.label.lower()} {c.level}" for c in v.capabilities)
+    typer.echo(f"Agency: budget {v.budget} ({v.budget_trend}); pressure {v.pressure}; {caps}")
+    typer.echo(f"Agency warnings: {len(v.warnings)}; era {v.era.lower()}")
+    for c in discovered_cases(state, data):
+        if c.outcome is None:
+            typer.echo(
+                f"Case {c.id}: {c.subject}, {c.stage}, odds {c.odds_low_pct}-{c.odds_high_pct}%"
+            )
+    if v.custody:
+        typer.echo("The leader is in custody")
 
 
 def _heat(state: CoreState, balances: LedgerBalances) -> None:

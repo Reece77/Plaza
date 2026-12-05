@@ -522,9 +522,132 @@ heat: # heat at person, site and route level, the organisation a roll-up (PL-M5a
   feeds: # what reads heat (question 2, question 14)
     council_points: [0.0, -2.0, -4.0, -7.0, -10.0] # a holder's confidence term by the organisation's band, low to extreme (was 0, 0, -3, -6, -10: bites from raised, the 30-year reading)
     pressure_bp: [0, 200, 400, 700, 1000] # control-target pressure by the plaza's band, low to extreme (was 0, 0, 300, 600, 1000)
-    informant_line_bp: 6000 # personal heat above 60 drifts hidden informant risk
+    informant_line_bp: 2000 # personal heat above 20 drifts hidden informant risk (PL-M5b: was 6,000, never reached; PL-M5a follow-up e)
     informant_drift: 0.2 # risk points (1-20) a month at heat 100, scaled from the line
   effects: # bounds on one effect (question 6)
     max_effect_bp: 2500 # the largest heat change one effect may make
     seizure_control_bp: 200 # control lost in each held plaza on a seized shipment's path, times the share
     seizure_loyalty_bp: 300 # local loyalty lost the same way
+
+# --- PL-M5b: the agency and cases (ADR PL-0006; spec 13.2-13.4) -----------------------------
+# Every value is a balance-tuned fiction and a placeholder until PL-M10 [A]. Basis points are
+# of 10,000. Reece accepted the brief's fifteen defaults on 2026-12-05.
+agency:
+  enabled: true # false only for the equivalence test: no agency, PL-M3c's flat seizure rates
+  budget:
+    growth_bp: 300 # the budget index grows 3% a year before pressure, cycle and noise
+    pressure_bp: 1000 # extra growth a year at pressure 100 (10% a year)
+    noise_bp: 300 # the year's noise, uniform within +/-3%
+    floor: 50 # the budget index never falls below 50 (2006 = 100)
+  pressure:
+    decay_bp: 1500 # stored pressure loses 15% a month (question 3)
+    press_bp: 600 # pressure added a month at press 100
+  research:
+    thresholds: [0, 100, 250, 450, 700, 1000] # research points at which levels 0-5 begin
+  targets:
+    own_heat_bp: 3000 # weight of the candidate's own heat (a front's exposure)
+    org_heat_bp: 1500 # weight of the organisation's heat
+    press_bp: 1000 # weight of press attention
+    size_bp: 1500 # weight of the organisation's size
+    priority_bp: 1500 # weight of the agency's priority on the products the candidate touches
+    political_bp: 500 # weight of political value (pressure x prominence)
+    intel_bp: 1000 # weight of informants' intel on the candidate
+    open_case_bp: 10000 # subtracted while a case is open on the same target
+    size_ref_members: 100 # the size term is full at 100 members
+    open_line_bp: 3000 # a case opens at or above this utility
+    warn_line_bp: 2000 # a warning shows at or above this utility
+    noise_bp: 500 # each candidate's December noise, uniform within +/-500
+    cases_per_100_budget: 3 # open cases the agency carries per 100 budget points
+    prominence:
+      organisation_bp: 10000
+      leader_bp: 10000
+      holder_bp: 7000
+      member_bp: 3000
+      site_per_footprint_bp: 3000
+      route_per_heat_bp: 1500
+      front_bp: 3000
+  cases:
+    stages: # months each stage runs; progress and discovery terms (question 5)
+      surveillance: { min_months: 3, max_months: 9, progress_shift_bp: 1000, discovery_bp: 500 }
+      investigation: { min_months: 4, max_months: 12, progress_shift_bp: 0, discovery_bp: 1000 }
+      action: { min_months: 1, max_months: 1, progress_shift_bp: 0, discovery_bp: 10000 }
+      indictment: { min_months: 2, max_months: 6, progress_shift_bp: 1000, discovery_bp: 10000 }
+      trial: { min_months: 3, max_months: 12, progress_shift_bp: 0, discovery_bp: 10000 }
+    base_bp: { organisation: 2500, person: 3000, site: 4500, route: 3000, front: 3000 } # odds before terms
+    heat_weight_bp: 4000 # odds added at target heat 100
+    capability_bp: 400 # odds added per matching capability level above 1
+    counter_max_bp: 1500 # odds removed by a head of security at full effect
+    discovery_security_bp: 1500 # discovery a month added by a head of security at full effect
+    min_odds_bp: 500
+    max_odds_bp: 9500
+    gone_shift_bp: 3000 # odds removed while the target no longer exists
+    odds_band_bp: 2000 # the shown range is 20 points wide
+    warn_months: 1 # a stage's end is warned a month ahead
+    counsel_cents: 2500000 # retain counsel: $25,000 of dirty cash
+    counsel_shift_bp: 1500 # retain counsel lowers the odds by 15 points
+  outcomes:
+    equipment_bp: 7000 # a raid seizes the site's equipment (the site closes) 70% of the time
+    paused_months: 2 # otherwise the site makes nothing this month and next
+    product_share_bp: 5000 # half the site's product held at home is seized
+    crew_arrests: 2 # a site raid arrests up to two of its crew, hottest first
+    org_arrests: 3 # an organisation case arrests up to three members, hottest first
+    interdict_months: 6 # a route case raises the route's seizure odds for six months
+    interdiction_case_bp: 1500 # seizure odds added on an interdicted route
+    conviction_dirty_bp: 2000 # conviction seizes 20% of dirty cash
+    conviction_clean_bp: 2000 # and 20% of clean cash in front and organisation cases
+    plea_bp: 1000 # a plea seizes 10% of each
+    press_raid_bp: 1500
+    press_arrest_bp: 1000
+    press_trial_bp: 2000
+    enforcement_heat_bp: 1500 # heat added to the target of an action
+    control_bp: 200 # control lost in the plaza of a raid or arrest
+    loyalty_bp: 300 # local loyalty lost the same way
+  seizure: # named shipments' seizure odds (question 6; PL-M5a follow-up b)
+    ref_risk_bp: 1500 # stored risk at which the risk factor is 1.0
+    risk_min_bp: 5000 # the risk factor's floor (0.5)
+    risk_max_bp: 20000 # and cap (2.0)
+    heat_factor_bp: [10000, 12000, 15000, 18000, 22000] # by the route's band, low to extreme
+    interdiction_step_bp: 1500 # +0.15 per interdiction level above 1
+    priority_floor_bp: 5000 # 0.5 plus the cargo's priority share
+    cap_bp: 3000 # seized plus partly seized never above 30%
+  informants: # recruitment by the agency (question 9; PL-M5a follow-up e)
+    approach_line_bp: 1500 # personal heat above 15 draws an approach
+    heat_rate: 0.02 # approach bp per bp of heat above the line
+    loyalty_line: 10 # the member's loyalty (hidden, read by the engine only) below 10 counts
+    loyalty_bp: 30 # approach bp per loyalty point below the line
+    pay_rate: 0.05 # approach bp per bp of pay below the market rate
+    pressure_bp: 300 # approach bp under an open case on them, their job or their plaza
+    level_divisor: 4 # the sum x the informant programmes level / 4
+    approach_max_bp: 500 # at most 5% a month
+    flip_scale: 0.6 # approached, a member flips when u < informant risk / 20 x 0.6
+    intel_bp: 300 # intel a month on each case a flipped member can name, at exposure 100
+    intel_max_bp: 3000 # a case's intel never passes 30 points of odds
+    reveal_on_expel_bp: 3000 # expelling an informant reveals it 30% of the time
+    cut_out_overhead_bp: 1500 # a cut-out member loses 15% of their month to coordination
+    cut_out_morale: 5 # and 5 morale points once
+  suspicion: # suspicion readings (question 10)
+    months: [3, 6, 9, 12] # quarterly
+    width_poor: 3 # steps wide at a poor head of security
+    width_good: 2 # steps wide at a good one; never 1 (never a certainty)
+    good_effect: 0.5 # the seat's effect at or above which readings are narrow
+    informant_centre: 3 # a flipped member's reading centres on "strong"
+    clean_centre: 1 # a clean member's on "slight"
+    risk_step_line: 14 # a clean member above this hidden risk centres one step higher
+  custody: # the leader in custody (question 11)
+    leader_arrest_bp: 3000 # an action reaches the leader 30% of the time, plus intel on them
+    influence_bp: 5000 # the leader's lobbying and sit-downs count half from custody
+    extradition_influence_bp: 2500 # a quarter in the extradition era
+    confidence_points: -5 # added to every holder's confidence target while it lasts
+    extradition_trial_min: 2 # the trial's months in the extradition era
+    extradition_trial_max: 6
+  people: # heat's feeds into people (question 13; PL-M5a follow-up c)
+    strain_band_bp: 1000 # strain factor +10% per band above raised
+    morale_band_points: 2 # morale -2 a month per band above raised
+    case_morale_points: 3 # -3 more under a discovered open case on the member or their unit
+  difficulty: # PL-0011 question 6 (question 12)
+    lieutenant: { budget_bp: 8000, approach_bp: 7500 }
+    boss: { budget_bp: 10000, approach_bp: 10000 }
+    kingpin: { budget_bp: 12000, approach_bp: 13000 }
+  effects:
+    max_share_bp: 5000 # one asset seizure takes at most half
+    max_arrests: 5 # one action arrests at most five members

@@ -639,7 +639,18 @@ class BandHeat:
 
     def points(self, state: CoreState, data: GameData, holder: PlazaHolder) -> float:
         terms = data.balance.heat
-        return float(terms.feeds.council_points[band_of(terms, state.sub(Heat).org_bp)])
+        points = float(terms.feeds.council_points[band_of(terms, state.sub(Heat).org_bp)])
+        return points + custody_points(state, data)
+
+
+def custody_points(state: CoreState, data: GameData) -> float:
+    """PL-M5b sub-task 10: every holder's confidence target moves by `custody.confidence_points`
+    while the leader is in custody (0 otherwise)."""
+    from plaza.sim.agency_state import Enforcement
+
+    if not state.sub(Enforcement).in_custody:
+        return 0.0
+    return data.balance.agency.custody.confidence_points
 
 
 BAND_HEAT: Final = BandHeat()

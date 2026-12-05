@@ -51,6 +51,9 @@ from plaza.sim.council_actions import COUNCIL_ACTION_TYPES, CouncilAction, check
 from plaza.sim.council_actions import REGISTRY as COUNCIL_ACTIONS
 from plaza.sim.council_actions import apply_action as apply_council_action
 from plaza.sim.data_models import GameData
+from plaza.sim.enforcement_actions import ENFORCEMENT_ACTION_TYPES, EnforcementAction
+from plaza.sim.enforcement_actions import REGISTRY as ENFORCEMENT_ACTIONS
+from plaza.sim.enforcement_actions import apply_action as apply_enforcement_action
 from plaza.sim.errors import GameOverError
 from plaza.sim.logistics import tidy_routes
 from plaza.sim.logistics_actions import LOGISTICS_ACTION_TYPES, LogisticsAction
@@ -160,6 +163,7 @@ type Action = (
     | BooksAction  # PL-M4
     | LogisticsAction  # PL-M3c
     | CouncilAction  # PL-M6
+    | EnforcementAction  # PL-M5b
 )
 
 ACTION_KINDS: Final = (
@@ -178,6 +182,7 @@ ACTION_KINDS: Final = (
     *BOOKS_ACTIONS.kinds,  # PL-M4
     *LOGISTICS_ACTIONS.kinds,  # PL-M3c
     *COUNCIL_ACTIONS.kinds,  # PL-M6
+    *ENFORCEMENT_ACTIONS.kinds,  # PL-M5b
 )
 
 
@@ -188,14 +193,23 @@ class ActionResult:
     log: tuple[LogItem, ...] = ()
 
 
-def _offer_maker(h: Holder, candidate_id: int) -> int:
+def player_id(state: CoreState) -> int:
+    """The player's person: the chart's root (after a capture, the successor), else the
+    founding leader's id."""
+    from plaza.sim.structure import root_leader
+
+    root = root_leader(state)
+    return LEADER_ID if root is None else root
+
+
+def _offer_maker(h: Holder, candidate_id: int, leader: int = LEADER_ID) -> int:
     candidate = h.candidate(candidate_id)
     if candidate is None:
         raise UnknownCandidateError(f"no recruit {candidate_id}")
     search = h.search(candidate.search_id)
     if search is not None and h.is_member(search.actor_id):
         return search.actor_id
-    return LEADER_ID
+    return leader
 
 
 def apply_action(
@@ -248,11 +262,15 @@ def _apply(
         money = Money({} if balances is None else balances, chart(data))
         changed, entries, items = apply_books_action(state, action, data, money)
         return ActionResult(changed, entries, items)
+    if isinstance(action, ENFORCEMENT_ACTION_TYPES):  # PL-M5b: cases and suspects
+        changed, entries, items = apply_enforcement_action(state, action, data, rng, dirty_cash)
+        return ActionResult(changed, entries, items)
     if isinstance(action, LOGISTICS_ACTION_TYPES):  # PL-M3c: routes
         routed, entries, items = apply_logistics_action(state, action, data)
         return ActionResult(routed, entries, items)
     ctx = PlazaRecruiting(data)
     h = holder_of(state)
+    leader = player_id(state)  # PL-M5b: after a capture the successor acts
 
     def draws() -> np.random.Generator:
         return rng.stream(state.turn, "actions", seq)
@@ -263,12 +281,12 @@ def _apply(
             request = SearchRequest(role=action.role, channel=action.channel, place=action.region)
             out = core.open_search(h, ctx, action.sponsor_id, request, {})
         case CloseSearch():
-            out = core.close_search(h, ctx, LEADER_ID, action.search_id)
+            out = core.close_search(h, ctx, leader, action.search_id)
         case Meet():
-            out = core.check_candidate(h, ctx, LEADER_ID, action.candidate_id, "interview", draws)
+            out = core.check_candidate(h, ctx, leader, action.candidate_id, "interview", draws)
         case Check():
             out = core.check_candidate(
-                h, ctx, LEADER_ID, action.candidate_id, "reference_check", draws
+                h, ctx, leader, action.candidate_id, "reference_check", draws
             )
         case MakeOffer():
             if action.monthly_cents <= 0:
@@ -276,14 +294,14 @@ def _apply(
             out = core.make_offer(
                 h,
                 ctx,
-                _offer_maker(h, action.candidate_id),
+                _offer_maker(h, action.candidate_id, leader),
                 action.candidate_id,
                 action.monthly_cents * MONTHS_PER_YEAR,
             )
         case WithdrawOffer():
-            out = core.withdraw_offer(h, ctx, LEADER_ID, action.offer_id)
+            out = core.withdraw_offer(h, ctx, leader, action.offer_id)
         case SetPayPolicy():
-            out = core.set_pay_policy(h, ctx, LEADER_ID, action.mode, action.pct_bp)
+            out = core.set_pay_policy(h, ctx, leader, action.mode, action.pct_bp)
             out = core.Outcome(reprice(out.state, data), out.entries, out.log)
         case Promote():
             moved, item = promote(h, data, PLAYER_ORG_ID, action.person_id)

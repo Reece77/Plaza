@@ -83,7 +83,7 @@ from plaza.sim.streams import DESERTION_STREAM, MORALE_STREAM, OFFER_STREAM, POO
 PAYROLL: Final[AccountCode] = "D5000_payroll"
 REGION_DIM: Final = "region"
 ATTR_NEUTRAL: Final = 10.0  # tunable-exempt: the 1-20 scale's midpoint
-LOSS_REASONS: Final = ("arrested", "conflict")  # members lost (hooks for PL-M5 and PL-M7)
+LOSS_REASONS: Final = ("arrested", "conflict", "expelled")  # members lost (PL-M5, PL-M7)
 DESERTED: Final = "deserted"
 
 # Inbox templates and memos in Plaza's words (sim-core's `HiringText`).
@@ -237,8 +237,14 @@ def policy_pay(balance: Balance, policy: PayPolicy, person: Person) -> Cents:
 class PlazaRecruiting:
     """Plaza's `RecruitingContext[Holder, LedgerEntry, LogItem]` (SC-0015)."""
 
-    def __init__(self, data: GameData, home_areas: Mapping[str, str] | None = None) -> None:
+    def __init__(
+        self,
+        data: GameData,
+        home_areas: Mapping[str, str] | None = None,
+        morale_feeds: Mapping[int, float] | None = None,
+    ) -> None:
         self._data = data
+        self._feeds = dict(morale_feeds or {})  # PL-M5b: heat bands and open cases, by member
         self._home_areas = dict(home_areas or {})  # PL-M3a: a recruit's home plaza by zone
         self._balance = data.balance
         self._tables = data.people
@@ -390,10 +396,12 @@ class PlazaRecruiting:
     def extra_morale_terms(
         self, state: Holder, employment: Employment, person: Person, work: WorkMonth | None
     ) -> Sequence[float]:
-        return (
+        terms = (
             fairness_term(state, employment, person, self._balance),
             leadership_term(state, employment.entity_id, self._balance),
         )
+        feed = self._feeds.get(person.id, 0.0)
+        return (*terms, feed) if feed else terms  # PL-M5b sub-task 11
 
     def morale_factor(self, state: Holder, person_id: int) -> float:
         return 1.0  # heat scales it from PL-M5
@@ -731,7 +739,7 @@ def reprice(state: Holder, data: GameData) -> Holder:
 def lose_member(
     state: Holder, entity_id: int, person_id: int, reason: str
 ) -> tuple[Holder, LogItem]:
-    """A member lost to arrest or conflict (hooks for PL-M5 and PL-M7): the employment ends
+    """A member lost to arrest, conflict or expulsion (PL-M5b, PL-M7): the employment ends
     at once, and the loss is reported as an outcome (ADR PL-0008 section 4). The leader's
     capture is PL-M18's succession, so the leader is refused."""
     if reason not in LOSS_REASONS:
@@ -801,7 +809,10 @@ def recruitment_month(
     members the cash does not cover after payroll are owed their month, lose morale and count
     the unpaid share as underpayment (`plaza.sim.missed_pay`). Without it pay is never short,
     as before PL-M4."""
-    ctx = PlazaRecruiting(data, home_areas)
+    from plaza.sim.informants import people_feeds
+
+    morale_feeds, strain_feeds = people_feeds(state, data)  # PL-M5b sub-task 11
+    ctx = PlazaRecruiting(data, home_areas, morale_feeds)
     h = holder_of(state)
     logs: list[LogItem] = []
     entries: list[LedgerEntry] = []
@@ -836,7 +847,16 @@ def recruitment_month(
         for p in h.people
         if p.id in staff
     }
-    h = people_month(h, h.start_ym, rng, data.people, data.balance, work, mentoring)
+    h = people_month(
+        h,
+        h.start_ym,
+        rng,
+        data.people,
+        data.balance,
+        work,
+        mentoring,
+        strain_factor=lambda pid: strain_feeds.get(pid, 1.0),
+    )
 
     h, items = morale_and_departures(
         h, rng, ctx, work, morale_stream=MORALE_STREAM, resign_stream=DESERTION_STREAM

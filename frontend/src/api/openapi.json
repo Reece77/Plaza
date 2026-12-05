@@ -2655,6 +2655,320 @@
         }
       }
     },
+    "/api/saves/{slug}/agency": {
+      "get": {
+        "summary": "Get Agency",
+        "description": "The agency by band: budget, pressure, priorities, capabilities, shocks, warnings.",
+        "operationId": "getAgency",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgencyOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/agency/explain/{kind}/{target_id}": {
+      "get": {
+        "summary": "Get Agency Explain",
+        "description": "A warning's terms, each by band.",
+        "operationId": "getAgencyExplain",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "organisation",
+                "person",
+                "site",
+                "route",
+                "front"
+              ],
+              "type": "string",
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "target_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Target Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarningOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/cases": {
+      "get": {
+        "summary": "Get Cases",
+        "description": "Discovered cases: open ones by stage, then closed ones.",
+        "operationId": "getCases",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CasesOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/cases/{case_id}/explain": {
+      "get": {
+        "summary": "Get Case Explain",
+        "description": "A discovered case's odds terms, each by band.",
+        "operationId": "getCaseExplain",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseExplainOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/llm": {
       "get": {
         "summary": "Get Llm",
@@ -3111,6 +3425,18 @@
                   },
                   {
                     "$ref": "#/components/schemas/CastVoteIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RespondCaseIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ReassignSuspectIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CutOutIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ExpelIn"
                   }
                 ],
                 "discriminator": {
@@ -3163,7 +3489,11 @@
                     "remove_holder": "#/components/schemas/RemoveHolderIn",
                     "propose": "#/components/schemas/ProposeIn",
                     "lobby": "#/components/schemas/LobbyIn",
-                    "cast_vote": "#/components/schemas/CastVoteIn"
+                    "cast_vote": "#/components/schemas/CastVoteIn",
+                    "respond_case": "#/components/schemas/RespondCaseIn",
+                    "reassign_suspect": "#/components/schemas/ReassignSuspectIn",
+                    "cut_out": "#/components/schemas/CutOutIn",
+                    "expel": "#/components/schemas/ExpelIn"
                   }
                 },
                 "title": "Body"
@@ -3335,6 +3665,91 @@
           "messages"
         ],
         "title": "ActionOut"
+      },
+      "AgencyOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "budget": {
+            "type": "string",
+            "title": "Budget"
+          },
+          "budget_trend": {
+            "type": "string",
+            "enum": [
+              "rising",
+              "steady",
+              "falling"
+            ],
+            "title": "Budget Trend"
+          },
+          "pressure": {
+            "type": "string",
+            "title": "Pressure"
+          },
+          "priorities": {
+            "items": {
+              "$ref": "#/components/schemas/PriorityOut"
+            },
+            "type": "array",
+            "title": "Priorities"
+          },
+          "capabilities": {
+            "items": {
+              "$ref": "#/components/schemas/CapabilityOut"
+            },
+            "type": "array",
+            "title": "Capabilities"
+          },
+          "era": {
+            "type": "string",
+            "title": "Era"
+          },
+          "shocks": {
+            "items": {
+              "$ref": "#/components/schemas/ShockOut"
+            },
+            "type": "array",
+            "title": "Shocks"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/WarningOut"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "warnings_year": {
+            "type": "integer",
+            "title": "Warnings Year"
+          },
+          "custody": {
+            "type": "boolean",
+            "title": "Custody"
+          },
+          "death_note": {
+            "type": "string",
+            "title": "Death Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "budget",
+          "budget_trend",
+          "pressure",
+          "priorities",
+          "capabilities",
+          "era",
+          "shocks",
+          "warnings",
+          "warnings_year",
+          "custody",
+          "death_note"
+        ],
+        "title": "AgencyOut"
       },
       "AppointHolderIn": {
         "properties": {
@@ -3812,6 +4227,207 @@
           "plaza_id"
         ],
         "title": "BuyFrontIn"
+      },
+      "CapabilityOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "level": {
+            "type": "integer",
+            "title": "Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "level"
+        ],
+        "title": "CapabilityOut"
+      },
+      "CaseExplainOut": {
+        "properties": {
+          "case": {
+            "$ref": "#/components/schemas/CaseOut"
+          },
+          "terms": {
+            "items": {
+              "$ref": "#/components/schemas/TermBandOut"
+            },
+            "type": "array",
+            "title": "Terms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case",
+          "terms"
+        ],
+        "title": "CaseExplainOut"
+      },
+      "CaseOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "target_id": {
+            "type": "integer",
+            "title": "Target Id"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "stage": {
+            "type": "string",
+            "title": "Stage"
+          },
+          "stage_ends_soon": {
+            "type": "boolean",
+            "title": "Stage Ends Soon"
+          },
+          "odds_low_pct": {
+            "type": "integer",
+            "title": "Odds Low Pct"
+          },
+          "odds_high_pct": {
+            "type": "integer",
+            "title": "Odds High Pct"
+          },
+          "responses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Responses"
+          },
+          "responses_made": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Responses Made"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "discovered_turn": {
+            "type": "integer",
+            "title": "Discovered Turn"
+          },
+          "closed_turn": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed Turn"
+          },
+          "arrested": {
+            "type": "integer",
+            "title": "Arrested"
+          },
+          "holds_leader": {
+            "type": "boolean",
+            "title": "Holds Leader"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "target_id",
+          "subject",
+          "stage",
+          "stage_ends_soon",
+          "odds_low_pct",
+          "odds_high_pct",
+          "responses",
+          "responses_made",
+          "outcome",
+          "discovered_turn",
+          "closed_turn",
+          "arrested",
+          "holds_leader"
+        ],
+        "title": "CaseOut"
+      },
+      "CasesOut": {
+        "properties": {
+          "summary": {
+            "$ref": "#/components/schemas/CasesSummaryOut"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/CaseOut"
+            },
+            "type": "array",
+            "title": "Cases"
+          }
+        },
+        "type": "object",
+        "required": [
+          "summary",
+          "cases"
+        ],
+        "title": "CasesOut"
+      },
+      "CasesSummaryOut": {
+        "properties": {
+          "open": {
+            "type": "integer",
+            "title": "Open"
+          },
+          "warned": {
+            "type": "integer",
+            "title": "Warned"
+          },
+          "furthest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Furthest"
+          },
+          "custody": {
+            "type": "boolean",
+            "title": "Custody"
+          }
+        },
+        "type": "object",
+        "required": [
+          "open",
+          "warned",
+          "furthest",
+          "custody"
+        ],
+        "title": "CasesSummaryOut"
       },
       "CastVoteIn": {
         "properties": {
@@ -4658,6 +5274,25 @@
         ],
         "title": "CreateUnitIn"
       },
+      "CutOutIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "cut_out",
+            "title": "Kind"
+          },
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "person_id"
+        ],
+        "title": "CutOutIn"
+      },
       "DissolveUnitIn": {
         "properties": {
           "kind": {
@@ -4717,6 +5352,25 @@
           "text"
         ],
         "title": "EventOut"
+      },
+      "ExpelIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "expel",
+            "title": "Kind"
+          },
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "person_id"
+        ],
+        "title": "ExpelIn"
       },
       "ExplainOut": {
         "properties": {
@@ -6410,6 +7064,16 @@
               }
             ],
             "title": "Heat Trend"
+          },
+          "suspicion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SuspicionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -7647,6 +8311,29 @@
         ],
         "title": "PoolOut"
       },
+      "PriorityOut": {
+        "properties": {
+          "product": {
+            "type": "string",
+            "title": "Product"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "pct": {
+            "type": "integer",
+            "title": "Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "product",
+          "name",
+          "pct"
+        ],
+        "title": "PriorityOut"
+      },
       "ProductNodeOut": {
         "properties": {
           "key": {
@@ -7778,6 +8465,37 @@
           "hi"
         ],
         "title": "RangeOut"
+      },
+      "ReassignSuspectIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "reassign_suspect",
+            "title": "Kind"
+          },
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "person_id",
+          "unit_id"
+        ],
+        "title": "ReassignSuspectIn"
       },
       "RecruitOut": {
         "properties": {
@@ -8126,6 +8844,34 @@
           "amount_cents"
         ],
         "title": "RepayIn"
+      },
+      "RespondCaseIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "respond_case",
+            "title": "Kind"
+          },
+          "case_id": {
+            "type": "integer",
+            "title": "Case Id"
+          },
+          "response": {
+            "type": "string",
+            "enum": [
+              "retain_counsel",
+              "plead"
+            ],
+            "title": "Response"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "case_id",
+          "response"
+        ],
+        "title": "RespondCaseIn"
       },
       "ResultOut": {
         "properties": {
@@ -9173,6 +9919,29 @@
         ],
         "title": "ShipmentsOut"
       },
+      "ShockOut": {
+        "properties": {
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "month": {
+            "type": "integer",
+            "title": "Month"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "year",
+          "month",
+          "title"
+        ],
+        "title": "ShockOut"
+      },
       "SiteInputOut": {
         "properties": {
           "slot": {
@@ -9735,6 +10504,32 @@
             "type": "string",
             "title": "Press Band"
           },
+          "cases_open": {
+            "type": "integer",
+            "title": "Cases Open",
+            "default": 0
+          },
+          "cases_warned": {
+            "type": "integer",
+            "title": "Cases Warned",
+            "default": 0
+          },
+          "cases_furthest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cases Furthest"
+          },
+          "leader_in_custody": {
+            "type": "boolean",
+            "title": "Leader In Custody",
+            "default": false
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -10064,6 +10859,70 @@
         ],
         "title": "SupplyNodeOut"
       },
+      "SuspicionOut": {
+        "properties": {
+          "low": {
+            "type": "string",
+            "title": "Low"
+          },
+          "high": {
+            "type": "string",
+            "title": "High"
+          },
+          "date_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Label"
+          },
+          "cut_out": {
+            "type": "boolean",
+            "title": "Cut Out"
+          },
+          "revealed": {
+            "type": "boolean",
+            "title": "Revealed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "low",
+          "high",
+          "date_label",
+          "cut_out",
+          "revealed"
+        ],
+        "title": "SuspicionOut",
+        "description": "PL-M5b: a suspicion reading, a range on none, slight, some, strong, grave (never one\nstep: never a certainty)."
+      },
+      "TermBandOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "band": {
+            "type": "string",
+            "title": "Band"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "band"
+        ],
+        "title": "TermBandOut"
+      },
       "TierOut": {
         "properties": {
           "key": {
@@ -10369,6 +11228,51 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "WarningOut": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "target_id": {
+            "type": "integer",
+            "title": "Target Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "attention": {
+            "type": "string",
+            "enum": [
+              "watched",
+              "targeted"
+            ],
+            "title": "Attention"
+          },
+          "case_opened": {
+            "type": "boolean",
+            "title": "Case Opened"
+          },
+          "terms": {
+            "items": {
+              "$ref": "#/components/schemas/TermBandOut"
+            },
+            "type": "array",
+            "title": "Terms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "target_id",
+          "name",
+          "attention",
+          "case_opened",
+          "terms"
+        ],
+        "title": "WarningOut"
       },
       "WithdrawOfferIn": {
         "properties": {

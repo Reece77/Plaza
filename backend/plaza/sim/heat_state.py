@@ -38,13 +38,14 @@ PERSON_SOURCES: Final = (
     "purchases",
     "sitdowns",
 )
-PRESS_SOURCES: Final = ("seizures", "audits", "contested", "splits")
+PRESS_SOURCES: Final = ("seizures", "audits", "contested", "splits", "cases")  # cases: PL-M5b
+ENFORCEMENT_SOURCE: Final = "enforcement"  # PL-M5b: heat added by an enforcement action
 RELIEF_SOURCES: Final = ("concealment", "corruption")  # PL-M11, PL-M16 (question 13)
 
 SOURCES: Final[dict[Level, tuple[str, ...]]] = {
-    "site": SITE_SOURCES + RELIEF_SOURCES,
-    "route": ROUTE_SOURCES + RELIEF_SOURCES,
-    "person": PERSON_SOURCES + RELIEF_SOURCES,
+    "site": (*SITE_SOURCES, ENFORCEMENT_SOURCE, *RELIEF_SOURCES),
+    "route": (*ROUTE_SOURCES, ENFORCEMENT_SOURCE, *RELIEF_SOURCES),
+    "person": (*PERSON_SOURCES, ENFORCEMENT_SOURCE, *RELIEF_SOURCES),
     "press": PRESS_SOURCES,
 }
 

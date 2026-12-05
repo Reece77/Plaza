@@ -19,14 +19,17 @@ from simcore.state import CoreState
 from simcore.turn import Phase, PhaseRegistry, TurnContext, TurnResult
 from simcore.turn import advance_turn as run_phases
 
+from plaza.sim.agency import agency_month
 from plaza.sim.books import chart, check_declared
 from plaza.sim.books_month import books_month, dirty_cash_of, dirty_costs_of
+from plaza.sim.cases import cases_month, open_cases
 from plaza.sim.council import CouncilKpis, council_month
 from plaza.sim.data_models import GameData
 from plaza.sim.decisions import Decisions
 from plaza.sim.errors import GameOverError
 from plaza.sim.fronts import BooksKpis
 from plaza.sim.heat import BAND_HEAT, HeatKpis, heat_informant_drift, heat_month, mark_sitdowns
+from plaza.sim.informants import informants_month
 from plaza.sim.interfaces import CashKpis, CoordinationKpi, MembersKpi, PayrollKpi
 from plaza.sim.logistics import CashAwayKpi, LogisticsKpis, logistics_month
 from plaza.sim.org_month import people_and_org_month
@@ -54,8 +57,18 @@ def world_and_policy_shocks(ctx: TurnContext) -> TurnContext:
 
 
 def agency(ctx: TurnContext) -> TurnContext:
-    """2. The agency's month; its budget and targets each December (PL-M5)."""
-    return ctx
+    """2. The agency (PL-M5b; `plaza.sim.agency`, `plaza.sim.cases`): dated shocks and
+    pressure; every open case's month (stream `case`) and its outcomes, as effects; in
+    December the budget, research and the target table (stream `agency`), whose choices open
+    cases."""
+    data = ctx.data
+    assert isinstance(data, GameData)
+    if not data.balance.agency.enabled:
+        return ctx
+    out = agency_month(ctx.state, ctx.rng, data)
+    cm = cases_month(out.state, ctx.rng, data, ctx.balances)
+    state = open_cases(cm.state, ctx.rng, data, out.opened)
+    return ctx.with_state(state).post(*cm.entries).log(*out.log, *cm.log)
 
 
 def rivals(ctx: TurnContext) -> TurnContext:
@@ -127,12 +140,14 @@ def people(ctx: TurnContext) -> TurnContext:
     """9. Seat holders act under authority (PL-M2); recruitment, pay, growth with learning
     (each supervisor's M_growth), strain (with coordination overhead) and the reveal, morale
     and desertion (PL-M1a, PL-M1b, PL-M2; `plaza.sim.org_month`); from PL-M4 pay owed is paid
-    first and payroll is limited by dirty cash; from PL-M5a heat drifts informant risk."""
+    first and payroll is limited by dirty cash; from PL-M5a heat drifts informant risk; from
+    PL-M5b the agency approaches members and the head of security reads suspicions."""
     data = ctx.data
     assert isinstance(data, GameData)
     out = people_and_org_month(ctx.state, ctx.rng, data, dirty_cash_of(ctx.balances))
     state = heat_informant_drift(out.state, data)  # PL-M5a: after the pay drift
-    return ctx.with_state(state).post(*out.entries).log(*out.log)
+    informed = informants_month(state, ctx.rng, data)  # PL-M5b: approaches, intel, suspicion
+    return ctx.with_state(informed.state).post(*out.entries).log(*out.log, *informed.log)
 
 
 def territory(ctx: TurnContext) -> TurnContext:
@@ -233,6 +248,11 @@ def advance_turn(
         balances=balances,
     )
     check_declared(result.ledger_entries, data.accounts)
+    info = result.new_state.sub(SaveInfo)
+    if not is_active(result.new_state) and info.ended_turn is None:  # PL-M5b: no successor
+        return replace(
+            result, new_state=result.new_state.with_sub(replace(info, ended_turn=played))
+        )
     if played < last_turn(state):
         return result
     info = result.new_state.sub(SaveInfo)

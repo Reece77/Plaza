@@ -44,9 +44,12 @@ def play(
     turns: int,
     background: str = "smuggler",
     start: Callable[[CoreState], CoreState] | None = None,
+    to_the_end: bool = False,
 ) -> Played:
     """The pure sim alone, in memory: new game then `turns` months. `start`, if given,
-    changes the new game's state before the first month (PL-M3b: a game with no site)."""
+    changes the new game's state before the first month (PL-M3b: a game with no site).
+    `to_the_end` stops early, without error, if the game ends first (PL-M5b: a leader captured
+    with no successor ends a game, PL-0007 section 5)."""
     game = new_game(
         name=f"s{seed}",
         master_seed=seed,
@@ -62,6 +65,8 @@ def play(
     state = game.state if start is None else start(game.state)
     rng, results = rng_factory(seed), []
     for _ in range(turns):
+        if to_the_end and state.meta.status != "active":
+            break
         result = advance_turn(state, Decisions(), rng, data, balances)
         results.append(result)
         state, balances = result.new_state, dict(result.balances)
@@ -190,3 +195,15 @@ class Game:
             self.state, self.balances = result.new_state, dict(result.balances)
         assert result is not None
         return result
+
+
+def agency_disabled(data: GameData) -> GameData:
+    """The game's data with `agency.enabled: false` (PL-M5b's equivalence switch: no agency
+    phase, PL-M3c's flat seizure rates, no informants or people feeds)."""
+    from simcore.data import DataSet
+
+    agency = data.balance.agency.model_copy(update={"enabled": False})
+    balance = data.balance.model_copy(update={"agency": agency})
+    sections = dict(data._set._sections)
+    sections["balance"] = balance
+    return GameData(DataSet(sections))  # type: ignore[arg-type]

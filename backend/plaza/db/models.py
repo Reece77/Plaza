@@ -847,3 +847,110 @@ class HeatPartRow(Base):
     source: Mapped[str] = mapped_column(String(20), primary_key=True)
     bp: Mapped[int] = mapped_column(Integer)
     added_bp: Mapped[int] = mapped_column(Integer)
+
+
+# --- PL-M5b: the agency and enforcement (schema v11, 0011_agency). Budget, pressure, points,
+# utilities, true odds, intel, informants and fed_by are hidden: never served (SC-0008). ---
+
+
+class AgencyMetaRow(Base):
+    __tablename__ = "agency_meta"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    agency_id: Mapped[int] = mapped_column(Integer)
+    budget_c: Mapped[int] = mapped_column(Integer)
+    budget_prev_c: Mapped[int] = mapped_column(Integer)
+    pressure_bp: Mapped[int] = mapped_column(Integer)
+    pressure_prev_bp: Mapped[int] = mapped_column(Integer)
+    priorities_json: Mapped[str] = mapped_column(Text)
+    era: Mapped[str] = mapped_column(String(20))
+    targets_year: Mapped[int] = mapped_column(Integer)
+    last_turn: Mapped[int] = mapped_column(Integer)
+    started: Mapped[bool] = mapped_column(Boolean)
+
+
+class AgencyCapabilityRow(Base):
+    __tablename__ = "agency_capability"
+    key: Mapped[str] = mapped_column(String(30), primary_key=True)
+    level: Mapped[int] = mapped_column(Integer)
+    points: Mapped[int] = mapped_column(Integer)
+
+
+class AgencyShockRow(Base):
+    __tablename__ = "agency_shock"
+    shock_id: Mapped[str] = mapped_column(String(60), primary_key=True)
+    seq: Mapped[int] = mapped_column(Integer)  # the order applied
+    turn: Mapped[int] = mapped_column(Integer)
+
+
+class AgencyTargetRow(Base):
+    __tablename__ = "agency_target"
+    kind: Mapped[str] = mapped_column(String(15), primary_key=True)
+    target_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    attention: Mapped[int] = mapped_column(Integer)
+    case_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    utility_bp: Mapped[int] = mapped_column(Integer)
+    terms_json: Mapped[str] = mapped_column(Text)
+
+
+class EnforcementMetaRow(Base):
+    __tablename__ = "enforcement_meta"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    next_case_id: Mapped[int] = mapped_column(Integer)
+    revealed_json: Mapped[str] = mapped_column(Text)
+    cut_out_json: Mapped[str] = mapped_column(Text)
+    custody_case: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    custody_since: Mapped[int] = mapped_column(Integer)
+    started: Mapped[bool] = mapped_column(Boolean)
+
+
+class EnforcementCaseRow(Base):
+    __tablename__ = "enforcement_case"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    kind: Mapped[str] = mapped_column(String(15))
+    entity_id: Mapped[int] = mapped_column(Integer)
+    subject_id: Mapped[int] = mapped_column(Integer)
+    opened_turn: Mapped[int] = mapped_column(Integer)
+    stage_index: Mapped[int] = mapped_column(Integer)
+    stage_until: Mapped[int] = mapped_column(Integer)
+    shown_low_bp: Mapped[int] = mapped_column(Integer)
+    shown_high_bp: Mapped[int] = mapped_column(Integer)
+    true_odds_bp: Mapped[int] = mapped_column(Integer)
+    responses_json: Mapped[str] = mapped_column(Text)
+    outcome: Mapped[str | None] = mapped_column(String(15), nullable=True)
+    closed_turn: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    discovered_turn: Mapped[int] = mapped_column(Integer)
+    action_turn: Mapped[int] = mapped_column(Integer)
+    leader_named: Mapped[bool] = mapped_column(Boolean)
+    applied: Mapped[bool] = mapped_column(Boolean)
+    arrested_json: Mapped[str] = mapped_column(Text)
+    fed_by_json: Mapped[str] = mapped_column(Text)
+
+
+class EnforcementIntelRow(Base):
+    __tablename__ = "enforcement_intel"
+    kind: Mapped[str] = mapped_column(String(15), primary_key=True)
+    target_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    bp: Mapped[int] = mapped_column(Integer)
+
+
+class EnforcementInformantRow(Base):
+    __tablename__ = "enforcement_informant"
+    person_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    flipped_turn: Mapped[int] = mapped_column(Integer)
+
+
+class EnforcementSuspicionRow(Base):
+    __tablename__ = "enforcement_suspicion"
+    person_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    turn: Mapped[int] = mapped_column(Integer)
+    low: Mapped[int] = mapped_column(Integer)
+    high: Mapped[int] = mapped_column(Integer)
+
+
+class EnforcementHoldRow(Base):
+    __tablename__ = "enforcement_hold"
+    hold: Mapped[str] = mapped_column(
+        String(15), primary_key=True
+    )  # site_paused, route_interdicted
+    target_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    until_turn: Mapped[int] = mapped_column(Integer)

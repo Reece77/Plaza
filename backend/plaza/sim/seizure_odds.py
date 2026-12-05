@@ -1,0 +1,75 @@
+"""Named shipments' seizure odds (PL-M5b sub-task 6; question 6; PL-M5a follow-up b).
+
+PL-M3c's flat rates become each route's rates for the month: the base (`seizure_bp`,
+`partial_bp`) times four factors, the route's stored risk against the reference, the route's
+heat band, the agency's interdiction level and its priority on the cargo's product (a cash
+run reads a factor of 1). An interdicted route (a route case's action) adds
+`interdiction_case_bp` to the seized rate. The total never passes `cap_bp`. Flow loses the
+seized rate. Theft and delay keep PL-M3c's flat rates. With the agency disabled the flat
+rates stand. No draw: the shipment's two draws on row 22 are unchanged in number and order.
+"""
+
+from __future__ import annotations
+
+from bisect import bisect_right
+from dataclasses import dataclass
+
+from simcore.state import CoreState
+
+from plaza.sim.agency_data import BP
+from plaza.sim.agency_state import AgencyState, Enforcement
+from plaza.sim.data_models import GameData
+from plaza.sim.heat_state import Heat
+
+
+@dataclass(frozen=True, slots=True)
+class SeizureFactors:
+    """A route's factors this month, each in basis points of 1."""
+
+    risk: int
+    heat: int
+    interdiction: int
+    priority: int
+    interdicted: bool
+
+    def total(self) -> int:
+        return self.risk * self.heat // BP * self.interdiction // BP * self.priority // BP
+
+
+def seizure_factors(
+    state: CoreState, data: GameData, route_id: int, risk_bp: int, product: str | None
+) -> SeizureFactors:
+    terms = data.balance.agency.seizure
+    risk = min(terms.risk_max_bp, max(terms.risk_min_bp, risk_bp * BP // terms.ref_risk_bp))
+    band = bisect_right(data.balance.heat.bands, state.sub(Heat).value("route", route_id))
+    ag = state.sub(AgencyState)
+    level = ag.level("interdiction")
+    priority = BP if product is None else terms.priority_floor_bp + ag.priority(product)
+    return SeizureFactors(
+        risk=risk,
+        heat=terms.heat_factor_bp[band],
+        interdiction=BP + terms.interdiction_step_bp * max(0, level - 1),
+        priority=priority,
+        interdicted=state.sub(Enforcement).interdicted_route(route_id, state.turn),
+    )
+
+
+def seizure_rates(
+    state: CoreState, data: GameData, route_id: int, risk_bp: int, product: str | None
+) -> tuple[int, int]:
+    """(seized_bp, partly_seized_bp) for a shipment on the route this month."""
+    flat = data.balance.logistics.outcomes
+    if not data.balance.agency.enabled:
+        return flat.seizure_bp, flat.partial_bp
+    terms = data.balance.agency
+    f = seizure_factors(state, data, route_id, risk_bp, product)
+    factor = f.total()
+    seized = flat.seizure_bp * factor // BP
+    if f.interdicted:
+        seized += terms.outcomes.interdiction_case_bp
+    partial = flat.partial_bp * factor // BP
+    cap = terms.seizure.cap_bp
+    if seized + partial > cap:
+        whole = seized + partial
+        seized, partial = seized * cap // whole, partial * cap // whole
+    return seized, partial
