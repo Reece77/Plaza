@@ -23,12 +23,16 @@ import { formatMoney } from '../core/lib/format';
 import {
   useAct,
   useCouncil,
+  useEnforcementAction,
+  useOrganisation,
+  type Suspicion,
   usePerson,
   useRecruitment,
   type AttrRange,
   type MemberSummary,
 } from '../lib/api';
 import { confidenceText } from '../lib/council';
+import { suspicionText } from '../lib/agency';
 import { trendLabel } from '../lib/heat';
 
 // Person (spec 17; PL-M1a): one member as the organisation knows them. Attributes are
@@ -107,6 +111,111 @@ function MemberActions({ slug, member }: { slug: string; member: MemberSummary }
       </Text>
       {act.error && (
         <Alert color="red" variant="light" mt="xs" data-testid="action-error">
+          {act.error.message}
+        </Alert>
+      )}
+    </Card>
+  );
+}
+
+type Pending = 'cut_out' | 'expel' | 'reassign' | null;
+
+/** PL-M5b: the head of security's latest suspicion reading (a range, never a certainty) and
+ * the three ways of dealing with a suspect, each behind a confirm. Outcomes only. */
+function SuspectPanel({
+  slug,
+  member,
+  suspicion,
+}: {
+  slug: string;
+  member: MemberSummary;
+  suspicion: Suspicion | null;
+}) {
+  const act = useEnforcementAction(slug);
+  const org = useOrganisation(slug);
+  const [unit, setUnit] = useState<string | null>(null);
+  const [pending, setPending] = useState<Pending>(null);
+  const units = (org.data?.units ?? []).map((u) => ({ value: String(u.id), label: u.name }));
+  const confirm = () => {
+    if (pending === 'cut_out') act.mutate({ kind: 'cut_out', person_id: member.id });
+    if (pending === 'expel') act.mutate({ kind: 'expel', person_id: member.id });
+    if (pending === 'reassign' && unit)
+      act.mutate({ kind: 'reassign_suspect', person_id: member.id, unit_id: Number(unit) });
+    setPending(null);
+  };
+  return (
+    <Card withBorder padding="sm" data-testid="person-suspicion">
+      <Text fw={600} size="sm" mb={4}>
+        Suspicion
+      </Text>
+      {suspicion && suspicion.low ? (
+        <Text size="sm" data-testid="suspicion-range">
+          Reading: <b>{suspicionText(suspicion.low, suspicion.high)}</b>
+          {suspicion.date_label ? ` (${suspicion.date_label})` : ''}
+        </Text>
+      ) : (
+        <Text size="sm" c="dimmed" data-testid="suspicion-none">
+          No reading: a head of security reads suspicions each quarter.
+        </Text>
+      )}
+      {suspicion?.cut_out && (
+        <Badge variant="light" color="orange" mt={4}>
+          Cut out of the loop
+        </Badge>
+      )}
+      {suspicion?.revealed && (
+        <Badge variant="light" color="red" mt={4} data-testid="suspicion-revealed">
+          Revealed as an informant
+        </Badge>
+      )}
+      <Group align="flex-end" mt="xs">
+        <Select
+          label="Reassign to"
+          data={units}
+          value={unit}
+          onChange={setUnit}
+          w={200}
+          data-testid="suspect-unit"
+        />
+        <Button
+          variant="light"
+          disabled={!unit}
+          onClick={() => setPending('reassign')}
+          data-testid="suspect-reassign"
+        >
+          Reassign
+        </Button>
+        <Button variant="light" onClick={() => setPending('cut_out')} data-testid="suspect-cut-out">
+          Cut out
+        </Button>
+        <Button
+          variant="light"
+          color="red"
+          onClick={() => setPending('expel')}
+          data-testid="suspect-expel"
+        >
+          Expel
+        </Button>
+      </Group>
+      {pending && (
+        <Group mt="xs" data-testid="suspect-confirm">
+          <Text size="sm">
+            {pending === 'expel'
+              ? `Expel ${member.first_name} ${member.last_name}? This cannot be undone.`
+              : pending === 'cut_out'
+                ? `Cut ${member.first_name} ${member.last_name} out of the loop?`
+                : `Reassign ${member.first_name} ${member.last_name}?`}
+          </Text>
+          <Button size="compact-sm" color="red" onClick={confirm} data-testid="suspect-confirm-yes">
+            Confirm
+          </Button>
+          <Button size="compact-sm" variant="subtle" onClick={() => setPending(null)}>
+            Cancel
+          </Button>
+        </Group>
+      )}
+      {act.error && (
+        <Alert color="red" variant="light" mt="xs" data-testid="suspect-error">
           {act.error.message}
         </Alert>
       )}
@@ -206,6 +315,7 @@ export function PersonScreen() {
         ))}
       </SimpleGrid>
       {!s.is_leader && <MemberActions slug={slug} member={s} />}
+      {!s.is_leader && <SuspectPanel slug={slug} member={s} suspicion={p.suspicion ?? null} />}
       <Card withBorder padding="sm">
         <Text fw={600} size="sm" mb={4}>
           Profile

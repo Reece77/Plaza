@@ -46,8 +46,8 @@ from simcore.kernel.rng import RngFactory
 from simcore.org.rules import OrgView
 from simcore.state import CoreState
 
-from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.agency_state import Enforcement
+from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.data_models import GameData
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members

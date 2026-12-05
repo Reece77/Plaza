@@ -18,6 +18,7 @@ from simcore.state import CoreState
 from sqlalchemy import select
 
 from plaza import loader
+from plaza.api import agency_routes as agency
 from plaza.api import books_routes as books
 from plaza.api import council_routes as council
 from plaza.api import heat_routes as heat
@@ -248,7 +249,11 @@ type ActionIn = Annotated[
     | council.RemoveHolderIn
     | council.ProposeIn
     | council.LobbyIn
-    | council.CastVoteIn,
+    | council.CastVoteIn
+    | agency.RespondCaseIn  # PL-M5b: cases and suspects
+    | agency.ReassignSuspectIn
+    | agency.CutOutIn
+    | agency.ExpelIn,
     Field(discriminator="kind"),
 ]
 
@@ -270,6 +275,8 @@ def _action(body: Any) -> act.Action:
         return lg.to_action(body)
     if isinstance(body, council.COUNCIL_BODIES):  # PL-M6
         return council.to_action(body)
+    if isinstance(body, agency.ENFORCEMENT_BODIES):  # PL-M5b
+        return agency.to_action(body)
     fields = body.model_dump(exclude={"kind"})
     match body.kind:
         case "open_search":
@@ -301,11 +308,13 @@ def render(template: str | None, params: dict[str, Any]) -> str | None:
         | lg.TEMPLATES
         | council.TEMPLATES
         | heat.TEMPLATES  # PL-M5a
+        | agency.TEMPLATES  # PL-M5b
     )
     text = None if template is None else every.get(template)
     if text is None:
         return None
     params = lg.render_params(template, params)  # PL-M3c: an outcome in Plaza's words
+    params = agency.render_params(template, params)  # PL-M5b
     return text.format_map({k: str(v) for k, v in params.items()})
 
 

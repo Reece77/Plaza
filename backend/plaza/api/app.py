@@ -30,6 +30,7 @@ from simcore_llm.settings import month_spend, reset_date, save_settings
 
 from plaza import loader
 from plaza.api import (
+    agency_routes,
     books_routes,
     council_routes,
     heat_routes,
@@ -42,6 +43,7 @@ from plaza.api.recruitment_api import add_recruitment_routes
 from plaza.config import get_settings
 from plaza.db import saves
 from plaza.llm.kinds import llm_settings
+from plaza.sim.agency_views import cases_summary, suspicion_view
 from plaza.sim.books import CLEAN_CASH, DIRTY_CASH, cash
 from plaza.sim.books_state import Books
 from plaza.sim.books_views import books_view
@@ -50,7 +52,9 @@ from plaza.sim.council_state import Council
 from plaza.sim.council_views import council_view
 from plaza.sim.errors import (
     BooksRuleError,
+    CaseNotFoundError,
     CouncilRuleError,
+    EnforcementRuleError,
     FinancierNotFoundError,
     FrontNotFoundError,
     GameOverError,
@@ -104,6 +108,8 @@ _STATUS: dict[type[SimError], int] = {
     PersonNotFoundError: 404,
     PlazaNotFoundError: 404,  # PL-M3a
     HeatNotFoundError: 404,  # PL-M5a
+    CaseNotFoundError: 404,  # PL-M5b
+    EnforcementRuleError: 400,
     TerritoryRuleError: 400,
     SiteNotFoundError: 404,  # PL-M3b
     SupplyRuleError: 400,
@@ -203,6 +209,10 @@ class StateOut(BaseModel):
     heat_band: str  # PL-M5a: the organisation's heat band (never a value)
     heat_trend: Literal["rising", "steady", "falling"]  # PL-M5a: over the month
     press_band: str  # PL-M5a
+    cases_open: int = 0  # PL-M5b: discovered open cases
+    cases_warned: int = 0  # PL-M5b: their stage ends soon
+    cases_furthest: str | None = None  # PL-M5b: the furthest stage among them
+    leader_in_custody: bool = False  # PL-M5b
     status: Literal["active", "campaign_complete", "game_over"]
 
 
@@ -241,6 +251,17 @@ class MemberSummaryOut(BaseModel):
     sponsor_name: str | None
 
 
+class SuspicionOut(BaseModel):
+    """PL-M5b: a suspicion reading, a range on none, slight, some, strong, grave (never one
+    step: never a certainty)."""
+
+    low: str
+    high: str
+    date_label: str | None  # the month of the reading
+    cut_out: bool
+    revealed: bool
+
+
 class MemberDetailOut(BaseModel):
     summary: MemberSummaryOut
     skills: list[AttrRangeOut]
@@ -252,6 +273,7 @@ class MemberDetailOut(BaseModel):
     revealed_tags: list[str]
     heat_band: str | None = None  # PL-M5a: the member's heat band, None for a non-member
     heat_trend: Literal["rising", "steady", "falling"] | None = None  # PL-M5a: over the month
+    suspicion: SuspicionOut | None = None  # PL-M5b: the latest reading, None without one
 
 
 class ExplainLineOut(BaseModel):
@@ -362,6 +384,19 @@ def _next_meeting(state: CoreState, meeting_month: int) -> str:
     return format_turn(ym_to_turn(year, meeting_month, state.meta.start_ym), state.meta.start_ym)
 
 
+def _suspicion(state: CoreState, person_id: int) -> SuspicionOut | None:
+    s = suspicion_view(state, person_id)
+    if s is None:
+        return None
+    return SuspicionOut(
+        low=s.low,
+        high=s.high,
+        date_label=None if s.turn < 0 else format_turn(s.turn, state.meta.start_ym),
+        cut_out=s.cut_out,
+        revealed=s.revealed,
+    )
+
+
 def _state(slug: str) -> StateOut:
     path = saves.open_save(get_settings().resolved_save_dir(), slug)
     state, balances = saves.read_state(path)
@@ -374,6 +409,7 @@ def _state(slug: str) -> StateOut:
     books = books_view(state, loader.game_data(), balances, state.turn - 1)  # PL-M4
     council = council_view(state, loader.game_data())  # PL-M6
     heat = heat_summary(state, loader.game_data(), balances)  # PL-M5a
+    cases = cases_summary(state, loader.game_data())  # PL-M5b
     month = max((m.turn for m in supply.markets), default=-1)
     worked = [x for x in supply.sites if x.last_turn == month]
     sales = sum(m.revenue_cents for m in supply.markets if m.turn == month)
@@ -415,6 +451,10 @@ def _state(slug: str) -> StateOut:
         heat_band=heat.organisation.band,  # PL-M5a
         heat_trend=heat.organisation.month,
         press_band=heat.press.band,
+        cases_open=cases.open,  # PL-M5b
+        cases_warned=cases.warned,
+        cases_furthest=cases.furthest,
+        leader_in_custody=cases.custody,
         status="game_over"
         if status == "game_over"
         else ("campaign_complete" if status == "campaign_complete" else "active"),
@@ -736,6 +776,7 @@ def create_app() -> FastAPI:
             revealed_tags=list(v.revealed_tags),
             heat_band=None if mine is None else mine.band,
             heat_trend=None if mine is None else mine.month,
+            suspicion=_suspicion(state, person_id),  # PL-M5b
         )
 
     app.include_router(org_routes.register(errors))  # PL-M2: Organisation
@@ -745,6 +786,7 @@ def create_app() -> FastAPI:
     app.include_router(logistics_routes.register(errors))  # PL-M3c: routes and shipments
     app.include_router(council_routes.register(errors))  # PL-M6: the council
     app.include_router(heat_routes.register(errors))  # PL-M5a: heat
+    app.include_router(agency_routes.register(errors))  # PL-M5b: the agency and cases
 
     @app.get("/api/settings/llm", response_model=LlmSettingsOut, operation_id="getLlmSettings")
     def get_llm() -> LlmSettingsOut:

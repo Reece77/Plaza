@@ -227,6 +227,8 @@ def apply_outcome(
 
                 account = DIRTY_CASH if kind == "dirty_cash" else CLEAN_CASH
                 amount = max(0, balance_of(balances, account)) * share // BP
+                if amount <= 0:
+                    continue  # nothing to seize: no entry, no line
                 out = seize(state, balances, kind, 0, amount, data)  # type: ignore[arg-type]
             state = out.state
             entries += out.entries

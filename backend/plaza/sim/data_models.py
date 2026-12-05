@@ -29,9 +29,9 @@ from simcore.people.config import (
     check_bands,
 )
 
+from plaza.sim.agency_data import AgencyBalance
 from plaza.sim.books_data import BOOKS_SECTIONS, BooksBalance, FrontTypes
 from plaza.sim.council_data import CouncilBalance
-from plaza.sim.agency_data import AgencyBalance
 from plaza.sim.heat_data import HeatBalance
 from plaza.sim.logistics_data import LogisticsBalance
 from plaza.sim.org_data import (

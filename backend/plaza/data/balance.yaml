@@ -548,23 +548,23 @@ agency:
     own_heat_bp: 3000 # weight of the candidate's own heat (a front's exposure)
     org_heat_bp: 1500 # weight of the organisation's heat
     press_bp: 1000 # weight of press attention
-    size_bp: 1000 # weight of the organisation's size
+    size_bp: 1500 # weight of the organisation's size
     priority_bp: 1500 # weight of the agency's priority on the products the candidate touches
-    political_bp: 1000 # weight of political value (pressure x prominence)
+    political_bp: 500 # weight of political value (pressure x prominence)
     intel_bp: 1000 # weight of informants' intel on the candidate
     open_case_bp: 10000 # subtracted while a case is open on the same target
-    size_ref_members: 200 # the size term is full at 200 members (spec 3: stage 4)
+    size_ref_members: 100 # the size term is full at 100 members
     open_line_bp: 3000 # a case opens at or above this utility
     warn_line_bp: 2000 # a warning shows at or above this utility
     noise_bp: 500 # each candidate's December noise, uniform within +/-500
-    cases_per_100_budget: 2 # open cases the agency carries per 100 budget points
+    cases_per_100_budget: 3 # open cases the agency carries per 100 budget points
     prominence:
       organisation_bp: 10000
       leader_bp: 10000
       holder_bp: 7000
       member_bp: 3000
-      site_per_footprint_bp: 2000
-      route_per_heat_bp: 2000
+      site_per_footprint_bp: 3000
+      route_per_heat_bp: 1500
       front_bp: 3000
   cases:
     stages: # months each stage runs; progress and discovery terms (question 5)
@@ -573,7 +573,7 @@ agency:
       action: { min_months: 1, max_months: 1, progress_shift_bp: 0, discovery_bp: 10000 }
       indictment: { min_months: 2, max_months: 6, progress_shift_bp: 1000, discovery_bp: 10000 }
       trial: { min_months: 3, max_months: 12, progress_shift_bp: 0, discovery_bp: 10000 }
-    base_bp: { organisation: 2500, person: 3000, site: 3500, route: 3000, front: 3000 } # odds before terms
+    base_bp: { organisation: 3500, person: 3000, site: 4500, route: 3000, front: 3000 } # odds before terms
     heat_weight_bp: 4000 # odds added at target heat 100
     capability_bp: 400 # odds added per matching capability level above 1
     counter_max_bp: 1500 # odds removed by a head of security at full effect

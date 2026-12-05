@@ -132,3 +132,17 @@ class MotionNotFoundError(NotFoundError):
 
 class HeatNotFoundError(NotFoundError):  # PL-M5a
     code = "heat_not_found"
+
+
+class CaseNotFoundError(NotFoundError):  # PL-M5b
+    """No discovered case with that id."""
+
+    code = "case_not_found"
+
+
+class EnforcementRuleError(SimError):  # PL-M5b
+    """A case response or an action on a suspect breaks a rule: the case is not discovered
+    or not at a stage with that response, the member is the leader or not active, already
+    cut out, or the cash does not cover counsel."""
+
+    code = "enforcement_rule"

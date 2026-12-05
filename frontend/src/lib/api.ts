@@ -580,12 +580,15 @@ export type CouncilExplainTarget =
 
 const COUNCIL_KEYS = ['council', 'council-explain'] as const;
 const HEAT_KEYS = ['heat', 'heat-explain'] as const; // PL-M5a
+const AGENCY_KEYS = ['agency', 'agency-explain', 'cases', 'case-explain'] as const; // PL-M5b
 
 /** Invalidated after a month and after every action (a claim or a member's loss moves it). */
 export function invalidateCouncil(client: ReturnType<typeof useQueryClient>, slug: string) {
   for (const key of COUNCIL_KEYS) void client.invalidateQueries({ queryKey: [key, slug] });
   // PL-M5a: heat moves with every month, and its Explain with every action, as the council does
   for (const key of HEAT_KEYS) void client.invalidateQueries({ queryKey: [key, slug] });
+  // PL-M5b: the agency and cases move with every month and with responses and suspect actions
+  for (const key of AGENCY_KEYS) void client.invalidateQueries({ queryKey: [key, slug] });
 }
 
 export const useCouncil = (slug: string) =>
@@ -712,3 +715,77 @@ export const useHeatExplain = (slug: string, target: HeatExplainTarget | null) =
     retry: false,
     queryFn: async () => fetchHeatExplain(slug, target as HeatExplainTarget),
   });
+
+// --- PL-M5b: the agency and cases -------------------------------------------------------------
+
+export type AgencyData = Schemas['AgencyOut'];
+export type AgencyWarning = Schemas['WarningOut'];
+export type TermBand = Schemas['TermBandOut'];
+export type CasesData = Schemas['CasesOut'];
+export type CaseRow = Schemas['CaseOut'];
+export type CaseExplain = Schemas['CaseExplainOut'];
+export type Suspicion = Schemas['SuspicionOut'];
+export type EnforcementActionBody =
+  | Schemas['RespondCaseIn']
+  | Schemas['ReassignSuspectIn']
+  | Schemas['CutOutIn']
+  | Schemas['ExpelIn'];
+
+export const useAgency = (slug: string) =>
+  useQuery({
+    queryKey: ['agency', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/agency', { params: { path: { slug } } })),
+  });
+
+export type TargetKind = 'organisation' | 'person' | 'site' | 'route' | 'front';
+
+export const useAgencyExplain = (slug: string, target: { kind: TargetKind; id: number } | null) =>
+  useQuery({
+    queryKey: ['agency-explain', slug, target],
+    enabled: target !== null,
+    retry: false,
+    queryFn: async () => {
+      const t = target as { kind: TargetKind; id: number };
+      return unwrap(
+        await api.GET('/api/saves/{slug}/agency/explain/{kind}/{target_id}', {
+          params: { path: { slug, kind: t.kind, target_id: t.id } },
+        }),
+      );
+    },
+  });
+
+export const useCases = (slug: string) =>
+  useQuery({
+    queryKey: ['cases', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/cases', { params: { path: { slug } } })),
+  });
+
+export const useCaseExplain = (slug: string, caseId: number | null) =>
+  useQuery({
+    queryKey: ['case-explain', slug, caseId],
+    enabled: caseId !== null,
+    retry: false,
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/api/saves/{slug}/cases/{case_id}/explain', {
+          params: { path: { slug, case_id: caseId as number } },
+        }),
+      ),
+  });
+
+export function useEnforcementAction(slug: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: EnforcementActionBody) =>
+      unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
+    onSettled: () => {
+      invalidateCouncil(client, slug);
+      invalidateBooks(client, slug);
+      for (const key of ['state', 'people', 'organisation', 'seats', 'explain']) {
+        void client.invalidateQueries({ queryKey: [key, slug] });
+      }
+    },
+  });
+}

@@ -7,8 +7,9 @@ Two reference players, as PL-M5a's 30-year heat reading used:
   heavy tax in every held plaza each January.
 
 For each seed it records the year (1 = 2006) of the first case opened, the first
-investigation reached, the first site raided, the first leader-level member arrested (rank
-lieutenant or above), the leader taken into custody and captured, the cases by the furthest
+investigation reached, the first site lost to a raid, the first leader-level member arrested (rank
+lieutenant or above, or the leader taken into custody), the leader taken into custody and
+captured, the cases by the furthest
 stage they reached, informants flipped, and organisation heat each December.
 
 Run `uv run python -m tests.agency_reference [years] [seeds] > file` (CLAUDE.md rule 7: write
@@ -109,11 +110,17 @@ def play(make: Callable[[GameData, int], PureGame], seed: int, years: int) -> Re
         for item in game.log[-200:]:
             if item.turn != turn:
                 continue
-            if item.template == "site_raided" and r.first_raid is None:
-                r.first_raid = year
+            if (
+                item.template == "site_raided"
+                and dict(item.params).get("equipment") == 1
+                and r.first_raid is None
+            ):
+                r.first_raid = year  # the site is lost: its equipment seized, the site closed
             if item.template == "leader_custody" and r.first_custody is None:
                 r.first_custody = year
-            if item.template == "successor_chosen" and r.captured is None:
+                if r.first_leader_level_arrest is None:
+                    r.first_leader_level_arrest = year  # the leader's arrest is custody
+            if item.template in ("successor_chosen", "no_successor") and r.captured is None:
                 r.captured = year
         members = state.sub(Members)
         for e in members.employments:
@@ -125,7 +132,7 @@ def play(make: Callable[[GameData, int], PureGame], seed: int, years: int) -> Re
             r.org_heat.append(state.sub(Heat).org_bp // 100)
     enf = game.state.sub(Enforcement)
     for c in enf.cases:
-        name = STAGES[c.case.stage_index]
+        name = c.case.outcome or STAGES[c.case.stage_index]
         r.furthest[name] = r.furthest.get(name, 0) + 1
         if _year(c.case.opened_turn) <= YEARS:
             r.cases_10y += 1

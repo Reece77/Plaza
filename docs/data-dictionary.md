@@ -811,6 +811,119 @@ Current state. The mapper (`plaza.db.heat_io`) writes only rows that change. Eve
 | bp | integer | The source's part of the present heat (every part decays at the record's rate) |
 | added_bp | integer | What the source added last month (negative for relief) |
 
+## Schema v11 (migration 0011, PL-M5b): the agency and enforcement
+
+Current state. The mapper (`plaza.db.agency_io`) writes only rows that change. Hidden values (SC-0008), stored only to rebuild the state and never served: the budget, pressure, capability points, the target table's utilities and terms, a case's true odds, intel, informants and the members who fed a case. The player sees bands, levels, shares, warnings and each discovered case's shown range. The migration brings a save made at v10 forward without a draw: it writes an `agency_meta` and an `enforcement_meta` row that have not started and no other rows; the first agency phase starts the agency at its data's levels and applies the shocks already dated, once each.
+
+### agency_meta
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Always 1 |
+| agency_id | integer | The agency (one in v1) |
+| budget_c | integer | Hidden: the budget index in hundredths (2006 = 10,000), before the difficulty multiplier |
+| budget_prev_c | integer | Hidden: last year's, for the trend |
+| pressure_bp | integer | Hidden: political pressure, 0-10,000 |
+| pressure_prev_bp | integer | Hidden: last month's |
+| priorities_json | text | JSON list of [product key, bp] (summing to 10,000), shown as shares in 5% steps |
+| era | string | `""` or `extradition` (from the extraditions shock) |
+| targets_year | integer | The year of the target table held in `agency_target` |
+| last_turn | integer | The month of the last agency phase, `-1` before the first |
+| started | boolean | Whether the agency has started |
+
+### agency_capability
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| key | string, key | `surveillance`, `informant_programmes`, `financial_intelligence` or `interdiction` |
+| level | integer | 0-5, shown |
+| points | integer | Hidden: research points |
+
+### agency_shock
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| shock_id | string, key | A `policy_shocks.yaml` id the agency has answered |
+| seq | integer | The order applied |
+| turn | integer | The month it applied |
+
+### agency_target
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| kind | string, key | `organisation`, `person`, `site`, `route` or `front` |
+| target_id | integer, key | The target's id (the organisation's is 1) |
+| attention | integer | 0 none, 1 watched (at or above the warn line), 2 targeted (at or above the open line) |
+| case_id | integer, nullable | The case opened on it this December |
+| utility_bp | integer | Hidden: the December utility, noise included |
+| terms_json | text | Hidden: JSON list of [term, 0-10,000]; Explain shows each by band, never intel |
+
+### enforcement_meta
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Always 1 |
+| next_case_id | integer | The next case's id |
+| revealed_json | text | JSON list of member ids an event has revealed as informants |
+| cut_out_json | text | JSON list of member ids cut out of the loop |
+| custody_case | integer, nullable | The case holding the leader in custody |
+| custody_since | integer | The month custody began, `-1` without custody |
+| started | boolean | Whether enforcement has started |
+
+### enforcement_case
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | The case (sim-core's `Case.id`) |
+| kind | string | The target's kind |
+| entity_id | integer | Whose case it is (the player's organisation, 1) |
+| subject_id | integer | The target's id |
+| opened_turn | integer | The month it opened (December) |
+| stage_index | integer | 0 surveillance, 1 investigation, 2 action, 3 indictment, 4 trial |
+| stage_until | integer | The stage's last month |
+| shown_low_bp, shown_high_bp | integer | The shown odds range (it always contains the truth) |
+| true_odds_bp | integer | Hidden: the true odds |
+| responses_json | text | JSON list of [stage index, response] |
+| outcome | string, nullable | `convicted`, `acquitted`, `plea` or `dropped`; null while open |
+| closed_turn | integer, nullable | The month it closed |
+| discovered_turn | integer | The month the player learned of it, `-1` while hidden |
+| action_turn | integer | The month of its action, `-1` before |
+| leader_named | boolean | The leader is named in it (custody at indictment if it progresses) |
+| applied | boolean | Its closing outcome has been applied |
+| arrested_json | text | JSON list of members it arrested |
+| fed_by_json | text | Hidden: JSON list of informants who fed it |
+
+### enforcement_intel
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| kind | string, key | The target's kind |
+| target_id | integer, key | The target's id |
+| bp | integer | Hidden: informants' intel on it (never falls; capped) |
+
+### enforcement_informant
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| person_id | integer, key | Hidden: a member the agency has flipped |
+| flipped_turn | integer | Hidden: the month they flipped |
+
+### enforcement_suspicion
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| person_id | integer, key | A member with a suspicion reading |
+| turn | integer | The month of the latest reading |
+| low, high | integer | The range, steps 0-4 (none, slight, some, strong, grave); never one step wide |
+
+### enforcement_hold
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| hold | string, key | `site_paused` (a raided site makes nothing) or `route_interdicted` (seizure odds raised) |
+| target_id | integer, key | The site's or route's id |
+| until_turn | integer | The last month it holds |
+
 ## alembic_version
 
 Alembic's own table: the save's schema revision.

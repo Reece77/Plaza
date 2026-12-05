@@ -29,6 +29,7 @@ from simcore.state import CoreState
 from sqlalchemy import Table, and_, bindparam, delete, insert, select, update
 from sqlalchemy.orm import Session
 
+from plaza.db.agency_io import agency_tables, case_row, enforcement_tables
 from plaza.db.books_io import meta_row
 from plaza.db.council_io import meta_row as council_meta_row
 from plaza.db.heat_io import meta_row as heat_meta_row
@@ -37,6 +38,10 @@ from plaza.db.logistics_io import meta_row as logistics_meta_row
 from plaza.db.logistics_io import route_row
 from plaza.db.members_io import ATTR_SETS
 from plaza.db.models import (
+    AgencyCapabilityRow,
+    AgencyMetaRow,
+    AgencyShockRow,
+    AgencyTargetRow,
     BooksMetaRow,
     CandidateRow,
     CellLevelRow,
@@ -46,6 +51,12 @@ from plaza.db.models import (
     CouncilMotionRow,
     CourtRecordRow,
     EmploymentRow,
+    EnforcementCaseRow,
+    EnforcementHoldRow,
+    EnforcementInformantRow,
+    EnforcementIntelRow,
+    EnforcementMetaRow,
+    EnforcementSuspicionRow,
     EntityLeadershipRow,
     FinancierRow,
     FormerHolderRow,
@@ -95,6 +106,7 @@ from plaza.db.models import (
 )
 from plaza.db.supply_io import SUPPLY_META_ID
 from plaza.db.territory_io import TERRITORY_ID
+from plaza.sim.agency_state import AgencyState, Enforcement
 from plaza.sim.books_state import Books
 from plaza.sim.council_state import Council
 from plaza.sim.heat_state import Heat
@@ -171,6 +183,16 @@ _MODELS: Final[tuple[Any, ...]] = (
     HeatMetaRow,  # PL-M5a
     HeatRecordRow,
     HeatPartRow,
+    AgencyMetaRow,  # PL-M5b
+    AgencyCapabilityRow,
+    AgencyShockRow,
+    AgencyTargetRow,
+    EnforcementMetaRow,
+    EnforcementCaseRow,
+    EnforcementIntelRow,
+    EnforcementInformantRow,
+    EnforcementSuspicionRow,
+    EnforcementHoldRow,
 )
 TABLES: Final[tuple[Table, ...]] = tuple(m.__table__ for m in _MODELS)
 _BY_NAME: Final = {t.name: t for t in TABLES}
@@ -578,6 +600,41 @@ SECTIONS: Final[tuple[Section, ...]] = (
         lambda s: ((r.key, r) for r in s.sub(Heat).records),
         lambda _k, r: {"heat_record": [record_row(r)], "heat_part": part_rows(r)},
         {"heat_record": _by("level", "target_id"), "heat_part": _by("level", "target_id")},
+    ),
+    # PL-M5b's agency and enforcement tables, as `agency_io.write_agency` writes them
+    Section(
+        "agency",
+        lambda s: (((), s.sub(AgencyState)),),
+        lambda _k, ag: {m.__tablename__: list(rows) for m, rows in agency_tables(ag)},
+        {
+            "agency_meta": _whole,
+            "agency_capability": _whole,
+            "agency_shock": _whole,
+            "agency_target": _whole,
+        },
+    ),
+    Section(
+        "enforcement",
+        lambda s: (((), s.sub(Enforcement)),),
+        lambda _k, enf: {
+            m.__tablename__: list(rows)
+            for m, rows in enforcement_tables(enf)
+            if m.__tablename__ != "enforcement_case"
+        },
+        {
+            "enforcement_meta": _whole,
+            "enforcement_intel": _whole,
+            "enforcement_informant": _whole,
+            "enforcement_suspicion": _whole,
+            "enforcement_hold": _whole,
+        },
+    ),
+    _items(
+        "enforcement_cases",
+        "enforcement_case",
+        lambda s: s.sub(Enforcement).cases,
+        lambda x: (x.id,),
+        lambda _k, c: {"enforcement_case": [case_row(c)]},
     ),
 )
 

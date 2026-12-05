@@ -694,6 +694,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{slug}/agency": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Agency
+         * @description The agency by band: budget, pressure, priorities, capabilities, shocks, warnings.
+         */
+        get: operations["getAgency"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/agency/explain/{kind}/{target_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Agency Explain
+         * @description A warning's terms, each by band.
+         */
+        get: operations["getAgencyExplain"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Cases
+         * @description Discovered cases: open ones by stage, then closed ones.
+         */
+        get: operations["getCases"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/cases/{case_id}/explain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Case Explain
+         * @description A discovered case's odds terms, each by band.
+         */
+        get: operations["getCaseExplain"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/settings/llm": {
         parameters: {
             query?: never;
@@ -832,6 +912,36 @@ export interface components {
         ActionOut: {
             /** Messages */
             messages: string[];
+        };
+        /** AgencyOut */
+        AgencyOut: {
+            /** Name */
+            name: string;
+            /** Budget */
+            budget: string;
+            /**
+             * Budget Trend
+             * @enum {string}
+             */
+            budget_trend: "rising" | "steady" | "falling";
+            /** Pressure */
+            pressure: string;
+            /** Priorities */
+            priorities: components["schemas"]["PriorityOut"][];
+            /** Capabilities */
+            capabilities: components["schemas"]["CapabilityOut"][];
+            /** Era */
+            era: string;
+            /** Shocks */
+            shocks: components["schemas"]["ShockOut"][];
+            /** Warnings */
+            warnings: components["schemas"]["WarningOut"][];
+            /** Warnings Year */
+            warnings_year: number;
+            /** Custody */
+            custody: boolean;
+            /** Death Note */
+            death_note: string;
         };
         /** AppointHolderIn */
         AppointHolderIn: {
@@ -1017,6 +1127,71 @@ export interface components {
             front_type: string;
             /** Plaza Id */
             plaza_id: number;
+        };
+        /** CapabilityOut */
+        CapabilityOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Level */
+            level: number;
+        };
+        /** CaseExplainOut */
+        CaseExplainOut: {
+            case: components["schemas"]["CaseOut"];
+            /** Terms */
+            terms: components["schemas"]["TermBandOut"][];
+        };
+        /** CaseOut */
+        CaseOut: {
+            /** Id */
+            id: number;
+            /** Kind */
+            kind: string;
+            /** Target Id */
+            target_id: number;
+            /** Subject */
+            subject: string;
+            /** Stage */
+            stage: string;
+            /** Stage Ends Soon */
+            stage_ends_soon: boolean;
+            /** Odds Low Pct */
+            odds_low_pct: number;
+            /** Odds High Pct */
+            odds_high_pct: number;
+            /** Responses */
+            responses: string[];
+            /** Responses Made */
+            responses_made: string[];
+            /** Outcome */
+            outcome: string | null;
+            /** Discovered Turn */
+            discovered_turn: number;
+            /** Closed Turn */
+            closed_turn: number | null;
+            /** Arrested */
+            arrested: number;
+            /** Holds Leader */
+            holds_leader: boolean;
+        };
+        /** CasesOut */
+        CasesOut: {
+            summary: components["schemas"]["CasesSummaryOut"];
+            /** Cases */
+            cases: components["schemas"]["CaseOut"][];
+        };
+        /** CasesSummaryOut */
+        CasesSummaryOut: {
+            /** Open */
+            open: number;
+            /** Warned */
+            warned: number;
+            /** Furthest */
+            furthest: string | null;
+            /** Custody */
+            custody: boolean;
         };
         /** CastVoteIn */
         CastVoteIn: {
@@ -1347,6 +1522,16 @@ export interface components {
             /** Zone */
             zone?: string | null;
         };
+        /** CutOutIn */
+        CutOutIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "cut_out";
+            /** Person Id */
+            person_id: number;
+        };
         /** DissolveUnitIn */
         DissolveUnitIn: {
             /**
@@ -1372,6 +1557,16 @@ export interface components {
             date_label: string;
             /** Text */
             text: string;
+        };
+        /** ExpelIn */
+        ExpelIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "expel";
+            /** Person Id */
+            person_id: number;
         };
         /** ExplainOut */
         ExplainOut: {
@@ -1978,6 +2173,7 @@ export interface components {
             heat_band?: string | null;
             /** Heat Trend */
             heat_trend?: ("rising" | "steady" | "falling") | null;
+            suspicion?: components["schemas"]["SuspicionOut"] | null;
         };
         /** MemberSummaryOut */
         MemberSummaryOut: {
@@ -2420,6 +2616,15 @@ export interface components {
             /** Open Recruits */
             open_recruits: number;
         };
+        /** PriorityOut */
+        PriorityOut: {
+            /** Product */
+            product: string;
+            /** Name */
+            name: string;
+            /** Pct */
+            pct: number;
+        };
         /** ProductNodeOut */
         ProductNodeOut: {
             /** Key */
@@ -2475,6 +2680,18 @@ export interface components {
             lo: number;
             /** Hi */
             hi: number;
+        };
+        /** ReassignSuspectIn */
+        ReassignSuspectIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "reassign_suspect";
+            /** Person Id */
+            person_id: number;
+            /** Unit Id */
+            unit_id: number | null;
         };
         /** RecruitOut */
         RecruitOut: {
@@ -2608,6 +2825,21 @@ export interface components {
             loan_id: number;
             /** Amount Cents */
             amount_cents: number;
+        };
+        /** RespondCaseIn */
+        RespondCaseIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "respond_case";
+            /** Case Id */
+            case_id: number;
+            /**
+             * Response
+             * @enum {string}
+             */
+            response: "retain_counsel" | "plead";
         };
         /** ResultOut */
         ResultOut: {
@@ -3019,6 +3251,15 @@ export interface components {
             /** Cost Cents */
             cost_cents: number;
         };
+        /** ShockOut */
+        ShockOut: {
+            /** Year */
+            year: number;
+            /** Month */
+            month: number;
+            /** Title */
+            title: string;
+        };
         /** SiteInputOut */
         SiteInputOut: {
             /** Slot */
@@ -3226,6 +3467,23 @@ export interface components {
             /** Press Band */
             press_band: string;
             /**
+             * Cases Open
+             * @default 0
+             */
+            cases_open?: number;
+            /**
+             * Cases Warned
+             * @default 0
+             */
+            cases_warned?: number;
+            /** Cases Furthest */
+            cases_furthest?: string | null;
+            /**
+             * Leader In Custody
+             * @default false
+             */
+            leader_in_custody?: boolean;
+            /**
              * Status
              * @enum {string}
              */
@@ -3329,6 +3587,32 @@ export interface components {
             /** Suppliers */
             suppliers: components["schemas"]["SupplierOut"][];
         };
+        /**
+         * SuspicionOut
+         * @description PL-M5b: a suspicion reading, a range on none, slight, some, strong, grave (never one
+         *     step: never a certainty).
+         */
+        SuspicionOut: {
+            /** Low */
+            low: string;
+            /** High */
+            high: string;
+            /** Date Label */
+            date_label: string | null;
+            /** Cut Out */
+            cut_out: boolean;
+            /** Revealed */
+            revealed: boolean;
+        };
+        /** TermBandOut */
+        TermBandOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Band */
+            band: string;
+        };
         /** TierOut */
         TierOut: {
             /** Key */
@@ -3431,6 +3715,24 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** WarningOut */
+        WarningOut: {
+            /** Kind */
+            kind: string;
+            /** Target Id */
+            target_id: number;
+            /** Name */
+            name: string;
+            /**
+             * Attention
+             * @enum {string}
+             */
+            attention: "watched" | "targeted";
+            /** Case Opened */
+            case_opened: boolean;
+            /** Terms */
+            terms: components["schemas"]["TermBandOut"][];
         };
         /** WithdrawOfferIn */
         WithdrawOfferIn: {
@@ -5539,6 +5841,241 @@ export interface operations {
             };
         };
     };
+    getAgency: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgencyOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getAgencyExplain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                kind: "organisation" | "person" | "site" | "route" | "front";
+                target_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WarningOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getCases: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CasesOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getCaseExplain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                case_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseExplainOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     getLlmSettings: {
         parameters: {
             query?: never;
@@ -5781,7 +6318,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"] | components["schemas"]["OpenSiteIn"] | components["schemas"]["UpgradeSiteIn"] | components["schemas"]["CloseSiteIn"] | components["schemas"]["AssignSiteCrewIn"] | components["schemas"]["SetSitePlanIn"] | components["schemas"]["SetSellCapIn"] | components["schemas"]["BuyFrontIn"] | components["schemas"]["SellFrontIn"] | components["schemas"]["SetLaunderingIn"] | components["schemas"]["PayLeaderIn"] | components["schemas"]["PayBackIn"] | components["schemas"]["BorrowIn"] | components["schemas"]["RepayIn"] | components["schemas"]["OpenRouteIn"] | components["schemas"]["CloseRouteIn"] | components["schemas"]["AssignRouteCrewIn"] | components["schemas"]["SetRouteLoadIn"] | components["schemas"]["SetRouteCashIn"] | components["schemas"]["AppointHolderIn"] | components["schemas"]["RemoveHolderIn"] | components["schemas"]["ProposeIn"] | components["schemas"]["LobbyIn"] | components["schemas"]["CastVoteIn"];
+                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"] | components["schemas"]["OpenSiteIn"] | components["schemas"]["UpgradeSiteIn"] | components["schemas"]["CloseSiteIn"] | components["schemas"]["AssignSiteCrewIn"] | components["schemas"]["SetSitePlanIn"] | components["schemas"]["SetSellCapIn"] | components["schemas"]["BuyFrontIn"] | components["schemas"]["SellFrontIn"] | components["schemas"]["SetLaunderingIn"] | components["schemas"]["PayLeaderIn"] | components["schemas"]["PayBackIn"] | components["schemas"]["BorrowIn"] | components["schemas"]["RepayIn"] | components["schemas"]["OpenRouteIn"] | components["schemas"]["CloseRouteIn"] | components["schemas"]["AssignRouteCrewIn"] | components["schemas"]["SetRouteLoadIn"] | components["schemas"]["SetRouteCashIn"] | components["schemas"]["AppointHolderIn"] | components["schemas"]["RemoveHolderIn"] | components["schemas"]["ProposeIn"] | components["schemas"]["LobbyIn"] | components["schemas"]["CastVoteIn"] | components["schemas"]["RespondCaseIn"] | components["schemas"]["ReassignSuspectIn"] | components["schemas"]["CutOutIn"] | components["schemas"]["ExpelIn"];
             };
         };
         responses: {

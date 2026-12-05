@@ -1,11 +1,12 @@
-import { Button, Card, Group, Text, Title } from '@mantine/core';
+import { Anchor, Button, Card, Group, Text, Title } from '@mantine/core';
 import { useState } from 'react';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { Explain } from '../components/Explain';
 import { HeatBand, HeatExplainDrawer } from '../components/HeatExplain';
 import { LoadError, Loading } from '../core/components/ScreenState';
 import { formatMoney } from '../core/lib/format';
 import { useAdvance, useGameState, useOrganisation, useShipments } from '../lib/api';
+import { stageLabel } from '../lib/agency';
 import { confidenceText } from '../lib/council';
 import { bandLabel, trendLabel } from '../lib/heat';
 import { percent } from '../lib/orgTree';
@@ -200,6 +201,26 @@ export function OverviewScreen() {
           <Text size="xs" c="dimmed" mt={4} data-testid="overview-press-band">
             Press attention: {bandLabel(g.press_band).toLowerCase()}
           </Text>
+        </Card>
+        <Card withBorder miw={200} data-testid="overview-cases">
+          <Text c="dimmed" size="sm">
+            Cases
+          </Text>
+          <Text size="lg" fw={600} data-testid="overview-cases-open">
+            {g.cases_open ?? 0} known
+          </Text>
+          <Text size="xs" c="dimmed">
+            {g.cases_furthest ? `Furthest: ${stageLabel(g.cases_furthest)}` : 'None at any stage'}
+            {(g.cases_warned ?? 0) > 0 ? ` · ${g.cases_warned} ending soon` : ''}
+          </Text>
+          {g.leader_in_custody && (
+            <Text size="xs" c="red" data-testid="overview-custody">
+              The leader is in custody
+            </Text>
+          )}
+          <Anchor component={Link} to={`/game/${slug}/investigations`} size="xs">
+            Investigations
+          </Anchor>
         </Card>
       </Group>
       {heatOpen && (
