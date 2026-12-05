@@ -4902,6 +4902,17 @@
             "type": "boolean",
             "title": "No Holder Penalty"
           },
+          "splinter_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Splinter Name"
+          },
           "can_claim": {
             "type": "boolean",
             "title": "Can Claim"
@@ -4958,6 +4969,7 @@
           "holder_id",
           "holder_name",
           "no_holder_penalty",
+          "splinter_name",
           "can_claim",
           "months_to_held_lo",
           "months_to_held_hi"

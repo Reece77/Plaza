@@ -265,12 +265,12 @@ function MotionCard({
           busy={busy}
         />
       )}
-      {open && !leader && mySeat && motion.kind !== 'remove_leader' && mySeat.fixed === -1 && (
+      {open && !leader && mySeat && motion.subject_id !== playerId && (
         <Group mt="xs">
           <Text size="sm">Your vote:</Text>
           <Button
             size="xs"
-            variant={mySeat.vote === 1 ? 'filled' : 'light'}
+            variant={mySeat.fixed === 1 ? 'filled' : 'light'}
             disabled={busy}
             onClick={() => act({ kind: 'cast_vote', motion_id: motion.id, yes: true })}
             data-testid={`vote-yes-${motion.id}`}
@@ -279,7 +279,7 @@ function MotionCard({
           </Button>
           <Button
             size="xs"
-            variant={mySeat.vote === 0 ? 'filled' : 'light'}
+            variant={mySeat.fixed === 0 ? 'filled' : 'light'}
             disabled={busy}
             onClick={() => act({ kind: 'cast_vote', motion_id: motion.id, yes: false })}
             data-testid={`vote-no-${motion.id}`}

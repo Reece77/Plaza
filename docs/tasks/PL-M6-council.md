@@ -1,6 +1,6 @@
 # PL-M6: The council (brief)
 
-Dec 5, 2026 · drafted by the PL-M6 session from Reece's instructions of 2026-12-05; **draft, awaiting Reece's approval**
+Dec 5, 2026 · drafted by the PL-M6 session from Reece's instructions of 2026-12-05; **approved by Reece on 2026-12-05, every default accepted**
 
 **Goal:** the organisation gets a council. A held plaza is run either by the leader directly or by a **plaza holder**, a member of lieutenant rank or above whom the player appoints. The holders sit on the council (at most 9 seats) on sim-core's governing body (`simcore.governance`). Each holder holds a **confidence** 0-100 in the leader, updated monthly by PT-0007's rule from their earnings against expectation, tribute fairness, losses and their relationship with the leader; organisation heat is a term that reads zero until PL-M5. Each holder pays **tribute** on their plaza's earnings, 20% at the start, under a rule settled each December, posted between accounts of the dirty book. The **December council** votes the tribute rule and expansion by weighted vote, with a predicted range the player can move by lobbying. When average confidence stays below 30 for six months a **challenger** rises: the leader survives, is deposed and plays on as a plaza holder, or the challenger's crew splits away and is held as an unaligned **splinter** until PL-M7. Succession on capture and death is a hook for PL-M5 and PL-M18. The **Council** screen shows every member with Explain on their confidence.
 
@@ -138,4 +138,40 @@ Start a game and promote a member to lieutenant; claim a second plaza and, once 
 
 ## Decisions made
 
-(Filled in by the session.)
+1. **Approval and core.** Reece approved the brief on 2026-12-05 with every default (questions 1-17). sim-core is used as released at `v0.5.0` (`fb98e32`): `Body`, `Member`, `Motion`, `tally`, `ballot_noise`, `remove_leader` and `succeed`. No core defect was found.
+2. **Where holders live.** A holder is a record in the `council` sub-state (`PlazaHolder`, keyed by plaza), not a field of PL-M3a's `PlazaHold`, which stays the organisation's. A holder who leaves the organisation, or whose plaza is released or lost, is dropped by `reconcile`. It runs after every action (in the dispatcher) and at the start of each council phase. So PL-M3a's `release_plaza` and PL-M1b's loss paths needed no edit, contrary to the session notes. The territory files gained only the no-holder penalty: `ControlTarget.no_holder`, shown in control Explain as "No plaza holder".
+3. **The meeting's months.** The agenda opens in November's council phase, so the player sees it while December is played. The vote is tallied in December's council phase, and the minutes show in January. `next_meeting_label` names December. The meeting needs `min_members` (1) seated holders.
+4. **The confidence body.** Confidence is kept on each `PlazaHolder`, not in a stored sim-core `Body`. A `Body` is built from the seated holders whenever one is needed: for a tally, deposition or succession. The player, as a holder, is not in it, so "mean confidence" is the confidence of the others in the leader.
+5. **The player's vote as a holder (decision 10).** Until the player casts a vote, their seat votes yes on tribute and expansion and no on a removal. `cast_vote` records a decided vote, which the meeting casts; a challenger's own vote is yes. A deposed player's other actions are refused with the reason (`check_standing`). The layout shows a banner saying so, and the Council and Territory controls are hidden in that standing. Other screens show the API's refusal; disabling each of their controls ahead of time is a follow-up.
+6. **Placeholders (question 17; A):** as in `balance.yaml`'s `council` section:
+   - confidence: start 60; drift 20% of the gap; spans earnings 20, fairness 15 (zero at 20%), losses 15 (3 per member lost, 2 per member owed), relationship 10; appointment bonus 10 fading over 12 months; Fixer +8; removal shock 10; low line 30 for 6 months;
+   - votes: sd 0.5; confidence weight 1.0; tribute weight 1.0 per 10 points; expansion 0.1 per claim; crowding 3; thresholds 50% of the weight; weight $1,000 of 12-month earnings, at least 1;
+   - lobbying: a $5,000 payment (+0.4 utility, +3 confidence); a sit-down (+0.3), 3 a meeting;
+   - mandate: 1 at the start, at most 3; −8 per claim beyond it;
+   - splits: 50% at confidence 0, scaled; −15 for a failed challenger who stays;
+   - succession: leadership plus confidence × 0.1.
+7. **A splinter's plaza (decision 13).** `check_standing` refuses `assign_unit` on a splinter's plaza with "that plaza is held by a splinter", and the map shows `can_claim` false with the splinter's leader (`splinter_name`). On the map the plaza's `holder` stays `unaligned` until PL-M7.
+8. **Ambition in the API.** Ambition is a personality attribute that Person shows as a revealed range. Its true value only breaks a challenger tie inside the engine. No council response or Explain names it. The dump test checks that the true values of every hidden trait, every potential and every ambition appear in no response.
+9. **Negative zero.** The PL-M6 turn-time run through the save (with the state-cache check on) found a losses term of -0.0. A save reads it back as 0.0, so the kept state's digest differed from the file's. Every stored term and clamp is now normalised, with a regression test.
+10. **Turn time (sub-task 14).** Seed 1, Accountant, PL-M4's run (a $50,000 loan, retail fronts in months 0 and 4, each laundering $5,000), plus six plazas held outright from month 0. On this branch six lieutenants were appointed to them; each December the agenda opened and the meeting was held. 360 months were played through the save, fsync on, with no state-cache check, timing `run_turn` alone. `main` (`ee72451`) ran the same game without holders, on the same machine.
+
+    | Year | Mean turn (`main`, no holders) | Mean turn (PL-M6, six holders) |
+    | --- | --- | --- |
+    | 1 | 46 ms | 49 ms |
+    | 5 | 38 ms | 41 ms |
+    | 10 | 27 ms | 30 ms |
+    | 20 | 26 ms | 24 ms |
+    | 30 | 23 ms | 21 ms |
+
+    Over the run: mean 29 ms on both; p95 42 ms on both; max 103 ms here against 96 ms on `main`; total 10 s each. Every month is under PL-M3a.1's 500 ms gate. On the branch, the six holders' 80% share left too little cash for the month-4 front, so that purchase was refused. PL-M3a.1's own load (decision 18) appoints no holder and is unchanged; adding holders to it would change how an earlier target is measured, which is Reece's to decide.
+11. **Golden and state cache (sub-task 14).** Re-recorded once; the reason and the check are in `CHANGELOG.md`. Before re-recording, seeds 1-3 were played for 120 months on `main` and on this branch. Every other sub-state, every ledger balance and every non-council log line were identical. The golden games hold only the home plaza, so no penalty applies.
+12. **e2e `m1b` (inherited).** One run in about eight on this branch failed at "the recruit is a member now": the recruit's generated name matched an existing member's, so the spec's by-name link resolved to two elements (a strict-mode violation). `main` passed eight in a row, but because of decision 11 a game with no holder plays identically on both branches, so the collision depends on the spec's random save, not on this milestone. It is recorded for the next e2e fix (suggested: find the recruit by id, or a fixed seed in `m1b`). `m6.spec.ts` waits on the screen's own month (`council-date`) and on the map's refetch, not on time.
+13. **Balance observation for PL-M10.** In the turn-time run nobody acted after the appointments. Holders' confidence drifted under 30: actual control stayed below the expectation, which assumes full control. Challengers rose three times, the player was deposed and played on as a holder, and the unworked plazas were lost over time, leaving one holder. Every number is a placeholder.
+14. **Follow-ups.**
+    - (a) PL-M5: the heat term (`CouncilHeat`) and a `leader_lost` caller for capture. PL-M18: a caller for death, and repointing the organisation chart's root to the successor.
+    - (b) PL-M7: splinters become a rival organisation, and the map gains a `splinter` holder.
+    - (c) PL-M8: council minutes in LLM text, and colleague relationships replacing the loyalty term.
+    - (d) PL-M10: tune the placeholders (decision 13), and consider holders in decision 18's load (Reece).
+    - (e) Disable holder-standing actions ahead of time on every screen, not only Council and Territory.
+    - (f) `m1b.spec.ts` should find its recruit by id, not by name (decision 12).
+    - (g) The Council screen is the tenth: it has no 1-9 hotkey and is reached from the navigation and the palette.

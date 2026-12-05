@@ -1539,6 +1539,8 @@ export interface components {
             holder_name: string | null;
             /** No Holder Penalty */
             no_holder_penalty: boolean;
+            /** Splinter Name */
+            splinter_name: string | null;
             /** Can Claim */
             can_claim: boolean;
             /** Months To Held Lo */

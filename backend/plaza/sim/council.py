@@ -118,8 +118,14 @@ type Outcome = tuple[CoreState, tuple[LedgerEntry, ...], tuple[LogItem, ...]]
 # --- small helpers --------------------------------------------------------------------------------
 
 
+def unsigned_zero(value: float) -> float:
+    """-0.0 as 0.0: equal, but encoded (and so digested) differently from the 0.0 a save
+    reads back, so every stored term is normalised."""
+    return value + 0.0
+
+
 def clamp_confidence(value: float) -> float:
-    return min(max(value, CONFIDENCE_MIN), CONFIDENCE_MAX)
+    return unsigned_zero(min(max(value, CONFIDENCE_MIN), CONFIDENCE_MAX))
 
 
 def log_item(
@@ -401,30 +407,30 @@ class ConfidenceTerms:
 def earnings_term(share: int, expected: int, span: float) -> float:
     if expected <= 0:
         return 0.0
-    return span * max(-1.0, min(1.0, (share - expected) / expected))
+    return unsigned_zero(span * max(-1.0, min(1.0, (share - expected) / expected)))
 
 
 def fairness_term(rate_bp: int, cb: CouncilBalance) -> float:
     t = cb.tribute
-    return (
+    return unsigned_zero(
         cb.confidence.fairness_span * (t.start_rate_bp - rate_bp) / (t.max_rate_bp - t.min_rate_bp)
     )
 
 
 def losses_term(lost: int, owed: int, cb: CouncilBalance) -> float:
     c = cb.confidence
-    return -min(c.losses_span, c.loss_per_member * lost + c.owed_per_member * owed)
+    return unsigned_zero(-min(c.losses_span, c.loss_per_member * lost + c.owed_per_member * owed))
 
 
 def relationship_term(lo: int, hi: int, cb: CouncilBalance) -> float:
     mid = (lo + hi) / 2
-    return cb.confidence.relationship_span * (mid - LOYALTY_MID) / LOYALTY_HALF
+    return unsigned_zero(cb.confidence.relationship_span * (mid - LOYALTY_MID) / LOYALTY_HALF)
 
 
 def appointed_term(since_turn: int, turn: int, cb: CouncilBalance) -> float:
     c = cb.confidence
     left = c.appointed_months - (turn - since_turn)
-    return c.appointed_bonus * max(0, left) / c.appointed_months
+    return unsigned_zero(c.appointed_bonus * max(0, left) / c.appointed_months)
 
 
 def step(before: float, target: float, cb: CouncilBalance) -> float:
@@ -516,7 +522,7 @@ def tribute_and_confidence(
                 losses=losses_term(lost_12, owed, cb),
                 relationship=relationship_term(lo, hi, cb),
                 appointed=appointed_term(h.since_turn, turn, cb),
-                heat=heat.points(state, data, h),
+                heat=unsigned_zero(heat.points(state, data, h)),
                 background=cb.confidence.fixer_bonus if fixer else 0.0,
             )
             after = step(h.confidence, terms.target, cb)

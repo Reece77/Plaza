@@ -15,6 +15,7 @@ from typing import Final, Literal
 from simcore.state import CoreState
 
 from plaza.sim.council import no_holder_penalty_bp
+from plaza.sim.council_state import Council
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import PlazaNotFoundError
 from plaza.sim.structure import org_view
@@ -53,7 +54,7 @@ class PlazaStateView:
     patronage_cents: int
     unit_ids: tuple[int, ...]
     members: int  # members working the plaza
-    can_claim: bool  # unaligned and next to a held plaza
+    can_claim: bool  # unaligned, next to a held plaza, and no splinter's (PL-M6)
     months_to_held: tuple[int | None, int | None] | None  # a claim's estimate (lo, hi)
 
 
@@ -114,7 +115,8 @@ def territory_view(state: CoreState, data: GameData) -> TerritoryView:
                     patronage_cents=0,
                     unit_ids=(),
                     members=0,
-                    can_claim=bool(held.intersection(neighbour_ids(data, plaza.id))),
+                    can_claim=bool(held.intersection(neighbour_ids(data, plaza.id)))
+                    and state.sub(Council).splinter_at(plaza.id) is None,  # PL-M6: decision 13
                     months_to_held=None,
                 )
             )

@@ -282,6 +282,7 @@ class MapPlazaOut(BaseModel):
     holder_id: int | None  # PL-M6: the member who holds it (None: the leader's own)
     holder_name: str | None
     no_holder_penalty: bool  # PL-M6: beyond the plazas the leader holds directly
+    splinter_name: str | None  # PL-M6: the splinter's leader, when a splinter holds it
     can_claim: bool
     months_to_held_lo: int | None
     months_to_held_hi: int | None
@@ -426,6 +427,9 @@ def _map(state: CoreState) -> MapOut:
                 holder_id=None if (h := council.holder_at(p.id)) is None else h.person_id,
                 holder_name=None if h is None else name_of(state, h.person_id),
                 no_holder_penalty=p.id in penalised,
+                splinter_name=None
+                if (sp := council.splinter_at(p.id)) is None
+                else name_of(state, sp.leader_id),
                 can_claim=v.can_claim,
                 months_to_held_lo=lo,
                 months_to_held_hi=hi,

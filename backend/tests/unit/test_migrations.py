@@ -113,3 +113,24 @@ def test_a_save_from_before_supply_is_brought_forward(save_dir: Path, data: Game
     supply = state.sub(Supply)
     assert supply.suppliers and supply.sites[0].suppliers
     assert supply.sites[0].last_turn == state.turn - 1
+
+
+def test_a_save_from_before_the_council_is_brought_forward(save_dir: Path, data: GameData) -> None:
+    """PL-M6's 0008: a save made at schema v7 gains a council not yet started and no holders;
+    the next month starts it with the balance's rule and mandate, and it plays on."""
+    from plaza.sim.council_state import Council
+
+    path = make_save(save_dir, data)
+    saves.run_turn(path, data)
+    MIGRATOR.downgrade(path, "0007_books")
+    MIGRATOR.forget(path)
+    MIGRATOR.ensure_current(path)
+    state, _ = saves.read_state(path)
+    council = state.sub(Council)
+    assert not council.started and council.holders == () and council.standing == "leader"
+    saves.run_turn(path, data)
+    state, _ = saves.read_state(path)
+    council = state.sub(Council)
+    cb = data.balance.council
+    assert council.started and council.rate_bp == cb.tribute.start_rate_bp
+    assert council.mandate == cb.expansion.start_mandate

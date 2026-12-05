@@ -50,7 +50,7 @@
     720000
    ]
   ],
-  "digest": "50221841b4d3a58404cfb7e67a659ddd5860d5eca55cce0d3ae61c781d4626ec",
+  "digest": "c99caf8e69e2b130ddc83279417ba9aab4fdb7941590da8b137aeb9d308499c7",
   "kpis": [
    [
     1,
@@ -66,6 +66,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -85,6 +89,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -112,12 +120,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       61
      ],
      [
       "members",
       9
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -168,6 +184,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -178,6 +198,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -185,6 +213,7 @@
   "subs": {
    "books": "c05dd75057605ff2beeca50213f5d5d096be7d70dc17193964bad05d7c7807f3",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "67ba5abe56cf2a3a09993190b7af90eda52a06f09e6f47d2d46a6602d65cea78",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "e6e78b1f77984889fdbbbfa340e8bcd1957fe14d9aa502a8ecb2a1f0f5001696",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -247,7 +276,7 @@
     1440000
    ]
   ],
-  "digest": "0702ff0e639d525020e05ff0798c578a182b99c74dca2da6f7be53175c65d939",
+  "digest": "321080919615574ea3dce889991e708527dfee88d9f0e9a392124002e6fc838c",
   "kpis": [
    [
     1,
@@ -263,6 +292,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -282,6 +315,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -309,12 +346,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       68
      ],
      [
       "members",
       9
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -365,6 +410,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -375,6 +424,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -382,6 +439,7 @@
   "subs": {
    "books": "37ab72546390a023277bc76fcfe33a3dbf63211fc3253b15e0bfd9d37c49ba8d",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "67ba5abe56cf2a3a09993190b7af90eda52a06f09e6f47d2d46a6602d65cea78",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "07d64b799f839dbd2aa3a66c192e78eb4084959ce015cb21eb0f5ec7a22cb9de",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -444,7 +502,7 @@
     2160000
    ]
   ],
-  "digest": "99e1290af76ccecc427af1f84841f731e689e0fff80fd78c5a07f5e00fab87b3",
+  "digest": "eace7888f8fab048290b7d89a8ec84e8931ae25193b6912f9a25d2c8c7af4974",
   "kpis": [
    [
     1,
@@ -460,6 +518,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -479,6 +541,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -506,12 +572,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       66
      ],
      [
       "members",
       9
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -562,6 +636,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -572,6 +650,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -579,6 +665,7 @@
   "subs": {
    "books": "1e81e637eb653d76ec3f9e33d74772cc2d366ce286348b81706f55d8b9c14e38",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "67ba5abe56cf2a3a09993190b7af90eda52a06f09e6f47d2d46a6602d65cea78",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "d1751bd1e153f4bc90c011cd57a36cb080c60d0fa174636885ed5b5875837292",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -641,7 +728,7 @@
     2880000
    ]
   ],
-  "digest": "9d8c4ddfd041ea29df09f15db9243d7d56cc4f8fe451632691bf5c077926e9ae",
+  "digest": "02eeb8fd46f9be2796a401a23385ff82de9b3218e1d4e5a7678ae69b76166441",
   "kpis": [
    [
     1,
@@ -657,6 +744,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -676,6 +767,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -703,12 +798,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       73
      ],
      [
       "members",
       9
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -759,6 +862,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -769,6 +876,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -776,6 +891,7 @@
   "subs": {
    "books": "8e852e7498825f9cb33c85155f70f3cc5c586fe6c7b1d1551682c513447efbc7",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "67ba5abe56cf2a3a09993190b7af90eda52a06f09e6f47d2d46a6602d65cea78",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "2272e579c7ef6c21d50a1a97679f7933cc98a5df0dcaf088e0f356e1022b8173",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -838,7 +954,7 @@
     3600000
    ]
   ],
-  "digest": "dc16447016e7652f537a51ea0c032403c27b366b55baf5012520ca68d004e67c",
+  "digest": "720c79eab86aac72d67841171ee346621d9dbf0fc585b57911caac6f8fcd52b5",
   "kpis": [
    [
     1,
@@ -854,6 +970,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -873,6 +993,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -900,12 +1024,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       77
      ],
      [
       "members",
       9
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -956,6 +1088,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -966,6 +1102,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -973,6 +1117,7 @@
   "subs": {
    "books": "657efe4ef126dd608a52e4788f08eefbe047e162b81463e1c7a541064b931ce2",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "67ba5abe56cf2a3a09993190b7af90eda52a06f09e6f47d2d46a6602d65cea78",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "d7ffc9ffd9638690951c65407a05cab1acbbb97ce6afdcfc94c32ebeb8687c8c",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -1035,7 +1180,7 @@
     4320000
    ]
   ],
-  "digest": "11960a32b1fa2c38e0ffc7722d38ae4028859efa4f720fe962dd709212235ee8",
+  "digest": "7b880fead46697560a825b827bf9e8bddeb7e01d3be5e12a3e3c9dad1cd0e04d",
   "kpis": [
    [
     1,
@@ -1051,6 +1196,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -1070,6 +1219,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -1097,12 +1250,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       71
      ],
      [
       "members",
       8
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -1153,6 +1314,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -1163,6 +1328,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -1170,6 +1343,7 @@
   "subs": {
    "books": "b864e517bd1848f66460be8990a62d8c8bda514eaa6e385cfe62bb0b0d222710",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "cbf810a5ee2f17330fc415d887858421fad0b9fe90907493171b47e9d5d0c743",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "758175fc782eb3f4a3850d3f530513359041f8435a2573dcb6a4ac86d6b30dd3",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -1232,7 +1406,7 @@
     5040000
    ]
   ],
-  "digest": "58d461e02bb5ec64cb3a9aa8f9275c2286e534063039654b54989568c33124c3",
+  "digest": "5b59b3b013158b24c52d540503ad12f89e089d3a541ad441e5bccd8cf80c2c02",
   "kpis": [
    [
     1,
@@ -1248,6 +1422,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -1267,6 +1445,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -1294,12 +1476,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       65
      ],
      [
       "members",
       7
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -1350,6 +1540,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -1360,6 +1554,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -1367,6 +1569,7 @@
   "subs": {
    "books": "a001c9434caac6a8b07464e81c8025625df0955232b20049236d4da536b6b58b",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "44aaa160a909853c51140c5ec995d45fac3b9c0fa6e71933b06f4d63ca06a348",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "bcf0f233c4da73821aab48dc5e36d52cc02e49502e580d9965f37c59dcbc35e8",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -1429,7 +1632,7 @@
     5760000
    ]
   ],
-  "digest": "ec6e408f68c04c86629a4b648d9616b1bded28857ddc4bdeba1cf424681d4ed1",
+  "digest": "240a0cd4597b6baeda43f5f22d1e217caf612d99baa86be958cb76638eed505f",
   "kpis": [
    [
     1,
@@ -1445,6 +1648,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -1464,6 +1671,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -1495,12 +1706,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       62
      ],
      [
       "members",
       6
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -1559,6 +1778,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -1569,6 +1792,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -1576,6 +1807,7 @@
   "subs": {
    "books": "3bf4f12b5140f3fa2f488fb3ac473cde293917f249af4c69c55cff0ca9493009",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "251e92bdefa577f6a5c763733d689d8b0698c80b31e151441eb177fcbef18424",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "4b250f9677a6646ec11c0793995dcca3b08256fa6595fd44a7a5b594da388b88",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -1638,7 +1870,7 @@
     6480000
    ]
   ],
-  "digest": "0e29e5ea76d36ca93068985d366e1cadea1b2f10ff3c6337abdcd351b14afaec",
+  "digest": "9b2c03de5bfe3bf3df1f8f91738afd4d3719a71bbe0a6e5ae283bcba548335a2",
   "kpis": [
    [
     1,
@@ -1654,6 +1886,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -1673,6 +1909,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -1704,12 +1944,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       64
      ],
      [
       "members",
       6
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -1768,6 +2016,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -1778,6 +2030,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -1785,6 +2045,7 @@
   "subs": {
    "books": "3e0b70c1d3b41187ff27cb879cd895968f78221320dde164cbf210fa65fd2ca5",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "251e92bdefa577f6a5c763733d689d8b0698c80b31e151441eb177fcbef18424",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "ff7696f274b6c614a8f222c9addbd80378b658a0df74fc5e338e5e991d97e6c9",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -1847,7 +2108,7 @@
     7200000
    ]
   ],
-  "digest": "0de277c2639d012015e6b2763e1bf500379d91149e8e7f71382edb90d0b66bd1",
+  "digest": "24aaabf5d783e55008700c9a0ee48466814bdd577cda60b595d99bc41f67a3ef",
   "kpis": [
    [
     1,
@@ -1863,6 +2124,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -1882,6 +2147,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -1913,12 +2182,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       65
      ],
      [
       "members",
       6
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -1977,6 +2254,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -1987,6 +2268,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -1994,6 +2283,7 @@
   "subs": {
    "books": "b4b7f88d9e200c58fd825a98c39c2f3ddd2388aa6fa1c1c86e8b470830871d07",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "251e92bdefa577f6a5c763733d689d8b0698c80b31e151441eb177fcbef18424",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "350d4a814d274d7af95386b512152f87be538170ef7011125e7834f8f7faa4ab",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -2056,7 +2346,7 @@
     7920000
    ]
   ],
-  "digest": "84d54b8c55ddac8c44d1c2e305713d51908adcb9e1e64bbdb36b6886f1ac97ee",
+  "digest": "ced1b3a05741398d5ac1f0dcbab925bf1b340e224012dff3363a84ab0d27c651",
   "kpis": [
    [
     1,
@@ -2072,6 +2362,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -2091,6 +2385,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -2122,12 +2420,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       62
      ],
      [
       "members",
       5
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -2186,6 +2492,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -2196,6 +2506,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -2203,6 +2521,7 @@
   "subs": {
    "books": "7a12f0feb9773ba610a4505f788896c4eaee70aaf1b13d528b142d025e24f7c2",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "ab2ed3ecc204df910268d8038f4abf6382fdbb0e0f158159a7857166895978f8",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "6c1afb0f0d1ee05149ad1b003a3506e10f0ac9adc01926af4a50cd84a7c6953c",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -2265,7 +2584,7 @@
     8640000
    ]
   ],
-  "digest": "a9bb996f1100e8cdf943512137a6db93230cfaaf714a3df3b4322d9655c78b42",
+  "digest": "3258fb12cd0ce81fee5b3305b8551bdae36c36d7a7bbceda295283ee1208ce7d",
   "kpis": [
    [
     1,
@@ -2281,6 +2600,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -2300,6 +2623,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -2331,12 +2658,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       59
      ],
      [
       "members",
       5
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -2395,6 +2730,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -2405,6 +2744,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -2412,6 +2759,7 @@
   "subs": {
    "books": "8c9f0748184ff2b30dac13a244e8a24c7fecf8bc167a8c4e85790e5b07590555",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "ab2ed3ecc204df910268d8038f4abf6382fdbb0e0f158159a7857166895978f8",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "b5c932e997b7c2a4bff6b3d5e54c18b09d5368e4f4d6485443ccafacb2760a65",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -2474,7 +2822,7 @@
     9360000
    ]
   ],
-  "digest": "6fb0c6f83bde70740e276b7424ea85dd3dcde59e15972e2c456de167f0caa411",
+  "digest": "cb0a9f9d0985ae99368a3795bfe145a87412a0e26bb56b0ebedf519c14f59993",
   "kpis": [
    [
     1,
@@ -2490,6 +2838,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -2509,6 +2861,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -2540,12 +2896,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       59
      ],
      [
       "members",
       4
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -2604,6 +2968,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -2614,6 +2982,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -2621,6 +2997,7 @@
   "subs": {
    "books": "3a67c67f1d85721fd1e73df7f7f975f9b1a2e87dbb6ad4f56527dc434a5f43aa",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "04d4c46b60a459de59c39bd44d9124fbef7cdca2e124da917184eb4498810622",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "98ef7dec4e1fc4816a8eb9d6e182c98343d40d35e3136c5c598cca851e32c745",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -2683,7 +3060,7 @@
     10080000
    ]
   ],
-  "digest": "6001be81f402aa306e0e84f37ea20b5a0e9d21ab848268bfc60f9e2d05de32b5",
+  "digest": "a9bc2400d55a0ef9406af89bb1579fc207972f3f86cf488a8726fa08fa1f9d54",
   "kpis": [
    [
     1,
@@ -2699,6 +3076,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -2718,6 +3099,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -2749,12 +3134,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       61
      ],
      [
       "members",
       4
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -2813,6 +3206,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -2823,6 +3220,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -2830,6 +3235,7 @@
   "subs": {
    "books": "b500b1bd31c94c1327c1af04122216c3e95a59ada8540287c8b264b96c5ca135",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "04d4c46b60a459de59c39bd44d9124fbef7cdca2e124da917184eb4498810622",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "d96b7991d24bb8b086ab71333723631fd9fabe632504a39f8053c2ee34899283",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -2892,7 +3298,7 @@
     10800000
    ]
   ],
-  "digest": "ceb3407ac80a85d10c5a14ff91bbba37d6abe623256839f3d9f69f9030687754",
+  "digest": "86e8a77a85272e226ba62e5807bc3454ed4915d7d613ec553e1d1439d6c7adc3",
   "kpis": [
    [
     1,
@@ -2908,6 +3314,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -2927,6 +3337,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -2958,12 +3372,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       65
      ],
      [
       "members",
       4
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -3022,6 +3444,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -3032,6 +3458,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -3039,6 +3473,7 @@
   "subs": {
    "books": "1e081a21076deef47ee4f8adcb331c63d55655e482b1a8ef3e088b2e76cefefa",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "04d4c46b60a459de59c39bd44d9124fbef7cdca2e124da917184eb4498810622",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "aba2b7fb9bbebd9e67a7376f2375f7cd62b210eec2a20eabc471ac41da07015f",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -3101,7 +3536,7 @@
     11520000
    ]
   ],
-  "digest": "85044c191578fae99dab1b88f12e78a0103711cfaa1e106b4fa076ed2d1d8ba4",
+  "digest": "fcb877162e512a6ab3177dde5803291d7e9433d6bf7e967c0fa942bfe80d7cc5",
   "kpis": [
    [
     1,
@@ -3117,6 +3552,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -3136,6 +3575,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -3167,12 +3610,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       67
      ],
      [
       "members",
       4
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -3231,6 +3682,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -3241,6 +3696,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -3248,6 +3711,7 @@
   "subs": {
    "books": "790affe0a69aa24c68e78f00cc58910004d6c0b5da78f5fd2a3936d6571696bf",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "04d4c46b60a459de59c39bd44d9124fbef7cdca2e124da917184eb4498810622",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "a54499b245122e31cc03e65469b38cb318c85170bf10fa29f155a1d4aa0c58a7",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -3310,7 +3774,7 @@
     12240000
    ]
   ],
-  "digest": "af37522b25bcf81c0c8788171448e6d47ae365873b38423b7c7ff0285ffac523",
+  "digest": "03c5c7bd68c198b017ef703789c826d37fdbb708d26081ac9d653a2393745bc0",
   "kpis": [
    [
     1,
@@ -3326,6 +3790,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -3345,6 +3813,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -3376,12 +3848,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       65
      ],
      [
       "members",
       4
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -3440,6 +3920,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -3450,6 +3934,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -3457,6 +3949,7 @@
   "subs": {
    "books": "026e424c563d68ba424fd73194e94dafb4dbab8a46759f21723bb66c16b0f0f6",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "04d4c46b60a459de59c39bd44d9124fbef7cdca2e124da917184eb4498810622",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "103556f059d58fbab6b732c706a9b0ada02cb13528abe2c1fe34c400cc6004d0",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -3519,7 +4012,7 @@
     12960000
    ]
   ],
-  "digest": "4443f2dba4ec2d491a6018d3ba4d582021e22ab287f9f4d412677e74637fd171",
+  "digest": "bc60bc0350d6e5d45f0939261732809296e00748961a5407d894c1567778d64e",
   "kpis": [
    [
     1,
@@ -3535,6 +4028,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -3554,6 +4051,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -3585,12 +4086,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       66
      ],
      [
       "members",
       4
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -3649,6 +4158,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -3659,6 +4172,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -3666,6 +4187,7 @@
   "subs": {
    "books": "fe94b582a1538be26473a3382ae57b1d88743a1bea8cc63bda2927735d1cabcd",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "04d4c46b60a459de59c39bd44d9124fbef7cdca2e124da917184eb4498810622",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "c889db3b62e228f66ec4d0889ff9c2955b88634fe2f4c60231d53b83fb7bc521",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -3728,7 +4250,7 @@
     13680000
    ]
   ],
-  "digest": "89fbe116047934faec7b66bcb3cd713a4b9a28307359abb6e9466ea3ecb1d37e",
+  "digest": "140136da0ae5b07eebece0cf7481aeb61cd727025ac44db7867165987f0a3006",
   "kpis": [
    [
     1,
@@ -3744,6 +4266,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -3763,6 +4289,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -3794,12 +4324,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       65
      ],
      [
       "members",
       4
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -3858,6 +4396,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -3868,6 +4410,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -3875,6 +4425,7 @@
   "subs": {
    "books": "54e46ccc508b3c77101c3d75ab59b8dece4b9a292591283b015eaf941612465c",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "04d4c46b60a459de59c39bd44d9124fbef7cdca2e124da917184eb4498810622",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "acb805b24f916f5cc19340b7b121bc2c240c940cd4271a31de4f5e31d9ede72a",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -3937,7 +4488,7 @@
     14400000
    ]
   ],
-  "digest": "d95b02fffbe5cb54e483f62f90b73fa9475d6b75457c64b33dbfbf1197b63af8",
+  "digest": "aa702832d27bbda3710ddb55cab6bc340135c14a4570a2201ccca3a99f20460b",
   "kpis": [
    [
     1,
@@ -3953,6 +4504,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -3972,6 +4527,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -4003,12 +4562,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       69
      ],
      [
       "members",
       4
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -4067,6 +4634,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -4077,6 +4648,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -4084,6 +4663,7 @@
   "subs": {
    "books": "bb37507ddf0fc66064e15d02b70111c9e18cc3b51da3c9063f209736c057fa9f",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "04d4c46b60a459de59c39bd44d9124fbef7cdca2e124da917184eb4498810622",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "94215450d8110557c5a68c0fae59723eaf2dfa700fba8f6c40c99ab0be6415db",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -4146,7 +4726,7 @@
     15120000
    ]
   ],
-  "digest": "e55ef5facaea7c2e4d1fb12955d9ae36bacab03fd5bc4f6de105d4e7fa8e3414",
+  "digest": "4e88951eb28aaf88cc17afa394f3910233b9e294d81a7adf5ff5637b7242441c",
   "kpis": [
    [
     1,
@@ -4162,6 +4742,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -4181,6 +4765,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -4212,12 +4800,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       62
      ],
      [
       "members",
       4
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -4276,6 +4872,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -4286,6 +4886,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -4293,6 +4901,7 @@
   "subs": {
    "books": "2f00b7d6f05a2c0ca81940eee02ea64a662bd79702c8f1be793fd061af52dda8",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "04d4c46b60a459de59c39bd44d9124fbef7cdca2e124da917184eb4498810622",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "47579c2c672439e92095f0a6d57007f66e77a940d6a6d32aac376f3869a5887e",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -4355,7 +4964,7 @@
     15840000
    ]
   ],
-  "digest": "d66a8a510fe78a20f23e71e77fc59072ce07b4c05a9b6588602c822bb8b0081d",
+  "digest": "6d765b281d6469a78ab7bc8f18f39baa0c0fba05ef75c526a39996f8849d5c71",
   "kpis": [
    [
     1,
@@ -4371,6 +4980,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -4390,6 +5003,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -4421,12 +5038,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       67
      ],
      [
       "members",
       4
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -4485,6 +5110,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -4495,6 +5124,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -4502,6 +5139,7 @@
   "subs": {
    "books": "ff0cbad6d84d9448f540579e0eaade1d6e68347554a39dbf9d3e15720dd2a6e3",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "04d4c46b60a459de59c39bd44d9124fbef7cdca2e124da917184eb4498810622",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "5ee8fa94da2a96bf35c12e2e5b57a2a7856dc936665d87c14d13b34b0dc5e9d5",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -4564,7 +5202,7 @@
     16560000
    ]
   ],
-  "digest": "851c9243828fdee70dcf6ebdd871ee9811440f83a5f6484ae0d3906d662d18a1",
+  "digest": "d938f234c773ec07d23ac3b091dd649478bd2b7b097eb32290d5e3c8f6bf37f7",
   "kpis": [
    [
     1,
@@ -4580,6 +5218,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -4599,6 +5241,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -4630,12 +5276,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       62
      ],
      [
       "members",
       4
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -4694,6 +5348,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -4704,6 +5362,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -4711,6 +5377,7 @@
   "subs": {
    "books": "de72d64622999a78c85a5e4247b07d805f559c52fc89f4d9f294f2db47d7e041",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "04d4c46b60a459de59c39bd44d9124fbef7cdca2e124da917184eb4498810622",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "8117467483e7004f2d649a401585a3075402e86af6e28825ede48f16d93134a8",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -4773,7 +5440,7 @@
     17280000
    ]
   ],
-  "digest": "7659072304229327ec83b504b54b8037ba16a40f766c3cdca24a764a8d09c0cc",
+  "digest": "02a8bd04a7a7153ba5080fcbc05fedeb012ca59ea2fd3ac6bb08c6febf4c270b",
   "kpis": [
    [
     1,
@@ -4789,6 +5456,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -4808,6 +5479,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -4839,12 +5514,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       67
      ],
      [
       "members",
       4
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -4903,6 +5586,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -4913,6 +5600,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -4920,6 +5615,7 @@
   "subs": {
    "books": "5c831859517cf7be89e3a5c44e42d3807ae1f304fda339c58f409f858c53c52b",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "04d4c46b60a459de59c39bd44d9124fbef7cdca2e124da917184eb4498810622",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "250d5d006a2fafbe6149ee3872a108eeb9f5409cd852c78b3baea556a28297ab",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -4988,7 +5684,7 @@
     18000000
    ]
   ],
-  "digest": "fbf3e960a54d82cdf1bae64126659a4a501ba4959b1909cdb97f1dc097121518",
+  "digest": "ac66f7a7a6cc46e07da1f4a4cf0236c9664f76fe5cb182c4237d58e1ff7b8ad9",
   "kpis": [
    [
     1,
@@ -5004,6 +5700,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -5023,6 +5723,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -5054,12 +5758,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       70
      ],
      [
       "members",
       4
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -5118,6 +5830,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -5128,6 +5844,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -5135,6 +5859,7 @@
   "subs": {
    "books": "1e9f3f385c7a43dcf9cbe28c3fe569ab72afed10151634987345431acb481cbe",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "04d4c46b60a459de59c39bd44d9124fbef7cdca2e124da917184eb4498810622",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "494af6f8d0b55bbad7780e0f6ed011a8d9a6a718fcc2b2a1f7fa6cce73ddffb7",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -5203,7 +5928,7 @@
     18720000
    ]
   ],
-  "digest": "ad64876f434696a9f8667ec33e6ee39afcddbd421ec11caddd69af851d5ef10a",
+  "digest": "82ea98572c80e7ebcdc049b514e5e3d4ab7dcc861bfbfb528110cdfdddd3af1c",
   "kpis": [
    [
     1,
@@ -5219,6 +5944,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -5238,6 +5967,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -5269,12 +6002,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       68
      ],
      [
       "members",
       4
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -5333,6 +6074,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -5343,6 +6088,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -5350,6 +6103,7 @@
   "subs": {
    "books": "f719bdb922f8ef17e2eec57bfdeb4be2288ac0b21eb2f56dc76e86f185e7e63b",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "04d4c46b60a459de59c39bd44d9124fbef7cdca2e124da917184eb4498810622",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "7319c61c06141cb109f4301bba65a7d4c39791170c26d6d6a40885d35ccfa4c1",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -5418,7 +6172,7 @@
     19440000
    ]
   ],
-  "digest": "081d42643d0f56b493f790c8a0346ba2887e28e8367948b001323ade2599b5cb",
+  "digest": "a60a643ecb5ad106b451ab30928907418598833e9db2b4639c1ff4304a795258",
   "kpis": [
    [
     1,
@@ -5434,6 +6188,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -5453,6 +6211,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -5484,12 +6246,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       67
      ],
      [
       "members",
       4
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -5548,6 +6318,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -5558,6 +6332,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -5565,6 +6347,7 @@
   "subs": {
    "books": "f72daeec403dab6f504f40f37b8e4fdbbf106dba7b9af99546ba89029eb405b4",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "04d4c46b60a459de59c39bd44d9124fbef7cdca2e124da917184eb4498810622",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "937b5606b3defd81dbc860d54e20c4ffd4437c77a39ffb71b37201ebc3a1325f",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -5633,7 +6416,7 @@
     20160000
    ]
   ],
-  "digest": "cf245fc4019b1db4cecf928f0f44a611769e37a96240da3cd155cfddd4ec1bba",
+  "digest": "98f88d984bb16ef29c3a2736731765b8d9882e55049ac2935348f22810927cc3",
   "kpis": [
    [
     1,
@@ -5649,6 +6432,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -5668,6 +6455,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -5699,12 +6490,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       65
      ],
      [
       "members",
       4
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -5763,6 +6562,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -5773,6 +6576,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -5780,6 +6591,7 @@
   "subs": {
    "books": "4eaec628b7539359c4ddc7cd8cda18a9fb7fe4652b278d860dd9c412e628447d",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "04d4c46b60a459de59c39bd44d9124fbef7cdca2e124da917184eb4498810622",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "7e8c6372f1198e5253575a72b5c168bae59673ec4a4fab7870e8dc0251ed3a4a",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -5848,7 +6660,7 @@
     20880000
    ]
   ],
-  "digest": "f75f5c8e4a074c56c156042f8038933cfcb549e4bdeb0dc25c4832412b8b0d71",
+  "digest": "ef4ae1893b5ae19fafd1ecb64760f4de167b76f8d6853e9b6e7ebb001d12f001",
   "kpis": [
    [
     1,
@@ -5864,6 +6676,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -5883,6 +6699,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -5914,12 +6734,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       67
      ],
      [
       "members",
       4
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -5978,6 +6806,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -5988,6 +6820,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -5995,6 +6835,7 @@
   "subs": {
    "books": "fec0a52419b2eb6b8b3d204aaca246341524c83e956e6ed892a520b490a379cb",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "04d4c46b60a459de59c39bd44d9124fbef7cdca2e124da917184eb4498810622",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "0b65f31abc49b13596fd568dd25dacb3acd68a16b26e2770d95efd4b6bad0d3f",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -6063,7 +6904,7 @@
     21600000
    ]
   ],
-  "digest": "6555091c6338324cbf16ab9dc5736095ee482edc794826f83403dc97642fd27a",
+  "digest": "8e45a06dccbdfe739a8c1189d43dce41de3957267b83e156d9469c960b8dba38",
   "kpis": [
    [
     1,
@@ -6079,6 +6920,10 @@
      [
       "coordination_bp",
       10000
+     ],
+     [
+      "council_payments_cents",
+      0
      ],
      [
       "debt_cents",
@@ -6098,6 +6943,10 @@
      ],
      [
       "fronts",
+      0
+     ],
+     [
+      "holders_share_cents",
       0
      ],
      [
@@ -6129,12 +6978,20 @@
       0
      ],
      [
+      "mean_confidence_tenths",
+      null
+     ],
+     [
       "mean_control_pct",
       59
      ],
      [
       "members",
       4
+     ],
+     [
+      "months_low",
+      0
      ],
      [
       "months_of_cash_tenths",
@@ -6193,6 +7050,10 @@
       0
      ],
      [
+      "seats_filled",
+      0
+     ],
+     [
       "sites",
       1
      ],
@@ -6203,6 +7064,14 @@
      [
       "theft_cents",
       0
+     ],
+     [
+      "tribute_cents",
+      0
+     ],
+     [
+      "tribute_rate_bp",
+      2000
      ]
     ]
    ]
@@ -6210,6 +7079,7 @@
   "subs": {
    "books": "6cbb16fc42b4a95fda47b506a06ca69c4bbb4d4df5976f0455938cfcc5c170f4",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "council": "04d4c46b60a459de59c39bd44d9124fbef7cdca2e124da917184eb4498810622",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "members": "f76a8c3d36683bda767045ebcbde5552b37ac81ad94b285182e787336add186a",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
@@ -6223,7 +7093,7 @@
  },
  {
   "final_turn": 360,
-  "sha256": "514e81626c6cf26da5c910eb5fb38d58a5f2ee2847ce7ff107911bf19d04d3ec",
+  "sha256": "f99443ff1ea7cf38f65573eaafaf88acc4c406ea0010bf07a2d4296f05a38b1c",
   "status": "campaign_complete"
  }
 ]

@@ -108,8 +108,11 @@ OWN_PLAZA_KINDS: Final = frozenset({"set_tax_level", "set_plaza_spending"})
 
 
 def check_standing(state: CoreState, kind: str, plaza_id: int | None) -> None:
-    """Refuse an action the player's standing does not allow."""
+    """Refuse an action the player's standing does not allow, and a claim on a splinter's
+    plaza."""
     council = state.sub(Council)
+    if kind == "assign_unit" and plaza_id is not None and council.splinter_at(plaza_id):
+        raise CouncilRuleError("that plaza is held by a splinter")  # decision 13, until PL-M7
     if council.standing == LEADER:
         if kind == "cast_vote":
             raise CouncilRuleError("the leader proposes and lobbies; holders vote")
