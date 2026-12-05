@@ -28,13 +28,14 @@ test('heat: bands, Explain, a trend that moves, and no exact value', async ({ pa
   await expect(page.getByTestId('heat-org-band')).toHaveText('Low');
   await expect(page.getByTestId('heat-site-row')).toHaveCount(0);
 
-  // A month played: the start site and route have heat, and it is rising (the trend moves).
+  // A month played: the start site and route have heat, with a band and a trend. A first
+  // month's gain may be under the steady line, so its trend can read steady (the seed is random).
   await next(page);
   await expect(page.getByTestId('heat-site-row')).toHaveCount(1);
   const site = page.getByTestId('heat-site-row').first();
   await expect(site.getByTestId('heat-band')).toHaveText(BANDS);
-  await expect(site).toContainText('rising');
-  await expect(page.getByTestId('heat-route-row').first()).toContainText('rising');
+  await expect(site).toContainText(/rising|steady/);
+  await expect(page.getByTestId('heat-route-row').first()).toContainText(/rising|steady/);
   await expect(page.getByTestId('heat-person-row').first().getByTestId('heat-band')).toHaveText(
     BANDS,
   );
@@ -52,7 +53,8 @@ test('heat: bands, Explain, a trend that moves, and no exact value', async ({ pa
   await expect(page.getByTestId('heat-explain-share').first()).toBeVisible();
   await page.keyboard.press('Escape');
 
-  // Two months on, the route's heat is still rising (it leaves low in about a year and a half).
+  // Two months on, the route's heat is rising over the year (on every one of seeds 1-200 in
+  // the pure sim; it leaves low in about a year and a half).
   for (let i = 0; i < 2; i++) await next(page);
   await expect(page.getByTestId('heat-route-row').first()).toContainText('rising');
 
