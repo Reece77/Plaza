@@ -70,7 +70,7 @@ from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.streams import rng_factory
 from plaza.sim.structure import root_leader
 from plaza.sim.supply_state import Supply
-from tests.support import started
+from tests.support import agency_disabled, started
 
 # --- fixtures --------------------------------------------------------------------------------
 
@@ -260,20 +260,8 @@ def test_seizure_odds_are_flat_with_the_agency_disabled(cased: CoreState, data: 
     assert seizure_rates(cased, off, route, 9999, None) == (flat.seizure_bp, flat.partial_bp)
 
 
-class _Disabled:
-    """The game's data with the agency disabled (the equivalence switch)."""
-
-    def __init__(self, data: GameData) -> None:
-        self._data = data
-        agency = data.balance.agency.model_copy(update={"enabled": False})
-        self.balance = data.balance.model_copy(update={"agency": agency})
-
-    def __getattr__(self, name: str) -> object:
-        return getattr(self._data, name)
-
-
 def _disabled(data: GameData) -> GameData:
-    return _Disabled(data)  # type: ignore[return-value]
+    return agency_disabled(data)
 
 
 # --- effects ---------------------------------------------------------------------------------

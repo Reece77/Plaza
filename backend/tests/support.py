@@ -195,3 +195,15 @@ class Game:
             self.state, self.balances = result.new_state, dict(result.balances)
         assert result is not None
         return result
+
+
+def agency_disabled(data: GameData) -> GameData:
+    """The game's data with `agency.enabled: false` (PL-M5b's equivalence switch: no agency
+    phase, PL-M3c's flat seizure rates, no informants or people feeds)."""
+    from simcore.data import DataSet
+
+    agency = data.balance.agency.model_copy(update={"enabled": False})
+    balance = data.balance.model_copy(update={"agency": agency})
+    sections = dict(data._set._sections)
+    sections["balance"] = balance
+    return GameData(DataSet(sections))  # type: ignore[arg-type]

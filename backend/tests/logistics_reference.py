@@ -87,8 +87,14 @@ def named_by_stage(data: GameData, seed: int, months: int = MONTHS) -> dict[int,
 
 
 def readings(seeds: range = range(1, 11)) -> dict[int, tuple[float, int]]:
-    """Each stage's mean named shipments a month over the seeds, with its month count."""
-    data = game_data()
+    """Each stage's mean named shipments a month over the seeds, with its month count.
+
+    PL-M5b (Reece, 2026-12-05): measured with the agency disabled (`agency.enabled: false`,
+    the equivalence switch). The reference calibrates the named thresholds by stage, not
+    survival under enforcement, and the agency raids its sites."""
+    from tests.support import agency_disabled
+
+    data = agency_disabled(game_data())
     pooled: dict[int, list[int]] = defaultdict(list)
     for seed in seeds:
         for stage_no, counts in named_by_stage(data, seed).items():

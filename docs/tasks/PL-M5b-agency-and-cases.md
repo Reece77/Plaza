@@ -203,3 +203,21 @@ All fifteen defaults accepted as written ("Accept"): one milestone of fifteen su
 14. **A no-action producer can be captured.** PL-M5a's heat puts a no-action producer (a start lab and route) at organisation heat 42-45, which is high. Over 10 years the agency opens 0-9 cases on seeds 1-10. Smuggler, enforcer, accountant and fixer games with no action draw none. On 30 years, seeds 1-10 with the nightly campaign's backgrounds all reach 2035. On rarer seeds (property seed 877: an organisation case names the leader, who is held at indictment and convicted at turn 101) the game ends, because a no-action organisation has nobody of holder rank to succeed (PL-0007 §5, PL-M6). This follows the approved brief: named leaders are held at indictment. The member-bounds property test (`tests/property/test_members.py`) now plays to the end of the game (`play(..., to_the_end=True)`) and checks members as the game ended, with its invariants unchanged. Producer heat is PL-M5a's and is listed for PL-M10.
 15. **Arrests skip members serving notice.** PL-M1b's `lose_member` refuses a member on notice, though they count as staff, so a case could crash on one (`test_named_shipments_by_stage`). Arrests, a person case's action and the suspect actions take active employments only (`cases.arrestable`).
 16. **PL-M3c's flow tests** expected the flat seized share. Flow now loses the route's seized rate, so `test_flow_ships_loses_its_seizure_share_and_arrives_after_transit` and `test_cash_comes_home_as_its_own_shipment` read it from `seizure_rates`. The flat rate with the agency disabled is tested in `tests/unit/test_agency.py`.
+17. **PL-M3c's named-shipment calibration runs with the agency disabled (Reece, 2026-12-05).** With the agency on, the logistics reference player (the aggressive player without heavy tax) loses its sites to raids. It cannot reopen them: it is short of cash on `main` too, owing about $1.2M of pay by year 8. Its named shipments fell below PL-M3c's bands:
+
+    | Named a month, seeds 1-10, 20 years | Band | `main` | Branch, agency on | Branch, agency off |
+    | --- | --- | --- | --- | --- |
+    | stage 2 | 1-2 | 1.04 | 0.66 | 1.04 |
+    | stage 3 | 3-5 | 3.29 | 0.72 | 3.29 |
+
+    Reece chose to measure it with `agency.enabled: false` (`tests.support.agency_disabled`). The guard calibrates the named thresholds by stage, not survival under enforcement. Its band and its player are unchanged.
+
+18. **PL-M3c's e2e fixture is built with the agency disabled too**, as decision 17. The load player loses its only site to a raid by year 6, so no named shipment's result came within the fixture's 240 months. With the agency off the first result comes at turn 139, as before. The save's agency starts on its next month.
+19. **Follow-ups.**
+    - (a) PL-M6 or PL-M8: the council code still assumes `LEADER_ID` is the player's leader, so after a capture and succession some council views and votes read the old leader (decision 11).
+    - (b) PL-M10: the leader's personal work in custody is not scaled, only lobbying and sit-downs (question 11's "personal work").
+    - (c) PL-M6 or PL-M10: an expulsion is not counted as a council loss in the holder's plaza.
+    - (d) PL-M10: a no-action producer runs at organisation heat 42-45 (PL-M5a's heat) and draws 0-9 cases in 10 years, which can end in capture with no successor (decision 14). Tune the start lab's heat or the organisation candidate's terms against spec §18 ("cautious survives") on seeds 1-40.
+    - (e) PL-M10: the aggressive target "site lost or leader-level arrest by year 8" reads 6 of 10, exactly at the threshold. Read seeds 11-40 before retuning.
+    - (f) PL-M10: PL-M3c's logistics reference player owes pay from year 2 on `main`, so it cannot afford to reopen a raided site. A reference player that survives enforcement needs its own economics (decision 17).
+    - (g) PL-M10: tune every placeholder in decision 1 against the balance targets on seeds 1-40.

@@ -31,7 +31,12 @@ CASE_LIMIT = 120  # tunable-exempt: months to look for a discovered case (PL-M5b
 
 
 def _named(data: GameData) -> PureGame:
-    game = PureGame(data, SEED)
+    """PL-M3c's fixture, played with the agency disabled (PL-M5b, as PL-M3c's calibration:
+    the agency raids the load player's only site by year 6, so no named result would come).
+    The save's agency starts on its next month."""
+    from tests.support import agency_disabled
+
+    game = PureGame(agency_disabled(data), SEED)
     for _ in range(LIMIT):
         game.month()
         if game.state.sub(Logistics).results:

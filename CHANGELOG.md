@@ -15,6 +15,7 @@ Golden snapshots and the state cache are regenerated only with a line here sayin
   - PL-M3c's two flow tests read the route's seized rate.
   - The state registry list gains `agency` and `enforcement`.
   - The member-bounds property test and PL-M3c's logistics reference stop when a game ends, its leader captured with no successor (brief decisions 14-16).
+  - PL-M3c's named-shipment calibration and its e2e fixture run with the agency disabled (Reece's decision; brief decisions 17-18). The calibration's readings are `main`'s exactly.
 
 ## PL-M5a (heat)
 
