@@ -19,7 +19,9 @@ from simcore.state import CoreState
 from simcore.turn import Phase, PhaseRegistry, TurnContext, TurnResult
 from simcore.turn import advance_turn as run_phases
 
+from plaza.sim.agency import agency_month
 from plaza.sim.books import chart, check_declared
+from plaza.sim.cases import cases_month, open_cases
 from plaza.sim.books_month import books_month, dirty_cash_of, dirty_costs_of
 from plaza.sim.council import CouncilKpis, council_month
 from plaza.sim.data_models import GameData
@@ -54,8 +56,18 @@ def world_and_policy_shocks(ctx: TurnContext) -> TurnContext:
 
 
 def agency(ctx: TurnContext) -> TurnContext:
-    """2. The agency's month; its budget and targets each December (PL-M5)."""
-    return ctx
+    """2. The agency (PL-M5b; `plaza.sim.agency`, `plaza.sim.cases`): dated shocks and
+    pressure; every open case's month (stream `case`) and its outcomes, as effects; in
+    December the budget, research and the target table (stream `agency`), whose choices open
+    cases."""
+    data = ctx.data
+    assert isinstance(data, GameData)
+    if not data.balance.agency.enabled:
+        return ctx
+    out = agency_month(ctx.state, ctx.rng, data)
+    cm = cases_month(out.state, ctx.rng, data, ctx.balances)
+    state = open_cases(cm.state, ctx.rng, data, out.opened)
+    return ctx.with_state(state).post(*cm.entries).log(*out.log, *cm.log)
 
 
 def rivals(ctx: TurnContext) -> TurnContext:

@@ -47,6 +47,7 @@ from simcore.org.rules import OrgView
 from simcore.state import CoreState
 
 from plaza.sim.books import DIRTY, DIRTY_CASH
+from plaza.sim.agency_state import Enforcement
 from plaza.sim.data_models import GameData
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
@@ -454,6 +455,7 @@ def production_month(
     crews = crew_by_site(state, data, view)
     coord = org_coordination_bp(state, data, view)
     held = set(state.sub(Territory).held_ids())
+    enforcement = state.sub(Enforcement)
     entries: list[LedgerEntry] = []
     logs: list[LogItem] = []
     memory: dict[int, tuple[int, int]] = {}  # supplier id -> (ordered, delivered) this month
@@ -462,6 +464,8 @@ def production_month(
         weight, _count = crews.get(site.id, (0.0, 0))
         crew_bp = crew_factor_bp(weight, tier)
         plan = site.plan_pct if site.plaza_id in held else 0
+        if enforcement.paused(site.id, turn):  # PL-M5b: a raided site makes nothing
+            plan = 0
         wanted = wanted_lots(tier, plan, crew_bp, coord)
         gen = rng.stream(turn, "production", site.id)
         out_noise = round(float(gen.normal(0.0, sb.output_noise_sd_bp)))

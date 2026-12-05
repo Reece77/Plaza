@@ -61,6 +61,9 @@ SOURCE_LABELS: Final[dict[str, str]] = {
     # press
     "audits": "Front audits",
     "splits": "Crews splitting away",
+    "cases": "Enforcement outcomes",  # PL-M5b
+    # PL-M5b: every level
+    "enforcement": "Enforcement action",
     # relief (PL-M11, PL-M16)
     "concealment": "Concealment",
     "corruption": "Corruption",
