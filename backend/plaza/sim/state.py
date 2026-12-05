@@ -6,9 +6,10 @@ from PL-M2 its structure (sim-core's `OrgState` and `LeadershipState`, and each 
 compartment level, `plaza.sim.structure`) and from PL-M3a its territory
 (`plaza.sim.territory_state`), from PL-M3b its sites, suppliers and markets
 (`plaza.sim.supply_state`), from PL-M4 its fronts, financiers and pay owed
-(`plaza.sim.books_state`); the rest arrive with their milestones, each as its own
-sub-state. The core `SaveMeta` carries the save name, master seed, game id, the month of turn 0
-(`start_ym`), the first turn and the status ("active" or "campaign_complete").
+(`plaza.sim.books_state`), from PL-M6 its council (`plaza.sim.council_state`); the rest
+arrive with their milestones, each as its own sub-state. The core `SaveMeta` carries the save
+name, master seed, game id, the month of turn 0 (`start_ym`), the first turn and the status
+("active", "campaign_complete" or, from PL-M6, "game_over").
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ from simcore.org.seat_models import EMPTY_LEADERSHIP, LeadershipState
 from simcore.state import CoreState, SaveMeta, SubStateRegistry, SubStateSpec
 
 from plaza.sim.books_state import Books
+from plaza.sim.council_state import Council
 from plaza.sim.members import Members
 from plaza.sim.recruitment import Recruitment
 from plaza.sim.supply_state import Supply
@@ -30,6 +32,7 @@ GAME: Final = "plaza"
 PLAYER_ORG_ID: Final = 1
 ACTIVE: Final = "active"
 CAMPAIGN_COMPLETE: Final = "campaign_complete"
+GAME_OVER: Final = "game_over"  # PL-M6: succession found nobody (ADR PL-0007 section 5)
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,6 +84,7 @@ SPECS: Final = (
     SubStateSpec("territory", Territory, Territory()),  # PL-M3a: holds, claims, assignments
     SubStateSpec("supply", Supply, Supply()),  # PL-M3b: sites, suppliers, stock, markets
     SubStateSpec("books", Books, Books()),  # PL-M4: fronts, financiers, loans, pay owed
+    SubStateSpec("council", Council, Council()),  # PL-M6: holders, confidence, motions
 )
 
 REGISTRY: Final = SubStateRegistry(SPECS).freeze()

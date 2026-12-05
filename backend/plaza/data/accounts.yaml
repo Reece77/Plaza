@@ -38,3 +38,6 @@ accounts:
   - { code: C5500_losses, name: "Losses (assets seized with a court record)", type: cost, book: clean }
   - { code: C1300_leader_account, name: "Leader's personal account", type: asset, book: clean } # PL-M4: the leader's lawful wealth (Reece, 2026-12-04)
   - { code: C5100_audit_penalties, name: "Audit penalties", type: cost, book: clean } # PL-M4: audits of fronts (Reece, 2026-12-04)
+  - { code: D5450_holders_share, name: "Plaza holders' share", type: cost, book: dirty } # PL-M6: what holders keep of their plaza's earnings (Reece, 2026-12-05)
+  - { code: D5460_council_payments, name: "Council payments", type: cost, book: dirty } # PL-M6: lobbying payments to holders (Reece, 2026-12-05)
+  - { code: D1400_holder_purse, name: "The player's purse as a plaza holder", type: asset, book: dirty } # PL-M6: the deposed player's share (Reece, 2026-12-05)

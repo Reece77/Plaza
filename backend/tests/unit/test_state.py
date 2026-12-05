@@ -58,6 +58,7 @@ def test_state_round_trips_through_the_codec(data: GameData) -> None:
     assert [s.key for s in REGISTRY.specs] == [
         "books",  # PL-M4
         "cell_levels",
+        "council",  # PL-M6
         "leadership",
         "members",
         "org",

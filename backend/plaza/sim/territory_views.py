@@ -14,6 +14,7 @@ from typing import Final, Literal
 
 from simcore.state import CoreState
 
+from plaza.sim.council import no_holder_penalty_bp
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import PlazaNotFoundError
 from plaza.sim.structure import org_view
@@ -119,7 +120,12 @@ def territory_view(state: CoreState, data: GameData) -> TerritoryView:
             )
             continue
         target = control_target(
-            data, plaza, hold, weights.get(plaza.id, 0.0), counts.get(plaza.id, 0)
+            data,
+            plaza,
+            hold,
+            weights.get(plaza.id, 0.0),
+            counts.get(plaza.id, 0),
+            no_holder_penalty_bp(state, data, plaza.id),  # PL-M6
         ).target
         estimate = (
             months_to_held(hold.control_bp, target, data.balance.territory) if hold.claim else None
@@ -161,8 +167,15 @@ def explain_control(state: CoreState, data: GameData, plaza_id: int) -> PlazaExp
     plaza, hold = _hold(state, data, plaza_id)
     terms = data.balance.territory
     weights, counts = weights_by_plaza(state, data, org_view(state))
-    ct = control_target(data, plaza, hold, weights.get(plaza.id, 0.0), counts.get(plaza.id, 0))
-    raw = ct.base + ct.presence + ct.spending + ct.loyalty - ct.pressure
+    ct = control_target(
+        data,
+        plaza,
+        hold,
+        weights.get(plaza.id, 0.0),
+        counts.get(plaza.id, 0),
+        no_holder_penalty_bp(state, data, plaza.id),  # PL-M6
+    )
+    raw = ct.base + ct.presence + ct.spending + ct.loyalty - ct.pressure - ct.no_holder
     lines = [
         ExplainLine("Base", ct.base, "bp"),
         ExplainLine(
@@ -175,6 +188,8 @@ def explain_control(state: CoreState, data: GameData, plaza_id: int) -> PlazaExp
         ExplainLine("Local loyalty", ct.loyalty, "bp"),
         ExplainLine(f"Pressure ({plaza.kind})", -ct.pressure, "bp"),
     ]
+    if ct.no_holder:  # PL-M6: beyond the plazas the leader holds directly, with no holder
+        lines.append(ExplainLine("No plaza holder", -ct.no_holder, "bp"))
     if raw != ct.target:  # the target is held within 0-100
         lines.append(ExplainLine("Held within 0-100", ct.target - raw, "bp"))
     notes = [

@@ -30,6 +30,7 @@ from simcore.people.config import (
 )
 
 from plaza.sim.books_data import BOOKS_SECTIONS, BooksBalance, FrontTypes
+from plaza.sim.council_data import CouncilBalance
 from plaza.sim.org_data import (
     AuthorityBalance,
     CompartmentsBalance,
@@ -71,6 +72,8 @@ type BookCode = Literal["dirty", "clean"]
 # ADR PL-0003 section 6: an account belongs to its book by its code's first letter.
 BOOK_PREFIX: Final[dict[str, str]] = {"dirty": "D", "clean": "C"}
 MONTHS_PER_YEAR: Final = 12  # tunable-exempt: the calendar
+# PL-M6: the accounts the council posts to (plaza.sim.council names them).
+COUNCIL_ACCOUNTS: Final = ("D5450_holders_share", "D5460_council_payments", "D1400_holder_purse")
 
 
 class _Strict(BaseModel):
@@ -289,6 +292,7 @@ class Balance(_Strict):
     territory: TerritoryBalance  # PL-M3a: the plazas as live state
     supply: SupplyBalance  # PL-M3b: products, sites, suppliers and the market
     books: BooksBalance  # PL-M4: fronts, laundering, theft, financiers, missed pay
+    council: CouncilBalance  # PL-M6: holders, confidence, tribute, votes, deposition
 
 
 # --- skills.yaml, personality.yaml, interests.yaml, names.yaml, roles.yaml ---------------
@@ -665,6 +669,7 @@ def check_consistency(data: GameData) -> None:
     problems += _territory_problems(data)
     problems += _supply_problems(data)
     problems += _books_problems(data)  # PL-M4
+    problems += _council_problems(data)  # PL-M6
     if sorted(bal.reveal.strength) != sorted(REVEAL_ACTIONS):  # also checked by sim-core
         problems.append("reveal.strength must define every knowledge action")
     if problems:
@@ -848,6 +853,21 @@ def _books_problems(data: GameData) -> list[str]:
             problems.append(f"books.background_front: unknown background {background!r}")
         if front not in types:
             problems.append(f"books.background_front: unknown front type {front!r}")
+    return problems
+
+
+def _council_problems(data: GameData) -> list[str]:
+    """PL-M6's checks across sections: the holder rank, and the accounts the council posts to."""
+    council = data.balance.council
+    problems: list[str] = []
+    if council.holder_min_rank not in data.roles.rank_keys():
+        problems.append(f"council.holder_min_rank: unknown rank {council.holder_min_rank!r}")
+    declared = data.accounts.by_code()
+    problems += [
+        f"accounts.yaml: the council's account {code} is not declared"
+        for code in COUNCIL_ACCOUNTS
+        if code not in declared
+    ]
     return problems
 
 

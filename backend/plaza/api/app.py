@@ -14,7 +14,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-from simcore.kernel.calendar import YearMonth, format_turn
+from simcore.kernel.calendar import YearMonth, format_turn, turn_to_ym, ym_to_turn
 from simcore.kernel.errors import (
     SimError,
     UnknownCandidateError,
@@ -29,7 +29,7 @@ from simcore_db.turns import SaveBusyError
 from simcore_llm.settings import month_spend, reset_date, save_settings
 
 from plaza import loader
-from plaza.api import books_routes, org_routes, supply_routes, territory_routes
+from plaza.api import books_routes, council_routes, org_routes, supply_routes, territory_routes
 from plaza.api.recruitment_api import add_recruitment_routes
 from plaza.config import get_settings
 from plaza.db import saves
@@ -37,14 +37,19 @@ from plaza.llm.kinds import llm_settings
 from plaza.sim.books import CLEAN_CASH, DIRTY_CASH, cash
 from plaza.sim.books_state import Books
 from plaza.sim.books_views import books_view
+from plaza.sim.council import name_of, penalised_plazas
+from plaza.sim.council_state import Council
+from plaza.sim.council_views import council_view
 from plaza.sim.errors import (
     BooksRuleError,
+    CouncilRuleError,
     FinancierNotFoundError,
     FrontNotFoundError,
     GameOverError,
     InvalidLeaderAgeError,
     InvalidSaveNameError,
     LoanNotFoundError,
+    MotionNotFoundError,
     PersonNotFoundError,
     PlazaNotFoundError,
     SaveExistsError,
@@ -98,6 +103,8 @@ _STATUS: dict[type[SimError], int] = {
     FinancierNotFoundError: 404,
     LoanNotFoundError: 404,
     BooksRuleError: 400,
+    MotionNotFoundError: 404,  # PL-M6
+    CouncilRuleError: 400,
 }
 _KPI_ACCOUNTS = {DIRTY_CASH_KPI: DIRTY_CASH, CLEAN_CASH_KPI: CLEAN_CASH}
 
@@ -172,7 +179,12 @@ class StateOut(BaseModel):
     laundered_cents: int  # PL-M4: dirty cash the fronts took last month
     capacity_used_bp: int  # PL-M4: of the fronts' ceilings last month
     debt_cents: int  # PL-M4: owed to financiers
-    status: Literal["active", "campaign_complete"]
+    council_seats: int  # PL-M6: seats filled
+    mean_confidence: float | None  # PL-M6: weight-averaged, None with no seat
+    months_low: int  # PL-M6: months in a row below the deposition line
+    next_meeting_label: str  # PL-M6: the next December council
+    standing: Literal["leader", "holder"]  # PL-M6: the player's standing
+    status: Literal["active", "campaign_complete", "game_over"]
 
 
 class AttrRangeOut(BaseModel):
@@ -267,6 +279,9 @@ class MapPlazaOut(BaseModel):
     members: int
     site_ids: list[int]  # PL-M3b: the organisation's sites here
     fronts: list[str]  # PL-M4: the organisation's fronts here, by type and id
+    holder_id: int | None  # PL-M6: the member who holds it (None: the leader's own)
+    holder_name: str | None
+    no_holder_penalty: bool  # PL-M6: beyond the plazas the leader holds directly
     can_claim: bool
     months_to_held_lo: int | None
     months_to_held_hi: int | None
@@ -301,6 +316,14 @@ class LlmSettingsIn(BaseModel):
     monthly_budget_cents: int = Field(ge=0, le=1_000_000)
 
 
+def _next_meeting(state: CoreState, meeting_month: int) -> str:
+    """The next council meeting's month label (this month's if it is the meeting month)."""
+    year, month = turn_to_ym(state.turn, state.meta.start_ym)
+    if month > meeting_month:
+        year += 1
+    return format_turn(ym_to_turn(year, meeting_month, state.meta.start_ym), state.meta.start_ym)
+
+
 def _state(slug: str) -> StateOut:
     path = saves.open_save(get_settings().resolved_save_dir(), slug)
     state, balances = saves.read_state(path)
@@ -311,6 +334,7 @@ def _state(slug: str) -> StateOut:
     territory = TerritoryKpis().kpis(state, org.id)  # PL-M3a
     supply = state.sub(Supply)  # PL-M3b: the last month played
     books = books_view(state, loader.game_data(), balances, state.turn - 1)  # PL-M4
+    council = council_view(state, loader.game_data())  # PL-M6
     month = max((m.turn for m in supply.markets), default=-1)
     worked = [x for x in supply.sites if x.last_turn == month]
     sales = sum(m.revenue_cents for m in supply.markets if m.turn == month)
@@ -342,7 +366,14 @@ def _state(slug: str) -> StateOut:
         laundered_cents=books.laundered_cents,  # PL-M4
         capacity_used_bp=books.capacity_used_bp,
         debt_cents=books.debt_cents,
-        status="campaign_complete" if status == "campaign_complete" else "active",
+        council_seats=council.seats_filled,  # PL-M6
+        mean_confidence=council.mean_confidence,
+        months_low=council.months_low,
+        next_meeting_label=_next_meeting(state, council.meeting_month),
+        standing="holder" if council.standing == "holder" else "leader",
+        status="game_over"
+        if status == "game_over"
+        else ("campaign_complete" if status == "campaign_complete" else "active"),
     )
 
 
@@ -355,6 +386,8 @@ def _map(state: CoreState) -> MapOut:
     neighbours = world.neighbours()
     live = territory_view(state, data)
     by_id = {v.plaza_id: v for v in live.plazas}
+    council = state.sub(Council)  # PL-M6
+    penalised = penalised_plazas(state, data)
     terms = data.balance.territory
     plazas = []
     for p in world.plazas:
@@ -390,6 +423,9 @@ def _map(state: CoreState) -> MapOut:
                     for f in state.sub(Books).fronts
                     if f.plaza_id == p.id
                 ],
+                holder_id=None if (h := council.holder_at(p.id)) is None else h.person_id,
+                holder_name=None if h is None else name_of(state, h.person_id),
+                no_holder_penalty=p.id in penalised,
                 can_claim=v.can_claim,
                 months_to_held_lo=lo,
                 months_to_held_hi=hi,
@@ -630,6 +666,7 @@ def create_app() -> FastAPI:
     app.include_router(territory_routes.register(errors))  # PL-M3a: Territory
     app.include_router(supply_routes.register(errors))  # PL-M3b: supply chain, sites, markets
     app.include_router(books_routes.register(errors))  # PL-M4: the two books
+    app.include_router(council_routes.register(errors))  # PL-M6: the council
 
     @app.get("/api/settings/llm", response_model=LlmSettingsOut, operation_id="getLlmSettings")
     def get_llm() -> LlmSettingsOut:

@@ -19,7 +19,10 @@ An action's draws (a check's tag rolls; Plaza has no tags yet, so none are made)
 PL-M2 adds the structure's and seats' actions (`plaza.sim.org_actions`): the same log, the same
 endpoint, dispatched to their own handlers. They draw nothing. PL-M3a adds the territory's
 (`plaza.sim.territory_actions`) the same way; after a structure action, a dissolved unit's
-plaza assignment is dropped and a claim it alone worked lapses.
+plaza assignment is dropped and a claim it alone worked lapses. PL-M6 adds the council's
+(`plaza.sim.council_actions`): every action is first checked against the player's standing
+(a deposed player acts only as a plaza holder), a claim counts against the council's
+mandate, and a holder whose plaza or membership is gone loses the plaza.
 """
 
 from __future__ import annotations
@@ -42,6 +45,10 @@ from plaza.sim.books import chart
 from plaza.sim.books_actions import BOOKS_ACTION_TYPES, BooksAction, Money
 from plaza.sim.books_actions import REGISTRY as BOOKS_ACTIONS
 from plaza.sim.books_actions import apply_action as apply_books_action
+from plaza.sim.council import count_claims, reconcile
+from plaza.sim.council_actions import COUNCIL_ACTION_TYPES, CouncilAction, check_standing
+from plaza.sim.council_actions import REGISTRY as COUNCIL_ACTIONS
+from plaza.sim.council_actions import apply_action as apply_council_action
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import GameOverError
 from plaza.sim.members import LEADER_ID
@@ -146,6 +153,7 @@ type Action = (
     | TerritoryAction  # PL-M3a
     | SupplyAction  # PL-M3b
     | BooksAction  # PL-M4
+    | CouncilAction  # PL-M6
 )
 
 ACTION_KINDS: Final = (
@@ -162,6 +170,7 @@ ACTION_KINDS: Final = (
     *TERRITORY_ACTIONS.kinds,  # PL-M3a
     *SUPPLY_ACTIONS.kinds,  # PL-M3b
     *BOOKS_ACTIONS.kinds,  # PL-M4
+    *COUNCIL_ACTIONS.kinds,  # PL-M6
 )
 
 
@@ -196,6 +205,27 @@ def apply_action(
     paid from (PL-M3b). `balances` are the ledger's, which the books actions read (PL-M4)."""
     if not is_active(state):
         raise GameOverError("the campaign has ended")
+    check_standing(state, action.kind, getattr(action, "plaza_id", None))  # PL-M6
+    out = _apply(state, action, data, rng, seq, dirty_cash, balances)
+    if isinstance(action, TERRITORY_ACTION_TYPES):  # PL-M6: claims against the mandate
+        counted, items = count_claims(state, out.state, data)
+        return ActionResult(counted, out.entries, (*out.log, *items))
+    reconciled, items = reconcile(out.state, data)  # PL-M6: a holder who left loses the plaza
+    return ActionResult(reconciled, out.entries, (*out.log, *items))
+
+
+def _apply(
+    state: CoreState,
+    action: Action,
+    data: GameData,
+    rng: RngFactory,
+    seq: int,
+    dirty_cash: int,
+    balances: LedgerBalances | None,
+) -> ActionResult:
+    if isinstance(action, COUNCIL_ACTION_TYPES):  # PL-M6: holders, proposals, lobbying, votes
+        changed, entries, items = apply_council_action(state, action, data, dirty_cash)
+        return ActionResult(changed, entries, items)
     if isinstance(action, ORG_ACTION_TYPES):  # PL-M2: structure and seats
         reorganised = apply_org_action(state, action, data)
         reorganised, lapsed = forget_units(reorganised, data)  # PL-M3a: a dissolved unit's plaza

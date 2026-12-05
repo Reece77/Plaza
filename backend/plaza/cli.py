@@ -15,6 +15,7 @@ from plaza.config import get_settings
 from plaza.db import saves
 from plaza.sim.books import cash
 from plaza.sim.books_views import books_view
+from plaza.sim.council_views import council_view
 from plaza.sim.member_views import morale_band
 from plaza.sim.members import Members
 from plaza.sim.org_views import organisation_view, seats_view
@@ -100,7 +101,23 @@ def inspect(save: str = typer.Option(...)) -> None:
     _territory(state)
     _supply(state)
     _books(state, balances)
+    _council(state)
     typer.echo(f"Status: {state.meta.status}")
+
+
+def _council(state: CoreState) -> None:
+    """The council: members with confidence, the rule, the mandate, months low (PL-M6)."""
+    v = council_view(state, loader.game_data())
+    for m in v.members:
+        seat = "seated" if m.seated else "no seat"
+        conf = "you" if m.confidence is None else f"confidence {m.confidence:.0f}"
+        typer.echo(f"Holder: {m.name} holds {m.plaza_name} ({seat}; {conf})")
+    mean = "no seats" if v.mean_confidence is None else f"{v.mean_confidence:.0f}"
+    typer.echo(
+        f"Council: tribute {v.rate_bp / 100:.0f}%; mandate {v.mandate} claim(s),"
+        f" {v.claims_this_year} made; mean confidence {mean};"
+        f" {v.months_low} month(s) below {v.low_line:.0f}; you are the {v.standing}"
+    )
 
 
 def _books(state: CoreState, balances: LedgerBalances) -> None:

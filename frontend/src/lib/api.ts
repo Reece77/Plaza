@@ -65,6 +65,7 @@ export function useAdvance(slug: string) {
       void client.invalidateQueries({ queryKey: ['plaza-explain', slug] });
       invalidateSupply(client, slug); // PL-M3b
       invalidateBooks(client, slug); // PL-M4
+      invalidateCouncil(client, slug); // PL-M6
       void client.invalidateQueries({ queryKey: ['saves'] });
     },
   });
@@ -121,6 +122,7 @@ export function useTerritoryAction(slug: string) {
     mutationFn: async (body: TerritoryActionBody) =>
       unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
     onSettled: () => {
+      invalidateCouncil(client, slug); // PL-M6: claims, losses and promotions move it
       for (const key of ['map', 'plaza-explain', 'organisation', 'state', 'sites']) {
         void client.invalidateQueries({ queryKey: [key, slug] });
       }
@@ -214,6 +216,7 @@ export function useAct(slug: string) {
     mutationFn: async (body: ActionBody) =>
       unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
     onSettled: () => {
+      invalidateCouncil(client, slug); // PL-M6: claims, losses and promotions move it
       for (const key of [
         'recruitment',
         'people',
@@ -269,6 +272,7 @@ export function useOrgAction(slug: string) {
     mutationFn: async (body: OrgActionBody) =>
       unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
     onSettled: () => {
+      invalidateCouncil(client, slug); // PL-M6: claims, losses and promotions move it
       for (const key of ['organisation', 'seats', 'people', 'state', 'map', 'sites']) {
         void client.invalidateQueries({ queryKey: [key, slug] });
       }
@@ -358,6 +362,7 @@ export function useSupplyAction(slug: string) {
     mutationFn: async (body: SupplyActionBody) =>
       unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
     onSettled: () => {
+      invalidateCouncil(client, slug); // PL-M6: claims, losses and promotions move it
       invalidateSupply(client, slug);
       for (const key of ['map', 'organisation', 'state']) {
         void client.invalidateQueries({ queryKey: [key, slug] });
@@ -463,8 +468,87 @@ export function useBooksAction(slug: string) {
     mutationFn: async (body: BooksActionBody) =>
       unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
     onSettled: () => {
+      invalidateCouncil(client, slug); // PL-M6: claims, losses and promotions move it
       invalidateBooks(client, slug);
       for (const key of ['map', 'state', 'explain']) {
+        void client.invalidateQueries({ queryKey: [key, slug] });
+      }
+    },
+  });
+}
+
+// --- PL-M6: the council ------------------------------------------------------------------------
+
+export type CouncilData = Schemas['CouncilOut'];
+export type CouncilMember = Schemas['CouncilMemberOut'];
+export type Motion = Schemas['MotionOut'];
+export type CouncilSeat = Schemas['CouncilSeatOut'];
+export type CouncilExplain = Schemas['CouncilExplainOut'];
+export type CouncilActionBody =
+  | Schemas['AppointHolderIn']
+  | Schemas['RemoveHolderIn']
+  | Schemas['ProposeIn']
+  | Schemas['LobbyIn']
+  | Schemas['CastVoteIn'];
+export type CouncilExplainTarget =
+  | { kind: 'confidence'; personId: number }
+  | { kind: 'tribute'; plazaId: number }
+  | { kind: 'motion'; motionId: number };
+
+const COUNCIL_KEYS = ['council', 'council-explain'] as const;
+
+/** Invalidated after a month and after every action (a claim or a member's loss moves it). */
+export function invalidateCouncil(client: ReturnType<typeof useQueryClient>, slug: string) {
+  for (const key of COUNCIL_KEYS) void client.invalidateQueries({ queryKey: [key, slug] });
+}
+
+export const useCouncil = (slug: string) =>
+  useQuery({
+    queryKey: ['council', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/council', { params: { path: { slug } } })),
+  });
+
+async function fetchCouncilExplain(slug: string, t: CouncilExplainTarget) {
+  switch (t.kind) {
+    case 'confidence':
+      return unwrap(
+        await api.GET('/api/saves/{slug}/council/explain/confidence/{person_id}', {
+          params: { path: { slug, person_id: t.personId } },
+        }),
+      );
+    case 'tribute':
+      return unwrap(
+        await api.GET('/api/saves/{slug}/council/explain/tribute/{plaza_id}', {
+          params: { path: { slug, plaza_id: t.plazaId } },
+        }),
+      );
+    default:
+      return unwrap(
+        await api.GET('/api/saves/{slug}/council/motions/{motion_id}/explain', {
+          params: { path: { slug, motion_id: t.motionId } },
+        }),
+      );
+  }
+}
+
+export const useCouncilExplain = (slug: string, target: CouncilExplainTarget | null) =>
+  useQuery({
+    queryKey: ['council-explain', slug, target],
+    enabled: target !== null,
+    retry: false,
+    queryFn: async () => fetchCouncilExplain(slug, target as CouncilExplainTarget),
+  });
+
+export function useCouncilAction(slug: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: CouncilActionBody) =>
+      unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
+    onSettled: () => {
+      invalidateCouncil(client, slug);
+      invalidateBooks(client, slug);
+      for (const key of ['map', 'state', 'explain', 'plaza-explain']) {
         void client.invalidateQueries({ queryKey: [key, slug] });
       }
     },

@@ -362,3 +362,56 @@ books: # the two books (PL-M4; ADR PL-0003; spec 10): fronts, laundering, theft,
     rate_step_bp: 200 # the rate's rise for this organisation after each default
     name_first: [Abasto, Banco Viejo, Casa Ortega, Don Lupe, El Prestamista, Fondo Sur, Grupo Arce, Hermanos Vela] # fictional names (ADR PL-0008 section 3)
     name_second: [Capital, Credit, Finance, Holdings]
+council: # the council (PL-M6; ADR PL-0007; ADR PL-0011 questions 12-13; PT ADR PT-0007); every number a balance-tuned fiction and a placeholder until PL-M10 (A)
+  max_seats: 9 # seats at most (ADR PL-0011 question 12)
+  holder_min_rank: lieutenant # the lowest rank that may hold a plaza (Reece's decision 1)
+  leader_direct_max: 2 # plazas the leader holds directly, the home plaza included (Reece's decision 2)
+  no_holder_penalty_bp: 1500 # points of control target (0-10,000) lost by each held plaza beyond them with no holder (15)
+  min_members: 1 # seated holders needed for an agenda and a meeting
+  agenda_month: 11 # the agenda opens in November's council phase
+  meeting_month: 12 # the council votes in December's council phase
+  tribute:
+    start_rate_bp: 2000 # 20% of a plaza's earnings at the start (ADR PL-0011 question 13)
+    min_rate_bp: 500 # the lowest rule the leader may propose (5%)
+    max_rate_bp: 5000 # the highest (50%)
+    step_bp: 500 # the rule moves in 5-point steps
+  confidence: # 0-100, C <- C + drift x (T - C) monthly (PT ADR PT-0007 section 1)
+    start: 60.0 # a new holder's confidence
+    drift_bp: 2000 # 20% of the gap a month (PT-0007's 0.2)
+    earnings_span: 20.0 # points at twice the expected share (minus at none)
+    fairness_span: 15.0 # points across the whole tribute range, zero at the start rate
+    losses_span: 15.0 # the most the losses term takes away
+    loss_per_member: 3.0 # points per member working their plaza lost in 12 months
+    owed_per_member: 2.0 # points per member working their plaza owed pay now
+    relationship_span: 10.0 # points at loyalty 20 (minus at 1), from the revealed midpoint
+    appointed_bonus: 10.0 # points on appointment, fading over appointed_months
+    appointed_months: 12 # months the appointment bonus takes to fade
+    fixer_bonus: 8.0 # the Fixer's "more council confidence" (spec 2.1)
+    removal_shock: 10.0 # points a holder removed from their plaza loses
+    low: 30.0 # the deposition line (ADR PL-0007 section 4)
+    low_months: 6 # months in a row below it that raise a challenger
+  vote: # sim-core ballots: yes when utility + noise > 0
+    sd: 0.5 # sd of each ballot's noise
+    confidence_weight: 1.0 # utility at confidence 100 (minus at 0)
+    tribute_weight: 1.0 # utility per 10 points of tribute rate cut (minus per 10 raised)
+    expansion_term: 0.1 # utility per claim approved (minus when crowded)
+    crowding: 3.0 # held plazas per holder above which holders oppose expansion
+    tribute_threshold_bp: 5000 # a simple majority of the weight cast
+    expansion_threshold_bp: 5000
+    remove_threshold_bp: 5000
+    weight_unit_cents: 100000 # a seat's weight: 12 months' plaza earnings in $1,000 (Reece's decision 5)
+    min_weight: 1 # the least weight a seat carries
+  lobby: # Reece's decision 7
+    payment_cents: 500000 # $5,000 of dirty cash a payment
+    payment_utility: 0.4 # added to that member's ballot on that motion
+    payment_confidence: 3.0 # confidence points a payment adds at once
+    sitdown_utility: 0.3 # added to that member's ballot on that motion
+    sitdowns_per_meeting: 3 # the leader's sit-downs for a meeting
+  expansion: # Reece's decision 11
+    start_mandate: 1 # new claims approved for the first year
+    max_mandate: 3 # the most the leader may propose
+    over_mandate_shock: 8.0 # confidence points every holder loses per claim beyond the mandate
+  deposition: # Reece's decision 9
+    split_bp: 5000 # chance a failed challenger splits away, at confidence 0 (scaled by (30 - C) / 30)
+    failed_challenge_shock: 15.0 # points a failed challenger who stays loses
+  succession_confidence_weight: 0.1 # a successor's rating: leadership (revealed midpoint) + confidence x this (Reece's decision 15)

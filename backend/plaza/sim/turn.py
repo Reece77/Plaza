@@ -20,6 +20,7 @@ from simcore.turn import advance_turn as run_phases
 
 from plaza.sim.books import chart, check_declared
 from plaza.sim.books_month import books_month, dirty_cash_of, dirty_costs_of
+from plaza.sim.council import CouncilKpis, council_month
 from plaza.sim.data_models import GameData
 from plaza.sim.decisions import Decisions
 from plaza.sim.errors import GameOverError
@@ -38,6 +39,7 @@ KPI_PROVIDERS: Final[tuple[AnyKpiProvider, ...]] = (
     PayrollKpi(),
     TerritoryKpis(),  # PL-M3a
     BooksKpis(),  # PL-M4
+    CouncilKpis(),  # PL-M6
 )
 
 
@@ -127,8 +129,14 @@ def territory(ctx: TurnContext) -> TurnContext:
 
 
 def council(ctx: TurnContext) -> TurnContext:
-    """10. The council's confidence; its meeting each December (PL-M6)."""
-    return ctx
+    """10. The council (PL-M6; `plaza.sim.council`): holders who lost their plaza leave it;
+    each holder keeps their share of the plaza tax and pays tribute; confidence steps toward
+    its target; a challenge rises or is tallied (stream `council_vote`, and the `council`
+    alias for a split); the agenda opens in November and is voted in December."""
+    data = ctx.data
+    assert isinstance(data, GameData)
+    out = council_month(ctx.state, ctx.rng, data)
+    return ctx.with_state(out.state).post(*out.entries).log(*out.log)
 
 
 def events(ctx: TurnContext) -> TurnContext:
