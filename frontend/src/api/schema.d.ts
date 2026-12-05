@@ -433,6 +433,85 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{slug}/routes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Routes
+         * @description Every catalogue route with its path (and who holds each plaza), its method's
+         *     ratings, whether it is open, its crew and loads, and its terms on the map as it is.
+         */
+        get: operations["getRoutes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/routes/{route_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Route */
+        get: operations["getRoute"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/routes/{route_id}/explain/{what}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Explain Route
+         * @description Explain a route's haul cost a lot, transit time, stored risk or capacity.
+         */
+        get: operations["explainRoute"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/shipments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Shipments
+         * @description Consignments in transit (fixtures), named results (latest first), the month's flow
+         *     by route, home stock, and cash away from home against cash in transit.
+         */
+        get: operations["getShipments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saves/{slug}/council": {
         parameters: {
             query?: never;
@@ -678,6 +757,18 @@ export interface components {
             /** Person Id */
             person_id: number;
         };
+        /** AssignRouteCrewIn */
+        AssignRouteCrewIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "assign_route_crew";
+            /** Route Id */
+            route_id: number;
+            /** Unit Id */
+            unit_id: number | null;
+        };
         /** AssignSiteCrewIn */
         AssignSiteCrewIn: {
             /**
@@ -898,6 +989,16 @@ export interface components {
             /** Plan Id */
             plan_id: number;
         };
+        /** CloseRouteIn */
+        CloseRouteIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "close_route";
+            /** Route Id */
+            route_id: number;
+        };
         /** CloseSearchIn */
         CloseSearchIn: {
             /**
@@ -917,6 +1018,39 @@ export interface components {
             kind: "close_site";
             /** Site Id */
             site_id: number;
+        };
+        /** ConsignmentOut */
+        ConsignmentOut: {
+            /** Id */
+            id: number;
+            /** Route Id */
+            route_id: number;
+            /** Route Name */
+            route_name: string;
+            /** Kind */
+            kind: string;
+            /** Product */
+            product: string;
+            /** Lots */
+            lots: number;
+            /** Cents */
+            cents: number;
+            /** Named */
+            named: boolean;
+            /** Departed Turn */
+            departed_turn: number;
+            /** Departed Label */
+            departed_label: string;
+            /** Due Turn */
+            due_turn: number;
+            /** Due Label */
+            due_label: string;
+            /** Delayed */
+            delayed: boolean;
+            /** Crew Name */
+            crew_name: string | null;
+            /** Value Cents */
+            value_cents: number;
         };
         /** CouncilExplainLineOut */
         CouncilExplainLineOut: {
@@ -1214,6 +1348,21 @@ export interface components {
              */
             fit: "weak" | "fair" | "good" | "strong" | "unknown";
         };
+        /** FlowRowOut */
+        FlowRowOut: {
+            /** Route Id */
+            route_id: number;
+            /** Route Name */
+            route_name: string;
+            /** Lots */
+            lots: number;
+            /** Lost Lots */
+            lost_lots: number;
+            /** Cash Cents */
+            cash_cents: number;
+            /** Cost Cents */
+            cost_cents: number;
+        };
         /** FrontOut */
         FrontOut: {
             /** Id */
@@ -1348,6 +1497,13 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** HomeStockOut */
+        HomeStockOut: {
+            /** Product */
+            product: string;
+            /** Lots */
+            lots: number;
+        };
         /** LeaderOut */
         LeaderOut: {
             /** Person Id */
@@ -1471,6 +1627,8 @@ export interface components {
             plazas: components["schemas"]["MapPlazaOut"][];
             /** Edges */
             edges: components["schemas"]["MapEdgeOut"][];
+            /** Routes */
+            routes: components["schemas"]["MapRouteOut"][];
             /** Home Plaza Id */
             home_plaza_id: number;
             /** Tax Levels */
@@ -1547,6 +1705,27 @@ export interface components {
             months_to_held_lo: number | null;
             /** Months To Held Hi */
             months_to_held_hi: number | null;
+        };
+        /**
+         * MapRouteOut
+         * @description A catalogue route drawn on the map (PL-M3c): its path as plaza ids, and whether the
+         *     player runs it. Terms and Explain are on `/routes`.
+         */
+        MapRouteOut: {
+            /** Id */
+            id: number;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Method */
+            method: string;
+            /** Path */
+            path: number[];
+            /** Direct */
+            direct: boolean;
+            /** Open */
+            open: boolean;
         };
         /** MapZoneOut */
         MapZoneOut: {
@@ -1843,6 +2022,16 @@ export interface components {
              * @enum {string}
              */
             focus?: "current" | "potential";
+        };
+        /** OpenRouteIn */
+        OpenRouteIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "open_route";
+            /** Route Id */
+            route_id: number;
         };
         /** OpenSearchIn */
         OpenSearchIn: {
@@ -2244,6 +2433,156 @@ export interface components {
             /** Amount Cents */
             amount_cents: number;
         };
+        /** ResultOut */
+        ResultOut: {
+            /** Id */
+            id: number;
+            /** Route Id */
+            route_id: number;
+            /** Route Name */
+            route_name: string;
+            /** Kind */
+            kind: string;
+            /** Product */
+            product: string;
+            /** Lots */
+            lots: number;
+            /** Cents */
+            cents: number;
+            /** Departed Turn */
+            departed_turn: number;
+            /** Resolved Turn */
+            resolved_turn: number;
+            /** Resolved Label */
+            resolved_label: string;
+            /** Outcome */
+            outcome: string;
+            /** Lost Lots */
+            lost_lots: number;
+            /** Lost Cents */
+            lost_cents: number;
+            /** Crew Name */
+            crew_name: string | null;
+            /** Value Cents */
+            value_cents: number;
+        };
+        /** RouteExplainLineOut */
+        RouteExplainLineOut: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: number;
+            unit: components["schemas"]["plaza__api__logistics_routes__Unit"];
+        };
+        /** RouteExplainOut */
+        RouteExplainOut: {
+            /** Subject */
+            subject: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "cost" | "transit" | "risk" | "capacity";
+            /** Total */
+            total: number;
+            unit: components["schemas"]["plaza__api__logistics_routes__Unit"];
+            /**
+             * How
+             * @enum {string}
+             */
+            how: "add" | "multiply";
+            /** Lines */
+            lines: components["schemas"]["RouteExplainLineOut"][];
+            /** Notes */
+            notes: components["schemas"]["RouteExplainLineOut"][];
+        };
+        /** RouteLoadOut */
+        RouteLoadOut: {
+            /** Product */
+            product: string;
+            /** Lots */
+            lots: number | null;
+        };
+        /** RouteOut */
+        RouteOut: {
+            /** Id */
+            id: number;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Method */
+            method: string;
+            /** Method Name */
+            method_name: string;
+            /** Ratings */
+            ratings: {
+                [key: string]: number;
+            };
+            /** Path */
+            path: components["schemas"]["RouteStopOut"][];
+            /** Direct */
+            direct: boolean;
+            /** Carries Cargo */
+            carries_cargo: boolean;
+            /** Carries Cash */
+            carries_cash: boolean;
+            /** Open */
+            open: boolean;
+            /** Crew Unit Id */
+            crew_unit_id: number | null;
+            /** Crew Name */
+            crew_name: string | null;
+            /** Crew Weight C */
+            crew_weight_c: number;
+            /** Crew Needed */
+            crew_needed: number;
+            /** Crew Bp */
+            crew_bp: number;
+            /** Loads */
+            loads: components["schemas"]["RouteLoadOut"][];
+            /** Cash */
+            cash: boolean;
+            /** Capacity Lots */
+            capacity_lots: number;
+            /** Cash Capacity Cents */
+            cash_capacity_cents: number;
+            /** Haul Cents Per Lot */
+            haul_cents_per_lot: number;
+            /** Toll Bp */
+            toll_bp: number;
+            /** Transit Months */
+            transit_months: number;
+            /** Risk Bp */
+            risk_bp: number;
+            /** Heat */
+            heat: number;
+            /** In Transit */
+            in_transit: number;
+            /** Last Turn */
+            last_turn: number;
+            /** Last Lots */
+            last_lots: number;
+            /** Last Lost Lots */
+            last_lost_lots: number;
+            /** Last Cash Cents */
+            last_cash_cents: number;
+            /** Last Haul Cents */
+            last_haul_cents: number;
+            /** Last Toll Cents */
+            last_toll_cents: number;
+            /** Last Cash Cost Cents */
+            last_cash_cost_cents: number;
+        };
+        /** RouteStopOut */
+        RouteStopOut: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Status */
+            status: string;
+        };
         /** SaveOut */
         SaveOut: {
             /** Slug */
@@ -2389,6 +2728,32 @@ export interface components {
             /** Patronage Cents */
             patronage_cents: number;
         };
+        /** SetRouteCashIn */
+        SetRouteCashIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "set_route_cash";
+            /** Route Id */
+            route_id: number;
+            /** Cash */
+            cash: boolean;
+        };
+        /** SetRouteLoadIn */
+        SetRouteLoadIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "set_route_load";
+            /** Route Id */
+            route_id: number;
+            /** Product */
+            product: string;
+            /** Lots */
+            lots: number | null;
+        };
         /** SetSellCapIn */
         SetSellCapIn: {
             /**
@@ -2440,6 +2805,43 @@ export interface components {
             unit_id: number;
             /** Person Id */
             person_id: number | null;
+        };
+        /** ShipmentsOut */
+        ShipmentsOut: {
+            /** Turn */
+            turn: number;
+            /** Stage */
+            stage: number;
+            /** Cargo Threshold Cents */
+            cargo_threshold_cents: number | null;
+            /** Cash Threshold Cents */
+            cash_threshold_cents: number | null;
+            /** Flat Seizure Bp */
+            flat_seizure_bp: number;
+            /** Cash Away Cents */
+            cash_away_cents: number;
+            /** Cash In Transit Cents */
+            cash_in_transit_cents: number;
+            /** Home Stock */
+            home_stock: components["schemas"]["HomeStockOut"][];
+            /** In Transit */
+            in_transit: components["schemas"]["ConsignmentOut"][];
+            /** Results */
+            results: components["schemas"]["ResultOut"][];
+            /** Flow */
+            flow: components["schemas"]["FlowRowOut"][];
+            /** Lots Shipped */
+            lots_shipped: number;
+            /** Lots Lost */
+            lots_lost: number;
+            /** Named This Month */
+            named_this_month: number;
+            /** Cash Home Cents */
+            cash_home_cents: number;
+            /** Cash Lost Cents */
+            cash_lost_cents: number;
+            /** Cost Cents */
+            cost_cents: number;
         };
         /** SiteInputOut */
         SiteInputOut: {
@@ -2877,6 +3279,8 @@ export interface components {
         };
         /** @enum {string} */
         plaza__api__books_routes__Unit: "bp" | "cents" | "count";
+        /** @enum {string} */
+        plaza__api__logistics_routes__Unit: "bp" | "cents" | "lots" | "count" | "months";
         /** OptionOut */
         plaza__api__org_routes__OptionOut: {
             /** Key */
@@ -4185,6 +4589,241 @@ export interface operations {
             };
         };
     };
+    getRoutes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RouteOut"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getRoute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                route_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RouteOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explainRoute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                route_id: number;
+                what: "cost" | "transit" | "risk" | "capacity";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RouteExplainOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getShipments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShipmentsOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     getCouncil: {
         parameters: {
             query?: never;
@@ -4662,7 +5301,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"] | components["schemas"]["OpenSiteIn"] | components["schemas"]["UpgradeSiteIn"] | components["schemas"]["CloseSiteIn"] | components["schemas"]["AssignSiteCrewIn"] | components["schemas"]["SetSitePlanIn"] | components["schemas"]["SetSellCapIn"] | components["schemas"]["BuyFrontIn"] | components["schemas"]["SellFrontIn"] | components["schemas"]["SetLaunderingIn"] | components["schemas"]["PayLeaderIn"] | components["schemas"]["PayBackIn"] | components["schemas"]["BorrowIn"] | components["schemas"]["RepayIn"] | components["schemas"]["AppointHolderIn"] | components["schemas"]["RemoveHolderIn"] | components["schemas"]["ProposeIn"] | components["schemas"]["LobbyIn"] | components["schemas"]["CastVoteIn"];
+                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"] | components["schemas"]["OpenSiteIn"] | components["schemas"]["UpgradeSiteIn"] | components["schemas"]["CloseSiteIn"] | components["schemas"]["AssignSiteCrewIn"] | components["schemas"]["SetSitePlanIn"] | components["schemas"]["SetSellCapIn"] | components["schemas"]["BuyFrontIn"] | components["schemas"]["SellFrontIn"] | components["schemas"]["SetLaunderingIn"] | components["schemas"]["PayLeaderIn"] | components["schemas"]["PayBackIn"] | components["schemas"]["BorrowIn"] | components["schemas"]["RepayIn"] | components["schemas"]["OpenRouteIn"] | components["schemas"]["CloseRouteIn"] | components["schemas"]["AssignRouteCrewIn"] | components["schemas"]["SetRouteLoadIn"] | components["schemas"]["SetRouteCashIn"] | components["schemas"]["AppointHolderIn"] | components["schemas"]["RemoveHolderIn"] | components["schemas"]["ProposeIn"] | components["schemas"]["LobbyIn"] | components["schemas"]["CastVoteIn"];
             };
         };
         responses: {

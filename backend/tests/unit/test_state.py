@@ -60,6 +60,7 @@ def test_state_round_trips_through_the_codec(data: GameData) -> None:
         "cell_levels",
         "council",  # PL-M6
         "leadership",
+        "logistics",
         "members",
         "org",
         "organisation",

@@ -20,9 +20,9 @@ the `coordination_bp` KPI as shown) multiplies onto what a site plans to make.
 
 **The markets and sales phase** (slot `costs`): each market's demand for each unlocked product
 draws its noise on row 20 `market`, key (market_id, product_id), every month from the product's
-unlock; the player's inventory sells up to demand and the sell cap, at a price that falls with
-the player's share and rises with quality. Sales, supply, running costs and the placeholder
-transit post balanced entries to the dirty book.
+unlock; the lots that have reached the market (PL-M3c's market stock) sell up to demand and
+the sell cap, at a price that falls with the player's share and rises with quality. Sales post
+to the dirty cash away from home (PL-M3c), supply and running costs to the dirty book.
 
 Suppliers are generated at New game (Reece's decision 7) on the same row 31 call site, at the
 turn before the first month, so their draws never meet a month's delivery draws.
@@ -48,6 +48,7 @@ from simcore.state import CoreState
 
 from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.data_models import GameData
+from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.org_views import shown_bp
 from plaza.sim.state import PLAYER_ORG_ID, Organisation
@@ -67,7 +68,7 @@ from plaza.sim.world_data import DemandSeries, Market, Product
 
 SALES: Final = "D4000_sales"
 SUPPLY_COST: Final = "D5100_supply"
-LOGISTICS: Final = "D5200_logistics"
+CASH_AWAY: Final = "D1050_cash_away"  # PL-M3c: sales are paid in the market
 SITES: Final = "D1200_sites"
 SITE_RUNNING: Final = "D5800_site_running"
 SITE_WRITEOFFS: Final = "D5850_site_writeoffs"
@@ -587,10 +588,6 @@ def price_terms(
     )
 
 
-def transit_cents_per_lot(data: GameData, product: Product) -> int:
-    return data.balance.supply.transit_cents_per_lot[product.bulk - 1]
-
-
 def demand_lots(series: DemandSeries, index: int, noise_bp: int) -> int:
     return max(0, series.base_lots * index * (BP + noise_bp) // (INDEX_BASE * BP))
 
@@ -599,6 +596,7 @@ def sales_month(state: CoreState, rng: RngFactory, data: GameData) -> SupplyMont
     """The markets and sales phase's body (module docstring)."""
     sb = data.balance.supply
     supply = state.sub(Supply)
+    logistics = state.sub(Logistics)
     turn = state.turn
     year, month = ym(state)
     entries: list[LedgerEntry] = []
@@ -614,23 +612,22 @@ def sales_month(state: CoreState, rng: RngFactory, data: GameData) -> SupplyMont
             gen = rng.stream(turn, "market", market.id, product.id)
             noise = round(float(gen.normal(0.0, sb.demand_noise_sd_bp)))
             demand = demand_lots(series, index, noise)
-            stock = supply.stock_of(product.key)
+            stock = logistics.stock_at(market.id, product.key)  # PL-M3c: what has arrived
+            home = supply.stock_of(product.key)
             cap = supply.sell_cap(product.key)
             sold = min(stock.lots, demand, stock.lots if cap is None else cap)
             terms = price_terms(data, product, market, stock.quality_bp, sold, demand)
             revenue = sold * terms.price_cents
-            transit = sold * transit_cents_per_lot(data, product)
             dims = tuple(sorted({MARKET_DIM: market.key, PRODUCT_DIM: product.key}.items()))
-            if revenue > 0:
-                entries.append(_entry(turn, "Sales", DIRTY_CASH, SALES, revenue, dims))
-            if transit > 0:
-                entries.append(_entry(turn, "Transit", LOGISTICS, DIRTY_CASH, transit, dims))
-            if sold > 0 and not stock.ever_sold:
+            if revenue > 0:  # paid in the market: cash away from home until it travels (PL-M3c)
+                entries.append(_entry(turn, "Sales", CASH_AWAY, SALES, revenue, dims))
+            if sold > 0 and not home.ever_sold:
                 logs.append(
                     log_item(turn, "first_sale", "product", product.id, product=product.name)
                 )
+                supply = supply.put_stock(replace(home, ever_sold=True))
             if sold > 0:
-                supply = supply.put_stock(replace(stock, lots=stock.lots - sold, ever_sold=True))
+                logistics = logistics.put_stock(replace(stock, lots=stock.lots - sold))
             supply = supply.put_market(
                 MarketMonth(
                     market_id=market.id,
@@ -643,10 +640,10 @@ def sales_month(state: CoreState, rng: RngFactory, data: GameData) -> SupplyMont
                     quality_bp=stock.quality_bp if sold else 0,
                     price_cents=terms.price_cents,
                     revenue_cents=revenue,
-                    transit_cents=transit,
+                    transit_cents=0,  # PL-M3c: transit is the routes' haul and tolls
                 )
             )
-    return SupplyMonth(state.with_sub(supply), tuple(entries), tuple(logs))
+    return SupplyMonth(state.with_sub(supply).with_sub(logistics), tuple(entries), tuple(logs))
 
 
 # --- KPIs -----------------------------------------------------------------------------------

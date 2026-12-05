@@ -20,6 +20,7 @@ from sqlalchemy import select
 from plaza import loader
 from plaza.api import books_routes as books
 from plaza.api import council_routes as council
+from plaza.api import logistics_routes as lg
 from plaza.api import org_routes as org
 from plaza.api import supply_routes as sup
 from plaza.api import territory_routes as terr
@@ -237,6 +238,11 @@ type ActionIn = Annotated[
     | books.PayBackIn
     | books.BorrowIn
     | books.RepayIn
+    | lg.OpenRouteIn  # PL-M3c: routes
+    | lg.CloseRouteIn
+    | lg.AssignRouteCrewIn
+    | lg.SetRouteLoadIn
+    | lg.SetRouteCashIn
     | council.AppointHolderIn  # PL-M6: the council
     | council.RemoveHolderIn
     | council.ProposeIn
@@ -259,6 +265,8 @@ def _action(body: Any) -> act.Action:
         return sup.to_action(body)
     if isinstance(body, books.BOOKS_BODIES):  # PL-M4
         return books.to_action(body)
+    if isinstance(body, lg.LOGISTICS_BODIES):  # PL-M3c
+        return lg.to_action(body)
     if isinstance(body, council.COUNCIL_BODIES):  # PL-M6
         return council.to_action(body)
     fields = body.model_dump(exclude={"kind"})
@@ -284,15 +292,18 @@ def _action(body: Any) -> act.Action:
 
 
 def render(template: str | None, params: dict[str, Any]) -> str | None:
-    text = (
-        None
-        if template is None
-        else (TEMPLATES | terr.TEMPLATES | sup.TEMPLATES | books.TEMPLATES | council.TEMPLATES).get(
-            template
-        )
+    every = (
+        TEMPLATES
+        | terr.TEMPLATES
+        | sup.TEMPLATES
+        | books.TEMPLATES
+        | lg.TEMPLATES
+        | council.TEMPLATES
     )
+    text = None if template is None else every.get(template)
     if text is None:
         return None
+    params = lg.render_params(template, params)  # PL-M3c: an outcome in Plaza's words
     return text.format_map({k: str(v) for k, v in params.items()})
 
 

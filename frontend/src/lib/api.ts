@@ -123,7 +123,14 @@ export function useTerritoryAction(slug: string) {
       unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
     onSettled: () => {
       invalidateCouncil(client, slug); // PL-M6: claims, losses and promotions move it
-      for (const key of ['map', 'plaza-explain', 'organisation', 'state', 'sites']) {
+      for (const key of [
+        'map',
+        'plaza-explain',
+        'organisation',
+        'state',
+        'sites',
+        ...LOGISTICS_KEYS,
+      ]) {
         void client.invalidateQueries({ queryKey: [key, slug] });
       }
     },
@@ -273,7 +280,15 @@ export function useOrgAction(slug: string) {
       unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
     onSettled: () => {
       invalidateCouncil(client, slug); // PL-M6: claims, losses and promotions move it
-      for (const key of ['organisation', 'seats', 'people', 'state', 'map', 'sites']) {
+      for (const key of [
+        'organisation',
+        'seats',
+        'people',
+        'state',
+        'map',
+        'sites',
+        ...LOGISTICS_KEYS,
+      ]) {
         void client.invalidateQueries({ queryKey: [key, slug] });
       }
     },
@@ -353,7 +368,9 @@ export const useMarginExplain = (slug: string, market: string, product: string, 
 
 /** Invalidated after a month: the supply screens show last month's numbers. */
 export function invalidateSupply(client: ReturnType<typeof useQueryClient>, slug: string) {
-  for (const key of SUPPLY_KEYS) void client.invalidateQueries({ queryKey: [key, slug] });
+  for (const key of [...SUPPLY_KEYS, ...LOGISTICS_KEYS]) {
+    void client.invalidateQueries({ queryKey: [key, slug] });
+  }
 }
 
 export function useSupplyAction(slug: string) {
@@ -471,6 +488,72 @@ export function useBooksAction(slug: string) {
       invalidateCouncil(client, slug); // PL-M6: claims, losses and promotions move it
       invalidateBooks(client, slug);
       for (const key of ['map', 'state', 'explain']) {
+        void client.invalidateQueries({ queryKey: [key, slug] });
+      }
+    },
+  });
+}
+
+// PL-M3c: logistics. The route catalogue with each route's terms, Shipments (fixtures in
+// transit, named results, the month's flow and cash), a route's Explain, and the route actions
+// (the same immediate-action endpoint).
+export type RouteData = Schemas['RouteOut'];
+export type ShipmentsData = Schemas['ShipmentsOut'];
+export type Consignment = Schemas['ConsignmentOut'];
+export type ShipmentResult = Schemas['ResultOut'];
+export type FlowRow = Schemas['FlowRowOut'];
+export type RouteExplain = Schemas['RouteExplainOut'];
+export type RouteExplainKind = RouteExplain['kind'];
+export type MapRoute = Schemas['MapRouteOut'];
+export type LogisticsActionBody =
+  | Schemas['OpenRouteIn']
+  | Schemas['CloseRouteIn']
+  | Schemas['AssignRouteCrewIn']
+  | Schemas['SetRouteLoadIn']
+  | Schemas['SetRouteCashIn'];
+
+const LOGISTICS_KEYS = ['routes', 'shipments', 'route-explain'] as const;
+
+export const useRoutes = (slug: string) =>
+  useQuery({
+    queryKey: ['routes', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/routes', { params: { path: { slug } } })),
+  });
+
+export const useShipments = (slug: string) =>
+  useQuery({
+    queryKey: ['shipments', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/shipments', { params: { path: { slug } } })),
+  });
+
+export const useRouteExplain = (
+  slug: string,
+  routeId: number,
+  what: RouteExplainKind,
+  enabled: boolean,
+) =>
+  useQuery({
+    queryKey: ['route-explain', slug, routeId, what],
+    enabled,
+    retry: false,
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/api/saves/{slug}/routes/{route_id}/explain/{what}', {
+          params: { path: { slug, route_id: routeId, what } },
+        }),
+      ),
+  });
+
+export function useLogisticsAction(slug: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: LogisticsActionBody) =>
+      unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
+    onSettled: () => {
+      invalidateCouncil(client, slug); // PL-M6: the council's KPIs move with the dirty cash
+      for (const key of [...LOGISTICS_KEYS, 'map', 'state', 'organisation', 'sites']) {
         void client.invalidateQueries({ queryKey: [key, slug] });
       }
     },

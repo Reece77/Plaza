@@ -17,13 +17,14 @@ from simcore.state import CoreState, state_digest
 from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import SiteNotFoundError, SupplyRuleError
+from plaza.sim.logistics import CASH_AWAY
+from plaza.sim.logistics_state import Logistics, MarketStock
 from plaza.sim.org_actions import CreateUnit, MoveMember
 from plaza.sim.org_actions import apply_action as org_action
 from plaza.sim.setup import new_game
 from plaza.sim.streams import rng_factory
 from plaza.sim.structure import org_view
 from plaza.sim.supply import (
-    LOGISTICS,
     SALES,
     SITE_RUNNING,
     SITE_WRITEOFFS,
@@ -397,21 +398,26 @@ def test_demand_price_and_saturation(data: GameData) -> None:
 
 
 def test_sales_sell_stock_up_to_demand_and_the_cap(data: GameData) -> None:
+    """PL-M3c: only lots that have reached the market sell, and the proceeds are dirty cash
+    away from home; there is no flat transit any more."""
     state = started(data)
-    supply = state.sub(Supply).put_stock(Stock("cannabis", 300, 5000, False))
-    state = state.with_sub(supply)
+    supply = state.sub(Supply).put_stock(Stock("cannabis", 50, 5000, False))  # home: unsold
+    logistics = state.sub(Logistics).put_stock(MarketStock(1, "cannabis", 300, 5000))
+    state = state.with_sub(supply).with_sub(logistics)
     month = sales_month(state, rng_factory(7), data)
     mm = month.state.sub(Supply).market(1, "cannabis")
     assert mm is not None and mm.sold_lots == 300 and mm.quality_bp == 5000
-    assert month.state.sub(Supply).stock_of("cannabis").lots == 0
+    assert month.state.sub(Logistics).stock_at(1, "cannabis").lots == 0
+    assert month.state.sub(Supply).stock_of("cannabis").lots == 50  # home stock never sells
     assert [i.template for i in month.log] == ["first_sale"]
     revenue = sum(x.amount for e in month.entries for x in e.lines if x.account == SALES)
-    transit = sum(x.amount for e in month.entries for x in e.lines if x.account == LOGISTICS)
-    assert -revenue == mm.revenue_cents == 300 * mm.price_cents
-    assert transit == mm.transit_cents > 0
+    away = sum(x.amount for e in month.entries for x in e.lines if x.account == CASH_AWAY)
+    assert -revenue == away == mm.revenue_cents == 300 * mm.price_cents
+    assert {x.account for e in month.entries for x in e.lines} == {SALES, CASH_AWAY}
+    assert mm.transit_cents == 0
     capped = state.with_sub(state.sub(Supply).with_sell_cap("cannabis", 120))
     month = sales_month(capped, rng_factory(7), data)
-    assert month.state.sub(Supply).stock_of("cannabis").lots == 180
+    assert month.state.sub(Logistics).stock_at(1, "cannabis").lots == 180
     meth = month.state.sub(Supply).market(1, "methamphetamine")
     assert meth is not None and meth.sold_lots == 0 and meth.demand_lots > 0
     assert month.state.sub(Supply).market(1, "fentanyl") is None  # not traded in 2006

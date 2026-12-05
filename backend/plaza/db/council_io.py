@@ -1,4 +1,4 @@
-"""The council mapper (PL-M6, schema v8): Plaza's `Council` sub-state <-> its tables.
+"""The council mapper (PL-M6, schema v9): Plaza's `Council` sub-state <-> its tables.
 
 Rows are written only when they change (PL-M3b's rule, through `supply_io`'s sync), and a
 state read back encodes exactly as the one written (SC-0003's mapper contract).

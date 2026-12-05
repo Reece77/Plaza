@@ -62,11 +62,15 @@ test('supply: the chain, a site, Continue, Explain and a sell cap', async ({ pag
   await expect(page.getByTestId('supply-explain-quality')).toBeVisible();
   await page.keyboard.press('Escape');
 
+  // A second month: from PL-M3c, lots spend a month on the start route before they sell.
+  await page.getByRole('banner').getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByTestId('date')).toHaveText('Mar 2006');
+
   // The Markets screen: cannabis sold; its margin explained; a sell cap set.
   await page.keyboard.press('8');
   await expect(page.getByRole('heading', { name: 'Markets' })).toBeVisible();
   await expect(page.getByTestId('market-row')).toHaveCount(3);
-  await expect(page.getByTestId('market-history-row')).toHaveCount(1);
+  await expect(page.getByTestId('market-history-row')).toHaveCount(2); // a row a month
   await page.getByTestId('explain-margin-cannabis').click();
   await expect(page.getByTestId('supply-explain-margin')).toBeVisible();
   await page.keyboard.press('Escape');

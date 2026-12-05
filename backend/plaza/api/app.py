@@ -29,7 +29,14 @@ from simcore_db.turns import SaveBusyError
 from simcore_llm.settings import month_spend, reset_date, save_settings
 
 from plaza import loader
-from plaza.api import books_routes, council_routes, org_routes, supply_routes, territory_routes
+from plaza.api import (
+    books_routes,
+    council_routes,
+    logistics_routes,
+    org_routes,
+    supply_routes,
+    territory_routes,
+)
 from plaza.api.recruitment_api import add_recruitment_routes
 from plaza.config import get_settings
 from plaza.db import saves
@@ -49,9 +56,11 @@ from plaza.sim.errors import (
     InvalidLeaderAgeError,
     InvalidSaveNameError,
     LoanNotFoundError,
+    LogisticsRuleError,
     MotionNotFoundError,
     PersonNotFoundError,
     PlazaNotFoundError,
+    RouteNotFoundError,
     SaveExistsError,
     SaveNotFoundError,
     SiteNotFoundError,
@@ -64,6 +73,7 @@ from plaza.sim.errors import (
 )
 from plaza.sim.fronts import front_type
 from plaza.sim.interfaces import CLEAN_CASH_KPI, DIRTY_CASH_KPI
+from plaza.sim.logistics_state import Logistics
 from plaza.sim.member_views import (
     AttrRangeView,
     MemberSummaryView,
@@ -93,6 +103,8 @@ _STATUS: dict[type[SimError], int] = {
     TerritoryRuleError: 400,
     SiteNotFoundError: 404,  # PL-M3b
     SupplyRuleError: 400,
+    RouteNotFoundError: 404,  # PL-M3c
+    LogisticsRuleError: 400,
     UnknownCandidateError: 404,
     UnknownOfferError: 404,
     UnknownSearchError: 404,
@@ -293,10 +305,24 @@ class MapEdgeOut(BaseModel):
     b: int
 
 
+class MapRouteOut(BaseModel):
+    """A catalogue route drawn on the map (PL-M3c): its path as plaza ids, and whether the
+    player runs it. Terms and Explain are on `/routes`."""
+
+    id: int
+    key: str
+    name: str
+    method: str
+    path: list[int]
+    direct: bool
+    open: bool
+
+
 class MapOut(BaseModel):
     zones: list[MapZoneOut]
     plazas: list[MapPlazaOut]
     edges: list[MapEdgeOut]
+    routes: list[MapRouteOut]  # PL-M3c
     home_plaza_id: int  # PL-M3a
     tax_levels: list[str]  # PL-M3a: the levels a held plaza may be set to
     max_upkeep_cents: int  # PL-M3a: spending limits a month, per plaza
@@ -339,6 +365,7 @@ def _state(slug: str) -> StateOut:
     month = max((m.turn for m in supply.markets), default=-1)
     worked = [x for x in supply.sites if x.last_turn == month]
     sales = sum(m.revenue_cents for m in supply.markets if m.turn == month)
+    shipped = state.sub(Logistics).month
     return StateOut(
         slug=slug,
         org_name=org.name,
@@ -363,7 +390,8 @@ def _state(slug: str) -> StateOut:
         sales_cents=sales,
         margin_cents=sales
         - sum(x.last_supply_cents + x.last_running_cents for x in worked)
-        - sum(m.transit_cents for m in supply.markets if m.turn == month),
+        - sum(m.transit_cents for m in supply.markets if m.turn == month)
+        - (shipped.cost_cents if shipped.turn == month else 0),  # PL-M3c: haul, tolls, cash
         laundered_cents=books.laundered_cents,  # PL-M4
         capacity_used_bp=books.capacity_used_bp,
         debt_cents=books.debt_cents,
@@ -390,6 +418,7 @@ def _map(state: CoreState) -> MapOut:
     council = state.sub(Council)  # PL-M6
     penalised = penalised_plazas(state, data)
     terms = data.balance.territory
+    running = state.sub(Logistics)
     plazas = []
     for p in world.plazas:
         v = by_id[p.id]
@@ -439,6 +468,18 @@ def _map(state: CoreState) -> MapOut:
         zones=[MapZoneOut(id=z.id, name=z.name) for z in world.zones],
         plazas=plazas,
         edges=[MapEdgeOut(a=ids[e.a], b=ids[e.b]) for e in world.edges],
+        routes=[
+            MapRouteOut(
+                id=r.id,
+                key=r.key,
+                name=r.name,
+                method=r.method,
+                path=[ids[k] for k in r.path],
+                direct=r.direct,
+                open=running.route(r.id) is not None,
+            )
+            for r in data.routes.routes
+        ],
         home_plaza_id=live.home_plaza_id,
         tax_levels=list(terms.tax_levels),
         max_upkeep_cents=terms.max_upkeep_cents,
@@ -670,6 +711,7 @@ def create_app() -> FastAPI:
     app.include_router(territory_routes.register(errors))  # PL-M3a: Territory
     app.include_router(supply_routes.register(errors))  # PL-M3b: supply chain, sites, markets
     app.include_router(books_routes.register(errors))  # PL-M4: the two books
+    app.include_router(logistics_routes.register(errors))  # PL-M3c: routes and shipments
     app.include_router(council_routes.register(errors))  # PL-M6: the council
 
     @app.get("/api/settings/llm", response_model=LlmSettingsOut, operation_id="getLlmSettings")

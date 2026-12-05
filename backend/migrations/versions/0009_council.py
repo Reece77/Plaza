@@ -1,4 +1,4 @@
-"""Schema v8 (PL-M6): the council (council_meta, plaza_holder, holder_month, council_motion,
+"""Schema v9 (PL-M6): the council (council_meta, plaza_holder, holder_month, council_motion,
 motion_seat, council_challenge, splinter, work_plaza, former_holder).
 
 A save made before this revision is brought forward without a draw: it gains a council row
@@ -6,8 +6,8 @@ not yet started and no holders; the first council phase (or council action) afte
 migration starts it with the balance's rule and mandate (`plaza.sim.council.ensure_council`).
 The revision reads no data file.
 
-Revision ID: 0008_council
-Revises: 0007_books
+Revision ID: 0009_council
+Revises: 0008_logistics
 Create Date: 2026-12-05
 """
 
@@ -16,8 +16,8 @@ from __future__ import annotations
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0008_council"
-down_revision = "0007_books"
+revision = "0009_council"
+down_revision = "0008_logistics"
 branch_labels = None
 depends_on = None
 

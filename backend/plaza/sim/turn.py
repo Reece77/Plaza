@@ -3,7 +3,8 @@
 Plaza's twelve phases fill sim-core's twelve slots one each, in PL-0002's order, so the slot
 order is the phase order and `describe()` prints it (guarded by tests/unit/test_turn_order.py).
 Every phase is a pure `TurnContext -> TurnContext`. From PL-M3b `production` and
-`markets_and_sales` have bodies too; each later milestone gives its phase a body and never moves it.
+`markets_and_sales` have bodies too, and from PL-M3c `logistics`; each later milestone gives
+its phase a body and never moves it.
 """
 
 from __future__ import annotations
@@ -26,6 +27,7 @@ from plaza.sim.decisions import Decisions
 from plaza.sim.errors import GameOverError
 from plaza.sim.fronts import BooksKpis
 from plaza.sim.interfaces import CashKpis, CoordinationKpi, MembersKpi, PayrollKpi
+from plaza.sim.logistics import CashAwayKpi, LogisticsKpis, logistics_month
 from plaza.sim.org_month import people_and_org_month
 from plaza.sim.state import CAMPAIGN_COMPLETE, PLAYER_ORG_ID, SaveInfo, is_active, last_turn
 from plaza.sim.structure import org_view
@@ -39,6 +41,8 @@ KPI_PROVIDERS: Final[tuple[AnyKpiProvider, ...]] = (
     PayrollKpi(),
     TerritoryKpis(),  # PL-M3a
     BooksKpis(),  # PL-M4
+    LogisticsKpis(),  # PL-M3c
+    CashAwayKpi(),  # PL-M3c
     CouncilKpis(),  # PL-M6
 )
 
@@ -69,14 +73,21 @@ def production(ctx: TurnContext) -> TurnContext:
 
 
 def logistics(ctx: TurnContext) -> TurnContext:
-    """5. Flows move and named shipments resolve (PL-M3c)."""
-    return ctx
+    """5. Cargo leaves the home stock on the open routes and cash runs home from the market;
+    flow loses its flat share and named shipments draw their outcome (stream `shipment`);
+    consignments due arrive or resolve; haul, tolls, cash runs and losses post to the dirty
+    book (PL-M3c; `plaza.sim.logistics`)."""
+    data = ctx.data
+    assert isinstance(data, GameData)
+    out = logistics_month(ctx.state, ctx.rng, data, org_view(ctx.state), ctx.balances)
+    return ctx.with_state(out.state).post(*out.entries).log(*out.log)
 
 
 def markets_and_sales(ctx: TurnContext) -> TurnContext:
-    """6. Each market's demand (stream `market`); inventory sells up to demand and the sell
-    cap at the market price, and sales and the placeholder transit post to the dirty book
-    (PL-M3b; `plaza.sim.supply`). Plaza tax posts in the territory phase (PL-M3a)."""
+    """6. Each market's demand (stream `market`); the lots that have reached the market sell
+    up to demand and the sell cap at the market price, and sales post to the dirty cash away
+    from home (PL-M3b, PL-M3c; `plaza.sim.supply`). Plaza tax posts in the territory phase
+    (PL-M3a)."""
     data = ctx.data
     assert isinstance(data, GameData)
     out = sales_month(ctx.state, ctx.rng, data)

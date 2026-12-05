@@ -138,7 +138,7 @@ Start a game and promote a member to lieutenant; claim a second plaza and, once 
 
 ## Decisions made
 
-1. **Approval and core.** Reece approved the brief on 2026-12-05 with every default (questions 1-17). sim-core is used as released at `v0.5.0` (`fb98e32`): `Body`, `Member`, `Motion`, `tally`, `ballot_noise`, `remove_leader` and `succeed`. No core defect was found.
+1. **Approval and core.** Reece approved the brief on 2026-12-05 with every default (questions 1-17). sim-core is used as released at `v0.5.0` (`fb98e32`): `Body`, `Member`, `Motion`, `tally`, `ballot_noise`, `remove_leader` and `succeed`. No core defect was found. PL-M3c merged first, so the migration became `0009_council` on its `0008_logistics` (schema v9, as sub-task 11 foresaw). Council follows Shipments in the navigation. In holder standing PL-M3c's route actions are refused like every action outside the holder's list, because the routes are the organisation's.
 2. **Where holders live.** A holder is a record in the `council` sub-state (`PlazaHolder`, keyed by plaza), not a field of PL-M3a's `PlazaHold`, which stays the organisation's. A holder who leaves the organisation, or whose plaza is released or lost, is dropped by `reconcile`. It runs after every action (in the dispatcher) and at the start of each council phase. So PL-M3a's `release_plaza` and PL-M1b's loss paths needed no edit, contrary to the session notes. The territory files gained only the no-holder penalty: `ControlTarget.no_holder`, shown in control Explain as "No plaza holder".
 3. **The meeting's months.** The agenda opens in November's council phase, so the player sees it while December is played. The vote is tallied in December's council phase, and the minutes show in January. `next_meeting_label` names December. The meeting needs `min_members` (1) seated holders.
 4. **The confidence body.** Confidence is kept on each `PlazaHolder`, not in a stored sim-core `Body`. A `Body` is built from the seated holders whenever one is needed: for a tally, deposition or succession. The player, as a holder, is not in it, so "mean confidence" is the confidence of the others in the leader.
@@ -174,4 +174,4 @@ Start a game and promote a member to lieutenant; claim a second plaza and, once 
     - (d) PL-M10: tune the placeholders (decision 13), and consider holders in decision 18's load (Reece).
     - (e) Disable holder-standing actions ahead of time on every screen, not only Council and Territory.
     - (f) `m1b.spec.ts` should find its recruit by id, not by name (decision 12).
-    - (g) The Council screen is the tenth: it has no 1-9 hotkey and is reached from the navigation and the palette.
+    - (g) The Council screen is the eleventh, after PL-M3c's Shipments: it has no 1-9 hotkey and is reached from the navigation and the palette.

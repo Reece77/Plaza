@@ -16,6 +16,7 @@ from plaza.db import saves
 from plaza.db.models import Base
 from plaza.db.saves import MIGRATIONS_DIR, MIGRATOR, SAVE_SUFFIX
 from plaza.sim.data_models import GameData
+from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.supply_state import ROOT_CREW, Supply
 from plaza.sim.territory_state import Territory
@@ -115,14 +116,32 @@ def test_a_save_from_before_supply_is_brought_forward(save_dir: Path, data: Game
     assert supply.sites[0].last_turn == state.turn - 1
 
 
+def test_a_save_from_before_logistics_is_brought_forward(save_dir: Path, data: GameData) -> None:
+    """PL-M3c's 0008: a save made at schema v7 loads with no routes and the start route not
+    yet opened; its first month opens the start route and it plays on, shipping lots."""
+    path = make_save(save_dir, data)
+    saves.run_turn(path, data)
+    MIGRATOR.downgrade(path, "0007_books")
+    MIGRATOR.forget(path)
+    MIGRATOR.ensure_current(path)
+    state, _ = saves.read_state(path)
+    assert state.sub(Logistics) == Logistics()
+    saves.run_turn(path, data)
+    state, _ = saves.read_state(path)
+    logistics = state.sub(Logistics)
+    assert logistics.started
+    assert [r.route_id for r in logistics.routes] == [data.balance.logistics.start_route]
+    assert logistics.routes[0].last_turn == state.turn - 1
+
+
 def test_a_save_from_before_the_council_is_brought_forward(save_dir: Path, data: GameData) -> None:
-    """PL-M6's 0008: a save made at schema v7 gains a council not yet started and no holders;
+    """PL-M6's 0009: a save made at schema v8 gains a council not yet started and no holders;
     the next month starts it with the balance's rule and mandate, and it plays on."""
     from plaza.sim.council_state import Council
 
     path = make_save(save_dir, data)
     saves.run_turn(path, data)
-    MIGRATOR.downgrade(path, "0007_books")
+    MIGRATOR.downgrade(path, "0008_logistics")
     MIGRATOR.forget(path)
     MIGRATOR.ensure_current(path)
     state, _ = saves.read_state(path)

@@ -103,6 +103,19 @@ class BooksRuleError(SimError):
     code = "books_rule"
 
 
+class RouteNotFoundError(NotFoundError):
+    """No route with that id in the catalogue, or not open (PL-M3c)."""
+
+    code = "route_not_found"
+
+
+class LogisticsRuleError(SimError):
+    """A route action breaks a rule: closing a route with cargo or cash in transit, a crew
+    that already works a site, cash on a method that cannot carry it (PL-M3c)."""
+
+    code = "logistics_rule"
+
+
 class CouncilRuleError(SimError):
     """A council action breaks a rule: a holder below lieutenant rank or already holding a
     plaza, a plaza not held, a motion not open, a lobby already made, an action a plaza

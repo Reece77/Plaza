@@ -31,11 +31,14 @@ from sqlalchemy.orm import Session
 
 from plaza.db.books_io import meta_row
 from plaza.db.council_io import meta_row as council_meta_row
+from plaza.db.logistics_io import meta_row as logistics_meta_row
+from plaza.db.logistics_io import route_row
 from plaza.db.members_io import ATTR_SETS
 from plaza.db.models import (
     BooksMetaRow,
     CandidateRow,
     CellLevelRow,
+    ConsignmentRow,
     CouncilChallengeRow,
     CouncilMetaRow,
     CouncilMotionRow,
@@ -48,9 +51,12 @@ from plaza.db.models import (
     HiringPlanRow,
     HolderMonthRow,
     LoanRow,
+    LogisticsMetaRow,
     MarketMonthRow,
+    MarketStockRow,
     MotionSeatRow,
     OfferRow,
+    OpenRouteRow,
     OrgCountersRow,
     OrgMembershipRow,
     OrgNudgeRow,
@@ -72,6 +78,7 @@ from plaza.db.models import (
     SeatHolderRow,
     SeatPitchRow,
     SellCapRow,
+    ShipmentResultRow,
     SiteRow,
     SplinterRow,
     SponsorRow,
@@ -85,6 +92,7 @@ from plaza.db.supply_io import SUPPLY_META_ID
 from plaza.db.territory_io import TERRITORY_ID
 from plaza.sim.books_state import Books
 from plaza.sim.council_state import Council
+from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.recruitment import Recruitment
 from plaza.sim.state import PLAYER_ORG_ID, CellLevels
@@ -140,6 +148,11 @@ _MODELS: Final[tuple[Any, ...]] = (
     LoanRow,
     PayOwedRow,
     CourtRecordRow,
+    LogisticsMetaRow,  # PL-M3c
+    OpenRouteRow,
+    ConsignmentRow,
+    ShipmentResultRow,
+    MarketStockRow,
     CouncilMetaRow,  # PL-M6
     PlazaHolderRow,
     HolderMonthRow,
@@ -338,6 +351,10 @@ def _books(s: CoreState) -> Books:
     return s.sub(Books)
 
 
+def _logistics(s: CoreState) -> Logistics:
+    return s.sub(Logistics)
+
+
 def _council(s: CoreState) -> Council:
     return s.sub(Council)
 
@@ -486,6 +503,28 @@ SECTIONS: Final[tuple[Section, ...]] = (
     _items("loans", "loan", lambda s: _books(s).loans, lambda x: (x.id,)),
     _items("pay_owed", "pay_owed", lambda s: _books(s).owed, lambda x: (x.person_id,)),
     _items("court_records", "court_record", lambda s: _books(s).court_records, lambda x: (x.id,)),
+    # PL-M3c's logistics tables, as `logistics_io.write_logistics` writes them
+    Section(
+        "logistics_meta",
+        lambda s: (((), _logistics(s)),),
+        lambda _k, lg: {"logistics_meta": [logistics_meta_row(lg)]},
+        {"logistics_meta": _whole},
+    ),
+    _items(
+        "routes",
+        "open_route",
+        lambda s: _logistics(s).routes,
+        lambda x: (x.route_id,),
+        lambda _k, r: {"open_route": [route_row(r)]},
+    ),
+    _items("in_transit", "consignment", lambda s: _logistics(s).in_transit, lambda x: (x.id,)),
+    _items("results", "shipment_result", lambda s: _logistics(s).results, lambda x: (x.id,)),
+    _items(
+        "market_stock",
+        "market_stock",
+        lambda s: _logistics(s).market_stock,
+        lambda x: (x.market_id, x.product),
+    ),
     # PL-M6's council tables, as `council_io.write_council` writes them
     Section(
         "council_meta",

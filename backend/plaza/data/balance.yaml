@@ -320,7 +320,6 @@ supply: # products, sites, suppliers and the market (PL-M3b; spec 6-7); every nu
     - { key: high, label: High, from_bp: 5000, price_bp: 13000 }
     - { key: premium, label: Premium, from_bp: 7500, price_bp: 16000 }
   demand_noise_sd_bp: 500 # sd of a market's monthly demand noise, in bp of demand (5%)
-  transit_cents_per_lot: [500, 1000, 1500, 2500, 4000] # by product bulk 1-5: a lot's flat transit to the market until PL-M3c's routes
   scheduling_weight_bp: 3000 # bp of a precursor's scheduling risk taken off a supplier's delivery chance
   suppliers: # generated at New game on stream `supplier` (Reece's decision 7)
     per_precursor: [2, 3] # suppliers per precursor node (inclusive range)
@@ -362,6 +361,53 @@ books: # the two books (PL-M4; ADR PL-0003; spec 10): fronts, laundering, theft,
     rate_step_bp: 200 # the rate's rise for this organisation after each default
     name_first: [Abasto, Banco Viejo, Casa Ortega, Don Lupe, El Prestamista, Fondo Sur, Grupo Arce, Hermanos Vela] # fictional names (ADR PL-0008 section 3)
     name_second: [Capital, Credit, Finance, Holdings]
+logistics: # routes, shipments and cash home (PL-M3c; spec 8); every number a balance-tuned fiction (ADR PL-0008) and a placeholder until PL-M10
+  capacity_lots: [20, 60, 150, 300, 600] # lots a month a route carries at full crew, by its method's capacity rating 1-5
+  cash_capacity_cents: [500000, 1500000, 4000000, 10000000, 25000000] # cash a month a cash route brings home at full crew, by capacity rating ($5,000-$250,000)
+  cost_cents_per_lot_hop: [100, 180, 280, 400, 550] # a lot's haul cost per hop at bulk 4, by the method's cost rating ($1.00-$5.50)
+  transit_months: [0, 0, 1, 1, 2] # months in transit by the method's transit-time rating (0: arrives the month it leaves)
+  risk_bp: [200, 400, 700, 1000, 1500] # stored seizure risk by the method's rating, in bp (read from PL-M5)
+  bulk_bp: [2500, 5000, 7500, 10000, 12500] # by product bulk 1-5: bp of the haul cost a lot pays
+  risk_per_hop_bp: 50 # stored risk each hop adds, in bp
+  long_route_hops: 6 # hops above which a route takes extra months
+  long_route_extra_months: 1 # months a long route adds
+  toll_bp: 200 # bp of the cargo's value (or the cash) each unaligned plaza on the path takes (Reece's decision 9: 3%; lowered to 2% by Reece on 2026-12-05 after PL-M4's merge, so a hands-off game keeps paying its members)
+  held_cost_bp: 3000 # bp cut from a hop's haul cost into a held, uncontested plaza (Reece's decision 9)
+  held_risk_bp: 150 # bp cut from the stored risk for each held, uncontested plaza on the path
+  cash_cost_bp: 200 # a cash run's cost, in bp of the cash moved
+  role_weight: # weighted crew each member working a route adds, by role (Reece's decision 3; others: default)
+    default: 0.25
+    courier: 1.0
+    cell_leader: 0.5
+  crew_needed: # weighted crew for full capacity, by method
+    maritime: 6
+    semi_submersible: 5
+    tunnel: 6
+    cross_border_trucking: 4
+    mail_and_parcel: 2
+    air: 3
+    cash_smuggling: 2
+  uncrewed_bp: 5000 # bp of its capacity a route keeps with no crew (Reece's decision 3)
+  outcomes: # a named shipment's flat outcome rates until PL-M5 (Reece's decision 4), drawn in this order
+    seizure_bp: 500 # seized whole (flow loses this share of its lots or cash, without a draw)
+    partial_bp: 600 # partly seized
+    partial_share_bp: [2000, 6000] # share lost when partly seized (uniform)
+    stolen_bp: 300 # stolen whole (lowered by the crew)
+    delayed_bp: 800 # arrives late (lowered by the crew)
+    crew_cut_bp: 5000 # share of the theft and delay rates a full crew removes
+    delay_months: 1 # months a delay adds
+  stage_members: [20, 60, 200] # active members (the leader included) from which stages 2, 3 and 4 begin (spec 3)
+  named_threshold: # a consignment worth at least this is named, by stage 1-4 (null: nothing named; Reece's decision 5)
+    # Calibrated by tests/logistics_reference.py over seeds 1-10 (PL-M3c sub-task 10): stage 2
+    # averages 1.47 named a month, stage 3 3.76 (PL-0011: about 4). Stage 3's is lower than
+    # stage 2's because late-game production is small (PL-M3b's scale; for PL-M10). Stage 4 is
+    # not reached by any reference: it repeats stage 3 until PL-M10 calibrates it.
+    cargo_cents: [null, 1000000, 200000, 200000] # value at the reference price ($10,000 / $2,000 / $2,000)
+    cash_cents: [null, 2000000, 500000, 500000] # cash in one run ($20,000 / $5,000 / $5,000)
+  start_route: 1 # the route a New game opens, uncrewed, carrying cash (Reece's decision 7)
+  smuggler_risk_bp: 300 # the Smuggler's cut to the start route's stored risk (spec 2.1)
+  smuggler_cost_bp: 2000 # bp cut from the start route's haul cost for the Smuggler
+  max_load_lots: 1000000 # the largest load a month the player may set on one route and product
 council: # the council (PL-M6; ADR PL-0007; ADR PL-0011 questions 12-13; PT ADR PT-0007); every number a balance-tuned fiction and a placeholder until PL-M10 (A)
   max_seats: 9 # seats at most (ADR PL-0011 question 12)
   holder_min_rank: lieutenant # the lowest rank that may hold a plaza (Reece's decision 1)
