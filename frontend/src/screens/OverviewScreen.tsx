@@ -1,10 +1,13 @@
 import { Button, Card, Group, Text, Title } from '@mantine/core';
+import { useState } from 'react';
 import { useParams } from 'react-router';
 import { Explain } from '../components/Explain';
+import { HeatBand, HeatExplainDrawer } from '../components/HeatExplain';
 import { LoadError, Loading } from '../core/components/ScreenState';
 import { formatMoney } from '../core/lib/format';
 import { useAdvance, useGameState, useOrganisation, useShipments } from '../lib/api';
 import { confidenceText } from '../lib/council';
+import { bandLabel, trendLabel } from '../lib/heat';
 import { percent } from '../lib/orgTree';
 
 export function OverviewScreen() {
@@ -13,6 +16,7 @@ export function OverviewScreen() {
   const advance = useAdvance(slug);
   const org = useOrganisation(slug);
   const shipments = useShipments(slug);
+  const [heatOpen, setHeatOpen] = useState(false); // PL-M5a
   if (game.isPending) return <Loading />;
   if (!game.data) return <LoadError title="Overview" error={game.error} />;
   const g = game.data;
@@ -175,7 +179,37 @@ export function OverviewScreen() {
             Next meeting {g.next_meeting_label}
           </Text>
         </Card>
+        <Card withBorder miw={200} data-testid="overview-heat">
+          <Group justify="space-between">
+            <Text c="dimmed" size="sm">
+              Heat
+            </Text>
+            <Button
+              size="compact-xs"
+              variant="subtle"
+              data-testid="overview-heat-explain"
+              onClick={() => setHeatOpen(true)}
+            >
+              Explain
+            </Button>
+          </Group>
+          <Group gap="xs" mt={4}>
+            <HeatBand band={g.heat_band} testId="overview-heat-band" />
+            <Text size="sm">{trendLabel(g.heat_trend)}</Text>
+          </Group>
+          <Text size="xs" c="dimmed" mt={4} data-testid="overview-press-band">
+            Press attention: {bandLabel(g.press_band).toLowerCase()}
+          </Text>
+        </Card>
       </Group>
+      {heatOpen && (
+        <HeatExplainDrawer
+          slug={slug}
+          target={{ kind: 'organisation' }}
+          title="The organisation's heat"
+          onClose={() => setHeatOpen(false)}
+        />
+      )}
       <Group mt="lg">
         <Button
           onClick={() => advance.mutate()}

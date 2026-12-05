@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { BooksScreen } from './screens/BooksScreen';
 import { CouncilScreen } from './screens/CouncilScreen';
+import { HeatScreen } from './screens/HeatScreen';
 import { GameLayout } from './screens/GameLayout';
 import { MainMenu } from './screens/MainMenu';
 import { MarketsScreen } from './screens/MarketsScreen';
@@ -38,6 +39,7 @@ export default function App() {
           <Route path="books" element={<BooksScreen />} />
           <Route path="shipments" element={<ShipmentsScreen />} />
           <Route path="council" element={<CouncilScreen />} />
+          <Route path="heat" element={<HeatScreen />} />
         </Route>
       </Routes>
     </BrowserRouter>

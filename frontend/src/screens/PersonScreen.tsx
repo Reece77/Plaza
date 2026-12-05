@@ -14,6 +14,7 @@ import {
 } from '@mantine/core';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { HeatBand, HeatExplainDrawer } from '../components/HeatExplain';
 import { StrainMeter } from '../components/StrainMeter';
 import { AttributeRange } from '../core/components/AttributeRange';
 import { LoadError, Loading } from '../core/components/ScreenState';
@@ -28,6 +29,7 @@ import {
   type MemberSummary,
 } from '../lib/api';
 import { confidenceText } from '../lib/council';
+import { trendLabel } from '../lib/heat';
 
 // Person (spec 17; PL-M1a): one member as the organisation knows them. Attributes are
 // revealed ranges; potential is a phrase. Nothing hidden reaches this screen (SC-0008). From
@@ -116,6 +118,7 @@ export function PersonScreen() {
   const { slug = '', personId = '' } = useParams();
   const person = usePerson(slug, Number(personId));
   const council = useCouncil(slug); // PL-M6: the plaza they hold, if any
+  const [heatOpen, setHeatOpen] = useState(false); // PL-M5a
   if (person.isPending) return <Loading />;
   if (!person.data) return <LoadError title="Person" error={person.error} />;
   const p = person.data;
@@ -148,7 +151,30 @@ export function PersonScreen() {
         </Text>
         <Text size="sm">Rating: {s.rating.toFixed(1)}</Text>
         <Text size="sm">Strongest: {top.map((r) => r.label).join(', ')}</Text>
+        {p.heat_band && (
+          <Group gap={6} data-testid="person-heat">
+            <Text size="sm">Heat:</Text>
+            <HeatBand band={p.heat_band} testId="person-heat-band" />
+            <Text size="sm">{trendLabel(p.heat_trend)}</Text>
+            <Button
+              size="compact-xs"
+              variant="subtle"
+              data-testid="person-heat-explain"
+              onClick={() => setHeatOpen(true)}
+            >
+              Explain
+            </Button>
+          </Group>
+        )}
       </Group>
+      {heatOpen && (
+        <HeatExplainDrawer
+          slug={slug}
+          target={{ kind: 'person', id: s.id }}
+          title={`Heat: ${s.first_name} ${s.last_name}`}
+          onClose={() => setHeatOpen(false)}
+        />
+      )}
       {!s.is_leader && (
         <Group gap="xl">
           <Text size="sm">
