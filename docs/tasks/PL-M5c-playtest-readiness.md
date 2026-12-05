@@ -1,6 +1,6 @@
 # PL-M5c: Playtest readiness (brief)
 
-Dec 5, 2026 · drafted by the PL-M5c session from Reece's instructions of 2026-12-05; **draft, awaiting Reece's approval**
+Dec 5, 2026 · drafted by the PL-M5c session from Reece's instructions of 2026-12-05; **approved by Reece on 2026-12-05: all six defaults accepted**
 
 **Goal:** Reece can play Plaza from prepared positions. Two PL-M5b follow-ups are fixed first, because a playtest reaches them: **(a)** after a capture and succession, every council view, vote and confidence term reads the player's current person and the council's current leader, never the founding leader's id `LEADER_ID`; **(c)** an expulsion counts as a council loss in the holder's plaza. Then **practice saves**, as Tech Startup Tycoon's `tools/e2e_*_save.py` and `tools/quickstart_saves.py`: `tools/practice_save.py <scenario> <name>` plays a scenario forward with a reference player through the real save path (`saves.create_save`, `saves.run_action`, `saves.run_turn`), stops at the scenario's position and leaves an ordinary save for Reece to load from the launcher. Five scenarios: `pt-start`, `pt-growth`, `pt-heat`, `pt-council`, `pt-captured`. Each prints the save's path and takes under three minutes. `docs/playtest.md` documents them with the launcher steps.
 
@@ -63,7 +63,11 @@ Dec 5, 2026 · drafted by the PL-M5c session from Reece's instructions of 2026-1
 
 Build the five saves, start the launcher, load each, and play a few months: the Council screen in `pt-council` (the agenda open, confidence near the line), the Investigations and Agency screens in `pt-heat` (one suspect), and the custody notice on the Overview and Agency screens in `pt-captured` (Continue until conviction or release; on conviction the successor leads and the Council screen names them).
 
-## Questions for Reece
+## Reece's decisions (2026-12-05)
+
+Approved as written: all six defaults accepted.
+
+## Questions for Reece (as asked; answered above)
 
 1. **The player convicted while a deposed holder** (sub-task 2). PL-0007 covers the leader's capture, not the player's after a deposition. *Default:* the player's person is ended, the council's leader stays, and the game ends with a new reason, `player_captured` ("you were convicted while a plaza holder"); the save keeps its history. *Alternative A:* the player plays on as the council's leader, as a capture of a leader would let them. *Alternative B:* the player plays on as the member of holder rank the council would choose for their plaza.
 2. **The recruitment fallback** (sub-task 1). `recruitment_views.offer_hint` and `actions._offer_maker` fall back to `LEADER_ID` when a search's sponsor has left. They are not council code but are the same defect: after a capture the pitch's preview reads the convicted leader. *Default:* fix both here. *Alternative:* leave them for PL-M10 as a follow-up.
