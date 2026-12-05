@@ -461,3 +461,68 @@ council: # the council (PL-M6; ADR PL-0007; ADR PL-0011 questions 12-13; PT ADR 
     split_bp: 5000 # chance a failed challenger splits away, at confidence 0 (scaled by (30 - C) / 30)
     failed_challenge_shock: 15.0 # points a failed challenger who stays loses
   succession_confidence_weight: 0.1 # a successor's rating: leadership (revealed midpoint) + confidence x this (Reece's decision 15)
+heat: # heat at person, site and route level, the organisation a roll-up (PL-M5a; ADR PL-0005; spec 13.1, 14); 0-10,000 shown only as bands; every number a balance-tuned fiction and a placeholder until PL-M10 (A)
+  bands: [2000, 4000, 6000, 8000] # lower bounds of raised, high, severe and extreme (Reece, question 1)
+  steady_bp: 100 # a change within 1 point reads "steady"
+  trend_months: 12 # the year's trend compares with a moving mean over 12 months
+  decay_max_bp: 800 # H <- H - d x H: 8% a month at heat 0 (question 14)
+  decay_min_bp: 200 # falling linearly to 2% a month at heat 100, so a hot organisation stays hot
+  crew_share_bp: 3000 # 30% of a site's or route's month is carried by the members who work it
+  site: # spec 6.1, 7.3, 7.4 (questions 9 and 15)
+    standing_bp: 30 # a month per footprint point of its equipment tier
+    volume_bp: 400 # a month at full capacity with product, family and detectability all at 3
+    supply_bp: 10 # a month per tracking point of its inputs at full delivery
+  route: # spec 8.1-8.2 (question 15)
+    standing_bp: 20 # a month per method heat point while the route is open
+    volume_bp: 300 # a month at full capacity and method heat 3
+    risk_weight: 1.0 # volume x (1 + this x stored risk / 10,000)
+    seized_bp: 1500 # a named shipment seized
+    partial_bp: 1500 # a named shipment partly seized, times the share lost
+    delayed_bp: 100 # a named shipment delayed
+    flow_loss_bp: 20 # per 1% of the month's flow lots or cash lost
+  plaza: # on the members working a plaza (Reece's decision 1, question 4)
+    held_bp: { district: 20, corridor: 20, port: 40, crossing: 60 } # a month by plaza kind
+    claim_bp: 40 # a claim
+    contested_bp: 60 # a contested plaza, held or claimed
+    heavy_tax_bp: 60 # a held plaza at the heavy tax level
+    low_loyalty_line_bp: 4000 # local loyalty below 40 adds heat
+    low_loyalty_per_point_bp: 4 # per point of loyalty below the line
+    holder_extra_bp: 30 # the plaza's holder carries this more
+  spending: # conspicuous spending (spec 2.3, 5.4; question 5)
+    pay_lead_bp: 10 # per 10 points of pay above the member's market rate
+    leader_free_cents: 500000 # the leader's account may rise $5,000 a month unnoticed
+    leader_bp: 40 # per $10,000 the leader's account rose above that
+    mixed_purchase_bp: 60 # per $10,000 of dirty cash bridged to buy a front (PL-M4 follow-up 15e)
+  leader: # question 7
+    sitdown_bp: 150 # per lobbying sit-down (spec 2.2: personal attention)
+    enforcer_gain_bp: 12500 # the Enforcer's additions to their own heat x1.25 (spec 2.1)
+  organisation: # the roll-up, computed and never stored (question 3)
+    leader_bp: 2500 # weight of the leader's heat
+    people_bp: 2500 # weight of the mean of the hottest other members
+    sites_bp: 2500 # weight of (hottest site + site mean) / 2
+    routes_bp: 2500 # weight of (hottest route + route mean) / 2
+    top_people: 5 # the hottest other members counted
+    front_max_bp: 1500 # the fronts' term at full exposure (15 points)
+    cash_floor_cents: 25000000 # dirty cash above $250,000 adds heat (ADR PL-0003 section 5)
+    cash_bp_per_100k: 100 # 1 point per $100,000 above the floor
+    cash_max_bp: 1000 # at most 10 points
+    press_max_bp: 1500 # the press term at press 100 (15 points)
+  plaza_heat: # a plaza's displayed heat, derived (question 4)
+    site_bp: 4000 # weight of its hottest site
+    people_bp: 3000 # weight of the mean of the members working it
+    route_bp: 3000 # weight of the hottest open route through it
+  press: # press attention, an index 0-10,000 (spec 14; question 8)
+    decay_bp: 1000 # 10% of the index lost a month
+    seized_bp: 100 # per $10,000 of value lost in a named seizure
+    audit_bp: 300 # per front audit
+    contested_bp: 150 # per plaza newly contested
+    split_bp: 300 # per crew that split away
+  feeds: # what reads heat (question 2, question 14)
+    council_points: [0.0, 0.0, -3.0, -6.0, -10.0] # a holder's confidence term by the organisation's band, low to extreme
+    pressure_bp: [0, 0, 300, 600, 1000] # control-target pressure by the plaza's band, low to extreme
+    informant_line_bp: 6000 # personal heat above 60 drifts hidden informant risk
+    informant_drift: 0.2 # risk points (1-20) a month at heat 100, scaled from the line
+  effects: # bounds on one effect (question 6)
+    max_effect_bp: 2500 # the largest heat change one effect may make
+    seizure_control_bp: 200 # control lost in each held plaza on a seized shipment's path, times the share
+    seizure_loyalty_bp: 300 # local loyalty lost the same way

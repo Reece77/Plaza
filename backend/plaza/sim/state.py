@@ -7,7 +7,8 @@ compartment level, `plaza.sim.structure`) and from PL-M3a its territory
 (`plaza.sim.territory_state`), from PL-M3b its sites, suppliers and markets
 (`plaza.sim.supply_state`), from PL-M4 its fronts, financiers and pay owed
 (`plaza.sim.books_state`), from PL-M3c its routes and shipments
-(`plaza.sim.logistics_state`), from PL-M6 its council (`plaza.sim.council_state`); the rest
+(`plaza.sim.logistics_state`), from PL-M6 its council (`plaza.sim.council_state`), from PL-M5a its heat
+(`plaza.sim.heat_state`); the rest
 arrive with their milestones, each as its own sub-state. The core `SaveMeta` carries the save
 name, master seed, game id, the month of turn 0 (`start_ym`), the first turn and the status
 ("active", "campaign_complete" or, from PL-M6, "game_over").
@@ -24,6 +25,7 @@ from simcore.state import CoreState, SaveMeta, SubStateRegistry, SubStateSpec
 
 from plaza.sim.books_state import Books
 from plaza.sim.council_state import Council
+from plaza.sim.heat_state import Heat
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.recruitment import Recruitment
@@ -88,6 +90,7 @@ SPECS: Final = (
     SubStateSpec("books", Books, Books()),  # PL-M4: fronts, financiers, loans, pay owed
     SubStateSpec("logistics", Logistics, Logistics()),  # PL-M3c: routes, shipments, cash home
     SubStateSpec("council", Council, Council()),  # PL-M6: holders, confidence, motions
+    SubStateSpec("heat", Heat, Heat()),  # PL-M5a: person, site and route heat, press
 )
 
 REGISTRY: Final = SubStateRegistry(SPECS).freeze()
