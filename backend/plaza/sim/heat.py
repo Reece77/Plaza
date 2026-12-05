@@ -51,7 +51,7 @@ from plaza.sim.heat_state import (
     Level,
 )
 from plaza.sim.logistics import route_def, route_of_members
-from plaza.sim.logistics_state import Logistics, ShipmentResult
+from plaza.sim.logistics_state import Logistics, OpenRoute, ShipmentResult
 from plaza.sim.members import Members
 from plaza.sim.recruitment import market_pay_cents
 from plaza.sim.state import PLAYER_ORG_ID, Organisation
@@ -270,6 +270,22 @@ def lost_value_cents(res: ShipmentResult) -> int:
     return res.value_cents * lost_share_bp(res) // BP
 
 
+def _used_share_bp(route: OpenRoute) -> int:
+    """The share of a route's capacity used this month: the larger of its lots' and its
+    cash's share (a ratio, in basis points)."""
+    lots = 0
+    if route.last_capacity_lots > 0:
+        lots = BP * min(route.last_lots, route.last_capacity_lots) // route.last_capacity_lots
+    carried = 0
+    if route.last_cash_capacity_cents > 0:
+        carried = (
+            BP
+            * min(route.last_cash_cents, route.last_cash_capacity_cents)
+            // route.last_cash_capacity_cents
+        )
+    return max(lots, carried)
+
+
 def route_sources(
     state: CoreState, data: GameData, adds: _Adds, named: list[ShipmentResult]
 ) -> dict[int, int]:
@@ -286,14 +302,7 @@ def route_sources(
         assert method is not None
         adds.add("route", rid, "standing", method.heat * terms.standing_bp)
         if route.last_turn == state.turn:
-            share = 0
-            if route.last_capacity_lots > 0:
-                share = (
-                    BP * min(route.last_lots, route.last_capacity_lots) // route.last_capacity_lots
-                )
-            if route.last_cash_capacity_cents > 0:
-                cash = min(route.last_cash_cents, route.last_cash_capacity_cents)
-                share = max(share, BP * cash // route.last_cash_capacity_cents)
+            share = _used_share_bp(route)
             risk = BP + round(terms.risk_weight * route.last_risk_bp)
             volume = terms.volume_bp * share * method.heat * risk
             adds.add("route", rid, "volume", volume // (BP * RATING_MID * BP))

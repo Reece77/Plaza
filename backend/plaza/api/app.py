@@ -54,6 +54,7 @@ from plaza.sim.errors import (
     FinancierNotFoundError,
     FrontNotFoundError,
     GameOverError,
+    HeatNotFoundError,
     InvalidLeaderAgeError,
     InvalidSaveNameError,
     LoanNotFoundError,
@@ -102,6 +103,7 @@ _STATUS: dict[type[SimError], int] = {
     InvalidLeaderAgeError: 400,
     PersonNotFoundError: 404,
     PlazaNotFoundError: 404,  # PL-M3a
+    HeatNotFoundError: 404,  # PL-M5a
     TerritoryRuleError: 400,
     SiteNotFoundError: 404,  # PL-M3b
     SupplyRuleError: 400,

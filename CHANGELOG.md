@@ -2,6 +2,23 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
+## PL-M5a (heat)
+
+- **Heat (sub-tasks 1-13)** on sim-core v0.5.0, unchanged:
+  - **Data:** the `heat` balance section, every value a placeholder tagged A. The brief's decision 7 lists five placeholders changed after the readings: site volume, the roll-up weights and the two feeds.
+  - **State, effects and phase:** the `heat` sub-state holds a record for each member, site and open route, plus the press, each split by source. Plaza's first effect types are `add_heat`, `plaza_control` and `plaza_loyalty`, applied through one `EffectRegistry`. The heat phase decays each record, then adds site, route, crew, plaza, spending and attention sources and the press. It draws nothing, and row 24 `heat` stays reserved. Named seizures cost control and loyalty along their path. The feeds:
+    - the council's heat term, by the organisation's band;
+    - control pressure, by the plaza's band;
+    - informant drift above the line, hidden.
+
+    The `HeatRelief` hook and `HeatKpis` are added.
+  - **Views, persistence and API:** Explain shows bands, trends and shares in 5% steps only, with no exact value. Schema v10 (`0010_heat`) adds `heat_meta`, `heat_record`, `heat_part` and `front.dirty_paid_cents`, and is written through the row sync. The Heat API serves the Overview's, map's and Person's bands. `plaza inspect` prints bands.
+  - **Front end:** the Heat screen, the Overview card, the map's heat view and panels, Person's band, and e2e `m5a.spec.ts`.
+  - `docs/reports/PL-M5a-effects.md`: notes on `Effect` for sim-core's 1.0 freeze.
+- **Golden snapshots (seeds 1-3) and the state cache re-recorded.** The heat sub-state joins the state, `HeatKpis` enters every snapshot, and heat now feeds council confidence, control pressure and informant risk, so later months move.
+  - **Check before re-recording.** Seeds 1-3 were played for 120 months on `main` (`d11fd8f`) and on this branch. Every feed was set to zero and every seizure effect turned off. Every other sub-state (books without the new `dirty_paid_cents`, cell levels, council, leadership, logistics, members, org, organisation, recruitment, save, supply, territory) and the ledger balances had identical digests on all three seeds.
+  - **Why nothing else moves.** Heat draws on no stream, and it acts only through its feeds and seizure effects.
+
 ## PL-M6 (the council)
 
 - **The council (sub-tasks 1-13)** on sim-core v0.5.0, unchanged:

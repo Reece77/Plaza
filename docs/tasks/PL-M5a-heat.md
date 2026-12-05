@@ -176,4 +176,66 @@ All fifteen defaults accepted, with two clarifications:
 
 ## Decisions made
 
-(Filled in by the session.)
+1. **Reece's clarifications.** Plaza sources are as decision 1 reads them: holding, claiming and contesting a plaza, a heavy tax level and low local loyalty, falling on the members working the plaza, split by role weight, with the holder carrying `holder_extra_bp` more. PL-0013's exposure is untouched. Equipment imports are not recorded by PL-M3b, so they are not a route source (follow-up a).
+2. **Informant drift's scale.** Sub-task 6 writes `informant_drift x (H - line) / 10,000`; question 14 and the `balance.yaml` comment say `informant_drift` is the drift "at heat 100". The two disagree, since the sub-task's formula gives 0.08 at heat 100. The engine follows question 14: `informant_drift x (H - line) / (10,000 - line)`, which is 0.2 a month at heat 100 and 0 at the line.
+3. **The organisation figure is stored for its trend.** Question 3 says the roll-up is computed and never stored. The engine still computes it each month from the records, PL-M4's exposure, the ledger and the press, but it also keeps this month's, last month's and the year's mean figures (`org_bp`, `org_prev_bp`, `org_mean_bp`, hidden). Without them the organisation's trend could not be shown and the council's term could not be read without the ledger. Views read only the band and the trend.
+4. **The fronts term** weights each front's exposure by what it laundered last month. When no front laundered, it falls back to the plain mean of the fronts' exposure, so an idle front still carries heat.
+5. **Flow losses** read the share of lots lost on cargo routes and the share of cash lost on cash routes. A route carrying both takes the larger of the two, as route volume does.
+6. **Strain and morale** stay at 1.0 (question 12's default); wiring them is follow-up c.
+7. **Placeholders changed after readings (A; tuning remains PL-M10's).** Each value below is a placeholder Reece accepted (questions 3, 14 and 15). They were changed only to meet this milestone's own checks, under TST's decision rule 1 by analogy.
+
+    | Key | Brief's default | Merged | Why |
+    | --- | --- | --- | --- |
+    | `heat.site.volume_bp` | 400 | 260 | Worked out from the decay curve, a crewed small lab at full output (methamphetamine, ephedrine era: standing 60 plus volume a month) reached high at month 13 at 400, too fast for question 15's "about two years". At 260 it reaches high at month 23 on standing and volume alone, and at about month 20 with its supply term. The start field stays low (about 16-20 at month 36 on seeds 1-3). |
+    | `heat.organisation.leader_bp` / `people_bp` | 2,500 / 2,500 | 1,500 / 1,500 | People's heat is only a share of sites' and routes' heat (`crew_share_bp` 30%, split among the crew), so in the readings no member passed 5 points in the first eight years. At 25% each, half the roll-up's weight carried almost nothing (decision 8). |
+    | `heat.organisation.sites_bp` / `routes_bp` | 2,500 / 2,500 | 3,500 / 3,500 | Takes the weight moved from people. |
+    | `heat.feeds.council_points` | 0, 0, -3, -6, -10 | 0, -2, -4, -7, -10 | Heat bites from raised (decision 8). |
+    | `heat.feeds.pressure_bp` | 0, 0, 300, 600, 1,000 | 0, 200, 400, 700, 1,000 | The same. |
+
+8. **The 30-year reading (Reece's decision 3; spec §18: heat bites by the third year).** The pure sim was played for 360 months on seeds 1-3. Each cell is December's organisation heat / hottest plaza / hottest member, in points 0-100 (bands: low under 20, raised 20-39, high 40-59). *Cautious*: no action, so the start field and the start route only. *Aggressive*: PL-M3c's logistics reference player (`tests/logistics_reference.py`: recruits to 90, crews claiming plazas, a greenhouse and a small lab, four routes), setting heavy tax in every held plaza each January.
+
+    Before the change (the brief's weights and feeds), years 1-8:
+
+    | Strategy, seed | Y1 | Y2 | Y3 | Y4 | Y5 | Y6 | Y7 | Y8 |
+    | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+    | cautious 1 | 06/03/00 | 08/04/00 | 10/05/01 | 10/05/01 | 10/05/01 | 11/05/01 | 11/05/01 | 12/06/01 |
+    | cautious 2 | 06/03/00 | 09/05/01 | 11/05/01 | 12/06/01 | 13/06/01 | 12/06/01 | 12/06/01 | 12/06/01 |
+    | cautious 3 | 05/03/00 | 08/04/00 | 09/04/01 | 10/05/01 | 11/05/01 | 10/05/01 | 10/05/01 | 09/04/01 |
+    | aggressive 1 | 08/07/02 | 14/15/02 | 19/25/03 | 19/25/04 | 18/24/04 | 21/30/04 | 21/30/04 | 18/26/05 |
+    | aggressive 2 | 07/05/01 | 10/11/02 | 20/27/03 | 21/30/03 | 22/31/03 | 21/31/04 | 21/31/04 | 21/31/04 |
+    | aggressive 3 | 08/07/02 | 11/13/02 | 15/18/03 | 17/21/03 | 19/25/04 | 23/31/04 | 22/30/05 | 19/27/05 |
+
+    Over 30 years the aggressive organisation peaked at raised (21-25) and fell back to low after year 10. Because the feeds began at high, it never bit: no council term, and no pressure while the hottest plaza stayed raised. The reading missed.
+
+    After the change, organisation heat by year over 30 years (points; the band follows from the cuts above):
+
+    | Strategy, seed | Y1-Y5 | Y6-Y10 | Y11-Y15 | Y16-Y20 | Y21-Y25 | Y26-Y30 |
+    | --- | --- | --- | --- | --- | --- | --- |
+    | cautious 1 | 9 12 13 14 14 | 15 16 17 16 14 | 13 12 12 12 12 | 11 11 12 12 12 | 12 10 8 8 7 | 7 7 7 7 8 |
+    | cautious 2 | 9 13 15 17 18 | 16 17 17 17 18 | 18 17 16 15 15 | 12 13 12 11 11 | 11 11 11 8 7 | 6 6 6 6 6 |
+    | cautious 3 | 8 12 13 14 16 | 14 14 13 13 12 | 10 9 7 7 6 | 6 6 6 6 6 | 6 7 6 7 6 | 6 6 6 6 7 |
+    | aggressive 1 | 12 18 **26 25 24** | **28 28 25 20** 16 | 13 11 17 **21 22** | **21 22** 18 18 18 | 19 16 18 15 16 | 17 15 17 18 **23** |
+    | aggressive 2 | 9 14 **27 29 30** | **28 29 28 28 28** | **29 29 31 32 32** | **32 31 32 30 33** | **31 30 31 27 27** | **23 23 20** 19 19 |
+    | aggressive 3 | 11 15 **20 23 26** | **31 29 26 21** 17 | 13 11 10 10 9 | 9 10 10 11 11 | 10 11 11 11 15 | 13 12 15 16 16 |
+
+    Cautious play stays low for all 30 years (at most 18), so its council term and pressure stay 0. Aggressive play reaches raised by December of year 3 on every seed (26, 27, 20) and stays raised for years 3-8. The council's heat term (-2) and plaza pressure (+200 bp on raised plazas; the hottest plaza is 25-31 in years 3-8) both act from year 3. Heat bites by the third year. In the aggressive run the hottest member reaches 20-30 points after year 10, still under the informant line (60), so informant drift never acts in either strategy (follow-up e). The aggressive organisation cools after year 8 on seeds 1 and 3 as its crews lose plazas. Every number is a placeholder (A).
+9. **Equivalence with `main`.** Seeds 1-3 were played for 120 months on `main` (`d11fd8f`) and on this branch, with every feed set to zero (`council_points` and `pressure_bp` all 0, `informant_drift` 0) and no seizure effect (`seizure_control_bp` and `seizure_loyalty_bp` 0). Every other sub-state (Books without `dirty_paid_cents`, CellLevels, Council, LeadershipState, Logistics, Members, OrgState, Organisation, Recruitment, SaveInfo, Supply, Territory) and the ledger balances had identical digests on all three seeds. Heat changes the game only through its feeds and seizure effects. Golden seeds 1-3 and the state cache were then re-recorded once (`CHANGELOG.md`).
+10. **Turn time.** Both measured on the same machine. `make check-timing`, run alone (PL-M3a.1's load, year 30, fastest of three a month): this branch had a mean of 106 ms and a highest month of 117 ms; `main` (`d11fd8f`) had 101 ms and 115 ms. Every month is under the 500 ms gate. The 360-month campaign through the save (`make nightly-timing`, seed 1, no player, beside PL-M6's decision 10):
+
+    | Year | Mean turn (`main`) | Mean turn (PL-M5a, two runs) |
+    | --- | --- | --- |
+    | 5 | 59 ms | 76 / 65 ms |
+    | 10 | 92 ms | 100 / 107 ms |
+    | 20 | 94 ms | 107 / 99 ms |
+    | 30 | 109 ms | 143 / 159 ms |
+
+    Over the run, this branch's mean was 101 ms against 91 ms on `main`; p95 184-205 ms against 152 ms; the highest month 283-344 ms against 305 ms. Both runs are under the nightly's 250 ms mean. The heat phase adds about 10 ms a month on average, mostly the roll-up and the row sync of the heat parts. This machine runs slower than PL-M6's did (its `main` mean was 29 ms), so only same-run comparisons count.
+11. **e2e flakiness (inherited).** `make e2e` was run three times on this branch. The first failed `m3c` ("Mar 2006" expected, "Feb 2006" shown after its second Continue). The second failed `m6` (a `not.toHaveText` wait). The third passed 12 of 12. Every failure was a 5-second wait after a Continue while four workers ran. Each spec passes alone: `m3c` passed three times out of three. `main` (`d11fd8f`) on the same machine failed `m3c` the same way in one of three runs. So the failure is inherited and not this milestone's. It is recorded for the next e2e fix (follow-up g), together with PL-M6's decision 12.
+12. **Follow-ups.**
+    - (a) Equipment imports as a route-heat source, once PL-M3b's equipment tiers gain a source region or supplier (Reece's decision 2).
+    - (b) PL-M5b: seizure odds from route risk, heat and the agency's priorities (the Explain line reads "until PL-M5b"); the agency reads `organisation_heat`, press and size.
+    - (c) PL-M5b or PL-M10: a member's band scaling strain and morale (question 12).
+    - (d) sim-core 1.0: the points in `docs/reports/PL-M5a-effects.md` (a source field on `Effect`, a param-kind helper, whether `apply` may return entries and log items, a sign that a clamp happened).
+    - (e) PL-M10: personal heat stays under 30 points for 30 years even for the aggressive reference player, so the informant line (60) is never reached. Tune `crew_share_bp`, the plaza terms or the line together with PL-M5b's informants.
+    - (f) PL-M10: tune every placeholder in decision 7 against the balance targets on seeds 1-40.
+    - (g) e2e: `m3c` and `m6` should wait on the turn's own result (the date and the refetch) with a timeout that allows four parallel workers, not on the default 5 seconds after Continue (decision 11).
