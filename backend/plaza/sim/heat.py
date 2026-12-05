@@ -677,7 +677,7 @@ class HeatOutcome:
     log: tuple[LogItem, ...]
 
 
-def _subject_name(state: CoreState, data: GameData, record: HeatRecord) -> str:
+def subject_name(state: CoreState, data: GameData, record: HeatRecord) -> str:
     if record.level == "person":
         person = state.sub(Members).person(record.target_id)
         return "" if person is None else f"{person.first_name} {person.last_name}".strip()
@@ -709,7 +709,7 @@ def _band_logs(
                 "heat_band_up" if new > old else "heat_band_down",
                 record.level,
                 record.target_id,
-                subject=_subject_name(state, data, record),
+                subject=subject_name(state, data, record),
                 band=BAND_NAMES[new],
             )
         )

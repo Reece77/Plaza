@@ -594,6 +594,106 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{slug}/heat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Heat
+         * @description Heat by band: the organisation, the press, people, sites, routes and plazas.
+         */
+        get: operations["getHeat"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/heat/explain/organisation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Explain Organisation
+         * @description The organisation's band, trend, each term's share and its hottest records.
+         */
+        get: operations["getHeatExplainOrganisation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/heat/explain/press": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Explain Press
+         * @description The press index's band, trend and sources' shares.
+         */
+        get: operations["getHeatExplainPress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/heat/explain/plaza/{plaza_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Explain Plaza
+         * @description A held or claimed plaza's band, with the share of its sites, people and routes.
+         */
+        get: operations["getHeatExplainPlaza"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/heat/explain/{level}/{target_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Explain Record
+         * @description A person's, site's or route's band, trend and each source's share.
+         */
+        get: operations["getHeatExplainRecord"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/settings/llm": {
         parameters: {
             query?: never;
@@ -809,6 +909,8 @@ export interface components {
             /** Hi */
             hi: number;
         };
+        /** @enum {string} */
+        Band: "low" | "raised" | "high" | "severe" | "extreme";
         /** BookOut */
         BookOut: {
             /**
@@ -1497,12 +1599,58 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** HeatOut */
+        HeatOut: {
+            organisation: components["schemas"]["OrganisationHeatOut"];
+            press: components["schemas"]["HeatRecordOut"];
+            /** People */
+            people: components["schemas"]["HeatRecordOut"][];
+            /** Sites */
+            sites: components["schemas"]["HeatRecordOut"][];
+            /** Routes */
+            routes: components["schemas"]["HeatRecordOut"][];
+            /** Plazas */
+            plazas: components["schemas"]["PlazaHeatOut"][];
+        };
+        /** HeatRecordOut */
+        HeatRecordOut: {
+            /** Level */
+            level: string;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            band: components["schemas"]["Band"];
+            month: components["schemas"]["Trend"];
+            year: components["schemas"]["Trend"];
+            /** Shares */
+            shares: components["schemas"]["HeatShareOut"][];
+        };
+        /** HeatShareOut */
+        HeatShareOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Pct */
+            pct: number;
+        };
         /** HomeStockOut */
         HomeStockOut: {
             /** Product */
             product: string;
             /** Lots */
             lots: number;
+        };
+        /** HottestOut */
+        HottestOut: {
+            /** Level */
+            level: string;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            band: components["schemas"]["Band"];
         };
         /** LeaderOut */
         LeaderOut: {
@@ -1705,6 +1853,8 @@ export interface components {
             months_to_held_lo: number | null;
             /** Months To Held Hi */
             months_to_held_hi: number | null;
+            /** Heat Band */
+            heat_band?: string | null;
         };
         /**
          * MapRouteOut
@@ -1726,6 +1876,8 @@ export interface components {
             direct: boolean;
             /** Open */
             open: boolean;
+            /** Heat Band */
+            heat_band?: string | null;
         };
         /** MapZoneOut */
         MapZoneOut: {
@@ -1822,6 +1974,10 @@ export interface components {
             work_style: string | null;
             /** Revealed Tags */
             revealed_tags: string[];
+            /** Heat Band */
+            heat_band?: string | null;
+            /** Heat Trend */
+            heat_trend?: ("rising" | "steady" | "falling") | null;
         };
         /** MemberSummaryOut */
         MemberSummaryOut: {
@@ -2076,6 +2232,16 @@ export interface components {
             /** Role */
             role: string | null;
         };
+        /** OrganisationHeatOut */
+        OrganisationHeatOut: {
+            band: components["schemas"]["Band"];
+            month: components["schemas"]["Trend"];
+            year: components["schemas"]["Trend"];
+            /** Shares */
+            shares: components["schemas"]["HeatShareOut"][];
+            /** Hottest */
+            hottest: components["schemas"]["HottestOut"][];
+        };
         /** OrganisationOut */
         OrganisationOut: {
             /** Leader Id */
@@ -2218,6 +2384,16 @@ export interface components {
             lines: components["schemas"]["plaza__api__territory_routes__ExplainLineOut"][];
             /** Notes */
             notes: components["schemas"]["plaza__api__territory_routes__ExplainLineOut"][];
+        };
+        /** PlazaHeatOut */
+        PlazaHeatOut: {
+            /** Plaza Id */
+            plaza_id: number;
+            /** Name */
+            name: string;
+            band: components["schemas"]["Band"];
+            /** Shares */
+            shares: components["schemas"]["HeatShareOut"][];
         };
         /** PoolOut */
         PoolOut: {
@@ -3040,6 +3216,15 @@ export interface components {
              * @enum {string}
              */
             standing: "leader" | "holder";
+            /** Heat Band */
+            heat_band: string;
+            /**
+             * Heat Trend
+             * @enum {string}
+             */
+            heat_trend: "rising" | "steady" | "falling";
+            /** Press Band */
+            press_band: string;
             /**
              * Status
              * @enum {string}
@@ -3161,6 +3346,8 @@ export interface components {
             /** Crew Needed */
             crew_needed: number;
         };
+        /** @enum {string} */
+        Trend: "rising" | "steady" | "falling";
         /** TypeTotalOut */
         TypeTotalOut: {
             /** Type */
@@ -5019,6 +5206,299 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CouncilExplainOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getHeat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HeatOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getHeatExplainOrganisation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganisationHeatOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getHeatExplainPress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HeatRecordOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getHeatExplainPlaza: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                plaza_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlazaHeatOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getHeatExplainRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                level: "person" | "site" | "route";
+                target_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HeatRecordOut"];
                 };
             };
             /** @description Bad Request */

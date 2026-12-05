@@ -31,6 +31,8 @@ from sqlalchemy.orm import Session
 
 from plaza.db.books_io import meta_row
 from plaza.db.council_io import meta_row as council_meta_row
+from plaza.db.heat_io import meta_row as heat_meta_row
+from plaza.db.heat_io import part_rows, record_row
 from plaza.db.logistics_io import meta_row as logistics_meta_row
 from plaza.db.logistics_io import route_row
 from plaza.db.members_io import ATTR_SETS
@@ -48,6 +50,9 @@ from plaza.db.models import (
     FinancierRow,
     FormerHolderRow,
     FrontRow,
+    HeatMetaRow,
+    HeatPartRow,
+    HeatRecordRow,
     HiringPlanRow,
     HolderMonthRow,
     LoanRow,
@@ -92,6 +97,7 @@ from plaza.db.supply_io import SUPPLY_META_ID
 from plaza.db.territory_io import TERRITORY_ID
 from plaza.sim.books_state import Books
 from plaza.sim.council_state import Council
+from plaza.sim.heat_state import Heat
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.recruitment import Recruitment
@@ -162,6 +168,9 @@ _MODELS: Final[tuple[Any, ...]] = (
     SplinterRow,
     WorkPlazaRow,
     FormerHolderRow,
+    HeatMetaRow,  # PL-M5a
+    HeatRecordRow,
+    HeatPartRow,
 )
 TABLES: Final[tuple[Table, ...]] = tuple(m.__table__ for m in _MODELS)
 _BY_NAME: Final = {t.name: t for t in TABLES}
@@ -556,6 +565,19 @@ SECTIONS: Final[tuple[Section, ...]] = (
     _items("work_plazas", "work_plaza", lambda s: _council(s).work, lambda x: (x.person_id,)),
     _items(
         "former_holders", "former_holder", lambda s: _council(s).former, lambda x: (x.person_id,)
+    ),
+    # PL-M5a's heat tables, as `heat_io.write_heat` writes them
+    Section(
+        "heat_meta",
+        lambda s: (((), s.sub(Heat)),),
+        lambda _k, h: {"heat_meta": [heat_meta_row(h)]},
+        {"heat_meta": _whole},
+    ),
+    Section(
+        "heat_records",
+        lambda s: ((r.key, r) for r in s.sub(Heat).records),
+        lambda _k, r: {"heat_record": [record_row(r)], "heat_part": part_rows(r)},
+        {"heat_record": _by("level", "target_id"), "heat_part": _by("level", "target_id")},
     ),
 )
 

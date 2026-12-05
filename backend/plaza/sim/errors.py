@@ -128,3 +128,7 @@ class MotionNotFoundError(NotFoundError):
     """No council motion with that id (PL-M6)."""
 
     code = "motion_not_found"
+
+
+class HeatNotFoundError(NotFoundError):  # PL-M5a
+    code = "heat_not_found"

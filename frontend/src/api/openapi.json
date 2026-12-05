@@ -2273,6 +2273,388 @@
         }
       }
     },
+    "/api/saves/{slug}/heat": {
+      "get": {
+        "summary": "Get Heat",
+        "description": "Heat by band: the organisation, the press, people, sites, routes and plazas.",
+        "operationId": "getHeat",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeatOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/heat/explain/organisation": {
+      "get": {
+        "summary": "Get Explain Organisation",
+        "description": "The organisation's band, trend, each term's share and its hottest records.",
+        "operationId": "getHeatExplainOrganisation",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganisationHeatOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/heat/explain/press": {
+      "get": {
+        "summary": "Get Explain Press",
+        "description": "The press index's band, trend and sources' shares.",
+        "operationId": "getHeatExplainPress",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeatRecordOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/heat/explain/plaza/{plaza_id}": {
+      "get": {
+        "summary": "Get Explain Plaza",
+        "description": "A held or claimed plaza's band, with the share of its sites, people and routes.",
+        "operationId": "getHeatExplainPlaza",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "plaza_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Plaza Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlazaHeatOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/heat/explain/{level}/{target_id}": {
+      "get": {
+        "summary": "Get Explain Record",
+        "description": "A person's, site's or route's band, trend and each source's share.",
+        "operationId": "getHeatExplainRecord",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "level",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "person",
+                "site",
+                "route"
+              ],
+              "type": "string",
+              "title": "Level"
+            }
+          },
+          {
+            "name": "target_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Target Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeatRecordOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/llm": {
       "get": {
         "summary": "Get Llm",
@@ -3128,6 +3510,16 @@
         ],
         "title": "AttrRangeOut",
         "description": "One attribute as the organisation sees it: an integer range on 1-20."
+      },
+      "Band": {
+        "type": "string",
+        "enum": [
+          "low",
+          "raised",
+          "high",
+          "severe",
+          "extreme"
+        ]
       },
       "BookOut": {
         "properties": {
@@ -4917,6 +5309,120 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "HeatOut": {
+        "properties": {
+          "organisation": {
+            "$ref": "#/components/schemas/OrganisationHeatOut"
+          },
+          "press": {
+            "$ref": "#/components/schemas/HeatRecordOut"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/HeatRecordOut"
+            },
+            "type": "array",
+            "title": "People"
+          },
+          "sites": {
+            "items": {
+              "$ref": "#/components/schemas/HeatRecordOut"
+            },
+            "type": "array",
+            "title": "Sites"
+          },
+          "routes": {
+            "items": {
+              "$ref": "#/components/schemas/HeatRecordOut"
+            },
+            "type": "array",
+            "title": "Routes"
+          },
+          "plazas": {
+            "items": {
+              "$ref": "#/components/schemas/PlazaHeatOut"
+            },
+            "type": "array",
+            "title": "Plazas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "organisation",
+          "press",
+          "people",
+          "sites",
+          "routes",
+          "plazas"
+        ],
+        "title": "HeatOut"
+      },
+      "HeatRecordOut": {
+        "properties": {
+          "level": {
+            "type": "string",
+            "title": "Level"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "band": {
+            "$ref": "#/components/schemas/Band"
+          },
+          "month": {
+            "$ref": "#/components/schemas/Trend"
+          },
+          "year": {
+            "$ref": "#/components/schemas/Trend"
+          },
+          "shares": {
+            "items": {
+              "$ref": "#/components/schemas/HeatShareOut"
+            },
+            "type": "array",
+            "title": "Shares"
+          }
+        },
+        "type": "object",
+        "required": [
+          "level",
+          "id",
+          "name",
+          "band",
+          "month",
+          "year",
+          "shares"
+        ],
+        "title": "HeatRecordOut"
+      },
+      "HeatShareOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "pct": {
+            "type": "integer",
+            "title": "Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "pct"
+        ],
+        "title": "HeatShareOut"
+      },
       "HomeStockOut": {
         "properties": {
           "product": {
@@ -4934,6 +5440,33 @@
           "lots"
         ],
         "title": "HomeStockOut"
+      },
+      "HottestOut": {
+        "properties": {
+          "level": {
+            "type": "string",
+            "title": "Level"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "band": {
+            "$ref": "#/components/schemas/Band"
+          }
+        },
+        "type": "object",
+        "required": [
+          "level",
+          "id",
+          "name",
+          "band"
+        ],
+        "title": "HottestOut"
       },
       "LeaderOut": {
         "properties": {
@@ -5478,6 +6011,17 @@
               }
             ],
             "title": "Months To Held Hi"
+          },
+          "heat_band": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heat Band"
           }
         },
         "type": "object",
@@ -5548,6 +6092,17 @@
           "open": {
             "type": "boolean",
             "title": "Open"
+          },
+          "heat_band": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heat Band"
           }
         },
         "type": "object",
@@ -5828,6 +6383,33 @@
             },
             "type": "array",
             "title": "Revealed Tags"
+          },
+          "heat_band": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heat Band"
+          },
+          "heat_trend": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "rising",
+                  "steady",
+                  "falling"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heat Trend"
           }
         },
         "type": "object",
@@ -6508,6 +7090,42 @@
         ],
         "title": "OptionOut2"
       },
+      "OrganisationHeatOut": {
+        "properties": {
+          "band": {
+            "$ref": "#/components/schemas/Band"
+          },
+          "month": {
+            "$ref": "#/components/schemas/Trend"
+          },
+          "year": {
+            "$ref": "#/components/schemas/Trend"
+          },
+          "shares": {
+            "items": {
+              "$ref": "#/components/schemas/HeatShareOut"
+            },
+            "type": "array",
+            "title": "Shares"
+          },
+          "hottest": {
+            "items": {
+              "$ref": "#/components/schemas/HottestOut"
+            },
+            "type": "array",
+            "title": "Hottest"
+          }
+        },
+        "type": "object",
+        "required": [
+          "band",
+          "month",
+          "year",
+          "shares",
+          "hottest"
+        ],
+        "title": "OrganisationHeatOut"
+      },
       "OrganisationOut": {
         "properties": {
           "leader_id": {
@@ -6935,6 +7553,36 @@
           "notes"
         ],
         "title": "PlazaExplainOut"
+      },
+      "PlazaHeatOut": {
+        "properties": {
+          "plaza_id": {
+            "type": "integer",
+            "title": "Plaza Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "band": {
+            "$ref": "#/components/schemas/Band"
+          },
+          "shares": {
+            "items": {
+              "$ref": "#/components/schemas/HeatShareOut"
+            },
+            "type": "array",
+            "title": "Shares"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plaza_id",
+          "name",
+          "band",
+          "shares"
+        ],
+        "title": "PlazaHeatOut"
       },
       "PoolOut": {
         "properties": {
@@ -9070,6 +9718,23 @@
             ],
             "title": "Standing"
           },
+          "heat_band": {
+            "type": "string",
+            "title": "Heat Band"
+          },
+          "heat_trend": {
+            "type": "string",
+            "enum": [
+              "rising",
+              "steady",
+              "falling"
+            ],
+            "title": "Heat Trend"
+          },
+          "press_band": {
+            "type": "string",
+            "title": "Press Band"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -9112,6 +9777,9 @@
           "months_low",
           "next_meeting_label",
           "standing",
+          "heat_band",
+          "heat_trend",
+          "press_band",
           "status"
         ],
         "title": "StateOut"
@@ -9438,6 +10106,14 @@
           "crew_needed"
         ],
         "title": "TierOut"
+      },
+      "Trend": {
+        "type": "string",
+        "enum": [
+          "rising",
+          "steady",
+          "falling"
+        ]
       },
       "TypeTotalOut": {
         "properties": {
