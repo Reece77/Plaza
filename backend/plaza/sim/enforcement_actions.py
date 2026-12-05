@@ -39,7 +39,6 @@ from plaza.sim.council import entry, name_of
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import CaseNotFoundError, EnforcementRuleError
 from plaza.sim.informants import informant_gen
-from plaza.sim.members import Members
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.supply import log_item
 
@@ -79,9 +78,10 @@ type Handler = Callable[[CoreState, EnforcementAction, GameData, RngFactory, int
 
 
 def _suspect(state: CoreState, person_id: int) -> None:
+    from plaza.sim.cases import arrestable
     from plaza.sim.structure import root_leader
 
-    if person_id not in state.sub(Members).active_ids(PLAYER_ORG_ID):
+    if not arrestable(state, person_id):
         raise EnforcementRuleError("that person is not an active member")
     if person_id == root_leader(state):
         raise EnforcementRuleError("the leader cannot be dealt with as a suspect")

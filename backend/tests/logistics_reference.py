@@ -72,10 +72,14 @@ class ReferenceGame(PureGame):
 
 
 def named_by_stage(data: GameData, seed: int, months: int = MONTHS) -> dict[int, list[int]]:
-    """Named shipments (cargo and cash) each month, grouped by the month's stage."""
+    """Named shipments (cargo and cash) each month, grouped by the month's stage. From PL-M5b a
+    game can end early, its leader captured with no successor (the reference names none): its
+    months end there."""
     game = ReferenceGame(data, seed)
     out: dict[int, list[int]] = defaultdict(list)
     for _ in range(months):
+        if game.state.meta.status != "active":
+            break
         game.month()
         month = game.state.sub(Logistics).month
         out[month.stage].append(month.named)

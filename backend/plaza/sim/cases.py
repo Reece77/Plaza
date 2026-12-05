@@ -304,12 +304,21 @@ def _plaza_hit(m: _Month, plaza_id: int | None) -> list[Effect]:
     ]
 
 
+def arrestable(state: CoreState, person_id: int) -> bool:
+    """An active member (not one serving notice: they are leaving, and PL-M1b's losses
+    refuse them)."""
+    return any(
+        e.person_id == person_id and e.entity_id == PLAYER_ORG_ID and e.status == "active"
+        for e in state.sub(Members).employments
+    )
+
+
 def _hottest(m: _Month, people: list[int], n: int) -> list[int]:
     from plaza.sim.structure import root_leader
 
     leader = root_leader(m.state)
     heat = m.state.sub(Heat)
-    pool = [p for p in people if p != leader]
+    pool = [p for p in people if p != leader and arrestable(m.state, p)]
     pool.sort(key=lambda p: (-heat.value("person", p), p))
     return pool[: max(0, min(n, m.data.balance.agency.effects.max_arrests))]
 
@@ -389,7 +398,7 @@ def run_action(m: _Month, pc: PlazaCase, u_equipment: float, u_leader: float) ->
     elif pc.kind == "person":
         if pc.target_id == root_leader(m.state):
             pc = _leader_check(m, pc, u_leader)
-        elif target_exists(m.state, "person", pc.target_id):
+        elif arrestable(m.state, pc.target_id):
             plaza_id = _member_plaza(m, pc.target_id)
             arrested = m.apply(
                 [

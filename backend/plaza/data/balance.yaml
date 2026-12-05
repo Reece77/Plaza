@@ -573,7 +573,7 @@ agency:
       action: { min_months: 1, max_months: 1, progress_shift_bp: 0, discovery_bp: 10000 }
       indictment: { min_months: 2, max_months: 6, progress_shift_bp: 1000, discovery_bp: 10000 }
       trial: { min_months: 3, max_months: 12, progress_shift_bp: 0, discovery_bp: 10000 }
-    base_bp: { organisation: 3500, person: 3000, site: 4500, route: 3000, front: 3000 } # odds before terms
+    base_bp: { organisation: 2500, person: 3000, site: 4500, route: 3000, front: 3000 } # odds before terms
     heat_weight_bp: 4000 # odds added at target heat 100
     capability_bp: 400 # odds added per matching capability level above 1
     counter_max_bp: 1500 # odds removed by a head of security at full effect
@@ -613,7 +613,7 @@ agency:
   informants: # recruitment by the agency (question 9; PL-M5a follow-up e)
     approach_line_bp: 1500 # personal heat above 15 draws an approach
     heat_rate: 0.02 # approach bp per bp of heat above the line
-    loyalty_line: 10 # revealed loyalty midpoint below 10 counts
+    loyalty_line: 10 # the member's loyalty (hidden, read by the engine only) below 10 counts
     loyalty_bp: 30 # approach bp per loyalty point below the line
     pay_rate: 0.05 # approach bp per bp of pay below the market rate
     pressure_bp: 300 # approach bp under an open case on them, their job or their plaza

@@ -167,7 +167,7 @@ class InformantTerms(_Strict):
 
     approach_line_bp: int = Field(ge=0, le=BP)  # personal heat above this draws an approach
     heat_rate: float = Field(ge=0)  # approach bp per bp of heat above the line
-    loyalty_line: float = Field(ge=1, le=20)  # revealed loyalty midpoint below this counts
+    loyalty_line: float = Field(ge=1, le=20)  # the member's (hidden) loyalty below this counts
     loyalty_bp: int = Field(ge=0)  # approach bp per loyalty point below the line
     pay_rate: float = Field(ge=0)  # approach bp per bp of pay below the market rate
     pressure_bp: int = Field(ge=0)  # approach bp under an open case on them, their job or plaza

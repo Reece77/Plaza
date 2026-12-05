@@ -139,4 +139,67 @@ All fifteen defaults accepted as written ("Accept"): one milestone of fifteen su
 
 ## Decisions made
 
-(Filled in during the build.)
+1. **Placeholders changed after readings (A; tuning remains PL-M10's).** Each value below is a placeholder Reece accepted on 2026-12-05. It was changed only to meet this milestone's own calibration targets, under TST's decision rule 1 by analogy.
+
+    | Key | Brief's default | Merged | Why |
+    | --- | --- | --- | --- |
+    | `agency.targets.cases_per_100_budget` | 2 | 3 | At 2 the agency carried two cases at most, and the aggressive player saw a site case only after year 8 on most seeds. |
+    | `agency.targets.prominence.site_per_footprint_bp` | 2,000 | 3,000 | Sites sat below the open line, so cases went to routes; raids (the "site lost" target) were rare. |
+    | `agency.targets.prominence.route_per_heat_bp` | 2,000 | 1,500 | The same, the other way. |
+    | `agency.cases.base_bp` site | 3,500 | 4,500 | Most site cases were dropped at investigation, so few seeds lost a site by year 8. |
+    | `agency.targets.size_bp` | 1,000 | 1,500 | The organisation's size now counts (spec §13.2: size draws attention). |
+    | `agency.targets.political_bp` | 1,000 | 500 | Takes the weight moved to size: pressure alone pushed cautious players' start field over the open line. |
+    | `agency.targets.size_ref_members` | 200 | 100 | At 200 no v1 organisation's size term passed a third. |
+    | `agency.targets.open_line_bp` | 3,000 | 3,000 | 2,700 was tried and reverted: a no-action producer game (property seed 290) then drew an organisation case and a capture with no successor at turn 89. |
+    | `agency.cases.base_bp` organisation | 2,500 | 2,500 | 3,500 was tried and reverted. A no-action producer game (30 years, seed 6, the nightly campaign's background) then lost its leader to an organisation case, with no successor, at turn 105. At 2,500, seeds 1-10 all reach 2035. |
+    | `heat.feeds.informant_line_bp` (PL-M5a's key, named in question 9) | 6,000 | 2,000 | As the brief's default: 6,000 was never reached (PL-M5a follow-up e). |
+
+2. **Calibration (question 14; seeds 1-10, 10 years).** The two reference players are in `tests/agency_reference.py`. *Cautious*: no action. *Aggressive*: PL-M3c's logistics reference player, with heavy tax in every held plaza each January. The tables are in decision 13.
+    - Aggressive, an investigation by year 3-5: **10 of 10** (target ≥6).
+    - Aggressive, a site lost to a raid with its equipment seized, or a leader-level member arrested (lieutenant or above, or the leader taken into custody), by year 8: **6 of 10**: seeds 1, 4, 5, 6, 8 and 10 (target ≥6). Seeds 3 and 7 lose a site in years 10 and 9. On 3,500 organisation base odds the reading was 7 of 10.
+    - Cautious, at most 2 cases per seed in 10 years with none past investigation: **0 cases on every seed** (target met).
+3. **Money outside `EffectType.apply`.** sim-core's `apply` returns state only, so the two money effects (`raid_site` with equipment, and `seize_assets`) are validated by the registry and applied by `apply_outcome`, which calls PL-M3b's close and PL-M4's `seize` and returns their entries. Applying either through the registry raises. A cash seizure of 0 posts nothing and logs nothing.
+4. **Custody and capture.** The action of a case on the organisation, or on the leader in person, reaches the leader with chance `custody.leader_arrest_bp` plus the agency's intel on the leader. Otherwise the leader is named, and held when the case reaches indictment. Once held (the `custody` effect): lobbying and sit-downs count `influence_bp`, and every holder's confidence target moves by `confidence_points`. A conviction calls PL-M6's `leader_lost(..., "capture")` and repoints the organisation's root to the successor. An acquittal or a dropped case releases the leader. With no successor the game ends: `advance_turn` records `SaveInfo.ended_turn` (it was left unset, and `GameOverError` read "turn None"). The aggressive reference player never promotes a lieutenant, so a capture ends its game (seed 5, year 8).
+5. **Intel is never shown**, not even as a band, in Explain or anywhere else. A band would tell the player that someone has flipped. A case's Explain shows base, heat, capability, counter, gone and responses, each by band.
+6. **The approach reads the member's true (hidden) loyalty.** The engine decides with hidden values (PL-0006 §4). The `balance.yaml` comment, which said "revealed loyalty midpoint", was corrected.
+7. **Expulsion's reveal draws on row 27 `informant`**, key `(person_id,)`, through `informant_gen`: one call site per stream. An expelled member draws nothing more that month. An expulsion is not counted as a council loss (follow-up).
+8. **A stage's end date is not served.** A case shows `stage_ends_soon` (the brief's "warned before it ends", `warn_months` ahead) and not `stage_until`, which would give away the hidden stage length.
+9. **Schema.** `agency_shock` carries a `seq` column so shocks load in the order they were applied. Raid pauses and interdictions share `enforcement_hold` (primary key `hold, target_id`). Migration `0011_agency` brings older saves forward with not-started meta rows, and the agency starts on their next month.
+10. **A warning view's terms are named `bands`**, because sim-core's `@view` refuses a field that repeats a hidden field of its source (`TargetRow.terms`). The API serves them as `terms`.
+11. **The leader is the player's leader after capture.** `actions.player_id` reads the organisation's root leader, so a successor plays on. PL-M6's council code still assumes `LEADER_ID` (follow-up).
+12. **Equivalence with `main`.** Seeds 1-3 were played for 120 empty months on `main` (`0466e9c`) and on this branch, with `agency.enabled: false` and `heat.feeds.informant_line_bp` back at 6,000. Every sub-state of `main` and the ledger balances had identical digests on all three seeds. Only the two new sub-states (agency, enforcement) differ, present and not started. The agency changes the game only through its phase, seizure odds, informants and feeds. Golden seeds 1-3 and the state cache were then re-recorded once (`CHANGELOG.md`).
+13. **Reference tables (seeds 1-10, 10 years).**
+
+**Cautious**
+
+| seed | case | inv. | raid | leader-level arrest | custody | captured | cases (10y) | furthest (10y) | flipped | stages reached | org heat by year |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | - | - | - | - | - | - | 0 | - | 0 |  | 8 10 12 13 13 14 14 15 14 11 |
+| 2 | - | - | - | - | - | - | 0 | - | 0 |  | 8 12 14 15 16 15 16 16 16 16 |
+| 3 | - | - | - | - | - | - | 0 | - | 0 |  | 7 10 11 12 14 13 13 10 9 9 |
+| 4 | - | - | - | - | - | - | 0 | - | 0 |  | 8 11 13 13 10 8 8 7 7 7 |
+| 5 | - | - | - | - | - | - | 0 | - | 0 |  | 8 11 13 14 15 14 15 15 15 15 |
+| 6 | - | - | - | - | - | - | 0 | - | 0 |  | 8 11 14 14 15 15 15 13 13 13 |
+| 7 | - | - | - | - | - | - | 0 | - | 0 |  | 6 10 11 13 14 14 12 13 13 11 |
+| 8 | - | - | - | - | - | - | 0 | - | 0 |  | 8 11 14 15 14 14 15 16 15 15 |
+| 9 | - | - | - | - | - | - | 0 | - | 0 |  | 7 11 13 15 16 15 13 10 8 7 |
+| 10 | - | - | - | - | - | - | 0 | - | 0 |  | 8 10 11 13 14 14 11 9 8 8 |
+
+**Aggressive**
+
+| seed | case | inv. | raid | leader-level arrest | custody | captured | cases (10y) | furthest (10y) | flipped | stages reached | org heat by year |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 2 | 3 | 7 | - | - | - | 22 | trial | 5 | acquitted 3, convicted 5, dropped 10, indictment 1, investigation 1, surveillance 2 | 12 18 24 23 24 35 34 35 22 19 |
+| 2 | 3 | 4 | - | - | - | - | 19 | trial | 8 | convicted 4, dropped 11, surveillance 4 | 9 14 27 29 30 29 31 30 36 35 |
+| 3 | 3 | 4 | 10 | - | - | - | 13 | trial | 2 | acquitted 1, convicted 2, dropped 5, indictment 1, investigation 2, surveillance 2 | 11 15 20 23 26 31 31 26 23 23 |
+| 4 | 4 | 5 | - | 8 | 8 | - | 18 | trial | 3 | acquitted 2, convicted 1, dropped 9, surveillance 5, trial 1 | 8 13 13 16 17 13 18 18 15 19 |
+| 5 | 3 | 4 | 6 | 8 | 8 | 8 | 11 | trial | 2 | acquitted 1, action 1, convicted 5, dropped 3, investigation 1 | 11 15 19 31 32 40 29 |
+| 6 | 2 | 3 | 7 | - | - | - | 22 | trial | 5 | acquitted 3, convicted 8, dropped 5, investigation 1, surveillance 5 | 10 17 25 35 36 36 41 37 36 39 |
+| 7 | 2 | 4 | 9 | - | - | - | 18 | trial | 5 | acquitted 2, convicted 5, dropped 6, surveillance 5 | 10 15 27 30 28 30 38 26 29 27 |
+| 8 | 2 | 3 | 5 | - | - | - | 19 | trial | 3 | acquitted 2, convicted 7, dropped 5, indictment 1, investigation 1, surveillance 3 | 9 13 18 30 32 33 31 33 28 28 |
+| 9 | 4 | 5 | - | - | - | - | 4 | trial | 0 | acquitted 1, convicted 2, surveillance 1 | 7 11 13 15 31 31 31 29 24 30 |
+| 10 | 2 | 3 | 7 | - | - | - | 20 | trial | 4 | acquitted 2, convicted 6, dropped 8, investigation 3, surveillance 1 | 10 12 15 27 32 30 33 26 24 13 |
+
+14. **A no-action producer can be captured.** PL-M5a's heat puts a no-action producer (a start lab and route) at organisation heat 42-45, which is high. Over 10 years the agency opens 0-9 cases on seeds 1-10. Smuggler, enforcer, accountant and fixer games with no action draw none. On 30 years, seeds 1-10 with the nightly campaign's backgrounds all reach 2035. On rarer seeds (property seed 877: an organisation case names the leader, who is held at indictment and convicted at turn 101) the game ends, because a no-action organisation has nobody of holder rank to succeed (PL-0007 §5, PL-M6). This follows the approved brief: named leaders are held at indictment. The member-bounds property test (`tests/property/test_members.py`) now plays to the end of the game (`play(..., to_the_end=True)`) and checks members as the game ended, with its invariants unchanged. Producer heat is PL-M5a's and is listed for PL-M10.
+15. **Arrests skip members serving notice.** PL-M1b's `lose_member` refuses a member on notice, though they count as staff, so a case could crash on one (`test_named_shipments_by_stage`). Arrests, a person case's action and the suspect actions take active employments only (`cases.arrestable`).
+16. **PL-M3c's flow tests** expected the flat seized share. Flow now loses the route's seized rate, so `test_flow_ships_loses_its_seizure_share_and_arrives_after_transit` and `test_cash_comes_home_as_its_own_shipment` read it from `seizure_rates`. The flat rate with the agency disabled is tested in `tests/unit/test_agency.py`.

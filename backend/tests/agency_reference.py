@@ -126,7 +126,8 @@ def play(make: Callable[[GameData, int], PureGame], seed: int, years: int) -> Re
         for e in members.employments:
             if e.entity_id == PLAYER_ORG_ID and e.end_reason == "arrested" and e.end_turn == turn:
                 p = members.person(e.person_id)
-                if p is not None and p.level in LEADER_LEVELS and r.first_leader_level_arrest is None:
+                lead = p is not None and p.level in LEADER_LEVELS
+                if lead and r.first_leader_level_arrest is None:
                     r.first_leader_level_arrest = year
         if state.turn % MONTHS_PER_YEAR == 0:
             r.org_heat.append(state.sub(Heat).org_bp // 100)
@@ -145,7 +146,11 @@ def main(years: int = 30, seeds: range = range(1, 11)) -> None:
     w = sys.stdout.write
     for label, make in (("cautious", CautiousGame), ("aggressive", AggressiveGame)):
         w(f"\n## {label}\n\n")
-        w("| seed | case | inv. | raid | leader-level arrest | custody | captured | cases (10y) | furthest (10y) | flipped | stages reached | org heat by year |\n")
+        cols = (
+            "seed", "case", "inv.", "raid", "leader-level arrest", "custody", "captured",
+            "cases (10y)", "furthest (10y)", "flipped", "stages reached", "org heat by year",
+        )  # fmt: skip
+        w("| " + " | ".join(cols) + " |\n")
         w("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n")
         for seed in seeds:
             r = play(make, seed, years)  # type: ignore[arg-type]
@@ -162,4 +167,5 @@ def main(years: int = 30, seeds: range = range(1, 11)) -> None:
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    main(int(args[0]) if args else 30, range(1, int(args[1]) + 1) if len(args) > 1 else range(1, 11))
+    years = int(args[0]) if args else 30
+    main(years, range(1, int(args[1]) + 1) if len(args) > 1 else range(1, 11))
