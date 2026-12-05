@@ -7,12 +7,19 @@ import { expect, test, type Page } from '@playwright/test';
 // the leader proposes a tribute rate, lobbies the holder and sees the prediction move; playing
 // December holds the meeting, and the minutes show in January.
 
+const SEED = 1; // the game's seed: its cell leader stays to December
 const MAX_MONTHS = 14; // a claim is held in about 5-12 months; the agenda opens each December
 
 /** Continue one month; return the new date once the header shows it. */
 async function next(page: Page): Promise<string> {
   const date = (await page.getByTestId('date').textContent()) ?? '';
+  // wait on the turn itself (its response), not a fixed time: a month takes longer as the game grows
+  const played = page.waitForResponse(
+    (r) => r.url().endsWith('/advance') && r.request().method() === 'POST',
+  );
   await page.getByRole('banner').getByRole('button', { name: 'Continue' }).click();
+  const res = await played;
+  expect(res.ok(), `advance: ${res.status()} ${await res.text()}`).toBe(true);
   await expect(page.getByTestId('date')).not.toHaveText(date);
   return (await page.getByTestId('date').textContent()) ?? '';
 }
@@ -27,11 +34,21 @@ test('council: appoint a holder, Explain, propose, lobby and read the minutes', 
   page,
 }) => {
   test.setTimeout(180_000);
-  await page.goto('/');
-  await page.getByRole('link', { name: 'New game' }).click();
-  await page.getByLabel('Organisation name').fill(`Council Test Org ${Date.now() % 1_000_000}`);
-  await page.getByLabel('Leader name').fill('Marta Ruiz');
-  await page.getByRole('button', { name: 'Break away' }).click();
+  // A fixed seed (PL-M5b fix): on a random one the cell leader deserts before the claim is
+  // held on about 4 seeds in 100, on `main` as on PL-M5b, leaving no lieutenant to appoint.
+  // Breaking away through the New game screen is m0.spec.ts's.
+  const slug = `council-${Date.now() % 1_000_000}`;
+  const made = await page.request.post('/api/saves', {
+    data: {
+      slug,
+      org_name: 'Council Test Org',
+      leader_name: 'Marta Ruiz',
+      background: 'smuggler',
+      seed: SEED,
+    },
+  });
+  expect(made.ok()).toBe(true);
+  await page.goto(`/game/${slug}`);
   await expect(page.getByTestId('date')).toHaveText('Jan 2006');
   await expect(page.getByTestId('council-next-meeting')).toHaveText('Next meeting Dec 2006');
 

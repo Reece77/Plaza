@@ -161,12 +161,22 @@ def open_save(save_dir: Path, slug: str) -> Path:
 
 def _keep_open(path: Path) -> None:
     """Read the save into memory once, at open (PL-M3a.1), unless this process already keeps
-    it as it is on disk. A save busy with a turn or an action is left to that writer."""
+    it as it is on disk. A save busy with a turn or an action is left to that writer.
+
+    PL-M5b: the read runs without the write lock, and only keeping it takes the lock, for as
+    long as a stamp check. Every API read opens the save, and a read holding the lock for a
+    whole cold read (after a checkpoint changes the file's stamp) made a turn or an action
+    arriving then fail with `save_busy` (409). The read is one SQLite read transaction, so it
+    is a consistent state; it is kept only if the file's stamp is the same before the read and
+    after it (no commit in between), and nothing is kept otherwise."""
+    if live.recall(path) is not None:
+        return
+    before = live.stamp(path)
+    with _sessions(path)() as session:
+        opened = live.read(session)
     try:
         with LOCKS.exclusive(path):
-            if live.recall(path) is None:
-                with _sessions(path)() as session:
-                    opened = live.read(session)
+            if live.recall(path) is None and live.stamp(path) == before:
                 live.remember(path, opened)
     except SaveBusyError:
         pass

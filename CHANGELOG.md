@@ -16,6 +16,8 @@ Golden snapshots and the state cache are regenerated only with a line here sayin
   - The state registry list gains `agency` and `enforcement`.
   - The member-bounds property test and PL-M3c's logistics reference stop when a game ends, its leader captured with no successor (brief decisions 14-16).
   - PL-M3c's named-shipment calibration and its e2e fixture run with the agency disabled (Reece's decision; brief decisions 17-18). The calibration's readings are `main`'s exactly.
+- **Fix after merge (`m6.spec.ts`, a turn refused as busy).** `main`'s first `e2e` failed: Continue got `409 save_busy`. The save layer's cache warm (`_keep_open`) read the whole save while holding the write lock, after a checkpoint had changed the file's stamp. It now reads without the lock and keeps the result only if the stamp is unchanged. `m6.spec.ts` and `m5a.spec.ts` wait on the turn's own response and require it to succeed (brief decision 19). No game change.
+- **Fix after merge (`m6.spec.ts`, a lieutenant who deserts).** On about 4 random seeds in 100, on `main` as here, the spec's cell leader deserts before the claim is held. The spec now creates its game with seed 1 through the API (brief decision 20). No game change.
 
 ## PL-M5a (heat)
 
