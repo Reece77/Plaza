@@ -53,6 +53,7 @@ describe('nav', () => {
       'markets',
       'books',
       'shipments',
+      'council', // PL-M6, appended eleventh after Shipments
     ]);
   });
 });

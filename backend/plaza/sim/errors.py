@@ -114,3 +114,17 @@ class LogisticsRuleError(SimError):
     that already works a site, cash on a method that cannot carry it (PL-M3c)."""
 
     code = "logistics_rule"
+
+
+class CouncilRuleError(SimError):
+    """A council action breaks a rule: a holder below lieutenant rank or already holding a
+    plaza, a plaza not held, a motion not open, a lobby already made, an action a plaza
+    holder may not take (PL-M6)."""
+
+    code = "council_rule"
+
+
+class MotionNotFoundError(NotFoundError):
+    """No council motion with that id (PL-M6)."""
+
+    code = "motion_not_found"

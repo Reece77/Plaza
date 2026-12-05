@@ -512,6 +512,88 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{slug}/council": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Council
+         * @description The council: members, the rule and mandate, the agenda with predicted ranges, past
+         *     meetings, challenges, splinters and the player's standing.
+         */
+        get: operations["getCouncil"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/council/explain/confidence/{person_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Explain Confidence
+         * @description A holder's confidence in the leader: last month's value, the step and shocks since
+         *     (they sum to it), with the target's terms.
+         */
+        get: operations["explainConfidence"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/council/explain/tribute/{plaza_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Explain Tribute
+         * @description A holder's last month: the plaza's tax, their share and the tribute.
+         */
+        get: operations["explainTribute"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/council/motions/{motion_id}/explain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Explain Motion
+         * @description An open motion's prediction: each seat's weight, terms and yes chance.
+         */
+        get: operations["explainMotion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/settings/llm": {
         parameters: {
             query?: never;
@@ -650,6 +732,18 @@ export interface components {
         ActionOut: {
             /** Messages */
             messages: string[];
+        };
+        /** AppointHolderIn */
+        AppointHolderIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "appoint_holder";
+            /** Plaza Id */
+            plaza_id: number;
+            /** Person Id */
+            person_id: number;
         };
         /** AppointSeatIn */
         AppointSeatIn: {
@@ -822,6 +916,40 @@ export interface components {
             /** Plaza Id */
             plaza_id: number;
         };
+        /** CastVoteIn */
+        CastVoteIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "cast_vote";
+            /** Motion Id */
+            motion_id: number;
+            /** Yes */
+            yes: boolean;
+        };
+        /** ChallengeOut */
+        ChallengeOut: {
+            /** Id */
+            id: number;
+            /** Challenger Id */
+            challenger_id: number;
+            /** Challenger Name */
+            challenger_name: string;
+            /** Plaza Name */
+            plaza_name: string;
+            /** Opened Label */
+            opened_label: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "survived" | "deposed" | "split";
+            /** Resolved Label */
+            resolved_label: string | null;
+            /** Motion Id */
+            motion_id: number;
+        };
         /** ChangeRoleIn */
         ChangeRoleIn: {
             /**
@@ -843,6 +971,13 @@ export interface components {
             kind: "check";
             /** Candidate Id */
             candidate_id: number;
+        };
+        /** ChoiceOut */
+        ChoiceOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
         };
         /** ClosePlanIn */
         ClosePlanIn: {
@@ -916,6 +1051,170 @@ export interface components {
             crew_name: string | null;
             /** Value Cents */
             value_cents: number;
+        };
+        /** CouncilExplainLineOut */
+        CouncilExplainLineOut: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: number;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "points" | "cents" | "bp" | "weight" | "count";
+        };
+        /** CouncilExplainOut */
+        CouncilExplainOut: {
+            /** Subject */
+            subject: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "confidence" | "tribute" | "motion";
+            /** Total */
+            total: number;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "points" | "cents" | "bp" | "weight" | "count";
+            /**
+             * How
+             * @enum {string}
+             */
+            how: "add" | "none";
+            /** Lines */
+            lines: components["schemas"]["CouncilExplainLineOut"][];
+            /** Notes */
+            notes: components["schemas"]["CouncilExplainLineOut"][];
+        };
+        /** CouncilMemberOut */
+        CouncilMemberOut: {
+            /** Person Id */
+            person_id: number;
+            /** Name */
+            name: string;
+            /** Plaza Id */
+            plaza_id: number;
+            /** Plaza Name */
+            plaza_name: string;
+            /** Since Label */
+            since_label: string;
+            /** Seated */
+            seated: boolean;
+            /** Is Player */
+            is_player: boolean;
+            /** Weight */
+            weight: number;
+            /** Confidence */
+            confidence: number | null;
+            /** Trend */
+            trend: number;
+            /** Share 12 Cents */
+            share_12_cents: number;
+            /** Expected 12 Cents */
+            expected_12_cents: number;
+            /** Months Counted */
+            months_counted: number;
+            /** Earnings Cents */
+            earnings_cents: number;
+            /** Share Cents */
+            share_cents: number;
+            /** Tribute Cents */
+            tribute_cents: number;
+        };
+        /** CouncilOut */
+        CouncilOut: {
+            /** Date Label */
+            date_label: string;
+            /**
+             * Standing
+             * @enum {string}
+             */
+            standing: "leader" | "holder";
+            /** Leader Id */
+            leader_id: number;
+            /** Leader Name */
+            leader_name: string;
+            /** Rate Bp */
+            rate_bp: number;
+            /** Rate Set Label */
+            rate_set_label: string | null;
+            /** Min Rate Bp */
+            min_rate_bp: number;
+            /** Max Rate Bp */
+            max_rate_bp: number;
+            /** Step Bp */
+            step_bp: number;
+            /** Mandate */
+            mandate: number;
+            /** Max Mandate */
+            max_mandate: number;
+            /** Claims This Year */
+            claims_this_year: number;
+            /** Max Seats */
+            max_seats: number;
+            /** Seats Filled */
+            seats_filled: number;
+            /** Mean Confidence */
+            mean_confidence: number | null;
+            /** Months Low */
+            months_low: number;
+            /** Low Months */
+            low_months: number;
+            /** Low Line */
+            low_line: number;
+            /** Purse Cents */
+            purse_cents: number;
+            /** Sitdowns Left */
+            sitdowns_left: number;
+            /** Payment Cents */
+            payment_cents: number;
+            /** Agenda Month */
+            agenda_month: number;
+            /** Meeting Month */
+            meeting_month: number;
+            /** Members */
+            members: components["schemas"]["CouncilMemberOut"][];
+            /** Agenda */
+            agenda: components["schemas"]["MotionOut"][];
+            /** Past */
+            past: components["schemas"]["MotionOut"][];
+            /** Challenges */
+            challenges: components["schemas"]["ChallengeOut"][];
+            /** Splinters */
+            splinters: components["schemas"]["SplinterOut"][];
+            /** Appointable Plazas */
+            appointable_plazas: components["schemas"]["ChoiceOut"][];
+            /** Eligible Holders */
+            eligible_holders: components["schemas"]["ChoiceOut"][];
+            /** Penalised Plaza Ids */
+            penalised_plaza_ids: number[];
+            /** Game Over */
+            game_over: string;
+        };
+        /** CouncilSeatOut */
+        CouncilSeatOut: {
+            /** Person Id */
+            person_id: number;
+            /** Name */
+            name: string;
+            /** Weight */
+            weight: number;
+            /** Confidence */
+            confidence: number;
+            /** Paid */
+            paid: boolean;
+            /** Sitdown */
+            sitdown: boolean;
+            /** Fixed */
+            fixed: number;
+            /** Vote */
+            vote: number;
+            /** Chance Bp */
+            chance_bp: number;
         };
         /** CourtRecordOut */
         CourtRecordOut: {
@@ -1284,6 +1583,23 @@ export interface components {
             /** Last Missed */
             last_missed: boolean;
         };
+        /** LobbyIn */
+        LobbyIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "lobby";
+            /** Motion Id */
+            motion_id: number;
+            /** Person Id */
+            person_id: number;
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "payment" | "sitdown";
+        };
         /** MakeOfferIn */
         MakeOfferIn: {
             /**
@@ -1375,6 +1691,14 @@ export interface components {
             site_ids: number[];
             /** Fronts */
             fronts: string[];
+            /** Holder Id */
+            holder_id: number | null;
+            /** Holder Name */
+            holder_name: string | null;
+            /** No Holder Penalty */
+            no_holder_penalty: boolean;
+            /** Splinter Name */
+            splinter_name: string | null;
             /** Can Claim */
             can_claim: boolean;
             /** Months To Held Lo */
@@ -1562,6 +1886,47 @@ export interface components {
             leader_age_max: number;
             /** Leader Age Default */
             leader_age_default: number;
+        };
+        /** MotionOut */
+        MotionOut: {
+            /** Id */
+            id: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "tribute" | "expansion" | "remove_leader";
+            /** Opened Label */
+            opened_label: string;
+            /** Proposal */
+            proposal: number;
+            /** Standing */
+            standing: number;
+            /** Threshold Bp */
+            threshold_bp: number;
+            /** Subject Id */
+            subject_id: number;
+            /** Subject Name */
+            subject_name: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "passed" | "failed";
+            /** Yes Weight */
+            yes_weight: number;
+            /** No Weight */
+            no_weight: number;
+            /** Resolved Label */
+            resolved_label: string | null;
+            /** Low Bp */
+            low_bp: number;
+            /** High Bp */
+            high_bp: number;
+            /** Pass Bp */
+            pass_bp: number;
+            /** Seats */
+            seats: components["schemas"]["CouncilSeatOut"][];
         };
         /** MoveMemberIn */
         MoveMemberIn: {
@@ -1910,6 +2275,18 @@ export interface components {
             /** Person Id */
             person_id: number;
         };
+        /** ProposeIn */
+        ProposeIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "propose";
+            /** Motion Id */
+            motion_id: number;
+            /** Value */
+            value: number;
+        };
         /** RangeOut */
         RangeOut: {
             /** Key */
@@ -2019,6 +2396,16 @@ export interface components {
              * @enum {string}
              */
             kind: "release_plaza";
+            /** Plaza Id */
+            plaza_id: number;
+        };
+        /** RemoveHolderIn */
+        RemoveHolderIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "remove_holder";
             /** Plaza Id */
             plaza_id: number;
         };
@@ -2573,6 +2960,21 @@ export interface components {
             /** Home Plaza Id */
             home_plaza_id: number;
         };
+        /** SplinterOut */
+        SplinterOut: {
+            /** Id */
+            id: number;
+            /** Leader Name */
+            leader_name: string;
+            /** Plaza Id */
+            plaza_id: number;
+            /** Plaza Name */
+            plaza_name: string;
+            /** Members */
+            members: number;
+            /** Split Label */
+            split_label: string;
+        };
         /** StateOut */
         StateOut: {
             /** Slug */
@@ -2625,11 +3027,24 @@ export interface components {
             capacity_used_bp: number;
             /** Debt Cents */
             debt_cents: number;
+            /** Council Seats */
+            council_seats: number;
+            /** Mean Confidence */
+            mean_confidence: number | null;
+            /** Months Low */
+            months_low: number;
+            /** Next Meeting Label */
+            next_meeting_label: string;
+            /**
+             * Standing
+             * @enum {string}
+             */
+            standing: "leader" | "holder";
             /**
              * Status
              * @enum {string}
              */
-            status: "active" | "campaign_complete";
+            status: "active" | "campaign_complete" | "game_over";
         };
         /** SupplierOut */
         SupplierOut: {
@@ -4409,6 +4824,241 @@ export interface operations {
             };
         };
     };
+    getCouncil: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CouncilOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explainConfidence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                person_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CouncilExplainOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explainTribute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                plaza_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CouncilExplainOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explainMotion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                motion_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CouncilExplainOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     getLlmSettings: {
         parameters: {
             query?: never;
@@ -4651,7 +5301,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"] | components["schemas"]["OpenSiteIn"] | components["schemas"]["UpgradeSiteIn"] | components["schemas"]["CloseSiteIn"] | components["schemas"]["AssignSiteCrewIn"] | components["schemas"]["SetSitePlanIn"] | components["schemas"]["SetSellCapIn"] | components["schemas"]["BuyFrontIn"] | components["schemas"]["SellFrontIn"] | components["schemas"]["SetLaunderingIn"] | components["schemas"]["PayLeaderIn"] | components["schemas"]["PayBackIn"] | components["schemas"]["BorrowIn"] | components["schemas"]["RepayIn"] | components["schemas"]["OpenRouteIn"] | components["schemas"]["CloseRouteIn"] | components["schemas"]["AssignRouteCrewIn"] | components["schemas"]["SetRouteLoadIn"] | components["schemas"]["SetRouteCashIn"];
+                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"] | components["schemas"]["OpenSiteIn"] | components["schemas"]["UpgradeSiteIn"] | components["schemas"]["CloseSiteIn"] | components["schemas"]["AssignSiteCrewIn"] | components["schemas"]["SetSitePlanIn"] | components["schemas"]["SetSellCapIn"] | components["schemas"]["BuyFrontIn"] | components["schemas"]["SellFrontIn"] | components["schemas"]["SetLaunderingIn"] | components["schemas"]["PayLeaderIn"] | components["schemas"]["PayBackIn"] | components["schemas"]["BorrowIn"] | components["schemas"]["RepayIn"] | components["schemas"]["OpenRouteIn"] | components["schemas"]["CloseRouteIn"] | components["schemas"]["AssignRouteCrewIn"] | components["schemas"]["SetRouteLoadIn"] | components["schemas"]["SetRouteCashIn"] | components["schemas"]["AppointHolderIn"] | components["schemas"]["RemoveHolderIn"] | components["schemas"]["ProposeIn"] | components["schemas"]["LobbyIn"] | components["schemas"]["CastVoteIn"];
             };
         };
         responses: {

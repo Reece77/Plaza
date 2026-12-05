@@ -30,6 +30,7 @@ from sqlalchemy import Table, and_, bindparam, delete, insert, select, update
 from sqlalchemy.orm import Session
 
 from plaza.db.books_io import meta_row
+from plaza.db.council_io import meta_row as council_meta_row
 from plaza.db.logistics_io import meta_row as logistics_meta_row
 from plaza.db.logistics_io import route_row
 from plaza.db.members_io import ATTR_SETS
@@ -38,16 +39,22 @@ from plaza.db.models import (
     CandidateRow,
     CellLevelRow,
     ConsignmentRow,
+    CouncilChallengeRow,
+    CouncilMetaRow,
+    CouncilMotionRow,
     CourtRecordRow,
     EmploymentRow,
     EntityLeadershipRow,
     FinancierRow,
+    FormerHolderRow,
     FrontRow,
     HiringPlanRow,
+    HolderMonthRow,
     LoanRow,
     LogisticsMetaRow,
     MarketMonthRow,
     MarketStockRow,
+    MotionSeatRow,
     OfferRow,
     OpenRouteRow,
     OrgCountersRow,
@@ -61,6 +68,7 @@ from plaza.db.models import (
     PersonRow,
     PersonStateRow,
     PlazaAssignmentRow,
+    PlazaHolderRow,
     PlazaHoldRow,
     RevealRecordRow,
     RevealStateRow,
@@ -72,15 +80,18 @@ from plaza.db.models import (
     SellCapRow,
     ShipmentResultRow,
     SiteRow,
+    SplinterRow,
     SponsorRow,
     StockRow,
     SupplierRow,
     SupplyMetaRow,
     TerritoryRow,
+    WorkPlazaRow,
 )
 from plaza.db.supply_io import SUPPLY_META_ID
 from plaza.db.territory_io import TERRITORY_ID
 from plaza.sim.books_state import Books
+from plaza.sim.council_state import Council
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.recruitment import Recruitment
@@ -142,6 +153,15 @@ _MODELS: Final[tuple[Any, ...]] = (
     ConsignmentRow,
     ShipmentResultRow,
     MarketStockRow,
+    CouncilMetaRow,  # PL-M6
+    PlazaHolderRow,
+    HolderMonthRow,
+    CouncilMotionRow,
+    MotionSeatRow,
+    CouncilChallengeRow,
+    SplinterRow,
+    WorkPlazaRow,
+    FormerHolderRow,
 )
 TABLES: Final[tuple[Table, ...]] = tuple(m.__table__ for m in _MODELS)
 _BY_NAME: Final = {t.name: t for t in TABLES}
@@ -335,6 +355,10 @@ def _logistics(s: CoreState) -> Logistics:
     return s.sub(Logistics)
 
 
+def _council(s: CoreState) -> Council:
+    return s.sub(Council)
+
+
 def _site(_key: Key, site: Any) -> Encoded:
     """As `supply_io._site_row`."""
     row = asdict(site)
@@ -500,6 +524,38 @@ SECTIONS: Final[tuple[Section, ...]] = (
         "market_stock",
         lambda s: _logistics(s).market_stock,
         lambda x: (x.market_id, x.product),
+    ),
+    # PL-M6's council tables, as `council_io.write_council` writes them
+    Section(
+        "council_meta",
+        lambda s: (((), _council(s)),),
+        lambda _k, c: {"council_meta": [council_meta_row(c)]},
+        {"council_meta": _whole},
+    ),
+    _items("plaza_holders", "plaza_holder", lambda s: _council(s).holders, lambda x: (x.plaza_id,)),
+    _items(
+        "holder_months",
+        "holder_month",
+        lambda s: _council(s).months,
+        lambda x: (x.person_id, x.turn),
+    ),
+    _items("council_motions", "council_motion", lambda s: _council(s).motions, lambda x: (x.id,)),
+    _items(
+        "motion_seats",
+        "motion_seat",
+        lambda s: _council(s).motion_seats,
+        lambda x: (x.motion_id, x.person_id),
+    ),
+    _items(
+        "council_challenges",
+        "council_challenge",
+        lambda s: _council(s).challenges,
+        lambda x: (x.id,),
+    ),
+    _items("splinters", "splinter", lambda s: _council(s).splinters, lambda x: (x.id,)),
+    _items("work_plazas", "work_plaza", lambda s: _council(s).work, lambda x: (x.person_id,)),
+    _items(
+        "former_holders", "former_holder", lambda s: _council(s).former, lambda x: (x.person_id,)
     ),
 )
 

@@ -26,6 +26,7 @@ import { useMemo, useState, type KeyboardEvent } from 'react';
 import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { RoutePanel } from '../components/RoutePanel';
+import { PlazaHolder } from '../components/PlazaHolder';
 import { LoadError, Loading } from '../core/components/ScreenState';
 import { formatMoney } from '../core/lib/format';
 import {
@@ -66,7 +67,8 @@ const helper = createColumnHelper<GameTableFeatures, MapPlaza>();
 const points = (bp: number | null | undefined) => (bp == null ? '—' : String(Math.round(bp / 100)));
 
 function holderLabel(p: MapPlaza): string {
-  if (p.holder === 'unaligned') return 'Unaligned';
+  if (p.holder === 'unaligned')
+    return p.splinter_name ? `Splinter (${p.splinter_name})` : 'Unaligned';
   if (p.claim) return 'Your claim';
   return p.contested ? 'Yours, contested' : 'Yours';
 }
@@ -323,6 +325,7 @@ function PlazaPanel({
       >
         {holderLabel(plaza)}
       </Text>
+      {ours && <PlazaHolder slug={slug} plaza={plaza} />}
       {ours && (
         <Stack gap={2}>
           <Group justify="space-between">
@@ -404,8 +407,10 @@ function PlazaPanel({
         </Group>
       )}
       {!ours && !plaza.can_claim && (
-        <Text size="xs" c="dimmed">
-          A claim needs a plaza you hold next to it.
+        <Text size="xs" c="dimmed" data-testid="claim-refusal">
+          {plaza.splinter_name
+            ? `Held by ${plaza.splinter_name}'s splinter crew; no claim until it is dealt with.`
+            : 'A claim needs a plaza you hold next to it.'}
         </Text>
       )}
       {ours && (

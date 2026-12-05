@@ -19,6 +19,7 @@ from simcore.state import CoreState, SaveMeta
 
 from plaza.sim.books import DIRTY, DIRTY_CASH, DIRTY_EQUITY, check_declared
 from plaza.sim.books_month import start_books
+from plaza.sim.council import start_council
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import (
     UnknownBackgroundError,
@@ -104,6 +105,7 @@ def new_game(
     # PL-M4: the financiers and the Accountant's front (Reece's decisions 4 and 8)
     state = state.with_sub(start_books(state, rng_factory(meta.master_seed), data))
     state = state.with_sub(start_logistics(data, meta.start_turn))  # PL-M3c: the start route
+    state = state.with_sub(start_council(state, data))  # PL-M6: the 20% rule and the mandate
     stake = LedgerEntry.transfer(
         turn=meta.start_turn,
         entity_id=PLAYER_ORG_ID,

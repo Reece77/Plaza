@@ -19,6 +19,7 @@ from sqlalchemy import select
 
 from plaza import loader
 from plaza.api import books_routes as books
+from plaza.api import council_routes as council
 from plaza.api import logistics_routes as lg
 from plaza.api import org_routes as org
 from plaza.api import supply_routes as sup
@@ -241,7 +242,12 @@ type ActionIn = Annotated[
     | lg.CloseRouteIn
     | lg.AssignRouteCrewIn
     | lg.SetRouteLoadIn
-    | lg.SetRouteCashIn,
+    | lg.SetRouteCashIn
+    | council.AppointHolderIn  # PL-M6: the council
+    | council.RemoveHolderIn
+    | council.ProposeIn
+    | council.LobbyIn
+    | council.CastVoteIn,
     Field(discriminator="kind"),
 ]
 
@@ -261,6 +267,8 @@ def _action(body: Any) -> act.Action:
         return books.to_action(body)
     if isinstance(body, lg.LOGISTICS_BODIES):  # PL-M3c
         return lg.to_action(body)
+    if isinstance(body, council.COUNCIL_BODIES):  # PL-M6
+        return council.to_action(body)
     fields = body.model_dump(exclude={"kind"})
     match body.kind:
         case "open_search":
@@ -284,7 +292,14 @@ def _action(body: Any) -> act.Action:
 
 
 def render(template: str | None, params: dict[str, Any]) -> str | None:
-    every = TEMPLATES | terr.TEMPLATES | sup.TEMPLATES | books.TEMPLATES | lg.TEMPLATES
+    every = (
+        TEMPLATES
+        | terr.TEMPLATES
+        | sup.TEMPLATES
+        | books.TEMPLATES
+        | lg.TEMPLATES
+        | council.TEMPLATES
+    )
     text = None if template is None else every.get(template)
     if text is None:
         return None

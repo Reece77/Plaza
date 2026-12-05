@@ -2,6 +2,17 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
+## PL-M6 (the council)
+
+- **The council (sub-tasks 1-13)** on sim-core v0.5.0, unchanged:
+  - **Data:** the `council` balance section (every value a placeholder tagged A), and the dirty accounts `D5450_holders_share`, `D5460_council_payments` and `D1400_holder_purse`.
+  - **State, actions and phase:** the `council` sub-state; plaza holders appointed and removed by the player; at most nine seats by trailing earnings; tribute kept inside the dirty book; monthly confidence by PT-0007's rule, with heat as a zero hook for PL-M5. The November agenda and December's weighted vote, with predicted ranges, proposals and lobbying, use row 32 `council_vote`, keyed (motion, member). Deposition ends in survival, deposition (the player plays on as holder of the home plaza) or a split held as an unaligned splinter (the `council` alias of row 17). `leader_lost` is a succession hook with no caller. The control penalty applies beyond two plazas run directly.
+  - **Views, persistence and API:** the council KPIs; Explain for confidence, tribute and each motion; schema v9 (`0009_council`, on PL-M3c's `0008_logistics`, bringing older saves forward without a draw); the Council API.
+  - **Front end:** the Council screen, the Overview card, the Territory panel's holder controls, the Person line, and e2e `m6.spec.ts`.
+- **Golden snapshots (seeds 1-3) and the state cache re-recorded.** The council sub-state joins the state and its seven KPIs enter every snapshot; the golden games appoint no holder, so the council phase posts nothing.
+  - **Check before re-recording.** Seeds 1-3 were played for 120 months on `main` (`ee72451`) and on this branch. Every other sub-state (books, cell levels, leadership, members, org, organisation, recruitment, save, supply, territory), every non-zero ledger balance and every log line outside the council's were identical. Re-recorded again after merging PL-M3c (`main` at `7d31673`): over the golden seeds 1-3 to month 360, every sub-state but the new `council` (logistics included), every balance and every earlier KPI match `main`'s snapshots exactly; the council's seven KPIs are the only additions. The state cache's 18 digests change for the same reason.
+  - **Why nothing else moves.** The phase draws only on its own streams, and only when a vote or a split is due, which needs a holder.
+- Negative zero: a confidence term of -0.0 equals 0.0, but its encoding differs from the 0.0 a save reads back, so the kept state's digest differed from the save's. Every stored council term is normalised (`unsigned_zero`); `test_no_stored_term_is_a_negative_zero` keeps it so.
 ## PL-M3c (logistics)
 
 - Logistics on sim-core v0.5.0 (taken with PL-M4's merge; no core change of its own):

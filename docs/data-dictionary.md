@@ -647,6 +647,131 @@ Every named shipment once resolved (the fixture list, kept whole).
 | lots | bigint | Lots that have arrived and not sold (no row at 0) |
 | quality_bp | integer | Their mean quality, weighted by lots |
 
+## Schema v9 (migration 0009, PL-M6): the council
+
+Current state. The mapper (`plaza.db.council_io`) writes only rows that change. The migration brings a save made at v8 forward without a draw: it writes a `council_meta` row that has not started, with no holders; the first council phase or council action starts it with the balance's tribute rule and mandate. Confidences are floats in 0-100 (sim-core's governing body); amounts are integer cents; rates are basis points. `-1` in a turn column means "not yet", and `-1` in a vote column means "not given".
+
+### council_meta
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Always 1 |
+| started | boolean | Whether the council has been started with the balance's rule |
+| rate_bp | integer | The tribute rule: the organisation's share of a held plaza's earnings |
+| rate_set_turn | integer | The month the rule was last set by a council vote |
+| mandate | integer | Plazas the council has approved claiming this year |
+| mandate_year | integer | The year the mandate applies to |
+| claims_year | integer | The year `claims` counts |
+| claims | integer | Plazas claimed this year |
+| months_low | integer | Months in a row with mean confidence under the low mark |
+| standing | string | The player's standing: `leader` or `holder` (deposed) |
+| leader_id | integer | The council's leader: the player, or the challenger who deposed them |
+| purse_cents | bigint | The deposed player's share as a holder (`D1400_holder_purse`) |
+| sitdowns_used | integer | Sit-downs used before this meeting |
+| next_motion_id | integer | The id the next motion takes |
+| next_challenge_id | integer | The id the next challenge takes |
+| next_splinter_id | integer | The id the next splinter takes |
+| game_over | string | Empty, or `no_successor` when succession found nobody |
+
+### plaza_holder
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| plaza_id | integer, key | The plaza held |
+| person_id | integer | The member who holds it |
+| since_turn | integer | The month they were appointed |
+| confidence | float | Their confidence in the leader, 0-100 |
+| seated | boolean | Whether they hold one of the council's seats |
+| weight | integer | Their vote's weight, fixed at the last full reseat |
+| last_turn | integer | The month of the last monthly step |
+| last_before, last_target, last_after | float | That step's confidence before, its target, and after |
+| t_earnings, t_fairness, t_losses, t_relationship, t_appointed, t_heat, t_background | float | The target's terms (the Explain lines); `t_heat` is 0 until PL-M5 |
+| share_12_cents | bigint | The holder's share over the months counted (up to 12) |
+| expected_12_cents | bigint | The expected share over the same months |
+| months_counted | integer | Months counted (up to 12) |
+| lost_12 | integer | Members working the plaza lost in 12 months |
+| owed | integer | Members working the plaza owed pay |
+| loyalty_lo, loyalty_hi | integer | The holder's loyalty as revealed to the player (1-20) |
+| earnings_cents, share_cents, tribute_cents | bigint | The last month's plaza earnings, the holder's share and the tribute |
+| rate_bp | integer | The rule that month |
+
+### holder_month
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| person_id | integer, key | The holder |
+| turn | integer, key | The month |
+| plaza_id | integer | The plaza held that month |
+| earnings_cents | bigint | The plaza's earnings |
+| share_cents | bigint | The share the holder kept (`D5450_holders_share`) |
+| lost | integer | Members working the plaza lost that month |
+
+### council_motion
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Motion id |
+| kind | string | `tribute`, `expansion` or `remove_leader` |
+| opened_turn | integer | The month it was put on the agenda |
+| proposal | integer | The proposed value (a rate in bp, or plazas to claim) |
+| standing | integer | The value that holds if it fails |
+| threshold_bp | integer | The share of weight needed to pass |
+| subject_id | integer | The challenger, for a removal motion; otherwise 0 |
+| status | string | `open`, `passed` or `failed` |
+| yes_weight, no_weight | integer | The weighted tally |
+| resolved_turn | integer | The month it was decided |
+
+### motion_seat
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| motion_id | integer, key | The motion |
+| person_id | integer, key | The seat's holder |
+| weight | integer | The seat's weight when the motion opened |
+| paid | boolean | Whether the leader paid them (`D5460_council_payments`) |
+| sitdown | boolean | Whether the leader sat down with them |
+| fixed | integer | A vote given in advance (1 yes, 0 no, -1 none): the player's own as a holder |
+| vote | integer | The vote cast (1 yes, 0 no, -1 not yet) |
+| noise | float | The ballot's draw (stream `council_vote`) |
+
+### council_challenge
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Challenge id |
+| challenger_id | integer | The holder who challenges the leader |
+| plaza_id | integer | Their plaza |
+| opened_turn | integer | The month it was raised |
+| motion_id | integer | Its removal motion |
+| status | string | `open`, `survived`, `deposed` or `split` |
+| resolved_turn | integer | The month it was decided |
+| split_chance_bp | integer | The chance the crew split away when the challenge failed |
+
+### splinter
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Splinter id |
+| leader_id | integer | The challenger who led the crew away |
+| plaza_id | integer | The plaza they took; it cannot be claimed until PL-M7 |
+| members | integer | Members who left with them |
+| split_turn | integer | The month they split |
+| challenge_id | integer | The challenge that caused it |
+
+### work_plaza
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| person_id | integer, key | A member |
+| plaza_id | integer | The plaza they worked at the last council phase (a loss counts against its holder) |
+
+### former_holder
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| person_id | integer, key | A member removed from a plaza |
+| confidence | float | The confidence a later appointment starts from |
+
 ## alembic_version
 
 Alembic's own table: the save's schema revision.

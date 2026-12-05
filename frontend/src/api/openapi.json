@@ -1966,6 +1966,313 @@
         }
       }
     },
+    "/api/saves/{slug}/council": {
+      "get": {
+        "summary": "Get Council",
+        "description": "The council: members, the rule and mandate, the agenda with predicted ranges, past\nmeetings, challenges, splinters and the player's standing.",
+        "operationId": "getCouncil",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CouncilOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/council/explain/confidence/{person_id}": {
+      "get": {
+        "summary": "Get Explain Confidence",
+        "description": "A holder's confidence in the leader: last month's value, the step and shocks since\n(they sum to it), with the target's terms.",
+        "operationId": "explainConfidence",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "person_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Person Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CouncilExplainOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/council/explain/tribute/{plaza_id}": {
+      "get": {
+        "summary": "Get Explain Tribute",
+        "description": "A holder's last month: the plaza's tax, their share and the tribute.",
+        "operationId": "explainTribute",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "plaza_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Plaza Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CouncilExplainOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/council/motions/{motion_id}/explain": {
+      "get": {
+        "summary": "Get Explain Motion",
+        "description": "An open motion's prediction: each seat's weight, terms and yes chance.",
+        "operationId": "explainMotion",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "motion_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Motion Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CouncilExplainOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/llm": {
       "get": {
         "summary": "Get Llm",
@@ -2407,6 +2714,21 @@
                   },
                   {
                     "$ref": "#/components/schemas/SetRouteCashIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AppointHolderIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RemoveHolderIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ProposeIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/LobbyIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CastVoteIn"
                   }
                 ],
                 "discriminator": {
@@ -2454,7 +2776,12 @@
                     "close_route": "#/components/schemas/CloseRouteIn",
                     "assign_route_crew": "#/components/schemas/AssignRouteCrewIn",
                     "set_route_load": "#/components/schemas/SetRouteLoadIn",
-                    "set_route_cash": "#/components/schemas/SetRouteCashIn"
+                    "set_route_cash": "#/components/schemas/SetRouteCashIn",
+                    "appoint_holder": "#/components/schemas/AppointHolderIn",
+                    "remove_holder": "#/components/schemas/RemoveHolderIn",
+                    "propose": "#/components/schemas/ProposeIn",
+                    "lobby": "#/components/schemas/LobbyIn",
+                    "cast_vote": "#/components/schemas/CastVoteIn"
                   }
                 },
                 "title": "Body"
@@ -2626,6 +2953,30 @@
           "messages"
         ],
         "title": "ActionOut"
+      },
+      "AppointHolderIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "appoint_holder",
+            "title": "Kind"
+          },
+          "plaza_id": {
+            "type": "integer",
+            "title": "Plaza Id"
+          },
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "plaza_id",
+          "person_id"
+        ],
+        "title": "AppointHolderIn"
       },
       "AppointSeatIn": {
         "properties": {
@@ -3070,6 +3421,91 @@
         ],
         "title": "BuyFrontIn"
       },
+      "CastVoteIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "cast_vote",
+            "title": "Kind"
+          },
+          "motion_id": {
+            "type": "integer",
+            "title": "Motion Id"
+          },
+          "yes": {
+            "type": "boolean",
+            "title": "Yes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "motion_id",
+          "yes"
+        ],
+        "title": "CastVoteIn"
+      },
+      "ChallengeOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "challenger_id": {
+            "type": "integer",
+            "title": "Challenger Id"
+          },
+          "challenger_name": {
+            "type": "string",
+            "title": "Challenger Name"
+          },
+          "plaza_name": {
+            "type": "string",
+            "title": "Plaza Name"
+          },
+          "opened_label": {
+            "type": "string",
+            "title": "Opened Label"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "survived",
+              "deposed",
+              "split"
+            ],
+            "title": "Status"
+          },
+          "resolved_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved Label"
+          },
+          "motion_id": {
+            "type": "integer",
+            "title": "Motion Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "challenger_id",
+          "challenger_name",
+          "plaza_name",
+          "opened_label",
+          "status",
+          "resolved_label",
+          "motion_id"
+        ],
+        "title": "ChallengeOut"
+      },
       "ChangeRoleIn": {
         "properties": {
           "kind": {
@@ -3112,6 +3548,24 @@
           "candidate_id"
         ],
         "title": "CheckIn"
+      },
+      "ChoiceOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "ChoiceOut"
       },
       "ClosePlanIn": {
         "properties": {
@@ -3278,6 +3732,459 @@
           "value_cents"
         ],
         "title": "ConsignmentOut"
+      },
+      "CouncilExplainLineOut": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "points",
+              "cents",
+              "bp",
+              "weight",
+              "count"
+            ],
+            "title": "Unit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "value",
+          "unit"
+        ],
+        "title": "CouncilExplainLineOut"
+      },
+      "CouncilExplainOut": {
+        "properties": {
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "confidence",
+              "tribute",
+              "motion"
+            ],
+            "title": "Kind"
+          },
+          "total": {
+            "type": "number",
+            "title": "Total"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "points",
+              "cents",
+              "bp",
+              "weight",
+              "count"
+            ],
+            "title": "Unit"
+          },
+          "how": {
+            "type": "string",
+            "enum": [
+              "add",
+              "none"
+            ],
+            "title": "How"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/CouncilExplainLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/CouncilExplainLineOut"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "subject",
+          "kind",
+          "total",
+          "unit",
+          "how",
+          "lines",
+          "notes"
+        ],
+        "title": "CouncilExplainOut"
+      },
+      "CouncilMemberOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "plaza_id": {
+            "type": "integer",
+            "title": "Plaza Id"
+          },
+          "plaza_name": {
+            "type": "string",
+            "title": "Plaza Name"
+          },
+          "since_label": {
+            "type": "string",
+            "title": "Since Label"
+          },
+          "seated": {
+            "type": "boolean",
+            "title": "Seated"
+          },
+          "is_player": {
+            "type": "boolean",
+            "title": "Is Player"
+          },
+          "weight": {
+            "type": "integer",
+            "title": "Weight"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "trend": {
+            "type": "number",
+            "title": "Trend"
+          },
+          "share_12_cents": {
+            "type": "integer",
+            "title": "Share 12 Cents"
+          },
+          "expected_12_cents": {
+            "type": "integer",
+            "title": "Expected 12 Cents"
+          },
+          "months_counted": {
+            "type": "integer",
+            "title": "Months Counted"
+          },
+          "earnings_cents": {
+            "type": "integer",
+            "title": "Earnings Cents"
+          },
+          "share_cents": {
+            "type": "integer",
+            "title": "Share Cents"
+          },
+          "tribute_cents": {
+            "type": "integer",
+            "title": "Tribute Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "name",
+          "plaza_id",
+          "plaza_name",
+          "since_label",
+          "seated",
+          "is_player",
+          "weight",
+          "confidence",
+          "trend",
+          "share_12_cents",
+          "expected_12_cents",
+          "months_counted",
+          "earnings_cents",
+          "share_cents",
+          "tribute_cents"
+        ],
+        "title": "CouncilMemberOut"
+      },
+      "CouncilOut": {
+        "properties": {
+          "date_label": {
+            "type": "string",
+            "title": "Date Label"
+          },
+          "standing": {
+            "type": "string",
+            "enum": [
+              "leader",
+              "holder"
+            ],
+            "title": "Standing"
+          },
+          "leader_id": {
+            "type": "integer",
+            "title": "Leader Id"
+          },
+          "leader_name": {
+            "type": "string",
+            "title": "Leader Name"
+          },
+          "rate_bp": {
+            "type": "integer",
+            "title": "Rate Bp"
+          },
+          "rate_set_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Set Label"
+          },
+          "min_rate_bp": {
+            "type": "integer",
+            "title": "Min Rate Bp"
+          },
+          "max_rate_bp": {
+            "type": "integer",
+            "title": "Max Rate Bp"
+          },
+          "step_bp": {
+            "type": "integer",
+            "title": "Step Bp"
+          },
+          "mandate": {
+            "type": "integer",
+            "title": "Mandate"
+          },
+          "max_mandate": {
+            "type": "integer",
+            "title": "Max Mandate"
+          },
+          "claims_this_year": {
+            "type": "integer",
+            "title": "Claims This Year"
+          },
+          "max_seats": {
+            "type": "integer",
+            "title": "Max Seats"
+          },
+          "seats_filled": {
+            "type": "integer",
+            "title": "Seats Filled"
+          },
+          "mean_confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Confidence"
+          },
+          "months_low": {
+            "type": "integer",
+            "title": "Months Low"
+          },
+          "low_months": {
+            "type": "integer",
+            "title": "Low Months"
+          },
+          "low_line": {
+            "type": "number",
+            "title": "Low Line"
+          },
+          "purse_cents": {
+            "type": "integer",
+            "title": "Purse Cents"
+          },
+          "sitdowns_left": {
+            "type": "integer",
+            "title": "Sitdowns Left"
+          },
+          "payment_cents": {
+            "type": "integer",
+            "title": "Payment Cents"
+          },
+          "agenda_month": {
+            "type": "integer",
+            "title": "Agenda Month"
+          },
+          "meeting_month": {
+            "type": "integer",
+            "title": "Meeting Month"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/CouncilMemberOut"
+            },
+            "type": "array",
+            "title": "Members"
+          },
+          "agenda": {
+            "items": {
+              "$ref": "#/components/schemas/MotionOut"
+            },
+            "type": "array",
+            "title": "Agenda"
+          },
+          "past": {
+            "items": {
+              "$ref": "#/components/schemas/MotionOut"
+            },
+            "type": "array",
+            "title": "Past"
+          },
+          "challenges": {
+            "items": {
+              "$ref": "#/components/schemas/ChallengeOut"
+            },
+            "type": "array",
+            "title": "Challenges"
+          },
+          "splinters": {
+            "items": {
+              "$ref": "#/components/schemas/SplinterOut"
+            },
+            "type": "array",
+            "title": "Splinters"
+          },
+          "appointable_plazas": {
+            "items": {
+              "$ref": "#/components/schemas/ChoiceOut"
+            },
+            "type": "array",
+            "title": "Appointable Plazas"
+          },
+          "eligible_holders": {
+            "items": {
+              "$ref": "#/components/schemas/ChoiceOut"
+            },
+            "type": "array",
+            "title": "Eligible Holders"
+          },
+          "penalised_plaza_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Penalised Plaza Ids"
+          },
+          "game_over": {
+            "type": "string",
+            "title": "Game Over"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date_label",
+          "standing",
+          "leader_id",
+          "leader_name",
+          "rate_bp",
+          "rate_set_label",
+          "min_rate_bp",
+          "max_rate_bp",
+          "step_bp",
+          "mandate",
+          "max_mandate",
+          "claims_this_year",
+          "max_seats",
+          "seats_filled",
+          "mean_confidence",
+          "months_low",
+          "low_months",
+          "low_line",
+          "purse_cents",
+          "sitdowns_left",
+          "payment_cents",
+          "agenda_month",
+          "meeting_month",
+          "members",
+          "agenda",
+          "past",
+          "challenges",
+          "splinters",
+          "appointable_plazas",
+          "eligible_holders",
+          "penalised_plaza_ids",
+          "game_over"
+        ],
+        "title": "CouncilOut"
+      },
+      "CouncilSeatOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "weight": {
+            "type": "integer",
+            "title": "Weight"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "paid": {
+            "type": "boolean",
+            "title": "Paid"
+          },
+          "sitdown": {
+            "type": "boolean",
+            "title": "Sitdown"
+          },
+          "fixed": {
+            "type": "integer",
+            "title": "Fixed"
+          },
+          "vote": {
+            "type": "integer",
+            "title": "Vote"
+          },
+          "chance_bp": {
+            "type": "integer",
+            "title": "Chance Bp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "name",
+          "weight",
+          "confidence",
+          "paid",
+          "sitdown",
+          "fixed",
+          "vote",
+          "chance_bp"
+        ],
+        "title": "CouncilSeatOut"
       },
       "CourtRecordOut": {
         "properties": {
@@ -4228,6 +5135,39 @@
         ],
         "title": "LoanOut"
       },
+      "LobbyIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "lobby",
+            "title": "Kind"
+          },
+          "motion_id": {
+            "type": "integer",
+            "title": "Motion Id"
+          },
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "payment",
+              "sitdown"
+            ],
+            "title": "Method"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "motion_id",
+          "person_id",
+          "method"
+        ],
+        "title": "LobbyIn"
+      },
       "MakeOfferIn": {
         "properties": {
           "kind": {
@@ -4476,6 +5416,43 @@
             "type": "array",
             "title": "Fronts"
           },
+          "holder_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Holder Id"
+          },
+          "holder_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Holder Name"
+          },
+          "no_holder_penalty": {
+            "type": "boolean",
+            "title": "No Holder Penalty"
+          },
+          "splinter_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Splinter Name"
+          },
           "can_claim": {
             "type": "boolean",
             "title": "Can Claim"
@@ -4529,6 +5506,10 @@
           "members",
           "site_ids",
           "fronts",
+          "holder_id",
+          "holder_name",
+          "no_holder_penalty",
+          "splinter_name",
           "can_claim",
           "months_to_held_lo",
           "months_to_held_hi"
@@ -5055,6 +6036,114 @@
           "leader_age_default"
         ],
         "title": "MetaOut"
+      },
+      "MotionOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "tribute",
+              "expansion",
+              "remove_leader"
+            ],
+            "title": "Kind"
+          },
+          "opened_label": {
+            "type": "string",
+            "title": "Opened Label"
+          },
+          "proposal": {
+            "type": "integer",
+            "title": "Proposal"
+          },
+          "standing": {
+            "type": "integer",
+            "title": "Standing"
+          },
+          "threshold_bp": {
+            "type": "integer",
+            "title": "Threshold Bp"
+          },
+          "subject_id": {
+            "type": "integer",
+            "title": "Subject Id"
+          },
+          "subject_name": {
+            "type": "string",
+            "title": "Subject Name"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "passed",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "yes_weight": {
+            "type": "integer",
+            "title": "Yes Weight"
+          },
+          "no_weight": {
+            "type": "integer",
+            "title": "No Weight"
+          },
+          "resolved_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved Label"
+          },
+          "low_bp": {
+            "type": "integer",
+            "title": "Low Bp"
+          },
+          "high_bp": {
+            "type": "integer",
+            "title": "High Bp"
+          },
+          "pass_bp": {
+            "type": "integer",
+            "title": "Pass Bp"
+          },
+          "seats": {
+            "items": {
+              "$ref": "#/components/schemas/CouncilSeatOut"
+            },
+            "type": "array",
+            "title": "Seats"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "opened_label",
+          "proposal",
+          "standing",
+          "threshold_bp",
+          "subject_id",
+          "subject_name",
+          "status",
+          "yes_weight",
+          "no_weight",
+          "resolved_label",
+          "low_bp",
+          "high_bp",
+          "pass_bp",
+          "seats"
+        ],
+        "title": "MotionOut"
       },
       "MoveMemberIn": {
         "properties": {
@@ -5985,6 +7074,30 @@
         ],
         "title": "PromoteIn"
       },
+      "ProposeIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "propose",
+            "title": "Kind"
+          },
+          "motion_id": {
+            "type": "integer",
+            "title": "Motion Id"
+          },
+          "value": {
+            "type": "integer",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "motion_id",
+          "value"
+        ],
+        "title": "ProposeIn"
+      },
       "RangeOut": {
         "properties": {
           "key": {
@@ -6297,6 +7410,25 @@
           "plaza_id"
         ],
         "title": "ReleasePlazaIn"
+      },
+      "RemoveHolderIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "remove_holder",
+            "title": "Kind"
+          },
+          "plaza_id": {
+            "type": "integer",
+            "title": "Plaza Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "plaza_id"
+        ],
+        "title": "RemoveHolderIn"
       },
       "RenameUnitIn": {
         "properties": {
@@ -7767,6 +8899,44 @@
         ],
         "title": "SitesOut"
       },
+      "SplinterOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "leader_name": {
+            "type": "string",
+            "title": "Leader Name"
+          },
+          "plaza_id": {
+            "type": "integer",
+            "title": "Plaza Id"
+          },
+          "plaza_name": {
+            "type": "string",
+            "title": "Plaza Name"
+          },
+          "members": {
+            "type": "integer",
+            "title": "Members"
+          },
+          "split_label": {
+            "type": "string",
+            "title": "Split Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "leader_name",
+          "plaza_id",
+          "plaza_name",
+          "members",
+          "split_label"
+        ],
+        "title": "SplinterOut"
+      },
       "StateOut": {
         "properties": {
           "slug": {
@@ -7869,11 +9039,43 @@
             "type": "integer",
             "title": "Debt Cents"
           },
+          "council_seats": {
+            "type": "integer",
+            "title": "Council Seats"
+          },
+          "mean_confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Confidence"
+          },
+          "months_low": {
+            "type": "integer",
+            "title": "Months Low"
+          },
+          "next_meeting_label": {
+            "type": "string",
+            "title": "Next Meeting Label"
+          },
+          "standing": {
+            "type": "string",
+            "enum": [
+              "leader",
+              "holder"
+            ],
+            "title": "Standing"
+          },
           "status": {
             "type": "string",
             "enum": [
               "active",
-              "campaign_complete"
+              "campaign_complete",
+              "game_over"
             ],
             "title": "Status"
           }
@@ -7905,6 +9107,11 @@
           "laundered_cents",
           "capacity_used_bp",
           "debt_cents",
+          "council_seats",
+          "mean_confidence",
+          "months_low",
+          "next_meeting_label",
+          "standing",
           "status"
         ],
         "title": "StateOut"

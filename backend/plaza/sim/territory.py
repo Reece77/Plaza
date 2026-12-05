@@ -35,6 +35,7 @@ from simcore.org.rules import OrgView
 from simcore.state import CoreState
 
 from plaza.sim.books import DIRTY, DIRTY_CASH
+from plaza.sim.council import penalised_plazas
 from plaza.sim.data_models import GameData
 from plaza.sim.members import Members
 from plaza.sim.state import PLAYER_ORG_ID, CellLevels
@@ -212,10 +213,12 @@ class ControlTarget:
     weight: float  # the weighted members working the plaza
     members: int
     garrison: float
+    no_holder: int = 0  # PL-M6: a plaza beyond the leader's own with no holder (Reece's decision 2)
 
     @property
     def target(self) -> int:
-        return _clamp(self.base + self.presence + self.spending + self.loyalty - self.pressure)
+        gains = self.base + self.presence + self.spending + self.loyalty
+        return _clamp(gains - self.pressure - self.no_holder)
 
 
 @dataclass(frozen=True, slots=True)
@@ -230,7 +233,12 @@ class LoyaltyTarget:
 
 
 def control_target(
-    data: GameData, plaza: Plaza, hold: PlazaHold, weight: float, members: int
+    data: GameData,
+    plaza: Plaza,
+    hold: PlazaHold,
+    weight: float,
+    members: int,
+    no_holder_bp: int = 0,
 ) -> ControlTarget:
     terms = data.balance.territory
     c = terms.control
@@ -246,6 +254,7 @@ def control_target(
         weight=weight,
         members=members,
         garrison=need,
+        no_holder=no_holder_bp,
     )
 
 
@@ -414,10 +423,19 @@ def territory_month(
     terr = state.sub(Territory)
     weights, counts = weights_by_plaza(state, data, view)
     c, lt = terms.control, terms.loyalty
+    penalised = penalised_plazas(state, data)  # PL-M6
+    penalty = data.balance.council.no_holder_penalty_bp
     for hold in terr.holds:
         plaza = plaza_by_id(data, hold.plaza_id)
         assert plaza is not None
-        ct = control_target(data, plaza, hold, weights.get(plaza.id, 0.0), counts.get(plaza.id, 0))
+        ct = control_target(
+            data,
+            plaza,
+            hold,
+            weights.get(plaza.id, 0.0),
+            counts.get(plaza.id, 0),
+            penalty if plaza.id in penalised else 0,
+        )
         ly = loyalty_target(data, plaza, hold)
         gen = rng.stream(state.turn, "plaza", plaza.id)
         noise_c = round(float(gen.normal(0.0, c.noise_sd_bp)))

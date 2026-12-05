@@ -2,7 +2,7 @@
 docs/data-dictionary.md. Schema v1 (migration 0001); v2 adds the members (0002, PL-M1a);
 v3 recruitment and the action log (0003, PL-M1b); v4 the organisation's structure and seats
 (0004, PL-M2); v5 territory (0005, PL-M3a); v6 supply (0006, PL-M3b); v7 the books (0007,
-PL-M4); v8 logistics (0008, PL-M3c).
+PL-M4); v8 logistics (0008, PL-M3c); v9 the council (0009, PL-M6).
 
 History tables (ledger, snapshots, turn log) are append-only; current-state tables
 (save_meta, organisation, and the members' person, person_attribute, employment,
@@ -685,3 +685,130 @@ class MarketStockRow(Base):
     product: Mapped[str] = mapped_column(String(30), primary_key=True)
     lots: Mapped[int] = mapped_column(BigInteger)
     quality_bp: Mapped[int] = mapped_column(Integer)
+
+
+# --- PL-M6: the council (schema v9, 0009_council). Every field a plain value (council_state). ---
+
+
+class CouncilMetaRow(Base):
+    __tablename__ = "council_meta"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    started: Mapped[bool] = mapped_column(Boolean)
+    rate_bp: Mapped[int] = mapped_column(Integer)
+    rate_set_turn: Mapped[int] = mapped_column(Integer)
+    mandate: Mapped[int] = mapped_column(Integer)
+    mandate_year: Mapped[int] = mapped_column(Integer)
+    claims_year: Mapped[int] = mapped_column(Integer)
+    claims: Mapped[int] = mapped_column(Integer)
+    months_low: Mapped[int] = mapped_column(Integer)
+    standing: Mapped[str] = mapped_column(String(20))
+    leader_id: Mapped[int] = mapped_column(Integer)
+    purse_cents: Mapped[int] = mapped_column(BigInteger)
+    sitdowns_used: Mapped[int] = mapped_column(Integer)
+    next_motion_id: Mapped[int] = mapped_column(Integer)
+    next_challenge_id: Mapped[int] = mapped_column(Integer)
+    next_splinter_id: Mapped[int] = mapped_column(Integer)
+    game_over: Mapped[str] = mapped_column(String(20))
+
+
+class PlazaHolderRow(Base):
+    __tablename__ = "plaza_holder"
+    plaza_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    person_id: Mapped[int] = mapped_column(Integer)
+    since_turn: Mapped[int] = mapped_column(Integer)
+    confidence: Mapped[float] = mapped_column(Float)
+    seated: Mapped[bool] = mapped_column(Boolean)
+    weight: Mapped[int] = mapped_column(Integer)
+    last_turn: Mapped[int] = mapped_column(Integer)
+    last_before: Mapped[float] = mapped_column(Float)
+    last_target: Mapped[float] = mapped_column(Float)
+    last_after: Mapped[float] = mapped_column(Float)
+    t_earnings: Mapped[float] = mapped_column(Float)
+    t_fairness: Mapped[float] = mapped_column(Float)
+    t_losses: Mapped[float] = mapped_column(Float)
+    t_relationship: Mapped[float] = mapped_column(Float)
+    t_appointed: Mapped[float] = mapped_column(Float)
+    t_heat: Mapped[float] = mapped_column(Float)
+    t_background: Mapped[float] = mapped_column(Float)
+    share_12_cents: Mapped[int] = mapped_column(BigInteger)
+    expected_12_cents: Mapped[int] = mapped_column(BigInteger)
+    months_counted: Mapped[int] = mapped_column(Integer)
+    lost_12: Mapped[int] = mapped_column(Integer)
+    owed: Mapped[int] = mapped_column(Integer)
+    loyalty_lo: Mapped[int] = mapped_column(Integer)
+    loyalty_hi: Mapped[int] = mapped_column(Integer)
+    earnings_cents: Mapped[int] = mapped_column(BigInteger)
+    share_cents: Mapped[int] = mapped_column(BigInteger)
+    tribute_cents: Mapped[int] = mapped_column(BigInteger)
+    rate_bp: Mapped[int] = mapped_column(Integer)
+
+
+class HolderMonthRow(Base):
+    __tablename__ = "holder_month"
+    person_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    turn: Mapped[int] = mapped_column(Integer, primary_key=True)
+    plaza_id: Mapped[int] = mapped_column(Integer)
+    earnings_cents: Mapped[int] = mapped_column(BigInteger)
+    share_cents: Mapped[int] = mapped_column(BigInteger)
+    lost: Mapped[int] = mapped_column(Integer)
+
+
+class CouncilMotionRow(Base):
+    __tablename__ = "council_motion"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    kind: Mapped[str] = mapped_column(String(20))
+    opened_turn: Mapped[int] = mapped_column(Integer)
+    proposal: Mapped[int] = mapped_column(Integer)
+    standing: Mapped[int] = mapped_column(Integer)
+    threshold_bp: Mapped[int] = mapped_column(Integer)
+    subject_id: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(20))
+    yes_weight: Mapped[int] = mapped_column(Integer)
+    no_weight: Mapped[int] = mapped_column(Integer)
+    resolved_turn: Mapped[int] = mapped_column(Integer)
+
+
+class MotionSeatRow(Base):
+    __tablename__ = "motion_seat"
+    motion_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    person_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    weight: Mapped[int] = mapped_column(Integer)
+    paid: Mapped[bool] = mapped_column(Boolean)
+    sitdown: Mapped[bool] = mapped_column(Boolean)
+    fixed: Mapped[int] = mapped_column(Integer)
+    vote: Mapped[int] = mapped_column(Integer)
+    noise: Mapped[float] = mapped_column(Float)
+
+
+class CouncilChallengeRow(Base):
+    __tablename__ = "council_challenge"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    challenger_id: Mapped[int] = mapped_column(Integer)
+    plaza_id: Mapped[int] = mapped_column(Integer)
+    opened_turn: Mapped[int] = mapped_column(Integer)
+    motion_id: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(20))
+    resolved_turn: Mapped[int] = mapped_column(Integer)
+    split_chance_bp: Mapped[int] = mapped_column(Integer)
+
+
+class SplinterRow(Base):
+    __tablename__ = "splinter"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    leader_id: Mapped[int] = mapped_column(Integer)
+    plaza_id: Mapped[int] = mapped_column(Integer)
+    members: Mapped[int] = mapped_column(Integer)
+    split_turn: Mapped[int] = mapped_column(Integer)
+    challenge_id: Mapped[int] = mapped_column(Integer)
+
+
+class WorkPlazaRow(Base):
+    __tablename__ = "work_plaza"
+    person_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    plaza_id: Mapped[int] = mapped_column(Integer)
+
+
+class FormerHolderRow(Base):
+    __tablename__ = "former_holder"
+    person_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    confidence: Mapped[float] = mapped_column(Float)
