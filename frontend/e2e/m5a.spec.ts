@@ -9,7 +9,13 @@ const BANDS = /^(Low|Raised|High|Severe|Extreme)$/;
 
 async function next(page: Page): Promise<void> {
   const date = (await page.getByTestId('date').textContent()) ?? '';
+  // wait on the turn itself (its response), not a fixed time: a month takes longer as the game grows
+  const played = page.waitForResponse(
+    (r) => r.url().endsWith('/advance') && r.request().method() === 'POST',
+  );
   await page.getByRole('banner').getByRole('button', { name: 'Continue' }).click();
+  const res = await played;
+  expect(res.ok(), `advance: ${res.status()} ${await res.text()}`).toBe(true);
   await expect(page.getByTestId('date')).not.toHaveText(date);
 }
 
