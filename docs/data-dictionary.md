@@ -425,7 +425,7 @@ Current state. The mapper (`plaza.db.supply_io`) writes only rows that change: i
 | Column | Type | Meaning |
 | --- | --- | --- |
 | product | string, key | `products.yaml` key |
-| lots | bigint | Lots on hand |
+| lots | bigint | Lots on hand in the producing region (from PL-M3c, the **home** stock; lots that have reached a market are in `market_stock`) |
 | quality_bp | integer | Their mean quality, weighted by lots |
 | ever_sold | boolean | Whether the product has sold (the first-sale inbox item) |
 
@@ -444,8 +444,8 @@ One row per market and product traded: the last month only (history is in `turn_
 | sold_lots | bigint | Lots the organisation sold |
 | quality_bp | integer | Their quality (0 if none sold) |
 | price_cents | bigint | The price a lot |
-| revenue_cents | bigint | Sales, posted to `D4000_sales` |
-| transit_cents | bigint | The placeholder transit cost, posted to `D5200_logistics` |
+| revenue_cents | bigint | Sales, posted to `D4000_sales` (from PL-M3c against `D1050_cash_away`) |
+| transit_cents | bigint | PL-M3b's placeholder transit cost; 0 from PL-M3c (the routes' haul and tolls replace it) |
 
 ### sell_cap
 
@@ -550,6 +550,102 @@ Current state. The mapper (`plaza.db.books_io`) writes only rows that change, as
 | kind | string | `dirty_cash`, `product`, `front` or `clean_cash` |
 | target | integer | The front or product id; 0 for cash |
 | amount_cents | bigint | The value seized |
+
+## Schema v8 (migration 0008, PL-M3c): logistics
+
+Current state, written through the row sync (`plaza.db.rows`, sections `logistics_meta`, `routes`, `in_transit`, `results`, `market_stock`); `plaza.db.logistics_io.write_logistics` is the reference writer, changed rows only. The migration adds no row: a save made at v7 loads with no routes and `started` false, and its first month played opens the start route (no draw). Lots and cents are balance-tuned fictions (ADR PL-0008).
+
+### logistics_meta
+
+One row (id 1): counters, flags and the month's totals for the `logistics` KPIs.
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Always 1 |
+| next_shipment_id | integer | The next consignment's id (the key of stream `shipment`) |
+| started | boolean | The start route has been opened |
+| ever_cash_home | boolean | Cash has come home once (the first-cash inbox item) |
+| month_turn | integer | The month the totals below belong to (-1: none yet) |
+| lots_shipped | bigint | Cargo lots that left home that month |
+| lots_lost | bigint | Lots lost that month (flow's flat share and named results) |
+| named | integer | Named shipments that left that month, cargo and cash |
+| cash_home_cents | bigint | Cash that reached home |
+| cash_lost_cents | bigint | Cash lost in flow or named results |
+| cost_cents | bigint | Haul, tolls and cash runs, posted to `D5200_logistics` |
+| stage | integer | The organisation's stage that month (1-4, spec 3) |
+| by_product_json | text | `[[product, lots shipped, haul and tolls], ...]` for the margin Explain |
+
+### open_route
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| route_id | integer, key | `routes.yaml` catalogue id |
+| crew_unit_id | integer, null | The unit crewing it (0: the root; null: uncrewed) |
+| loads_json | text | `[[product, lots], ...]`: a set monthly load; a product not listed goes "all it can carry" |
+| cash | boolean | Brings dirty cash home |
+| opened_turn | integer | The month it opened |
+| last_turn | integer | The last month it ran (-1: none) |
+| last_crew_weight_c | integer | The crew's role weight, in hundredths |
+| last_crew_bp | integer | The crew factor |
+| last_coordination_bp | integer | The coordination factor (ADR PL-0013) |
+| last_capacity_lots | integer | Lots it could carry |
+| last_cash_capacity_cents | bigint | Cash it could carry |
+| last_lots | integer | Lots that left on it |
+| last_lost_lots | integer | Lots its flow lost |
+| last_cash_cents | bigint | Cash that left on it |
+| last_haul_cents, last_toll_cents, last_cash_cost_cents | bigint | Its costs that month |
+| last_transit_months | integer | Months in transit |
+| last_risk_bp | integer | The stored seizure risk (read from PL-M5) |
+
+### consignment
+
+Cargo or cash in transit. A named one's outcome is drawn when it leaves and not served until it is due.
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | The shipment id |
+| route_id | integer | `routes.yaml` id |
+| kind | string | `cargo` or `cash` |
+| product | string | `products.yaml` key (empty for cash) |
+| lots | bigint | Lots carried (after flow's loss) |
+| quality_bp | integer | Their quality |
+| cents | bigint | Cash carried (after flow's loss) |
+| departed_turn | integer | The month it left |
+| due_turn | integer | The month it arrives (moved on once by a delay) |
+| named | boolean | A named shipment (a fixture) |
+| crew_unit_id | integer | The crew at departure (-1: none; 0: the root) |
+| crew_weight_c | integer | The crew's weight, hundredths |
+| crew_bp | integer | The crew factor |
+| value_cents | bigint | Value at the reference price (or the cash) |
+| outcome | string | Drawn outcome: arrived, delayed, partly_seized, seized, stolen |
+| loss_share_bp | integer | The share a partial seizure takes |
+| delayed | boolean | Already held back by its delay |
+
+### shipment_result
+
+Every named shipment once resolved (the fixture list, kept whole).
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | The shipment id |
+| route_id | integer | `routes.yaml` id |
+| kind | string | `cargo` or `cash` |
+| product | string | Product key (empty for cash) |
+| lots, cents | bigint | What it carried |
+| departed_turn, resolved_turn | integer | When it left and resolved |
+| outcome | string | arrived, delayed, partly_seized, seized or stolen |
+| lost_lots, lost_cents | bigint | What it lost |
+| crew_unit_id | integer | The crew at departure (-1: none) |
+| value_cents | bigint | Value at the reference price (or the cash) |
+
+### market_stock
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| market_id | integer, key | `markets.yaml` id |
+| product | string, key | `products.yaml` key |
+| lots | bigint | Lots that have arrived and not sold (no row at 0) |
+| quality_bp | integer | Their mean quality, weighted by lots |
 
 ## alembic_version
 

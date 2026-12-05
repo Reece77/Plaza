@@ -5,7 +5,13 @@
     1,
     "D1000_cash",
     "USD",
-    13207886
+    7884236
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    1480294
    ],
    [
     1,
@@ -17,7 +23,7 @@
     1,
     "D4000_sales",
     "USD",
-    -8930186
+    -7871588
    ],
    [
     1,
@@ -41,7 +47,13 @@
     1,
     "D5200_logistics",
     "USD",
-    1117500
+    3546635
+   ],
+   [
+    1,
+    "D5500_losses",
+    "USD",
+    355623
    ],
    [
     1,
@@ -50,7 +62,7 @@
     720000
    ]
   ],
-  "digest": "03cc8e37296bc32d3a05e30921efcc1c46d88ee6aaf1a5d8ec5e9566a7b75d91",
+  "digest": "cd78cc6f6f4774fb9152398aa0c65959b11dbd7a01041f4d0dd17892187209b1",
   "kpis": [
    [
     1,
@@ -58,6 +70,18 @@
      [
       "capacity_used_bp",
       0
+     ],
+     [
+      "cash_away_cents",
+      1480294
+     ],
+     [
+      "cash_home_cents",
+      721206
+     ],
+     [
+      "cash_lost_cents",
+      37958
      ],
      [
       "clean_cash_cents",
@@ -73,7 +97,7 @@
      ],
      [
       "dirty_cash_cents",
-      13207886
+      7884236
      ],
      [
       "fees_and_leakage_cents",
@@ -100,6 +124,18 @@
       0
      ],
      [
+      "logistics_cents",
+      332408
+     ],
+     [
+      "lots_lost",
+      1
+     ],
+     [
+      "lots_shipped",
+      38
+     ],
+     [
       "lots_sold",
       38
      ],
@@ -121,7 +157,11 @@
      ],
      [
       "months_of_cash_tenths",
-      219
+      89
+     ],
+     [
+      "named_shipments",
+      0
      ],
      [
       "output_lots",
@@ -183,15 +223,16 @@
    ]
   ],
   "subs": {
-   "books": "5c3ef4928dcdc30b79e06e670b723dfb810a14a6d0eff5f439bcbfa93d1bca67",
+   "books": "e338824a02e062aced899d7b82e6015cbb7b27eb879bbf395dfb197f48cc2006",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "logistics": "719b9f89f55ef8302852c4b1e35a1762965bac606e04d3c65d04a46cefa8485f",
    "members": "404598ffb4f9a5cd8aa3f33f90f6677d4cea7108cd006126a501e75a41ec32d3",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "54cb7abf8d0ce97cfdaafeba515934731f651f6abc9ea744e6fe23094eec2b9e",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "504ba42aa226d6116fced1d4eceda8138d14071acdca769ad1d47f8d1d003093",
+   "supply": "53be31fb575092ffaea709cf5fbae36862f4ef566db6b9d5b1654e31903be659",
    "territory": "90d79725de7df9922c474eed57cb38b8bb63756e529acf226f6b9f9c6eb657e5"
   },
   "turn": 11
@@ -202,7 +243,13 @@
     1,
     "D1000_cash",
     "USD",
-    15147600
+    7505746
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    1343723
    ],
    [
     1,
@@ -214,7 +261,7 @@
     1,
     "D4000_sales",
     "USD",
-    -16262922
+    -15504062
    ],
    [
     1,
@@ -238,7 +285,13 @@
     1,
     "D5200_logistics",
     "USD",
-    2035000
+    6833042
+   ],
+   [
+    1,
+    "D5500_losses",
+    "USD",
+    741229
    ],
    [
     1,
@@ -247,7 +300,7 @@
     1440000
    ]
   ],
-  "digest": "23a4fa1a66f0bceb39f52eabbdb9ed1adbdf4d613badbba3b79d8dc5fa66923a",
+  "digest": "35496c9a193f3865e2617168f40b1cd2fd7f96a340a23e4af43e6df82922d437",
   "kpis": [
    [
     1,
@@ -255,6 +308,18 @@
      [
       "capacity_used_bp",
       0
+     ],
+     [
+      "cash_away_cents",
+      1343723
+     ],
+     [
+      "cash_home_cents",
+      683248
+     ],
+     [
+      "cash_lost_cents",
+      34965
      ],
      [
       "clean_cash_cents",
@@ -270,7 +335,7 @@
      ],
      [
       "dirty_cash_cents",
-      15147600
+      7505746
      ],
      [
       "fees_and_leakage_cents",
@@ -297,12 +362,24 @@
       0
      ],
      [
-      "lots_sold",
+      "logistics_cents",
+      187380
+     ],
+     [
+      "lots_lost",
+      0
+     ],
+     [
+      "lots_shipped",
       10
      ],
      [
+      "lots_sold",
+      34
+     ],
+     [
       "lots_sold.cannabis",
-      10
+      34
      ],
      [
       "lots_sold.methamphetamine",
@@ -318,7 +395,11 @@
      ],
      [
       "months_of_cash_tenths",
-      315
+      110
+     ],
+     [
+      "named_shipments",
+      0
      ],
      [
       "output_lots",
@@ -346,7 +427,7 @@
      ],
      [
       "price_cents.cannabis",
-      19996
+      19982
      ],
      [
       "price_cents.methamphetamine",
@@ -354,11 +435,11 @@
      ],
      [
       "sales_cents",
-      199960
+      679388
      ],
      [
       "sales_cents.cannabis",
-      199960
+      679388
      ],
      [
       "sales_cents.methamphetamine",
@@ -380,15 +461,16 @@
    ]
   ],
   "subs": {
-   "books": "97b0467060864ce650c546e7dd673b0214afeedac2577e89415cc0578d9fe35d",
+   "books": "a247a5e51465d58c6493320bb3ff7d56b8038f2ca67521e8a4850a15ac321def",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "logistics": "5ee0df08b1f31db6fdc0b5d797c151cd119a0664c059674fec104fbe6849cb64",
    "members": "47f63369428d34c1db75045e029d73cf8d5f5ea649e3d453b854ade041010cfb",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "d620b9729bb7d29dc9d888d382a9020f4953e01e006c3e9d1ab4d569168a5a74",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "2444318a9d71581db928edeec5137c34a1e30f75bbc5b9c648f31d845cca5852",
+   "supply": "afb7c39aa72d1d10bb3ef45a191dc3b3f01ba2546b1263e14489fff1b131d281",
    "territory": "d82d497919adf5533d615c4fa99f78b2b0175f1d5a66dfaccbf2152268c08093"
   },
   "turn": 23
@@ -399,7 +481,13 @@
     1,
     "D1000_cash",
     "USD",
-    17384332
+    6323930
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    1480518
    ],
    [
     1,
@@ -411,7 +499,7 @@
     1,
     "D4000_sales",
     "USD",
-    -23755644
+    -22218050
    ],
    [
     1,
@@ -435,7 +523,13 @@
     1,
     "D5200_logistics",
     "USD",
-    2972500
+    9941858
+   ],
+   [
+    1,
+    "D5500_losses",
+    "USD",
+    1072932
    ],
    [
     1,
@@ -444,7 +538,7 @@
     2160000
    ]
   ],
-  "digest": "12eba7c7f47eb91704863e8ffe80d2e66206256620c9ce24a4d6b252fe8f2d6e",
+  "digest": "44022ce632303ad6dc30789a247d3af54d57ead8f91fc9eb69d7b1ca8c1439d6",
   "kpis": [
    [
     1,
@@ -452,6 +546,18 @@
      [
       "capacity_used_bp",
       0
+     ],
+     [
+      "cash_away_cents",
+      1480518
+     ],
+     [
+      "cash_home_cents",
+      721278
+     ],
+     [
+      "cash_lost_cents",
+      37962
      ],
      [
       "clean_cash_cents",
@@ -467,7 +573,7 @@
      ],
      [
       "dirty_cash_cents",
-      17384332
+      6323930
      ],
      [
       "fees_and_leakage_cents",
@@ -494,12 +600,24 @@
       0
      ],
      [
-      "lots_sold",
+      "logistics_cents",
+      327671
+     ],
+     [
+      "lots_lost",
+      1
+     ],
+     [
+      "lots_shipped",
       37
      ],
      [
+      "lots_sold",
+      38
+     ],
+     [
       "lots_sold.cannabis",
-      37
+      38
      ],
      [
       "lots_sold.methamphetamine",
@@ -515,7 +633,11 @@
      ],
      [
       "months_of_cash_tenths",
-      289
+      72
+     ],
+     [
+      "named_shipments",
+      0
      ],
      [
       "output_lots",
@@ -551,11 +673,11 @@
      ],
      [
       "sales_cents",
-      739260
+      759240
      ],
      [
       "sales_cents.cannabis",
-      739260
+      759240
      ],
      [
       "sales_cents.methamphetamine",
@@ -577,15 +699,16 @@
    ]
   ],
   "subs": {
-   "books": "c31c20246269a84138cbc561cc1b5f98ebebe08e4a1d806761d2e04b36340f95",
+   "books": "7dda7ddcdbd21db1f1db35dc24dc6f73f59f4acb674f5116e1d067fd994018c7",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "logistics": "892094e281f4c8105bc6bd8171124db428aa16f7521a45b965e3e2f275289d9a",
    "members": "d589efe5c4d3d3354717aad5db35c33f266104ad35670912d38de513b547e93f",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "9ea4be0344d31eeca17d9cb46cdc5ce63f2bdafae5777a8dea11dcb134c549c7",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "e07a37626a854d091bed986454529aaa5e75f4cb01f48d078845e52c4e0ea4c3",
+   "supply": "7aa966908bd2c400bc350888f7d46cb24fc7690b0d55bfe7349600f64d6f47ac",
    "territory": "ecb052719d29f268fa958cdaa8bc74e03b29cecf93f9762efe916cde85bc34c8"
   },
   "turn": 35
@@ -596,7 +719,13 @@
     1,
     "D1000_cash",
     "USD",
-    19341644
+    5498168
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    1480518
    ],
    [
     1,
@@ -608,7 +737,7 @@
     1,
     "D4000_sales",
     "USD",
-    -30809714
+    -28972632
    ],
    [
     1,
@@ -632,7 +761,13 @@
     1,
     "D5200_logistics",
     "USD",
-    3855000
+    12970220
+   ],
+   [
+    1,
+    "D5500_losses",
+    "USD",
+    1410656
    ],
    [
     1,
@@ -641,7 +776,7 @@
     2880000
    ]
   ],
-  "digest": "7114b3e829ebe0da0a28a1b63bc61d44db1481666304c0e46cc9cdfb4d27da83",
+  "digest": "8db9fe25ce7d1acaaa63da4099088d10050336105cf4c2475c60328b364df3ab",
   "kpis": [
    [
     1,
@@ -649,6 +784,18 @@
      [
       "capacity_used_bp",
       0
+     ],
+     [
+      "cash_away_cents",
+      1480518
+     ],
+     [
+      "cash_home_cents",
+      721278
+     ],
+     [
+      "cash_lost_cents",
+      37962
      ],
      [
       "clean_cash_cents",
@@ -664,7 +811,7 @@
      ],
      [
       "dirty_cash_cents",
-      19341644
+      5498168
      ],
      [
       "fees_and_leakage_cents",
@@ -691,12 +838,24 @@
       0
      ],
      [
-      "lots_sold",
+      "logistics_cents",
+      341927
+     ],
+     [
+      "lots_lost",
+      2
+     ],
+     [
+      "lots_shipped",
       40
      ],
      [
+      "lots_sold",
+      38
+     ],
+     [
       "lots_sold.cannabis",
-      40
+      38
      ],
      [
       "lots_sold.methamphetamine",
@@ -712,7 +871,11 @@
      ],
      [
       "months_of_cash_tenths",
-      318
+      61
+     ],
+     [
+      "named_shipments",
+      0
      ],
      [
       "output_lots",
@@ -748,11 +911,11 @@
      ],
      [
       "sales_cents",
-      799200
+      759240
      ],
      [
       "sales_cents.cannabis",
-      799200
+      759240
      ],
      [
       "sales_cents.methamphetamine",
@@ -774,15 +937,16 @@
    ]
   ],
   "subs": {
-   "books": "6969a097da2c95b896197291b0ad0af40209b29073942a49915dacd75b9d0723",
+   "books": "d66b3c962f06fdb13ecc1504de18bf2ec8f76161f6b585e61bac544fac45b0ea",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "logistics": "7fe4fca59420b49975a08db4ed7fb743d66b07c798803541a627624609c3336f",
    "members": "203f2fdfc3ffd5eb9b1aa001001d96a3da8436c67e5f84f74c96fef49b7f9e94",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "49764c12df07619460e658ddd2b20c40f65e0c397b327a55fd3f7ca991befcaf",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "d29e67b1f8fd379060a49b9a5e7f5b0ff23e138f283a84eff773a1ffbf62d6d0",
+   "supply": "9b3620a780130d9903a3df0840f3093e8297419af2ba51a9ca467af0fd95d5c3",
    "territory": "cc7f635c9f7365fd499375a17be0ffc2613c2c2dd2b0688be94b191ba6ed051c"
   },
   "turn": 47
@@ -793,7 +957,13 @@
     1,
     "D1000_cash",
     "USD",
-    21353228
+    5296299
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    949354
    ],
    [
     1,
@@ -805,7 +975,7 @@
     1,
     "D4000_sales",
     "USD",
-    -37964062
+    -35927154
    ],
    [
     1,
@@ -829,7 +999,13 @@
     1,
     "D5200_logistics",
     "USD",
-    4750000
+    16062298
+   ],
+   [
+    1,
+    "D5500_losses",
+    "USD",
+    1758369
    ],
    [
     1,
@@ -838,7 +1014,7 @@
     3600000
    ]
   ],
-  "digest": "7e38bfd22e5d68e4f61e721142c7c09d22c88a07102f8f04791b753a679954ec",
+  "digest": "ce061b5501d21107384011b2eb94f7594a5a26b8890003aa3a71e8620ab8a944",
   "kpis": [
    [
     1,
@@ -846,6 +1022,18 @@
      [
       "capacity_used_bp",
       0
+     ],
+     [
+      "cash_away_cents",
+      949354
+     ],
+     [
+      "cash_home_cents",
+      721351
+     ],
+     [
+      "cash_lost_cents",
+      9998
      ],
      [
       "clean_cash_cents",
@@ -861,7 +1049,7 @@
      ],
      [
       "dirty_cash_cents",
-      21353228
+      5296299
      ],
      [
       "fees_and_leakage_cents",
@@ -888,12 +1076,24 @@
       0
      ],
      [
-      "lots_sold",
+      "logistics_cents",
+      211063
+     ],
+     [
+      "lots_lost",
+      1
+     ],
+     [
+      "lots_shipped",
       36
      ],
      [
+      "lots_sold",
+      38
+     ],
+     [
       "lots_sold.cannabis",
-      36
+      38
      ],
      [
       "lots_sold.methamphetamine",
@@ -909,7 +1109,11 @@
      ],
      [
       "months_of_cash_tenths",
-      372
+      75
+     ],
+     [
+      "named_shipments",
+      0
      ],
      [
       "output_lots",
@@ -945,11 +1149,11 @@
      ],
      [
       "sales_cents",
-      719424
+      759392
      ],
      [
       "sales_cents.cannabis",
-      719424
+      759392
      ],
      [
       "sales_cents.methamphetamine",
@@ -971,15 +1175,16 @@
    ]
   ],
   "subs": {
-   "books": "fde33a0d66ba3319d28d59dde3047cb32af8a87e0b92324f8ff9bd18011dae74",
+   "books": "4e4157845cd0267976ed6f7b3b3bff66bc797a90957713d024b119c35c98deb5",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "logistics": "084b703cf2698aed57542681a4ac93a24c4ab2bb3775876bbc7302c1f7850cb6",
    "members": "3d82b8093adf886b8a0761bc72a66a6bc75c8274569bb8482cec78f6e2e3b1e2",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "830176fea95f61ad054c198eb6a2d1f8de0a45cd187274b36f591eec9df63de5",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "8b02e5f08df7405cded46bd3e7239069fd9775577892f48a3f9c5a0f2b39f1ce",
+   "supply": "09e00dc0362e2130432fbc0e05bf716bdfc4d056e43f548b916dd6fc99c44902",
    "territory": "4964247f49189e616b25420a330637432d26e774e41506a7ed3591acbbf44a42"
   },
   "turn": 59
@@ -990,7 +1195,13 @@
     1,
     "D1000_cash",
     "USD",
-    24220232
+    4789433
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    1173160
    ],
    [
     1,
@@ -1002,7 +1213,7 @@
     1,
     "D4000_sales",
     "USD",
-    -46057350
+    -43760818
    ],
    [
     1,
@@ -1026,7 +1237,13 @@
     1,
     "D5200_logistics",
     "USD",
-    5762500
+    19569564
+   ],
+   [
+    1,
+    "D5500_losses",
+    "USD",
+    2154043
    ],
    [
     1,
@@ -1035,7 +1252,7 @@
     4320000
    ]
   ],
-  "digest": "705ee88806d8514c09ac127acb08dda0ada841e8d2fec69a6ae51da502f30882",
+  "digest": "dbe89eeb4f22fdb97187a7f79b16249a1ac907ba680874764deae47a4bcda3a8",
   "kpis": [
    [
     1,
@@ -1043,6 +1260,18 @@
      [
       "capacity_used_bp",
       0
+     ],
+     [
+      "cash_away_cents",
+      1173160
+     ],
+     [
+      "cash_home_cents",
+      721351
+     ],
+     [
+      "cash_lost_cents",
+      25984
      ],
      [
       "clean_cash_cents",
@@ -1058,7 +1287,7 @@
      ],
      [
       "dirty_cash_cents",
-      24220232
+      4789433
      ],
      [
       "fees_and_leakage_cents",
@@ -1085,12 +1314,24 @@
       0
      ],
      [
-      "lots_sold",
+      "logistics_cents",
+      270256
+     ],
+     [
+      "lots_lost",
+      1
+     ],
+     [
+      "lots_shipped",
       35
      ],
      [
+      "lots_sold",
+      34
+     ],
+     [
       "lots_sold.cannabis",
-      35
+      34
      ],
      [
       "lots_sold.methamphetamine",
@@ -1106,7 +1347,11 @@
      ],
      [
       "months_of_cash_tenths",
-      423
+      61
+     ],
+     [
+      "named_shipments",
+      0
      ],
      [
       "output_lots",
@@ -1142,11 +1387,11 @@
      ],
      [
       "sales_cents",
-      699440
+      679456
      ],
      [
       "sales_cents.cannabis",
-      699440
+      679456
      ],
      [
       "sales_cents.methamphetamine",
@@ -1168,15 +1413,16 @@
    ]
   ],
   "subs": {
-   "books": "0cbae3d886300ca4f76342f308c0f6f863634489db65786507e6afb5b6c7a237",
+   "books": "b3c10ba1784d4b2770926777a145eb951a05fb35287a87aab29e2ba68de85979",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "logistics": "3755d1c5a8ddab6ac7b6df96cde0cda22becdedb5ae52c3a083fa079e8d92d62",
    "members": "720b7ac6e0d4417f44ff4d996cf40a2d4da4c371f974452a4b1f6d5a32a53072",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "f0995936251829caacfab71e492e3d7fabb362b69c5b6a6f47befcf6ea35bf33",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "150963d2f0140c685db4371299f988a447b8eac0f2c33a7e3a06db189a7eea5c",
+   "supply": "2c6b6be95d49fdc7bd0b0c4fbd7195afe08ffefa2b60daa3236472261653a874",
    "territory": "0c75d083c4a20acd1c044b214e8e87ebaa1355e4a1627740f4dfb2730c74749c"
   },
   "turn": 71
@@ -1187,7 +1433,13 @@
     1,
     "D1000_cash",
     "USD",
-    27285824
+    4619999
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    1380823
    ],
    [
     1,
@@ -1199,7 +1451,7 @@
     1,
     "D4000_sales",
     "USD",
-    -54390534
+    -52093996
    ],
    [
     1,
@@ -1223,7 +1475,13 @@
     1,
     "D5200_logistics",
     "USD",
-    6805000
+    23221770
+   ],
+   [
+    1,
+    "D5500_losses",
+    "USD",
+    2571694
    ],
    [
     1,
@@ -1232,7 +1490,7 @@
     5040000
    ]
   ],
-  "digest": "214896cfa7610a4a844be59e48d2ae40540576b31597e080a91bec8725e86754",
+  "digest": "2c2b207c3863dae8c010d58bc03b4549f8f5a9a1002a9ab3a16e63a7278e02ad",
   "kpis": [
    [
     1,
@@ -1240,6 +1498,18 @@
      [
       "capacity_used_bp",
       0
+     ],
+     [
+      "cash_away_cents",
+      1380823
+     ],
+     [
+      "cash_home_cents",
+      664535
+     ],
+     [
+      "cash_lost_cents",
+      37965
      ],
      [
       "clean_cash_cents",
@@ -1255,7 +1525,7 @@
      ],
      [
       "dirty_cash_cents",
-      27285824
+      4619999
      ],
      [
       "fees_and_leakage_cents",
@@ -1282,12 +1552,24 @@
       0
      ],
      [
-      "lots_sold",
+      "logistics_cents",
+      246902
+     ],
+     [
+      "lots_lost",
+      1
+     ],
+     [
+      "lots_shipped",
       20
      ],
      [
+      "lots_sold",
+      33
+     ],
+     [
       "lots_sold.cannabis",
-      20
+      33
      ],
      [
       "lots_sold.methamphetamine",
@@ -1303,7 +1585,11 @@
      ],
      [
       "months_of_cash_tenths",
-      549
+      63
+     ],
+     [
+      "named_shipments",
+      0
      ],
      [
       "output_lots",
@@ -1331,7 +1617,7 @@
      ],
      [
       "price_cents.cannabis",
-      19992
+      19984
      ],
      [
       "price_cents.methamphetamine",
@@ -1339,11 +1625,11 @@
      ],
      [
       "sales_cents",
-      399840
+      659472
      ],
      [
       "sales_cents.cannabis",
-      399840
+      659472
      ],
      [
       "sales_cents.methamphetamine",
@@ -1365,15 +1651,16 @@
    ]
   ],
   "subs": {
-   "books": "f0ef20809fe50568a304dd272e3a66f70f0064b333f61d5543292ae0c6bef51f",
+   "books": "a42aef4d80954d60f19d864b126dd50960230c5023d0d8648be6082dcbaad5ea",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "logistics": "c3d4e80ab477131e3fe3e535ac24539ff5f4a80638e88e78b8161a5bb670f40b",
    "members": "f16d5146871cd7a3068a4f6647c5a37330fdd9089a1b1512f069f79006cd7d0c",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "ae42c982a09bd6aea70770fdbab5da97e7a19fc6839458152078aeda03404d25",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "4d8e5638d3621e32d84eada1809cb6d3b2a2cc8d8322ab1543f167ab5b555785",
+   "supply": "5feac4f909924078c30225b7d64994056f09221c33a0ebaa337981dbb0fee4ca",
    "territory": "517d3e5921910bddb3efb2738ff5b56ad036a8e244cf2ba417b9f1e54de95338"
   },
   "turn": 83
@@ -1384,7 +1671,13 @@
     1,
     "D1000_cash",
     "USD",
-    32097016
+    5995845
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    1120172
    ],
    [
     1,
@@ -1396,7 +1689,7 @@
     1,
     "D4000_sales",
     "USD",
-    -63163264
+    -60147832
    ],
    [
     1,
@@ -1420,7 +1713,13 @@
     1,
     "D5200_logistics",
     "USD",
-    7902500
+    26898681
+   ],
+   [
+    1,
+    "D5500_losses",
+    "USD",
+    2969386
    ],
    [
     1,
@@ -1429,7 +1728,7 @@
     5760000
    ]
   ],
-  "digest": "1d7943999c94a2a102f9d8eb92d2cd3d0a7efb88ddf562e7f77810364d5729d0",
+  "digest": "b5c011736ff2d6df8fbe7f1e38968380f7cbf210bae5977d19a391691b4c7256",
   "kpis": [
    [
     1,
@@ -1437,6 +1736,18 @@
      [
       "capacity_used_bp",
       0
+     ],
+     [
+      "cash_away_cents",
+      1120172
+     ],
+     [
+      "cash_home_cents",
+      721423
+     ],
+     [
+      "cash_lost_cents",
+      18992
      ],
      [
       "clean_cash_cents",
@@ -1452,7 +1763,7 @@
      ],
      [
       "dirty_cash_cents",
-      32097016
+      5995845
      ],
      [
       "fees_and_leakage_cents",
@@ -1479,12 +1790,24 @@
       0
      ],
      [
-      "lots_sold",
+      "logistics_cents",
+      266048
+     ],
+     [
+      "lots_lost",
+      2
+     ],
+     [
+      "lots_shipped",
       40
      ],
      [
+      "lots_sold",
+      38
+     ],
+     [
       "lots_sold.cannabis",
-      40
+      38
      ],
      [
       "lots_sold.fentanyl",
@@ -1504,7 +1827,11 @@
      ],
      [
       "months_of_cash_tenths",
-      737
+      96
+     ],
+     [
+      "named_shipments",
+      0
      ],
      [
       "output_lots",
@@ -1544,11 +1871,11 @@
      ],
      [
       "sales_cents",
-      799280
+      759316
      ],
      [
       "sales_cents.cannabis",
-      799280
+      759316
      ],
      [
       "sales_cents.fentanyl",
@@ -1574,15 +1901,16 @@
    ]
   ],
   "subs": {
-   "books": "9cfab413beec379d944e56b5c8c9514415f8486a6119f2ae3ee6ae68c4b4af88",
+   "books": "5bf21c8f700ffad43a01569ee392695644144f6019dbbb32afed4472bfc3427c",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "logistics": "245fed44c027b8818173a72e1acc032c19122c3d3b101de9fc6b07b53c9cae6f",
    "members": "4d9fd1fc97e41eab25c0cbb522b2d2ef8494cb4e529d8bdebd1c267958a50ac3",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "211ca1026555a304463c64f15c5f64024674c767b0132b22bf73e8c9402ff255",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "b5885a968d1b195cf07ec13aab6c04ee88e3987442d0b5a8d9c189ef9ace1465",
+   "supply": "a7822e835b1d0724de7ea689466780b95b6092b7da0a06dbdef9d55a2fcd38c4",
    "territory": "0c91898cb323cf38b178c6b2f05388b75cd2225753dde3146b0426d73ea29d67"
   },
   "turn": 95
@@ -1593,7 +1921,13 @@
     1,
     "D1000_cash",
     "USD",
-    36199456
+    7714583
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    858525
    ],
    [
     1,
@@ -1605,7 +1939,7 @@
     1,
     "D4000_sales",
     "USD",
-    -70457240
+    -67541812
    ],
    [
     1,
@@ -1629,7 +1963,13 @@
     1,
     "D5200_logistics",
     "USD",
-    8815000
+    30171862
+   ],
+   [
+    1,
+    "D5500_losses",
+    "USD",
+    3354058
    ],
    [
     1,
@@ -1638,7 +1978,7 @@
     6480000
    ]
   ],
-  "digest": "a33d3e38bc93f7ed7e268c9df7aa0746b78a3df242b9c9e090d948289977d43a",
+  "digest": "b6b037ae11cc8064cec472c81d0e037deef77eb215809f71e71b2c6f87fd9b1e",
   "kpis": [
    [
     1,
@@ -1646,6 +1986,18 @@
      [
       "capacity_used_bp",
       0
+     ],
+     [
+      "cash_away_cents",
+      858525
+     ],
+     [
+      "cash_home_cents",
+      683385
+     ],
+     [
+      "cash_lost_cents",
+      20989
      ],
      [
       "clean_cash_cents",
@@ -1661,7 +2013,7 @@
      ],
      [
       "dirty_cash_cents",
-      36199456
+      7714583
      ],
      [
       "fees_and_leakage_cents",
@@ -1688,12 +2040,24 @@
       0
      ],
      [
-      "lots_sold",
+      "logistics_cents",
+      174245
+     ],
+     [
+      "lots_lost",
+      0
+     ],
+     [
+      "lots_shipped",
       19
      ],
      [
+      "lots_sold",
+      23
+     ],
+     [
       "lots_sold.cannabis",
-      19
+      23
      ],
      [
       "lots_sold.fentanyl",
@@ -1713,7 +2077,11 @@
      ],
      [
       "months_of_cash_tenths",
-      1055
+      157
+     ],
+     [
+      "named_shipments",
+      0
      ],
      [
       "output_lots",
@@ -1741,7 +2109,7 @@
      ],
      [
       "price_cents.cannabis",
-      19990
+      19988
      ],
      [
       "price_cents.fentanyl",
@@ -1753,11 +2121,11 @@
      ],
      [
       "sales_cents",
-      379810
+      459724
      ],
      [
       "sales_cents.cannabis",
-      379810
+      459724
      ],
      [
       "sales_cents.fentanyl",
@@ -1783,15 +2151,16 @@
    ]
   ],
   "subs": {
-   "books": "4f3b69b33693b743d37a4ada408963774ab997d0727d9175eebae797311ad109",
+   "books": "1d180f16aa716473f74800dff9c2af3b9bb5ec6ac20ed9a33cc3a8d12db65038",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "logistics": "4f09b4a8584093c6a86b6a0c323544903548fdada746b3f1732cc342d5c0bf84",
    "members": "cc9f27966885d0dd286bedfe8fd5b122d9b02f4e49c5d98ec429bdc1f73247a3",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "324c5727622d81aa1f2990ad52a9d6ec542d0616475d381414c99ebd9b516aa8",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "6b6e5b40dd18262cac8b095355496fb48d68edcef40faeb895bf3fb5cc76b24d",
+   "supply": "3c47246015df3469681a85e2af731205858bec1ec6a27ff742661b71d4de9cdf",
    "territory": "d8e63d7339aa8d9052f09fc03d7e61ac5615e8adc0c703362d4a0060d0adc355"
   },
   "turn": 107
@@ -1802,7 +2171,13 @@
     1,
     "D1000_cash",
     "USD",
-    39147460
+    9229373
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    236946
    ],
    [
     1,
@@ -1814,7 +2189,7 @@
     1,
     "D4000_sales",
     "USD",
-    -75393186
+    -72218248
    ],
    [
     1,
@@ -1838,7 +2213,13 @@
     1,
     "D5200_logistics",
     "USD",
-    9432500
+    32336839
+   ],
+   [
+    1,
+    "D5500_losses",
+    "USD",
+    3601864
    ],
    [
     1,
@@ -1847,7 +2228,7 @@
     7200000
    ]
   ],
-  "digest": "7796419e4c44150497319571e0f0678af3da2111c82fb24335431956991d5f6d",
+  "digest": "28761b1551eb71c83b4e7926e13df28ef237f1018aa4ae73d5bc63df3a10405d",
   "kpis": [
    [
     1,
@@ -1855,6 +2236,18 @@
      [
       "capacity_used_bp",
       0
+     ],
+     [
+      "cash_away_cents",
+      236946
+     ],
+     [
+      "cash_home_cents",
+      417708
+     ],
+     [
+      "cash_lost_cents",
+      3000
      ],
      [
       "clean_cash_cents",
@@ -1870,7 +2263,7 @@
      ],
      [
       "dirty_cash_cents",
-      39147460
+      9229373
      ],
      [
       "fees_and_leakage_cents",
@@ -1897,12 +2290,24 @@
       0
      ],
      [
-      "lots_sold",
+      "logistics_cents",
+      130800
+     ],
+     [
+      "lots_lost",
+      1
+     ],
+     [
+      "lots_shipped",
       25
      ],
      [
+      "lots_sold",
+      9
+     ],
+     [
       "lots_sold.cannabis",
-      25
+      9
      ],
      [
       "lots_sold.fentanyl",
@@ -1922,7 +2327,11 @@
      ],
      [
       "months_of_cash_tenths",
-      1364
+      257
+     ],
+     [
+      "named_shipments",
+      0
      ],
      [
       "output_lots",
@@ -1950,7 +2359,7 @@
      ],
      [
       "price_cents.cannabis",
-      19982
+      19994
      ],
      [
       "price_cents.fentanyl",
@@ -1962,11 +2371,11 @@
      ],
      [
       "sales_cents",
-      499550
+      179946
      ],
      [
       "sales_cents.cannabis",
-      499550
+      179946
      ],
      [
       "sales_cents.fentanyl",
@@ -1992,15 +2401,16 @@
    ]
   ],
   "subs": {
-   "books": "ca1f2ce010aebb4c87996e3b2cad0da1caa6aca0d25edfc8fd618738d4d2b3c0",
+   "books": "854443e58af62466842d5587808620a3f3b0adf8c37ee3b12b6269180a095f61",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "logistics": "18b4a3f497e3524550e9c0c9042327796f0a2801fdeaf25271d528ff936e1d09",
    "members": "394bbfe9f02f5173c2ac1719af5517141e3db6ca3d1c7f48ae1a83eb300226e6",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "510e995a8d5a45804cf6de04656dcdd6dbdd40ba604c2eeade4e4cdcb81b3902",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "010b5246ab52e2a351042d61b34f7bc513fe90e2fae315d84c4fb2687acd7daf",
+   "supply": "0bc865e5235f8697c77b9551b68a795ecd5f94f7bf466ae8316a61f47de0a968",
    "territory": "2747f2646048e43adb7f07387850de362a48bb2c7b877095b0849f93ecf1bb3b"
   },
   "turn": 119
@@ -2011,7 +2421,13 @@
     1,
     "D1000_cash",
     "USD",
-    40072523
+    9667790
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    740370
    ],
    [
     1,
@@ -2023,7 +2439,7 @@
     1,
     "D4000_sales",
     "USD",
-    -79549620
+    -76274738
    ],
    [
     1,
@@ -2047,13 +2463,13 @@
     1,
     "D5200_logistics",
     "USD",
-    9952500
+    34096597
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    1549315
+    3794699
    ],
    [
     1,
@@ -2062,7 +2478,7 @@
     7920000
    ]
   ],
-  "digest": "baa44924da863ada5337e4f0cd4ffea4edf9261a58cc4018544159aff9d7bea5",
+  "digest": "09a65b58e12148cec62d142d237d9f506fd5a7c81bfcba2cba4a261d068945d9",
   "kpis": [
    [
     1,
@@ -2070,6 +2486,18 @@
      [
       "capacity_used_bp",
       0
+     ],
+     [
+      "cash_away_cents",
+      740370
+     ],
+     [
+      "cash_home_cents",
+      436607
+     ],
+     [
+      "cash_lost_cents",
+      18984
      ],
      [
       "clean_cash_cents",
@@ -2085,7 +2513,7 @@
      ],
      [
       "dirty_cash_cents",
-      40072523
+      9667790
      ],
      [
       "fees_and_leakage_cents",
@@ -2112,12 +2540,24 @@
       0
      ],
      [
-      "lots_sold",
+      "logistics_cents",
+      185234
+     ],
+     [
+      "lots_lost",
+      1
+     ],
+     [
+      "lots_shipped",
       23
      ],
      [
+      "lots_sold",
+      19
+     ],
+     [
       "lots_sold.cannabis",
-      23
+      19
      ],
      [
       "lots_sold.fentanyl",
@@ -2137,7 +2577,11 @@
      ],
      [
       "months_of_cash_tenths",
-      1421
+      225
+     ],
+     [
+      "named_shipments",
+      0
      ],
      [
       "output_lots",
@@ -2165,7 +2609,7 @@
      ],
      [
       "price_cents.cannabis",
-      19980
+      19982
      ],
      [
       "price_cents.fentanyl",
@@ -2177,11 +2621,11 @@
      ],
      [
       "sales_cents",
-      459540
+      379658
      ],
      [
       "sales_cents.cannabis",
-      459540
+      379658
      ],
      [
       "sales_cents.fentanyl",
@@ -2207,15 +2651,16 @@
    ]
   ],
   "subs": {
-   "books": "4a321214adc87689114fe3be8576b7efa6f9a80a6d64fc406a586848a4619db0",
+   "books": "9ce432c7e0e518742461635fb6863af35da019c99ac4397611f2570cb99e5db3",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "logistics": "03b878eabcc191fdeea6553bcc75e484166ef478fab2f4f6e933b9700234a9ce",
    "members": "2a981a29f56680b0b30d4e9eb0b79fb0e965fb6e48e445792d3105d745d46837",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "fb38b1748cd6d0b6c986c23065f8ecc09e8280cec591c8be992c2c23886a10f3",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "05adfcb7d6b6ef77425b30e0c4ef74c00c3eab9c38fac7ab3be0ebdb05632554",
+   "supply": "6f811d9143d95f143c26b4842c134aeb07bc350b2f8651cbeb8771f9abc713d6",
    "territory": "799eeeb6b2eddad5b1929604a2bd9d29eefd4f15ffd092a99845071405bca4f9"
   },
   "turn": 131
@@ -2226,7 +2671,13 @@
     1,
     "D1000_cash",
     "USD",
-    42689499
+    10773515
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    480688
    ],
    [
     1,
@@ -2238,7 +2689,7 @@
     1,
     "D4000_sales",
     "USD",
-    -84005754
+    -80611142
    ],
    [
     1,
@@ -2262,13 +2713,13 @@
     1,
     "D5200_logistics",
     "USD",
-    10510000
+    36075500
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    1549315
+    4024499
    ],
    [
     1,
@@ -2277,7 +2728,7 @@
     8640000
    ]
   ],
-  "digest": "24bab9c6d640a5ce5bf21788c709489906d3bf59f536cf7bebcce7f3594a9de6",
+  "digest": "fa391a93804f7483bb7a5d6d752e05f31aef0a53c9673f1eacb6a9219428ebb1",
   "kpis": [
    [
     1,
@@ -2285,6 +2736,18 @@
      [
       "capacity_used_bp",
       0
+     ],
+     [
+      "cash_away_cents",
+      480688
+     ],
+     [
+      "cash_home_cents",
+      246877
+     ],
+     [
+      "cash_lost_cents",
+      18984
      ],
      [
       "clean_cash_cents",
@@ -2300,7 +2763,7 @@
      ],
      [
       "dirty_cash_cents",
-      42689499
+      10773515
      ],
      [
       "fees_and_leakage_cents",
@@ -2327,12 +2790,24 @@
       0
      ],
      [
-      "lots_sold",
+      "logistics_cents",
+      180482
+     ],
+     [
+      "lots_lost",
+      1
+     ],
+     [
+      "lots_shipped",
       22
      ],
      [
+      "lots_sold",
+      6
+     ],
+     [
       "lots_sold.cannabis",
-      22
+      6
      ],
      [
       "lots_sold.fentanyl",
@@ -2352,7 +2827,11 @@
      ],
      [
       "months_of_cash_tenths",
-      1528
+      254
+     ],
+     [
+      "named_shipments",
+      0
      ],
      [
       "output_lots",
@@ -2380,7 +2859,7 @@
      ],
      [
       "price_cents.cannabis",
-      19980
+      19996
      ],
      [
       "price_cents.fentanyl",
@@ -2392,11 +2871,11 @@
      ],
      [
       "sales_cents",
-      439560
+      119976
      ],
      [
       "sales_cents.cannabis",
-      439560
+      119976
      ],
      [
       "sales_cents.fentanyl",
@@ -2422,15 +2901,16 @@
    ]
   ],
   "subs": {
-   "books": "ad860246fd132b7bc3fdefc52be92120d99833f0a7298940bb17ec3f5b86c163",
+   "books": "1ca590127a387ab43d8268f59e01ad4a326eb3c3870d226d33998e0148ea1a20",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "logistics": "fcc26c05d53c657b65d1dd9b73f91d6e2875f704f82b60d48eb6ce8a86aae6d5",
    "members": "ebf885200848d2dbcd0fed25a248ac1b3a99129e0a5cca0b02643cc6f9e4c338",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "45f95afd7f26acd1ce6a7fac6f84b3a57b8c7fe4e83287e78810f4f0373626b6",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "b2136b15bb804ecae2adf42526bd9aba4bb39e6cbf54d3e3e160f7e9ed704731",
+   "supply": "59d40635aa92e9db3e960bd4851d49751a9e8a8b56929a5fc82ef6c0c5d0db62",
    "territory": "cbf3afcf949928c2e69e295dc1c9e230de61a79d5d17dbfd881185a88b160f28"
   },
   "turn": 143
@@ -2441,7 +2921,13 @@
     1,
     "D1000_cash",
     "USD",
-    45026603
+    11506108
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    460656
    ],
    [
     1,
@@ -2453,7 +2939,7 @@
     1,
     "D4000_sales",
     "USD",
-    -88182066
+    -84647702
    ],
    [
     1,
@@ -2477,13 +2963,13 @@
     1,
     "D5200_logistics",
     "USD",
-    11032500
+    37879966
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    1549315
+    4227324
    ],
    [
     1,
@@ -2492,7 +2978,7 @@
     9360000
    ]
   ],
-  "digest": "f52d1ee9c00a47b35d08e8747edbac3a21d3d7cbd1a54a7d2301282a0441ac00",
+  "digest": "0f0f994705ca63620926fc1b36c9c96c34d0cb9f1d80f79c2b39f6e73b338e48",
   "kpis": [
    [
     1,
@@ -2500,6 +2986,18 @@
      [
       "capacity_used_bp",
       0
+     ],
+     [
+      "cash_away_cents",
+      460656
+     ],
+     [
+      "cash_home_cents",
+      398641
+     ],
+     [
+      "cash_lost_cents",
+      18982
      ],
      [
       "clean_cash_cents",
@@ -2515,7 +3013,7 @@
      ],
      [
       "dirty_cash_cents",
-      45026603
+      11506108
      ],
      [
       "fees_and_leakage_cents",
@@ -2542,12 +3040,24 @@
       0
      ],
      [
-      "lots_sold",
+      "logistics_cents",
+      180475
+     ],
+     [
+      "lots_lost",
+      1
+     ],
+     [
+      "lots_shipped",
       22
      ],
      [
+      "lots_sold",
+      5
+     ],
+     [
       "lots_sold.cannabis",
-      22
+      5
      ],
      [
       "lots_sold.fentanyl",
@@ -2567,7 +3077,11 @@
      ],
      [
       "months_of_cash_tenths",
-      1611
+      271
+     ],
+     [
+      "named_shipments",
+      0
      ],
      [
       "output_lots",
@@ -2595,7 +3109,7 @@
      ],
      [
       "price_cents.cannabis",
-      19978
+      19996
      ],
      [
       "price_cents.fentanyl",
@@ -2607,11 +3121,11 @@
      ],
      [
       "sales_cents",
-      439516
+      99980
      ],
      [
       "sales_cents.cannabis",
-      439516
+      99980
      ],
      [
       "sales_cents.fentanyl",
@@ -2637,15 +3151,16 @@
    ]
   ],
   "subs": {
-   "books": "3c2ad357d77ddb8147fd29e93829dcc31430655db0149852775bfe3009c5951e",
+   "books": "183e06f2082036f36c1b92423839c4ac34a7eca8999c94f68367c864d26a66a5",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "logistics": "00f546eb6e17cd3aae225c43c0719be2cfc1da996f1655de5be7417c9a29eabe",
    "members": "54b20dcc54d881dd360f499d51c27c0d288907954114d660785571934242eaa0",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "8dfed8b8c7914ed436a8d3c8818f1c3b61f39fa0360852f1373a399667cdd393",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "4da5295edfeae40e602fc3658bcb2b0bda3f2c4e0f29d9bf260bb5b4fa8efc42",
+   "supply": "9ac41dd667973b4493bff24e328f5eb6820c037c46b5e1ec4e92a0151d9f02b5",
    "territory": "20fab5919a72abe26082ef0548f26355035fc97d05b0233bbf56275fa9e1b90e"
   },
   "turn": 155
@@ -2656,7 +3171,13 @@
     1,
     "D1000_cash",
     "USD",
-    47803043
+    12017706
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    934065
    ],
    [
     1,
@@ -2668,7 +3189,7 @@
     1,
     "D4000_sales",
     "USD",
-    -92997472
+    -89283436
    ],
    [
     1,
@@ -2692,13 +3213,13 @@
     1,
     "D5200_logistics",
     "USD",
-    11635000
+    39880421
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    1549315
+    4441130
    ],
    [
     1,
@@ -2707,7 +3228,7 @@
     10080000
    ]
   ],
-  "digest": "dbfc101135c458ce785b993aa68d61975cb5e140d434f3e645927651f8efc6c0",
+  "digest": "2414af3b99a72fa2c10d73ab7989b4fee7e48d3489a55867f2efe0d2615fd036",
   "kpis": [
    [
     1,
@@ -2715,6 +3236,18 @@
      [
       "capacity_used_bp",
       0
+     ],
+     [
+      "cash_away_cents",
+      934065
+     ],
+     [
+      "cash_home_cents",
+      455499
+     ],
+     [
+      "cash_lost_cents",
+      24975
      ],
      [
       "clean_cash_cents",
@@ -2730,7 +3263,7 @@
      ],
      [
       "dirty_cash_cents",
-      47803043
+      12017706
      ],
      [
       "fees_and_leakage_cents",
@@ -2757,12 +3290,24 @@
       0
      ],
      [
-      "lots_sold",
+      "logistics_cents",
+      204444
+     ],
+     [
+      "lots_lost",
+      1
+     ],
+     [
+      "lots_shipped",
       22
      ],
      [
+      "lots_sold",
+      23
+     ],
+     [
       "lots_sold.cannabis",
-      22
+      23
      ],
      [
       "lots_sold.fentanyl",
@@ -2782,7 +3327,11 @@
      ],
      [
       "months_of_cash_tenths",
-      1711
+      264
+     ],
+     [
+      "named_shipments",
+      0
      ],
      [
       "output_lots",
@@ -2810,7 +3359,7 @@
      ],
      [
       "price_cents.cannabis",
-      19982
+      19980
      ],
      [
       "price_cents.fentanyl",
@@ -2822,11 +3371,11 @@
      ],
      [
       "sales_cents",
-      439604
+      459540
      ],
      [
       "sales_cents.cannabis",
-      439604
+      459540
      ],
      [
       "sales_cents.fentanyl",
@@ -2852,15 +3401,16 @@
    ]
   ],
   "subs": {
-   "books": "54d2c0fba045d521af042f4355fec4d0486e45376c4a5ac413f00186143542c2",
+   "books": "f61462d0abcb6b068eb9be1673b93a04fe0f03c4f1cf850ed1dea2c525fde919",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "logistics": "65ba67a6693094501b7f3767af0141b7d18ef96a6f094901ddc1ec862a4aa6d5",
    "members": "12852067a5efe003451a4380b6ed6d2fbdd56e3e43cca724bfb26f5161199610",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "47a501620e8ed6fa0b6d4b3999debbf8a1b89411b7cfd860072a23339c5dcf28",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "456664c54262a271c0115ad565be0950be67a3185785e2331fabb63f8aaddacd",
+   "supply": "8a4c195d98cc88a31337c045deff982bc580d1537d5f0fc0ae922c76bd85c07c",
    "territory": "164d96a5103d1f9b9878dec1660358360ab297d81b2eabddd50e33825a791f67"
   },
   "turn": 167
@@ -2871,7 +3421,13 @@
     1,
     "D1000_cash",
     "USD",
-    50301519
+    12833264
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    834226
    ],
    [
     1,
@@ -2883,7 +3439,7 @@
     1,
     "D4000_sales",
     "USD",
-    -97513676
+    -93639878
    ],
    [
     1,
@@ -2907,13 +3463,13 @@
     1,
     "D5200_logistics",
     "USD",
-    12200000
+    41845608
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    1549315
+    4663938
    ],
    [
     1,
@@ -2922,7 +3478,7 @@
     10800000
    ]
   ],
-  "digest": "d7eb1647d3010db08c697660c13f818bf7af8f644ecef2455c909706b9961b51",
+  "digest": "a8db79c5b3da916bbf4d364d67e06fb64c7eee3d13f2d1aee0208d215ce882b3",
   "kpis": [
    [
     1,
@@ -2930,6 +3486,18 @@
      [
       "capacity_used_bp",
       0
+     ],
+     [
+      "cash_away_cents",
+      834226
+     ],
+     [
+      "cash_home_cents",
+      189924
+     ],
+     [
+      "cash_lost_cents",
+      24972
      ],
      [
       "clean_cash_cents",
@@ -2945,7 +3513,7 @@
      ],
      [
       "dirty_cash_cents",
-      50301519
+      12833264
      ],
      [
       "fees_and_leakage_cents",
@@ -2972,12 +3540,24 @@
       0
      ],
      [
-      "lots_sold",
+      "logistics_cents",
+      209186
+     ],
+     [
+      "lots_lost",
+      1
+     ],
+     [
+      "lots_shipped",
       23
      ],
      [
+      "lots_sold",
+      18
+     ],
+     [
       "lots_sold.cannabis",
-      23
+      18
      ],
      [
       "lots_sold.fentanyl",
@@ -2997,7 +3577,11 @@
      ],
      [
       "months_of_cash_tenths",
-      1784
+      279
+     ],
+     [
+      "named_shipments",
+      0
      ],
      [
       "output_lots",
@@ -3025,6 +3609,506 @@
      ],
      [
       "price_cents.cannabis",
+      19986
+     ],
+     [
+      "price_cents.fentanyl",
+      352000
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      359748
+     ],
+     [
+      "sales_cents.cannabis",
+      359748
+     ],
+     [
+      "sales_cents.fentanyl",
+      0
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      41354
+     ],
+     [
+      "theft_cents",
+      0
+     ]
+    ]
+   ]
+  ],
+  "subs": {
+   "books": "d8ea4acadaf8d17caa7571c4ad325c4b783b6e8677458ba1f6ed148bcbe66367",
+   "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "logistics": "6b1d81f9f942380b1656f3367f55fbf6ef6f5aaa67785b7ce1208eff82c1454b",
+   "members": "c45336aae34c9bed2fedf8ee73851dcc3179bf269a6600bb2f5b4ad5910faba0",
+   "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
+   "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "76da5a9268f01f8aed2eddb2ece5a2cdf72e260164ae983b01c8b0cc69912525",
+   "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "d774c3f0461144118d7411945d580634eacffe23cb539b77da26b0559b7cc322",
+   "territory": "76a9a3533115a8da2b6414eefc0369e92e68d0935aaf8f927ab3bb375c416138"
+  },
+  "turn": 179
+ },
+ {
+  "balances": [
+   [
+    1,
+    "D1000_cash",
+    "USD",
+    13471122
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    799280
+   ],
+   [
+    1,
+    "D3000_leader_equity",
+    "USD",
+    -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -97476778
+   ],
+   [
+    1,
+    "D4100_plaza_tax",
+    "USD",
+    -23023420
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    46759000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    9594128
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    43503881
+   ],
+   [
+    1,
+    "D5500_losses",
+    "USD",
+    4852787
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    11520000
+   ]
+  ],
+  "digest": "1cffeb435472dce1cb3d1b5cf08cd7cd3e1febd742f03e4c348e1ae70fc2c25b",
+  "kpis": [
+   [
+    1,
+    [
+     [
+      "capacity_used_bp",
+      0
+     ],
+     [
+      "cash_away_cents",
+      799280
+     ],
+     [
+      "cash_home_cents",
+      75993
+     ],
+     [
+      "cash_lost_cents",
+      19982
+     ],
+     [
+      "clean_cash_cents",
+      0
+     ],
+     [
+      "coordination_bp",
+      10000
+     ],
+     [
+      "debt_cents",
+      0
+     ],
+     [
+      "dirty_cash_cents",
+      13471122
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
+     ],
+     [
+      "logistics_cents",
+      141703
+     ],
+     [
+      "lots_lost",
+      0
+     ],
+     [
+      "lots_shipped",
+      13
+     ],
+     [
+      "lots_sold",
+      21
+     ],
+     [
+      "lots_sold.cannabis",
+      21
+     ],
+     [
+      "lots_sold.fentanyl",
+      0
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
+     ],
+     [
+      "mean_control_pct",
+      50
+     ],
+     [
+      "members",
+      3
+     ],
+     [
+      "months_of_cash_tenths",
+      362
+     ],
+     [
+      "named_shipments",
+      0
+     ],
+     [
+      "output_lots",
+      13
+     ],
+     [
+      "pay_owed_cents",
+      0
+     ],
+     [
+      "payroll_cents",
+      123000
+     ],
+     [
+      "plaza_tax_cents",
+      100980
+     ],
+     [
+      "plazas_contested",
+      0
+     ],
+     [
+      "plazas_held",
+      1
+     ],
+     [
+      "price_cents.cannabis",
+      19982
+     ],
+     [
+      "price_cents.fentanyl",
+      352000
+     ],
+     [
+      "price_cents.methamphetamine",
+      91200
+     ],
+     [
+      "sales_cents",
+      419622
+     ],
+     [
+      "sales_cents.cannabis",
+      419622
+     ],
+     [
+      "sales_cents.fentanyl",
+      0
+     ],
+     [
+      "sales_cents.methamphetamine",
+      0
+     ],
+     [
+      "sites",
+      1
+     ],
+     [
+      "supply_cents",
+      26970
+     ],
+     [
+      "theft_cents",
+      0
+     ]
+    ]
+   ]
+  ],
+  "subs": {
+   "books": "77aa10fd31f3da8278295bd2b5280bd25dcdd2506495bbdc5f608791245fca80",
+   "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
+   "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "logistics": "7894ddaea0172172d28c4f2db994c7cc49a5959e40a001a63c46dc89d7cb55e8",
+   "members": "412b08404601cb8b59ff632a0d90949bd1961e2a3adc1fa4f8944f9a2f531a07",
+   "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
+   "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
+   "recruitment": "1a93789a568d95205ccd2db0293a0b44c9e91566772879cb1c75de7f605f084a",
+   "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
+   "supply": "e818a031fbc9042de3026ac1dbad50d3941682ce114f0b11ab6e0932c4bfe52b",
+   "territory": "ea3b285e683c33c42915a5ddecfd8f25e9ce0a79f31fb5dfe378f09dbfd7f843"
+  },
+  "turn": 191
+ },
+ {
+  "balances": [
+   [
+    1,
+    "D1000_cash",
+    "USD",
+    14037061
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    858227
+   ],
+   [
+    1,
+    "D3000_leader_equity",
+    "USD",
+    -10000000
+   ],
+   [
+    1,
+    "D4000_sales",
+    "USD",
+    -101613406
+   ],
+   [
+    1,
+    "D4100_plaza_tax",
+    "USD",
+    -24184260
+   ],
+   [
+    1,
+    "D5000_payroll",
+    "USD",
+    48235000
+   ],
+   [
+    1,
+    "D5100_supply",
+    "USD",
+    10005870
+   ],
+   [
+    1,
+    "D5200_logistics",
+    "USD",
+    45363890
+   ],
+   [
+    1,
+    "D5500_losses",
+    "USD",
+    5057618
+   ],
+   [
+    1,
+    "D5800_site_running",
+    "USD",
+    12240000
+   ]
+  ],
+  "digest": "05764c096c9d72ff2d9f8d1afc438278b5c46b680bb34db1d13aef76ea33b2c2",
+  "kpis": [
+   [
+    1,
+    [
+     [
+      "capacity_used_bp",
+      0
+     ],
+     [
+      "cash_away_cents",
+      858227
+     ],
+     [
+      "cash_home_cents",
+      265841
+     ],
+     [
+      "cash_lost_cents",
+      20981
+     ],
+     [
+      "clean_cash_cents",
+      0
+     ],
+     [
+      "coordination_bp",
+      10000
+     ],
+     [
+      "debt_cents",
+      0
+     ],
+     [
+      "dirty_cash_cents",
+      14037061
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
+     ],
+     [
+      "logistics_cents",
+      174211
+     ],
+     [
+      "lots_lost",
+      0
+     ],
+     [
+      "lots_shipped",
+      19
+     ],
+     [
+      "lots_sold",
+      23
+     ],
+     [
+      "lots_sold.cannabis",
+      23
+     ],
+     [
+      "lots_sold.fentanyl",
+      0
+     ],
+     [
+      "lots_sold.methamphetamine",
+      0
+     ],
+     [
+      "mean_control_pct",
+      48
+     ],
+     [
+      "members",
+      3
+     ],
+     [
+      "months_of_cash_tenths",
+      334
+     ],
+     [
+      "named_shipments",
+      0
+     ],
+     [
+      "output_lots",
+      19
+     ],
+     [
+      "pay_owed_cents",
+      0
+     ],
+     [
+      "payroll_cents",
+      123000
+     ],
+     [
+      "plaza_tax_cents",
+      95580
+     ],
+     [
+      "plazas_contested",
+      0
+     ],
+     [
+      "plazas_held",
+      1
+     ],
+     [
+      "price_cents.cannabis",
       19982
      ],
      [
@@ -3067,18 +4151,19 @@
    ]
   ],
   "subs": {
-   "books": "65a856ad05d7fce62fb45fc70c080472841f398542b6591adb3e16d65c1fc49d",
+   "books": "39cd91e8af8d47bb9f8d23fa02e0bf7e8898d6c5a8b159b0c1327d4bbc013d01",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "members": "c45336aae34c9bed2fedf8ee73851dcc3179bf269a6600bb2f5b4ad5910faba0",
+   "logistics": "60763e6592e1cb63da7bd2d57f4139c017b87f01317c7e6744402be915b8397e",
+   "members": "46d658a80ac5077b37092e9c4f92df26008c1cf42821c5bb51b9ad71dc9abf06",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
-   "recruitment": "76da5a9268f01f8aed2eddb2ece5a2cdf72e260164ae983b01c8b0cc69912525",
+   "recruitment": "87e715fb01056a5856812ad07a418260c726243a0b26c75df2f6f46246f4c489",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "e731d305d3d1e37eac16d7c17971647ec74c2597b1e3a6294b6bbfed85804146",
-   "territory": "76a9a3533115a8da2b6414eefc0369e92e68d0935aaf8f927ab3bb375c416138"
+   "supply": "d9f786dbf9beffb92cce243d704f0b8c77bc509f21c6e79ba94435e41f527194",
+   "territory": "cbd273640ced6638ead45d01a11fd415e8bd7b738ae2906efb4662876b788b4d"
   },
-  "turn": 179
+  "turn": 203
  },
  {
   "balances": [
@@ -3086,7 +4171,13 @@
     1,
     "D1000_cash",
     "USD",
-    52236471
+    14728336
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    820252
    ],
    [
     1,
@@ -3098,46 +4189,46 @@
     1,
     "D4000_sales",
     "USD",
-    -101310494
+    -105809796
    ],
    [
     1,
     "D4100_plaza_tax",
     "USD",
-    -23023420
+    -25331500
    ],
    [
     1,
     "D5000_payroll",
     "USD",
-    46759000
+    49711000
    ],
    [
     1,
     "D5100_supply",
     "USD",
-    9594128
+    10410420
    ],
    [
     1,
     "D5200_logistics",
     "USD",
-    12675000
+    47243853
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    1549315
+    5267435
    ],
    [
     1,
     "D5800_site_running",
     "USD",
-    11520000
+    12960000
    ]
   ],
-  "digest": "111083643570e0677d222e20f6c11d742d69a05ca93c5251d5ff8385b929d810",
+  "digest": "74efc692e9038139eebf1668917e123ba08ddaf8a940aa97096374426892cc36",
   "kpis": [
    [
     1,
@@ -3145,6 +4236,18 @@
      [
       "capacity_used_bp",
       0
+     ],
+     [
+      "cash_away_cents",
+      820252
+     ],
+     [
+      "cash_home_cents",
+      417582
+     ],
+     [
+      "cash_lost_cents",
+      18984
      ],
      [
       "clean_cash_cents",
@@ -3160,7 +4263,7 @@
      ],
      [
       "dirty_cash_cents",
-      52236471
+      14728336
      ],
      [
       "fees_and_leakage_cents",
@@ -3187,12 +4290,24 @@
       0
      ],
      [
+      "logistics_cents",
+      175730
+     ],
+     [
+      "lots_lost",
+      1
+     ],
+     [
+      "lots_shipped",
+      21
+     ],
+     [
       "lots_sold",
-      13
+      23
      ],
      [
       "lots_sold.cannabis",
-      13
+      23
      ],
      [
       "lots_sold.fentanyl",
@@ -3212,11 +4327,15 @@
      ],
      [
       "months_of_cash_tenths",
-      2154
+      351
+     ],
+     [
+      "named_shipments",
+      0
      ],
      [
       "output_lots",
-      13
+      21
      ],
      [
       "pay_owed_cents",
@@ -3228,7 +4347,7 @@
      ],
      [
       "plaza_tax_cents",
-      100980
+      100840
      ],
      [
       "plazas_contested",
@@ -3240,7 +4359,7 @@
      ],
      [
       "price_cents.cannabis",
-      19988
+      19980
      ],
      [
       "price_cents.fentanyl",
@@ -3252,11 +4371,11 @@
      ],
      [
       "sales_cents",
-      259844
+      459540
      ],
      [
       "sales_cents.cannabis",
-      259844
+      459540
      ],
      [
       "sales_cents.fentanyl",
@@ -3272,7 +4391,7 @@
      ],
      [
       "supply_cents",
-      26970
+      41354
      ],
      [
       "theft_cents",
@@ -3282,18 +4401,19 @@
    ]
   ],
   "subs": {
-   "books": "015c2f15f5894bfc1928770d31352f6eb1b16d14057a5ed8f7d6aa9fa7c2025a",
+   "books": "2a4390f907e25b28ff62de51f1bd0827f3eebf5e1944752758686426b7060410",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "members": "412b08404601cb8b59ff632a0d90949bd1961e2a3adc1fa4f8944f9a2f531a07",
+   "logistics": "0516fb67838806ae80421d4ede27e7765c3f758f3fcc2f370e357cce27b1b8c2",
+   "members": "9b57edd2a9826456ac26c8f8db0a2a3d7dead4a905be87ae35ade572f2497aea",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
-   "recruitment": "1a93789a568d95205ccd2db0293a0b44c9e91566772879cb1c75de7f605f084a",
+   "recruitment": "9d05ef2b32e23e0c314aa24d4e4317cedbc4246bf5c0b0136c1810b194302758",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "e87a06f06d9c863f42e8adf74eb19d05b4c0d488e2f9823d8e281edfcc4ea7ee",
-   "territory": "ea3b285e683c33c42915a5ddecfd8f25e9ce0a79f31fb5dfe378f09dbfd7f843"
+   "supply": "ce00b61d369dfa0d6c9452276f50e7fd0e2e5cc6f10eab2903b9bd21d8ee3ec5",
+   "territory": "b844201a6b4c3cbd33bf8695c4f13b081443c543963db18275cf05bc9e2c3365"
   },
-  "turn": 191
+  "turn": 215
  },
  {
   "balances": [
@@ -3301,7 +4421,13 @@
     1,
     "D1000_cash",
     "USD",
-    54618291
+    15758275
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    816259
    ],
    [
     1,
@@ -3313,46 +4439,46 @@
     1,
     "D4000_sales",
     "USD",
-    -105686716
+    -110645418
    ],
    [
     1,
     "D4100_plaza_tax",
     "USD",
-    -24184260
+    -26509940
    ],
    [
     1,
     "D5000_payroll",
     "USD",
-    48235000
+    51187000
    ],
    [
     1,
     "D5100_supply",
     "USD",
-    10005870
+    10861718
    ],
    [
     1,
     "D5200_logistics",
     "USD",
-    13222500
+    49338900
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    1549315
+    5513206
    ],
    [
     1,
     "D5800_site_running",
     "USD",
-    12240000
+    13680000
    ]
   ],
-  "digest": "7c65abd0d8ed4a00ed08e7fa69a60c64d71540aeaf8ec54b9a1bcceaec1c6159",
+  "digest": "3d50b9173c95599ba05697adf73414a5b758ec19f3b49506021d80ce3351d72f",
   "kpis": [
    [
     1,
@@ -3360,6 +4486,18 @@
      [
       "capacity_used_bp",
       0
+     ],
+     [
+      "cash_away_cents",
+      816259
+     ],
+     [
+      "cash_home_cents",
+      360712
+     ],
+     [
+      "cash_lost_cents",
+      22977
      ],
      [
       "clean_cash_cents",
@@ -3375,7 +4513,7 @@
      ],
      [
       "dirty_cash_cents",
-      54618291
+      15758275
      ],
      [
       "fees_and_leakage_cents",
@@ -3402,6 +4540,18 @@
       0
      ],
      [
+      "logistics_cents",
+      106163
+     ],
+     [
+      "lots_lost",
+      0
+     ],
+     [
+      "lots_shipped",
+      3
+     ],
+     [
       "lots_sold",
       19
      ],
@@ -3419,7 +4569,7 @@
      ],
      [
       "mean_control_pct",
-      48
+      49
      ],
      [
       "members",
@@ -3427,11 +4577,15 @@
      ],
      [
       "months_of_cash_tenths",
-      2009
+      490
+     ],
+     [
+      "named_shipments",
+      0
      ],
      [
       "output_lots",
-      19
+      3
      ],
      [
       "pay_owed_cents",
@@ -3443,7 +4597,7 @@
      ],
      [
       "plaza_tax_cents",
-      95580
+      98280
      ],
      [
       "plazas_contested",
@@ -3487,436 +4641,6 @@
      ],
      [
       "supply_cents",
-      41354
-     ],
-     [
-      "theft_cents",
-      0
-     ]
-    ]
-   ]
-  ],
-  "subs": {
-   "books": "4a45d9c349afb2a88113d758602c54d0222ac6bf516a93e1b61e6c957ed85f09",
-   "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
-   "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "members": "46d658a80ac5077b37092e9c4f92df26008c1cf42821c5bb51b9ad71dc9abf06",
-   "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
-   "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
-   "recruitment": "87e715fb01056a5856812ad07a418260c726243a0b26c75df2f6f46246f4c489",
-   "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "3871c6817aa98597611418c8bc7bc0ccdbc6de0f90cd9fb8576a4b8280104466",
-   "territory": "cbd273640ced6638ead45d01a11fd415e8bd7b738ae2906efb4662876b788b4d"
-  },
-  "turn": 203
- },
- {
-  "balances": [
-   [
-    1,
-    "D1000_cash",
-    "USD",
-    56993567
-   ],
-   [
-    1,
-    "D3000_leader_equity",
-    "USD",
-    -10000000
-   ],
-   [
-    1,
-    "D4000_sales",
-    "USD",
-    -110062802
-   ],
-   [
-    1,
-    "D4100_plaza_tax",
-    "USD",
-    -25331500
-   ],
-   [
-    1,
-    "D5000_payroll",
-    "USD",
-    49711000
-   ],
-   [
-    1,
-    "D5100_supply",
-    "USD",
-    10410420
-   ],
-   [
-    1,
-    "D5200_logistics",
-    "USD",
-    13770000
-   ],
-   [
-    1,
-    "D5500_losses",
-    "USD",
-    1549315
-   ],
-   [
-    1,
-    "D5800_site_running",
-    "USD",
-    12960000
-   ]
-  ],
-  "digest": "fe6a152e9be9d2d5b68cd4cf211f5d900c8704c990371d87787564875e48179e",
-  "kpis": [
-   [
-    1,
-    [
-     [
-      "capacity_used_bp",
-      0
-     ],
-     [
-      "clean_cash_cents",
-      0
-     ],
-     [
-      "coordination_bp",
-      10000
-     ],
-     [
-      "debt_cents",
-      0
-     ],
-     [
-      "dirty_cash_cents",
-      56993567
-     ],
-     [
-      "fees_and_leakage_cents",
-      0
-     ],
-     [
-      "front_revenue_cents",
-      0
-     ],
-     [
-      "fronts",
-      0
-     ],
-     [
-      "laundered_cents",
-      0
-     ],
-     [
-      "laundering_capacity_cents",
-      0
-     ],
-     [
-      "leader_wealth_cents",
-      0
-     ],
-     [
-      "lots_sold",
-      21
-     ],
-     [
-      "lots_sold.cannabis",
-      21
-     ],
-     [
-      "lots_sold.fentanyl",
-      0
-     ],
-     [
-      "lots_sold.methamphetamine",
-      0
-     ],
-     [
-      "mean_control_pct",
-      50
-     ],
-     [
-      "members",
-      3
-     ],
-     [
-      "months_of_cash_tenths",
-      2058
-     ],
-     [
-      "output_lots",
-      21
-     ],
-     [
-      "pay_owed_cents",
-      0
-     ],
-     [
-      "payroll_cents",
-      123000
-     ],
-     [
-      "plaza_tax_cents",
-      100840
-     ],
-     [
-      "plazas_contested",
-      0
-     ],
-     [
-      "plazas_held",
-      1
-     ],
-     [
-      "price_cents.cannabis",
-      19982
-     ],
-     [
-      "price_cents.fentanyl",
-      352000
-     ],
-     [
-      "price_cents.methamphetamine",
-      91200
-     ],
-     [
-      "sales_cents",
-      419622
-     ],
-     [
-      "sales_cents.cannabis",
-      419622
-     ],
-     [
-      "sales_cents.fentanyl",
-      0
-     ],
-     [
-      "sales_cents.methamphetamine",
-      0
-     ],
-     [
-      "sites",
-      1
-     ],
-     [
-      "supply_cents",
-      41354
-     ],
-     [
-      "theft_cents",
-      0
-     ]
-    ]
-   ]
-  ],
-  "subs": {
-   "books": "77c905fcf6c9a3db46dfd8a0317ea393193b1b3f013e28ccf7835dc4e2d323dc",
-   "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
-   "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "members": "9b57edd2a9826456ac26c8f8db0a2a3d7dead4a905be87ae35ade572f2497aea",
-   "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
-   "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
-   "recruitment": "9d05ef2b32e23e0c314aa24d4e4317cedbc4246bf5c0b0136c1810b194302758",
-   "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "d4fa451371573c354001dcd9ff4ed265a803a248f5be2cfa05da0fa57d372981",
-   "territory": "b844201a6b4c3cbd33bf8695c4f13b081443c543963db18275cf05bc9e2c3365"
-  },
-  "turn": 215
- },
- {
-  "balances": [
-   [
-    1,
-    "D1000_cash",
-    "USD",
-    56234051
-   ],
-   [
-    1,
-    "D3000_leader_equity",
-    "USD",
-    -10000000
-   ],
-   [
-    1,
-    "D4000_sales",
-    "USD",
-    -114738440
-   ],
-   [
-    1,
-    "D4100_plaza_tax",
-    "USD",
-    -26509940
-   ],
-   [
-    1,
-    "D5000_payroll",
-    "USD",
-    51187000
-   ],
-   [
-    1,
-    "D5100_supply",
-    "USD",
-    10861718
-   ],
-   [
-    1,
-    "D5200_logistics",
-    "USD",
-    14355000
-   ],
-   [
-    1,
-    "D5500_losses",
-    "USD",
-    4930611
-   ],
-   [
-    1,
-    "D5800_site_running",
-    "USD",
-    13680000
-   ]
-  ],
-  "digest": "9c7b54a148b751b8a6831b67942d753b5be5fd46a92595f8c699249c1f31f708",
-  "kpis": [
-   [
-    1,
-    [
-     [
-      "capacity_used_bp",
-      0
-     ],
-     [
-      "clean_cash_cents",
-      0
-     ],
-     [
-      "coordination_bp",
-      10000
-     ],
-     [
-      "debt_cents",
-      0
-     ],
-     [
-      "dirty_cash_cents",
-      56234051
-     ],
-     [
-      "fees_and_leakage_cents",
-      0
-     ],
-     [
-      "front_revenue_cents",
-      0
-     ],
-     [
-      "fronts",
-      0
-     ],
-     [
-      "laundered_cents",
-      0
-     ],
-     [
-      "laundering_capacity_cents",
-      0
-     ],
-     [
-      "leader_wealth_cents",
-      0
-     ],
-     [
-      "lots_sold",
-      3
-     ],
-     [
-      "lots_sold.cannabis",
-      3
-     ],
-     [
-      "lots_sold.fentanyl",
-      0
-     ],
-     [
-      "lots_sold.methamphetamine",
-      0
-     ],
-     [
-      "mean_control_pct",
-      49
-     ],
-     [
-      "members",
-      3
-     ],
-     [
-      "months_of_cash_tenths",
-      2818
-     ],
-     [
-      "output_lots",
-      3
-     ],
-     [
-      "pay_owed_cents",
-      0
-     ],
-     [
-      "payroll_cents",
-      123000
-     ],
-     [
-      "plaza_tax_cents",
-      98280
-     ],
-     [
-      "plazas_contested",
-      0
-     ],
-     [
-      "plazas_held",
-      1
-     ],
-     [
-      "price_cents.cannabis",
-      19998
-     ],
-     [
-      "price_cents.fentanyl",
-      352000
-     ],
-     [
-      "price_cents.methamphetamine",
-      91200
-     ],
-     [
-      "sales_cents",
-      59994
-     ],
-     [
-      "sales_cents.cannabis",
-      59994
-     ],
-     [
-      "sales_cents.fentanyl",
-      0
-     ],
-     [
-      "sales_cents.methamphetamine",
-      0
-     ],
-     [
-      "sites",
-      1
-     ],
-     [
-      "supply_cents",
       8990
      ],
      [
@@ -3927,15 +4651,16 @@
    ]
   ],
   "subs": {
-   "books": "d3e8adcebac2402bcdcb04fb171105fd82db6c02bc46b72342affcf63fd8fcf0",
+   "books": "5ebd78dd5212ce7ed9eaddfe7c1c0512ba6d7271742b7b1391d4b1c4f79f0859",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "logistics": "e45dc10ba08b63c638770df371bd66d3c3cc124e10ba43b4cda5d98b43766ff1",
    "members": "3ada8bef08e87c90b2190af59cee8fc617366bb845acda2d616e076d7fef2b64",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "6cab5712acd30a67cee8d74414541a5fd33c811d7f37399bfa82cdad754491ab",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "c36dd3dd66c9bda7b4386d51aff00c96053e93d5d72736737aed67e5d0989d69",
+   "supply": "0dfb07c8b25c1b4fed5e3bba8e242a7641baba9222149c9b082a49c1387f1d45",
    "territory": "93a3c71f2e374bdc2119498e0740302d0aeaa47e59fbaecfc3f4330100a02600"
   },
   "turn": 227
@@ -3946,7 +4671,13 @@
     1,
     "D1000_cash",
     "USD",
-    58833629
+    16422527
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    838245
    ],
    [
     1,
@@ -3958,7 +4689,7 @@
     1,
     "D4000_sales",
     "USD",
-    -119394142
+    -114981532
    ],
    [
     1,
@@ -3982,13 +4713,13 @@
     1,
     "D5200_logistics",
     "USD",
-    14937500
+    51301346
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    4930611
+    5727012
    ],
    [
     1,
@@ -3997,7 +4728,7 @@
     14400000
    ]
   ],
-  "digest": "cc561da8ce6138e05e5257e0f23c0395c39645c28ee7206b77d312b24c3ba8e9",
+  "digest": "ddf54ea9b892abb1c310badfdc68a5b6b21692ddd1336eff265186c539d39101",
   "kpis": [
    [
     1,
@@ -4005,6 +4736,18 @@
      [
       "capacity_used_bp",
       0
+     ],
+     [
+      "cash_away_cents",
+      838245
+     ],
+     [
+      "cash_home_cents",
+      379620
+     ],
+     [
+      "cash_lost_cents",
+      20981
      ],
      [
       "clean_cash_cents",
@@ -4020,7 +4763,7 @@
      ],
      [
       "dirty_cash_cents",
-      58833629
+      16422527
      ],
      [
       "fees_and_leakage_cents",
@@ -4047,12 +4790,24 @@
       0
      ],
      [
-      "lots_sold",
+      "logistics_cents",
+      136195
+     ],
+     [
+      "lots_lost",
+      0
+     ],
+     [
+      "lots_shipped",
       11
      ],
      [
+      "lots_sold",
+      22
+     ],
+     [
       "lots_sold.cannabis",
-      11
+      22
      ],
      [
       "lots_sold.fentanyl",
@@ -4072,7 +4827,11 @@
      ],
      [
       "months_of_cash_tenths",
-      2458
+      445
+     ],
+     [
+      "named_shipments",
+      0
      ],
      [
       "output_lots",
@@ -4100,7 +4859,7 @@
      ],
      [
       "price_cents.cannabis",
-      19992
+      19982
      ],
      [
       "price_cents.fentanyl",
@@ -4112,11 +4871,11 @@
      ],
      [
       "sales_cents",
-      219912
+      439604
      ],
      [
       "sales_cents.cannabis",
-      219912
+      439604
      ],
      [
       "sales_cents.fentanyl",
@@ -4142,15 +4901,16 @@
    ]
   ],
   "subs": {
-   "books": "dfc83041ed94f50be3a0fbf75ad1e5af27059ae21acea16225b11ca2f177ed05",
+   "books": "84a35e1a702578f4e0a785ba504275251096a9b47b602458cbae527e4e6a1f57",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "logistics": "276a3eaf41e88da657588fc235390f2346492eea8bbf74fc1d0e5cde7005f869",
    "members": "f5d679919ec4f08f53ed0f3d66297d21430f99272ab5271c7a98522d4f180403",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "bb8bee0b487ccbb61629d481cffaa2cd668c9c5fe03c79b1018452d36c21a714",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "dbfcbc4b1bfced6161d8c4d28f98f4b8c72de003c75a51cdb5fa5ee67200f164",
+   "supply": "2779723144cc5a8d1a9558d008ddf9c7d756b4287b561335b0e7ef189f013979",
    "territory": "c94d79988a341d09b5e169a5bf803fc4ec2d84a6f2fbec7802980bd23e2e347d"
   },
   "turn": 239
@@ -4161,7 +4921,13 @@
     1,
     "D1000_cash",
     "USD",
-    61233205
+    17115132
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    638497
    ],
    [
     1,
@@ -4173,7 +4939,7 @@
     1,
     "D4000_sales",
     "USD",
-    -123770248
+    -118998192
    ],
    [
     1,
@@ -4197,13 +4963,13 @@
     1,
     "D5200_logistics",
     "USD",
-    15485000
+    53185303
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    4930611
+    5937828
    ],
    [
     1,
@@ -4212,7 +4978,7 @@
     15120000
    ]
   ],
-  "digest": "5bd5b386ce2a50322b86bb74734e549343b19412758657c4c7ba5179f06891fd",
+  "digest": "f013e608551b9f9128b25f0a2622f9fec69e45fc6311f930b6062b99a380c9f2",
   "kpis": [
    [
     1,
@@ -4220,6 +4986,18 @@
      [
       "capacity_used_bp",
       0
+     ],
+     [
+      "cash_away_cents",
+      638497
+     ],
+     [
+      "cash_home_cents",
+      379696
+     ],
+     [
+      "cash_lost_cents",
+      20981
      ],
      [
       "clean_cash_cents",
@@ -4235,7 +5013,7 @@
      ],
      [
       "dirty_cash_cents",
-      61233205
+      17115132
      ],
      [
       "fees_and_leakage_cents",
@@ -4262,12 +5040,24 @@
       0
      ],
      [
-      "lots_sold",
+      "logistics_cents",
+      193219
+     ],
+     [
+      "lots_lost",
+      1
+     ],
+     [
+      "lots_shipped",
       23
      ],
      [
+      "lots_sold",
+      12
+     ],
+     [
       "lots_sold.cannabis",
-      23
+      12
      ],
      [
       "lots_sold.fentanyl",
@@ -4287,7 +5077,11 @@
      ],
      [
       "months_of_cash_tenths",
-      2172
+      390
+     ],
+     [
+      "named_shipments",
+      0
      ],
      [
       "output_lots",
@@ -4315,7 +5109,7 @@
      ],
      [
       "price_cents.cannabis",
-      19978
+      19988
      ],
      [
       "price_cents.fentanyl",
@@ -4327,11 +5121,11 @@
      ],
      [
       "sales_cents",
-      459494
+      239856
      ],
      [
       "sales_cents.cannabis",
-      459494
+      239856
      ],
      [
       "sales_cents.fentanyl",
@@ -4357,15 +5151,16 @@
    ]
   ],
   "subs": {
-   "books": "c02a5dc197b7e5aadc7ef1f1458bf4d67165496db02ad9aec1fa91e106fbfef0",
+   "books": "7263bd170438c5bf98e645ae3206f296c7391c63df242440bd3422900558f694",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "logistics": "acdf15a5c66f3fcf352a197ee03cba1fd0f82d7504d2dc5f6609688db9be9fbe",
    "members": "cd003492a59330353a22e18867c2b365fd57668fd76cecf5d831d9d49295563f",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "54a68c025e4624818e597a1baea61b4e1856a3d516e88bbc8d26c7327ee21cb7",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "a98c0035cd01ac270d8b26c0fabf89d53c37fa2e3a670e4912c9dc3363ee81a4",
+   "supply": "db05dc0e312428e319ef4974cd8e54d127557ad4507535573a00b03e4efed635",
    "territory": "cedfe87214eb203f6b60ad740ebda06e9ef063c00f83f4737531b491c9cf3e5d"
   },
   "turn": 251
@@ -4376,7 +5171,13 @@
     1,
     "D1000_cash",
     "USD",
-    59919650
+    18558979
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    602667
    ],
    [
     1,
@@ -4388,7 +5189,7 @@
     1,
     "D4000_sales",
     "USD",
-    -127108134
+    -122435924
    ],
    [
     1,
@@ -4412,13 +5213,13 @@
     1,
     "D5200_logistics",
     "USD",
-    15902500
+    54658421
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    8777836
+    6107709
    ],
    [
     1,
@@ -4427,7 +5228,7 @@
     15840000
    ]
   ],
-  "digest": "854de5d2c07e749ea20c8cb49fa84912353cdece34db840815a51a70e8b69c06",
+  "digest": "621d9578662646ecc59a89bac8a795ccf08b36c16791ebbb2b02e047748d2382",
   "kpis": [
    [
     1,
@@ -4435,6 +5236,18 @@
      [
       "capacity_used_bp",
       0
+     ],
+     [
+      "cash_away_cents",
+      602667
+     ],
+     [
+      "cash_home_cents",
+      284801
+     ],
+     [
+      "cash_lost_cents",
+      16989
      ],
      [
       "clean_cash_cents",
@@ -4450,7 +5263,7 @@
      ],
      [
       "dirty_cash_cents",
-      59919650
+      18558979
      ],
      [
       "fees_and_leakage_cents",
@@ -4477,12 +5290,24 @@
       0
      ],
      [
-      "lots_sold",
+      "logistics_cents",
+      143990
+     ],
+     [
+      "lots_lost",
+      0
+     ],
+     [
+      "lots_shipped",
       16
      ],
      [
+      "lots_sold",
+      14
+     ],
+     [
       "lots_sold.cannabis",
-      16
+      14
      ],
      [
       "lots_sold.fentanyl",
@@ -4502,7 +5327,11 @@
      ],
      [
       "months_of_cash_tenths",
-      149
+      656
+     ],
+     [
+      "named_shipments",
+      0
      ],
      [
       "output_lots",
@@ -4530,7 +5359,7 @@
      ],
      [
       "price_cents.cannabis",
-      19988
+      19990
      ],
      [
       "price_cents.fentanyl",
@@ -4542,11 +5371,11 @@
      ],
      [
       "sales_cents",
-      319808
+      279860
      ],
      [
       "sales_cents.cannabis",
-      319808
+      279860
      ],
      [
       "sales_cents.fentanyl",
@@ -4572,15 +5401,16 @@
    ]
   ],
   "subs": {
-   "books": "0639a12a7012ab8016980c4555cb18e8b80ac7c3124ae6c678ed911524122926",
+   "books": "3573f52f5477273ba9878d587dcb5850ee5f46195f793674b6efd92647988cee",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "logistics": "5cc3708c6cdca0a366a048a28af1633ffa312183507b38398856e437a57feca7",
    "members": "6433139fc800572cf7b88a2530f775ae5a40015e781035fe3eef7ddb0c6d8b26",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "783307522dcccba294a24a1abc31d0da8167796e148346fa14495dbf3fe6f8c5",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "1dfd9d2e735f4be76e50259f88a68e443e1321f0d43355bcfd11f09b3d3913e1",
+   "supply": "ea43d716c8bd12e04352bfb6dc75f223acbd9fb192b09ebae7a22fba8b24b541",
    "territory": "fe10188a4cb6271e925fa487f63908c319fc7bba749fffcb41b5d55236faefce"
   },
   "turn": 263
@@ -4591,7 +5421,13 @@
     1,
     "D1000_cash",
     "USD",
-    62310882
+    20132183
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    396757
    ],
    [
     1,
@@ -4603,7 +5439,7 @@
     1,
     "D4000_sales",
     "USD",
-    -130386044
+    -125913666
    ],
    [
     1,
@@ -4627,13 +5463,13 @@
     1,
     "D5200_logistics",
     "USD",
-    16312500
+    56121303
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    8777836
+    6278597
    ],
    [
     1,
@@ -4642,7 +5478,7 @@
     16560000
    ]
   ],
-  "digest": "ada0b10a2ccdd29411393566600cfaf8aec3847cd147379c99cf9eaabe9900df",
+  "digest": "cdddacedadf17cd82ff600c0b5feada755d12da785e6c27799d6ebd7d4634c2e",
   "kpis": [
    [
     1,
@@ -4650,6 +5486,18 @@
      [
       "capacity_used_bp",
       0
+     ],
+     [
+      "cash_away_cents",
+      396757
+     ],
+     [
+      "cash_home_cents",
+      284829
+     ],
+     [
+      "cash_lost_cents",
+      2999
      ],
      [
       "clean_cash_cents",
@@ -4665,7 +5513,7 @@
      ],
      [
       "dirty_cash_cents",
-      62310882
+      20132183
      ],
      [
       "fees_and_leakage_cents",
@@ -4692,12 +5540,24 @@
       0
      ],
      [
-      "lots_sold",
+      "logistics_cents",
+      40509
+     ],
+     [
+      "lots_lost",
+      0
+     ],
+     [
+      "lots_shipped",
       6
      ],
      [
+      "lots_sold",
+      17
+     ],
+     [
       "lots_sold.cannabis",
-      6
+      17
      ],
      [
       "lots_sold.fentanyl",
@@ -4717,7 +5577,11 @@
      ],
      [
       "months_of_cash_tenths",
-      5167
+      1350
+     ],
+     [
+      "named_shipments",
+      0
      ],
      [
       "output_lots",
@@ -4745,7 +5609,7 @@
      ],
      [
       "price_cents.cannabis",
-      19996
+      19986
      ],
      [
       "price_cents.fentanyl",
@@ -4757,11 +5621,11 @@
      ],
      [
       "sales_cents",
-      119976
+      339762
      ],
      [
       "sales_cents.cannabis",
-      119976
+      339762
      ],
      [
       "sales_cents.fentanyl",
@@ -4787,15 +5651,16 @@
    ]
   ],
   "subs": {
-   "books": "6760a57784de3dfe8cbcab5236dd76328f1da4e50a537e99f01501424b26a7d2",
+   "books": "cab85ce023837f4a4defdf4fa9902fbd0aeef82cb1493622b1e04e63abecfc8b",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "logistics": "bc4c966881b7ed92b0f8fc9b4fca6e2ddada05e01d79e6baf6dd127884f6f015",
    "members": "2b7d620cadb4de4d67d71a39a9d7c22d0a8d040219ccc9624f2fb9600900882b",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "3a6cb8c01060d1a44eb5763dd1ed0f8d3136dcd95fb2fef572da4154c55b9d79",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "7c016df2e0c236c6f4a04006353290c8acd5625b474e87cc91ff8d5f53157d92",
+   "supply": "7923fb939679c33937556cb4359d3a253313a1bd4785ac5faa56c4f600232721",
    "territory": "144c2518bbd723625871d71f9164d72ce14b01de671659ffb4085fcae7451f15"
   },
   "turn": 275
@@ -4806,7 +5671,13 @@
     1,
     "D1000_cash",
     "USD",
-    64147686
+    20847212
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    432781
    ],
    [
     1,
@@ -4818,7 +5689,7 @@
     1,
     "D4000_sales",
     "USD",
-    -133104462
+    -128512210
    ],
    [
     1,
@@ -4842,13 +5713,13 @@
     1,
     "D5200_logistics",
     "USD",
-    16652500
+    57295261
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    8777836
+    6410516
    ],
    [
     1,
@@ -4857,7 +5728,7 @@
     17280000
    ]
   ],
-  "digest": "59d06ad000c58245329e4df5b275afe5ac47da18c0b43f29d97efb0fc0a948f3",
+  "digest": "83b1803b434726b16bc64900d4b14743be40e567413b1ea4da6e9fe7d0cee441",
   "kpis": [
    [
     1,
@@ -4865,6 +5736,18 @@
      [
       "capacity_used_bp",
       0
+     ],
+     [
+      "cash_away_cents",
+      432781
+     ],
+     [
+      "cash_home_cents",
+      284829
+     ],
+     [
+      "cash_lost_cents",
+      6997
      ],
      [
       "clean_cash_cents",
@@ -4880,7 +5763,7 @@
      ],
      [
       "dirty_cash_cents",
-      64147686
+      20847212
      ],
      [
       "fees_and_leakage_cents",
@@ -4907,12 +5790,24 @@
       0
      ],
      [
-      "lots_sold",
+      "logistics_cents",
+      85015
+     ],
+     [
+      "lots_lost",
+      0
+     ],
+     [
+      "lots_shipped",
       12
      ],
      [
+      "lots_sold",
+      15
+     ],
+     [
       "lots_sold.cannabis",
-      12
+      15
      ],
      [
       "lots_sold.fentanyl",
@@ -4932,7 +5827,11 @@
      ],
      [
       "months_of_cash_tenths",
-      4436
+      1009
+     ],
+     [
+      "named_shipments",
+      0
      ],
      [
       "output_lots",
@@ -4960,7 +5859,7 @@
      ],
      [
       "price_cents.cannabis",
-      19990
+      19988
      ],
      [
       "price_cents.fentanyl",
@@ -4972,11 +5871,11 @@
      ],
      [
       "sales_cents",
-      239880
+      299820
      ],
      [
       "sales_cents.cannabis",
-      239880
+      299820
      ],
      [
       "sales_cents.fentanyl",
@@ -5002,15 +5901,16 @@
    ]
   ],
   "subs": {
-   "books": "624058d44256650b81b92677904694a6c2fbaea3759e889f5a32ada4091e30a4",
+   "books": "9910dded25995d873016e55797adfaf4aa7a022ae8f301af91ff5116bb9b848b",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "logistics": "767e160d1934d44b975f8920a0d6bdda989932b2b66b1eeb88f3892e16a47c9d",
    "members": "775978f8fe1ca67b207d833b1b72de3c48fe20bb0f061b9a10532b8f9e3ab40c",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "532d9904635d21510649a623a40a0848ee74c8d80b1403cd4b515d019facf6f9",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "f32247b98af361db2d3834f1a0291f0ec270f621b9caafc396aa83552182665d",
+   "supply": "4b69a3a7d4b7a408d46c079b4827cda4f881d6bb67c2d1c111aed0dfce608707",
    "territory": "6c3f35cc7c86f3f4e288dc85d85875fe6a28fc01fc5600a9ad0943b572793381"
   },
   "turn": 287
@@ -5021,7 +5921,13 @@
     1,
     "D1000_cash",
     "USD",
-    62089361
+    21682167
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    452737
    ],
    [
     1,
@@ -5033,7 +5939,7 @@
     1,
     "D4000_sales",
     "USD",
-    -135862890
+    -131210666
    ],
    [
     1,
@@ -5057,13 +5963,13 @@
     1,
     "D5200_logistics",
     "USD",
-    16997500
+    58486725
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    12731429
+    6544437
    ],
    [
     1,
@@ -5072,7 +5978,7 @@
     18000000
    ]
   ],
-  "digest": "87447c7ce799061c92d5ca554d1a8c5ef9a6f84796cb3255e8b09cb6406be407",
+  "digest": "4a3e688a9b59b82c6886c50b12eb70c34978ed1df9e024826883ba2e14e397be",
   "kpis": [
    [
     1,
@@ -5080,6 +5986,18 @@
      [
       "capacity_used_bp",
       0
+     ],
+     [
+      "cash_away_cents",
+      452737
+     ],
+     [
+      "cash_home_cents",
+      284801
+     ],
+     [
+      "cash_lost_cents",
+      6997
      ],
      [
       "clean_cash_cents",
@@ -5095,7 +6013,7 @@
      ],
      [
       "dirty_cash_cents",
-      62089361
+      21682167
      ],
      [
       "fees_and_leakage_cents",
@@ -5122,12 +6040,24 @@
       0
      ],
      [
-      "lots_sold",
+      "logistics_cents",
+      99271
+     ],
+     [
+      "lots_lost",
+      0
+     ],
+     [
+      "lots_shipped",
       15
      ],
      [
+      "lots_sold",
+      16
+     ],
+     [
       "lots_sold.cannabis",
-      15
+      16
      ],
      [
       "lots_sold.fentanyl",
@@ -5147,7 +6077,11 @@
      ],
      [
       "months_of_cash_tenths",
-      3898
+      950
+     ],
+     [
+      "named_shipments",
+      0
      ],
      [
       "output_lots",
@@ -5175,7 +6109,7 @@
      ],
      [
       "price_cents.cannabis",
-      19988
+      19986
      ],
      [
       "price_cents.fentanyl",
@@ -5187,11 +6121,11 @@
      ],
      [
       "sales_cents",
-      299820
+      319776
      ],
      [
       "sales_cents.cannabis",
-      299820
+      319776
      ],
      [
       "sales_cents.fentanyl",
@@ -5217,15 +6151,16 @@
    ]
   ],
   "subs": {
-   "books": "a429d94fd16fdb771b4fc236d3edd2bff633bc8d508d7fdf73d2548bab18d38b",
+   "books": "7d5fa56b525227cb683d910af0179f3c328489b0c57b396ffc2d7559c79d8c4a",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "logistics": "e5ac8d02eb3486d7dcebf65157fed3a192d5d53922d91f916c96c2051de4699f",
    "members": "b20f1f16d27a5c56d0229d5fe82c3d6521fc50e53c55aa86d79b8fe4e89d5fd4",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "48b26deda1f5a497bd83874c197580a8c4da6dae785a61ff5080bc695e8b25c9",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "ae6068d397566b2521737205208820eb2689c41fa5e3e9da02d06ac7fa0627a3",
+   "supply": "74dc8e86d00ebd7f0cd8bae3a16987e073be9aef09a2a8b636e5403e02bf27a4",
    "territory": "0b62d010be9265f78de9f32f481844362784b5794d0749e80d637f3923b6cadc"
   },
   "turn": 299
@@ -5236,7 +6171,13 @@
     1,
     "D1000_cash",
     "USD",
-    60446418
+    22702629
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    443746
    ],
    [
     1,
@@ -5248,7 +6189,7 @@
     1,
     "D4000_sales",
     "USD",
-    -138801232
+    -134188984
    ],
    [
     1,
@@ -5272,13 +6213,13 @@
     1,
     "D5200_logistics",
     "USD",
-    17365000
+    59816884
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    16466428
+    6702339
    ],
    [
     1,
@@ -5287,7 +6228,7 @@
     18720000
    ]
   ],
-  "digest": "657cb4561369e59577fa467226a9e79778caba6b36581a1831f391c77f562f9f",
+  "digest": "8e009e397146b9c401fead827b5d0b648e37fd43d7eb0f4fa2cc47487342a765",
   "kpis": [
    [
     1,
@@ -5295,6 +6236,18 @@
      [
       "capacity_used_bp",
       0
+     ],
+     [
+      "cash_away_cents",
+      443746
+     ],
+     [
+      "cash_home_cents",
+      284829
+     ],
+     [
+      "cash_lost_cents",
+      15988
      ],
      [
       "clean_cash_cents",
@@ -5310,7 +6263,7 @@
      ],
      [
       "dirty_cash_cents",
-      60446418
+      22702629
      ],
      [
       "fees_and_leakage_cents",
@@ -5337,12 +6290,24 @@
       0
      ],
      [
-      "lots_sold",
+      "logistics_cents",
+      125730
+     ],
+     [
+      "lots_lost",
+      0
+     ],
+     [
+      "lots_shipped",
       13
      ],
      [
+      "lots_sold",
+      7
+     ],
+     [
       "lots_sold.cannabis",
-      13
+      7
      ],
      [
       "lots_sold.fentanyl",
@@ -5362,7 +6327,11 @@
      ],
      [
       "months_of_cash_tenths",
-      3918
+      861
+     ],
+     [
+      "named_shipments",
+      0
      ],
      [
       "output_lots",
@@ -5390,7 +6359,7 @@
      ],
      [
       "price_cents.cannabis",
-      19988
+      19994
      ],
      [
       "price_cents.fentanyl",
@@ -5402,11 +6371,11 @@
      ],
      [
       "sales_cents",
-      259844
+      139958
      ],
      [
       "sales_cents.cannabis",
-      259844
+      139958
      ],
      [
       "sales_cents.fentanyl",
@@ -5432,15 +6401,16 @@
    ]
   ],
   "subs": {
-   "books": "294fce56a3a51179238a49ee573598a5f2f1a8b69bd8df5c8bad2cb616398735",
+   "books": "3fe5f2b993a38e9718781e93e793b59248522793aa447f83cb44aa1f3b8bf0e8",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "logistics": "61e6e00b01695c2c0e2453be783a0f112659a44c5062ae133132f4e62bee447b",
    "members": "f9e77eb3fb93e42969d15dcd2eb1150c98b5af3a9851f1fff9213601d3e924ee",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "053613506e86418ae4860e2f25a05166a089bf664706ea626470887e7f1b952e",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "b7dd22a00175581be82060400097860faa60c1c2f62c9ed8d55511ae2ac08cfe",
+   "supply": "46bc5ad01abae54870c39c903f8c0a9e25ec6d439beb324a4c727cbe507e4c2b",
    "territory": "40b91050340bc9ef392211c05e26865ad1e5ae5c7aec3a83f0f0176eee3e0b3b"
   },
   "turn": 311
@@ -5451,7 +6421,13 @@
     1,
     "D1000_cash",
     "USD",
-    62294382
+    23825548
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    376803
    ],
    [
     1,
@@ -5463,7 +6439,7 @@
     1,
     "D4000_sales",
     "USD",
-    -141439700
+    -136987340
    ],
    [
     1,
@@ -5487,13 +6463,13 @@
     1,
     "D5200_logistics",
     "USD",
-    17695000
+    60967839
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    16466428
+    6833260
    ],
    [
     1,
@@ -5502,7 +6478,7 @@
     19440000
    ]
   ],
-  "digest": "7e8ae3fcf431923ec11f8ee466a0403bd95acb21476bb98325e9e7cbe3785db0",
+  "digest": "999f4d30e6b552a45c15933c44c9c2f4941c59eb3726375ea6cb5cf996fdcd77",
   "kpis": [
    [
     1,
@@ -5510,6 +6486,18 @@
      [
       "capacity_used_bp",
       0
+     ],
+     [
+      "cash_away_cents",
+      376803
+     ],
+     [
+      "cash_home_cents",
+      284801
+     ],
+     [
+      "cash_lost_cents",
+      2999
      ],
      [
       "clean_cash_cents",
@@ -5525,7 +6513,7 @@
      ],
      [
       "dirty_cash_cents",
-      62294382
+      23825548
      ],
      [
       "fees_and_leakage_cents",
@@ -5552,12 +6540,24 @@
       0
      ],
      [
-      "lots_sold",
+      "logistics_cents",
+      35757
+     ],
+     [
+      "lots_lost",
+      0
+     ],
+     [
+      "lots_shipped",
       5
      ],
      [
+      "lots_sold",
+      16
+     ],
+     [
       "lots_sold.cannabis",
-      5
+      16
      ],
      [
       "lots_sold.fentanyl",
@@ -5577,7 +6577,11 @@
      ],
      [
       "months_of_cash_tenths",
-      5356
+      1671
+     ],
+     [
+      "named_shipments",
+      0
      ],
      [
       "output_lots",
@@ -5605,7 +6609,7 @@
      ],
      [
       "price_cents.cannabis",
-      19996
+      19988
      ],
      [
       "price_cents.fentanyl",
@@ -5617,11 +6621,11 @@
      ],
      [
       "sales_cents",
-      99980
+      319808
      ],
      [
       "sales_cents.cannabis",
-      99980
+      319808
      ],
      [
       "sales_cents.fentanyl",
@@ -5647,15 +6651,16 @@
    ]
   ],
   "subs": {
-   "books": "f979434e73855e2267c8b2faf0d2933713ae19548510e05bfe1bdf3029ccd407",
+   "books": "1665e60ac93afa80b91dac2e6bfdf3e41ead2677b89b0ba085a9ad17183643ba",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "logistics": "e11b1b9cbbf8e87bef19867ee9854f77cc23cbdb7c86c49a155eb532530e9d70",
    "members": "c5759b92b4770986530bf83c35d9607f09f0617d88ed2584f618a9cc03a5a163",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "6476031f000f4f8f24625c6eb27b75674619cfbe32982715271ba9cb126fdf7b",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "dcf6813a81451b4bdd17cad9edf80c366f83169296394767c463eba5fa55a6f6",
+   "supply": "4dbfa2b3b2291d27a215ae827d02a73a942c40c9bb2e13332aa7fd364e821861",
    "territory": "caa2eca6e8c967ab0582737b712ae6db90f06946a528abb6175b2b5853d1eb80"
   },
   "turn": 323
@@ -5666,7 +6671,13 @@
     1,
     "D1000_cash",
     "USD",
-    64294300
+    24329754
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    622594
    ],
    [
     1,
@@ -5678,7 +6689,7 @@
     1,
     "D4000_sales",
     "USD",
-    -144417956
+    -139745830
    ],
    [
     1,
@@ -5702,13 +6713,13 @@
     1,
     "D5200_logistics",
     "USD",
-    18067500
+    62231575
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    16466428
+    6972179
    ],
    [
     1,
@@ -5717,7 +6728,7 @@
     20160000
    ]
   ],
-  "digest": "b95db2c6d14cf25eba631d8b347f560dc0582943eb5e2b7da9bb70d023e9a0cc",
+  "digest": "8f1f4e069c1913b738967e9783bc5cc8b36378bdd1fea9146f6abecb88b06f88",
   "kpis": [
    [
     1,
@@ -5725,6 +6736,18 @@
      [
       "capacity_used_bp",
       0
+     ],
+     [
+      "cash_away_cents",
+      622594
+     ],
+     [
+      "cash_home_cents",
+      132961
+     ],
+     [
+      "cash_lost_cents",
+      16988
      ],
      [
       "clean_cash_cents",
@@ -5740,7 +6763,7 @@
      ],
      [
       "dirty_cash_cents",
-      64294300
+      24329754
      ],
      [
       "fees_and_leakage_cents",
@@ -5767,12 +6790,24 @@
       0
      ],
      [
-      "lots_sold",
+      "logistics_cents",
+      143984
+     ],
+     [
+      "lots_lost",
+      0
+     ],
+     [
+      "lots_shipped",
       16
      ],
      [
+      "lots_sold",
+      15
+     ],
+     [
       "lots_sold.cannabis",
-      16
+      15
      ],
      [
       "lots_sold.fentanyl",
@@ -5792,7 +6827,11 @@
      ],
      [
       "months_of_cash_tenths",
-      3974
+      860
+     ],
+     [
+      "named_shipments",
+      0
      ],
      [
       "output_lots",
@@ -5832,11 +6871,11 @@
      ],
      [
       "sales_cents",
-      319808
+      299820
      ],
      [
       "sales_cents.cannabis",
-      319808
+      299820
      ],
      [
       "sales_cents.fentanyl",
@@ -5862,15 +6901,16 @@
    ]
   ],
   "subs": {
-   "books": "88feca772d6531732509cbd57e28b668183b163e0d3dcc7b6769e79e8d06add1",
+   "books": "2229976c3620305bee31d4bc61a3dcd9c901d6ee53e463811e910abedbbbebe9",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "logistics": "389bd2505a8563f8b71b1b0041e7ac8564c40164a709fba253591472ec80fcea",
    "members": "4f5864ac5632205c217c76c53f1590f62998430a112ef2a75a118a93443a392c",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "92832de4ac295a65cbe8c8ab219c06e779caa02044e4631edaedc6634c1496f6",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "cdc4b1b15ad21fb5f45d4037a1268fabc900c4d5ac96890a2985bb8d0e52d424",
+   "supply": "a1304d162f300f5a2308b4235457c7ed5b7eb30bd55cda075a5f08f23d9c1ac5",
    "territory": "779eb4d8490cdd1ebbc69db4cda5aaf3a8bcabbcd49b6d00ffe48e87e2649783"
   },
   "turn": 335
@@ -5881,7 +6921,13 @@
     1,
     "D1000_cash",
     "USD",
-    66395676
+    25297515
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    643550
    ],
    [
     1,
@@ -5893,7 +6939,7 @@
     1,
     "D4000_sales",
     "USD",
-    -147596076
+    -142963864
    ],
    [
     1,
@@ -5917,13 +6963,13 @@
     1,
     "D5200_logistics",
     "USD",
-    18465000
+    63622750
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    16466428
+    7131077
    ],
    [
     1,
@@ -5932,7 +6978,7 @@
     20880000
    ]
   ],
-  "digest": "c51dc5c5583064da814a26a1733ce61b5d50a791777a72b3caf774d07eb3eb3c",
+  "digest": "a22bdb08b7d9ad63675cadc5d8622f0936a1051fc9065c1ad9c97e438d314ac3",
   "kpis": [
    [
     1,
@@ -5940,6 +6986,18 @@
      [
       "capacity_used_bp",
       0
+     ],
+     [
+      "cash_away_cents",
+      643550
+     ],
+     [
+      "cash_home_cents",
+      284829
+     ],
+     [
+      "cash_lost_cents",
+      15988
      ],
      [
       "clean_cash_cents",
@@ -5955,7 +7013,7 @@
      ],
      [
       "dirty_cash_cents",
-      66395676
+      25297515
      ],
      [
       "fees_and_leakage_cents",
@@ -5982,12 +7040,24 @@
       0
      ],
      [
-      "lots_sold",
+      "logistics_cents",
+      130482
+     ],
+     [
+      "lots_lost",
+      0
+     ],
+     [
+      "lots_shipped",
       14
      ],
      [
+      "lots_sold",
+      17
+     ],
+     [
       "lots_sold.cannabis",
-      14
+      17
      ],
      [
       "lots_sold.fentanyl",
@@ -6007,7 +7077,11 @@
      ],
      [
       "months_of_cash_tenths",
-      4235
+      943
+     ],
+     [
+      "named_shipments",
+      0
      ],
      [
       "output_lots",
@@ -6035,7 +7109,7 @@
      ],
      [
       "price_cents.cannabis",
-      19988
+      19986
      ],
      [
       "price_cents.fentanyl",
@@ -6047,11 +7121,11 @@
      ],
      [
       "sales_cents",
-      279832
+      339762
      ],
      [
       "sales_cents.cannabis",
-      279832
+      339762
      ],
      [
       "sales_cents.fentanyl",
@@ -6077,15 +7151,16 @@
    ]
   ],
   "subs": {
-   "books": "88cd481f94e206c916d9f28847f7833ce98522a25233445ccd5d77f447459bf1",
+   "books": "72cdcf15cea92fb8cf3a0bfd9e7f30e76d7936311d093c4b9b4a4c73d68cac60",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "logistics": "bd10aaa0b4ef593956af4406f17f5b5ffb9d482b30bfbca8e9256d2866c6d686",
    "members": "f6355ea3325f9f41ff7c3513f0a4bfd9bf501b4a1138da0ad3b3fd00c8ab8704",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "56ca194f918aeeba3754399f013aaa715d111ca8b2cdab3fe1cd1d24171671aa",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "f8bec21d96ca5e4a65836143ba8765b53a971404ad73d2cc59ef7a92328446df",
+   "supply": "eb28a0f7e5cec45368174139f0ef4d0487714578aeabf56918086c3981c1aaf3",
    "territory": "e55ea2aadd86b0be6d816c27e6bb67705807516346365298032bad14e6ce8d3b"
   },
   "turn": 347
@@ -6096,7 +7171,13 @@
     1,
     "D1000_cash",
     "USD",
-    68537290
+    26412647
+   ],
+   [
+    1,
+    "D1050_cash_away",
+    "USD",
+    470769
    ],
    [
     1,
@@ -6108,7 +7189,7 @@
     1,
     "D4000_sales",
     "USD",
-    -150834056
+    -146181882
    ],
    [
     1,
@@ -6132,13 +7213,13 @@
     1,
     "D5200_logistics",
     "USD",
-    18870000
+    65044157
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    16466428
+    7293971
    ],
    [
     1,
@@ -6147,7 +7228,7 @@
     21600000
    ]
   ],
-  "digest": "3394ef32aca8e3ecc2585a5f62dcd2835986c7d9066ecac37adf6ec643b6a923",
+  "digest": "ceaef80f02639b5fb54f37eaead08ed655aa97c449d1cf487ecf1c0ec82cf107",
   "kpis": [
    [
     1,
@@ -6155,6 +7236,18 @@
      [
       "capacity_used_bp",
       0
+     ],
+     [
+      "cash_away_cents",
+      470769
+     ],
+     [
+      "cash_home_cents",
+      322774
+     ],
+     [
+      "cash_lost_cents",
+      8997
      ],
      [
       "clean_cash_cents",
@@ -6170,7 +7263,7 @@
      ],
      [
       "dirty_cash_cents",
-      68537290
+      26412647
      ],
      [
       "fees_and_leakage_cents",
@@ -6195,6 +7288,18 @@
      [
       "leader_wealth_cents",
       0
+     ],
+     [
+      "logistics_cents",
+      107268
+     ],
+     [
+      "lots_lost",
+      0
+     ],
+     [
+      "lots_shipped",
+      15
      ],
      [
       "lots_sold",
@@ -6222,7 +7327,11 @@
      ],
      [
       "months_of_cash_tenths",
-      4303
+      1109
+     ],
+     [
+      "named_shipments",
+      0
      ],
      [
       "output_lots",
@@ -6292,22 +7401,23 @@
    ]
   ],
   "subs": {
-   "books": "b571c50e280968a5fc3c59706fbc7f27a7cb39899c75d242792a7e1fa40b3ffc",
+   "books": "297be1e51c5487797210e89500fc9558a1c98ee959dfd277cffffe166e4cb734",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "logistics": "f7619cfe593fd2111a81d7eb0427ea73d7793697d260c1bec56e3116e41db8a3",
    "members": "52cba07c25601301acf1cb1aad96d67cc7f33b30b145da0259303a11332569b1",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "4e8548d8023be92637b28d283140d436670ae2e564df5543d9ac17da605ba6e6",
    "save": "2997f41c60bc943d3bbec08e0b876712aa8e888935fc06ba792d9a4b66bf3e96",
-   "supply": "7332d5db9170a0833c953f0a20de5185cef9d69e8c0bea7a8b29007f864ec603",
+   "supply": "29dd6ac7e4d290e6df15514b0f4bf3a6d7845946e4d699fa4f6a48e971b2c684",
    "territory": "63140b404d1550b11987fa9ed1654c36a45a4d767f43e058e3f9b3415612e420"
   },
   "turn": 359
  },
  {
   "final_turn": 360,
-  "sha256": "2570c549b0ce3c2c707e9a62de3f327b8d325fb72052bd8120b9557e4be42d52",
+  "sha256": "3c1b44da2638b0304afa0ad4a1a1fe5b961c09cfccc93911ba269f75228f5993",
   "status": "campaign_complete"
  }
 ]

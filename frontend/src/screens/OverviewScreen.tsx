@@ -3,7 +3,7 @@ import { useParams } from 'react-router';
 import { Explain } from '../components/Explain';
 import { LoadError, Loading } from '../core/components/ScreenState';
 import { formatMoney } from '../core/lib/format';
-import { useAdvance, useGameState, useOrganisation } from '../lib/api';
+import { useAdvance, useGameState, useOrganisation, useShipments } from '../lib/api';
 import { percent } from '../lib/orgTree';
 
 export function OverviewScreen() {
@@ -11,6 +11,7 @@ export function OverviewScreen() {
   const game = useGameState(slug);
   const advance = useAdvance(slug);
   const org = useOrganisation(slug);
+  const shipments = useShipments(slug);
   if (game.isPending) return <Loading />;
   if (!game.data) return <LoadError title="Overview" error={game.error} />;
   const g = game.data;
@@ -104,7 +105,7 @@ export function OverviewScreen() {
             {formatMoney(g.sales_cents)}
           </Text>
           <Text size="xs" c={g.margin_cents < 0 ? 'red' : 'dimmed'} data-testid="production-margin">
-            {formatMoney(g.margin_cents)} margin after supply, running costs and transit
+            {formatMoney(g.margin_cents)} margin after supply, running costs and logistics
           </Text>
           <Text size="xs" c="dimmed" data-testid="production-lots">
             {g.sites} {g.sites === 1 ? 'site' : 'sites'} · {g.output_lots} lots made · {g.lots_sold}{' '}
@@ -125,6 +126,30 @@ export function OverviewScreen() {
           <Text size="xs" c={g.debt_cents > 0 ? 'orange' : 'dimmed'} data-testid="books-debt">
             {formatMoney(g.debt_cents)} owed to financiers
           </Text>
+        </Card>
+        <Card withBorder miw={200} data-testid="overview-logistics">
+          <Text c="dimmed" size="sm">
+            Logistics last month
+          </Text>
+          <Text size="xl" fw={600} className="tst-num" data-testid="logistics-shipped">
+            {shipments.data ? `${shipments.data.lots_shipped} lots shipped` : '…'}
+          </Text>
+          {shipments.data && (
+            <>
+              <Text size="xs" c="dimmed" data-testid="logistics-cash">
+                {formatMoney(shipments.data.cash_home_cents)} cash home ·{' '}
+                {formatMoney(shipments.data.cash_away_cents)} away
+              </Text>
+              <Text
+                size="xs"
+                c={shipments.data.lots_lost + shipments.data.cash_lost_cents > 0 ? 'red' : 'dimmed'}
+                data-testid="logistics-lost"
+              >
+                {shipments.data.lots_lost} lots and {formatMoney(shipments.data.cash_lost_cents)}{' '}
+                lost · {shipments.data.in_transit.filter((c) => c.named).length} named on the road
+              </Text>
+            </>
+          )}
         </Card>
       </Group>
       <Group mt="lg">

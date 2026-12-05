@@ -248,7 +248,6 @@ class SupplyBalance(_Strict):
     quality_noise_sd_bp: int = Field(ge=0, le=BP)
     quality_tiers: tuple[QualityTier, ...] = Field(min_length=1)
     demand_noise_sd_bp: int = Field(ge=0, le=BP)
-    transit_cents_per_lot: tuple[int, int, int, int, int]  # by bulk 1-5
     scheduling_weight_bp: int = Field(ge=0, le=BP)
     suppliers: SupplierTerms
     start_site: StartSite
@@ -261,8 +260,6 @@ class SupplyBalance(_Strict):
         froms = [t.from_bp for t in self.quality_tiers]
         if froms[0] != 0 or froms != sorted(set(froms)):
             raise ValueError("supply.quality_tiers must start at 0 and rise")
-        if any(c < 0 for c in self.transit_cents_per_lot):
-            raise ValueError("supply.transit_cents_per_lot must not be negative")
         return self
 
     def tier_of(self, quality_bp: int) -> QualityTier:

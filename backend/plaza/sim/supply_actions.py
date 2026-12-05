@@ -28,6 +28,7 @@ from simcore.state import CoreState
 from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import SiteNotFoundError, SupplyRuleError
+from plaza.sim.logistics_state import Logistics
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.supply import (
     PCT,
@@ -217,6 +218,8 @@ def assign_site_crew(
     unit = action.unit_id
     if unit is None:
         return state.with_sub(supply.put_site(replace(site, crew_unit_id=None))), (), ()
+    if state.sub(Logistics).route_of_unit(unit) is not None:  # PL-M3c: one site or one route
+        raise SupplyRuleError("that crew works a route; a crew works one site or one route")
     if unit == ROOT_CREW:
         if site.plaza_id != state.sub(Territory).home_plaza_id:
             raise SupplyRuleError("the root can only work a site in the home plaza")

@@ -30,11 +30,14 @@ from sqlalchemy import Table, and_, bindparam, delete, insert, select, update
 from sqlalchemy.orm import Session
 
 from plaza.db.books_io import meta_row
+from plaza.db.logistics_io import meta_row as logistics_meta_row
+from plaza.db.logistics_io import route_row
 from plaza.db.members_io import ATTR_SETS
 from plaza.db.models import (
     BooksMetaRow,
     CandidateRow,
     CellLevelRow,
+    ConsignmentRow,
     CourtRecordRow,
     EmploymentRow,
     EntityLeadershipRow,
@@ -42,8 +45,11 @@ from plaza.db.models import (
     FrontRow,
     HiringPlanRow,
     LoanRow,
+    LogisticsMetaRow,
     MarketMonthRow,
+    MarketStockRow,
     OfferRow,
+    OpenRouteRow,
     OrgCountersRow,
     OrgMembershipRow,
     OrgNudgeRow,
@@ -64,6 +70,7 @@ from plaza.db.models import (
     SeatHolderRow,
     SeatPitchRow,
     SellCapRow,
+    ShipmentResultRow,
     SiteRow,
     SponsorRow,
     StockRow,
@@ -74,6 +81,7 @@ from plaza.db.models import (
 from plaza.db.supply_io import SUPPLY_META_ID
 from plaza.db.territory_io import TERRITORY_ID
 from plaza.sim.books_state import Books
+from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.recruitment import Recruitment
 from plaza.sim.state import PLAYER_ORG_ID, CellLevels
@@ -129,6 +137,11 @@ _MODELS: Final[tuple[Any, ...]] = (
     LoanRow,
     PayOwedRow,
     CourtRecordRow,
+    LogisticsMetaRow,  # PL-M3c
+    OpenRouteRow,
+    ConsignmentRow,
+    ShipmentResultRow,
+    MarketStockRow,
 )
 TABLES: Final[tuple[Table, ...]] = tuple(m.__table__ for m in _MODELS)
 _BY_NAME: Final = {t.name: t for t in TABLES}
@@ -318,6 +331,10 @@ def _books(s: CoreState) -> Books:
     return s.sub(Books)
 
 
+def _logistics(s: CoreState) -> Logistics:
+    return s.sub(Logistics)
+
+
 def _site(_key: Key, site: Any) -> Encoded:
     """As `supply_io._site_row`."""
     row = asdict(site)
@@ -462,6 +479,28 @@ SECTIONS: Final[tuple[Section, ...]] = (
     _items("loans", "loan", lambda s: _books(s).loans, lambda x: (x.id,)),
     _items("pay_owed", "pay_owed", lambda s: _books(s).owed, lambda x: (x.person_id,)),
     _items("court_records", "court_record", lambda s: _books(s).court_records, lambda x: (x.id,)),
+    # PL-M3c's logistics tables, as `logistics_io.write_logistics` writes them
+    Section(
+        "logistics_meta",
+        lambda s: (((), _logistics(s)),),
+        lambda _k, lg: {"logistics_meta": [logistics_meta_row(lg)]},
+        {"logistics_meta": _whole},
+    ),
+    _items(
+        "routes",
+        "open_route",
+        lambda s: _logistics(s).routes,
+        lambda x: (x.route_id,),
+        lambda _k, r: {"open_route": [route_row(r)]},
+    ),
+    _items("in_transit", "consignment", lambda s: _logistics(s).in_transit, lambda x: (x.id,)),
+    _items("results", "shipment_result", lambda s: _logistics(s).results, lambda x: (x.id,)),
+    _items(
+        "market_stock",
+        "market_stock",
+        lambda s: _logistics(s).market_stock,
+        lambda x: (x.market_id, x.product),
+    ),
 )
 
 

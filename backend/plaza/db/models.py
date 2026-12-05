@@ -1,7 +1,8 @@
 """SQLAlchemy tables for one save file (TST ADR-0004). Column reference:
 docs/data-dictionary.md. Schema v1 (migration 0001); v2 adds the members (0002, PL-M1a);
 v3 recruitment and the action log (0003, PL-M1b); v4 the organisation's structure and seats
-(0004, PL-M2); v5 territory (0005, PL-M3a); v6 supply (0006, PL-M3b).
+(0004, PL-M2); v5 territory (0005, PL-M3a); v6 supply (0006, PL-M3b); v7 the books (0007,
+PL-M4); v8 logistics (0008, PL-M3c).
 
 History tables (ledger, snapshots, turn log) are append-only; current-state tables
 (save_meta, organisation, and the members' person, person_attribute, employment,
@@ -583,3 +584,104 @@ class CourtRecordRow(Base):
     kind: Mapped[str] = mapped_column(String(20))
     target: Mapped[int] = mapped_column(Integer)
     amount_cents: Mapped[int] = mapped_column(BigInteger)
+
+
+# --- Logistics (schema v8, PL-M3c): open routes, consignments in transit (a named one's outcome
+# is held until due and never served before), the named results, the stock that has reached a
+# market, and the month's totals. Current state, written by key only where a row changed.
+
+
+class LogisticsMetaRow(Base):
+    """The single logistics row: counters, flags and the month's totals for the KPIs."""
+
+    __tablename__ = "logistics_meta"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)  # always 1
+    next_shipment_id: Mapped[int] = mapped_column(Integer)
+    started: Mapped[bool] = mapped_column(Boolean)  # the start route has been opened
+    ever_cash_home: Mapped[bool] = mapped_column(Boolean)
+    month_turn: Mapped[int] = mapped_column(Integer)
+    lots_shipped: Mapped[int] = mapped_column(BigInteger)
+    lots_lost: Mapped[int] = mapped_column(BigInteger)
+    named: Mapped[int] = mapped_column(Integer)
+    cash_home_cents: Mapped[int] = mapped_column(BigInteger)
+    cash_lost_cents: Mapped[int] = mapped_column(BigInteger)
+    cost_cents: Mapped[int] = mapped_column(BigInteger)
+    stage: Mapped[int] = mapped_column(Integer)
+    by_product_json: Mapped[str] = mapped_column(Text)  # [[product, lots, cents], ...]
+
+
+class OpenRouteRow(Base):
+    """A catalogue route the player runs (routes.yaml id)."""
+
+    __tablename__ = "open_route"
+    route_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    crew_unit_id: Mapped[int | None] = mapped_column(Integer, nullable=True)  # 0: the root
+    loads_json: Mapped[str] = mapped_column(Text)  # [[product, lots], ...] by product
+    cash: Mapped[bool] = mapped_column(Boolean)
+    opened_turn: Mapped[int] = mapped_column(Integer)
+    last_turn: Mapped[int] = mapped_column(Integer)
+    last_crew_weight_c: Mapped[int] = mapped_column(Integer)  # hundredths
+    last_crew_bp: Mapped[int] = mapped_column(Integer)
+    last_coordination_bp: Mapped[int] = mapped_column(Integer)
+    last_capacity_lots: Mapped[int] = mapped_column(Integer)
+    last_cash_capacity_cents: Mapped[int] = mapped_column(BigInteger)
+    last_lots: Mapped[int] = mapped_column(Integer)
+    last_lost_lots: Mapped[int] = mapped_column(Integer)
+    last_cash_cents: Mapped[int] = mapped_column(BigInteger)
+    last_haul_cents: Mapped[int] = mapped_column(BigInteger)
+    last_toll_cents: Mapped[int] = mapped_column(BigInteger)
+    last_cash_cost_cents: Mapped[int] = mapped_column(BigInteger)
+    last_transit_months: Mapped[int] = mapped_column(Integer)
+    last_risk_bp: Mapped[int] = mapped_column(Integer)
+
+
+class ConsignmentRow(Base):
+    """Cargo or cash in transit. `outcome` of a named one is drawn at departure and held."""
+
+    __tablename__ = "consignment"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    route_id: Mapped[int] = mapped_column(Integer)
+    kind: Mapped[str] = mapped_column(String(10))  # cargo or cash
+    product: Mapped[str] = mapped_column(String(30))  # empty for cash
+    lots: Mapped[int] = mapped_column(BigInteger)
+    quality_bp: Mapped[int] = mapped_column(Integer)
+    cents: Mapped[int] = mapped_column(BigInteger)
+    departed_turn: Mapped[int] = mapped_column(Integer)
+    due_turn: Mapped[int] = mapped_column(Integer)
+    named: Mapped[bool] = mapped_column(Boolean)
+    crew_unit_id: Mapped[int] = mapped_column(Integer)  # -1: no crew
+    crew_weight_c: Mapped[int] = mapped_column(Integer)
+    crew_bp: Mapped[int] = mapped_column(Integer)
+    value_cents: Mapped[int] = mapped_column(BigInteger)
+    outcome: Mapped[str] = mapped_column(String(20))
+    loss_share_bp: Mapped[int] = mapped_column(Integer)
+    delayed: Mapped[bool] = mapped_column(Boolean)
+
+
+class ShipmentResultRow(Base):
+    """A named shipment once resolved (the fixture list, kept whole)."""
+
+    __tablename__ = "shipment_result"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    route_id: Mapped[int] = mapped_column(Integer)
+    kind: Mapped[str] = mapped_column(String(10))
+    product: Mapped[str] = mapped_column(String(30))
+    lots: Mapped[int] = mapped_column(BigInteger)
+    cents: Mapped[int] = mapped_column(BigInteger)
+    departed_turn: Mapped[int] = mapped_column(Integer)
+    resolved_turn: Mapped[int] = mapped_column(Integer)
+    outcome: Mapped[str] = mapped_column(String(20))
+    lost_lots: Mapped[int] = mapped_column(BigInteger)
+    lost_cents: Mapped[int] = mapped_column(BigInteger)
+    crew_unit_id: Mapped[int] = mapped_column(Integer)
+    value_cents: Mapped[int] = mapped_column(BigInteger)
+
+
+class MarketStockRow(Base):
+    """Lots that have reached a market (a row only while lots remain)."""
+
+    __tablename__ = "market_stock"
+    market_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    product: Mapped[str] = mapped_column(String(30), primary_key=True)
+    lots: Mapped[int] = mapped_column(BigInteger)
+    quality_bp: Mapped[int] = mapped_column(Integer)

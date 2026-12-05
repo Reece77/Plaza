@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from collections import Counter
+from typing import Any
 
 import typer
 from simcore.kernel.calendar import format_turn
-from simcore.kernel.ledger import LedgerBalances
+from simcore.kernel.ledger import LedgerBalances, account_balance
 from simcore.kernel.money import format_money
 from simcore.state import CoreState
 
@@ -15,11 +16,13 @@ from plaza.config import get_settings
 from plaza.db import saves
 from plaza.sim.books import cash
 from plaza.sim.books_views import books_view
+from plaza.sim.logistics import CASH_AWAY
+from plaza.sim.logistics_views import routes_view, shipments_view
 from plaza.sim.member_views import morale_band
 from plaza.sim.members import Members
 from plaza.sim.org_views import organisation_view, seats_view
 from plaza.sim.recruitment import Recruitment, monthly_payroll_cents
-from plaza.sim.state import Organisation, SaveInfo, is_active
+from plaza.sim.state import PLAYER_ORG_ID, Organisation, SaveInfo, is_active
 from plaza.sim.supply_views import markets_view, sites_view
 from plaza.sim.territory import pct
 from plaza.sim.territory_views import territory_view
@@ -100,6 +103,7 @@ def inspect(save: str = typer.Option(...)) -> None:
     _territory(state)
     _supply(state)
     _books(state, balances)
+    _logistics(state, balances)  # PL-M3c
     typer.echo(f"Status: {state.meta.status}")
 
 
@@ -174,6 +178,28 @@ def _supply(state: CoreState) -> None:
                     f" {format_money(p.price_cents)} ({format_money(p.revenue_cents)});"
                     f" {p.stock_lots} lots in stock"
                 )
+
+
+def _logistics(state: CoreState, balances: Any) -> None:
+    """Open routes, cargo in transit, cash away and this month's named results (PL-M3c)."""
+    data = loader.game_data()
+    for r in routes_view(state, data):
+        if r.open:
+            typer.echo(
+                f"Route {r.id}: {r.name} ({r.method_name}; crew {r.crew_name or 'none'};"
+                f" {r.last_lots} lots, {format_money(r.last_cash_cents)} cash home last month;"
+                f" {r.transit_months} month{'' if r.transit_months == 1 else 's'} in transit)"
+            )
+    away = account_balance(balances, PLAYER_ORG_ID, CASH_AWAY)
+    v = shipments_view(state, data, away)
+    cargo = sum(c.lots for c in v.in_transit if c.kind == "cargo")
+    typer.echo(
+        f"In transit: {cargo} lots, {format_money(v.cash_in_transit_cents)} cash;"
+        f" cash away from home {format_money(v.cash_away_cents)} (stage {v.stage})"
+    )
+    for res in v.results:
+        if res.resolved_turn == state.turn - 1:
+            typer.echo(f"Shipment {res.id} on {res.route_name}: {res.outcome.replace('_', ' ')}")
 
 
 @app.command("saves")

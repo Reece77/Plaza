@@ -2,6 +2,20 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
+## PL-M3c (logistics)
+
+- Logistics on sim-core v0.5.0 (taken with PL-M4's merge; no core change of its own):
+  - **Data:** the route catalogue (nine routes along plaza edges in `routes.yaml`; no maritime or semi-submersible route in v1; air direct), the `logistics` balance section, and the account `D1050_cash_away`. PL-M3b's `supply.transit_cents_per_lot` is removed.
+  - **State, actions and phases:** the `logistics` sub-state (open routes, consignments in transit, named results, market stock, the month's totals); the route actions (open, close, crew, load, cash); the logistics phase. Cargo leaves the home stock along each open route, paying haul and tolls. Flow loses a flat share, with no draw. A named shipment draws its outcome when it leaves (stream row 22 `shipment`) and resolves when due. Cash away from home comes back as its own shipment. Sales now sell only the stock that has reached a market, into `D1050_cash_away`.
+  - **Views and persistence:** `LogisticsKpis` and `CashAwayKpi`; Explain on a route's cost, transit time, stored risk and capacity; schema v8 (`0008_logistics`, after PL-M4's `0007_books`; an older save opens the start route in its first month, with no draw), written through the row sync.
+  - **API and front end:** the routes, route Explain and Shipments endpoints; routes on the map; the Shipments screen; routes drawn on the Territory map with a route panel; a Logistics card on the Overview; e2e `m3c.spec.ts`, with a fixture save built by `tests/e2e_fixture.py`.
+- **Golden snapshots (seeds 1-3) and the state cache re-recorded.** Three things change every month: the logistics sub-state joins the state, haul, tolls, cash runs and losses enter the dirty book, and sales wait for lots to reach the market.
+  - **Check before re-recording.** Seeds 1-3 were played for 120 months on `main` and on this branch, both with no player and with PL-M3a.1's load player.
+    - Before PL-M4 (`main` at `2c0932f`): the members, recruitment, org, leadership, cell-level, territory and save sub-states were identical. Within `supply`, sites, suppliers, home stock and sell caps were identical. Only the market months moved: sales come a month later, net of the flat loss.
+    - Re-recorded again after merging PL-M4 (`main` at `ee72451`), with the toll at 2% (Reece, 2026-12-05). With no player, every sub-state but `books` and `supply` is identical, and no pay is owed in 360 months. The `books` difference is dirty cash and what it launders. The load player falls behind on pay from month 24-26 (on `main`, from month 35-37), so its members diverge from then.
+  - **Why other streams are unaffected.** Flow draws nothing. Named shipments draw only on row 22, keyed by shipment id.
+- Named-shipment thresholds are calibrated by `tests/logistics_reference.py` and guarded nightly (`tests/integration/test_logistics_nightly.py`). `tests/load.py`'s player takes an optional headcount target, with an unchanged default.
+
 ## PL-M4 (two books)
 
 - **Sub-task 1: sim-core v0.4.1 to v0.5.0** (`fb98e32`; the UI shell is unchanged between the tags). Desertion is written by the core (`HiringText.resign_reason="deserted"`; Plaza's rename step is gone); the sponsor check moved into `PlazaRecruiting.check_search` (`SearchRequest.actor_id`; PL-M1b's dispatcher check is gone); `starting_pay` makes no energy record at `energy_per_month` 0 (Plaza's strip is gone); no `WorkedHoursRule` (Plaza's hours are already area hours). Never-hired recruits retire `hiring.retire_after_months` (12, placeholder) months after leaving the pool (`retire_unhired`).

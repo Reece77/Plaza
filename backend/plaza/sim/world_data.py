@@ -279,14 +279,57 @@ class RouteMethod(_Strict):
     seizure_risk: Rating = Field(ge=RATING_MIN, le=RATING_MAX)
 
 
+class RouteDef(_Strict):
+    """A catalogue route (PL-M3c): a path of plaza keys from its head in the producing region
+    to a market plaza, along edges (checked across files by `check_consistency`)."""
+
+    id: int = Field(gt=0)
+    key: str
+    name: str
+    method: str
+    path: tuple[str, ...] = Field(min_length=2)
+    cash: bool = False  # brings dirty cash home along the path reversed
+    direct: bool = False  # only the two end plazas count (air)
+
+    @model_validator(mode="after")
+    def _shape(self) -> Self:
+        _unique(f"plaza on route {self.key}", list(self.path))
+        if self.direct and len(self.path) != 2:  # tunable-exempt: a direct route's two ends
+            raise ValueError(f"route {self.key}: a direct route lists only its two ends")
+        return self
+
+
 class Routes(_Strict):
     methods: tuple[RouteMethod, ...]
+    routes: tuple[RouteDef, ...] = ()  # PL-M3c: the catalogue
 
     @model_validator(mode="after")
     def _ids(self) -> Self:
         _unique("route method id", [m.id for m in self.methods])
         _unique("route method key", [m.key for m in self.methods])
+        _unique("route id", [r.id for r in self.routes])
+        _unique("route key", [r.key for r in self.routes])
+        if [r.id for r in self.routes] != sorted(r.id for r in self.routes):
+            raise ValueError("routes must be listed in id order")
+        keys = {m.key for m in self.methods}
+        for route in self.routes:
+            if route.method not in keys:
+                raise ValueError(f"route {route.key}: unknown method {route.method!r}")
+            method = self.method(route.method)
+            assert method is not None
+            if route.cash and "cash" not in method.carries:
+                raise ValueError(f"route {route.key}: {method.name} does not carry cash")
+            if "product" not in method.carries and not route.cash:
+                raise ValueError(f"route {route.key}: {method.name} carries only cash")
+            if route.direct != (route.method == "air"):
+                raise ValueError(f"route {route.key}: only an air route is direct")
         return self
+
+    def method(self, key: str) -> RouteMethod | None:
+        return next((m for m in self.methods if m.key == key), None)
+
+    def route(self, route_id: int) -> RouteDef | None:
+        return next((r for r in self.routes if r.id == route_id), None)
 
 
 # --- agencies.yaml (ADR PL-0006) -----------------------------------------------------------

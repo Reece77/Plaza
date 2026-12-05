@@ -19,7 +19,8 @@ An action's draws (a check's tag rolls; Plaza has no tags yet, so none are made)
 PL-M2 adds the structure's and seats' actions (`plaza.sim.org_actions`): the same log, the same
 endpoint, dispatched to their own handlers. They draw nothing. PL-M3a adds the territory's
 (`plaza.sim.territory_actions`) the same way; after a structure action, a dissolved unit's
-plaza assignment is dropped and a claim it alone worked lapses.
+plaza assignment is dropped and a claim it alone worked lapses. PL-M3c adds the routes'
+(`plaza.sim.logistics_actions`); a dissolved unit's route crew is cleared.
 """
 
 from __future__ import annotations
@@ -44,6 +45,10 @@ from plaza.sim.books_actions import REGISTRY as BOOKS_ACTIONS
 from plaza.sim.books_actions import apply_action as apply_books_action
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import GameOverError
+from plaza.sim.logistics import tidy_routes
+from plaza.sim.logistics_actions import LOGISTICS_ACTION_TYPES, LogisticsAction
+from plaza.sim.logistics_actions import REGISTRY as LOGISTICS_ACTIONS
+from plaza.sim.logistics_actions import apply_action as apply_logistics_action
 from plaza.sim.members import LEADER_ID
 from plaza.sim.org_actions import ORG_ACTION_TYPES, OrgAction
 from plaza.sim.org_actions import REGISTRY as ORG_ACTIONS
@@ -146,6 +151,7 @@ type Action = (
     | TerritoryAction  # PL-M3a
     | SupplyAction  # PL-M3b
     | BooksAction  # PL-M4
+    | LogisticsAction  # PL-M3c
 )
 
 ACTION_KINDS: Final = (
@@ -162,6 +168,7 @@ ACTION_KINDS: Final = (
     *TERRITORY_ACTIONS.kinds,  # PL-M3a
     *SUPPLY_ACTIONS.kinds,  # PL-M3b
     *BOOKS_ACTIONS.kinds,  # PL-M4
+    *LOGISTICS_ACTIONS.kinds,  # PL-M3c
 )
 
 
@@ -199,17 +206,21 @@ def apply_action(
     if isinstance(action, ORG_ACTION_TYPES):  # PL-M2: structure and seats
         reorganised = apply_org_action(state, action, data)
         reorganised, lapsed = forget_units(reorganised, data)  # PL-M3a: a dissolved unit's plaza
-        return ActionResult(tidy_sites(reorganised), log=lapsed)  # PL-M3b: its site
+        # PL-M3b: its site; PL-M3c: its route
+        return ActionResult(tidy_routes(tidy_sites(reorganised)), log=lapsed)
     if isinstance(action, TERRITORY_ACTION_TYPES):  # PL-M3a: territory
         claimed, items = apply_territory_action(state, action, data)
         return ActionResult(tidy_sites(claimed), log=items)  # PL-M3b: a unit moved off a site
     if isinstance(action, SUPPLY_ACTION_TYPES):  # PL-M3b: sites and sales
         changed, entries, items = apply_supply_action(state, action, data, dirty_cash)
-        return ActionResult(changed, entries, items)
+        return ActionResult(tidy_routes(changed), entries, items)  # PL-M3c: a crew now at a site
     if isinstance(action, BOOKS_ACTION_TYPES):  # PL-M4: fronts, loans, the leader's account
         money = Money({} if balances is None else balances, chart(data))
         changed, entries, items = apply_books_action(state, action, data, money)
         return ActionResult(changed, entries, items)
+    if isinstance(action, LOGISTICS_ACTION_TYPES):  # PL-M3c: routes
+        routed, entries, items = apply_logistics_action(state, action, data)
+        return ActionResult(routed, entries, items)
     ctx = PlazaRecruiting(data)
     h = holder_of(state)
 

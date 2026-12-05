@@ -30,6 +30,7 @@ from simcore.people.config import (
 )
 
 from plaza.sim.books_data import BOOKS_SECTIONS, BooksBalance, FrontTypes
+from plaza.sim.logistics_data import LogisticsBalance
 from plaza.sim.org_data import (
     AuthorityBalance,
     CompartmentsBalance,
@@ -289,6 +290,7 @@ class Balance(_Strict):
     territory: TerritoryBalance  # PL-M3a: the plazas as live state
     supply: SupplyBalance  # PL-M3b: products, sites, suppliers and the market
     books: BooksBalance  # PL-M4: fronts, laundering, theft, financiers, missed pay
+    logistics: LogisticsBalance  # PL-M3c: routes, shipments and cash home
 
 
 # --- skills.yaml, personality.yaml, interests.yaml, names.yaml, roles.yaml ---------------
@@ -665,6 +667,7 @@ def check_consistency(data: GameData) -> None:
     problems += _territory_problems(data)
     problems += _supply_problems(data)
     problems += _books_problems(data)  # PL-M4
+    problems += _logistics_problems(data)
     if sorted(bal.reveal.strength) != sorted(REVEAL_ACTIONS):  # also checked by sim-core
         problems.append("reveal.strength must define every knowledge action")
     if problems:
@@ -866,3 +869,54 @@ def _protocols_hold(data: GameData) -> None:
     _reorg: ReorgTerms = data.balance.org.reorg
     _seats: SeatScoreTerms = data.balance.seats
     _quality: QualityTerms = data.balance.authority.quality
+
+
+def _logistics_problems(data: GameData) -> list[str]:
+    """PL-M3c's checks across sections: every catalogue route follows plaza edges from a
+    producing-region plaza to a market plaza; crews by known method and role; the start route
+    exists, carries product and brings cash home."""
+    lb = data.balance.logistics
+    plazas = data.plazas
+    neighbours = plazas.neighbours()
+    market_plazas = {k for m in data.markets.markets for k in m.plazas}
+    problems: list[str] = []
+    for route in data.routes.routes:
+        missing = [k for k in route.path if plazas.plaza(k) is None]
+        if missing:
+            problems.append(f"route {route.key}: unknown plaza {missing[0]!r}")
+            continue
+        head = plazas.plaza(route.path[0])
+        assert head is not None
+        if head.zone != "producing_region":
+            problems.append(f"route {route.key}: its head is not in the producing region")
+        if route.path[-1] not in market_plazas:
+            problems.append(f"route {route.key}: it does not end at a market plaza")
+        if not route.direct:
+            problems += [
+                f"route {route.key}: no edge {a}-{b}"
+                for a, b in zip(route.path, route.path[1:], strict=False)
+                if b not in neighbours[a]
+            ]
+    methods = {m.key for m in data.routes.methods}
+    problems += [
+        f"logistics.crew_needed: unknown method {k!r}" for k in lb.crew_needed if k not in methods
+    ]
+    problems += [
+        f"logistics.crew_needed: no crew for method {k!r}"
+        for k in sorted(methods)
+        if k not in lb.crew_needed
+    ]
+    role_keys = {r.key for r in data.roles.roles}
+    problems += [
+        f"logistics.role_weight: unknown role {k!r}"
+        for k in lb.role_weight.roles()
+        if k not in role_keys
+    ]
+    start = data.routes.route(lb.start_route)
+    if start is None:
+        problems.append(f"logistics.start_route: no route {lb.start_route}")
+    else:
+        method = data.routes.method(start.method)
+        if method is None or "product" not in method.carries or not start.cash:
+            problems.append("logistics.start_route must carry product and bring cash home")
+    return problems
