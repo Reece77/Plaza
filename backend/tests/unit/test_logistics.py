@@ -68,9 +68,7 @@ def month(
     balances = {}
     if away:
         lines = (LedgerLine(CASH_AWAY, away), LedgerLine(DIRTY_CASH, -away))
-        balances = apply_entries(
-            {}, [LedgerEntry(0, 1, "seed", lines, book=DIRTY)], chart(data)
-        )
+        balances = apply_entries({}, [LedgerEntry(0, 1, "seed", lines, book=DIRTY)], chart(data))
     out = logistics_month(state, rng_factory(seed), data, org_view(state), balances)
     return out.state, out.entries, tuple(i.template for i in out.log)
 
