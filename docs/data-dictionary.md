@@ -498,6 +498,7 @@ Current state. The mapper (`plaza.db.books_io`) writes only rows that change, as
 | last_audit_chance_bp | integer | The month's audit chance |
 | last_audited | boolean | Whether it was audited that month |
 | last_penalty_cents | bigint | The audit penalty (`C5100_audit_penalties`) |
+| dirty_paid_cents | bigint | Dirty cash bridged to buy it, 0 when bought with clean cash (v10, PL-M5a: a heat source in its first month) |
 
 ### financier
 
@@ -685,7 +686,7 @@ Current state. The mapper (`plaza.db.council_io`) writes only rows that change. 
 | weight | integer | Their vote's weight, fixed at the last full reseat |
 | last_turn | integer | The month of the last monthly step |
 | last_before, last_target, last_after | float | That step's confidence before, its target, and after |
-| t_earnings, t_fairness, t_losses, t_relationship, t_appointed, t_heat, t_background | float | The target's terms (the Explain lines); `t_heat` is 0 until PL-M5 |
+| t_earnings, t_fairness, t_losses, t_relationship, t_appointed, t_heat, t_background | float | The target's terms (the Explain lines); `t_heat` is the organisation's heat band's points from PL-M5a |
 | share_12_cents | bigint | The holder's share over the months counted (up to 12) |
 | expected_12_cents | bigint | The expected share over the same months |
 | months_counted | integer | Months counted (up to 12) |
@@ -771,6 +772,44 @@ Current state. The mapper (`plaza.db.council_io`) writes only rows that change. 
 | --- | --- | --- |
 | person_id | integer, key | A member removed from a plaza |
 | confidence | float | The confidence a later appointment starts from |
+
+## Schema v10 (migration 0010, PL-M5a): heat
+
+Current state. The mapper (`plaza.db.heat_io`) writes only rows that change. Every value here is hidden (SC-0008): the tables are read only to rebuild the state, and no response, Explain, KPI or log line carries one; the player sees bands, trends and shares. Heat is in basis points of the 0-10,000 scale (100 is heat 1). The migration brings a save made at v9 forward without a draw: it writes a `heat_meta` row that has not started and no records, and gives every front `dirty_paid_cents` 0; the first heat phase makes a record at 0 for every member, site, open route and the press, and takes its marks without adding heat for them.
+
+### heat_meta
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Always 1 |
+| org_bp | integer | The organisation's heat as the last heat phase computed it (the council's term reads its band) |
+| org_prev_bp | integer | The month before's, for the month's trend |
+| org_mean_bp | integer | A moving mean over `heat.trend_months`, for the year's trend |
+| leader_mark_cents | bigint | The leader's account at the last heat phase (its rise is a spending source) |
+| sitdowns_seen | integer | The council's sit-downs counted at the last council phase |
+| contested_seen_json | text | JSON list of plaza ids contested at the last heat phase (a newly contested plaza raises the press) |
+| last_turn | integer | The month of the last heat phase, `-1` before the first |
+| started | boolean | Whether the heat phase has run once (its marks taken) |
+
+### heat_record
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| level | string, key | `person`, `site`, `route` or `press` |
+| target_id | integer, key | The member's, site's or route's id; 0 for the press |
+| prev_bp | integer | The value before the last heat phase (the month's trend) |
+| mean_bp | integer | A moving mean over `heat.trend_months` (the year's trend) |
+| last_turn | integer | The month of the last heat phase |
+
+### heat_part
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| level | string, key | The record's level |
+| target_id | integer, key | The record's id |
+| source | string, key | The source (`plaza.sim.heat_state.SOURCES`): a record's value is the sum of its parts |
+| bp | integer | The source's part of the present heat (every part decays at the record's rate) |
+| added_bp | integer | What the source added last month (negative for relief) |
 
 ## alembic_version
 

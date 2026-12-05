@@ -54,6 +54,7 @@ describe('nav', () => {
       'books',
       'shipments',
       'council', // PL-M6, appended eleventh after Shipments
+      'heat', // PL-M5a, appended twelfth after Council
     ]);
   });
 });

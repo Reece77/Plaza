@@ -17,6 +17,7 @@ from plaza.db import saves
 from plaza.sim.books import cash
 from plaza.sim.books_views import books_view
 from plaza.sim.council_views import council_view
+from plaza.sim.heat_views import heat_screen
 from plaza.sim.logistics import CASH_AWAY
 from plaza.sim.logistics_views import routes_view, shipments_view
 from plaza.sim.member_views import morale_band
@@ -106,7 +107,22 @@ def inspect(save: str = typer.Option(...)) -> None:
     _books(state, balances)
     _logistics(state, balances)  # PL-M3c
     _council(state)
+    _heat(state, balances)  # PL-M5a
     typer.echo(f"Status: {state.meta.status}")
+
+
+def _heat(state: CoreState, balances: LedgerBalances) -> None:
+    """Heat by band (PL-M5a): the organisation, the press, and the records at each band."""
+    v = heat_screen(state, loader.game_data(), balances)
+    typer.echo(
+        f"Heat: organisation {v.organisation.band} ({v.organisation.month}); press {v.press.band}"
+    )
+    for label, rows in (("people", v.people), ("sites", v.sites), ("routes", v.routes)):
+        counts: dict[str, int] = {}
+        for r in rows:
+            counts[r.band] = counts.get(r.band, 0) + 1
+        shown = ", ".join(f"{n} {b}" for b, n in counts.items()) or "none"
+        typer.echo(f"Heat, {label}: {shown}")
 
 
 def _council(state: CoreState) -> None:

@@ -579,10 +579,13 @@ export type CouncilExplainTarget =
   | { kind: 'motion'; motionId: number };
 
 const COUNCIL_KEYS = ['council', 'council-explain'] as const;
+const HEAT_KEYS = ['heat', 'heat-explain'] as const; // PL-M5a
 
 /** Invalidated after a month and after every action (a claim or a member's loss moves it). */
 export function invalidateCouncil(client: ReturnType<typeof useQueryClient>, slug: string) {
   for (const key of COUNCIL_KEYS) void client.invalidateQueries({ queryKey: [key, slug] });
+  // PL-M5a: heat moves with every month, and its Explain with every action, as the council does
+  for (const key of HEAT_KEYS) void client.invalidateQueries({ queryKey: [key, slug] });
 }
 
 export const useCouncil = (slug: string) =>
@@ -637,3 +640,75 @@ export function useCouncilAction(slug: string) {
     },
   });
 }
+
+// --- PL-M5a: heat ------------------------------------------------------------------------------
+
+export type HeatData = Schemas['HeatOut'];
+export type HeatRecord = Schemas['HeatRecordOut'];
+export type OrganisationHeat = Schemas['OrganisationHeatOut'];
+export type PlazaHeat = Schemas['PlazaHeatOut'];
+export type HeatShare = Schemas['HeatShareOut'];
+export type HeatExplainTarget =
+  | { kind: 'organisation' }
+  | { kind: 'press' }
+  | { kind: 'plaza'; plazaId: number }
+  | { kind: 'person' | 'site' | 'route'; id: number };
+
+export const useHeat = (slug: string) =>
+  useQuery({
+    queryKey: ['heat', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/heat', { params: { path: { slug } } })),
+  });
+
+/** One Explain payload, normalised: a band, trends where the subject has them, and shares. */
+export interface HeatExplainData {
+  band: string;
+  month: string | null;
+  year: string | null;
+  shares: HeatShare[];
+  hottest: OrganisationHeat['hottest'];
+}
+
+async function fetchHeatExplain(slug: string, t: HeatExplainTarget): Promise<HeatExplainData> {
+  switch (t.kind) {
+    case 'organisation': {
+      const o = unwrap(
+        await api.GET('/api/saves/{slug}/heat/explain/organisation', {
+          params: { path: { slug } },
+        }),
+      );
+      return { band: o.band, month: o.month, year: o.year, shares: o.shares, hottest: o.hottest };
+    }
+    case 'press': {
+      const r = unwrap(
+        await api.GET('/api/saves/{slug}/heat/explain/press', { params: { path: { slug } } }),
+      );
+      return { band: r.band, month: r.month, year: r.year, shares: r.shares, hottest: [] };
+    }
+    case 'plaza': {
+      const p = unwrap(
+        await api.GET('/api/saves/{slug}/heat/explain/plaza/{plaza_id}', {
+          params: { path: { slug, plaza_id: t.plazaId } },
+        }),
+      );
+      return { band: p.band, month: null, year: null, shares: p.shares, hottest: [] };
+    }
+    default: {
+      const r = unwrap(
+        await api.GET('/api/saves/{slug}/heat/explain/{level}/{target_id}', {
+          params: { path: { slug, level: t.kind, target_id: t.id } },
+        }),
+      );
+      return { band: r.band, month: r.month, year: r.year, shares: r.shares, hottest: [] };
+    }
+  }
+}
+
+export const useHeatExplain = (slug: string, target: HeatExplainTarget | null) =>
+  useQuery({
+    queryKey: ['heat-explain', slug, target],
+    enabled: target !== null,
+    retry: false,
+    queryFn: async () => fetchHeatExplain(slug, target as HeatExplainTarget),
+  });

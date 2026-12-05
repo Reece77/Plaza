@@ -18,6 +18,7 @@ from plaza.sim.council import no_holder_penalty_bp
 from plaza.sim.council_state import Council
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import PlazaNotFoundError
+from plaza.sim.heat import band_name, heat_pressure_bp, plaza_heat_terms
 from plaza.sim.structure import org_view
 from plaza.sim.territory import (
     control_target,
@@ -95,6 +96,7 @@ def territory_view(state: CoreState, data: GameData) -> TerritoryView:
     terr = state.sub(Territory)
     view = org_view(state)
     weights, counts = weights_by_plaza(state, data, view)
+    pressure = heat_pressure_bp(state, data, view)  # PL-M5a
     held = set(terr.held_ids())
     out = []
     for plaza in data.plazas.plazas:
@@ -128,6 +130,7 @@ def territory_view(state: CoreState, data: GameData) -> TerritoryView:
             weights.get(plaza.id, 0.0),
             counts.get(plaza.id, 0),
             no_holder_penalty_bp(state, data, plaza.id),  # PL-M6
+            pressure.get(plaza.id, 0),  # PL-M5a
         ).target
         estimate = (
             months_to_held(hold.control_bp, target, data.balance.territory) if hold.claim else None
@@ -168,7 +171,11 @@ def explain_control(state: CoreState, data: GameData, plaza_id: int) -> PlazaExp
     claim's months-to-held range."""
     plaza, hold = _hold(state, data, plaza_id)
     terms = data.balance.territory
-    weights, counts = weights_by_plaza(state, data, org_view(state))
+    view = org_view(state)
+    weights, counts = weights_by_plaza(state, data, view)
+    heat_terms = plaza_heat_terms(state, data, view).get(plaza.id)  # PL-M5a
+    heat_bp = 0 if heat_terms is None else heat_terms.value(data.balance.heat)
+    heat_band = band_name(data.balance.heat, heat_bp)
     ct = control_target(
         data,
         plaza,
@@ -176,8 +183,9 @@ def explain_control(state: CoreState, data: GameData, plaza_id: int) -> PlazaExp
         weights.get(plaza.id, 0.0),
         counts.get(plaza.id, 0),
         no_holder_penalty_bp(state, data, plaza.id),  # PL-M6
+        heat_pressure_bp(state, data, view).get(plaza.id, 0),  # PL-M5a
     )
-    raw = ct.base + ct.presence + ct.spending + ct.loyalty - ct.pressure - ct.no_holder
+    raw = ct.base + ct.presence + ct.spending + ct.loyalty - ct.pressure - ct.no_holder - ct.heat
     lines = [
         ExplainLine("Base", ct.base, "bp"),
         ExplainLine(
@@ -192,6 +200,7 @@ def explain_control(state: CoreState, data: GameData, plaza_id: int) -> PlazaExp
     ]
     if ct.no_holder:  # PL-M6: beyond the plazas the leader holds directly, with no holder
         lines.append(ExplainLine("No plaza holder", -ct.no_holder, "bp"))
+    lines.append(ExplainLine(f"Heat ({heat_band})", -ct.heat, "bp"))  # PL-M5a: by band
     if raw != ct.target:  # the target is held within 0-100
         lines.append(ExplainLine("Held within 0-100", ct.target - raw, "bp"))
     notes = [

@@ -25,6 +25,7 @@ import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo, useState, type KeyboardEvent } from 'react';
 import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
+import { HeatBand, HeatExplainDrawer } from '../components/HeatExplain';
 import { RoutePanel } from '../components/RoutePanel';
 import { PlazaHolder } from '../components/PlazaHolder';
 import { LoadError, Loading } from '../core/components/ScreenState';
@@ -40,6 +41,7 @@ import {
   type PlazaExplainKind,
   type TerritoryActionBody,
 } from '../lib/api';
+import { bandFill } from '../lib/heat';
 import { labelSides, moveSelection, placePoints } from '../lib/mapNav';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 
@@ -279,6 +281,7 @@ function PlazaPanel({
   onSelect: (id: number) => void;
 }) {
   const [explain, setExplain] = useState<PlazaExplainKind | null>(null);
+  const [heatOpen, setHeatOpen] = useState(false); // PL-M5a
   const [unitPick, setUnitPick] = useState<string | null>(null);
   const ours = plaza.holder === 'player';
   const assignable = units.filter((u) => u.kind === 'crew' || u.kind === 'cell');
@@ -326,6 +329,27 @@ function PlazaPanel({
         {holderLabel(plaza)}
       </Text>
       {ours && <PlazaHolder slug={slug} plaza={plaza} />}
+      {plaza.heat_band && (
+        <Group justify="space-between" data-testid="plaza-heat">
+          <Text size="sm">
+            Heat{' '}
+            <ExplainButton
+              label="heat"
+              testId="explain-plaza-heat"
+              onClick={() => setHeatOpen(true)}
+            />
+          </Text>
+          <HeatBand band={plaza.heat_band} testId="plaza-heat-band" />
+        </Group>
+      )}
+      {heatOpen && (
+        <HeatExplainDrawer
+          slug={slug}
+          target={{ kind: 'plaza', plazaId: plaza.id }}
+          title={`Heat: ${plaza.name}`}
+          onClose={() => setHeatOpen(false)}
+        />
+      )}
       {ours && (
         <Stack gap={2}>
           <Group justify="space-between">
@@ -481,6 +505,8 @@ export function TerritoryScreen() {
   const [selected, setSelected] = useState<number | null>(null);
   const [routeId, setRouteId] = useState<number | null>(null);
   const [allRoutes, setAllRoutes] = useState<'open' | 'all'>('open');
+  const [shade, setShade] = useState<'holders' | 'heat'>('holders'); // PL-M5a: the heat view
+  const [routeHeatOpen, setRouteHeatOpen] = useState(false);
   const plazas = useMemo(() => map.data?.plazas ?? [], [map.data]);
   const placed = useMemo(() => placePoints(plazas, WIDTH, HEIGHT, MARGIN), [plazas]);
   const at = useMemo(() => new Map(placed.map((p) => [p.id, p])), [placed]);
@@ -550,6 +576,7 @@ export function TerritoryScreen() {
   const currentRoute = (routes.data ?? []).find(
     (r) => r.id === (routeId ?? m.routes.find((x) => x.open)?.id),
   );
+  const routeHeat = m.routes.find((r) => r.id === currentRoute?.id)?.heat_band ?? null; // PL-M5a
   const crews = (org.data?.units ?? [])
     .filter((u) => u.kind !== 'region')
     .map((u) => ({ id: u.id, name: u.name }));
@@ -578,6 +605,18 @@ export function TerritoryScreen() {
           {action.error.message}
         </Alert>
       )}
+      <SegmentedControl
+        size="xs"
+        mb="xs"
+        data={[
+          { value: 'holders', label: 'Holders' },
+          { value: 'heat', label: 'Heat' },
+        ]}
+        value={shade}
+        onChange={(v) => setShade(v as 'holders' | 'heat')}
+        aria-label="Map view"
+        data-testid="map-view-toggle"
+      />
       <Group align="flex-start" wrap="wrap" gap="md">
         <Card withBorder p={0}>
           <svg
@@ -649,6 +688,7 @@ export function TerritoryScreen() {
                   data-plaza-key={p.key}
                   data-holder={p.claim ? 'claim' : p.holder}
                   data-contested={p.contested}
+                  data-heat-band={p.heat_band ?? 'none'}
                   onClick={() => setSelected(p.id)}
                   style={{ cursor: 'pointer' }}
                 >
@@ -687,7 +727,12 @@ export function TerritoryScreen() {
                       strokeWidth={1.5}
                     />
                   )}
-                  <Marker kind={p.kind} x={pos.x} y={pos.y} colour={holderColour(p)} />
+                  <Marker
+                    kind={p.kind}
+                    x={pos.x}
+                    y={pos.y}
+                    colour={shade === 'heat' ? bandFill(p.heat_band) : holderColour(p)}
+                  />
                   <text
                     x={sides.get(p.id) === 'end' ? pos.x - 14 : pos.x + 14}
                     textAnchor={sides.get(p.id)}
@@ -757,7 +802,30 @@ export function TerritoryScreen() {
               data-testid="route-select"
             />
             {currentRoute ? (
-              <RoutePanel key={currentRoute.id} slug={slug} route={currentRoute} crews={crews} />
+              <>
+                {routeHeat && (
+                  <Group justify="space-between" mb="xs" data-testid="route-heat">
+                    <Text size="sm">
+                      Heat{' '}
+                      <ExplainButton
+                        label="route heat"
+                        testId="explain-route-heat"
+                        onClick={() => setRouteHeatOpen(true)}
+                      />
+                    </Text>
+                    <HeatBand band={routeHeat} testId="route-heat-band" />
+                  </Group>
+                )}
+                {routeHeatOpen && routeHeat && (
+                  <HeatExplainDrawer
+                    slug={slug}
+                    target={{ kind: 'route', id: currentRoute.id }}
+                    title={`Heat: ${currentRoute.name}`}
+                    onClose={() => setRouteHeatOpen(false)}
+                  />
+                )}
+                <RoutePanel key={currentRoute.id} slug={slug} route={currentRoute} crews={crews} />
+              </>
             ) : (
               <Text size="sm" c="dimmed">
                 {routes.isPending ? 'Loading…' : 'No route selected.'}
@@ -785,6 +853,9 @@ export function TerritoryScreen() {
             </Text>
             <Text size="xs" style={{ color: 'var(--tst-accent)' }} mt={6}>
               ━ open route · ╍ direct (air) or not run
+            </Text>
+            <Text size="xs" c="dimmed" mt={6}>
+              Heat view: plazas you hold or claim shaded by heat band, low to extreme.
             </Text>
             <Text size="xs" c="dimmed" mt={6}>
               Focus the map, then use the arrow keys; Home and End jump to the first and last plaza.

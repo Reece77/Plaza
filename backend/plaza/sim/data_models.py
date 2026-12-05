@@ -31,6 +31,7 @@ from simcore.people.config import (
 
 from plaza.sim.books_data import BOOKS_SECTIONS, BooksBalance, FrontTypes
 from plaza.sim.council_data import CouncilBalance
+from plaza.sim.heat_data import HeatBalance
 from plaza.sim.logistics_data import LogisticsBalance
 from plaza.sim.org_data import (
     AuthorityBalance,
@@ -295,6 +296,7 @@ class Balance(_Strict):
     books: BooksBalance  # PL-M4: fronts, laundering, theft, financiers, missed pay
     logistics: LogisticsBalance  # PL-M3c: routes, shipments and cash home
     council: CouncilBalance  # PL-M6: holders, confidence, tribute, votes, deposition
+    heat: HeatBalance  # PL-M5a: heat at four levels, press, and what reads heat
 
 
 # --- skills.yaml, personality.yaml, interests.yaml, names.yaml, roles.yaml ---------------
@@ -673,6 +675,7 @@ def check_consistency(data: GameData) -> None:
     problems += _books_problems(data)  # PL-M4
     problems += _logistics_problems(data)
     problems += _council_problems(data)  # PL-M6
+    problems += _heat_problems(data)  # PL-M5a
     if sorted(bal.reveal.strength) != sorted(REVEAL_ACTIONS):  # also checked by sim-core
         problems.append("reveal.strength must define every knowledge action")
     if problems:
@@ -871,6 +874,26 @@ def _council_problems(data: GameData) -> list[str]:
         for code in COUNCIL_ACCOUNTS
         if code not in declared
     ]
+    return problems
+
+
+def _heat_problems(data: GameData) -> list[str]:
+    """PL-M5a's checks across sections: every plaza kind has a held-plaza heat, no heat key
+    names a kind the map does not have, and the heavy tax level and the Enforcer's background
+    exist."""
+    kinds = set(data.balance.territory.kinds)
+    held = set(data.balance.heat.plaza.held_bp)
+    problems = [f"heat.plaza.held_bp: no value for plaza kind {k!r}" for k in sorted(kinds - held)]
+    problems += [f"heat.plaza.held_bp: unknown plaza kind {k!r}" for k in sorted(held - kinds)]
+    heat = data.balance.heat
+    if heat.plaza.heavy_tax_level not in data.balance.territory.tax_levels:
+        problems.append(
+            f"heat.plaza.heavy_tax_level: unknown tax level {heat.plaza.heavy_tax_level!r}"
+        )
+    if data.scenarios.background(heat.leader.gain_background) is None:
+        problems.append(
+            f"heat.leader.gain_background: unknown background {heat.leader.gain_background!r}"
+        )
     return problems
 
 

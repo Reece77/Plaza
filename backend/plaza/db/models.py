@@ -536,6 +536,7 @@ class FrontRow(Base):
     last_audit_chance_bp: Mapped[int] = mapped_column(Integer)
     last_audited: Mapped[bool] = mapped_column(Boolean)
     last_penalty_cents: Mapped[int] = mapped_column(BigInteger)
+    dirty_paid_cents: Mapped[int] = mapped_column(BigInteger, server_default="0")  # PL-M5a
 
 
 class FinancierRow(Base):
@@ -812,3 +813,37 @@ class FormerHolderRow(Base):
     __tablename__ = "former_holder"
     person_id: Mapped[int] = mapped_column(Integer, primary_key=True)
     confidence: Mapped[float] = mapped_column(Float)
+
+
+# --- PL-M5a: heat (schema v10, 0010_heat). Every value hidden: never served (SC-0008). ---
+
+
+class HeatMetaRow(Base):
+    __tablename__ = "heat_meta"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    org_bp: Mapped[int] = mapped_column(Integer)
+    org_prev_bp: Mapped[int] = mapped_column(Integer)
+    org_mean_bp: Mapped[int] = mapped_column(Integer)
+    leader_mark_cents: Mapped[int] = mapped_column(BigInteger)
+    sitdowns_seen: Mapped[int] = mapped_column(Integer)
+    contested_seen_json: Mapped[str] = mapped_column(Text)
+    last_turn: Mapped[int] = mapped_column(Integer)
+    started: Mapped[bool] = mapped_column(Boolean)
+
+
+class HeatRecordRow(Base):
+    __tablename__ = "heat_record"
+    level: Mapped[str] = mapped_column(String(10), primary_key=True)
+    target_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    prev_bp: Mapped[int] = mapped_column(Integer)
+    mean_bp: Mapped[int] = mapped_column(Integer)
+    last_turn: Mapped[int] = mapped_column(Integer)
+
+
+class HeatPartRow(Base):
+    __tablename__ = "heat_part"
+    level: Mapped[str] = mapped_column(String(10), primary_key=True)
+    target_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    source: Mapped[str] = mapped_column(String(20), primary_key=True)
+    bp: Mapped[int] = mapped_column(Integer)
+    added_bp: Mapped[int] = mapped_column(Integer)

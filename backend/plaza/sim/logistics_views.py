@@ -442,7 +442,7 @@ def explain_risk(state: CoreState, data: GameData, route_id: int) -> RouteExplai
         lines.append(RouteExplainLine("Held within 0-100%", terms.risk_bp - raw, "bp"))
     notes = (
         RouteExplainLine(
-            "Not yet read: seizures use the flat rate until PL-M5",
+            "Not yet read: seizures use the flat rate until PL-M5b",
             lb.outcomes.seizure_bp,
             "bp",
         ),

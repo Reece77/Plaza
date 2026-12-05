@@ -32,6 +32,7 @@ from plaza import loader
 from plaza.api import (
     books_routes,
     council_routes,
+    heat_routes,
     logistics_routes,
     org_routes,
     supply_routes,
@@ -53,6 +54,7 @@ from plaza.sim.errors import (
     FinancierNotFoundError,
     FrontNotFoundError,
     GameOverError,
+    HeatNotFoundError,
     InvalidLeaderAgeError,
     InvalidSaveNameError,
     LoanNotFoundError,
@@ -72,6 +74,7 @@ from plaza.sim.errors import (
     UnknownScenarioError,
 )
 from plaza.sim.fronts import front_type
+from plaza.sim.heat_views import band_of_record, heat_summary, person_heat, plaza_bands
 from plaza.sim.interfaces import CLEAN_CASH_KPI, DIRTY_CASH_KPI
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.member_views import (
@@ -100,6 +103,7 @@ _STATUS: dict[type[SimError], int] = {
     InvalidLeaderAgeError: 400,
     PersonNotFoundError: 404,
     PlazaNotFoundError: 404,  # PL-M3a
+    HeatNotFoundError: 404,  # PL-M5a
     TerritoryRuleError: 400,
     SiteNotFoundError: 404,  # PL-M3b
     SupplyRuleError: 400,
@@ -196,6 +200,9 @@ class StateOut(BaseModel):
     months_low: int  # PL-M6: months in a row below the deposition line
     next_meeting_label: str  # PL-M6: the next December council
     standing: Literal["leader", "holder"]  # PL-M6: the player's standing
+    heat_band: str  # PL-M5a: the organisation's heat band (never a value)
+    heat_trend: Literal["rising", "steady", "falling"]  # PL-M5a: over the month
+    press_band: str  # PL-M5a
     status: Literal["active", "campaign_complete", "game_over"]
 
 
@@ -243,6 +250,8 @@ class MemberDetailOut(BaseModel):
     interests: list[str]
     work_style: str | None
     revealed_tags: list[str]
+    heat_band: str | None = None  # PL-M5a: the member's heat band, None for a non-member
+    heat_trend: Literal["rising", "steady", "falling"] | None = None  # PL-M5a: over the month
 
 
 class ExplainLineOut(BaseModel):
@@ -298,6 +307,7 @@ class MapPlazaOut(BaseModel):
     can_claim: bool
     months_to_held_lo: int | None
     months_to_held_hi: int | None
+    heat_band: str | None = None  # PL-M5a: a held or claimed plaza's heat band
 
 
 class MapEdgeOut(BaseModel):
@@ -316,6 +326,7 @@ class MapRouteOut(BaseModel):
     path: list[int]
     direct: bool
     open: bool
+    heat_band: str | None = None  # PL-M5a: an open route's heat band
 
 
 class MapOut(BaseModel):
@@ -362,6 +373,7 @@ def _state(slug: str) -> StateOut:
     supply = state.sub(Supply)  # PL-M3b: the last month played
     books = books_view(state, loader.game_data(), balances, state.turn - 1)  # PL-M4
     council = council_view(state, loader.game_data())  # PL-M6
+    heat = heat_summary(state, loader.game_data(), balances)  # PL-M5a
     month = max((m.turn for m in supply.markets), default=-1)
     worked = [x for x in supply.sites if x.last_turn == month]
     sales = sum(m.revenue_cents for m in supply.markets if m.turn == month)
@@ -400,6 +412,9 @@ def _state(slug: str) -> StateOut:
         months_low=council.months_low,
         next_meeting_label=_next_meeting(state, council.meeting_month),
         standing="holder" if council.standing == "holder" else "leader",
+        heat_band=heat.organisation.band,  # PL-M5a
+        heat_trend=heat.organisation.month,
+        press_band=heat.press.band,
         status="game_over"
         if status == "game_over"
         else ("campaign_complete" if status == "campaign_complete" else "active"),
@@ -419,6 +434,7 @@ def _map(state: CoreState) -> MapOut:
     penalised = penalised_plazas(state, data)
     terms = data.balance.territory
     running = state.sub(Logistics)
+    bands = plaza_bands(state, data)  # PL-M5a
     plazas = []
     for p in world.plazas:
         v = by_id[p.id]
@@ -462,6 +478,7 @@ def _map(state: CoreState) -> MapOut:
                 can_claim=v.can_claim,
                 months_to_held_lo=lo,
                 months_to_held_hi=hi,
+                heat_band=bands.get(p.id),  # PL-M5a
             )
         )
     return MapOut(
@@ -477,6 +494,9 @@ def _map(state: CoreState) -> MapOut:
                 path=[ids[k] for k in r.path],
                 direct=r.direct,
                 open=running.route(r.id) is not None,
+                heat_band=None
+                if running.route(r.id) is None
+                else band_of_record(state, data, "route", r.id),  # PL-M5a
             )
             for r in data.routes.routes
         ],
@@ -694,8 +714,17 @@ def create_app() -> FastAPI:
     )
     def get_person(slug: str, person_id: int) -> MemberDetailOut:
         """One member as the organisation knows them: revealed ranges only (SC-0008)."""
-        members, turn, start, rec = _members(slug)
-        v = detail_view(members, PLAYER_ORG_ID, person_id, turn, loader.game_data(), rec)
+        path = saves.open_save(get_settings().resolved_save_dir(), slug)
+        state, _ = saves.read_state(path)
+        members, turn, start, rec = (
+            state.sub(Members),
+            _shown_turn(state),
+            state.meta.start_ym,
+            state.sub(Recruitment),
+        )
+        data = loader.game_data()
+        v = detail_view(members, PLAYER_ORG_ID, person_id, turn, data, rec)
+        mine = person_heat(state, data, person_id)  # PL-M5a
         return MemberDetailOut(
             summary=_summary(v.summary, start),
             skills=[_range(r) for r in v.skills],
@@ -705,6 +734,8 @@ def create_app() -> FastAPI:
             interests=list(v.interests),
             work_style=v.work_style,
             revealed_tags=list(v.revealed_tags),
+            heat_band=None if mine is None else mine.band,
+            heat_trend=None if mine is None else mine.month,
         )
 
     app.include_router(org_routes.register(errors))  # PL-M2: Organisation
@@ -713,6 +744,7 @@ def create_app() -> FastAPI:
     app.include_router(books_routes.register(errors))  # PL-M4: the two books
     app.include_router(logistics_routes.register(errors))  # PL-M3c: routes and shipments
     app.include_router(council_routes.register(errors))  # PL-M6: the council
+    app.include_router(heat_routes.register(errors))  # PL-M5a: heat
 
     @app.get("/api/settings/llm", response_model=LlmSettingsOut, operation_id="getLlmSettings")
     def get_llm() -> LlmSettingsOut:

@@ -48,6 +48,7 @@ class Front:
     last_leakage_cents: int = 0
     last_arrived_cents: int = 0
     last_exposure_delta_bp: int = 0
+    dirty_paid_cents: int = 0  # PL-M5a: dirty cash bridged to buy it (a heat source)
     last_audit_chance_bp: int = 0
     last_audited: bool = False
     last_penalty_cents: int = 0

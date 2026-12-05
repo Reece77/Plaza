@@ -37,6 +37,7 @@ from plaza.sim.council_state import (
 )
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import CouncilRuleError, MotionNotFoundError, PersonNotFoundError
+from plaza.sim.heat import council_heat_band
 from plaza.sim.members import LEADER_ID, Members
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.territory_state import Territory
@@ -336,7 +337,7 @@ def _line(label: str, value: float, unit: ExplainUnit = "points") -> CouncilExpl
     return CouncilExplainLine(label, value, unit)
 
 
-def target_lines(h: PlazaHolder) -> tuple[CouncilExplainLine, ...]:
+def target_lines(h: PlazaHolder, heat_band: str = "") -> tuple[CouncilExplainLine, ...]:
     """The last step's target terms, in the order the target adds them (with the clamp to
     0-100 as its own line when it bites), so they sum to the target."""
     terms: tuple[CouncilExplainLine, ...] = (
@@ -350,7 +351,7 @@ def target_lines(h: PlazaHolder) -> tuple[CouncilExplainLine, ...]:
         _line(f"Losses: {h.lost_12} member(s) lost in 12 months, {h.owed} owed pay", h.t_losses),
         _line(f"Relationship: loyalty {h.loyalty_lo}-{h.loyalty_hi}", h.t_relationship),
         _line("Appointment", h.t_appointed),
-        _line("Organisation heat", h.t_heat),
+        _line(f"Organisation heat ({heat_band})" if heat_band else "Organisation heat", h.t_heat),
         _line("The leader's background", h.t_background),
     )
     raw = 0.0
@@ -385,7 +386,7 @@ def explain_confidence(state: CoreState, data: GameData, person_id: int) -> Coun
         "points",
         "add",
         lines,
-        target_lines(h) if h.last_turn >= 0 else (),
+        target_lines(h, council_heat_band(state, data)) if h.last_turn >= 0 else (),  # PL-M5a
     )
 
 

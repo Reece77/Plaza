@@ -26,6 +26,7 @@ from plaza.sim.data_models import GameData
 from plaza.sim.decisions import Decisions
 from plaza.sim.errors import GameOverError
 from plaza.sim.fronts import BooksKpis
+from plaza.sim.heat import BAND_HEAT, HeatKpis, heat_informant_drift, heat_month, mark_sitdowns
 from plaza.sim.interfaces import CashKpis, CoordinationKpi, MembersKpi, PayrollKpi
 from plaza.sim.logistics import CashAwayKpi, LogisticsKpis, logistics_month
 from plaza.sim.org_month import people_and_org_month
@@ -113,19 +114,25 @@ def laundering(ctx: TurnContext) -> TurnContext:
 
 
 def heat(ctx: TurnContext) -> TurnContext:
-    """8. Heat rises from activity and decays slowly (PL-M5)."""
-    return ctx
+    """8. Heat (PL-M5a; `plaza.sim.heat`): every record decays, then rises from the month's
+    sites, routes, crews, plazas, spending, sit-downs and press, as effects; named seizures
+    cost control and loyalty on their path; the organisation's figure is kept. No draw."""
+    data = ctx.data
+    assert isinstance(data, GameData)
+    out = heat_month(ctx.state, data, org_view(ctx.state), ctx.balances)
+    return ctx.with_state(out.state).post(*out.entries).log(*out.log)
 
 
 def people(ctx: TurnContext) -> TurnContext:
     """9. Seat holders act under authority (PL-M2); recruitment, pay, growth with learning
     (each supervisor's M_growth), strain (with coordination overhead) and the reveal, morale
     and desertion (PL-M1a, PL-M1b, PL-M2; `plaza.sim.org_month`); from PL-M4 pay owed is paid
-    first and payroll is limited by dirty cash; informants (PL-M5) to come."""
+    first and payroll is limited by dirty cash; from PL-M5a heat drifts informant risk."""
     data = ctx.data
     assert isinstance(data, GameData)
     out = people_and_org_month(ctx.state, ctx.rng, data, dirty_cash_of(ctx.balances))
-    return ctx.with_state(out.state).post(*out.entries).log(*out.log)
+    state = heat_informant_drift(out.state, data)  # PL-M5a: after the pay drift
+    return ctx.with_state(state).post(*out.entries).log(*out.log)
 
 
 def territory(ctx: TurnContext) -> TurnContext:
@@ -146,8 +153,9 @@ def council(ctx: TurnContext) -> TurnContext:
     alias for a split); the agenda opens in November and is voted in December."""
     data = ctx.data
     assert isinstance(data, GameData)
-    out = council_month(ctx.state, ctx.rng, data)
-    return ctx.with_state(out.state).post(*out.entries).log(*out.log)
+    out = council_month(ctx.state, ctx.rng, data, BAND_HEAT)  # PL-M5a: heat's term by band
+    state = mark_sitdowns(out.state)  # PL-M5a
+    return ctx.with_state(state).post(*out.entries).log(*out.log)
 
 
 def events(ctx: TurnContext) -> TurnContext:
@@ -159,7 +167,7 @@ def snapshot(ctx: TurnContext) -> TurnContext:
     """12. The month-end snapshot from the KPI providers, on the closing balances."""
     data = ctx.data
     assert isinstance(data, GameData)
-    providers = (*KPI_PROVIDERS, CoordinationKpi(data), ProductionKpis(data))
+    providers = (*KPI_PROVIDERS, CoordinationKpi(data), ProductionKpis(data), HeatKpis(data))
     snap = build_snapshot(ctx.state, providers, (PLAYER_ORG_ID,), balances=ctx.balances)
     return replace(ctx, snapshot=snap)
 

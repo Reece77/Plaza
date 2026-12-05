@@ -20,6 +20,7 @@ from sqlalchemy import select
 from plaza import loader
 from plaza.api import books_routes as books
 from plaza.api import council_routes as council
+from plaza.api import heat_routes as heat
 from plaza.api import logistics_routes as lg
 from plaza.api import org_routes as org
 from plaza.api import supply_routes as sup
@@ -299,6 +300,7 @@ def render(template: str | None, params: dict[str, Any]) -> str | None:
         | books.TEMPLATES
         | lg.TEMPLATES
         | council.TEMPLATES
+        | heat.TEMPLATES  # PL-M5a
     )
     text = None if template is None else every.get(template)
     if text is None:

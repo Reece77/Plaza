@@ -152,6 +152,7 @@ def buy_front(state: CoreState, action: BuyFront, data: GameData, money: Money) 
     price = ftype.price_cents
     short = price - max(0, money.of(CLEAN_CASH))
     entries: list[LedgerEntry] = []
+    dirty = 0
     if short > 0:
         fee = fee_bp(data, state, ftype) + data.balance.books.cash_purchase_premium_bp
         if fee >= BP:
@@ -166,7 +167,12 @@ def buy_front(state: CoreState, action: BuyFront, data: GameData, money: Money) 
     dims = ((FRONT_DIM, str(fid)),)
     entries.append(entry(turn, "Front bought", FRONTS, CLEAN_CASH, price, CLEAN, dims))
     front = Front(
-        id=fid, type=ftype.key, plaza_id=plaza.id, opened_turn=turn, book_value_cents=price
+        id=fid,
+        type=ftype.key,
+        plaza_id=plaza.id,
+        opened_turn=turn,
+        book_value_cents=price,
+        dirty_paid_cents=dirty,  # PL-M5a: a mixed-cash purchase is a heat source
     )
     books = replace(books.put_front(front), next_front_id=fid + 1)
     item = log_item(turn, "front_bought", "front", fid, front=ftype.name, plaza=plaza.name)

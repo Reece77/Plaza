@@ -15,3 +15,4 @@ One brief per milestone, in roadmap order (`docs/roadmap.md`). The session named
 | [PL-M4-two-books.md](PL-M4-two-books.md) | PL-M4, two books | merged (`pl-m4-done`) |
 | [PL-M3c-logistics.md](PL-M3c-logistics.md) | PL-M3c, logistics | merged (`pl-m3c-done`) |
 | [PL-M6-council.md](PL-M6-council.md) | PL-M6, the council | merged (`pl-m6-done`) |
+| [PL-M5a-heat.md](PL-M5a-heat.md) | PL-M5a, heat | merged (`pl-m5a-done`) |

@@ -62,7 +62,7 @@
     720000
    ]
   ],
-  "digest": "1952e339cb48027f6b56ea8d8bc5af43ddaf2d03e26c9fb934ec17935f26d047",
+  "digest": "351ba2ad10a7c4a183776b29b3af34eac84d88367fc7b9d359e7042113f42023",
   "kpis": [
    [
     1,
@@ -117,6 +117,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -180,6 +192,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       40
      ],
@@ -202,6 +218,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -254,6 +274,7 @@
    "books": "284480705a7970bd8d18eb057f5499a79669f833f65a792ea7a4d4cda831234d",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "67ba5abe56cf2a3a09993190b7af90eda52a06f09e6f47d2d46a6602d65cea78",
+   "heat": "8887642597bb8efac2377686bd7564a52f5dda761d72f1e87ae9f881e515c06c",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "48804298306cf6f9c0b87ac9cad147df8cfa4ce2ed78ded3fc6f1359ae1de9e0",
    "members": "e0f85f59db87d99d6573ce26da0f772a43fe2c7642e44141e5f12f09b32cad7f",
@@ -329,7 +350,7 @@
     1440000
    ]
   ],
-  "digest": "53393c054c454c9d97be358d1bfb2275260bcf6a1e580b5eda60142684de972b",
+  "digest": "2ef1569e2db8b77fe8a88ca2d0fe248c264a49a1200b3b488d4a80ed82ac6a86",
   "kpis": [
    [
     1,
@@ -384,6 +405,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -447,6 +480,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       40
      ],
@@ -469,6 +506,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -521,6 +562,7 @@
    "books": "14277634fda1184800e44956c92224cedcc37fe232bf61ccdc4196ebc12a335d",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "67ba5abe56cf2a3a09993190b7af90eda52a06f09e6f47d2d46a6602d65cea78",
+   "heat": "b2b4fbba848a69d560a8b2d32f567ad92139495d9706fc1ff77dd3589c4ae311",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "98eb024a69056abf5918fca719c84aef7eda1adeef7c321503c12b086c78a3fe",
    "members": "7b9fbffdd5f810338dfd179f757d1eb7c81054aa1dab4d9568d32f1617dbd1b7",
@@ -596,7 +638,7 @@
     2160000
    ]
   ],
-  "digest": "bec76b4e94c4935fce5e518f9c94f109ba6c644d48fb2b02060c0163e6141d94",
+  "digest": "4f2f83d62501dbdf52fee90401d2d4ee69b89841aee17bd03764da6687f6c0fe",
   "kpis": [
    [
     1,
@@ -651,6 +693,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -714,6 +768,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       38
      ],
@@ -736,6 +794,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -788,6 +850,7 @@
    "books": "35e39438c3a9ded4060b2e0a4bd1f64a04a7d8a4585c2ce5a175f8b86c063fe5",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "67ba5abe56cf2a3a09993190b7af90eda52a06f09e6f47d2d46a6602d65cea78",
+   "heat": "e3ab0a8f76c7f1d14f8e7eef48d59f63fbc82db6e5471c4556a80fb966d612d1",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "927c3ee7d2fedb70f64a2ff88647d0334bd7b3772d770d2d3d3441670c462f06",
    "members": "da3433f82cd9009933ce96f9f45452af9b85f124cee15a12514e00df0cf76647",
@@ -863,7 +926,7 @@
     2880000
    ]
   ],
-  "digest": "63847c26d395061dc5597545775ce8a003f7c9707d5aa2f8a7be38116037917b",
+  "digest": "ac35c3899f73a37c4b9376fb399537dc0b80ce19e45c96e2d70f92c2e0cfcff9",
   "kpis": [
    [
     1,
@@ -918,6 +981,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -981,6 +1056,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       40
      ],
@@ -1003,6 +1082,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -1055,6 +1138,7 @@
    "books": "95d7c21fe2c2e8686e327ec646bcb18f0a8e1f281c9f6ee4934011a6ca8c65bc",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "c76a29f5b5efc33ddcefea633d6dedc33280f839ca9ad2ded5d7f56892970f4f",
+   "heat": "f30970782cffa9391da09a423e231b7cf75be451cf2c62f0353182853f692c9a",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "59596c179f5d6cceceb6704349da2682866cc9e065cc230b5cfa7766b430f126",
    "members": "80cbfd6cd0abec1fee0d96e2685f3b9902afb2c01011b258e9f6981782614c5a",
@@ -1130,7 +1214,7 @@
     3600000
    ]
   ],
-  "digest": "55a45ab68a21edaf5d7a2c9dc145f8148be690e74839aece0e610d93d8401162",
+  "digest": "411c61867c9031f47963c3cc206e91060a1420d029de108e06e8c7936407c888",
   "kpis": [
    [
     1,
@@ -1185,6 +1269,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -1248,6 +1344,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       33
      ],
@@ -1270,6 +1370,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -1322,6 +1426,7 @@
    "books": "52b1eca148770598bb163842575dac06992f4dab45cfe29329ca26b1e553eaf4",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "c76a29f5b5efc33ddcefea633d6dedc33280f839ca9ad2ded5d7f56892970f4f",
+   "heat": "9248934a591e3aecb89f920b26ad6dbd0dae2e4e36760dcdecc770720866371d",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "9b49c4af371e3ce24389de5a004357e1b167f90fc13c58b94e8f8b3277122dfd",
    "members": "7dc29af0c07e95f754febbc8835fcfcf5d16aa73309fcbe611502028a02b33b7",
@@ -1397,7 +1502,7 @@
     4320000
    ]
   ],
-  "digest": "78e1a1aab01570cfc6e7c64f5e16911118c05af1ccd192b880028b253cff0d2f",
+  "digest": "1da5d14aba04b8125fa187e86a3ee699b59bb24d02494656b83cee5bbd9e7526",
   "kpis": [
    [
     1,
@@ -1452,6 +1557,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -1515,6 +1632,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       9
      ],
@@ -1537,6 +1658,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -1589,6 +1714,7 @@
    "books": "ff0f754b82854ca70cc890826cab73136859ac4d7e6cb496d2f8e19df71938e2",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "d44ef8d80318f79d7fe6f78b33ff9f948517ac3f2b408134f9cf132b4060e974",
+   "heat": "d8bc0e8d9d1c5a8b521c8c20a4600efb4a333bf9526fe9f0726394b8df5af879",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "7bc58b9fb5077a3e6aa1506e9f1c5763410b45578c128444d11af7e26751d440",
    "members": "fdee197044aa5a8afc188223b2747a88df0b35f6adc77ea32a7f6175fd4242e3",
@@ -1664,7 +1790,7 @@
     5040000
    ]
   ],
-  "digest": "600e394cdf18a50c13fc57e9c5ee77d5cff90c2d1b0f3399ea1bb4db6387aa4b",
+  "digest": "50aaf25ad98b19b3c0e6604a977b335e2c581e084c024ad73dae76c9debf02c2",
   "kpis": [
    [
     1,
@@ -1719,6 +1845,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -1782,6 +1920,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       39
      ],
@@ -1804,6 +1946,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -1856,6 +2002,7 @@
    "books": "e58588b2f557acce99eb1e08cb28fe2f4b3be6a03b95d0e48232087f8f478561",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "d44ef8d80318f79d7fe6f78b33ff9f948517ac3f2b408134f9cf132b4060e974",
+   "heat": "2d6bb41b5aa425144d39b8566bfb9d5a6054bf16f7e2545966442f51bfedf5f8",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "724d179ca9935a30e7a1698fb5be7130e198e9a4ab865acddf8522ae4f0b1189",
    "members": "9b23b0f3e07751142837c045d7a75d672f1934290e150140723a9bb0c3e45560",
@@ -1931,7 +2078,7 @@
     5760000
    ]
   ],
-  "digest": "dc3dd85773afcde802530fa76c3a327fb8499eb42a110290e82773aa77a45d45",
+  "digest": "92d1409a1e605b48f142eaca449940c9e25a3f7e365d5026a5436d0077a6d3d5",
   "kpis": [
    [
     1,
@@ -1986,6 +2133,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -2053,6 +2212,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       39
      ],
@@ -2075,6 +2238,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -2135,6 +2302,7 @@
    "books": "ef5e15dcca1dc57e3a9c5e0546c26e0234a4f2e8ffdc22fef94549285158fab8",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "d44ef8d80318f79d7fe6f78b33ff9f948517ac3f2b408134f9cf132b4060e974",
+   "heat": "16cf9e9f091a50af32f84de2b00f970bf0571b70ae7f15defb7738ba1433313a",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "b43d425de965d7a09bbc518c9c257f753e3955d898ddd2b6934dcd909408b198",
    "members": "46f58d7c63f16538f47560718a22b1f4b90360d84066084ab284c5cdb2f1ca62",
@@ -2210,7 +2378,7 @@
     6480000
    ]
   ],
-  "digest": "71a0af9cbf379deb62bb1a44a9b380be89b2260665df0717711881eaf587dc25",
+  "digest": "7a3ba78eb51b0c94faa257c510ee46b1a31ff39ffc3f5671d55aea867e023f69",
   "kpis": [
    [
     1,
@@ -2265,6 +2433,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -2332,6 +2512,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       38
      ],
@@ -2354,6 +2538,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -2414,6 +2602,7 @@
    "books": "434f834976f99e5ecce0c6d3f2540b70f046d73ac0fa68e0a69397e640ae3e0b",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "d44ef8d80318f79d7fe6f78b33ff9f948517ac3f2b408134f9cf132b4060e974",
+   "heat": "b2babea8914702685f0efa3bf3912dd658fe58b0525356fa45c621be6b5003c8",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "1c23bd26142a619d06b9c91db0353d13d58482d7ce32b6bb9f3bdf05dfee1712",
    "members": "807e39c830ebb1ad254fe732201bb2903ede2617b2fa78c8eed5c71b9722ad2c",
@@ -2489,7 +2678,7 @@
     7200000
    ]
   ],
-  "digest": "f1b9f0f3230a83acb8f11ffa0921f116cf00217df84945a7efd309e797a3e0a8",
+  "digest": "70d085eee7b52b1978938a5f8f00bc7afa3d6726afa27b2bc57c03eadfe1508c",
   "kpis": [
    [
     1,
@@ -2544,6 +2733,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -2611,6 +2812,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       36
      ],
@@ -2633,6 +2838,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -2693,6 +2902,7 @@
    "books": "6b91464fef1fff18964487d21b3fc41bcbfff848bb54e1c977de4a2def5db3ed",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "d44ef8d80318f79d7fe6f78b33ff9f948517ac3f2b408134f9cf132b4060e974",
+   "heat": "19f4d1ebb586342ac4d29a6c651498dab032e64d1d11346ae293f02824207ee2",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "d598aeaae521ca4e17353709f6f96df740aaa6c6c134cdb6a2cb20457979bf5d",
    "members": "d793b894b6b74cd403ca79eb80d95f90c5aee1b33feeec00d34e60b19924afa6",
@@ -2768,7 +2978,7 @@
     7920000
    ]
   ],
-  "digest": "6c12dcdff6c422484c05dd9a29fa2c3f6085db9f0cc913a0e33053ebb923a290",
+  "digest": "c709b266988e2e7a59b57769d6b88698b460647b27776dc7964c369d17d47d4d",
   "kpis": [
    [
     1,
@@ -2823,6 +3033,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -2890,6 +3112,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       32
      ],
@@ -2912,6 +3138,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -2972,6 +3202,7 @@
    "books": "02703578d844fbe13e9736fcf135d7d1d8a63384aadbf78cf0f0373b99d0db6b",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "d44ef8d80318f79d7fe6f78b33ff9f948517ac3f2b408134f9cf132b4060e974",
+   "heat": "e65a800151e6950e5c76a179341961d559a2f4170efefeac691f1e853bf063e5",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "88155d157129379bae43a9f03753d2f91254da38c146faa0998941405436a639",
    "members": "bf24f69842d43bc9122fa6d7fa46a028ecda1dae23763d6db47e875bc0d18093",
@@ -3047,7 +3278,7 @@
     8640000
    ]
   ],
-  "digest": "44ff17049e219b5c91a0f90abcb4255119229d8c49816d1300ed975e2349f3bd",
+  "digest": "12b1180b1c377f51ca3cd5b3205ae315e98a87696f64ac8ad0b8f490e14214ce",
   "kpis": [
    [
     1,
@@ -3102,6 +3333,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -3169,6 +3412,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       32
      ],
@@ -3191,6 +3438,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -3251,6 +3502,7 @@
    "books": "1ee45b48c74b0b4139cc866a7417bba22128e5fa8d8df2c2847f81b1430e003e",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "57ddb0e8fe43a8709228d4b8c6fb23070b41d75b809a167a212dd0bfe2bc8fad",
+   "heat": "878cc4c04b8a1cd7f8a2d3c0677fb0ad2c839245eed653bf672d33f671ad8bc3",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "6ab862961b4e8edf4baad4e3b698563f0f4e29dd89b5110f10a8a9eb877f4508",
    "members": "b6801de9328c1e74f4203d568d17be9aa806230b60f6d38740397b4c3a4e5dbc",
@@ -3326,7 +3578,7 @@
     9360000
    ]
   ],
-  "digest": "5f6f0e89fe16d119b96719a080508d204c65b02b5c708039902bafdcaec3332a",
+  "digest": "062daf53ce83f7a0a63787d7c6cec7b9cef7307e90617c043770701ead955b3c",
   "kpis": [
    [
     1,
@@ -3381,6 +3633,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -3448,6 +3712,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       29
      ],
@@ -3470,6 +3738,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -3530,6 +3802,7 @@
    "books": "556f662a421f704baff64f759250b394bb4a1e5e42d2b49d6abe757d8807b8fe",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "57ddb0e8fe43a8709228d4b8c6fb23070b41d75b809a167a212dd0bfe2bc8fad",
+   "heat": "e4d1304d8f894850ead20b7eaf054ffe280ae55c9e54e1b08cf58c9b3113b2da",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "d4b03a64aeb400b8209dc2497a20271c35b246d4fb1022dcbd97b3ab46b8ea17",
    "members": "0001720427c06daf78b012142ff9fe371a448f3c62efac0b15d09917c52286b7",
@@ -3605,7 +3878,7 @@
     10080000
    ]
   ],
-  "digest": "e0c41ec36869e678b4474323115a29a0cbf4e9299af80dd4261ce7b6a0e19108",
+  "digest": "d0dfe1c5447934f34c944ca1817b5343d6c25cb2fec2a6709455b17c2d25b49c",
   "kpis": [
    [
     1,
@@ -3660,6 +3933,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -3727,6 +4012,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       25
      ],
@@ -3749,6 +4038,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -3809,6 +4102,7 @@
    "books": "45e87ea53a755b767093f232b22ec5c6f6a7aad9b6013f946a9b94d000d8b257",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "6504c31ed02791ada0c794b1ff20116f89202b20283b14b14c0ca3c2c0bc5c70",
+   "heat": "9908516210c8c1c96f0a96a0e6d1e80796ef76963427abb0bbc80573bb5e8992",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "08ee60afa6bf59ed4ff247194ba3b0073d26f0496ec49b33d9b79c7c6454483b",
    "members": "fdccc46db5506d1342b503e266855e9e298993bd6dbfb31730e3ddccf231c36e",
@@ -3884,7 +4178,7 @@
     10800000
    ]
   ],
-  "digest": "9517b70f62c2e3d5d0cad627fca6fda066e1d51234502b3dc15737e63e4ab9d0",
+  "digest": "b7812c3ec9da1201719e1a3feef7dd839dfdf580cd7e00788b48c59523e8180f",
   "kpis": [
    [
     1,
@@ -3939,6 +4233,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -4006,6 +4312,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       23
      ],
@@ -4028,6 +4338,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -4088,6 +4402,7 @@
    "books": "5ca042ca1d663146e4d0559019ce63fe4bf8984e46f14f578e2c72647098d012",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "e96bfa610d2869bd47a0f2761cafb0ed8bf625e20ae0cb664a26af0150105e6a",
+   "heat": "eda65dbce9428c390c6ec6e94fd88699593ade870c904938e0ac7151a6b20cb6",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "6ee7fc0f9af645cb3af2e41b0d93040410eaa23240f338d5d817104ed5dd2d60",
    "members": "7c199ffdd8ab79ffa996450b2ba5234a72f42fb4b20bb5dcef0866f4ac1ae501",
@@ -4163,7 +4478,7 @@
     11520000
    ]
   ],
-  "digest": "e3fc5c8da101e43a4a921e2c39bf988ac68bfc4caf296bebc9985e2e158f833d",
+  "digest": "2d97d2ad28017731b5c935339f875e2f178c4f1119fba49f39df864dc1f3a5e5",
   "kpis": [
    [
     1,
@@ -4218,6 +4533,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -4285,6 +4612,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       16
      ],
@@ -4307,6 +4638,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -4367,6 +4702,7 @@
    "books": "822e7698ec07e7fb04a45c816cd95f4d8ccd025b42ce8f52a6b1d4c3a98676e3",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "b3e7c01c3093535acbc09a49ac107a330aae8822847c4f9ac55378256d242f55",
+   "heat": "b4915437e1e16391beb5f2bf4196eada3e1b86483cdad6872350143f2f227032",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "11d4480994b7205d55ae98516e4ce0957de9b1149675b76e081cd4c06b4e246e",
    "members": "ad4e73b5704fc54787343a83da873f72f68d27afafc6eca7e7bc5bc7eb9c823b",
@@ -4442,7 +4778,7 @@
     12240000
    ]
   ],
-  "digest": "a4de4ef30bf14da545da6e9a3100ac0c64df885939b4f3bbc5092fb1140448eb",
+  "digest": "54f1594c2ba120fd665e14c303a14a381f846aaae13b35b4940618a550fb678c",
   "kpis": [
    [
     1,
@@ -4497,6 +4833,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -4564,6 +4912,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       21
      ],
@@ -4586,6 +4938,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -4646,6 +5002,7 @@
    "books": "a5257647189fdd008e534998658ec8f5684a7225922b78469fc8583a8f1fb0ba",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "b3e7c01c3093535acbc09a49ac107a330aae8822847c4f9ac55378256d242f55",
+   "heat": "099225af8915261b4cdb8c64660741f16cd949109eb9f36f3aa2d5523196847b",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "9e295e4373d99da34766b2f9fada248bddbe5382f4ec16f1499355b20185dbf6",
    "members": "13d686e424df9bd5b3b043188aaab26fcd9519afb41159c85a406fa15743f011",
@@ -4721,7 +5078,7 @@
     12960000
    ]
   ],
-  "digest": "e510a344ad80a53b24c291d74ec5a8713787ce2d0acd8678b9c7f65df2afd6cf",
+  "digest": "8031fd5c4ba2f861b59b5964eefd388dfbd44c4233291558bded67f7fd527c50",
   "kpis": [
    [
     1,
@@ -4776,6 +5133,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -4843,6 +5212,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       20
      ],
@@ -4865,6 +5238,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -4925,6 +5302,7 @@
    "books": "3576d369e5f19bb3a868dd624ae09160ad680fc13131965d750e12e9c56d826b",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "b3e7c01c3093535acbc09a49ac107a330aae8822847c4f9ac55378256d242f55",
+   "heat": "d52fb249ed6977604db445e1daa76ef96179f83fb1d425f5b5cd09b117921cf2",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "0d7e380eb937f6ab00f4b4ab1154199fe1fb77c8eb88a6a7cdd73431b1e7e6b3",
    "members": "785274d246864924dc70b2fed31c27f63a37878b4f15d0bcc2a61cadb3e14f66",
@@ -5000,7 +5378,7 @@
     13680000
    ]
   ],
-  "digest": "3be7668b29f92c1604f9b01721ac3e4ef048425ff41cebed533caefaa10120fb",
+  "digest": "356f55894f7740b4df346f8a91ebd9944db55e20701709ece4a2553dcc159ffc",
   "kpis": [
    [
     1,
@@ -5055,6 +5433,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -5122,6 +5512,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       19
      ],
@@ -5144,6 +5538,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -5204,6 +5602,7 @@
    "books": "3c5efc0a8bba81603fc3a3ba99c531012812084964d9aa8a8e543fef434f464f",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "b3e7c01c3093535acbc09a49ac107a330aae8822847c4f9ac55378256d242f55",
+   "heat": "3e0c837e4e38b4622dd30280593357294c4d16df8b35e1cf00a7b4b9de15d610",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "2e8b886d8db74a8579107a51f34b094c522e6426fe4cba8199390af312b00599",
    "members": "7196dcc524c9e2088b1aeeae642347a4f453745f0e45d1767a754e73e0fc364c",
@@ -5279,7 +5678,7 @@
     14400000
    ]
   ],
-  "digest": "61f6e707320091dabcea84fb33d2088753460682bf82be3938777ba0dee3e7e4",
+  "digest": "3829b7a6786eb0d8c5f961af3fe4fcf13423f77898f40a8d74776280d6cd71f4",
   "kpis": [
    [
     1,
@@ -5334,6 +5733,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -5401,6 +5812,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       18
      ],
@@ -5423,6 +5838,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -5483,6 +5902,7 @@
    "books": "0d616603286cca7ac1006f5241a695d77262a21ae9fd0ecc94b652f844c1bc3c",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "b3e7c01c3093535acbc09a49ac107a330aae8822847c4f9ac55378256d242f55",
+   "heat": "fcdaa0b59e7d93e0fca9afa195b092077b159fc3c7e63eba15c941aedcc94114",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "b00a9e31873acd2df9123fd59e4e63a218711c0b62301e6d4218ff28be31127f",
    "members": "5cf4f816d47ab0d898644b5737e675ef3404db5b13a071a354a432eacae05c18",
@@ -5558,7 +5978,7 @@
     15120000
    ]
   ],
-  "digest": "df5505891159bf4176bacf8815867d7d7c77d8f66977465a1dd3eb69bec3bb92",
+  "digest": "bd007f6f24a18d15e96fc848eb7e53bdc4887fb0b826e1f48344b40ed0ad19b6",
   "kpis": [
    [
     1,
@@ -5613,6 +6033,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -5680,6 +6112,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       19
      ],
@@ -5702,6 +6138,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -5762,6 +6202,7 @@
    "books": "5fc64d40571fdbe37be882272e5a463c805843120191feb09284758f98a5b8f6",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "b3e7c01c3093535acbc09a49ac107a330aae8822847c4f9ac55378256d242f55",
+   "heat": "5a3b97d21a00d3b8891299624d7b100d0c6a5d5d978f3f4453462bf33a0e27d7",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "adc265c19682d8d6cf84508ebd4575ef41478a10231432ba1ff669016a29faf5",
    "members": "a8d0d1d92b8901b8517096172031934c3352e121adbd48884df5f65e4fa45749",
@@ -5837,7 +6278,7 @@
     15840000
    ]
   ],
-  "digest": "6195676ac7d2180ea3396c5c34e576993b9df6745dbaae221ed3d92cd44a87d8",
+  "digest": "ba698042607d3b5b23c26ee1439357f6a40e21e7a6e42927ef70816f6591d678",
   "kpis": [
    [
     1,
@@ -5892,6 +6333,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -5959,6 +6412,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       23
      ],
@@ -5981,6 +6438,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -6041,6 +6502,7 @@
    "books": "04badbd33f8b233f89f44dd39e9b044694b40d1230691c8d61746c9da586ade5",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "b3e7c01c3093535acbc09a49ac107a330aae8822847c4f9ac55378256d242f55",
+   "heat": "9ba811bff2fcabf6847aa761ef890a8aaa7fa0e2962218b56875371349f3f825",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "d2bee93473a896ff0ef9cceb230549af6aa336bbe2c8b0f1ab03c98a4ae775b8",
    "members": "4d7d3cc910b8e408c25a9c8aa680d7f6042cadb0b628122ee5fb31fee013771a",
@@ -6116,7 +6578,7 @@
     16560000
    ]
   ],
-  "digest": "1377dcd81953150998f66e391c950a513ef1f8745a2d4c40c26c33de63897b6e",
+  "digest": "727a06bdfbaa8e65397a39f81ebfefc7c5a7bd3830e5d627de03f8dc09c564b9",
   "kpis": [
    [
     1,
@@ -6171,6 +6633,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -6238,6 +6712,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       7
      ],
@@ -6260,6 +6738,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -6320,6 +6802,7 @@
    "books": "4fb0fc8b182778f6b551ebdd4339be99ef925015f0684ee5299db456074734b9",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "b8560a6730e2edebfaf7db98203cf976de3aaaa3e2d84297ffd05804cfbc3900",
+   "heat": "847ba179eabdc2c510488b60171c5a9ea4856ae42b532834e8a0f190011d667a",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "329e6ffd88650391f1d8bf5aed00f9dabfd21cb1fdcb2b459d25d7f440a13e81",
    "members": "ed27d401126db57cec04638f097971da27eb657dd13840c885ad833573b2c871",
@@ -6395,7 +6878,7 @@
     17280000
    ]
   ],
-  "digest": "0b1702e276d80351145e3cb079608f141ccb37cd2be2f70f8f24fe0bb2d1cec4",
+  "digest": "b31bdeddbaa968c18ff8c71d67b865a0f29725e5c0c031991bd1be62368f21db",
   "kpis": [
    [
     1,
@@ -6450,6 +6933,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -6517,6 +7012,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       6
      ],
@@ -6539,6 +7038,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -6599,6 +7102,7 @@
    "books": "eb297fe9514577898a1f0603e2b1d448a51d174967f9b1adf65cc53ba531d292",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "b8560a6730e2edebfaf7db98203cf976de3aaaa3e2d84297ffd05804cfbc3900",
+   "heat": "24b189f5dcb091381e8f74ac00e716a937ad5a278455f12190a9c72004a6cbe1",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "0b9eecf0735dc076a654607586a4bb4fb1af0dfd7c33496f4198a8adb93d9497",
    "members": "290ad110c6e874e6606c2b94a38542b052588a38aa36bad9780024389de90d6f",
@@ -6674,7 +7178,7 @@
     18000000
    ]
   ],
-  "digest": "252f90093c2f23bb21c689e3c5734f8766b561c314ea0801b2400c34c12394ab",
+  "digest": "acac1b8fd6d107f9ecc22750eea8364a785dcfa014eb7999075bfea07e079e4d",
   "kpis": [
    [
     1,
@@ -6729,6 +7233,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -6796,6 +7312,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       5
      ],
@@ -6818,6 +7338,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -6878,6 +7402,7 @@
    "books": "87d67dac5e30290c46ac1ee96bb21a8fc8f2d52a80ec720f473ef2934a34811e",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "b8560a6730e2edebfaf7db98203cf976de3aaaa3e2d84297ffd05804cfbc3900",
+   "heat": "2a6f2eec9ed446737b9e3fa503c58c09a1940ec0e86b8b8e951174a7546e3466",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "ae73cd5d82da53627455533b57800b99e28daa347668b39224846f6de5e70405",
    "members": "61e1a843618dab67f0efb334ecb1b8dec9b25a9a39103ac9700d355d0d94f805",
@@ -6953,7 +7478,7 @@
     18720000
    ]
   ],
-  "digest": "a458f9621b61a968be2640be1687026a7144e4a1f26873296593ff4d43b3a9ba",
+  "digest": "e34f8d609e1640473737e86cb98e24cb49f507b499e7feafc208e62ad6adcbc0",
   "kpis": [
    [
     1,
@@ -7008,6 +7533,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -7075,6 +7612,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       5
      ],
@@ -7097,6 +7638,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -7157,6 +7702,7 @@
    "books": "2139f7641b3f5db2eb5db264c4af88383999346a1d4567ed3e0728dfd8ad5489",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "b8560a6730e2edebfaf7db98203cf976de3aaaa3e2d84297ffd05804cfbc3900",
+   "heat": "1b0f247dcaf81382fe3a31eb49fd7124c3ef23cac4b7af82efffce62a0db7770",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "338fc353699d111c2d36a25d46287d843abac6fd629f7cee74a47c8b120ad958",
    "members": "321e42370e6868def9dddf9b4f605bfc443efa136299724f608c9cde608c7c23",
@@ -7232,7 +7778,7 @@
     19440000
    ]
   ],
-  "digest": "2bf83d121752c5862d1e0290120c2f579ddcfd82c11182359c45530e27cce666",
+  "digest": "61c8de487bc527cf5b12f9aaaaf40df7ce9499f421a35f88e5647ca7b9902af8",
   "kpis": [
    [
     1,
@@ -7287,6 +7833,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -7354,6 +7912,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       5
      ],
@@ -7376,6 +7938,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -7436,6 +8002,7 @@
    "books": "0c50de55e59c2a5bb78d801ebfe5bf72df9c62fe1378fc1cbc23b46a61377168",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "b8560a6730e2edebfaf7db98203cf976de3aaaa3e2d84297ffd05804cfbc3900",
+   "heat": "0cba6a9cb7d2b73511863e4627dd1fd1a9691f2921c44c9904fbf10fe4486f5d",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "6b6e7af8eb6f24b063cae48a88e044bff45498838b74538dcef1fac4bd319e52",
    "members": "279e18f6226187a7b59da39fbfbfe7b95b83bd1c9fc8395045ce22c73a37121b",
@@ -7511,7 +8078,7 @@
     20160000
    ]
   ],
-  "digest": "8002228308e1668a2ce6a89a8d7fc64d0dc5c8a58b494ed3af08072e8df2fc78",
+  "digest": "7522a3670607cfdde73390e07d5e4cc6136de0026b5da7c383957e3de3d256c3",
   "kpis": [
    [
     1,
@@ -7566,6 +8133,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -7633,6 +8212,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       5
      ],
@@ -7655,6 +8238,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -7715,6 +8302,7 @@
    "books": "318ee75b293987de9a3cc6cdde89349353b5430a37a41ddf215aacbd59e2a648",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "b8560a6730e2edebfaf7db98203cf976de3aaaa3e2d84297ffd05804cfbc3900",
+   "heat": "07e8b4edcc2e53bd2ca84afdaee50b85f646fb4fb8edd27339e341b54b2f9a6a",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "982576e3ad92089043f570bb34fea0fbc4758d2e551984c76cbd351e1cb4438c",
    "members": "bf373a29d8f45e120fbb20a92a98c37bd325209626391dec37e75bd8ac806604",
@@ -7790,7 +8378,7 @@
     20880000
    ]
   ],
-  "digest": "fe463b5c6bc0d3bea4f4c2e866d5a5bebd1d78c48c15e104042a57ed1126b124",
+  "digest": "0cdc2610fe23376c1cd76ac3dbc138eaf62453b377d4ab5e24e7f766adae64a4",
   "kpis": [
    [
     1,
@@ -7845,6 +8433,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -7912,6 +8512,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       5
      ],
@@ -7934,6 +8538,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -7994,6 +8602,7 @@
    "books": "81ae33afebef5fed28232608a0a4b4c68969c5152867f28de9c31de6f0cf793d",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "b8560a6730e2edebfaf7db98203cf976de3aaaa3e2d84297ffd05804cfbc3900",
+   "heat": "516cd85cee660f3bf7fb8df653265a9d9b6041fb5a22e78e8ecde173206a5355",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "d34289522c31986311702ff7bad36d8719ade28608aae5bda949b58089a1997a",
    "members": "eaaa4a46dd54cbbf94d3afdd33373c12092fe8aa3d23e2bc24cf74d856414bb7",
@@ -8069,7 +8678,7 @@
     21600000
    ]
   ],
-  "digest": "025205ca90f5dabf677efa352635a77eb648fcf2c8ee997984c2c1fa70248071",
+  "digest": "cdc13944a5668c023473c061901471f599b2cce6d7364e7ed416b7366db57aca",
   "kpis": [
    [
     1,
@@ -8124,6 +8733,18 @@
      ],
      [
       "holders_share_cents",
+      0
+     ],
+     [
+      "hot_people",
+      0
+     ],
+     [
+      "hot_routes",
+      0
+     ],
+     [
+      "hot_sites",
       0
      ],
      [
@@ -8191,6 +8812,10 @@
       0
      ],
      [
+      "org_heat_band",
+      0
+     ],
+     [
       "output_lots",
       5
      ],
@@ -8213,6 +8838,10 @@
      [
       "plazas_held",
       1
+     ],
+     [
+      "press_band",
+      0
      ],
      [
       "price_cents.cannabis",
@@ -8273,6 +8902,7 @@
    "books": "5dc5e50c608a0044f943d0257216fcf781f9de132ae9ac29da8fb3553910b1db",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "b8560a6730e2edebfaf7db98203cf976de3aaaa3e2d84297ffd05804cfbc3900",
+   "heat": "edd6ed175d0f3ee03077aaf8962df5043e2ff1b9f0defacec3d5bbb061516c21",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "7eb779b76a1701b8fcb632471464a3eee2bb8d06750159bd36ce60baab21f08f",
    "members": "4ad6911878ae8030b11563e717e0374c22b2feee6b28c9352064cdf5c009ecc5",
@@ -8287,7 +8917,7 @@
  },
  {
   "final_turn": 360,
-  "sha256": "c8445361bba1834fce47fe6783f8db759694948259ef1759a0b177c5280c04ad",
+  "sha256": "1f321fd54a3cec5ae3c1866f21dac2ad396604121b2c0e87ed5291f09aa44e98",
   "status": "campaign_complete"
  }
 ]
