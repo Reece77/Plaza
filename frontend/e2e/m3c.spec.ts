@@ -61,7 +61,7 @@ test('logistics: routes on the map, Explain, route actions and Shipments', async
   await expect(page.getByTestId('route-last')).toBeVisible();
 
   // Shipments: the month's flow; nothing is named at stage 1.
-  await page.keyboard.press('9');
+  await page.getByRole('link', { name: 'Shipments' }).click(); // tenth: no number key
   await expect(page.getByRole('heading', { name: 'Shipments' })).toBeVisible();
   await expect(page.getByTestId('shipments-stage')).toHaveText('1');
   await expect(page.getByTestId('shipments-threshold')).toHaveText('Nothing named yet');

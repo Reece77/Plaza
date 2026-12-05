@@ -143,7 +143,7 @@ class PureGame:
             data=data,
         )
         self.data, self.rng, self.state = data, rng_factory(seed), game.state
-        self.balances = apply_entries({}, game.ledger_entries, chart(data.balance))
+        self.balances = apply_entries({}, game.ledger_entries, chart(data))
         self.entries = list(game.ledger_entries)
         self.log: list[LogItem] = []
         self.actions: list[tuple[int, int, Action]] = []  # (turn, seq, action)
@@ -154,7 +154,7 @@ class PureGame:
         out = apply_action(state, action, self.data, self.rng, seq, dirty_cash)
         self.actions.append((state.turn, seq, action))
         self.entries.extend(out.entries)
-        self.balances = apply_entries(self.balances, out.entries, chart(self.data.balance))
+        self.balances = apply_entries(self.balances, out.entries, chart(self.data))
         self.log.extend(out.log)
         return out.state
 

@@ -112,6 +112,21 @@ export function OverviewScreen() {
             sold last month
           </Text>
         </Card>
+        <Card withBorder miw={200} data-testid="overview-books">
+          <Text c="dimmed" size="sm">
+            Books <Explain kpi="clean_cash_cents" label="clean cash" />
+          </Text>
+          <Text size="xl" fw={600} className="tst-num" data-testid="books-clean-cash">
+            {formatMoney(g.clean_cash_cents)}
+          </Text>
+          <Text size="xs" c="dimmed" data-testid="books-laundered">
+            {formatMoney(g.laundered_cents)} laundered last month ·{' '}
+            {(g.capacity_used_bp / 100).toFixed(0)}% of capacity
+          </Text>
+          <Text size="xs" c={g.debt_cents > 0 ? 'orange' : 'dimmed'} data-testid="books-debt">
+            {formatMoney(g.debt_cents)} owed to financiers
+          </Text>
+        </Card>
         <Card withBorder miw={200} data-testid="overview-logistics">
           <Text c="dimmed" size="sm">
             Logistics last month

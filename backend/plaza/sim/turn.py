@@ -20,9 +20,11 @@ from simcore.turn import Phase, PhaseRegistry, TurnContext, TurnResult
 from simcore.turn import advance_turn as run_phases
 
 from plaza.sim.books import chart, check_declared
+from plaza.sim.books_month import books_month, dirty_cash_of, dirty_costs_of
 from plaza.sim.data_models import GameData
 from plaza.sim.decisions import Decisions
 from plaza.sim.errors import GameOverError
+from plaza.sim.fronts import BooksKpis
 from plaza.sim.interfaces import CashKpis, CoordinationKpi, MembersKpi, PayrollKpi
 from plaza.sim.logistics import CashAwayKpi, LogisticsKpis, logistics_month
 from plaza.sim.org_month import people_and_org_month
@@ -37,6 +39,7 @@ KPI_PROVIDERS: Final[tuple[AnyKpiProvider, ...]] = (
     MembersKpi(),
     PayrollKpi(),
     TerritoryKpis(),  # PL-M3a
+    BooksKpis(),  # PL-M4
     LogisticsKpis(),  # PL-M3c
     CashAwayKpi(),  # PL-M3c
 )
@@ -90,8 +93,21 @@ def markets_and_sales(ctx: TurnContext) -> TurnContext:
 
 
 def laundering(ctx: TurnContext) -> TurnContext:
-    """7. Value crosses from the dirty book to the clean one through fronts (PL-M4)."""
-    return ctx
+    """7. The books' month (PL-M4; `plaza.sim.books_month`): financiers' instalments are paid
+    or missed; each front earns its lawful revenue and launders up to its ceiling across its
+    type's bridge (stream `laundering`), with exposure and audits; then dirty cash held in
+    quantity may be stolen (stream `theft`)."""
+    data = ctx.data
+    assert isinstance(data, GameData)
+    out = books_month(
+        ctx.state,
+        ctx.rng,
+        data,
+        ctx.chart,
+        dirty_cash_of(ctx.balances),
+        dirty_costs_of(ctx.balances, data),
+    )
+    return ctx.with_state(out.state).post(*out.entries).log(*out.log)
 
 
 def heat(ctx: TurnContext) -> TurnContext:
@@ -102,10 +118,11 @@ def heat(ctx: TurnContext) -> TurnContext:
 def people(ctx: TurnContext) -> TurnContext:
     """9. Seat holders act under authority (PL-M2); recruitment, pay, growth with learning
     (each supervisor's M_growth), strain (with coordination overhead) and the reveal, morale
-    and desertion (PL-M1a, PL-M1b, PL-M2; `plaza.sim.org_month`); informants (PL-M5) to come."""
+    and desertion (PL-M1a, PL-M1b, PL-M2; `plaza.sim.org_month`); from PL-M4 pay owed is paid
+    first and payroll is limited by dirty cash; informants (PL-M5) to come."""
     data = ctx.data
     assert isinstance(data, GameData)
-    out = people_and_org_month(ctx.state, ctx.rng, data)
+    out = people_and_org_month(ctx.state, ctx.rng, data, dirty_cash_of(ctx.balances))
     return ctx.with_state(out.state).post(*out.entries).log(*out.log)
 
 
@@ -196,7 +213,7 @@ def advance_turn(
         rng,
         balance=data.balance,
         data=data,
-        chart=chart(data.balance),
+        chart=chart(data),
         balances=balances,
     )
     check_declared(result.ledger_entries, data.accounts)

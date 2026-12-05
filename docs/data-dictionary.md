@@ -454,9 +454,106 @@ One row per market and product traded: the last month only (history is in `turn_
 | product | string, key | `products.yaml` key |
 | lots | bigint | The most lots to sell a month; no row means no cap |
 
-## Schema v7 (migration 0007, PL-M3c): logistics
+## Schema v7 (migration 0007, PL-M4): two books
 
-Current state, written through the row sync (`plaza.db.rows`, sections `logistics_meta`, `routes`, `in_transit`, `results`, `market_stock`); `plaza.db.logistics_io.write_logistics` is the reference writer, changed rows only. The migration adds no row: a save made at v6 loads with no routes and `started` false, and its first month played opens the start route (no draw). Lots and cents are balance-tuned fictions (ADR PL-0008).
+Current state. The mapper (`plaza.db.books_io`) writes only rows that change, as PL-M3b's does. The migration brings a save made at v6 forward without a draw: it writes the `books_meta` row with no fronts, financiers or loans; the first month played generates the financiers (stream `financier`, turn -1, the same draws as New game). Every amount is integer cents and every rate a balance-tuned fiction (ADR PL-0008). `-1` in a turn column means "not yet".
+
+### books_meta
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Always 1 |
+| next_front_id | integer | The id the next front bought takes |
+| next_loan_id | integer | The id the next loan takes |
+| last_theft_turn | integer | The last month the theft draw ran (-1 before the first) |
+| last_theft_chance_bp | integer | That month's theft chance on the dirty cash held |
+| last_theft_cents | bigint | Dirty cash lost to theft that month (0 if none) |
+| cost_mark_cents | bigint | Dirty costs posted, all time, at the last books phase (the transfer to the clean book excepted) |
+| last_month_costs_cents | bigint | Dirty costs posted between the last two books phases (the months-of-cash KPI) |
+
+### front
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Front id |
+| type | string | `front_types.yaml` key |
+| plaza_id | integer | The held plaza it trades in |
+| opened_turn | integer | The month it was bought |
+| book_value_cents | bigint | Its value in `C1100_fronts` (0 for the Accountant's free front) |
+| planned_cents | bigint | The dirty cash the player wants it to take a month |
+| exposure_bp | integer | 0-10,000: stored for PL-M5's heat; shown as a band |
+| frozen_until | integer | It takes nothing while the month is before this (an audit); -1 if never frozen |
+| last_turn | integer | The last month it ran (-1 before the first) |
+| last_revenue_cents | bigint | That month's lawful revenue (`C4000_front_revenue`) |
+| last_revenue_noise_bp | integer | The month's draw on revenue (stream `laundering`) |
+| last_costs_cents | bigint | Its lawful costs (`C5000_front_costs`) |
+| last_plausible_cents | bigint | Revenue × the type's plausible share |
+| last_ceiling_cents | bigint | Plausible × the type's ceiling: the most it could take |
+| last_available_cents | bigint | Dirty cash available when it ran (0 when frozen) |
+| last_taken_cents | bigint | Dirty cash it took |
+| last_fee_cents | bigint | The fee, posted in the dirty book (`D5910_laundering_fees`) |
+| last_leakage_cents | bigint | Lost crossing the type's bridge |
+| last_arrived_cents | bigint | What arrived in clean cash: taken − fee − leakage |
+| last_exposure_delta_bp | integer | The month's change in exposure |
+| last_audit_chance_bp | integer | The month's audit chance |
+| last_audited | boolean | Whether it was audited that month |
+| last_penalty_cents | bigint | The audit penalty (`C5100_audit_penalties`) |
+
+### financier
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Financier id |
+| name | string | Generated name |
+| rate_bp | integer | Interest a month (after any rises for defaults) |
+| limit_cents | bigint | The most it will have outstanding |
+| term_months | integer | A loan's term |
+| patience | integer | **Hidden** (SC-0008): missed instalments tolerated before it lends no more; stored, never served |
+| loans_made | integer | Loans made to the organisation |
+| loans_repaid | integer | Loans repaid |
+| missed | integer | Instalments missed, all loans |
+| defaults | integer | Loans defaulted |
+| last_default_turn | integer | The month of the last default (-1 if none) |
+
+### loan
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Loan id |
+| financier_id | integer | The lender |
+| opened_turn | integer | The month it was taken |
+| principal_cents | bigint | Borrowed |
+| outstanding_cents | bigint | Owed now (`D2100_financier_loans`), with any interest added |
+| principal_share_cents | bigint | Principal due a month (the borrowed amount over the term, rounded up) |
+| months_left | integer | Months of the term left |
+| status | string | `open`, `repaid` or `defaulted` |
+| missed_in_row | integer | Instalments missed in a row |
+| last_turn | integer | The last month an instalment fell due (-1 before the first) |
+| last_interest_cents | bigint | That month's interest (paid, or added when missed) |
+| last_principal_cents | bigint | That month's principal paid |
+| last_missed | boolean | Whether that instalment was missed |
+
+### pay_owed
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| person_id | integer, key | The member owed |
+| owed_cents | bigint | Pay owed (`D2200_pay_owed`) |
+| months_owed | integer | Months in which pay went unpaid |
+
+### court_record
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Record number |
+| turn | integer | The month of the seizure |
+| kind | string | `dirty_cash`, `product`, `front` or `clean_cash` |
+| target | integer | The front or product id; 0 for cash |
+| amount_cents | bigint | The value seized |
+
+## Schema v8 (migration 0008, PL-M3c): logistics
+
+Current state, written through the row sync (`plaza.db.rows`, sections `logistics_meta`, `routes`, `in_transit`, `results`, `market_stock`); `plaza.db.logistics_io.write_logistics` is the reference writer, changed rows only. The migration adds no row: a save made at v7 loads with no routes and `started` false, and its first month played opens the start route (no draw). Lots and cents are balance-tuned fictions (ADR PL-0008).
 
 ### logistics_meta
 

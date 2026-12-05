@@ -51,9 +51,16 @@ def reference_action(path: Path, data: GameData, action: Action) -> ActionResult
     def persist(session: Session) -> ActionResult:
         state = load_state(session)
         seq = next_seq(session)
-        dirty_cash, _clean = cash(ledger_balances(session), PLAYER_ORG_ID)
+        balances = ledger_balances(session)
+        dirty_cash, _clean = cash(balances, PLAYER_ORG_ID)
         out = apply_action(
-            state, action, data, rng_factory(state.meta.master_seed), seq, dirty_cash
+            state,
+            action,
+            data,
+            rng_factory(state.meta.master_seed),
+            seq,
+            dirty_cash,
+            balances=balances,
         )
         write_entries(session, out.entries)
         write_people(session, out.state)

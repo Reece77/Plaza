@@ -311,6 +311,11 @@ function PlazaPanel({
           </Link>
         </Text>
       )}
+      {plaza.fronts.length > 0 && (
+        <Text size="sm" data-testid="plaza-fronts">
+          Fronts: <Link to={`/game/${slug}/books`}>{plaza.fronts.join(', ')}</Link>
+        </Text>
+      )}
       <Text
         size="sm"
         data-testid="plaza-holder"

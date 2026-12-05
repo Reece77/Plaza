@@ -168,10 +168,20 @@ All ten defaults accepted as written ("Accept").
 
    - Stage 3's threshold is therefore *lower* than stage 2's. Late-game production is small (about 20-30 lots a month per product, PL-M3b's scale), so about four named a month at stage 3 means naming most consignments. The brief's goal says the threshold "rises with the organisation's stage", which these values contradict. Reece accepted these values on 2026-12-05: the threshold falls from stage 2 to stage 3 for now, and PL-M10 restores a rising threshold once production grows. Stage 4 is not reached by any reference and repeats stage 3's values until PL-M10.
    - A nightly guard (`tests/integration/test_logistics_nightly.py`) holds stage 2 in 1-2 and stage 3 in 3-5.
+   - After merging PL-M4 (missed pay and desertion) with the toll at 2%, the same thresholds read 1.04 at stage 2 (1,364 months) and 3.29 at stage 3 (831 months), both in band.
 7. **The e2e fixture** (`tests/e2e_fixture.py`) plays the load player on seed 1 until the first named result and writes the save through the reference writer. With the calibrated thresholds, that result comes just after stage 3 begins, not at stage 2.
 8. **Check against `main` before re-recording** (CHANGELOG): seeds 1-3, 120 months, both with no player and with the load player. Every sub-state but `supply` was identical, and within `supply` only the market months moved.
-9. **Economics (for PL-M10, not tuned here).**
-   - On the start route the placeholder terms cost about 27% of cargo value in tolls (nine unaligned plazas at 3%). Cash runs pay the same tolls plus 2%, as the brief specifies. Haul is about 6% of a cannabis lot's value, and flow loses 5% of cargo and 5% of cash.
+9. **Economics, and the toll lowered to 2% (Reece, 2026-12-05).** After merging PL-M4, dirty cash gates payroll. At the brief's 3% toll, a hands-off game first owed pay in month 52, 50 and 45 (seeds 1-3), and members deserted. Reece chose 2% from these readings (360 months, no player):
+
+    | Toll a plaza | Pay first owed | Dirty cash at December 2035 |
+    | --- | --- | --- |
+    | 3% | months 52, 50, 45 | $4,875; $24,957; $13,520 |
+    | **2%** (set) | never | $264,126; $284,471; $90,275 |
+    | 1% | never | $511,774; $474,961; $291,214 |
+    | 0% | never | $653,990; $609,093; $492,152 |
+
+   The readings below were taken at 3%, before the merge.
+   - On the start route the placeholder terms cost about 27% of cargo value in tolls (18% at 2%) (nine unaligned plazas at 3%). Cash runs pay the same tolls plus 2%, as the brief specifies. Haul is about 6% of a cannabis lot's value, and flow loses 5% of cargo and 5% of cash.
    - Over 360 months with no player, dirty cash at December 2035 is −$3,032, −$16,690 and −$110,665 on seeds 1-3, with $4,707, $2,139 and $5,666 still away from home. On `main` it was $850,037, $944,315 and $524,243.
    - Sierra to Juárez, from the home plaza, is cheaper and faster than the start route. Holding plazas on a path is the intended lever.
 10. **Row sync and turn time.**

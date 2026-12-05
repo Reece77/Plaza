@@ -41,7 +41,7 @@ describe('cargoLabel', () => {
 });
 
 describe('nav', () => {
-  it('appends Shipments ninth, so earlier hotkeys keep their numbers', () => {
+  it('appends Shipments tenth, after Books, so earlier hotkeys keep their numbers', () => {
     expect(SCREENS.map((s) => s.path)).toEqual([
       '',
       'territory',
@@ -51,6 +51,7 @@ describe('nav', () => {
       'supply',
       'sites',
       'markets',
+      'books',
       'shipments',
     ]);
   });

@@ -64,6 +64,7 @@ export function useAdvance(slug: string) {
       void client.invalidateQueries({ queryKey: ['map', slug] }); // PL-M3a
       void client.invalidateQueries({ queryKey: ['plaza-explain', slug] });
       invalidateSupply(client, slug); // PL-M3b
+      invalidateBooks(client, slug); // PL-M4
       void client.invalidateQueries({ queryKey: ['saves'] });
     },
   });
@@ -376,6 +377,111 @@ export function useSupplyAction(slug: string) {
     onSettled: () => {
       invalidateSupply(client, slug);
       for (const key of ['map', 'organisation', 'state']) {
+        void client.invalidateQueries({ queryKey: [key, slug] });
+      }
+    },
+  });
+}
+
+// PL-M4: the two books, fronts, financiers and loans, pay owed and the leader's account, with
+// Explain on every number; the books actions use the same immediate-action endpoint.
+export type BooksData = Schemas['BooksOut'];
+export type BookData = Schemas['BookOut'];
+export type Front = Schemas['FrontOut'];
+export type FrontType = Schemas['FrontTypeOut'];
+export type Financier = Schemas['FinancierOut'];
+export type Loan = Schemas['LoanOut'];
+export type BooksExplain = Schemas['BooksExplainOut'];
+export type AccountExplain = Schemas['AccountExplainOut'];
+export type FrontExplainKind = 'laundering' | 'exposure';
+export type BooksActionBody =
+  | Schemas['BuyFrontIn']
+  | Schemas['SellFrontIn']
+  | Schemas['SetLaunderingIn']
+  | Schemas['PayLeaderIn']
+  | Schemas['PayBackIn']
+  | Schemas['BorrowIn']
+  | Schemas['RepayIn'];
+
+const BOOKS_KEYS = ['books', 'books-explain'] as const;
+
+/** Invalidated after a month and after every books action. */
+export function invalidateBooks(client: ReturnType<typeof useQueryClient>, slug: string) {
+  for (const key of BOOKS_KEYS) void client.invalidateQueries({ queryKey: [key, slug] });
+}
+
+export const useBooks = (slug: string) =>
+  useQuery({
+    queryKey: ['books', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/books', { params: { path: { slug } } })),
+  });
+
+export const useAccountExplain = (slug: string, code: string, enabled: boolean) =>
+  useQuery({
+    queryKey: ['books-explain', slug, 'account', code],
+    enabled,
+    retry: false,
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/api/saves/{slug}/books/explain/account/{code}', {
+          params: { path: { slug, code } },
+        }),
+      ),
+  });
+
+export const useFrontExplain = (
+  slug: string,
+  frontId: number,
+  what: FrontExplainKind,
+  enabled: boolean,
+) =>
+  useQuery({
+    queryKey: ['books-explain', slug, 'front', frontId, what],
+    enabled,
+    retry: false,
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/api/saves/{slug}/books/fronts/{front_id}/explain/{what}', {
+          params: { path: { slug, front_id: frontId, what } },
+        }),
+      ),
+  });
+
+export const useLoanExplain = (slug: string, loanId: number, enabled: boolean) =>
+  useQuery({
+    queryKey: ['books-explain', slug, 'loan', loanId],
+    enabled,
+    retry: false,
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/api/saves/{slug}/books/loans/{loan_id}/explain', {
+          params: { path: { slug, loan_id: loanId } },
+        }),
+      ),
+  });
+
+export const usePayOwedExplain = (slug: string, enabled: boolean) =>
+  useQuery({
+    queryKey: ['books-explain', slug, 'pay-owed'],
+    enabled,
+    retry: false,
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/api/saves/{slug}/books/pay-owed/explain', {
+          params: { path: { slug } },
+        }),
+      ),
+  });
+
+export function useBooksAction(slug: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: BooksActionBody) =>
+      unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
+    onSettled: () => {
+      invalidateBooks(client, slug);
+      for (const key of ['map', 'state', 'explain']) {
         void client.invalidateQueries({ queryKey: [key, slug] });
       }
     },

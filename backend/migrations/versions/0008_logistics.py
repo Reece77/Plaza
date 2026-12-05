@@ -1,4 +1,4 @@
-"""Schema v7 (PL-M3c): logistics (logistics_meta, open_route, consignment, shipment_result,
+"""Schema v8 (PL-M3c): logistics (logistics_meta, open_route, consignment, shipment_result,
 market_stock).
 
 A save made before this revision is brought forward without a draw and without a row: with no
@@ -6,8 +6,8 @@ A save made before this revision is brought forward without a draw and without a
 month played opens the start route exactly as New game does (`plaza.sim.logistics.
 ensure_logistics`). Its home stock stays where it is; the market stock starts empty.
 
-Revision ID: 0007_logistics
-Revises: 0006_supply
+Revision ID: 0008_logistics
+Revises: 0007_books
 Create Date: 2026-12-04
 """
 
@@ -16,8 +16,8 @@ from __future__ import annotations
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0007_logistics"
-down_revision = "0006_supply"
+revision = "0008_logistics"
+down_revision = "0007_books"
 branch_labels = None
 depends_on = None
 

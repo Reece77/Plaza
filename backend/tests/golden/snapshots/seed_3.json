@@ -5,7 +5,7 @@
     1,
     "D1000_cash",
     "USD",
-    6106574
+    7306698
    ],
    [
     1,
@@ -47,7 +47,7 @@
     1,
     "D5200_logistics",
     "USD",
-    4149059
+    2948935
    ],
    [
     1,
@@ -62,11 +62,15 @@
     720000
    ]
   ],
-  "digest": "c4e1796d660d0f2619e45539c70a8d1512c626fc835538e45b1fd8c2b98508ed",
+  "digest": "84c8764a3732aa15b6e6d91201e217c7f2d315db8028f824af78ddade3893737",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       1362568
@@ -88,12 +92,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      6106574
+      7306698
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      464098
+      329169
      ],
      [
       "lots_lost",
@@ -124,12 +156,20 @@
       9
      ],
      [
+      "months_of_cash_tenths",
+      82
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       39
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -174,14 +214,19 @@
      [
       "supply_cents",
       86600
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "ee5b4fbb7fe9df5ca1684d79b5178605599e393730f0c4740e92aa8ac05b5d2b",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "def50767e6883569eb2d7e7d2e3ad853da3e82ebcd26c2eff310c0cc00b323b6",
+   "logistics": "fb8b0dc1d6f981f33f3018d9235356b5f07b44f5c651508372a6e108105db77b",
    "members": "e6e78b1f77984889fdbbbfa340e8bcd1957fe14d9aa502a8ecb2a1f0f5001696",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -198,7 +243,7 @@
     1,
     "D1000_cash",
     "USD",
-    3864598
+    6385282
    ],
    [
     1,
@@ -240,7 +285,7 @@
     1,
     "D5200_logistics",
     "USD",
-    8686186
+    6165502
    ],
    [
     1,
@@ -255,11 +300,15 @@
     1440000
    ]
   ],
-  "digest": "8065bcc03de078b5ebd7ff9f3681c17a76e6bbfbdab11b22d4104f4d255ca1ac",
+  "digest": "a98017050eff7d9493e4b53bae0165f6f2023264dee7fcc20dc0de5723674e32",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       1440414
@@ -281,12 +330,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      3864598
+      6385282
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      482237
+      341912
      ],
      [
       "lots_lost",
@@ -317,12 +394,20 @@
       9
      ],
      [
+      "months_of_cash_tenths",
+      70
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       40
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -367,14 +452,19 @@
      [
       "supply_cents",
       86600
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "b85fcceebaca0a01834f1581a9ee86f5d6eff53650aa805280a39001fa94dce2",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "90ec08ae2525d0c671b1c59f4d9a5c44d90ca73ee22e5ac40ecdad1afc5aa9c9",
+   "logistics": "70d4e49ac0f5cdb22c4650debee6fbe7865a5278d7df71a6c2dbaf9fa81f8042",
    "members": "07d64b799f839dbd2aa3a66c192e78eb4084959ce015cb21eb0f5ec7a22cb9de",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -391,7 +481,7 @@
     1,
     "D1000_cash",
     "USD",
-    2333119
+    6066503
    ],
    [
     1,
@@ -433,7 +523,7 @@
     1,
     "D5200_logistics",
     "USD",
-    12841173
+    9107789
    ],
    [
     1,
@@ -448,11 +538,15 @@
     2160000
    ]
   ],
-  "digest": "304d00dc99eec55c6a72cb2130a4d7e32af5d23e5ba527b553230f8c2915c32f",
+  "digest": "9fd4b14e3cbc0473730600b6ccb0d9980ef9404e06426c4c674e9a086daeed01",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       424872
@@ -474,12 +568,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      2333119
+      6066503
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      349044
+      250055
      ],
      [
       "lots_lost",
@@ -510,12 +632,20 @@
       9
      ],
      [
+      "months_of_cash_tenths",
+      77
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       40
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -560,14 +690,19 @@
      [
       "supply_cents",
       86600
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "8b71d1201c8add94c6091db0b64e7b411e39b58dab60803c3c2bd7191e597270",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "88958fc186e260614e322bc7325a11579d3ded35f6237d16638d9b1b6d638d56",
+   "logistics": "19a3a94bdd3248f6cb3ec6c2722a8975029a8204f7882cbe939bdc0f66d1a971",
    "members": "d1751bd1e153f4bc90c011cd57a36cb080c60d0fa174636885ed5b5875837292",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -584,7 +719,7 @@
     1,
     "D1000_cash",
     "USD",
-    250146
+    5268196
    ],
    [
     1,
@@ -626,7 +761,7 @@
     1,
     "D5200_logistics",
     "USD",
-    17253616
+    12235566
    ],
    [
     1,
@@ -641,11 +776,15 @@
     2880000
    ]
   ],
-  "digest": "8b5cea8faae14795469da7697762874833a0c2e867686109117fd10428897a71",
+  "digest": "0234983d897bd20e6dcf7bc19dad7e1e301d4d0b8d4c192605af14ea4fb56b72",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       967266
@@ -667,12 +806,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      250146
+      5268196
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      121994
+      86001
      ],
      [
       "lots_lost",
@@ -703,12 +870,20 @@
       9
      ],
      [
+      "months_of_cash_tenths",
+      95
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       8
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -753,14 +928,19 @@
      [
       "supply_cents",
       19485
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "2379cf12dd4f0731cfb5b5fed8702a24e66a3aced936ba9c244b4655db58021c",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "0bf94ea48624c37eb797b184dacd7d8969c314bf983c158df1acb3f717074e8b",
+   "logistics": "2ae58ee48b8aca77d7db92427d991f8da0c6409065d6ad8e4e5991b2143489f1",
    "members": "2272e579c7ef6c21d50a1a97679f7933cc98a5df0dcaf088e0f356e1022b8173",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -777,7 +957,7 @@
     1,
     "D1000_cash",
     "USD",
-    -1981466
+    4567764
    ],
    [
     1,
@@ -819,7 +999,7 @@
     1,
     "D5200_logistics",
     "USD",
-    22525810
+    15976580
    ],
    [
     1,
@@ -834,11 +1014,15 @@
     3600000
    ]
   ],
-  "digest": "583940238cc2081fbd85855de52a89d1f0eebd00f4683e09fc435f8d9502eae9",
+  "digest": "84db3cdbc2b5fe1a9d654f25bb2a23482e81667583ed7aca98b7b5a627c3372c",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       1158117
@@ -860,12 +1044,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      -1981466
+      4567764
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      383818
+      274037
      ],
      [
       "lots_lost",
@@ -896,12 +1108,20 @@
       9
      ],
      [
+      "months_of_cash_tenths",
+      55
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       40
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -946,14 +1166,19 @@
      [
       "supply_cents",
       86600
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "cf6af1d6da628c57d73cd4fd74e89c63fa0485748495a135dd7801572ba973e4",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "f2eba8dc232444a29189f8d813e921bba4cacf094210f662cca72f20ba3ba6ae",
+   "logistics": "755abd37cae514c95bb2e9cc6ea63e73ccdc44af0c296691fa2ea8d1b013d81c",
    "members": "d7ffc9ffd9638690951c65407a05cab1acbbb97ce6afdcfc94c32ebeb8687c8c",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -970,7 +1195,7 @@
     1,
     "D1000_cash",
     "USD",
-    -3819331
+    3874242
    ],
    [
     1,
@@ -1012,7 +1237,7 @@
     1,
     "D5200_logistics",
     "USD",
-    26441733
+    18748160
    ],
    [
     1,
@@ -1027,11 +1252,15 @@
     4320000
    ]
   ],
-  "digest": "f2513538bf91afd1bcceb677d3e6bb9ca5e08cdacdc95f79df5cb75de51dca34",
+  "digest": "08402a0859f6999b28ea7b79f1ec0b2162ac91c57b2b48ea5a78de9ce3da249a",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       847527
@@ -1053,12 +1282,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      -3819331
+      3874242
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      368926
+      260966
      ],
      [
       "lots_lost",
@@ -1089,12 +1346,20 @@
       8
      ],
      [
+      "months_of_cash_tenths",
+      51
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       28
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -1139,14 +1404,19 @@
      [
       "supply_cents",
       67115
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "b16ef044062323b7f71eebe3702104e94029bf258aadbf847ac6549860c55c88",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "d8e6205cf34c03eeabb361a55c23dd6ba925767317c04988621b3dbd7844e94b",
+   "logistics": "49348bc1e5785d5d922ebd67e2012b8e14e0db914cd47d06817c301e3223854d",
    "members": "758175fc782eb3f4a3850d3f530513359041f8435a2573dcb6a4ac86d6b30dd3",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -1163,7 +1433,7 @@
     1,
     "D1000_cash",
     "USD",
-    -5540513
+    3274115
    ],
    [
     1,
@@ -1205,7 +1475,7 @@
     1,
     "D5200_logistics",
     "USD",
-    30302919
+    21488291
    ],
    [
     1,
@@ -1220,11 +1490,15 @@
     5040000
    ]
   ],
-  "digest": "1f7177dbfe818f0fb4d7f623c6d429c4f4171a9d5f55c1ea4f528601b919f00d",
+  "digest": "fc822a1b18c6077f0eb944757314d96e2f8462014f765d16fd560ebd4bf0cb44",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       941504
@@ -1246,12 +1520,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      -5540513
+      3274115
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      359886
+      257299
      ],
      [
       "lots_lost",
@@ -1282,12 +1584,20 @@
       7
      ],
      [
+      "months_of_cash_tenths",
+      43
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       39
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -1332,14 +1642,19 @@
      [
       "supply_cents",
       86600
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "bc7796b67ee80bfc865b3836ebbbed34cf9d2f26aeab3c761d18b56ff1005d45",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "ab853bc8250c8c80bfe1ada819890f3f4c5a77b35ba8e2425d590f3aa90cc928",
+   "logistics": "337a827c6c53eed33a65221d3c3bc52953c97a1cb5915e1a0686b246dc9befb4",
    "members": "bcf0f233c4da73821aab48dc5e36d52cc02e49502e580d9965f37c59dcbc35e8",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -1356,7 +1671,7 @@
     1,
     "D1000_cash",
     "USD",
-    -6402198
+    3339170
    ],
    [
     1,
@@ -1398,7 +1713,7 @@
     1,
     "D5200_logistics",
     "USD",
-    33472558
+    23731190
    ],
    [
     1,
@@ -1413,11 +1728,15 @@
     5760000
    ]
   ],
-  "digest": "198fc02bc02291627fdd9e2359a403d04f460f157f524828015fcbe9f49e4c0f",
+  "digest": "20e9433eac6856bc0b7ccc30062a23ba4db46967339c37682ae2cae70a383708",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       678717
@@ -1439,12 +1758,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      -6402198
+      3339170
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      252778
+      178997
      ],
      [
       "lots_lost",
@@ -1479,12 +1826,20 @@
       6
      ],
      [
+      "months_of_cash_tenths",
+      60
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       20
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -1537,14 +1892,19 @@
      [
       "supply_cents",
       49795
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "1aa65bbdd845ce1662589920eb19d985fae03b76da7000a6a1fe3d02d1414da5",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "43310419f22f18bb106646a8244b580d9cb07b901f5d9c5ba390eb427cb93ba4",
+   "logistics": "d2f03944ae02e6961a66ae5dff894dcdcd6bdeaa096b58d734a705d8e5e8348b",
    "members": "4b250f9677a6646ec11c0793995dcca3b08256fa6595fd44a7a5b594da388b88",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -1561,7 +1921,7 @@
     1,
     "D1000_cash",
     "USD",
-    -7551969
+    3038799
    ],
    [
     1,
@@ -1603,7 +1963,7 @@
     1,
     "D5200_logistics",
     "USD",
-    36389232
+    25798464
    ],
    [
     1,
@@ -1618,11 +1978,15 @@
     6480000
    ]
   ],
-  "digest": "23bf45ad92c3623d39af59f0677484545603c2b9bbc258629675b7aa92413515",
+  "digest": "73719419ef3f66195ec82d8c37dadf4a2909d1785b1bf8b8a8bbc8b903e24c5d",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       521828
@@ -1644,12 +2008,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      -7551969
+      3038799
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      248502
+      176515
      ],
      [
       "lots_lost",
@@ -1684,12 +2076,20 @@
       6
      ],
      [
+      "months_of_cash_tenths",
+      55
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       22
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -1742,14 +2142,19 @@
      [
       "supply_cents",
       49795
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "300bd2e9cc3c206cc64039565b997ddfb6bb7dce7e0c74ded2ea9a1c440a0441",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "61a8dcb606f2980f3c5017e58a87dc19572042aa6ea018be878602ee9b3eb234",
+   "logistics": "ff4236ea793c30de745ff46cd29d4bdd2057471f71410b2e63ff78e831860da8",
    "members": "ff7696f274b6c614a8f222c9addbd80378b658a0df74fc5e338e5e991d97e6c9",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -1766,7 +2171,7 @@
     1,
     "D1000_cash",
     "USD",
-    -8708969
+    2612392
    ],
    [
     1,
@@ -1808,7 +2213,7 @@
     1,
     "D5200_logistics",
     "USD",
-    38904278
+    27582917
    ],
    [
     1,
@@ -1823,11 +2228,15 @@
     7200000
    ]
   ],
-  "digest": "42b4104497ee28edceb55e7f70d1d4a804b808be2d7e2220f9e64fc3ee1a4511",
+  "digest": "7f45dfb3be017c95eb1daaaf100e95e484291cfa09eac08077851a7305788b95",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       553670
@@ -1849,12 +2258,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      -8708969
+      2612392
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      185488
+      133290
      ],
      [
       "lots_lost",
@@ -1889,12 +2326,20 @@
       6
      ],
      [
+      "months_of_cash_tenths",
+      53
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       23
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -1947,14 +2392,19 @@
      [
       "supply_cents",
       49795
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "e77413aa6ac7e26ddc8328e16fee5d52ecb8eb8f8d307486962a3aeff6398fb5",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "bb75cfc4b8a2676b6d9de8c3baba45a5707312f34384c9fe3b45ac2c9c4ce2da",
+   "logistics": "7642ecd4a742ae8e8e705300079160d9e5b0dd372d177a453c7654ede07707ed",
    "members": "350d4a814d274d7af95386b512152f87be538170ef7011125e7834f8f7faa4ab",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -1971,7 +2421,7 @@
     1,
     "D1000_cash",
     "USD",
-    -8982262
+    2963458
    ],
    [
     1,
@@ -2013,7 +2463,7 @@
     1,
     "D5200_logistics",
     "USD",
-    41040168
+    29094448
    ],
    [
     1,
@@ -2028,11 +2478,15 @@
     7920000
    ]
   ],
-  "digest": "2aec801e4214495cf881c8bf4d645416f8e36d9a079e6de9b9cc167afd4a1562",
+  "digest": "9da454232455c208bde7b5d8e9ae4bd3a95f1498a4e9e7c842eac4fd56132024",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       412793
@@ -2054,12 +2508,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      -8982262
+      2963458
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      106107
+      75511
      ],
      [
       "lots_lost",
@@ -2094,12 +2576,20 @@
       5
      ],
      [
+      "months_of_cash_tenths",
+      95
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       10
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -2152,14 +2642,19 @@
      [
       "supply_cents",
       19485
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "5c1842460df52b18cefc734ab8c364d24a645c3d2c0750e40c051af9bc780819",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "9cce4c19167e577b7886f56354de8a76756b4c828d670c7d9e23674b7f6a553d",
+   "logistics": "06db8656f21812fe5c17060561b227903f1ae77810441cf9e5b7ea0a3be038f6",
    "members": "6c1afb0f0d1ee05149ad1b003a3506e10f0ac9adc01926af4a50cd84a7c6953c",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -2176,7 +2671,7 @@
     1,
     "D1000_cash",
     "USD",
-    -9551325
+    2977422
    ],
    [
     1,
@@ -2218,7 +2713,7 @@
     1,
     "D5200_logistics",
     "USD",
-    43043632
+    30514885
    ],
    [
     1,
@@ -2233,11 +2728,15 @@
     8640000
    ]
   ],
-  "digest": "8d9a5768f8db775844d5b7b8d66a8de8deeeeb5016d3387fd8ca82144ecd0b77",
+  "digest": "67095dc8ea780feed704994c9e5db082c635b667ad0af6af843c41c330bb7f0b",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       584649
@@ -2259,12 +2758,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      -9551325
+      2977422
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      198331
+      140747
      ],
      [
       "lots_lost",
@@ -2299,12 +2826,20 @@
       5
      ],
      [
+      "months_of_cash_tenths",
+      74
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       17
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -2357,14 +2892,19 @@
      [
       "supply_cents",
       34640
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "22b13d2a15a4dbf1f7dca15616e788bab9c3f1b1d405dd6e825f637e093b32af",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "37405f3f2520566e196dc71995f708a40a157d58ca6675d03c75682062b82ea6",
+   "logistics": "ce5c0fde29e54a49fede662df567e1f0b85518851d9868feaee3bf12e6de1b6c",
    "members": "b5c932e997b7c2a4bff6b3d5e54c18b09d5368e4f4d6485443ccafacb2760a65",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -2381,7 +2921,7 @@
     1,
     "D1000_cash",
     "USD",
-    -9534943
+    3369897
    ],
    [
     1,
@@ -2423,7 +2963,7 @@
     1,
     "D5200_logistics",
     "USD",
-    44330675
+    31425835
    ],
    [
     1,
@@ -2438,11 +2978,15 @@
     9360000
    ]
   ],
-  "digest": "d4d86c316e4a279ea28aebb873ac91c7069d26609eed96dab2f41e83a66af021",
+  "digest": "fd37c62089b61f6774e123463ff1eae1fdb6c4b06ba10ca1a87b8e825d6b2374",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       238890
@@ -2464,12 +3008,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      -9534943
+      3369897
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      84424
+      61024
      ],
      [
       "lots_lost",
@@ -2504,12 +3076,20 @@
       4
      ],
      [
+      "months_of_cash_tenths",
+      125
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       12
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -2562,14 +3142,19 @@
      [
       "supply_cents",
       28145
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "513e64bc06e40223266da10914ab65dec54f57ae72bf5ddf5c8c5cd74fd09c30",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "9a75c817d83b936c0d2d76253705d5822679fc36891cf361062f1914d814e878",
+   "logistics": "56b8be633a4b169b7a1dac4fc6121486671da1f178ffd3d3657a6ec060f54bd6",
    "members": "98ef7dec4e1fc4816a8eb9d6e182c98343d40d35e3136c5c598cca851e32c745",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -2586,7 +3171,7 @@
     1,
     "D1000_cash",
     "USD",
-    -9805399
+    3552924
    ],
    [
     1,
@@ -2628,7 +3213,7 @@
     1,
     "D5200_logistics",
     "USD",
-    45883627
+    32525304
    ],
    [
     1,
@@ -2643,11 +3228,15 @@
     10080000
    ]
   ],
-  "digest": "9a599575f1b357c9408536819785c83bbcb4d576307dc7694a11b2658b4d6ffd",
+  "digest": "c2a55444dadff3506b1c3455ec4a315d111c52517c681a91ebd2f77626fad39c",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       325835
@@ -2669,12 +3258,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      -9805399
+      3552924
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      159774
+      112989
      ],
      [
       "lots_lost",
@@ -2709,12 +3326,20 @@
       4
      ],
      [
+      "months_of_cash_tenths",
+      106
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       12
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -2767,14 +3392,19 @@
      [
       "supply_cents",
       28145
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "b3e0492075ae759e936d322c32a7305710ad01492c12c0fbe6eedf79ecb8e008",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "bf74cce2b8563328fa837f3f854118951c01c871e0d2acfcbd4757431899e6aa",
+   "logistics": "aca493d137e3c4382916634d99b131a426ed803f978f534c8772133347ceaccb",
    "members": "d96b7991d24bb8b086ab71333723631fd9fabe632504a39f8053c2ee34899283",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -2791,7 +3421,7 @@
     1,
     "D1000_cash",
     "USD",
-    -9875788
+    3871249
    ],
    [
     1,
@@ -2833,7 +3463,7 @@
     1,
     "D5200_logistics",
     "USD",
-    47220362
+    33473325
    ],
    [
     1,
@@ -2848,11 +3478,15 @@
     10800000
    ]
   ],
-  "digest": "dea4fa55b427a5f9f1650f0472ea2d8432d01ff24e007111adea0893d61a4c6f",
+  "digest": "cbaecb6cb4ae0c4e2921ca05f5444a69594dbb9c132a85efcf0c4b5d252cfb52",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       352851
@@ -2874,12 +3508,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      -9875788
+      3871249
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      119211
+      85015
      ],
      [
       "lots_lost",
@@ -2914,12 +3576,20 @@
       4
      ],
      [
+      "months_of_cash_tenths",
+      129
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       12
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -2972,14 +3642,19 @@
      [
       "supply_cents",
       28145
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "99c620122d93e1cd1738bac5f6eb7e1b00d67c138b2c1026413829b6c05eea4b",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "c0f0e6f5874ff392d356db4b6745ebbd96f065a8d9e72ecae1fe72ca46d0e445",
+   "logistics": "10ff4b071eedeabe7a33699d307edb298abeda1c82c507c54d27c1d2d72f10d5",
    "members": "aba2b7fb9bbebd9e67a7376f2375f7cd62b210eec2a20eabc471ac41da07015f",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -2996,7 +3671,7 @@
     1,
     "D1000_cash",
     "USD",
-    -9813993
+    4343344
    ],
    [
     1,
@@ -3038,7 +3713,7 @@
     1,
     "D5200_logistics",
     "USD",
-    48626654
+    34469317
    ],
    [
     1,
@@ -3053,11 +3728,15 @@
     11520000
    ]
   ],
-  "digest": "04e55899e3e39a8dd3c1dae2a46e26b1fd296338a84a0eca97b3efab0784032c",
+  "digest": "eabb0f4d8f2ab9152f699cc3685bdde7834745ed4421e893ede7a454f868e903",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       156975
@@ -3079,12 +3758,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      -9813993
+      4343344
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      109125
+      78525
      ],
      [
       "lots_lost",
@@ -3119,12 +3826,20 @@
       4
      ],
      [
+      "months_of_cash_tenths",
+      150
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       14
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -3177,14 +3892,19 @@
      [
       "supply_cents",
       28145
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "e47aa6cd6e54c5c8c9357a75c1bfaf59e3a928ef51e9c36c1e98486008f83dc8",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "7078d40be75e18ce98870f87a0e94716feed51c4ed601cf73ef708d20793b462",
+   "logistics": "dc89bef74a707e04ce5f02a23f9d06d437cac2e7bf25db1e16d41a0e7e710d54",
    "members": "a54499b245122e31cc03e65469b38cb318c85170bf10fa29f155a1d4aa0c58a7",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -3201,7 +3921,7 @@
     1,
     "D1000_cash",
     "USD",
-    -10091452
+    4485187
    ],
    [
     1,
@@ -3243,7 +3963,7 @@
     1,
     "D5200_logistics",
     "USD",
-    50065709
+    35489070
    ],
    [
     1,
@@ -3258,11 +3978,15 @@
     12240000
    ]
   ],
-  "digest": "8c37fc93908e4d39a1bf719e260bd9afc4d254ff1f1d022cc6b5029c8f22e4c8",
+  "digest": "15e1a490a6429e7d9ed3973acde891524207801ca17ade5aa1358733a10f42a1",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       405799
@@ -3284,12 +4008,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      -10091452
+      4485187
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      166326
+      117741
      ],
      [
       "lots_lost",
@@ -3324,12 +4076,20 @@
       4
      ],
      [
+      "months_of_cash_tenths",
+      132
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       13
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -3382,14 +4142,19 @@
      [
       "supply_cents",
       28145
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "a37e0b09266ce2bf6c4cd0c0cee2b7147d0bc7c9b71f795e0767e69889bbdb18",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "6e5178ce610b887f10c3c74ec40334e5c56b4a556548abe8ab0fed4e096e14dd",
+   "logistics": "dc9679c77c5bdfe7874bf6013910097a802321426e588a2f661dbbf270bbc309",
    "members": "103556f059d58fbab6b732c706a9b0ada02cb13528abe2c1fe34c400cc6004d0",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -3406,7 +4171,7 @@
     1,
     "D1000_cash",
     "USD",
-    -10053198
+    4895962
    ],
    [
     1,
@@ -3448,7 +4213,7 @@
     1,
     "D5200_logistics",
     "USD",
-    51345754
+    36396594
    ],
    [
     1,
@@ -3463,11 +4228,15 @@
     12960000
    ]
   ],
-  "digest": "2a780ea0cbbe7fd64e503109799b3abc0190ea2a650dbf4526deac752f677f37",
+  "digest": "bad54dedeb396f82ba6370a79eb93e69f5e5fefa6b5a841cd65996b425479b2c",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       334861
@@ -3489,12 +4258,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      -10053198
+      4895962
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      114169
+      81771
      ],
      [
       "lots_lost",
@@ -3529,12 +4326,20 @@
       4
      ],
      [
+      "months_of_cash_tenths",
+      166
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       13
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -3587,14 +4392,19 @@
      [
       "supply_cents",
       28145
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "033fa1d4108c7047c58f2963301c2af0f5615b98a2a31f2b63cf3ca19d22d5f7",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "46247ba1bdd57cc00cf058e5133707a9a4f8889cc69fc0eb26bf6cb2f804067c",
+   "logistics": "e827928bb8026ab65bee0b207391981aa5c7df8fac6dc6a76eba9a0e78deef6b",
    "members": "c889db3b62e228f66ec4d0889ff9c2955b88634fe2f4c60231d53b83fb7bc521",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -3611,7 +4421,7 @@
     1,
     "D1000_cash",
     "USD",
-    -10177156
+    5157102
    ],
    [
     1,
@@ -3653,7 +4463,7 @@
     1,
     "D5200_logistics",
     "USD",
-    52664073
+    37329815
    ],
    [
     1,
@@ -3668,11 +4478,15 @@
     13680000
    ]
   ],
-  "digest": "710cd8153d404422d7210c53f24e28eafff7a86db20370efb6700901b27a80f8",
+  "digest": "218408a195bf5d9f2cdc2da3b1fe2fd7c633650dd970a273909dc4e9d438e0fa",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       251935
@@ -3694,12 +4508,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      -10177156
+      5157102
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      125010
+      89014
      ],
      [
       "lots_lost",
@@ -3734,12 +4576,20 @@
       4
      ],
      [
+      "months_of_cash_tenths",
+      169
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       12
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -3792,14 +4642,19 @@
      [
       "supply_cents",
       28145
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "818fa1907f8158a23d2c92d7fdc6e35b5e87fa1515b7c2e027d9920bb84dc1f8",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "6f866b45a9fbc0dbc444e3f1a2a43d109d8a50da32a067e39673df2c400a5e5c",
+   "logistics": "a1dca0ff8c9aea74e45198e1e0a8dbbd8fcfdd077aa2583f0e17daec6186a405",
    "members": "acb805b24f916f5cc19340b7b121bc2c240c940cd4271a31de4f5e31d9ede72a",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -3816,7 +4671,7 @@
     1,
     "D1000_cash",
     "USD",
-    -10059454
+    5663515
    ],
    [
     1,
@@ -3858,7 +4713,7 @@
     1,
     "D5200_logistics",
     "USD",
-    53994034
+    38271065
    ],
    [
     1,
@@ -3873,11 +4728,15 @@
     14400000
    ]
   ],
-  "digest": "e8cae0ee57f92ac47ec3f99691361483e6a1bf2b529f22ec82a9df91f2ea03c2",
+  "digest": "08c52eb6f64c5dfd400493ef5f30d1cd6a774d72fa04c30b9cd9e0180d4a9b3f",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       135987
@@ -3899,12 +4758,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      -10059454
+      5663515
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      49404
+      35005
      ],
      [
       "lots_lost",
@@ -3939,12 +4826,20 @@
       4
      ],
      [
+      "months_of_cash_tenths",
+      247
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       4
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -3997,14 +4892,19 @@
      [
       "supply_cents",
       10825
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "cce4104a9140c247584407201bd5a6546a68e040aa1fe5fe70d4f38f547c4f24",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "8f6d368ab133f26147f17fc884ad0a405b64bdef9ebce6e58541224d9ca02632",
+   "logistics": "46fc6c678f60a9bf7ea486ba27f761082c7fe841e39dc6a6ca3243a5f697b42d",
    "members": "94215450d8110557c5a68c0fae59723eaf2dfa700fba8f6c40c99ab0be6415db",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -4021,7 +4921,7 @@
     1,
     "D1000_cash",
     "USD",
-    -10535274
+    5616006
    ],
    [
     1,
@@ -4063,7 +4963,7 @@
     1,
     "D5200_logistics",
     "USD",
-    55470388
+    39319108
    ],
    [
     1,
@@ -4078,11 +4978,15 @@
     15120000
    ]
   ],
-  "digest": "00bccc5475f2011da0ee69bb3eee795a821eb5c3f10b5d285eae42ac9fb0b75d",
+  "digest": "4873f257c5a469084d359df88413a2927904aa000d5c151eba816ef1e6c17a2b",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       486732
@@ -4104,12 +5008,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      -10535274
+      5616006
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      160529
+      113743
      ],
      [
       "lots_lost",
@@ -4144,12 +5076,20 @@
       4
      ],
      [
+      "months_of_cash_tenths",
+      168
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       13
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -4202,14 +5142,19 @@
      [
       "supply_cents",
       28145
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "103cece2a91377db608a93cb49d94109d9e6fe16f26cd0c93be649fbcc17cb51",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "89052f75ca21b6375d6249797b20c07c8b2100f84754dfe9de6f9934f75f9124",
+   "logistics": "c6e2bf6ce65291389e5cff20f5f4006508dacc3fa7411cc5365e5203b52ac7e7",
    "members": "47579c2c672439e92095f0a6d57007f66e77a940d6a6d32aac376f3869a5887e",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -4226,7 +5171,7 @@
     1,
     "D1000_cash",
     "USD",
-    -10295376
+    6338174
    ],
    [
     1,
@@ -4268,7 +5213,7 @@
     1,
     "D5200_logistics",
     "USD",
-    57125879
+    40492329
    ],
    [
     1,
@@ -4283,11 +5228,15 @@
     15840000
    ]
   ],
-  "digest": "636926bc0383821b4db1919763ba1d2bf8c1db823806b64b16ef72fb7a946c04",
+  "digest": "90c92d9188a700112cdedc21f77112c8b1a7364bc67f7e8170f65ab4138e2701",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       317832
@@ -4309,12 +5258,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      -10295376
+      6338174
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      96776
+      69776
      ],
      [
       "lots_lost",
@@ -4349,12 +5326,20 @@
       4
      ],
      [
+      "months_of_cash_tenths",
+      227
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       13
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -4407,14 +5392,19 @@
      [
       "supply_cents",
       28145
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "0bed62c3cb5da3f73664a9902d7fbdff80b259bf8d1062a452570e5b9ec074c0",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "7ec34e4fe520d5a744c4d01478619104626d7f5c40210b31ae93d5dd29182623",
+   "logistics": "d3f2525f90e54444e85c8ae234d7902d4787a90b74f3889bbdf601473779cd55",
    "members": "5ee8fa94da2a96bf35c12e2e5b57a2a7856dc936665d87c14d13b34b0dc5e9d5",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -4431,7 +5421,7 @@
     1,
     "D1000_cash",
     "USD",
-    -10651843
+    6363077
    ],
    [
     1,
@@ -4473,7 +5463,7 @@
     1,
     "D5200_logistics",
     "USD",
-    58434432
+    41419512
    ],
    [
     1,
@@ -4488,11 +5478,15 @@
     16560000
    ]
   ],
-  "digest": "3e42f16c9b3ac1aa3f4a539a71aab976bbfb4a321826f1e66f7305f0b94f6a2b",
+  "digest": "72001ada32ec27339267a87ae2596b886006ea81a5d997dbe9052a2ac1756f14",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       411799
@@ -4514,12 +5508,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      -10651843
+      6363077
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      131562
+      93766
      ],
      [
       "lots_lost",
@@ -4554,12 +5576,20 @@
       4
      ],
      [
+      "months_of_cash_tenths",
+      205
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       13
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -4612,14 +5642,19 @@
      [
       "supply_cents",
       28145
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "0e601052ee0ee64d880403e710fdfd9c8269f6117fe9aee983bfdf4b8d6d6b88",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "b3332c0f64661dfb60f6b420d47cec8f29772e0f4441fdc90d8c4c2fc8d869bc",
+   "logistics": "f6b60597d0ea956307afc739ae662c64c685cf49cd6d5aca2f3993dd62c6060e",
    "members": "8117467483e7004f2d649a401585a3075402e86af6e28825ede48f16d93134a8",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -4636,7 +5671,7 @@
     1,
     "D1000_cash",
     "USD",
-    -10748342
+    6770444
    ],
    [
     1,
@@ -4678,7 +5713,7 @@
     1,
     "D5200_logistics",
     "USD",
-    60163267
+    42644481
    ],
    [
     1,
@@ -4693,11 +5728,15 @@
     17280000
    ]
   ],
-  "digest": "37adad8e55ebbde6cf32fed5bd4fcdbef7cee5d262da04140d0e1aa305d4a08b",
+  "digest": "416d6b4a22391c657ea587c76dec690f281802da9daf1fedda309455755552d8",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       487756
@@ -4719,12 +5758,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      -10748342
+      6770444
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      154740
+      109751
      ],
      [
       "lots_lost",
@@ -4759,12 +5826,20 @@
       4
      ],
      [
+      "months_of_cash_tenths",
+      205
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       13
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -4817,14 +5892,19 @@
      [
       "supply_cents",
       28145
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "db5a1b7b21b21648633111daf69cda5cf2dba807a0a196bfa2263701a0819994",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "9870c98860cab6f3159074340e773c0b58cfc67bd729db88d4dac02a3aee553f",
+   "logistics": "0813d3312ffae7978c0186d158949acaefd58f17b6cdb35c6c2dd247d33c70ac",
    "members": "250d5d006a2fafbe6149ee3872a108eeb9f5409cd852c78b3baea556a28297ab",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -4841,7 +5921,7 @@
     1,
     "D1000_cash",
     "USD",
-    -10748550
+    7187740
    ],
    [
     1,
@@ -4883,7 +5963,7 @@
     1,
     "D5200_logistics",
     "USD",
-    61595777
+    43659487
    ],
    [
     1,
@@ -4898,11 +5978,15 @@
     18000000
    ]
   ],
-  "digest": "fc84729c4a338f680ec82630db3c189b11df10f28dbbb780116ea1567d1f205b",
+  "digest": "0820d28f0cb164663c7407caa8db5466d9fe4c94108c0698a3b28c1c27bb2d01",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       486757
@@ -4924,12 +6008,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      -10748550
+      7187740
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      167089
+      118501
      ],
      [
       "lots_lost",
@@ -4964,12 +6076,20 @@
       4
      ],
      [
+      "months_of_cash_tenths",
+      212
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       14
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -5022,14 +6142,19 @@
      [
       "supply_cents",
       28145
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "28d5dde29a5f9085d171d7ef504a20c37d8563878f1b26548c7656ca85867d04",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "e3d858467bab1764ee096a16a98a4cfee84ca5d7346410dcf601f1d7ce2837ec",
+   "logistics": "e260de78b2cfb8b325a1dd4e453d53760190975c93afdbb6bdb24b31877f6ceb",
    "members": "494af6f8d0b55bbad7780e0f6ed011a8d9a6a718fcc2b2a1f7fa6cce73ddffb7",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -5046,7 +6171,7 @@
     1,
     "D1000_cash",
     "USD",
-    -10551184
+    7788200
    ],
    [
     1,
@@ -5088,7 +6213,7 @@
     1,
     "D5200_logistics",
     "USD",
-    62972081
+    44632697
    ],
    [
     1,
@@ -5103,11 +6228,15 @@
     18720000
    ]
   ],
-  "digest": "45553f71d64efa248f6dc5fdf1894834888d0e6f17962666f69473d4d3c3c6f5",
+  "digest": "566cc987dbbc2884d2b0548a8507d56659ae2a44bc85cad94adcb92e7f7ca668",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       386810
@@ -5129,12 +6258,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      -10551184
+      7788200
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      81905
+      56719
      ],
      [
       "lots_lost",
@@ -5169,12 +6326,20 @@
       4
      ],
      [
+      "months_of_cash_tenths",
+      305
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       1
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -5227,14 +6392,19 @@
      [
       "supply_cents",
       6495
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "546562092f81460ae8b8c8fb0bcab2d307a7a6c4d81f06824eed9d2b7853746a",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "5ee4ffd948410f158bf5d1e144127963ef769ba6f579ae81dc4327d1043b99fb",
+   "logistics": "314778c55cb296b18e78f8d2923d58b85b51c7909967a288a4feecb85f8018d2",
    "members": "7319c61c06141cb109f4301bba65a7d4c39791170c26d6d6a40885d35ccfa4c1",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -5251,7 +6421,7 @@
     1,
     "D1000_cash",
     "USD",
-    -10305945
+    8463530
    ],
    [
     1,
@@ -5293,7 +6463,7 @@
     1,
     "D5200_logistics",
     "USD",
-    64446657
+    45677182
    ],
    [
     1,
@@ -5308,11 +6478,15 @@
     19440000
    ]
   ],
-  "digest": "1c116f46068fb71a86c54b4bb28f77b05378051e006d5b466c05da9dfc09fb1b",
+  "digest": "3a94b50cfe8c42bb920bc31bfbfc578d12c0fb316915481b0ac3d857be8dd1e9",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       117992
@@ -5334,12 +6508,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      -10305945
+      8463530
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      18152
+      12752
      ],
      [
       "lots_lost",
@@ -5374,12 +6576,20 @@
       4
      ],
      [
+      "months_of_cash_tenths",
+      422
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       1
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -5432,14 +6642,19 @@
      [
       "supply_cents",
       6495
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "d40c61470a84193a472e980a89384e3c06a8d71482f532b19459704fe907ada7",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "b2b9beb6e3b418b7c50377cd25e34eac05b0d648e2a7c6ba3de6f2e1e65176c2",
+   "logistics": "666e9b748ead4e2b1b7944a7bae460cb8b75dd19f8c90f4bbcb7e7ad7fe18090",
    "members": "937b5606b3defd81dbc860d54e20c4ffd4437c77a39ffb71b37201ebc3a1325f",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -5456,7 +6671,7 @@
     1,
     "D1000_cash",
     "USD",
-    -10810239
+    8338957
    ],
    [
     1,
@@ -5498,7 +6713,7 @@
     1,
     "D5200_logistics",
     "USD",
-    65753664
+    46604468
    ],
    [
     1,
@@ -5513,11 +6728,15 @@
     20160000
    ]
   ],
-  "digest": "c5a3ca9ef5bcaa6d77ff1bc48ad741bb9c2252af002f3a91f40ec8f9f977d7c5",
+  "digest": "cdd3e7c9f698ec344ba29516d1f32417a1a253a5f05ccf7eb578fe98d78c081d",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       506747
@@ -5539,12 +6758,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      -10810239
+      8338957
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      95017
+      66229
      ],
      [
       "lots_lost",
@@ -5579,12 +6826,20 @@
       4
      ],
      [
+      "months_of_cash_tenths",
+      312
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       3
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -5637,14 +6892,19 @@
      [
       "supply_cents",
       8660
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "24a3f658866ef0f1e9fd780971f8fd592dc3aa4161164193e25a648f8a03afed",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "3bbbf6deeb69e4eeeeec7cf9fbecd98341757c5816b210ca5b62822db42d4d8f",
+   "logistics": "395dde8bd96838e5df6be48bc8598f2f340d4c98c3311aa7d89ffaee75fbfadd",
    "members": "7e8c6372f1198e5253575a72b5c168bae59673ec4a4fab7870e8dc0251ed3a4a",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -5661,7 +6921,7 @@
     1,
     "D1000_cash",
     "USD",
-    -10928525
+    8616587
    ],
    [
     1,
@@ -5703,7 +6963,7 @@
     1,
     "D5200_logistics",
     "USD",
-    67115111
+    47569999
    ],
    [
     1,
@@ -5718,11 +6978,15 @@
     20880000
    ]
   ],
-  "digest": "21bb98e5f215bed9ff4ae98b9ab290c96bc6419cad34b44303b35849e48d9490",
+  "digest": "8e1d94f5e0ee9178512bf92648c9ac493987f53440fe214588cdf0f764065477",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       391835
@@ -5744,12 +7008,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      -10928525
+      8616587
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      125010
+      89014
      ],
      [
       "lots_lost",
@@ -5784,12 +7076,20 @@
       4
      ],
      [
+      "months_of_cash_tenths",
+      283
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       12
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -5842,14 +7142,19 @@
      [
       "supply_cents",
       28145
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "1bb554e18650097901a004044f933f5191e521eaf315dedddb222af36d621842",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "88ff9416a34f9214e26121ce0dea77d5a9662736446c2cc750b7bd5f87a9fc42",
+   "logistics": "ee18b35663b57228877718e23e55289c76e55ad340d8c2562ab2aa0d0b873691",
    "members": "0b65f31abc49b13596fd568dd25dacb3acd68a16b26e2770d95efd4b6bad0d3f",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -5866,7 +7171,7 @@
     1,
     "D1000_cash",
     "USD",
-    -11066456
+    9027512
    ],
    [
     1,
@@ -5908,7 +7213,7 @@
     1,
     "D5200_logistics",
     "USD",
-    69000197
+    48906229
    ],
    [
     1,
@@ -5923,11 +7228,15 @@
     21600000
    ]
   ],
-  "digest": "1069c0bbb57ea2931abd6b059efe446386d0db664b8e8c87c6034a7995534345",
+  "digest": "079d23b6426d98f17ea1c8387c8164ce464fafec239207a7ae2e49b7e087fdb7",
   "kpis": [
    [
     1,
     [
+     [
+      "capacity_used_bp",
+      0
+     ],
      [
       "cash_away_cents",
       566653
@@ -5949,12 +7258,40 @@
       10000
      ],
      [
+      "debt_cents",
+      0
+     ],
+     [
       "dirty_cash_cents",
-      -11066456
+      9027512
+     ],
+     [
+      "fees_and_leakage_cents",
+      0
+     ],
+     [
+      "front_revenue_cents",
+      0
+     ],
+     [
+      "fronts",
+      0
+     ],
+     [
+      "laundered_cents",
+      0
+     ],
+     [
+      "laundering_capacity_cents",
+      0
+     ],
+     [
+      "leader_wealth_cents",
+      0
      ],
      [
       "logistics_cents",
-      160537
+      113749
      ],
      [
       "lots_lost",
@@ -5989,12 +7326,20 @@
       4
      ],
      [
+      "months_of_cash_tenths",
+      270
+     ],
+     [
       "named_shipments",
       0
      ],
      [
       "output_lots",
       13
+     ],
+     [
+      "pay_owed_cents",
+      0
      ],
      [
       "payroll_cents",
@@ -6047,14 +7392,19 @@
      [
       "supply_cents",
       28145
+     ],
+     [
+      "theft_cents",
+      0
      ]
     ]
    ]
   ],
   "subs": {
+   "books": "98738186f80f4ae4b5673c93d212ffcf2214a8e63a284c321198198eb4f068b2",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "a9aeb3941046f2554efa038e220b4ae74f26116d3197a5c16a1ee415f8f8febd",
+   "logistics": "968f7183954e1917ba05eb3366d8e2962710f5b009a3d4c3e1594739f04fa2c5",
    "members": "f76a8c3d36683bda767045ebcbde5552b37ac81ad94b285182e787336add186a",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
@@ -6067,7 +7417,7 @@
  },
  {
   "final_turn": 360,
-  "sha256": "0c32a2e5d48fac79a08be288b3803852a623af74def310ee791f9181feff72c6",
+  "sha256": "90ad9d1f79f82b10a3c7cd31e25e31c1c02470d4a926a6594952196be54e3684",
   "status": "campaign_complete"
  }
 ]

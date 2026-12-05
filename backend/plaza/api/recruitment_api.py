@@ -18,6 +18,7 @@ from simcore.state import CoreState
 from sqlalchemy import select
 
 from plaza import loader
+from plaza.api import books_routes as books
 from plaza.api import logistics_routes as lg
 from plaza.api import org_routes as org
 from plaza.api import supply_routes as sup
@@ -229,6 +230,13 @@ type ActionIn = Annotated[
     | sup.AssignSiteCrewIn
     | sup.SetSitePlanIn
     | sup.SetSellCapIn
+    | books.BuyFrontIn  # PL-M4: the books
+    | books.SellFrontIn
+    | books.SetLaunderingIn
+    | books.PayLeaderIn
+    | books.PayBackIn
+    | books.BorrowIn
+    | books.RepayIn
     | lg.OpenRouteIn  # PL-M3c: routes
     | lg.CloseRouteIn
     | lg.AssignRouteCrewIn
@@ -249,6 +257,8 @@ def _action(body: Any) -> act.Action:
         return terr.to_action(body)
     if isinstance(body, sup.SUPPLY_BODIES):  # PL-M3b
         return sup.to_action(body)
+    if isinstance(body, books.BOOKS_BODIES):  # PL-M4
+        return books.to_action(body)
     if isinstance(body, lg.LOGISTICS_BODIES):  # PL-M3c
         return lg.to_action(body)
     fields = body.model_dump(exclude={"kind"})
@@ -274,7 +284,7 @@ def _action(body: Any) -> act.Action:
 
 
 def render(template: str | None, params: dict[str, Any]) -> str | None:
-    every = TEMPLATES | terr.TEMPLATES | sup.TEMPLATES | lg.TEMPLATES
+    every = TEMPLATES | terr.TEMPLATES | sup.TEMPLATES | books.TEMPLATES | lg.TEMPLATES
     text = None if template is None else every.get(template)
     if text is None:
         return None

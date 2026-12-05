@@ -54,9 +54,15 @@ test('recruit a member, set the pay policy, promote', async ({ page }) => {
   await page.getByTestId('set-pay-policy').click();
   await expect(page.getByTestId('pay-policy')).toContainText('lag (80%');
 
-  // Promote the lookout (the last of the starting crew).
+  // Promote an associate (the starting lookout or the new recruit). The game's seed is
+  // random here and crew may desert, so the row is chosen by rank, not by position.
   await page.getByRole('link', { name: 'People', exact: true }).click();
-  await page.getByTestId('person-link').nth(8).click();
+  await page
+    .getByTestId('person-row')
+    .filter({ hasText: 'Associate' })
+    .last()
+    .getByTestId('person-link')
+    .click();
   const before = await page.getByTestId('pay').textContent();
   await page.getByTestId('promote').click();
   await expect(page.getByTestId('rank')).toContainText('Member');

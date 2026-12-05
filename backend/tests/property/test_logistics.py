@@ -84,7 +84,7 @@ def test_logistics_invariants(
     script: list[tuple[list[LogisticsAction], int]],
 ) -> None:
     state = BASE
-    book = chart(DATA.balance)
+    book = chart(DATA)
     seed = (
         LedgerEntry(
             0,

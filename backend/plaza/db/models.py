@@ -1,8 +1,8 @@
 """SQLAlchemy tables for one save file (TST ADR-0004). Column reference:
 docs/data-dictionary.md. Schema v1 (migration 0001); v2 adds the members (0002, PL-M1a);
 v3 recruitment and the action log (0003, PL-M1b); v4 the organisation's structure and seats
-(0004, PL-M2); v5 territory (0005, PL-M3a); v6 supply (0006, PL-M3b); v7 logistics (0007,
-PL-M3c).
+(0004, PL-M2); v5 territory (0005, PL-M3a); v6 supply (0006, PL-M3b); v7 the books (0007,
+PL-M4); v8 logistics (0008, PL-M3c).
 
 History tables (ledger, snapshots, turn log) are append-only; current-state tables
 (save_meta, organisation, and the members' person, person_attribute, employment,
@@ -496,7 +496,97 @@ class SellCapRow(Base):
     lots: Mapped[int] = mapped_column(BigInteger)
 
 
-# --- Logistics (schema v7, PL-M3c): open routes, consignments in transit (a named one's outcome
+# --- PL-M4: the books (schema v7, 0007_books). `financier.patience` is hidden (SC-0008). ---
+
+
+class BooksMetaRow(Base):
+    __tablename__ = "books_meta"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    next_front_id: Mapped[int] = mapped_column(Integer)
+    next_loan_id: Mapped[int] = mapped_column(Integer)
+    last_theft_turn: Mapped[int] = mapped_column(Integer)
+    last_theft_chance_bp: Mapped[int] = mapped_column(Integer)
+    last_theft_cents: Mapped[int] = mapped_column(BigInteger)
+    cost_mark_cents: Mapped[int] = mapped_column(BigInteger)
+    last_month_costs_cents: Mapped[int] = mapped_column(BigInteger)
+
+
+class FrontRow(Base):
+    __tablename__ = "front"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    type: Mapped[str] = mapped_column(String(20))
+    plaza_id: Mapped[int] = mapped_column(Integer)
+    opened_turn: Mapped[int] = mapped_column(Integer)
+    book_value_cents: Mapped[int] = mapped_column(BigInteger)
+    planned_cents: Mapped[int] = mapped_column(BigInteger)
+    exposure_bp: Mapped[int] = mapped_column(Integer)
+    frozen_until: Mapped[int] = mapped_column(Integer)
+    last_turn: Mapped[int] = mapped_column(Integer)
+    last_revenue_cents: Mapped[int] = mapped_column(BigInteger)
+    last_revenue_noise_bp: Mapped[int] = mapped_column(Integer)
+    last_costs_cents: Mapped[int] = mapped_column(BigInteger)
+    last_plausible_cents: Mapped[int] = mapped_column(BigInteger)
+    last_ceiling_cents: Mapped[int] = mapped_column(BigInteger)
+    last_available_cents: Mapped[int] = mapped_column(BigInteger)
+    last_taken_cents: Mapped[int] = mapped_column(BigInteger)
+    last_fee_cents: Mapped[int] = mapped_column(BigInteger)
+    last_leakage_cents: Mapped[int] = mapped_column(BigInteger)
+    last_arrived_cents: Mapped[int] = mapped_column(BigInteger)
+    last_exposure_delta_bp: Mapped[int] = mapped_column(Integer)
+    last_audit_chance_bp: Mapped[int] = mapped_column(Integer)
+    last_audited: Mapped[bool] = mapped_column(Boolean)
+    last_penalty_cents: Mapped[int] = mapped_column(BigInteger)
+
+
+class FinancierRow(Base):
+    __tablename__ = "financier"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(80))
+    rate_bp: Mapped[int] = mapped_column(Integer)
+    limit_cents: Mapped[int] = mapped_column(BigInteger)
+    term_months: Mapped[int] = mapped_column(Integer)
+    patience: Mapped[int] = mapped_column(Integer)  # hidden (SC-0008): stored, never served
+    loans_made: Mapped[int] = mapped_column(Integer)
+    loans_repaid: Mapped[int] = mapped_column(Integer)
+    missed: Mapped[int] = mapped_column(Integer)
+    defaults: Mapped[int] = mapped_column(Integer)
+    last_default_turn: Mapped[int] = mapped_column(Integer)
+
+
+class LoanRow(Base):
+    __tablename__ = "loan"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    financier_id: Mapped[int] = mapped_column(Integer)
+    opened_turn: Mapped[int] = mapped_column(Integer)
+    principal_cents: Mapped[int] = mapped_column(BigInteger)
+    outstanding_cents: Mapped[int] = mapped_column(BigInteger)
+    principal_share_cents: Mapped[int] = mapped_column(BigInteger)
+    months_left: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(20))
+    missed_in_row: Mapped[int] = mapped_column(Integer)
+    last_turn: Mapped[int] = mapped_column(Integer)
+    last_interest_cents: Mapped[int] = mapped_column(BigInteger)
+    last_principal_cents: Mapped[int] = mapped_column(BigInteger)
+    last_missed: Mapped[bool] = mapped_column(Boolean)
+
+
+class PayOwedRow(Base):
+    __tablename__ = "pay_owed"
+    person_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    owed_cents: Mapped[int] = mapped_column(BigInteger)
+    months_owed: Mapped[int] = mapped_column(Integer)
+
+
+class CourtRecordRow(Base):
+    __tablename__ = "court_record"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    turn: Mapped[int] = mapped_column(Integer)
+    kind: Mapped[str] = mapped_column(String(20))
+    target: Mapped[int] = mapped_column(Integer)
+    amount_cents: Mapped[int] = mapped_column(BigInteger)
+
+
+# --- Logistics (schema v8, PL-M3c): open routes, consignments in transit (a named one's outcome
 # is held until due and never served before), the named results, the stock that has reached a
 # market, and the month's totals. Current state, written by key only where a row changed.
 

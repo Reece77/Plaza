@@ -56,10 +56,13 @@ def test_full_campaign_ends_in_december_2035_and_reloads_cold(
     running = balances[(1, "D5800_site_running", "USD")]
     # PL-M3c: sales are paid away from home and come home on cash runs, less what is lost
     transit = balances[(1, "D5200_logistics", "USD")]
+    # PL-M4: theft of dirty cash held above the floor, and any pay owed (paid out of nothing);
+    # PL-M3c: losses in transit, and sales proceeds still away from home
     lost = balances.get((1, "D5500_losses", "USD"), 0)
+    owed = -balances.get((1, "D2200_pay_owed", "USD"), 0)
     away = balances.get((1, "D1050_cash_away", "USD"), 0)
     assert sold > 0 and bought > 0 and running > 0 and transit > 0 and lost > 0
-    expected = stake - paid + taxed + sold - bought - running - transit - lost - away
+    expected = stake - paid + taxed + sold - bought - running - transit - lost + owed - away
     assert balances[(1, DIRTY_CASH, "USD")] == expected
     assert away >= state.sub(Logistics).cash_in_transit() >= 0  # in transit is part of away
     with pytest.raises(GameOverError):

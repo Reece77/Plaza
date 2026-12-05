@@ -117,11 +117,11 @@ def test_a_save_from_before_supply_is_brought_forward(save_dir: Path, data: Game
 
 
 def test_a_save_from_before_logistics_is_brought_forward(save_dir: Path, data: GameData) -> None:
-    """PL-M3c's 0007: a save made at schema v6 loads with no routes and the start route not
+    """PL-M3c's 0008: a save made at schema v7 loads with no routes and the start route not
     yet opened; its first month opens the start route and it plays on, shipping lots."""
     path = make_save(save_dir, data)
     saves.run_turn(path, data)
-    MIGRATOR.downgrade(path, "0006_supply")
+    MIGRATOR.downgrade(path, "0007_books")
     MIGRATOR.forget(path)
     MIGRATOR.ensure_current(path)
     state, _ = saves.read_state(path)

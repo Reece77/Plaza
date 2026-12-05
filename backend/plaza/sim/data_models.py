@@ -29,6 +29,7 @@ from simcore.people.config import (
     check_bands,
 )
 
+from plaza.sim.books_data import BOOKS_SECTIONS, BooksBalance, FrontTypes
 from plaza.sim.logistics_data import LogisticsBalance
 from plaza.sim.org_data import (
     AuthorityBalance,
@@ -178,11 +179,6 @@ class StartBalance(_Strict):
     dirty_stake_cents: int = Field(gt=0)
 
 
-class LaunderingBalance(_Strict):
-    fee_bp: int = Field(ge=0, le=10_000)
-    leakage_bp: int = Field(ge=0, le=10_000)
-
-
 class BackupBalance(_Strict):
     every_turns: int = Field(gt=0)
     keep_periodic: int = Field(gt=0)
@@ -274,7 +270,6 @@ class MembersBalance(_Strict):
 
 class Balance(_Strict):
     start: StartBalance
-    laundering: LaunderingBalance
     backups: BackupBalance
     people: PeopleBalance
     growth: GrowthBalance
@@ -294,6 +289,7 @@ class Balance(_Strict):
     authority: AuthorityBalance
     territory: TerritoryBalance  # PL-M3a: the plazas as live state
     supply: SupplyBalance  # PL-M3b: products, sites, suppliers and the market
+    books: BooksBalance  # PL-M4: fronts, laundering, theft, financiers, missed pay
     logistics: LogisticsBalance  # PL-M3c: routes, shipments and cash home
 
 
@@ -455,6 +451,7 @@ SECTIONS: Final = (
     ("org", OrgData),  # PL-M2: unit kinds and compartment levels (plaza.sim.org_data)
     ("seats", Seats),  # PL-M2: the four seats
     *SUPPLY_SECTIONS,  # PL-M3b: the supply graph (plaza.sim.supply_data)
+    *BOOKS_SECTIONS,  # PL-M4: the front types (plaza.sim.books_data)
 )
 
 
@@ -556,6 +553,10 @@ class GameData:
     @property
     def equipment_tiers(self) -> EquipmentTiers:
         return self._set.section("equipment_tiers", EquipmentTiers)
+
+    @property
+    def front_types(self) -> FrontTypes:  # PL-M4
+        return self._set.section("front_types", FrontTypes)
 
     @property
     def people(self) -> PeopleTables:
@@ -665,6 +666,7 @@ def check_consistency(data: GameData) -> None:
     problems += _org_problems(data, skills, ranks)
     problems += _territory_problems(data)
     problems += _supply_problems(data)
+    problems += _books_problems(data)  # PL-M4
     problems += _logistics_problems(data)
     if sorted(bal.reveal.strength) != sorted(REVEAL_ACTIONS):  # also checked by sim-core
         problems.append("reveal.strength must define every knowledge action")
@@ -829,6 +831,26 @@ def _supply_problems(data: GameData) -> list[str]:
             for s in market.demand
             if s.product in products and market.key not in products[s.product].quality_preference_bp
         ]
+    return problems
+
+
+def _books_problems(data: GameData) -> list[str]:
+    """PL-M4's checks across sections: front types' zones, the background fronts, and the
+    accounts the books post to."""
+    zones = {z.id for z in data.plazas.zones}
+    types = {t.key for t in data.front_types.types}
+    backgrounds = {b.id for b in data.scenarios.backgrounds}
+    problems = [
+        f"front type {t.key}: unknown zone {z!r}"
+        for t in data.front_types.types
+        for z in t.zones
+        if z not in zones
+    ]
+    for background, front in data.balance.books.background_front.items():
+        if background not in backgrounds:
+            problems.append(f"books.background_front: unknown background {background!r}")
+        if front not in types:
+            problems.append(f"books.background_front: unknown front type {front!r}")
     return problems
 
 

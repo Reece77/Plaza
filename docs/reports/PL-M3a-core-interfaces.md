@@ -59,6 +59,18 @@ Forcing it into `WorkItem` would mean posting a cost as negative value and keepi
 
 **Effect on sim-core.** No interface change is needed, and nothing here blocks 1.0. When PL-M17 delegates a plaza's sites to an owner, `AreaRule` is the likelier fit, and that is the first time it will be exercised against Plaza.
 
+## Addendum: PL-M4 (two books, 2026-12-04)
+
+PL-M4's brief (sub-task 11) asked whether sim-core's bridge API fitted the live laundering bridge unchanged.
+
+| Interface | Plaza's use (PL-M4) | Fits unchanged? |
+| --- | --- | --- |
+| `Chart`, `BookBridge`, `bridge_transfer` | One bridge per front type (`launder.<type>`), declared from `front_types.yaml` with the type's leakage; the fee is posted in the dirty book first, then the rest crosses with `bridge_transfer`, linked by `launder-<turn>-<front>` | Yes |
+| `LedgerKpiProvider` | `plaza.sim.fronts.BooksKpis` (key `books`): laundered, capacity and its use, fees and leakage, front revenue, debt, pay owed, the leader's account, theft, months of cash (tenths) | Yes |
+| `hidden_field()`, `@view(source=...)` | `Financier.patience` is hidden; `FinancierView` is declared on `Financier` and carries no patience | Yes |
+| `add_nudge` | Missed pay: one nudge a month per member owed, reason `missed_pay` | Yes |
+
+**One limit.** `BookBridge` carries a single fixed `leakage_bp`, so a game whose leakage varies by the channel declares one bridge per channel (Reece's decision 2). That is a data choice, not a missing feature, and it keeps the bridge's arithmetic in the core. A fee that varies by the actor (the Accountant's discount) lives in the game, before the bridge. **Effect on sim-core:** none needed; nothing here blocks 1.0.
 ## Addendum: PL-M3c (logistics, 2026-12-04)
 
 | Interface | Used for | Fit |

@@ -7,7 +7,7 @@ from typing import Any
 
 import typer
 from simcore.kernel.calendar import format_turn
-from simcore.kernel.ledger import account_balance
+from simcore.kernel.ledger import LedgerBalances, account_balance
 from simcore.kernel.money import format_money
 from simcore.state import CoreState
 
@@ -15,6 +15,7 @@ from plaza import loader
 from plaza.config import get_settings
 from plaza.db import saves
 from plaza.sim.books import cash
+from plaza.sim.books_views import books_view
 from plaza.sim.logistics import CASH_AWAY
 from plaza.sim.logistics_views import routes_view, shipments_view
 from plaza.sim.member_views import morale_band
@@ -101,8 +102,27 @@ def inspect(save: str = typer.Option(...)) -> None:
     _structure(state)
     _territory(state)
     _supply(state)
+    _books(state, balances)
     _logistics(state, balances)  # PL-M3c
     typer.echo(f"Status: {state.meta.status}")
+
+
+def _books(state: CoreState, balances: LedgerBalances) -> None:
+    """Fronts with capacity used, the leader's account, debt and pay owed (PL-M4)."""
+    v = books_view(state, loader.game_data(), balances, state.turn - 1)
+    for f in v.fronts:
+        frozen = ", frozen" if f.frozen else ""
+        typer.echo(
+            f"Front: {f.type_name} in {f.plaza_name} (planned {format_money(f.planned_cents)};"
+            f" took {format_money(f.taken_cents)} of {format_money(f.ceiling_cents)};"
+            f" exposure {f.exposure_band}{frozen})"
+        )
+    typer.echo(
+        f"Laundered: {format_money(v.laundered_cents)} (capacity used"
+        f" {v.capacity_used_bp / 100:.0f}%)"
+    )
+    typer.echo(f"Leader's account: {format_money(v.leader_account_cents)}")
+    typer.echo(f"Debt: {format_money(v.debt_cents)}; pay owed: {format_money(v.pay_owed_cents)}")
 
 
 def _structure(state: CoreState) -> None:

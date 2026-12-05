@@ -111,6 +111,7 @@ class HiringBalance(_Strict):
     """sim-core's `RecruitingTerms`, plus the rank mix of recruits."""
 
     candidate_shelf_turns: int = Field(gt=0)
+    retire_after_months: int = Field(ge=0)  # sim-core 0.5's retire_unhired (PL-M4)
     lowball_ratio: float = Field(gt=0, le=1)
     hint_bands: BandLoHi
     offer: OfferBalance
