@@ -738,6 +738,7 @@ export function TerritoryScreen() {
               />
             </Group>
             <Select
+              comboboxProps={{ keepMounted: false }}
               size="xs"
               mb="xs"
               aria-label="Route"

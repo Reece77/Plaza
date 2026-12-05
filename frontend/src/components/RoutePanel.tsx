@@ -264,6 +264,7 @@ export function RoutePanel({
       {route.open ? (
         <>
           <Select
+            comboboxProps={{ keepMounted: false }}
             size="xs"
             label="Crew"
             data={[
