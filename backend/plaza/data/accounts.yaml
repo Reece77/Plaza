@@ -42,3 +42,4 @@ accounts:
   - { code: D5450_holders_share, name: "Plaza holders' share", type: cost, book: dirty } # PL-M6: what holders keep of their plaza's earnings (Reece, 2026-12-05)
   - { code: D5460_council_payments, name: "Council payments", type: cost, book: dirty } # PL-M6: lobbying payments to holders (Reece, 2026-12-05)
   - { code: D1400_holder_purse, name: "The player's purse as a plaza holder", type: asset, book: dirty } # PL-M6: the deposed player's share (Reece, 2026-12-05)
+  - { code: D5470_legal_costs, name: "Legal costs", type: cost, book: dirty } # PL-M5b: retaining counsel in a case (Reece, 2026-12-05)

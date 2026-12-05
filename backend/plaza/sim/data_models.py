@@ -31,6 +31,7 @@ from simcore.people.config import (
 
 from plaza.sim.books_data import BOOKS_SECTIONS, BooksBalance, FrontTypes
 from plaza.sim.council_data import CouncilBalance
+from plaza.sim.agency_data import AgencyBalance
 from plaza.sim.heat_data import HeatBalance
 from plaza.sim.logistics_data import LogisticsBalance
 from plaza.sim.org_data import (
@@ -297,6 +298,7 @@ class Balance(_Strict):
     logistics: LogisticsBalance  # PL-M3c: routes, shipments and cash home
     council: CouncilBalance  # PL-M6: holders, confidence, tribute, votes, deposition
     heat: HeatBalance  # PL-M5a: heat at four levels, press, and what reads heat
+    agency: AgencyBalance  # PL-M5b: the agency, cases, informants, custody
 
 
 # --- skills.yaml, personality.yaml, interests.yaml, names.yaml, roles.yaml ---------------
@@ -676,6 +678,7 @@ def check_consistency(data: GameData) -> None:
     problems += _logistics_problems(data)
     problems += _council_problems(data)  # PL-M6
     problems += _heat_problems(data)  # PL-M5a
+    problems += _agency_problems(data)  # PL-M5b
     if sorted(bal.reveal.strength) != sorted(REVEAL_ACTIONS):  # also checked by sim-core
         problems.append("reveal.strength must define every knowledge action")
     if problems:
@@ -962,4 +965,26 @@ def _logistics_problems(data: GameData) -> list[str]:
         method = data.routes.method(start.method)
         if method is None or "product" not in method.carries or not start.cash:
             problems.append("logistics.start_route must carry product and bring cash home")
+    return problems
+
+
+AGENCY_ACCOUNTS: Final = ("D5470_legal_costs",)  # PL-M5b
+
+
+def _agency_problems(data: GameData) -> list[str]:
+    """PL-M5b's checks across sections: a multiplier for every difficulty and no other, the
+    suspicion months within the year, and the legal-costs account declared."""
+    agency = data.balance.agency
+    ids = {d.id for d in data.scenarios.difficulties}
+    have = set(agency.difficulty)
+    problems = [f"agency.difficulty: no value for {k!r}" for k in sorted(ids - have)]
+    problems += [f"agency.difficulty: unknown difficulty {k!r}" for k in sorted(have - ids)]
+    if not all(1 <= m <= 12 for m in agency.suspicion.months):  # tunable-exempt: the year
+        problems.append("agency.suspicion.months must lie within 1-12")
+    declared = {a.code for a in data.accounts.accounts}
+    problems += [
+        f"accounts.yaml: the agency's account {code} is not declared"
+        for code in AGENCY_ACCOUNTS
+        if code not in declared
+    ]
     return problems

@@ -340,6 +340,47 @@ class Priority(_Strict):
     weight_bp: int = Field(ge=0, le=10_000)
 
 
+CAPABILITY_KEYS: Final = (
+    "surveillance",
+    "informant_programmes",
+    "financial_intelligence",
+    "interdiction",
+)  # PL-M5b (Reece, question 2)
+CAPABILITY_MAX: Final = 5  # tunable-exempt: capability levels run 0-5 (question 2)
+
+
+class Capability(_Strict):
+    key: str
+    start_level: int = Field(ge=0, le=CAPABILITY_MAX)
+    weight_bp: int = Field(ge=0, le=10_000)  # share of the year's research points
+
+
+class PoliticalCycle(_Strict):
+    years: int = Field(gt=0)
+    anchor_year: int
+    last_year_pressure_bp: int = Field(ge=0, le=10_000)
+    first_year_budget_bp: int = Field(ge=0)
+
+
+class PriorityShift(_Strict):
+    model_config = ConfigDict(extra="forbid", frozen=True, populate_by_name=True)
+
+    from_product: str = Field(alias="from")
+    to: str
+    weight_bp: int = Field(gt=0, le=10_000)
+
+
+class ShockResponse(_Strict):
+    """The agency's response to one dated shock (PL-M5b sub-task 3)."""
+
+    shock: str
+    budget_bp: int = 0  # the budget index moves by this share
+    pressure_bp: int = Field(default=0, ge=0, le=10_000)  # pressure added
+    points: dict[str, int] = Field(default_factory=dict)  # research points added by capability
+    shifts: tuple[PriorityShift, ...] = ()
+    era: Literal["extradition"] | None = None
+
+
 class Agency(_Strict):
     id: int = Field(gt=0)
     key: str
@@ -349,15 +390,32 @@ class Agency(_Strict):
     country: Country
     fictional: Literal[True]  # PL-0006 section 6: agencies are generated, never real
     budget_index: int = Field(gt=0)  # 2006 = 100
-    research_branches: tuple[str, ...] = Field(min_length=1)
     priorities: tuple[Priority, ...] = Field(min_length=1)
+    capabilities: tuple[Capability, ...]
+    cycle: PoliticalCycle
+    responses: tuple[ShockResponse, ...] = ()
 
     @model_validator(mode="after")
     def _weights(self) -> Self:
         _unique(f"priority in {self.key}", [p.product for p in self.priorities])
         if sum(p.weight_bp for p in self.priorities) != 10_000:  # tunable-exempt: a whole
             raise ValueError(f"agency {self.key}: priority weights must sum to 10,000 bp")
+        if tuple(c.key for c in self.capabilities) != CAPABILITY_KEYS:
+            raise ValueError(f"agency {self.key}: capabilities must be {list(CAPABILITY_KEYS)}")
+        if sum(c.weight_bp for c in self.capabilities) != 10_000:  # tunable-exempt: a whole
+            raise ValueError(f"agency {self.key}: capability weights must sum to 10,000 bp")
+        _unique(f"response in {self.key}", [r.shock for r in self.responses])
+        for r in self.responses:
+            for cap in r.points:
+                if cap not in CAPABILITY_KEYS:
+                    raise ValueError(f"agency {self.key}: unknown capability {cap!r}")
         return self
+
+    def capability(self, key: str) -> Capability:
+        return next(c for c in self.capabilities if c.key == key)
+
+    def response(self, shock_id: str) -> ShockResponse | None:
+        return next((r for r in self.responses if r.shock == shock_id), None)
 
 
 class Agencies(_Strict):
@@ -455,3 +513,10 @@ def check_world(
         for priority in agency.priorities:
             if products.product(priority.product) is None:
                 raise ValueError(f"agency {agency.key}: unknown product {priority.product!r}")
+        for response in agency.responses:
+            if shocks.shock(response.shock) is None:
+                raise ValueError(f"agency {agency.key}: unknown shock {response.shock!r}")
+            for shift in response.shifts:
+                for key in (shift.from_product, shift.to):
+                    if products.product(key) is None:
+                        raise ValueError(f"agency {agency.key}: unknown product {key!r}")
