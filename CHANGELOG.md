@@ -18,6 +18,7 @@ Golden snapshots and the state cache are regenerated only with a line here sayin
 - **Golden snapshots (seeds 1-3) and the state cache re-recorded.** The heat sub-state joins the state, `HeatKpis` enters every snapshot, and heat now feeds council confidence, control pressure and informant risk, so later months move.
   - **Check before re-recording.** Seeds 1-3 were played for 120 months on `main` (`d11fd8f`) and on this branch. Every feed was set to zero and every seizure effect turned off. Every other sub-state (books without the new `dirty_paid_cents`, cell levels, council, leadership, logistics, members, org, organisation, recruitment, save, supply, territory) and the ledger balances had identical digests on all three seeds.
   - **Why nothing else moves.** Heat draws on no stream, and it acts only through its feeds and seizure effects.
+- **Fix after merge (`m5a.spec.ts`).** `main`'s first `e2e` failed. The spec expected the start site's trend to read rising after one month, but the game's seed is random. In the pure sim the start site's first month stays under the steady line on 38 of 200 seeds, and the route's on 17. The spec now expects rising or steady after one month, and rising after three months, where the route's year trend rises on all 200 seeds. No game change.
 
 ## PL-M6 (the council)
 
