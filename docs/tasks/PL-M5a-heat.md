@@ -1,6 +1,6 @@
 # PL-M5a: Heat (brief)
 
-Dec 5, 2026 · drafted by the PL-M5a session from Reece's instructions of 2026-12-05; **draft, awaiting Reece's approval**
+Dec 5, 2026 · drafted by the PL-M5a session from Reece's instructions of 2026-12-05; **approved by Reece on 2026-12-05: all fifteen defaults accepted, with two clarifications (Reece's decisions below)**
 
 **Goal:** every growth lever gets a visible cost. Heat (0-100) is held at four levels: each **person**, each **site** and each open **route** carry a stored value, and the **organisation's** heat is a weighted roll-up of those and of a few organisation-wide terms, computed each month and never stored as a value of its own. Each month heat decays slowly, `H <- H - d x H`, with `d` lower at high heat, so a hot organisation stays hot; then the month's sources add to it. The sources are the values earlier milestones stored for this one: products' heat and volume, sites' footprint and detectability, route risk and named-shipment outcomes (seizures add heat), fronts' exposure, mixed-cash front purchases, dirty cash held, held plazas, heavy tax levels, low local loyalty, conspicuous spending and the leader's personal attention, plus a simple **press attention** index (spec §14). Heat feeds what already exists: council confidence's heat term (PL-M6), plaza control pressure (PL-M3a) and members' hidden informant-risk drift (PL-M1b). Outcomes on heat, control and loyalty go through sim-core's `EffectType` and `EffectRegistry`, Plaza's first use. The player sees heat as **bands**, never exact values; Explain lists each source's share. The **Heat** screen shows the organisation, then each person, site and route; heat also appears on the Overview, the Territory map and the Person screen.
 
@@ -16,6 +16,7 @@ Every value a merged brief or file marks "stored for PL-M5", "heat scales it fro
 | Process family `heat` (1-5) | `process_families.yaml` | PL-M3b | site heat: volume term |
 | Equipment tier `footprint`, `detectability` (1-5) | `equipment_tiers.yaml` | PL-M3b | site heat: standing and volume terms |
 | Precursor and reagent `tracking` (1-5) | `precursors.yaml`, `reagent_categories.yaml` | PL-M3b | site heat: supply term (question 9) |
+| Equipment purchases (a site's setup and upgrades, `D1200_sites`) | `supply` sub-state, ledger | PL-M3b | not a source: recorded as a purchase, not as an import with a route (Reece's decision 2) |
 | Site output and capacity, last month | `supply` sub-state | PL-M3b | site heat: volume term |
 | Route method `heat` (1-5) | `routes.yaml` | PL-M0b, PL-M3c | route heat: standing and volume terms |
 | Route stored risk (`last_risk_bp`, 0-10,000) | `logistics` sub-state | PL-M3c | route heat: volume term; still not read by any seizure draw (question 10) |
@@ -27,6 +28,7 @@ Every value a merged brief or file marks "stored for PL-M5", "heat scales it fro
 | Pay above the market rate (a lead policy) | `recruitment` sub-state | PL-M1b ("overpaying raises nothing else until heat exists") | the member's heat: conspicuous spending |
 | Lobbying sit-downs ("personal heat is PL-M5's to add") | `council` sub-state | PL-M6 | the leader's heat: personal attention |
 | Held, claimed and contested plazas; tax level; local loyalty | `territory` sub-state | PL-M3a | heat of the members working the plaza (question 4) |
+| Members' and plazas' exposure (what a member can name) | derived, `structure.py` | PL-M2, PL-M3a (ADR PL-0013) | unchanged, not heat: kept for PL-M5b's informants (Reece's decision 1) |
 | `pressure` in the control target | `territory.py` | PL-M3a ("PL-M5's heat ... add their terms later") | plus a heat term by the plaza's band |
 | `CouncilHeat` hook (`t_heat`, 0) | `council.py` | PL-M6 | reads the organisation's band |
 | Informant risk (hidden trait) | `Person.hidden` | PL-M1a, PL-M1b ("PL-M5's agency reads it") | drifts up under high personal heat; the agency's reading is PL-M5b's |
@@ -118,6 +120,7 @@ Every new data file, comment, prompt, test name and screen string is under the g
     - Hidden values: the full API dump covers the new endpoints, and no response, Explain, KPI or log line carries an exact heat value (the dump test checks each record's and the organisation's true value in basis points and in points against every number served).
     - Content: the guard passes on every new file and string.
     - Turn time: `make check-timing` (year 30 under 500 ms) passes alone; the 360-month reading recorded beside PL-M6's.
+    - The 30-year heat reading (Reece's decision 3): organisation heat by year, seeds 1-3, for a cautious and an aggressive reference strategy, recorded in Decisions made.
     - Golden seeds 1-3 and the state cache re-recorded once, because the heat sub-state joins the state and heat feeds confidence, control and informant risk. Before re-recording: on seeds 1-3 for 120 months with every feed set to zero and no seizure effect, every other sub-state and every ledger balance is identical to `main`'s. The reason goes in `CHANGELOG.md`.
 
 ## Acceptance criteria
@@ -138,7 +141,15 @@ Every new data file, comment, prompt, test name and screen string is under the g
 
 Start a game and open Heat: the organisation is low, the start field and the start route carry a little. Continue a year: site and route heat rise with output and flow; open Explain on each and read the shares. Open a small methamphetamine lab and watch its band climb faster than the field's. Set a plaza's tax to heavy and watch the heat of the members working it rise. Launder above plausible and see the fronts' share appear in the organisation's Explain. Pay the leader a large sum and see the leader's heat rise. When a named shipment is seized, see the route's heat jump, the press rise and control and loyalty fall in held plazas on the path. Let the organisation run hot and see the council's heat line and the control Explain's heat line move. Then go quiet (close the lab, lower the loads) and watch heat fall slowly. Read the `heat` section of `balance.yaml` as the milestone's data review (PL-0008 §6). Close and reopen the save.
 
-## Questions for Reece (each with a proposed default)
+## Reece's decisions (2026-12-05)
+
+All fifteen defaults accepted, with two clarifications:
+
+1. **Question 4 (plaza sources and "plaza exposure").** The heat source is as the default reads it: holding, claiming and contesting a plaza, a heavy tax level and low local loyalty, falling on the members working the plaza. ADR PL-0013's exposure is **not** an alternative reading: it stays the measure of what a member could reveal, for PL-M5b's informants. PL-M5b inherits both: heat (this milestone) and exposure (PL-0013, unchanged).
+2. **Question 9 (tracking).** Precursor and reagent tracking is a site-heat source. Spec §7.4 also says equipment imports are traceable and raise route heat: if PL-M3b records equipment purchases, they become a route-heat source; if not, a follow-up. *Finding:* PL-M3b records a site's setup and upgrades as a purchase (`D1200_sites`, the site's book value), not as an import: an equipment tier carries no source region, supplier or route, so no purchase can be tied to a route. It is skipped and listed as a follow-up.
+3. **A 30-year reading.** Decisions made records organisation heat by year over 30 years on seeds 1-3 for a cautious and an aggressive strategy, to check that heat bites by the third year (spec §18).
+
+## Questions for Reece (as asked; answered above)
 
 1. **Scale and bands.** *Default:* values held in basis points 0-10,000 (PL-M3a's control scale), shown only as five bands: **low** (0-19), **raised** (20-39), **high** (40-59), **severe** (60-79), **extreme** (80-100), with a trend (rising, steady, falling). *Alternative:* three bands (cool, warm, hot).
 2. **Explain without exact values, and feeds that keep Explain exact.** PL-0005 hides exact values, yet Explain must list contributions, and the council's and control's Explain must sum to the values shown. *Default:* (a) each record keeps its value split by source, every part decaying at the record's rate, so Explain shows each source's share of the present heat in 5% steps, never points; (b) the council term and the control pressure read the **band** (a fixed number of points per band), so their Explain stays exact and reveals only the band; (c) informant drift, which nothing shows, reads the exact value. *Alternative:* exact values everywhere (heat stops being hidden), or Explain as a ranked list with no shares.
