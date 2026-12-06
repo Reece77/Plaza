@@ -85,4 +85,17 @@ Approved as written: all six defaults accepted.
 
 ## Decisions made
 
-(Filled in as the session works.)
+1. **Part 1's shape.** `player_person(state)` lives in `structure.py` beside `root_leader`; `actions.player_id` calls it. Council helpers that took only a `Council` now take the player's person as an argument (`leader_id_of`, `is_player_holder`, `council_body`, `mean_confidence`), and `council_leader(state)` reads the council's leader from a state. `LEADER_ID` remains only in `members.py` (the founding leader at New game) and in `player_person`'s fallback.
+2. **Where the defect showed.** In leader standing the council stores its leader, so a successor already led correctly. The founder's id surfaced once the successor was deposed: `depose` seated the captured founder as the home plaza's holder, the player's view, seat, vote and challenge then pointed at that ghost, and the successor was no holder at all. `test_after_a_capture_the_successor_deposed_plays_on_as_holder` and the new property test fail against `main`'s behaviour (checked by patching `player_person` to return 1); the view and split tests guard the rule and pass either way, because `main` happened to read the right person there. Splits only arise in leader standing, where the player is the leader, so the split change is consistency, not a live defect.
+3. **The player convicted as a deposed holder (question 1).** `cases._capture` passes `player_person`, the person actually in custody. When that person is not the council's leader, `player_lost` ends their employment, drops their holder seat and ends the game with `player_captured` (`Council.game_over`, 15 characters, within the column's 20; no migration). `leader_lost` refuses a person who is neither the leader nor the player.
+4. **Expulsion (follow-up c).** `"expelled"` joined `council.LOSS_REASONS`. The test sets the worker's last-phase plaza (`Council.work`) directly and a suspicion, so the expulsion is legal, and fails with `main`'s reasons.
+5. **An inherited flake: `test_recruitment_invariants`.** Twice in this session it failed with `GameOverError`: a no-promotion game whose leader is captured with no successor (PL-M5b decision 14), then the next month's action refused. Both examples fail identically on `main` (`c22e8cf`):
+
+    | Example (seed, turns, policy, zone, factor) | `main` | Branch before the fix | Branch after |
+    | --- | --- | --- | --- |
+    | 854, 227, lag 9,000, transit corridor, 197 | GameOverError | GameOverError | pass |
+    | 242, 242, match 10,000, producing region, 138 | GameOverError | GameOverError | pass |
+
+    The fixture was at fault (TST rule 5 by analogy): the loop now stops when the game ends, as PL-M5b did for `test_members.py`. The final check is not dropped: a running game's player's person is a member, and an ended game must have ended by capture with no successor. Every per-month invariant is unchanged. The cause (a no-action game captured) stays PL-M10's follow-up (d).
+6. **Golden and state cache.** Unchanged and not re-recorded: `make check` passed with both byte-identical (no golden or cached game reaches a capture or an expulsion).
+7. **Part 1's readings.** `make check` passed locally (year-30 timing gate: mean 104 ms, max 114 ms); `make e2e` 13 of 13.
