@@ -26,7 +26,7 @@ from simcore.org.seats import score_effect, weighted_score
 from simcore.state import CoreState
 
 from plaza.sim.data_models import GameData
-from plaza.sim.members import Members
+from plaza.sim.members import LEADER_ID, Members
 from plaza.sim.org_data import OrgBalance
 from plaza.sim.state import PLAYER_ORG_ID, CellLevels
 
@@ -48,6 +48,14 @@ def root_leader(state: CoreState, entity_id: int = PLAYER_ORG_ID) -> int | None:
     members = state.sub(Members)
     on_books = set(members.active_ids(entity_id))
     return next((p.id for p in members.people if p.is_founder and p.id in on_books), None)
+
+
+def player_person(state: CoreState) -> int:
+    """The person the player plays (PL-M5c): the chart's root, who after a capture and
+    succession is the successor (PL-M5b's `repoint_root`), else the founding leader's id for a
+    game whose root has left. Read this, never `LEADER_ID`, wherever "the player" is meant."""
+    root = root_leader(state)
+    return LEADER_ID if root is None else root
 
 
 def org_view(state: CoreState, entity_id: int = PLAYER_ORG_ID) -> OrgView:

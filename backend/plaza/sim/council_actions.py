@@ -45,8 +45,9 @@ from plaza.sim.council import (
 from plaza.sim.council_state import HOLDER, LEADER, Council, FormerHolder, PlazaHolder
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import CouncilRuleError, MotionNotFoundError, PlazaNotFoundError
-from plaza.sim.members import LEADER_ID, Members
+from plaza.sim.members import Members
 from plaza.sim.state import PLAYER_ORG_ID
+from plaza.sim.structure import player_person
 from plaza.sim.territory_state import Territory
 
 
@@ -119,7 +120,7 @@ def check_standing(state: CoreState, kind: str, plaza_id: int | None) -> None:
         return
     if kind not in HOLDER_KINDS:
         raise CouncilRuleError("as a plaza holder you act only on your own plaza and recruiting")
-    mine = council.holder(LEADER_ID)
+    mine = council.holder(player_person(state))
     if kind in OWN_PLAZA_KINDS and (mine is None or plaza_id != mine.plaza_id):
         raise CouncilRuleError("as a plaza holder you act only on your own plaza")
 
@@ -156,7 +157,8 @@ def appoint_holder(state: CoreState, action: CouncilAction, data: GameData, _cas
     person = members.person(action.person_id)
     if person is None or action.person_id not in members.active_ids(PLAYER_ORG_ID):
         raise CouncilRuleError("a holder must be an active member")
-    if action.person_id in (LEADER_ID, leader_id_of(council)):
+    player = player_person(state)
+    if action.person_id in (player, leader_id_of(council, player)):
         raise CouncilRuleError("the leader holds plazas directly")
     if not rank_at_least(data, person.level, cb.holder_min_rank):
         raise CouncilRuleError("a holder must be a lieutenant or above")
@@ -294,12 +296,13 @@ def cast_vote(state: CoreState, action: CouncilAction, data: GameData, _cash: in
     if council.standing != HOLDER:
         raise CouncilRuleError("the leader proposes and lobbies; holders vote")
     _open_motion(council, action.motion_id)
-    seat = next((s for s in council.seats_of(action.motion_id) if s.person_id == LEADER_ID), None)
+    player = player_person(state)
+    seat = next((s for s in council.seats_of(action.motion_id) if s.person_id == player), None)
     if seat is None:
         raise CouncilRuleError("you have no seat on this motion")
     motion = council.motion(action.motion_id)
     assert motion is not None
-    if motion.kind == "remove_leader" and motion.subject_id == LEADER_ID:
+    if motion.kind == "remove_leader" and motion.subject_id == player:
         raise CouncilRuleError("you are the challenger: your vote is yes")
     council = council.put_seat(replace(seat, fixed=1 if action.yes else 0))
     return state.with_sub(council), (), ()

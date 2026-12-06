@@ -515,10 +515,13 @@ def _release(m: _Month) -> None:
 def _capture(m: _Month) -> None:
     """Conviction of the leader in custody: PL-M6's succession, and the chart's root moves."""
     from plaza.sim.council import leader_lost
+    from plaza.sim.structure import player_person
 
     enf = m.state.sub(Enforcement)
     m.state = m.state.with_sub(replace(enf, custody_case=None, custody_since=-1))
-    state, logs = leader_lost(m.state, m.data, "capture")
+    # PL-M5c: the person held is the chart's root (the player), who after a deposition is a
+    # holder, not the council's leader
+    state, logs = leader_lost(m.state, m.data, "capture", player_person(m.state))
     m.state = repoint_root(state)
     m.logs += logs
 
@@ -528,7 +531,7 @@ def repoint_root(state: CoreState) -> CoreState:
     moves), leaving any unit they led or belonged to (PL-M6 left this to PL-M5)."""
     from simcore.org.models import OrgState
 
-    from plaza.sim.council import leader_id_of
+    from plaza.sim.council import council_leader
     from plaza.sim.council_state import Council
     from plaza.sim.state import Organisation
     from plaza.sim.structure import root_leader
@@ -536,7 +539,7 @@ def repoint_root(state: CoreState) -> CoreState:
     council = state.sub(Council)
     if council.game_over:
         return state
-    new = leader_id_of(council)
+    new = council_leader(state)
     if root_leader(state) == new:
         return state
     members = state.sub(Members)

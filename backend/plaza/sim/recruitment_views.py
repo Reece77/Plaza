@@ -22,7 +22,7 @@ from simcore.state import CoreState
 
 from plaza.sim.data_models import GameData
 from plaza.sim.member_views import AttrRangeView, _personality, _range, full_name, zone_label
-from plaza.sim.members import LEADER_ID, Members
+from plaza.sim.members import Members
 from plaza.sim.recruitment import (
     PlazaRecruiting,
     Recruitment,
@@ -262,7 +262,10 @@ def offer_hint(
     if candidate is None or candidate.status != "open":
         raise UnknownCandidateError(f"no open recruit {candidate_id}")
     search = h.search(candidate.search_id)
-    actor = search.actor_id if search is not None and h.is_member(search.actor_id) else LEADER_ID
+    from plaza.sim.structure import player_person
+
+    sponsor = search is not None and h.is_member(search.actor_id)
+    actor = search.actor_id if search is not None and sponsor else player_person(state)
     preview = offer_preview(
         h, PlazaRecruiting(data), candidate, monthly_cents * MONTHS_PER_YEAR, actor
     )

@@ -495,7 +495,9 @@ export function CouncilScreen() {
       </Text>
       {c.game_over && (
         <Alert color="red" mb="md" data-testid="council-game-over">
-          No successor could be found: the organisation has no leader.
+          {c.game_over === 'player_captured'
+            ? 'You were convicted while a plaza holder: your part in the organisation is over.'
+            : 'No successor could be found: the organisation has no leader.'}
         </Alert>
       )}
       {action.error && (
