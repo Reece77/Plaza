@@ -31,6 +31,7 @@ from simcore.people.config import (
 
 from plaza.sim.agency_data import AgencyBalance
 from plaza.sim.books_data import BOOKS_SECTIONS, BooksBalance, FrontTypes
+from plaza.sim.conflict_data import ConflictBalance
 from plaza.sim.council_data import CouncilBalance
 from plaza.sim.heat_data import HeatBalance
 from plaza.sim.logistics_data import LogisticsBalance
@@ -302,6 +303,7 @@ class Balance(_Strict):
     heat: HeatBalance  # PL-M5a: heat at four levels, press, and what reads heat
     agency: AgencyBalance  # PL-M5b: the agency, cases, informants, custody
     rivals: RivalsBalance  # PL-M7a: rival organisations at lower fidelity
+    conflict: ConflictBalance  # PL-M7b: wars, truces and alliances (ADR PL-0010)
 
 
 # --- skills.yaml, personality.yaml, interests.yaml, names.yaml, roles.yaml ---------------

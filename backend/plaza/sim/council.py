@@ -1273,6 +1273,17 @@ def player_lost(state: CoreState, cause: str) -> tuple[CoreState, tuple[LogItem,
 # --- claims against the mandate (decision 11) -----------------------------------------------------
 
 
+def _new_war_plazas(before: CoreState, after: CoreState, counted: set[int]) -> list[int]:
+    """Plazas the player newly attacks in a war, not already counted as its claims."""
+    from plaza.sim.conflict_state import Conflict
+
+    def attacked(state: CoreState) -> set[int]:
+        wars = state.sub(Conflict).active_wars()
+        return {p for w in wars if w.attacker == PLAYER_ORG_ID for p in w.plazas}
+
+    return sorted(attacked(after) - attacked(before) - counted)
+
+
 def count_claims(
     before: CoreState, after: CoreState, data: GameData
 ) -> tuple[CoreState, tuple[LogItem, ...]]:
@@ -1285,6 +1296,7 @@ def count_claims(
         council = after.sub(Council)
     old = {h.plaza_id for h in before.sub(Territory).holds if h.claim}
     new = [h.plaza_id for h in after.sub(Territory).holds if h.claim and h.plaza_id not in old]
+    new += _new_war_plazas(before, after, set(new))  # PL-M7b: a war counts as a claim does
     logs: list[LogItem] = []
     year = year_of(after)
     if council.claims_year != year:
