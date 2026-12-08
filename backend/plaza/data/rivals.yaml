@@ -1,0 +1,99 @@
+# Rival organisations (PL-M7a; spec 12.1; ADR PL-0011 question 2; brief questions 2, 3 and 6).
+# Every organisation and person is generated (ADR PL-0008 section 3): a rival's name fills one
+# of the forms below with a fictional place word or a surname from names.yaml, and the content
+# guard rejects real organisations' names. Every number is a balance-tuned fiction [A].
+# Ids, keys, labels and summaries are labels and carry no tag.
+
+names:
+  places: ["Valle", "Altamira", "Río Claro", "Las Peñas", "Mesa Verde", "Cañada", "Los Robles", "Piedra Negra", "Monte Azul", "Llano Grande", "San Ciro", "Arroyo Seco", "Cerro Viejo", "La Ribera", "Agua Fría", "Palo Alto", "Tres Cruces", "El Mirador"]  # [A] fictional place words
+  forms: ["the {place} network", "Grupo {place}", "the {place} organisation", "Casa {surname}", "the {surname} group"]  # [A] name forms
+  surname_pool: latin_america  # [A] the names.yaml pool for surnames and figures
+
+# Personalities (question 6): an action's weight in its December utility. toll_factor_bp is
+# the toll its plazas charge as a share of logistics.toll_bp; intensity its preferred war
+# intensity and truce_bp how readily it accepts a truce (PL-M7b); toward_player_bp scales its
+# poach and contest weights when the player is the target.
+personalities:
+  - key: expansionist
+    label: Expansionist
+    summary: Takes ground whenever it can.
+    weights: { expand: 1.4, contest: 1.2, ally: 0.4, truce: 0.5, poach: 0.6, inform: 0.3, go_quiet: 0.3, launder: 0.5 }  # [A]
+    toll_factor_bp: 12500  # [A]
+    intensity: open_conflict  # [A]
+    truce_bp: 4000  # [A]
+    toward_player_bp: 10000  # [A]
+  - key: trader
+    label: Trader
+    summary: Prefers business to conflict.
+    weights: { expand: 0.7, contest: 0.4, ally: 1.3, truce: 1.2, poach: 0.5, inform: 0.4, go_quiet: 0.6, launder: 1.3 }  # [A]
+    toll_factor_bp: 15000  # [A]
+    intensity: pressure  # [A]
+    truce_bp: 8000  # [A]
+    toward_player_bp: 8000  # [A]
+  - key: hardline
+    label: Hardline
+    summary: Answers every challenge and seldom backs down.
+    weights: { expand: 1.0, contest: 1.5, ally: 0.3, truce: 0.3, poach: 1.2, inform: 0.4, go_quiet: 0.2, launder: 0.4 }  # [A]
+    toll_factor_bp: 13000  # [A]
+    intensity: all_out  # [A]
+    truce_bp: 2500  # [A]
+    toward_player_bp: 11000  # [A]
+  - key: cautious
+    label: Cautious
+    summary: Keeps a low profile and settles early.
+    weights: { expand: 0.5, contest: 0.3, ally: 0.8, truce: 1.4, poach: 0.4, inform: 0.6, go_quiet: 1.5, launder: 1.0 }  # [A]
+    toll_factor_bp: 10000  # [A]
+    intensity: pressure  # [A]
+    truce_bp: 9000  # [A]
+    toward_player_bp: 7000  # [A]
+  - key: opportunist
+    label: Opportunist
+    summary: Moves on whoever looks weakest.
+    weights: { expand: 0.9, contest: 1.0, ally: 0.6, truce: 0.7, poach: 1.3, inform: 1.2, go_quiet: 0.4, launder: 0.6 }  # [A]
+    toll_factor_bp: 12000  # [A]
+    intensity: open_conflict  # [A]
+    truce_bp: 6000  # [A]
+    toward_player_bp: 10000  # [A]
+  - key: aggrieved
+    label: Aggrieved
+    summary: A crew that split away and holds it against its old organisation.
+    weights: { expand: 0.6, contest: 1.3, ally: 0.3, truce: 0.4, poach: 1.4, inform: 0.8, go_quiet: 0.3, launder: 0.3 }  # [A]
+    toll_factor_bp: 15000  # [A]
+    intensity: open_conflict  # [A]
+    truce_bp: 3000  # [A]
+    toward_player_bp: 16000  # [A]
+splinter_personality: aggrieved  # [A] PL-M6's splinters (brief sub-task 10)
+
+# Size templates (question 2). pools: members by role; security: a role's mean security skill
+# (1-20); capacity: lots a month by product (a product sells only once it unlocks).
+sizes:
+  - key: large
+    label: Large
+    plazas: 4  # [A]
+    pools: { producer: 50, courier: 25, distributor: 15, enforcer: 20, lookout: 10 }  # [A] 120 members
+    security: { enforcer: 13.0, lookout: 10.0 }  # [A]
+    capacity: { cannabis: 3600, methamphetamine: 500, fentanyl: 60 }  # [A]
+    lieutenants: 4  # [A]
+    routes: 2  # [A]
+    dirty_cents: 150000000  # [A] $1.5M
+    clean_cents: 50000000  # [A] $500,000
+  - key: medium
+    label: Medium
+    plazas: 2  # [A]
+    pools: { producer: 18, courier: 10, distributor: 6, enforcer: 8, lookout: 3 }  # [A] 45 members
+    security: { enforcer: 12.0, lookout: 9.0 }  # [A]
+    capacity: { cannabis: 1600, methamphetamine: 250, fentanyl: 30 }  # [A]
+    lieutenants: 3  # [A]
+    routes: 1  # [A]
+    dirty_cents: 50000000  # [A] $500,000
+    clean_cents: 10000000  # [A] $100,000
+  - key: small
+    label: Small
+    plazas: 1  # [A]
+    pools: { producer: 6, courier: 3, distributor: 2, enforcer: 3, lookout: 1 }  # [A] 15 members
+    security: { enforcer: 11.0, lookout: 9.0 }  # [A]
+    capacity: { cannabis: 600, methamphetamine: 100 }  # [A]
+    lieutenants: 2  # [A]
+    routes: 1  # [A]
+    dirty_cents: 15000000  # [A] $150,000
+    clean_cents: 0  # [A]

@@ -50,6 +50,8 @@ from plaza.sim.recruit_data import (
     PayBalance,
     RegionsBalance,
 )
+from plaza.sim.rivals_data import ACTIONS as RIVAL_ACTIONS
+from plaza.sim.rivals_data import INTENSITIES, RivalsBalance, RivalsFile
 from plaza.sim.supply_data import (
     SUPPLY_SECTIONS,
     EquipmentTiers,
@@ -299,6 +301,7 @@ class Balance(_Strict):
     council: CouncilBalance  # PL-M6: holders, confidence, tribute, votes, deposition
     heat: HeatBalance  # PL-M5a: heat at four levels, press, and what reads heat
     agency: AgencyBalance  # PL-M5b: the agency, cases, informants, custody
+    rivals: RivalsBalance  # PL-M7a: rival organisations at lower fidelity
 
 
 # --- skills.yaml, personality.yaml, interests.yaml, names.yaml, roles.yaml ---------------
@@ -460,6 +463,7 @@ SECTIONS: Final = (
     ("seats", Seats),  # PL-M2: the four seats
     *SUPPLY_SECTIONS,  # PL-M3b: the supply graph (plaza.sim.supply_data)
     *BOOKS_SECTIONS,  # PL-M4: the front types (plaza.sim.books_data)
+    ("rivals", RivalsFile),  # PL-M7a: rival names, personalities and sizes
 )
 
 
@@ -565,6 +569,10 @@ class GameData:
     @property
     def front_types(self) -> FrontTypes:  # PL-M4
         return self._set.section("front_types", FrontTypes)
+
+    @property
+    def rivals(self) -> RivalsFile:  # PL-M7a
+        return self._set.section("rivals", RivalsFile)
 
     @property
     def people(self) -> PeopleTables:
@@ -679,6 +687,7 @@ def check_consistency(data: GameData) -> None:
     problems += _council_problems(data)  # PL-M6
     problems += _heat_problems(data)  # PL-M5a
     problems += _agency_problems(data)  # PL-M5b
+    problems += _rivals_problems(data)  # PL-M7a
     if sorted(bal.reveal.strength) != sorted(REVEAL_ACTIONS):  # also checked by sim-core
         problems.append("reveal.strength must define every knowledge action")
     if problems:
@@ -985,6 +994,75 @@ def _agency_problems(data: GameData) -> list[str]:
     problems += [
         f"accounts.yaml: the agency's account {code} is not declared"
         for code in AGENCY_ACCOUNTS
+        if code not in declared
+    ]
+    return problems
+
+
+RIVALS_ACCOUNTS: Final = ("D4200_tolls_received",)  # PL-M7a
+
+
+def _rivals_problems(data: GameData) -> list[str]:
+    """PL-M7a's checks across sections: sizes, roles, products, difficulties, the violence
+    series and the tolls account all exist, and the map has room for every rival's home."""
+    bal, defs = data.balance.rivals, data.rivals
+    problems: list[str] = []
+    sizes = {s.key for s in defs.sizes}
+    problems += [
+        f"rivals.generation.sizes: unknown size {k!r}"
+        for k in bal.generation.sizes
+        if k not in sizes
+    ]
+    roles = {r.key for r in data.roles.roles if not r.leader_only}
+    products = {p.key for p in data.products.products}
+    for size in defs.sizes:
+        problems += [
+            f"rivals.sizes.{size.key}: unknown role {k!r}"
+            for k in (*size.pools, *size.security)
+            if k not in roles
+        ]
+        problems += [
+            f"rivals.sizes.{size.key}: unknown product {k!r}"
+            for k in size.capacity
+            if k not in products
+        ]
+        if size.plazas > len(data.plazas.plazas):
+            problems.append(f"rivals.sizes.{size.key}: more plazas than the map holds")
+    problems += [
+        f"rivals.flows.cost_bp: unknown product {k!r}"
+        for k in bal.flows.cost_bp
+        if k not in products
+    ]
+    problems += [
+        f"rivals.flows.cost_bp: no cost for {k!r}"
+        for k in sorted(products - set(bal.flows.cost_bp))
+    ]
+    problems += [
+        f"rivals.personalities.{p.key}: unknown intensity {p.intensity!r}"
+        for p in defs.personalities
+        if p.intensity not in INTENSITIES
+    ]
+    if defs.names.surname_pool not in data.names.names:
+        problems.append(
+            f"rivals.names.surname_pool {defs.names.surname_pool!r} is not in names.yaml"
+        )
+    ids = {d.id for d in data.scenarios.difficulties}
+    have = set(bal.ai.difficulty)
+    problems += [f"rivals.ai.difficulty: no value for {k!r}" for k in sorted(ids - have)]
+    problems += [f"rivals.ai.difficulty: unknown difficulty {k!r}" for k in sorted(have - ids)]
+    problems += [
+        f"rivals.ai.cooldown_months: unknown action {k!r}"
+        for k in bal.ai.cooldown_months
+        if k not in RIVAL_ACTIONS
+    ]
+    if bal.ai.violence_shock not in {s.id for s in data.policy_shocks.shocks}:
+        problems.append(f"rivals.ai.violence_shock: no shock {bal.ai.violence_shock!r}")
+    if list(bal.strength_bands) != sorted(set(bal.strength_bands)):
+        problems.append("rivals.strength_bands must rise")
+    declared = {a.code for a in data.accounts.accounts}
+    problems += [
+        f"accounts.yaml: the rivals' account {code} is not declared"
+        for code in RIVALS_ACCOUNTS
         if code not in declared
     ]
     return problems

@@ -651,3 +651,90 @@ agency:
   effects:
     max_share_bp: 5000 # one asset seizure takes at most half
     max_arrests: 5 # one action arrests at most five members
+
+# --- PL-M7a: rival organisations (spec 12.1-12.2; ADR PL-0011 question 2; brief questions 2-12) --
+# Five rivals at lower fidelity: pools, holdings, flows and a December utility AI. Definitions
+# (names, personalities, sizes) live in rivals.yaml. Every value is a balance-tuned fiction and
+# a placeholder until PL-M10 (A). Basis points are of 10,000. Reece accepted the brief's
+# defaults on 2026-12-08.
+rivals:
+  enabled: true # false only for the equivalence test and focused tests: no rival is generated
+  generation:
+    sizes: [large, medium, medium, small, small] # one rival each, by org index (question 2)
+    first_id: 100 # rival organisation ids are 100-104 (the player is 1, unaligned 0)
+    home_min_distance: 2 # a rival's home lies at least two edges from the start plaza
+    start_control_bp: 6500 # control in each held plaza at New game
+    start_loyalty_bp: 5000 # local loyalty in each held plaza
+    start_morale: 60.0 # pool morale, 0-100
+    start_confidence: 60.0 # each council figure's confidence in its leader, 0-100
+    default_security: 8.0 # mean security skill (1-20) of a role the size template leaves out
+  flows: # a rival's month (question 4)
+    output_noise_sd_bp: 1000 # sd of each product's output, 10% of capacity
+    cost_bp: { cannabis: 4000, methamphetamine: 3500, fentanyl: 3000 } # supply and haul per lot, of the reference price
+    quality_bp: 5000 # its lots sell at mid quality
+    pay_cents: 60000 # $600 a member a month, about the player's member rate
+    toll_value_bp: 5000 # half its cargo's value passes tolled plazas
+    launder_floor_cents: 20000000 # keeps $200,000 of dirty cash back
+    launder_share_bp: 800 # launders 8% of the dirty cash above the floor a month
+    launder_leakage_bp: 2500 # a quarter lost on the way, like a weak front
+    grow_months_cash: 6 # grows its pools once it holds six months of costs
+    grow_bp: 200 # by 2% a month
+    attrition_bp: 300 # loses 3% of members a month at morale 0, scaled down to none at 50
+    target_members_per_plaza: 30 # its staffing stops growing at 30 members a plaza
+    morale_drift_bp: 2000 # morale closes 20% of the gap a month
+    morale_paid: 65.0 # the morale target when it pays in full
+    morale_short: 25.0 # the target when cash runs out
+  holdings: # its plazas, through sim-core's AreaRule (question 5)
+    spread: 1.5 # sd of the monthly quality draw
+    members_full: 25 # members per plaza for a full quality share
+    base_bp: 4000 # the control target before quality and pressure
+    quality_span_bp: 4000 # added at quality 1
+    drift_bp: 1500 # control closes 15% of the gap a month
+    loyalty_target_bp: 5500
+    loyalty_drift_bp: 1000
+    pressure_bp: [0, 300, 600, 1000] # on an adjacent player plaza's control target, by strength band weak, fair, strong, dominant
+  heat: # its own heat, 0-10,000 (question 8)
+    per_1000_lots_bp: 40 # a month per 1,000 lots shipped
+    per_plaza_bp: 30 # a month per plaza held
+    quiet_decay_bp: 500 # extra decay a month while it goes quiet
+  council: # its council of figures (question 7; PT ADR PT-0007 at lower fidelity)
+    drift_bp: 2000 # confidence closes 20% of the gap a month
+    earnings_span: 10.0 # confidence points at a month's profit as large as its costs
+    losses_per_member: 0.5 # points lost per member lost this year
+    split_line: 35.0 # in December, mean confidence below 35 may split it
+    split_bp: 3000 # 30% at confidence 0, scaled to none at the line
+    vote_sd: 0.5 # each ballot's noise, as the player's council
+    vote_confidence_weight: 1.0 # ballot utility at confidence 100 (minus at 0)
+    action_utility: 0.2 # a commitment's own term in each ballot
+  ai: # the December utility AI (question 6)
+    noise_sd: 0.15 # sd of each action's utility noise
+    second_action_min: 1.0 # a second action runs only when its utility reaches 1.0
+    cooldown_months: { expand: 12, poach: 12, inform: 24, go_quiet: 12, launder: 12 }
+    expand_cash_months: 6 # expands only with six months of costs in cash
+    expand_need: 1.0 # need for ground when it can afford it
+    poach_need: 0.6 # need for people when short of its staffing target
+    inform_need: 0.5 # need to hurt a stronger neighbour through the agency
+    quiet_line_bp: 5000 # going quiet is needed above heat 50
+    launder_cash_months: 12 # laundering is needed above 12 months of costs in dirty cash
+    launder_need: 0.8
+    difficulty: { lieutenant: 0.75, boss: 1.0, kingpin: 1.3 } # contest, poach and inform weights (question 11)
+    violence_shock: mx_violence_2007_2010 # policy_shocks.yaml: the violence series
+    violence_until_year: 2010
+    violence_contest: 1.25 # contest weight in 2007-2010
+    violence_split: 1.5 # December split chance in 2007-2010
+  poach: # rivals approach the player's members (question 9)
+    per_year: 2 # approaches one poach action makes
+    base_bp: 1500 # the answer's base chance before loyalty, pay and morale
+    cap_bp: 4000 # never above 40%
+    contacts_intel_bp: 500 # agency intel on the player a defector carries, times exposure / 100
+    market_pull_bp: 300 # the lateral market's pull rises 3% per rival recruiting
+  quiet:
+    months: 6
+    output_bp: 6000 # keeps 60% of output while quiet
+  inform:
+    intel_bp: 1500 # agency intel an informing rival adds on its target, 15 points
+  launder:
+    months: 12
+    share_bp: 2500 # launders 25% of the dirty cash above the floor a month while it lasts
+  strength_bands: [30, 80, 150] # members at which a rival reads fair, strong, dominant
+  news_kept: 60 # World news items kept

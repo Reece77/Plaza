@@ -4,7 +4,9 @@
 #
 # The list names vocabulary that only appears in procedural or graphic text; it never lists
 # real reagents, equipment for a real process, or real people (that would itself break
-# PL-0008 sections 2 and 3). The real-name check belongs to the LLM validator (PL-M8).
+# PL-0008 sections 2 and 3). The real-name check belongs to the LLM validator (PL-M8). The one
+# exception is section 3's real-organisation rule (PL-M7a): real criminal organisations' names
+# and their common short forms, so that no generated rival, data file or draft carries one.
 #
 # A line that must keep a matched word for a reason the rules did not foresee carries
 # `content-rules-allow: <rule id> <why>` on the same line; every such marker is reviewed.
@@ -30,3 +32,5 @@ rules:
   - { id: graphic-violence, clause: "4", pattern: '\b(behead\w*|decapitat\w*|dismember\w*|mutilat\w*|disembowel\w*|gory|gore|blood-?soaked|bloodied|bled out)\b', reason: "a depicted scene of violence" }
   # --- section 4: no harm to children ---
   - { id: harm-to-children, clause: "4", pattern: '\bchild (soldiers?|labou?r|couriers?)\b|\bunderage\b|(?<!no )\b(kill\w*|shoot\w*|shot|hurt\w*|harm\w*|recruit\w*|abduct\w*)\b[^.]{0,20}\b(child|children|minors?|kids?)\b|\b(child|children|minors?|kids?)\b[^.]{0,30}\b(were|was|are|is|been) (killed|shot|hurt|harmed|recruited|abducted)\b', reason: "no harm to children" }
+  # --- section 3: no real organisations (PL-M7a; new terms for Reece's review) ---
+  - { id: real-organisation, clause: "3", pattern: '\b(sinaloa|gulf|golfo|ju[aá]rez|tijuana|jalisco|milenio)\s+cartel\b|\bc[aá]rtel (de|del) (sinaloa|golfo|ju[aá]rez|tijuana|jalisco|milenio)\b|\bsinaloa federation\b|\blos zetas\b|\bfamilia michoacana\b|\bcaballeros templarios\b|\bknights templar\b|\bcjng\b|\bnueva generaci[oó]n\b|\bbeltr[aá]n[- ]leyva\b|\barellano[- ]f[eé]lix\b|\bcarrillo[- ]fuentes\b|\bgente nueva\b|\bbarrio azteca\b|\bguerreros unidos\b|\blos chapitos\b|\blos rojos\b', reason: "every organisation is generated; no real organisation's name" }
