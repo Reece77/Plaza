@@ -177,7 +177,12 @@ def test_the_target_table_is_seeded(cased: CoreState, data: GameData) -> None:
     assert one == two and one
     other = target_table(cased, data, agency_gen(rng_factory(99), cased.turn, 1, 2008))
     assert [r.utility_bp for r in one] != [r.utility_bp for r in other]
-    assert case_capacity(cased, data) >= 1
+    # the year's budget carries at least one case; open cases (rivals' too, PL-M7a) use it
+    enf = cased.sub(Enforcement)
+    none_open = cased.with_sub(replace(enf, cases=tuple(c for c in enf.cases if not c.open)))
+    carried = case_capacity(none_open, data)
+    assert carried >= 1
+    assert case_capacity(cased, data) == max(0, carried - len(enf.open_cases()))
 
 
 def test_the_agency_month_is_deterministic(fresh: CoreState, data: GameData) -> None:
