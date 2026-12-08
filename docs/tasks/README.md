@@ -17,3 +17,4 @@ One brief per milestone, in roadmap order (`docs/roadmap.md`). The session named
 | [PL-M6-council.md](PL-M6-council.md) | PL-M6, the council | merged (`pl-m6-done`) |
 | [PL-M5a-heat.md](PL-M5a-heat.md) | PL-M5a, heat | merged (`pl-m5a-done`) |
 | [PL-M5b-agency-and-cases.md](PL-M5b-agency-and-cases.md) | PL-M5b, the agency and cases | merged (`pl-m5b-done`) |
+| [PL-M5c-playtest-readiness.md](PL-M5c-playtest-readiness.md) | PL-M5c, playtest readiness | in progress |

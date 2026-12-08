@@ -25,6 +25,7 @@ from plaza.sim.council import (
     HOLDER_PURSE,
     HOLDERS_SHARE,
     NO_HEAT,
+    PLAYER_CAPTURED,
     CouncilKpis,
     choose_challenger,
     council_month,
@@ -58,6 +59,7 @@ from plaza.sim.council_state import (
     Council,
     HolderMonth,
     PlazaHolder,
+    WorkPlaza,
 )
 from plaza.sim.council_views import (
     council_view,
@@ -614,3 +616,139 @@ def test_no_stored_term_is_a_negative_zero(data: GameData) -> None:
         step(0.0, -5.0, cb),
     ):
         assert value == 0.0 and math.copysign(1.0, value) == 1.0
+
+
+# --- PL-M5c: the player's person after a capture, and expulsions -------------------------------
+
+
+def _captured(data: GameData, holders: int = 3) -> tuple[Game, int, list[int]]:
+    """A council game whose founding leader was convicted (PL-M5b's `_capture`): the council
+    chose a successor from the seated holders and the chart's root moved to them."""
+    from plaza.sim.cases import repoint_root
+    from plaza.sim.structure import player_person
+
+    game, people = council_game(data, holders=holders)
+    state, _ = leader_lost(game.state, data, "capture", player_person(game.state))
+    game.state = repoint_root(state)
+    successor = game.state.sub(Council).leader_id
+    assert successor in people and player_person(game.state) == successor
+    return game, successor, [p for p in people if p != successor]
+
+
+def test_after_a_capture_the_council_view_reads_the_successor(data: GameData) -> None:
+    game, successor, others = _captured(data)
+    view = council_view(game.state, data)
+    assert view.standing == LEADER and view.leader_id == successor
+    eligible = {c.id for c in view.eligible_holders}
+    assert successor not in eligible and LEADER_ID not in eligible
+    assert all(not m.is_player for m in view.members)
+    # The successor leads: they may not hold a plaza, and they propose and lobby.
+    free = next(p.id for p in view.appointable_plazas) if view.appointable_plazas else None
+    if free is not None:
+        with pytest.raises(CouncilRuleError, match="leader"):
+            act(game, AppointHolder(free, successor))
+    with pytest.raises(CouncilRuleError):
+        check_standing(game.state, "cast_vote", None)
+    for pid in others:
+        assert explain_confidence(game.state, data, pid).lines
+
+
+def test_after_a_capture_the_successor_deposed_plays_on_as_holder(data: GameData) -> None:
+    """PL-M5b follow-up (a): on `main` the founding leader's ended id was seated at home."""
+    game, successor, (a, b) = _captured(data)
+    _low(game, {a: 10.0, b: 5.0}, months_low=0)
+    ch = _challenge(game, b)
+    game.state, _, _ = depose(game.state, data, ch)
+    council = game.state.sub(Council)
+    assert (council.standing, council.leader_id) == (HOLDER, b)
+    mine = council.holder(successor)
+    assert mine is not None and mine.plaza_id == HOME and mine.seated
+    assert council.holder(LEADER_ID) is None
+    view = council_view(game.state, data)
+    assert [m.person_id for m in view.members if m.is_player] == [successor]
+    check_standing(game.state, "set_tax_level", HOME)
+    with pytest.raises(CouncilRuleError):
+        check_standing(game.state, "set_tax_level", ch.plaza_id)
+    # In holder standing the player, seated, is the challenger.
+    picked = choose_challenger(game.state, game.state.sub(Council))
+    assert picked is not None and picked.person_id == successor
+    # The player has a seat on the December motions and casts their own vote.
+    to_turn(game, MEETING_TURN)
+    council = game.state.sub(Council)
+    tribute = council.open_motions()[-2]
+    assert any(s.person_id == successor for s in council.seats_of(tribute.id))
+    act(game, CastVote(tribute.id, False))
+    seat = next(s for s in game.state.sub(Council).seats_of(tribute.id) if s.person_id == successor)
+    assert seat.fixed == 0
+
+
+def test_after_a_capture_a_split_never_takes_the_player(data: GameData) -> None:
+    game, successor, (a, b) = _captured(data)
+    _low(game, {a: 10.0, b: 0.0}, months_low=0)
+    ch = _challenge(game, b)
+    council = game.state.sub(Council)
+    # The successor worked in the challenger's plaza at the last council phase.
+    game.state = game.state.with_sub(
+        replace(council, work=(*council.work, WorkPlaza(successor, ch.plaza_id)))
+    )
+    state, _, _ = split_away(game.state, data, ch)
+    assert successor in state.sub(Members).active_ids(PLAYER_ORG_ID)
+    assert b not in state.sub(Members).active_ids(PLAYER_ORG_ID)
+
+
+def test_the_player_convicted_as_a_deposed_holder_ends_the_game(data: GameData) -> None:
+    """Reece's decision (PL-M5c question 1): the council's leader stays; the game ends."""
+    game, (a, b) = council_game(data)
+    _low(game, {a: 10.0, b: 5.0}, months_low=0)
+    ch = _challenge(game, b)
+    game.state, _, _ = depose(game.state, data, ch)
+    state, logs = leader_lost(game.state, data, "capture", LEADER_ID)
+    council = state.sub(Council)
+    assert council.game_over == PLAYER_CAPTURED and state.meta.status == GAME_OVER
+    assert council.leader_id == b and council.holder(LEADER_ID) is None
+    active = state.sub(Members).active_ids(PLAYER_ORG_ID)
+    assert b in active and LEADER_ID not in active
+    assert [i.template for i in logs] == [PLAYER_CAPTURED]
+    with pytest.raises(ValueError):
+        leader_lost(game.state, data, "capture", a)  # neither the leader nor the player
+
+
+def test_an_expulsion_counts_as_a_loss_in_the_holders_plaza(data: GameData) -> None:
+    """PL-M5b follow-up (c)."""
+    from plaza.sim.agency_state import Enforcement, Suspicion
+    from plaza.sim.council import tribute_and_confidence
+    from plaza.sim.enforcement_actions import Expel
+
+    game, (a, _b) = council_game(data)
+    game.advance()  # a council phase: the holders' first month on record
+    plaza = game.state.sub(Council).holder(a).plaza_id  # type: ignore[union-attr]
+    worker = next(
+        pid
+        for pid in game.state.sub(Members).active_ids(PLAYER_ORG_ID)
+        if pid != LEADER_ID and game.state.sub(Council).holder(pid) is None
+    )
+    council = game.state.sub(Council)
+    work = tuple(w for w in council.work if w.person_id != worker)
+    game.state = game.state.with_sub(replace(council, work=(*work, WorkPlaza(worker, plaza))))
+    enf = game.state.sub(Enforcement)
+    game.state = game.state.with_sub(
+        replace(enf, suspicions=(Suspicion(worker, game.state.turn, 2, 3),))
+    )
+    act(game, Expel(worker))
+    state, _ = tribute_and_confidence(game.state, data, NO_HEAT)
+    month = next(
+        m for m in state.sub(Council).months if m.person_id == a and m.turn == game.state.turn
+    )
+    assert month.lost == 1
+
+
+def test_no_council_module_reads_the_founding_leaders_id() -> None:
+    """PL-M5c: council code reads the player's person (`structure.player_person`), never
+    `LEADER_ID`, which names the founding leader even after a capture and succession."""
+    from pathlib import Path
+
+    import plaza.sim
+
+    sim = Path(plaza.sim.__file__).parent
+    for path in sorted(sim.glob("council*.py")):
+        assert "LEADER_ID" not in path.read_text(encoding="utf-8"), path.name
