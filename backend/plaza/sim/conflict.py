@@ -546,8 +546,10 @@ def _side_month(
     else:
         rivals = m.state.sub(Rivals)
         rival = rivals.rival(org)
-        if rival is not None:
-            heat = min(BP, rival.heat_bp + level.heat_bp)
+        if rival is not None:  # the player's roll-up: members' and the leader's heat at weight
+            roll = m.data.balance.heat.organisation
+            added = (level.heat_bp * roll.people_bp + level.leader_heat_bp * roll.leader_bp) // BP
+            heat = min(BP, rival.heat_bp + added)
             heat_added = heat - rival.heat_bp
             m.state = m.state.with_sub(rivals.put(replace(rival, heat_bp=heat)))
     totals = replace(

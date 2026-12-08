@@ -424,3 +424,17 @@ def test_the_war_view_hides_a_rivals_figures(data: GameData) -> None:
 def test_a_unit_count_is_kept(data: GameData) -> None:
     state, _war = at_war(data)
     assert state.sub(OrgState).next_unit_id == 2
+
+
+def test_a_rivals_war_heat_follows_the_players_roll_up(data: GameData) -> None:
+    state, war = at_war(data)
+    before = state.sub(Rivals).rival(war.defender)
+    assert before is not None
+    out = month(state, data, 1)
+    w = out.state.sub(Conflict).war(war.id)
+    assert w is not None
+    level = data.balance.conflict.intensities[w.defender_intensity]
+    roll = data.balance.heat.organisation
+    expected = (level.heat_bp * roll.people_bp + level.leader_heat_bp * roll.leader_bp) // BP
+    assert w.defender_totals.heat_bp == expected
+    assert expected < level.heat_bp  # a rival's whole organisation, not one member

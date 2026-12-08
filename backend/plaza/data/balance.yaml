@@ -787,8 +787,8 @@ conflict: # wars, truces and alliances (PL-M7b; ADR PL-0010; brief questions 12-
     break_threshold_bp: 5000 # the council's yes weight of the weight cast to break an alliance
   agency: # sub-tasks 20 and 22
     stand_down_stage: action # a case at action or later on either side stands both down
-    war_utility_bp: 500 # +5 points on each side's target utility while at war
-    all_out_utility_bp: 1500 # +15 points while all-out
+    war_utility_bp: 250 # +2.5 points on each side's target utility while at war (500 before: rival cases took the case capacity, PL-M5b's loss reading 3/10)
+    all_out_utility_bp: 750 # +7.5 points while all-out (1500 before, as above)
   ai: # a rival's war by rule (sub-task 16)
     contest_need: 1.0 # need to take a weaker neighbour's plaza (0.6 before calibration: 2/10 passive losses by year 6; 1.0: 7/10)
     contest_cash_months: 4 # months of costs in cash before it contests
