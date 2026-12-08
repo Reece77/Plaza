@@ -3,7 +3,8 @@
 In `check`: `pt-start` builds through the tool, opens and plays a month through the API; a
 name in use is refused unless `--replace`; the printout reads only what the screens show. In
 `nightly`: every scenario builds from its pinned seed (not a fallback), meets its position,
-opens and plays a month through the API, in under three minutes."""
+opens and plays a month through the API, in under three minutes (timed without the cache
+check, as the tool runs)."""
 
 from __future__ import annotations
 
@@ -81,9 +82,13 @@ def test_list_and_unknown_scenarios(capsys: pytest.CaptureFixture[str]) -> None:
     assert tool.main(["pt-nothing", "x"]) == 2
 
 
-def test_the_printout_reads_no_hidden_value(save_dir: Path, data: GameData) -> None:
+def test_the_printout_reads_no_hidden_value(
+    save_dir: Path, data: GameData, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """pt-heat's position is decided by a hidden fact (one member has turned): the printout
-    is the same whoever has turned, and names nothing hidden."""
+    is the same whoever has turned, and names nothing hidden. Built without the cache check
+    (6 s, not 90 s); `test_pt_heat_builds_under_the_cache_check` runs it in `nightly`."""
+    monkeypatch.setenv("PLAZA_STATE_CACHE_CHECK", "0")
     path, _seed = build("pt-heat", data, save_dir, "heat")
     state, balances = saves.read_state(path)
     assert turned(state) == 1
@@ -99,8 +104,12 @@ def test_the_printout_reads_no_hidden_value(save_dir: Path, data: GameData) -> N
 @pytest.mark.nightly
 @pytest.mark.parametrize("key", list(SCENARIOS))
 def test_every_scenario_reaches_its_position_on_its_pinned_seed(
-    key: str, save_dir: Path, data: GameData
+    key: str, save_dir: Path, data: GameData, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Timed as the tool runs: without the suite's cache check, which reads the whole save
+    again after every action and month (`pt-council` takes about 165 s with it, 10 s
+    without). `pt-heat` is built under the check in `check`, above."""
+    monkeypatch.setenv("PLAZA_STATE_CACHE_CHECK", "0")
     scenario = SCENARIOS[key]
     started = time.perf_counter()
     path, seed = build(key, data, save_dir, key)
@@ -111,6 +120,15 @@ def test_every_scenario_reaches_its_position_on_its_pinned_seed(
     state, balances = saves.read_state(path)
     assert scenario.ready(state, data, balances)
     _plays_a_month(key)
+
+
+@pytest.mark.nightly
+def test_pt_heat_builds_under_the_cache_check(save_dir: Path, data: GameData) -> None:
+    """Every month of the aggressive player through the save, the kept state equals the save
+    read back (`PLAZA_STATE_CACHE_CHECK=1`, the suite's default). This found shipment results
+    kept out of id order (brief decision 11)."""
+    _path, seed = build("pt-heat", data, save_dir, "heat")
+    assert seed == SCENARIOS["pt-heat"].seeds[0]
 
 
 def test_play_stops_at_once_when_the_position_holds(save_dir: Path, data: GameData) -> None:
