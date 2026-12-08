@@ -100,11 +100,12 @@ def play(make: Callable[[GameData, int], PureGame], seed: int, years: int) -> Re
             break
         state: CoreState = game.state
         enf = state.sub(Enforcement)
+        mine = [c for c in enf.cases if c.kind != "rival"]  # PL-M7a: the player's cases only
         turn = state.turn - 1
         year = _year(turn)
-        if enf.cases and r.first_case is None:
+        if mine and r.first_case is None:
             r.first_case = year
-        for c in enf.cases:
+        for c in mine:
             if c.case.stage_index >= 1 and r.first_investigation is None:
                 r.first_investigation = year
         for item in game.log[-200:]:
@@ -133,6 +134,8 @@ def play(make: Callable[[GameData, int], PureGame], seed: int, years: int) -> Re
             r.org_heat.append(state.sub(Heat).org_bp // 100)
     enf = game.state.sub(Enforcement)
     for c in enf.cases:
+        if c.kind == "rival":  # PL-M7a: rivals' cases are World news, not the player's
+            continue
         name = c.case.outcome or STAGES[c.case.stage_index]
         r.furthest[name] = r.furthest.get(name, 0) + 1
         if _year(c.case.opened_turn) <= YEARS:

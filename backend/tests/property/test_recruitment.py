@@ -85,6 +85,8 @@ def test_recruitment_invariants(
         assert all(e.salary_cents >= 0 for e in members.employments)
         paid = 0
         for entry in result.ledger_entries:
+            if entry.entity_id != PLAYER_ORG_ID:  # PL-M7a: rivals' payroll is their own
+                continue
             if any(ln.account == PAYROLL for ln in entry.lines):
                 assert entry.book == DIRTY and sum(ln.amount for ln in entry.lines) == 0
                 paid += sum(ln.amount for ln in entry.lines if ln.account == PAYROLL)
@@ -102,7 +104,7 @@ def test_recruitment_invariants(
                 if e.end_turn < game.state.turn:
                     assert e.status == "ended"
     members = game.state.sub(Members)
-    if game.state.meta.status == "active":
+    if game.state.meta.status in ("active", "campaign_complete"):  # PL-M7a: a full 360 months
         assert player_person(game.state) in members.active_ids(PLAYER_ORG_ID)
     else:  # the game ended: its leader was captured and nobody could succeed
         assert game.state.sub(Council).game_over == NO_SUCCESSOR

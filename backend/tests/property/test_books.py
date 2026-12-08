@@ -75,15 +75,19 @@ def test_an_unbalanced_entry_is_refused(amount: int) -> None:
         )
 
 
-BRIDGES = tuple(t.bridge for t in DATA.front_types.types)  # PL-M4: one per front type
+BRIDGES = (  # PL-M4: one per front type; PL-M7a: and the rivals' own
+    *(t.bridge for t in DATA.front_types.types),
+    "launder.rival",
+)
 
 
 def test_every_declared_bridge_is_a_laundering_bridge() -> None:
     """Only laundering crosses the books (ADR PL-0003 section 1): one bridge per front type
-    (Reece's decision 2), with the type's leakage."""
+    (Reece's decision 2), with the type's leakage, and the rivals' (PL-M7a)."""
     assert {b.code for b in CHART.bridges} == set(BRIDGES)
     assert all(is_laundering(b.code) for b in CHART.bridges)
     leak = {t.bridge: t.leakage_bp for t in DATA.front_types.types}
+    leak["launder.rival"] = DATA.balance.rivals.flows.launder_leakage_bp  # PL-M7a
     assert all(b.leakage_bp == leak[b.code] for b in CHART.bridges)
 
 

@@ -122,7 +122,9 @@ def test_five_front_types_with_a_bridge_each(data: GameData) -> None:
         assert t.bridge in declared and is_laundering(t.bridge)
         assert declared[t.bridge].leakage_bp == t.leakage_bp
         assert 0 < t.fee_bp + t.leakage_bp < BP and t.ceiling_bp >= BP
-    assert len(declared) == len(types)
+    # PL-M7a: one more, the rivals' own laundering bridge, with its flows' leakage
+    assert set(declared) == {t.bridge for t in types} | {"launder.rival"}
+    assert declared["launder.rival"].leakage_bp == data.balance.rivals.flows.launder_leakage_bp
 
 
 def test_front_types_carry_no_free_text_beyond_a_one_line_description(data: GameData) -> None:

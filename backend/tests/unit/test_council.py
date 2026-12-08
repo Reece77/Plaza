@@ -70,6 +70,7 @@ from plaza.sim.council_views import (
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import CouncilRuleError, MotionNotFoundError, PlazaNotFoundError
 from plaza.sim.members import LEADER_ID, Members
+from plaza.sim.rivals_state import Rivals
 from plaza.sim.state import GAME_OVER, PLAYER_ORG_ID
 from plaza.sim.streams import rng_factory
 from plaza.sim.territory import new_claim
@@ -109,13 +110,18 @@ def plazas_to_hold(data: GameData, count: int) -> list[int]:
 
 
 def hold(state: CoreState, data: GameData, plaza_ids: list[int]) -> CoreState:
-    """The organisation holds these plazas outright (well past a claim)."""
+    """The organisation holds these plazas outright (well past a claim); a rival's holding
+    there is dropped (PL-M7a: the fixture's hold supersedes it)."""
     terr = state.sub(Territory)
+    rivals = state.sub(Rivals)
     for pid in plaza_ids:
         terr = terr.put(
             replace(new_claim(data, pid, state.turn), claim=False, contested=False, control_bp=9000)
         )
-    return state.with_sub(terr)
+        for r in rivals.rivals:
+            if r.holding(pid) is not None:
+                rivals = rivals.put(r.drop_holding(pid))
+    return state.with_sub(terr).with_sub(rivals)
 
 
 def lieutenants(state: CoreState, count: int) -> tuple[CoreState, list[int]]:

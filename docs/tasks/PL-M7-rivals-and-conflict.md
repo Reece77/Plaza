@@ -197,3 +197,36 @@ Start a game and open Rivals: five organisations of different sizes, each with a
 ## Decisions made
 
 1. **Approval.** Reece accepted every default (questions 1-19) on 2026-12-08: PL-M7a then PL-M7b, run in this session in turn. PL-M5c merged first (`51d3e0a`, its council fix included), and `main` was merged into this branch before any code.
+2. **Stream row 41 (`rival_area`) dropped.** The brief names `rival_org` for the holdings' area rules. sim-core's call-site guard allows one literal stream name per call site, and `run_areas` draws `stream(turn, name, rule_index, entity_id)`. So the holdings run on `rival_org` keyed `(area_index, rival_id)`, and a rival's month draws on `rival_org` keyed `(kind, ordinal)`. Kinds are below 100, so the two keys meet only if an ordinal reaches 100. Row 41 was never released, so dropping it renumbers nothing. `org_gen` goes through one helper: generated rivals use keys 0-4 and splinters use 1000 plus the ordinal. Poaching draws on `poach`.
+3. **`AreaRule` subclasses are plain classes.** sim-core's protocol fails mypy against a frozen dataclass.
+4. **Market pull is global.** A rival's pull on a market reads its holdings anywhere, as PL-M1b's player pull does. Rivals' lots sold count for the first market only, `rivals_sold`.
+5. **Splinters convert at the next rivals phase.** A splinter that holds a plaza becomes a rival at the next rivals phase. Until then it is `SPLINTER_HOLDER` on the map.
+6. **Shown strength is a range of plus or minus one band** around the true band, clamped to the scale. Leadership is shown in four words (uncertain, steady, able, formidable), cut at 8, 12 and 16. Relations are shown in five words, cut at -60, -20, 20 and 60.
+7. **Rivals in the agency (sub-task 11).** A rival is a target of kind `rival`, with `base_bp` 3,000 (A). It shares the agency's case capacity with the player. Its cases use surveillance only and are never discovered by the player; their actions and outcomes are World news. A raid arrests members from the rival's largest pool and halves its largest product's capacity. A conviction or plea seizes the share of its cash set by PL-M5b's `conviction_*_bp` and `plea_bp`.
+8. **Informing needs raised heat.** On first runs rivals informed on a passive player six times in seven years (seed 42, producer). Intel reached 9,000 and the game ended in 2013. `inform_target` now reads the target's heat band through `heat.bands`, as it does for the player, and needs band 2 or above (`rivals.inform.min_band: 2`, A). Ties go to the worse relation, then to a rival over the player, then to the lower id.
+9. **Rivals' heat retuned (question 17's rule; my own keys).** At first values, rival cases took the agency's capacity, and PL-M5b's "aggressive loses a site or leader-level member by year 8" fell to 3/10 seeds with rivals on, against 6/10 off.
+
+   | `rivals.heat` key | before | after |
+   | --- | --- | --- |
+   | `per_1000_lots_bp` | 40 | 10 |
+   | `per_plaza_bp` | 30 | 10 |
+   | `quiet_line_bp` | 5,000 | 1,200 |
+
+   A sweep at 20/15 gave 5/10. The quiet line follows the lower heat. At 2,000 no rival went quiet in ten years, because heat peaked at 1,702. At 1,200, rivals went quiet 12 times in five 10-year passive games, against 26 at 1,000.
+
+   PL-M5b reference, 10 years, seeds 1-10, after the change:
+
+   | Target | Rivals off | Rivals on |
+   | --- | --- | --- |
+   | Aggressive investigation by year 5 (at least 6/10) | 10/10 | 7/10 |
+   | Aggressive loses a site or leader-level member by year 8 (at least 6/10) | 6/10 | 6/10 |
+   | Cautious: at most 2 cases | 0 cases | 0 cases |
+
+   Over 10 years on seeds 1-5, a passive player saw 31 rival cases, 5 raids and 1 rival convicted.
+10. **Earlier milestones' tests (integration, no weakening).**
+   - Sub-state, bridge and map-key lists were extended.
+   - Payroll and stake readings filter to the player.
+   - The save's cash identity adds tolls received.
+   - The council's forced-plaza helper clears rival holdings.
+   - The agency reference skips rival cases, which are not the player's.
+   - PL-M5c's recruitment property test assumed the game is `active` at 360 turns. It is now `campaign_complete`, a latent defect a campaign that survives to the end exposes.

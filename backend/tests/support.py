@@ -207,3 +207,15 @@ def agency_disabled(data: GameData) -> GameData:
     sections = dict(data._set._sections)
     sections["balance"] = balance
     return GameData(DataSet(sections))  # type: ignore[arg-type]
+
+
+def rivals_disabled(data: GameData) -> GameData:
+    """The game's data with `rivals.enabled: false` (PL-M7a's equivalence switch: no rival is
+    generated or acts, so every earlier sub-state runs as on `main`)."""
+    from simcore.data import DataSet
+
+    rivals = data.balance.rivals.model_copy(update={"enabled": False})
+    balance = data.balance.model_copy(update={"rivals": rivals})
+    sections = dict(data._set._sections)
+    sections["balance"] = balance
+    return GameData(DataSet(sections))  # type: ignore[arg-type]
