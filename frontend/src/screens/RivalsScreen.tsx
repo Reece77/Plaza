@@ -1,13 +1,21 @@
 // Rivals (spec 17; PL-M7a): every rival organisation with its leader, kind, personality, size
 // and strength as bands, the plazas it holds and claims, its products and its last moves. Each
 // name opens the organisation's page. Bands and ranges come from the API; nothing is computed.
-import { Badge, Stack, Text, Title } from '@mantine/core';
+import { Badge, Button, Group, Stack, Text, Title } from '@mantine/core';
 import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
+import { WarsTable } from '../components/WarsTable';
 import { LoadError, Loading } from '../core/components/ScreenState';
-import { useMap, useRivals, type RivalRow } from '../lib/api';
+import {
+  useAlliances,
+  useConflictAction,
+  useMap,
+  useRivals,
+  useWars,
+  type RivalRow,
+} from '../lib/api';
 import { kindLabel, sizeRank, strengthLabel, strengthRank } from '../lib/rivals';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 
@@ -84,6 +92,9 @@ export function RivalsScreen() {
   const { slug = '' } = useParams();
   const rivals = useRivals(slug);
   const map = useMap(slug);
+  const wars = useWars(slug); // PL-M7b
+  const alliances = useAlliances(slug);
+  const act = useConflictAction(slug);
   const names = useMemo(
     () => new Map((map.data?.plazas ?? []).map((p) => [p.id, p.name] as const)),
     [map.data],
@@ -105,6 +116,47 @@ export function RivalsScreen() {
         range until more is learned of them.
       </Text>
       <DataTable table={table} label="Rival organisations" rowTestId="rival-row" />
+      <Title order={4}>Wars</Title>
+      {(wars.data?.wars.length ?? 0) === 0 ? (
+        <Text size="sm">No war has been fought.</Text>
+      ) : (
+        <WarsTable slug={slug} wars={wars.data?.wars ?? []} label="Wars" />
+      )}
+      <Title order={4}>Alliances</Title>
+      {(alliances.data?.alliances.length ?? 0) === 0 && <Text size="sm">None.</Text>}
+      {alliances.data?.alliances.map((a) => (
+        <Group key={a.id} gap="sm" data-testid="alliance-row">
+          <Text size="sm">
+            {a.a} and {a.b}, since {a.since_label}
+          </Text>
+          {(a.a_id === 1 || a.b_id === 1) &&
+            (a.break_pending ? (
+              <Badge variant="light" color="yellow">
+                Before the council
+              </Badge>
+            ) : (
+              <Button
+                size="compact-xs"
+                variant="subtle"
+                color="red"
+                data-testid="alliance-break"
+                onClick={() => act.mutate({ kind: 'break_alliance', alliance_id: a.id })}
+              >
+                Break
+              </Button>
+            ))}
+        </Group>
+      ))}
+      {act.data?.messages.map((m, i) => (
+        <Text key={i} size="sm" data-testid="conflict-message">
+          {m}
+        </Text>
+      ))}
+      {act.error && (
+        <Text c="red" size="sm">
+          {act.error.message}
+        </Text>
+      )}
     </Stack>
   );
 }
