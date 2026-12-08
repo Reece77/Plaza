@@ -53,10 +53,10 @@ Dec 5, 2026 · drafted by the PL-M5c session from Reece's instructions of 2026-1
 - [x] **(a)** After a capture and succession, the council view, motion seats, votes, deposition, splits and confidence terms read the successor as the player and the council's leader; no council module imports `LEADER_ID`. The new unit tests fail on `main` and pass here. *Met: `test_after_a_capture_the_successor_deposed_plays_on_as_holder` and the property test fail with `main`'s reads (decision 2); the source guard passes.*
 - [x] **(c)** An expelled member counts as a loss in their holder's plaza that month and in the 12-month losses term. The test fails on `main` and passes here. *Met: `test_an_expulsion_counts_as_a_loss_in_the_holders_plaza` (decision 4).*
 - [x] Part 1 merged to `main` before part 2's pull request, with green `check`, `e2e` and `determinism`. *Met: PR #18, `55dcc77` (decision 8).*
-- [x] Each of the five scenarios builds through the real save path with its pinned seed, meets its stop condition, opens and plays a month through the API, and takes under three minutes (nightly reading, local and CI). *Met locally: decision 12's table; CI's reading in decision 13.*
+- [x] Each of the five scenarios builds through the real save path with its pinned seed, meets its stop condition, opens and plays a month through the API, and takes under three minutes (nightly reading, local and CI). *Met: decision 12's table locally; CI's nightly passed (decision 13).*
 - [x] `docs/playtest.md` lists the five saves and the launcher steps. *Met, linked from the root README and `docs/README.md`.*
 - [x] No `balance.yaml` value changes (`git diff main -- backend/plaza/data/balance.yaml` empty). Golden and state cache unchanged, or re-recorded once with a CHANGELOG line naming the fix. *Met: both unchanged through both parts, not re-recorded.*
-- [ ] `make check` and `make e2e` pass; CI's `check`, `e2e` and `determinism` are green on the branch.
+- [x] `make check` and `make e2e` pass; CI's `check`, `e2e` and `determinism` are green on the branch. *Met: locally (year-30 gate max 136 ms; e2e 13 of 13) and on PR #19.*
 - [ ] Merged through a pull request with a merge commit ending `Milestone-Tag: pl-m5c-done`.
 
 ## Manual check (Reece)
@@ -126,7 +126,7 @@ Approved as written: all six defaults accepted.
     | `pt-captured` | 5 | turn 90, July 2013: the leader held, a lieutenant to succeed | 9.5 s |
 
     **The cache check and the time budget.** The suite runs with `PLAZA_STATE_CACHE_CHECK=1`, which reads the whole save again after every action and month: `pt-council` then took about 165 s alone and over 180 s in a full run. The three-minute budget is the tool's, so the nightly test times each build with the check off. `pt-heat` is also built under the check, in `nightly` (90 s), since that is the build that found decision 11's defect. In `check`, the practice tests take 9 s: `pt-start` through the tool and the API, the refusal of a name in use, and `pt-heat`'s printout without the check.
-13. **CI.** (Filled in from the pull request's runs.)
+13. **CI** (PR #19 at `cb2dc1d`): `check`, `e2e`, `golden` and `changed` green. The nightly dispatched on the branch (run 47980115516) passed all 18 nightly tests, including the five pinned-seed builds under the 180 s budget and `pt-heat` under the cache check. Its turn-time reading was mean 149 ms, p95 323 ms, max 1,004 ms on the shared runner.
 14. **Follow-ups.**
     - PL-M10: `pt-council`'s organisation has lost its sites to the agency by December 2012 (the load player never reopens them), so it is short of cash. A council player with its own economics would make a richer save.
     - PL-M10: a new holder's confidence falls from about 54 to under 30 within a year with no action (decision 10). A competent leader keeps holders only by lobbying or cutting tribute; worth reading against spec §18 when the council's keys are tuned.
