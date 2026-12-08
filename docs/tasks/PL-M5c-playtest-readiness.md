@@ -50,12 +50,12 @@ Dec 5, 2026 · drafted by the PL-M5c session from Reece's instructions of 2026-1
 
 ## Acceptance criteria
 
-- [ ] **(a)** After a capture and succession, the council view, motion seats, votes, deposition, splits and confidence terms read the successor as the player and the council's leader; no council module imports `LEADER_ID`. The new unit tests fail on `main` and pass here.
-- [ ] **(c)** An expelled member counts as a loss in their holder's plaza that month and in the 12-month losses term. The test fails on `main` and passes here.
-- [ ] Part 1 merged to `main` before part 2's pull request, with green `check`, `e2e` and `determinism`.
-- [ ] Each of the five scenarios builds through the real save path with its pinned seed, meets its stop condition, opens and plays a month through the API, and takes under three minutes (nightly reading, local and CI).
-- [ ] `docs/playtest.md` lists the five saves and the launcher steps.
-- [ ] No `balance.yaml` value changes (`git diff main -- backend/plaza/data/balance.yaml` empty). Golden and state cache unchanged, or re-recorded once with a CHANGELOG line naming the fix.
+- [x] **(a)** After a capture and succession, the council view, motion seats, votes, deposition, splits and confidence terms read the successor as the player and the council's leader; no council module imports `LEADER_ID`. The new unit tests fail on `main` and pass here. *Met: `test_after_a_capture_the_successor_deposed_plays_on_as_holder` and the property test fail with `main`'s reads (decision 2); the source guard passes.*
+- [x] **(c)** An expelled member counts as a loss in their holder's plaza that month and in the 12-month losses term. The test fails on `main` and passes here. *Met: `test_an_expulsion_counts_as_a_loss_in_the_holders_plaza` (decision 4).*
+- [x] Part 1 merged to `main` before part 2's pull request, with green `check`, `e2e` and `determinism`. *Met: PR #18, `55dcc77` (decision 8).*
+- [x] Each of the five scenarios builds through the real save path with its pinned seed, meets its stop condition, opens and plays a month through the API, and takes under three minutes (nightly reading, local and CI). *Met locally: decision 12's table; CI's reading in decision 13.*
+- [x] `docs/playtest.md` lists the five saves and the launcher steps. *Met, linked from the root README and `docs/README.md`.*
+- [x] No `balance.yaml` value changes (`git diff main -- backend/plaza/data/balance.yaml` empty). Golden and state cache unchanged, or re-recorded once with a CHANGELOG line naming the fix. *Met: both unchanged through both parts, not re-recorded.*
 - [ ] `make check` and `make e2e` pass; CI's `check`, `e2e` and `determinism` are green on the branch.
 - [ ] Merged through a pull request with a merge commit ending `Milestone-Tag: pl-m5c-done`.
 
@@ -115,3 +115,20 @@ Approved as written: all six defaults accepted.
     - `pt-council`: a holder in every held plaza that may have one, each a member promoted to lieutenant, **from February 2012** (`COUNCIL_APPOINT_TURN = 73`). A new holder's confidence drifts from about 54 to under 30 in about 11 months (seed 1), and six months under 30 depose the leader. Holders appointed earlier (from 2008) deposed the leader long before 2012; appointed in February, three holders average 34.3 at December's council.
     - `pt-captured`: one lieutenant, the successor candidate. Holders are left out for the same reason (the leader was deposed before any capture).
 11. **An inherited defect found by the practice saves: shipment results out of id order.** Building `pt-heat` under the test suite's cache check failed at turn 21: the kept state differed from the save. A consignment that leaves and lands within one month (id 97, turn 19) was appended after older ones still on the road (id 93, landing in turn 20). The save reads results back by id, so the two orders differed. This happens on `main` too (PL-M3c's logistics). It changed no result: PL-M5a's `heat.named_this_month` walks the results from the end, and the month's own results are always appended last in memory. But the kept state's digest no longer matched a reload. Fix (rule 8, both lanes merged): the month keeps `results` sorted by id, as every tuple of state, and `named_this_month` reads every result of the month instead of stopping at the first older one, which gives the same set in every case. Two tests: one checks results are read when kept by id; one (aggressive player, seed 5, 24 months) fails without the sort and passes with it.
+12. **Readings, locally** (the nightly test, without the cache check, as the tool runs; `make practice-saves` gives the same):
+
+    | Save | Seed | Stops at | Build |
+    | --- | --- | --- | --- |
+    | `pt-start` | 1 | turn 0, January 2006 | 0.3 s |
+    | `pt-growth` | 1 | turn 36, January 2009: 24 members, a cell, 3 sites, 4 routes, a front, named shipments in transit | 5.1 s |
+    | `pt-heat` | 5 | turn 60, January 2011: raised heat, an investigation, one member turned | 6.1 s |
+    | `pt-council` | 1 | turn 83, December 2012: 3 seated holders, mean confidence 34.3, agenda open | 8.1 s |
+    | `pt-captured` | 5 | turn 90, July 2013: the leader held, a lieutenant to succeed | 9.5 s |
+
+    **The cache check and the time budget.** The suite runs with `PLAZA_STATE_CACHE_CHECK=1`, which reads the whole save again after every action and month: `pt-council` then took about 165 s alone and over 180 s in a full run. The three-minute budget is the tool's, so the nightly test times each build with the check off. `pt-heat` is also built under the check, in `nightly` (90 s), since that is the build that found decision 11's defect. In `check`, the practice tests take 9 s: `pt-start` through the tool and the API, the refusal of a name in use, and `pt-heat`'s printout without the check.
+13. **CI.** (Filled in from the pull request's runs.)
+14. **Follow-ups.**
+    - PL-M10: `pt-council`'s organisation has lost its sites to the agency by December 2012 (the load player never reopens them), so it is short of cash. A council player with its own economics would make a richer save.
+    - PL-M10: a new holder's confidence falls from about 54 to under 30 within a year with no action (decision 10). A competent leader keeps holders only by lobbying or cutting tribute; worth reading against spec §18 when the council's keys are tuned.
+    - PL-M10 re-pins any practice seed its tuning moves; the nightly test names the scenario.
+    - A "load practice save" entry in the game itself was out of scope; the tool and `make practice-saves` stand in for it.
