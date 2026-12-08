@@ -91,10 +91,13 @@ def readings(seeds: range = range(1, 11)) -> dict[int, tuple[float, int]]:
 
     PL-M5b (Reece, 2026-12-05): measured with the agency disabled (`agency.enabled: false`,
     the equivalence switch). The reference calibrates the named thresholds by stage, not
-    survival under enforcement, and the agency raids its sites."""
-    from tests.support import agency_disabled
+    survival under enforcement, and the agency raids its sites.
 
-    data = agency_disabled(game_data())
+    PL-M7a (Reece, 2026-12-08): measured with rivals disabled too (`rivals.enabled: false`,
+    the same switch), for the same reason; rivals' effect on named shipments is PL-M10's."""
+    from tests.support import agency_disabled, rivals_disabled
+
+    data = rivals_disabled(agency_disabled(game_data()))
     pooled: dict[int, list[int]] = defaultdict(list)
     for seed in seeds:
         for stage_no, counts in named_by_stage(data, seed).items():

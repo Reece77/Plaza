@@ -253,3 +253,16 @@ Start a game and open Rivals: five organisations of different sizes, each with a
    | **`min_band` 3 (after)**, `intel_bp` 1,500 | none | 0 |
 
    Informing now needs the target at severe heat (60 or more). PL-M5b's aggressive reference peaks near 35, so in the readings so far no rival informs at all. The action stays in the AI for organisations that run that hot. PL-M5b's reference with this change: investigation by year 5 on 6/10, a site or leader-level member lost by year 8 on 6/10, and no cases for the cautious player. Golden snapshots and the state cache are unchanged.
+18. **PL-M3c's named-shipment calibration is measured with rivals disabled (Reece, 2026-12-08)**, as with the agency in PL-M5b. With rivals on it missed on this branch and passed on `main`:
+
+   | Named shipments a month | Seeds | `main` | Branch, rivals on |
+   | --- | --- | --- | --- |
+   | Stage 2 (band 1-2) | 1-10 | 1.04 | 0.89 |
+   | Stage 3 (band 3-5) | 1-10 | 3.29 | 3.06 |
+   | Stage 2 (band 1-2) | 11-40 | 1.11 | 0.93 |
+   | Stage 3 (band 3-5) | 11-40 | 3.20 | 2.95 |
+
+   - Capping rivals' toll factors at 1.0, 1.1 or 1.2 left stage 2 at 0.89-0.90.
+   - Removing rivals' tolls entirely gave 1.02.
+   - Rivals off, the readings equal `main`'s exactly: 1.04 and 3.29.
+   - Rivals' effect on named shipments is left to PL-M10.

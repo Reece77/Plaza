@@ -32,6 +32,7 @@ Golden snapshots and the state cache are regenerated only with a line here sayin
   - PL-M5b's API action test picks the first suspect still active, not one serving notice.
   - PL-M3a's e2e map test counts rival-held plazas among the 23 not held by the player.
   - The recruitment property test accepts `campaign_complete` at 360 turns.
+  - PL-M3c's named-shipment calibration is measured with rivals disabled as well as the agency (Reece's decision; brief decision 18). Its readings are `main`'s exactly.
 - **Turn-time load player** (`tests/load.py`, PL-M3a.1) claims only plazas no rival holds or claims, as its docstring says (unaligned). Its January claim on a rival's plaza was refused, and the refusal dropped the save's kept state. The next turn then paid a cold read: 1.54 s, against the 500 ms gate. After the fix, `make check-timing` reads year 30 at 114-133 ms a month with five rivals.
 
 ## PL-M5c (playtest readiness)
