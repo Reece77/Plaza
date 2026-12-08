@@ -26,13 +26,15 @@ from typing import Final
 
 import numpy as np
 from simcore.governance import Member, Motion, ballot_noise, tally
+from simcore.kernel.calendar import turn_to_ym
 from simcore.kernel.log import LogItem
 from simcore.kernel.rng import RngFactory
 from simcore.state import CoreState
 
+from plaza.sim.conflict_state import Conflict
 from plaza.sim.data_models import GameData
 from plaza.sim.holders import claimant_of, holder_of
-from plaza.sim.rivals_data import ACTIONS, BP, COUNCIL_ACTIONS
+from plaza.sim.rivals_data import ACTIONS, BP, COUNCIL_ACTIONS, WAR_ACTIONS
 from plaza.sim.rivals_gen import COUNCIL_THRESHOLD_BP
 from plaza.sim.rivals_holdings import BANDS, strength_band
 from plaza.sim.rivals_state import Holding, Rival, RivalMove, Rivals
@@ -125,7 +127,68 @@ def needs(
         out["go_quiet"] = 1.0
     if cash >= ai.launder_cash_months * max(costs, 1):
         out["launder"] = ai.launder_need
+    war = data.balance.conflict
+    if war.enabled:  # PL-M7b
+        if cash >= war.ai.contest_cash_months * max(costs, 1) and contest_target(
+            state, data, rival
+        ):
+            out["contest"] = war.ai.contest_need
+        if ally_target(state, data, rival) is not None:
+            out["ally"] = war.ai.ally_need
     return out
+
+
+def contest_target(state: CoreState, data: GameData, rival: Rival) -> tuple[int, int] | None:
+    """PL-M7b: the best plaza next to one the rival holds, held by the player or another
+    rival it may attack and not already fought over, as (plaza, holder): by its weakness
+    (`BP` less its control), its trade and the rival's dislike of the holder; ties to the
+    lower id. The player's control is shown to the player; a rival's is engine-internal."""
+    from plaza.sim.conflict import may_attack
+    from plaza.sim.territory_state import Territory
+
+    near = _neighbours(data)
+    trade = {p.id: p.trade_bp for p in data.plazas.plazas}
+    fought = state.sub(Conflict).contested_ids()
+    terr = state.sub(Territory)
+    rivals = state.sub(Rivals)
+    best: tuple[float, int, int] | None = None
+    for pid in sorted({n for h in rival.holdings if not h.claim for n in near[h.plaza_id]}):
+        if pid in fought:
+            continue
+        holder = holder_of(state, pid)
+        if holder in (UNALIGNED, rival.id) or holder < 0:
+            continue
+        if holder == PLAYER_ORG_ID:
+            hold = terr.hold(pid)
+            control = None if hold is None or hold.claim else hold.control_bp
+        else:
+            other = rivals.rival(holder)
+            h = None if other is None else other.holding(pid)
+            control = None if h is None or h.claim else h.control_bp
+        if control is None or may_attack(state, rival.id, holder) is not None:
+            continue
+        score = (BP - control) / BP + trade[pid] / BP - rival.relation(holder) / 100
+        if best is None or score > best[0]:
+            best = (score, pid, holder)
+    return None if best is None else (best[1], best[2])
+
+
+def ally_target(state: CoreState, data: GameData, rival: Rival) -> int | None:
+    """PL-M7b: another active rival that would agree to an alliance (`alliance_refusal`),
+    preferring shared enemies, then the better relation, then the lower id. Rivals ally only
+    with rivals; the player proposes (`propose_alliance`)."""
+    from plaza.sim.conflict import alliance_refusal, shared_enemies
+
+    if not state.sub(Conflict).wars_of(rival.id):
+        return None  # an alliance is sought against an enemy
+    best: tuple[int, int, int] | None = None
+    for other in state.sub(Rivals).active():
+        if other.id == rival.id or alliance_refusal(state, data, rival.id, other.id):
+            continue
+        key = (shared_enemies(state, rival.id, other.id), rival.relation(other.id), -other.id)
+        if best is None or key > best:
+            best = key
+    return None if best is None else -best[2]
 
 
 def _poachable(state: CoreState) -> bool:
@@ -135,16 +198,23 @@ def _poachable(state: CoreState) -> bool:
 
 
 def score(
-    data: GameData, rival: Rival, need: dict[str, float], noise: list[float], difficulty: str
+    data: GameData,
+    rival: Rival,
+    need: dict[str, float],
+    noise: list[float],
+    difficulty: str,
+    era: float = 1.0,
 ) -> list[Scored]:
     ai = data.balance.rivals.ai
     pers = data.rivals.personality(rival.personality)
     mult = ai.difficulty.get(difficulty, 1.0)
     out = []
-    for action, z in zip(ACTIONS, noise, strict=True):
+    for action, z in zip(ACTIONS, noise, strict=False):  # PL-M7b: war actions only when on
         w = pers.weights.get(action, 0.0)
         if action in ("poach", "inform"):
             w *= mult * pers.toward_player_bp / BP if action == "poach" else mult
+        if action == "contest":  # PL-M7b: difficulty sets aggression (question 6)
+            w *= mult * era
         u = need[action] * w + z if need[action] > 0 else float("-inf")
         out.append(Scored(action, u, need[action]))
     return out
@@ -162,13 +232,20 @@ def decide(
 ) -> tuple[CoreState, tuple[LogItem, ...]]:
     """One rival's December (module docstring). Draws its action noise, then its poaching."""
     ai = data.balance.rivals.ai
-    noise = [float(gen.normal(0.0, ai.noise_sd)) for _ in ACTIONS]
+    drawn = ACTIONS if data.balance.conflict.enabled else ACTIONS[: -len(WAR_ACTIONS)]
+    noise = [float(gen.normal(0.0, ai.noise_sd)) for _ in drawn]
     rival = state.sub(Rivals).rival(rival_id)
     assert rival is not None
     turn = state.turn
     need = needs(state, data, rival, cash, costs)
+    from plaza.sim.rivals import violence_year
+
+    year = turn_to_ym(turn, state.meta.start_ym)[0]
+    era = ai.violence_contest if violence_year(data, year) else 1.0
     scored = [
-        s for s in score(data, rival, need, noise, difficulty) if rival.cooldown(s.action) <= turn
+        s
+        for s in score(data, rival, need, noise, difficulty, era)
+        if rival.cooldown(s.action) <= turn
     ]
     scored.sort(key=lambda s: (-s.utility, ACTIONS.index(s.action)))
     chosen = [s for s in scored[:1] if s.utility > 0]
@@ -176,9 +253,9 @@ def decide(
         chosen.append(scored[1])
     for s in chosen:
         if s.action in COUNCIL_ACTIONS:
-            state, agreed = council_agrees(state, rng, data, rival_id)
+            state, agreed = council_agrees(state, rng, data, rival_id, f"rival_{s.action}")
             if not agreed:
-                line = "{name}'s council declined to expand."
+                line = f"{{name}}'s council declined to {s.action}."
                 state = _news(state, rival_id, s.action, "", 0, line)
                 continue
         state = _run(state, rng, data, rival_id, s.action)
@@ -186,7 +263,7 @@ def decide(
 
 
 def council_agrees(
-    state: CoreState, rng: RngFactory, data: GameData, rival_id: int
+    state: CoreState, rng: RngFactory, data: GameData, rival_id: int, kind: str = MOTION_KIND
 ) -> tuple[CoreState, bool]:
     """Put a commitment to the rival's council (one motion, its id taken from the counter);
     the state with the counter moved on, and whether the motion passed."""
@@ -197,7 +274,7 @@ def council_agrees(
     motion = Motion(
         id=rivals.next_motion_id,
         body_id=rival.body.id,
-        kind=MOTION_KIND,
+        kind=kind,
         subject_id=None,
         threshold_bp=COUNCIL_THRESHOLD_BP,
         opened_turn=state.turn,
@@ -270,6 +347,34 @@ def _run(
         return _inform(state, data, rival_id)
     if action == "poach":
         return poach(state, rng, data, rival_id)
+    if action == "contest":  # PL-M7b
+        return _contest(state, data, rival_id)
+    if action == "ally":  # PL-M7b
+        return _ally(state, data, rival_id)
+    return state
+
+
+def _contest(state: CoreState, data: GameData, rival_id: int) -> CoreState:
+    from plaza.sim.conflict import open_war
+
+    rival = state.sub(Rivals).rival(rival_id)
+    assert rival is not None
+    target = contest_target(state, data, rival)
+    if target is None:
+        return state
+    state, _war, _item = open_war(state, data, rival_id, target[1], target[0])
+    return state
+
+
+def _ally(state: CoreState, data: GameData, rival_id: int) -> CoreState:
+    from plaza.sim.conflict import form_alliance
+
+    rival = state.sub(Rivals).rival(rival_id)
+    assert rival is not None
+    other = ally_target(state, data, rival)
+    if other is None:
+        return state
+    state, _alliance, _item = form_alliance(state, data, rival_id, other)
     return state
 
 

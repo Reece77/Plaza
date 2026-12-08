@@ -20,6 +20,7 @@ from sqlalchemy import select
 from plaza import loader
 from plaza.api import agency_routes as agency
 from plaza.api import books_routes as books
+from plaza.api import conflict_routes as war
 from plaza.api import council_routes as council
 from plaza.api import heat_routes as heat
 from plaza.api import logistics_routes as lg
@@ -253,7 +254,13 @@ type ActionIn = Annotated[
     | agency.RespondCaseIn  # PL-M5b: cases and suspects
     | agency.ReassignSuspectIn
     | agency.CutOutIn
-    | agency.ExpelIn,
+    | agency.ExpelIn
+    | war.SetWarIntensityIn  # PL-M7b: wars and alliances
+    | war.SetWarSpendingIn
+    | war.ProposeTruceIn
+    | war.AnswerTruceIn
+    | war.ProposeAllianceIn
+    | war.BreakAllianceIn,
     Field(discriminator="kind"),
 ]
 
@@ -277,6 +284,8 @@ def _action(body: Any) -> act.Action:
         return council.to_action(body)
     if isinstance(body, agency.ENFORCEMENT_BODIES):  # PL-M5b
         return agency.to_action(body)
+    if isinstance(body, war.CONFLICT_BODIES):  # PL-M7b
+        return war.to_action(body)
     fields = body.model_dump(exclude={"kind"})
     match body.kind:
         case "open_search":
@@ -309,12 +318,14 @@ def render(template: str | None, params: dict[str, Any]) -> str | None:
         | council.TEMPLATES
         | heat.TEMPLATES  # PL-M5a
         | agency.TEMPLATES  # PL-M5b
+        | war.TEMPLATES  # PL-M7b
     )
     text = None if template is None else every.get(template)
     if text is None:
         return None
     params = lg.render_params(template, params)  # PL-M3c: an outcome in Plaza's words
     params = agency.render_params(template, params)  # PL-M5b
+    params = war.render_params(template, params)  # PL-M7b
     return text.format_map({k: str(v) for k, v in params.items()})
 
 

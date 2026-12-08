@@ -710,7 +710,7 @@ rivals:
   ai: # the December utility AI (question 6)
     noise_sd: 0.15 # sd of each action's utility noise
     second_action_min: 1.0 # a second action runs only when its utility reaches 1.0
-    cooldown_months: { expand: 12, poach: 12, inform: 24, go_quiet: 12, launder: 12 }
+    cooldown_months: { expand: 12, poach: 12, inform: 24, go_quiet: 12, launder: 12, contest: 12, ally: 24 }
     expand_cash_months: 6 # expands only with six months of costs in cash
     expand_need: 1.0 # need for ground when it can afford it
     poach_need: 0.6 # need for people when short of its staffing target
@@ -765,6 +765,7 @@ conflict: # wars, truces and alliances (PL-M7b; ADR PL-0010; brief questions 12-
     intel_weight: 0.5 # intel on the other side at 10,000 adds 0.5
     shown_width_bp: 4000 # a rival's strength is shown +/-40% with no intel
     shown_narrow_bp: 1000 # and +/-10% at full intel
+    shown_member_strength: 0.6 # strength points a rival member is shown at (a fair crew member)
   endurance: # question 15
     exhaust_months: 2 # a side with under 2 months of cash at its current cost
     exhaust_morale: 30.0 # or morale under 30

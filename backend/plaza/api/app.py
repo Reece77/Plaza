@@ -32,6 +32,7 @@ from plaza import loader
 from plaza.api import (
     agency_routes,
     books_routes,
+    conflict_routes,
     council_routes,
     heat_routes,
     logistics_routes,
@@ -822,6 +823,7 @@ def create_app() -> FastAPI:
     app.include_router(heat_routes.register(errors))  # PL-M5a: heat
     app.include_router(agency_routes.register(errors))  # PL-M5b: the agency and cases
     app.include_router(rivals_routes.register(errors))  # PL-M7a: rivals, World news, History
+    app.include_router(conflict_routes.register(errors))  # PL-M7b: wars and alliances
 
     @app.get("/api/settings/llm", response_model=LlmSettingsOut, operation_id="getLlmSettings")
     def get_llm() -> LlmSettingsOut:

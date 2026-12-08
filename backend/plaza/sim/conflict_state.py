@@ -53,9 +53,9 @@ class Front:
     plaza_id: int
     attacker_strength: float = hidden_field(default=0.0)
     defender_strength: float = hidden_field(default=0.0)
-    noise_bp: int = 0
+    noise_bp: int = hidden_field(default=0)  # with the shift it would give the rival's strength
     shift_bp: int = 0
-    control_bp: int = 0  # the holder's control after the shift
+    control_bp: int = hidden_field(default=0)  # the holder's control after the shift
     changed_hands: bool = False
 
 

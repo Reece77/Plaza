@@ -3290,6 +3290,411 @@
         }
       }
     },
+    "/api/saves/{slug}/wars": {
+      "get": {
+        "summary": "Get Wars",
+        "description": "Every war, newest first: the player's with its own costs, and those between rivals.",
+        "operationId": "getWars",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarsOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/wars/{war_id}": {
+      "get": {
+        "summary": "Get War",
+        "description": "One war: both sides, the contested plazas, costs and months of cash.",
+        "operationId": "getWar",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "war_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "War Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/wars/{war_id}/explain/strength/{plaza_id}": {
+      "get": {
+        "summary": "Get Strength",
+        "description": "One side's strength on a plaza: the player's term by term, a rival's estimated.",
+        "operationId": "explainWarStrength",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "war_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "War Id"
+            }
+          },
+          {
+            "name": "plaza_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Plaza Id"
+            }
+          },
+          {
+            "name": "org_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "title": "Org Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarExplainOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/wars/{war_id}/explain/shift/{plaza_id}": {
+      "get": {
+        "summary": "Get Shift",
+        "description": "Last month's shift on a plaza and what made it.",
+        "operationId": "explainWarShift",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "war_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "War Id"
+            }
+          },
+          {
+            "name": "plaza_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Plaza Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarExplainOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/alliances": {
+      "get": {
+        "summary": "Get Alliances",
+        "description": "Every alliance, the player's and rivals'.",
+        "operationId": "getAlliances",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlliancesOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/llm": {
       "get": {
         "summary": "Get Llm",
@@ -3758,6 +4163,24 @@
                   },
                   {
                     "$ref": "#/components/schemas/ExpelIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetWarIntensityIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetWarSpendingIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ProposeTruceIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AnswerTruceIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ProposeAllianceIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BreakAllianceIn"
                   }
                 ],
                 "discriminator": {
@@ -3814,7 +4237,13 @@
                     "respond_case": "#/components/schemas/RespondCaseIn",
                     "reassign_suspect": "#/components/schemas/ReassignSuspectIn",
                     "cut_out": "#/components/schemas/CutOutIn",
-                    "expel": "#/components/schemas/ExpelIn"
+                    "expel": "#/components/schemas/ExpelIn",
+                    "set_war_intensity": "#/components/schemas/SetWarIntensityIn",
+                    "set_war_spending": "#/components/schemas/SetWarSpendingIn",
+                    "propose_truce": "#/components/schemas/ProposeTruceIn",
+                    "answer_truce": "#/components/schemas/AnswerTruceIn",
+                    "propose_alliance": "#/components/schemas/ProposeAllianceIn",
+                    "break_alliance": "#/components/schemas/BreakAllianceIn"
                   }
                 },
                 "title": "Body"
@@ -4071,6 +4500,89 @@
           "death_note"
         ],
         "title": "AgencyOut"
+      },
+      "AllianceOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "a": {
+            "type": "string",
+            "title": "A"
+          },
+          "b": {
+            "type": "string",
+            "title": "B"
+          },
+          "a_id": {
+            "type": "integer",
+            "title": "A Id"
+          },
+          "b_id": {
+            "type": "integer",
+            "title": "B Id"
+          },
+          "since_label": {
+            "type": "string",
+            "title": "Since Label"
+          },
+          "break_pending": {
+            "type": "boolean",
+            "title": "Break Pending"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "a",
+          "b",
+          "a_id",
+          "b_id",
+          "since_label",
+          "break_pending"
+        ],
+        "title": "AllianceOut"
+      },
+      "AlliancesOut": {
+        "properties": {
+          "alliances": {
+            "items": {
+              "$ref": "#/components/schemas/AllianceOut"
+            },
+            "type": "array",
+            "title": "Alliances"
+          }
+        },
+        "type": "object",
+        "required": [
+          "alliances"
+        ],
+        "title": "AlliancesOut"
+      },
+      "AnswerTruceIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "answer_truce",
+            "title": "Kind"
+          },
+          "war_id": {
+            "type": "integer",
+            "title": "War Id"
+          },
+          "accept": {
+            "type": "boolean",
+            "title": "Accept"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "war_id",
+          "accept"
+        ],
+        "title": "AnswerTruceIn"
       },
       "AppointHolderIn": {
         "properties": {
@@ -4524,6 +5036,25 @@
           "amount_cents"
         ],
         "title": "BorrowIn"
+      },
+      "BreakAllianceIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "break_alliance",
+            "title": "Kind"
+          },
+          "alliance_id": {
+            "type": "integer",
+            "title": "Alliance Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "alliance_id"
+        ],
+        "title": "BreakAllianceIn"
       },
       "BuyFrontIn": {
         "properties": {
@@ -7775,7 +8306,8 @@
             "enum": [
               "tribute",
               "expansion",
-              "remove_leader"
+              "remove_leader",
+              "break_alliance"
             ],
             "title": "Kind"
           },
@@ -8977,6 +9509,25 @@
         ],
         "title": "PromoteIn"
       },
+      "ProposeAllianceIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "propose_alliance",
+            "title": "Kind"
+          },
+          "rival_id": {
+            "type": "integer",
+            "title": "Rival Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "rival_id"
+        ],
+        "title": "ProposeAllianceIn"
+      },
       "ProposeIn": {
         "properties": {
           "kind": {
@@ -9000,6 +9551,25 @@
           "value"
         ],
         "title": "ProposeIn"
+      },
+      "ProposeTruceIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "propose_truce",
+            "title": "Kind"
+          },
+          "war_id": {
+            "type": "integer",
+            "title": "War Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "war_id"
+        ],
+        "title": "ProposeTruceIn"
       },
       "RangeOut": {
         "properties": {
@@ -10548,6 +11118,60 @@
         ],
         "title": "SetUnitLeaderIn"
       },
+      "SetWarIntensityIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "set_war_intensity",
+            "title": "Kind"
+          },
+          "war_id": {
+            "type": "integer",
+            "title": "War Id"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "pressure",
+              "open_conflict",
+              "all_out"
+            ],
+            "title": "Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "war_id",
+          "level"
+        ],
+        "title": "SetWarIntensityIn"
+      },
+      "SetWarSpendingIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "set_war_spending",
+            "title": "Kind"
+          },
+          "war_id": {
+            "type": "integer",
+            "title": "War Id"
+          },
+          "monthly_cents": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Monthly Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "war_id",
+          "monthly_cents"
+        ],
+        "title": "SetWarSpendingIn"
+      },
       "ShipmentsOut": {
         "properties": {
           "turn": {
@@ -11995,6 +12619,398 @@
         ],
         "title": "ValidationError"
       },
+      "WarExplainOut": {
+        "properties": {
+          "war_id": {
+            "type": "integer",
+            "title": "War Id"
+          },
+          "plaza_id": {
+            "type": "integer",
+            "title": "Plaza Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "shift"
+            ],
+            "title": "Kind"
+          },
+          "org": {
+            "type": "string",
+            "title": "Org"
+          },
+          "exact": {
+            "type": "boolean",
+            "title": "Exact"
+          },
+          "base": {
+            "type": "integer",
+            "title": "Base"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "bp",
+              "factor",
+              "cents",
+              "count",
+              "months"
+            ],
+            "title": "Unit"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/WarLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/WarLineOut"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "war_id",
+          "plaza_id",
+          "kind",
+          "org",
+          "exact",
+          "base",
+          "total",
+          "low",
+          "high",
+          "unit",
+          "lines",
+          "notes"
+        ],
+        "title": "WarExplainOut"
+      },
+      "WarFrontOut": {
+        "properties": {
+          "plaza_id": {
+            "type": "integer",
+            "title": "Plaza Id"
+          },
+          "plaza": {
+            "type": "string",
+            "title": "Plaza"
+          },
+          "holder": {
+            "type": "string",
+            "title": "Holder"
+          },
+          "control_bp": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Control Bp"
+          },
+          "control": {
+            "type": "string",
+            "title": "Control"
+          },
+          "shift_bp": {
+            "type": "integer",
+            "title": "Shift Bp"
+          },
+          "changed_hands": {
+            "type": "boolean",
+            "title": "Changed Hands"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plaza_id",
+          "plaza",
+          "holder",
+          "control_bp",
+          "control",
+          "shift_bp",
+          "changed_hands"
+        ],
+        "title": "WarFrontOut"
+      },
+      "WarLineOut": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "integer",
+            "title": "Value"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "bp",
+              "factor",
+              "cents",
+              "count",
+              "months"
+            ],
+            "title": "Unit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "value",
+          "unit"
+        ],
+        "title": "WarLineOut"
+      },
+      "WarOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "end_reason": {
+            "type": "string",
+            "title": "End Reason"
+          },
+          "opened_label": {
+            "type": "string",
+            "title": "Opened Label"
+          },
+          "ended_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended Label"
+          },
+          "months": {
+            "type": "integer",
+            "title": "Months"
+          },
+          "player_role": {
+            "type": "string",
+            "enum": [
+              "attacker",
+              "defender",
+              "none"
+            ],
+            "title": "Player Role"
+          },
+          "attacker": {
+            "$ref": "#/components/schemas/WarSideOut"
+          },
+          "defender": {
+            "$ref": "#/components/schemas/WarSideOut"
+          },
+          "fronts": {
+            "items": {
+              "$ref": "#/components/schemas/WarFrontOut"
+            },
+            "type": "array",
+            "title": "Fronts"
+          },
+          "taken": {
+            "items": {
+              "$ref": "#/components/schemas/WarTakenOut"
+            },
+            "type": "array",
+            "title": "Taken"
+          },
+          "monthly_cost_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Cost Cents"
+          },
+          "months_of_cash": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Months Of Cash"
+          },
+          "truce_offered": {
+            "type": "boolean",
+            "title": "Truce Offered"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "end_reason",
+          "opened_label",
+          "ended_label",
+          "months",
+          "player_role",
+          "attacker",
+          "defender",
+          "fronts",
+          "taken",
+          "monthly_cost_cents",
+          "months_of_cash",
+          "truce_offered"
+        ],
+        "title": "WarOut"
+      },
+      "WarSideOut": {
+        "properties": {
+          "org_id": {
+            "type": "integer",
+            "title": "Org Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "attacker",
+              "defender"
+            ],
+            "title": "Role"
+          },
+          "intensity": {
+            "type": "string",
+            "title": "Intensity"
+          },
+          "members_lost": {
+            "type": "integer",
+            "title": "Members Lost"
+          },
+          "spending_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spending Cents"
+          },
+          "cost_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Cents"
+          },
+          "heat_bp": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heat Bp"
+          },
+          "press_bp": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Press Bp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "org_id",
+          "name",
+          "role",
+          "intensity",
+          "members_lost",
+          "spending_cents",
+          "cost_cents",
+          "heat_bp",
+          "press_bp"
+        ],
+        "title": "WarSideOut"
+      },
+      "WarTakenOut": {
+        "properties": {
+          "plaza": {
+            "type": "string",
+            "title": "Plaza"
+          },
+          "taker": {
+            "type": "string",
+            "title": "Taker"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plaza",
+          "taker"
+        ],
+        "title": "WarTakenOut"
+      },
       "WarningOut": {
         "properties": {
           "kind": {
@@ -12039,6 +13055,22 @@
           "terms"
         ],
         "title": "WarningOut"
+      },
+      "WarsOut": {
+        "properties": {
+          "wars": {
+            "items": {
+              "$ref": "#/components/schemas/WarOut"
+            },
+            "type": "array",
+            "title": "Wars"
+          }
+        },
+        "type": "object",
+        "required": [
+          "wars"
+        ],
+        "title": "WarsOut"
       },
       "WithdrawOfferIn": {
         "properties": {

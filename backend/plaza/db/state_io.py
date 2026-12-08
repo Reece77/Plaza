@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from plaza.db.agency_io import load_agency, load_enforcement, write_agency
 from plaza.db.books_io import load_books, write_books
+from plaza.db.conflict_io import load_conflict, write_conflict
 from plaza.db.council_io import load_council, write_council
 from plaza.db.heat_io import load_heat, write_heat
 from plaza.db.logistics_io import load_logistics, write_logistics
@@ -40,6 +41,7 @@ from plaza.db.territory_io import load_territory, write_territory
 from plaza.sim.agency_state import AgencyState, Enforcement
 from plaza.sim.books import CLEAN
 from plaza.sim.books_state import Books
+from plaza.sim.conflict_state import Conflict
 from plaza.sim.council_state import Council
 from plaza.sim.heat_state import Heat
 from plaza.sim.logistics_state import Logistics
@@ -114,6 +116,7 @@ def write_people(session: Session, state: CoreState) -> None:
     write_heat(session, state.sub(Heat))  # PL-M5a: changed rows only
     write_agency(session, state.sub(AgencyState), state.sub(Enforcement))  # PL-M5b
     write_rivals(session, state.sub(Rivals))  # PL-M7a: changed rows only
+    write_conflict(session, state.sub(Conflict))  # PL-M7b: changed rows only
 
 
 def write_log(session: Session, log_items: Iterable[LogItem]) -> None:
@@ -176,7 +179,8 @@ def load_state(session: Session) -> CoreState:
     state = state.with_sub(load_council(session))  # PL-M6
     state = state.with_sub(load_heat(session))  # PL-M5a
     state = state.with_sub(load_agency(session)).with_sub(load_enforcement(session))  # PL-M5b
-    return state.with_sub(load_rivals(session))  # PL-M7a
+    state = state.with_sub(load_rivals(session))  # PL-M7a
+    return state.with_sub(load_conflict(session))  # PL-M7b
 
 
 def ledger_balances(session: Session) -> Balances:

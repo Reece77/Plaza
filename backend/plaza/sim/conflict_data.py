@@ -47,6 +47,7 @@ class StrengthTerms(_Strict):
     intel_weight: float = Field(ge=0)  # intel on the other side (bp / 10,000) x this
     shown_width_bp: int = Field(ge=0, le=BP)  # a rival's strength range at no intel, +/-
     shown_narrow_bp: int = Field(ge=0, le=BP)  # the range at full intel, +/-
+    shown_member_strength: float = Field(gt=0)  # a rival member's nominal strength, shown
 
 
 class Endurance(_Strict):
