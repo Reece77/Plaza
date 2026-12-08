@@ -67,6 +67,9 @@ export function useAdvance(slug: string) {
       invalidateBooks(client, slug); // PL-M4
       invalidateCouncil(client, slug); // PL-M6
       void client.invalidateQueries({ queryKey: ['saves'] });
+      for (const key of ['rivals', 'rival', 'news', 'history']) {
+        void client.invalidateQueries({ queryKey: [key, slug] }); // PL-M7a
+      }
     },
   });
 }
@@ -789,3 +792,49 @@ export function useEnforcementAction(slug: string) {
     },
   });
 }
+
+// PL-M7a: rivals, World news and History (read only; bands, ranges and names).
+export type RivalRow = Schemas['RivalOut'];
+export type RivalPage = Schemas['RivalPageOut'];
+export type NewsItem = Schemas['MoveOut'];
+export type HistoryItem = Schemas['HistoryOut'];
+
+export const useRivals = (slug: string) =>
+  useQuery({
+    queryKey: ['rivals', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/rivals', { params: { path: { slug } } })),
+  });
+
+export const useRival = (slug: string, rivalId: number) =>
+  useQuery({
+    queryKey: ['rival', slug, rivalId],
+    retry: false,
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/api/saves/{slug}/rivals/{rival_id}', {
+          params: { path: { slug, rival_id: rivalId } },
+        }),
+      ),
+  });
+
+export const useWorldNews = (slug: string, orgId: number | null, action: string | null) =>
+  useQuery({
+    queryKey: ['news', slug, orgId, action],
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/api/saves/{slug}/news', {
+          params: {
+            path: { slug },
+            query: { org_id: orgId ?? undefined, action: action ?? undefined },
+          },
+        }),
+      ),
+  });
+
+export const useHistory = (slug: string) =>
+  useQuery({
+    queryKey: ['history', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/history', { params: { path: { slug } } })),
+  });

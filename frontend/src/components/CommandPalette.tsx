@@ -1,8 +1,10 @@
 // Ported from TST frontend/src/components/CommandPalette.tsx @ 3da2f5b1; changed: screens only
-// (people, products and rivals join with their milestones) and no unlock gating yet.
+// (people, products and rivals join with their milestones; rivals from PL-M7a) and no unlock
+// gating yet.
 import { Modal, TextInput } from '@mantine/core';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { useRivals } from '../lib/api';
 import { SCREENS } from '../lib/nav';
 import { matchOptions, type Option } from '../lib/palette';
 import { pushRecent, readRecent } from '../lib/recent';
@@ -40,22 +42,35 @@ function PaletteBody({ saveId, onClose }: { saveId: string; onClose: () => void 
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);
   const [recent] = useState(() => readRecent(saveId));
+  const rivals = useRivals(saveId); // PL-M7a: rival organisations join the palette
 
   const options = useMemo<Option[]>(
-    () =>
-      SCREENS.map((s) => ({
+    () => [
+      ...SCREENS.map((s) => ({
         key: `screen-${s.path}`,
         label: s.label,
         detail: 'Screen',
         kind: 'screen',
         path: s.path,
       })),
-    [],
+      ...(rivals.data?.rivals ?? []).map((r) => ({
+        key: `rival-${r.id}`,
+        label: r.name,
+        detail: 'Rival',
+        kind: 'rival',
+        path: `rivals/${r.id}`,
+      })),
+    ],
+    [rivals.data],
   );
 
   const shown: Option[] = query.trim()
     ? matchOptions(options, query).slice(0, MAX_SHOWN)
-    : recent.map((r) => ({ key: `recent-${r.path}`, ...r, detail: 'Screen' }));
+    : recent.map((r) => ({
+        key: `recent-${r.path}`,
+        ...r,
+        detail: r.kind === 'rival' ? 'Rival' : 'Screen',
+      }));
 
   const go = (o: Option) => {
     pushRecent(saveId, { label: o.label, path: o.path, kind: o.kind });
@@ -117,7 +132,7 @@ function PaletteBody({ saveId, onClose }: { saveId: string; onClose: () => void 
           >
             <span>{o.label}</span>
             <span className="tst-muted" style={{ fontSize: 12 }}>
-              Screen
+              {o.detail}
             </span>
           </button>
         ))}

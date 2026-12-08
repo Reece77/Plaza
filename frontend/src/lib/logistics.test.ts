@@ -57,6 +57,9 @@ describe('nav', () => {
       'heat', // PL-M5a, appended twelfth after Council
       'investigations', // PL-M5b, appended after Heat
       'agency', // PL-M5b
+      'rivals', // PL-M7a, appended after Agency
+      'news',
+      'history',
     ]);
   });
 });

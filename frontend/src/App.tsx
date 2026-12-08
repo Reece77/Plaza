@@ -19,6 +19,10 @@ import { ShipmentsScreen } from './screens/ShipmentsScreen';
 import { SitesScreen } from './screens/SitesScreen';
 import { SupplyChainScreen } from './screens/SupplyChainScreen';
 import { TerritoryScreen } from './screens/TerritoryScreen';
+import { RivalsScreen } from './screens/RivalsScreen'; // PL-M7a
+import { RivalScreen } from './screens/RivalScreen';
+import { NewsScreen } from './screens/NewsScreen';
+import { HistoryScreen } from './screens/HistoryScreen';
 
 export default function App() {
   return (
@@ -44,6 +48,10 @@ export default function App() {
           <Route path="heat" element={<HeatScreen />} />
           <Route path="investigations" element={<InvestigationsScreen />} />
           <Route path="agency" element={<AgencyScreen />} />
+          <Route path="rivals" element={<RivalsScreen />} />
+          <Route path="rivals/:rivalId" element={<RivalScreen />} />
+          <Route path="news" element={<NewsScreen />} />
+          <Route path="history" element={<HistoryScreen />} />
         </Route>
       </Routes>
     </BrowserRouter>
