@@ -1,6 +1,6 @@
 # PL-M7: Rival organisations and conflict (brief)
 
-Dec 5, 2026 · drafted by the PL-M7 session from Reece's instructions of 2026-12-05; **draft, awaiting Reece's approval**
+Dec 5, 2026 · drafted by the PL-M7 session from Reece's instructions of 2026-12-05; **approved by Reece on 2026-12-08: all nineteen defaults accepted**
 
 **Goal:** the player is no longer alone on the corridor. Five **rival organisations** are generated at New game, each with a named leader and council, members, products, sites, routes, territory and both books, and run every month at lower fidelity than the player: pools and flows, not named records. Some of the 23 unaligned plazas start in their hands. A **utility AI** with personalities decides each December whether a rival expands, contests a plaza, allies, makes a truce, poaches the player's members, informs on another organisation, goes quiet or launders; the decisions appear in **World news** and **History**. Rivals' supply shares the market with the player's, and their routes pay tolls to whoever holds the plazas they cross. **Conflict** follows ADR PL-0010: a **war** between two organisations over contested plazas, fought at an intensity each side chooses (pressure, open conflict, all-out), resolved monthly from strength, intelligence and money, with losses, heat and press for both sides, until a truce, exhaustion, a collapse or the agency's pressure ends it. A held plaza can now be lost. Alliances carry a memory of betrayal, and breaking one is a council matter. PL-M6's splinters become rival organisations, and the agency targets rivals too. The **Rivals** screen, war reports in the inbox and wars on the Territory map make it legible, with Explain on strength and on the monthly shift.
 
@@ -196,4 +196,4 @@ Start a game and open Rivals: five organisations of different sizes, each with a
 
 ## Decisions made
 
-(Filled in as the milestone runs.)
+1. **Approval.** Reece accepted every default (questions 1-19) on 2026-12-08: PL-M7a then PL-M7b, run in this session in turn. PL-M5c merged first (`51d3e0a`, its council fix included), and `main` was merged into this branch before any code.
