@@ -16,6 +16,7 @@ from fastapi.testclient import TestClient
 from plaza.api.app import create_app
 from plaza.db import saves
 from plaza.sim.agency_state import AgencyState, Enforcement
+from plaza.sim.cases import arrestable
 from plaza.sim.data_models import GameData
 from tests.e2e_fixture import build
 
@@ -96,7 +97,10 @@ def test_the_actions_through_the_api(save_dir: Path, data: GameData) -> None:
     if "plead" not in case["responses"]:
         body = {"kind": "respond_case", "case_id": case["id"], "response": "plead"}
         assert _act(client, body) == 400
-    suspect = saved.sub(Enforcement).suspicions[0].person_id
+    # the first suspect still active (one serving notice cannot be cut out; PL-M7a)
+    suspect = next(
+        s.person_id for s in saved.sub(Enforcement).suspicions if arrestable(saved, s.person_id)
+    )
     assert _act(client, {"kind": "cut_out", "person_id": 1}) == 400  # the leader
     done = client.post(f"/api/saves/{SLUG}/actions", json={"kind": "cut_out", "person_id": suspect})
     assert done.status_code == 200

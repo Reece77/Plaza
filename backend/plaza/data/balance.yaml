@@ -715,7 +715,7 @@ rivals:
     expand_need: 1.0 # need for ground when it can afford it
     poach_need: 0.6 # need for people when short of its staffing target
     inform_need: 0.5 # need to hurt a stronger neighbour through the agency
-    quiet_line_bp: 2000 # going quiet is needed from raised heat, 20 (5000 before rivals' heat fell)
+    quiet_line_bp: 1200 # going quiet is needed from heat 12 (5000 before rivals' heat fell; at 2000 none went quiet)
     launder_cash_months: 12 # laundering is needed above 12 months of costs in dirty cash
     launder_need: 0.8
     difficulty: { lieutenant: 0.75, boss: 1.0, kingpin: 1.3 } # contest, poach and inform weights (question 11)
