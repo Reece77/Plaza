@@ -125,9 +125,24 @@ class WarlordGame(AggressiveGame):
         return next((p for p in near if rivals.holder_of(p) is not None), None)
 
     def _open_war(self) -> None:
+        ready = self.form_crew()
+        if ready is None:
+            return
+        unit_id, target = ready
+        before = {w.id for w in self.state.sub(Conflict).wars}
+        if not _try(self, AssignUnit(unit_id, target)):
+            return
+        new = [w for w in self.state.sub(Conflict).wars if w.id not in before]
+        if new:
+            self.war_id = new[0].id
+            _try(self, SetWarIntensity(new[0].id, "all_out"))
+
+    def form_crew(self) -> tuple[int, int] | None:
+        """The war crew of `WAR_CREW` root members, formed but not yet sent, and its target:
+        (unit id, plaza id); None while no rival holds a plaza next to one it holds."""
         target = self._target()
         if target is None:
-            return
+            return None
         org = self.state.sub(OrgState)
         in_unit = {m.person_id for m in org.members}
         root = [
@@ -136,19 +151,13 @@ class WarlordGame(AggressiveGame):
             if p != LEADER_ID and p not in in_unit
         ]
         if len(root) < WAR_CREW:
-            return
+            return None
         unit_id = org.next_unit_id
         if not _try(self, CreateUnit("crew", "War crew")):
-            return
+            return None
         for pid in sorted(root, reverse=True)[:WAR_CREW]:
             _try(self, MoveMember(pid, unit_id))
-        before = {w.id for w in self.state.sub(Conflict).wars}
-        if not _try(self, AssignUnit(unit_id, target)):
-            return
-        new = [w for w in self.state.sub(Conflict).wars if w.id not in before]
-        if new:
-            self.war_id = new[0].id
-            _try(self, SetWarIntensity(new[0].id, "all_out"))
+        return unit_id, target
 
     def _rule(self, war: War) -> bool:
         dirty, _clean = cash(self.balances, PLAYER_ORG_ID)
