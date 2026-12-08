@@ -954,3 +954,50 @@ class EnforcementHoldRow(Base):
     )  # site_paused, route_interdicted
     target_id: Mapped[int] = mapped_column(Integer, primary_key=True)
     until_turn: Mapped[int] = mapped_column(Integer)
+
+
+# --- PL-M7a: rival organisations (schema v12) ---------------------------------------------
+
+
+class RivalsMetaRow(Base):
+    __tablename__ = "rivals_meta"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    generated: Mapped[bool] = mapped_column(Boolean)
+    next_id: Mapped[int] = mapped_column(Integer)
+    next_splinter: Mapped[int] = mapped_column(Integer)
+    next_move_id: Mapped[int] = mapped_column(Integer)
+    next_motion_id: Mapped[int] = mapped_column(Integer)
+    last_splinter_id: Mapped[int] = mapped_column(Integer)
+
+
+class RivalRow(Base):
+    """One rival organisation, its figures, council, pools, capacity, routes, holdings,
+    relations, intel and cooldowns, as sim-core's canonical encoding (SC-0003)."""
+
+    __tablename__ = "rival"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    status: Mapped[str] = mapped_column(String(15))
+    record_json: Mapped[str] = mapped_column(Text)
+
+
+class RivalNewsRow(Base):
+    __tablename__ = "rival_news"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    turn: Mapped[int] = mapped_column(Integer, index=True)
+    rival_id: Mapped[int] = mapped_column(Integer, index=True)
+    action: Mapped[str] = mapped_column(String(20))
+    target_kind: Mapped[str] = mapped_column(String(15))
+    target_id: Mapped[int] = mapped_column(Integer)
+    line: Mapped[str] = mapped_column(Text)
+
+
+class RivalHistoryRow(Base):
+    __tablename__ = "rival_history"
+    year: Mapped[int] = mapped_column(Integer, primary_key=True)
+    org_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(120))
+    plazas: Mapped[int] = mapped_column(Integer)
+    members_band: Mapped[str] = mapped_column(String(20))
+    products_json: Mapped[str] = mapped_column(Text)
+    wars: Mapped[int] = mapped_column(Integer)
+    alliances: Mapped[int] = mapped_column(Integer)

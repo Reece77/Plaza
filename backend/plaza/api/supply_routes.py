@@ -221,6 +221,7 @@ class MarketProductOut(BaseModel):
     stock_quality_bp: int
     sell_cap: int | None
     history: list[MarketMonthOut]  # the last months, oldest first
+    rivals_share_bp: int = 0  # PL-M7a: rivals' share of lots sold, in 5% steps
 
 
 class MarketOut(BaseModel):
@@ -585,6 +586,7 @@ def register(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
                         stock_quality_bp=p.stock_quality_bp,
                         sell_cap=p.sell_cap,
                         history=months,
+                        rivals_share_bp=p.rivals_share_bp,
                     )
                 )
             out.append(MarketOut(id=m.id, key=m.key, name=m.name, products=products))

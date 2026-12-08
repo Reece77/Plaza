@@ -33,6 +33,7 @@ from plaza.db.models import (
 )
 from plaza.db.org_io import load_structure, write_structure
 from plaza.db.recruitment_io import clear_recruitment, load_recruitment, write_recruitment
+from plaza.db.rivals_io import load_rivals, write_rival_orgs, write_rivals
 from plaza.db.rows import RowCache, SyncStats, sync
 from plaza.db.supply_io import load_supply, write_supply
 from plaza.db.territory_io import load_territory, write_territory
@@ -44,6 +45,7 @@ from plaza.sim.heat_state import Heat
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.recruitment import Recruitment
+from plaza.sim.rivals_state import Rivals
 from plaza.sim.state import PLAYER_ORG_ID, CellLevels, Organisation, SaveInfo, new_state
 from plaza.sim.supply_state import Supply
 from plaza.sim.territory_state import Territory
@@ -111,6 +113,7 @@ def write_people(session: Session, state: CoreState) -> None:
     write_council(session, state.sub(Council))  # PL-M6: changed rows only
     write_heat(session, state.sub(Heat))  # PL-M5a: changed rows only
     write_agency(session, state.sub(AgencyState), state.sub(Enforcement))  # PL-M5b
+    write_rivals(session, state.sub(Rivals))  # PL-M7a: changed rows only
 
 
 def write_log(session: Session, log_items: Iterable[LogItem]) -> None:
@@ -172,7 +175,8 @@ def load_state(session: Session) -> CoreState:
     state = state.with_sub(load_logistics(session))  # PL-M3c
     state = state.with_sub(load_council(session))  # PL-M6
     state = state.with_sub(load_heat(session))  # PL-M5a
-    return state.with_sub(load_agency(session)).with_sub(load_enforcement(session))  # PL-M5b
+    state = state.with_sub(load_agency(session)).with_sub(load_enforcement(session))  # PL-M5b
+    return state.with_sub(load_rivals(session))  # PL-M7a
 
 
 def ledger_balances(session: Session) -> Balances:
@@ -226,6 +230,7 @@ def write_turn_full(
     """A month written by the full rewrite: every current-state row replaced. Until PL-M3a.1
     this was every turn's write; it is kept as the reference `write_turn` is compared with
     (tests/integration/test_live_saves.py)."""
+    write_rival_orgs(session, new_state.sub(Rivals))  # PL-M7a: the entries' entities first
     write_entries(session, entries)
     write_people(session, new_state)
     _write_month_end(session, new_state, log_items, snapshot)
@@ -241,6 +246,7 @@ def write_turn(
 ) -> tuple[RowCache, SyncStats]:
     """A month written with only the current-state rows that changed since `rows` (the rows
     as committed; PL-M3a.1). Returns the rows to keep once the transaction commits."""
+    write_rival_orgs(session, new_state.sub(Rivals))  # PL-M7a: the entries' entities first
     write_entries(session, entries)
     kept, stats = sync(session, new_state, rows)
     _write_month_end(session, new_state, log_items, snapshot)

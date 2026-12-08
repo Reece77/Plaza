@@ -18,6 +18,7 @@ from plaza.sim.agency_views import agency_view, discovered_cases
 from plaza.sim.books import cash
 from plaza.sim.books_views import books_view
 from plaza.sim.council_views import council_view
+from plaza.sim.data_models import GameData
 from plaza.sim.heat_views import heat_screen
 from plaza.sim.logistics import CASH_AWAY
 from plaza.sim.logistics_views import routes_view, shipments_view
@@ -25,6 +26,7 @@ from plaza.sim.member_views import morale_band
 from plaza.sim.members import Members
 from plaza.sim.org_views import organisation_view, seats_view
 from plaza.sim.recruitment import Recruitment, monthly_payroll_cents
+from plaza.sim.rivals_views import rivals_view
 from plaza.sim.state import PLAYER_ORG_ID, Organisation, SaveInfo, is_active
 from plaza.sim.supply_views import markets_view, sites_view
 from plaza.sim.territory import pct
@@ -251,6 +253,19 @@ def _logistics(state: CoreState, balances: Any) -> None:
     for res in v.results:
         if res.resolved_turn == state.turn - 1:
             typer.echo(f"Shipment {res.id} on {res.route_name}: {res.outcome.replace('_', ' ')}")
+    _inspect_rivals(state, data)  # PL-M7a
+
+
+def _inspect_rivals(state: CoreState, data: GameData) -> None:
+    """Each rival's bands and holdings (PL-M7a): what the Rivals screen shows."""
+    names = {p.id: p.name for p in data.plazas.plazas}
+    for r in rivals_view(state, data):
+        held = ", ".join(names[i] for i in r.plazas) or "none"
+        claims = f"; claims {', '.join(names[i] for i in r.claims)}" if r.claims else ""
+        typer.echo(
+            f"Rival {r.id}: {r.name} ({r.personality}; {r.status}; led by {r.leader};"
+            f" {r.size_band}; strength {r.strength.low}-{r.strength.high}); holds {held}{claims}"
+        )
 
 
 @app.command("saves")
