@@ -3,7 +3,8 @@ fought at any intensities and spending, over ten years every plaza keeps at most
 and one claimant; a front's control stays in 0-10,000; no plaza is fought over in two active
 wars at once; every entry balances in its own book and currency, and only laundering pairs
 cross books; every heat record (members, the leader and the press) stays in 0-10,000; a
-rival's heat stays in 0-10,000; and a side's totals never fall."""
+rival's heat stays in 0-10,000; a side's totals never fall; and a plaza the player holds
+changes hands only through a war's shift (the player releases none)."""
 
 from __future__ import annotations
 
@@ -23,6 +24,7 @@ from plaza.sim.heat_state import Heat
 from plaza.sim.rivals_state import Rivals
 from plaza.sim.streams import rng_factory
 from plaza.sim.territory_actions import AssignUnit
+from plaza.sim.territory_state import Territory
 from plaza.sim.turn import Decisions, advance_turn
 from tests.conftest import DATA_DIR
 from tests.property.test_rivals import _check_entries, _check_state
@@ -82,8 +84,12 @@ def test_wars_keep_the_invariants(seed: int, yearly: list[tuple[str, int]]) -> N
                 with contextlib.suppress(SimError):  # an ended war refuses; nothing changes
                     state = apply_action(state, action, DATA, rng, 2, cash, {}).state
         before = state.sub(Conflict)
+        held = set(state.sub(Territory).held_ids())
         result = advance_turn(state, Decisions(), rng, DATA, balances)
         state, balances = result.new_state, dict(result.balances)
+        lost = held - set(state.sub(Territory).held_ids())  # the player releases nothing here
+        taken = {p for w in state.sub(Conflict).wars for p, _org in w.taken}
+        assert lost <= taken, (lost, taken)  # a held plaza changes hands only through a war
         _check_state(state)
         _check_conflict(state, before)
         _check_entries(result.ledger_entries, {r.id for r in state.sub(Rivals).rivals})
