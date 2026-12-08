@@ -754,7 +754,9 @@ def logistics_month(
     logistics = replace(
         logistics,
         in_transit=tuple(staying),
-        results=tuple(results),
+        # sorted by id, as every tuple of state (and as a save reads them back; PL-M5c): a
+        # consignment that leaves and lands within a month can resolve before an older one
+        results=tuple(sorted(results, key=lambda r: r.id)),
         month=replace(
             m.totals, by_product=tuple((p, n, c) for p, (n, c) in sorted(m.products.items()))
         ),

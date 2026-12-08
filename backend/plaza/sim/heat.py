@@ -242,14 +242,9 @@ def _tracking(data: GameData, supply: Supply, supplier_id: int | None) -> int:
 
 
 def named_this_month(logistics: Logistics, turn: int) -> list[ShipmentResult]:
-    """The named results resolved this month (results are kept in the order they resolve)."""
-    out: list[ShipmentResult] = []
-    for res in reversed(logistics.results):
-        if res.resolved_turn < turn:
-            break
-        if res.resolved_turn == turn:
-            out.append(res)
-    return sorted(out, key=lambda r: r.id)
+    """The named results resolved this month, by id. PL-M5c: results are kept sorted by id,
+    not in the order they resolve, so every one is read (this month's need not be last)."""
+    return [res for res in logistics.results if res.resolved_turn == turn]
 
 
 def lost_share_bp(res: ShipmentResult) -> int:

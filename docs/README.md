@@ -14,6 +14,6 @@ The design pack (PL-D0, accepted by Reece 2026-11-26) is the source of truth. Ea
 
 Amended at PL-M1a (Reece, 2026-11-30): spec section 5.1 and ADR PL-0009, copied again with their new sha256s above. Amended at PL-M3a (Reece, 2026-12-01): ADR PL-0002 section 5 (the territory phase), PL-0003 section 6 (plaza upkeep and patronage), PL-0009 row 33's key, and spec sections 4.1 and 9 (the territory phase and an amendment note), copied at PL-M3a's merge with the new sha256s above.
 
-Milestone briefs live in [tasks/](tasks/README.md); each is copied from its Claude doc when its session starts and gains a "Decisions made" section as the session works. Column reference for the save schema: [data-dictionary.md](data-dictionary.md).
+Practice saves for playtests (PL-M5c): [playtest.md](playtest.md). Milestone briefs live in [tasks/](tasks/README.md); each is copied from its Claude doc when its session starts and gains a "Decisions made" section as the session works. Column reference for the save schema: [data-dictionary.md](data-dictionary.md).
 
 Precedence (CLAUDE.md section 1): on technical matters sim-core's ADRs and Plaza's ADRs override the spec; any other conflict is a question for Reece.
