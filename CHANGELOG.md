@@ -2,6 +2,37 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
+## PL-M7a (rival organisations)
+
+- **Rival organisations (sub-tasks 1-14)** on sim-core v0.5.0, unchanged:
+  - **Data:** `rivals.yaml` and the `rivals` balance section. Every value is a placeholder tagged A; the brief's Decisions made lists the ones changed after the readings.
+  - **State and phase:** the `rivals` sub-state. Five rivals are generated at New game, with names, a leader and council, pools, products, sites, routes, both books and plazas. The rivals phase runs each month on PL-0009's reserved stream `rival_org` (29), and the holdings run through `run_areas` on the same stream. Generation uses `org_gen` (34) and poaching `poach` (19). No stream is added. December brings the utility AI, World news and History.
+  - **Rivals and the player:**
+    - Rivals' supply shares market demand with the player's.
+    - Tolls are paid both ways.
+    - Rivals poach the player's members (stream `poach`).
+    - Rivals inform on organisations whose heat is in band 2 or above.
+    - PL-M6's splinters become rivals.
+    - The agency targets rivals too (case kind `rival`). Those cases share its capacity and are World news only.
+  - **Views, persistence and API:**
+    - Schema v12 (`0012_rivals`).
+    - The Rivals, rival, World news and History endpoints.
+    - The map's holder and claimant, and rivals' share on Markets.
+    - `plaza inspect` prints the rivals.
+  - **Front end:** the Rivals, rival page, World news and History screens. Rivals appear on the Territory map and in the command palette. New e2e spec `m7a.spec.ts`.
+- **Golden snapshots (seeds 1-3) and the state cache re-recorded.** The new sub-state joins the state, and rivals act in every game: they share markets, hold plazas, pay tolls and draw the agency's attention.
+  - **Check before re-recording.** Seeds 1-3 were played for 120 months on `main` (`51d3e0a`) and on this branch with `rivals.enabled: false`. Every sub-state, the ledger balances and the log had identical digests on all three seeds.
+- **Earlier milestones' tests (integration):**
+  - The sub-state, bridge and map-key lists are extended.
+  - Payroll and stake readings count the player only.
+  - The save's cash identity adds tolls received.
+  - The council's forced-plaza helper clears rival holdings.
+  - The agency reference skips rivals' cases.
+  - PL-M5b's API action test picks the first suspect still active, not one serving notice.
+  - PL-M3a's e2e map test counts rival-held plazas among the 23 not held by the player.
+  - The recruitment property test accepts `campaign_complete` at 360 turns.
+- **Turn-time load player** (`tests/load.py`, PL-M3a.1) claims only plazas no rival holds or claims, as its docstring says (unaligned). Its January claim on a rival's plaza was refused, and the refusal dropped the save's kept state. The next turn then paid a cold read: 1.54 s, against the 500 ms gate. After the fix, `make check-timing` reads year 30 at 114-133 ms a month with five rivals.
+
 ## PL-M5c (playtest readiness)
 
 - **Part 1, the council fixes** (PL-M5b follow-ups a and c) on sim-core v0.5.0, unchanged:
