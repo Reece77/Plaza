@@ -83,7 +83,7 @@ from plaza.sim.streams import DESERTION_STREAM, MORALE_STREAM, OFFER_STREAM, POO
 PAYROLL: Final[AccountCode] = "D5000_payroll"
 REGION_DIM: Final = "region"
 ATTR_NEUTRAL: Final = 10.0  # tunable-exempt: the 1-20 scale's midpoint
-LOSS_REASONS: Final = ("arrested", "conflict", "expelled")  # members lost (PL-M5, PL-M7)
+LOSS_REASONS: Final = ("arrested", "conflict", "expelled", "defected")  # PL-M5, PL-M7
 DESERTED: Final = "deserted"
 
 # Inbox templates and memos in Plaza's words (sim-core's `HiringText`).
@@ -242,8 +242,10 @@ class PlazaRecruiting:
         data: GameData,
         home_areas: Mapping[str, str] | None = None,
         morale_feeds: Mapping[int, float] | None = None,
+        market_pull: float = 1.0,
     ) -> None:
         self._data = data
+        self._pull = market_pull  # PL-M7a: rivals recruiting this month
         self._feeds = dict(morale_feeds or {})  # PL-M5b: heat bands and open cases, by member
         self._home_areas = dict(home_areas or {})  # PL-M3a: a recruit's home plaza by zone
         self._balance = data.balance
@@ -407,7 +409,7 @@ class PlazaRecruiting:
         return 1.0  # heat scales it from PL-M5
 
     def market_pull(self, state: Holder) -> float:
-        return 1.0  # rivals bid for members from PL-M7
+        return self._pull  # PL-M7a: 1.0, raised by each rival recruiting this month
 
     def resign_factor(self, state: Holder, entity_id: int) -> float:
         return 1.0
@@ -810,9 +812,10 @@ def recruitment_month(
     the unpaid share as underpayment (`plaza.sim.missed_pay`). Without it pay is never short,
     as before PL-M4."""
     from plaza.sim.informants import people_feeds
+    from plaza.sim.rivals_market import market_pull
 
     morale_feeds, strain_feeds = people_feeds(state, data)  # PL-M5b sub-task 11
-    ctx = PlazaRecruiting(data, home_areas, morale_feeds)
+    ctx = PlazaRecruiting(data, home_areas, morale_feeds, market_pull(state, data))  # PL-M7a
     h = holder_of(state)
     logs: list[LogItem] = []
     entries: list[LedgerEntry] = []

@@ -124,11 +124,24 @@ def assign_unit(state: CoreState, action: AssignUnit, data: GameData) -> Outcome
         held = set(terr.held_ids())
         if not held.intersection(neighbour_ids(data, plaza.id)):
             raise TerritoryRuleError("a claim needs a plaza you hold next to it")
+        _refuse_rival_plaza(state, plaza.id, plaza.name)  # PL-M7a
         terr = terr.put(new_claim(data, plaza.id, state.turn))
         logs.append(log_item(state.turn, "claim_started", plaza, unit=unit.name))
     state = state.with_sub(terr.assign(unit.id, plaza.id))
     state, lapsed = lapse_if_unworked(state, data, before if before != plaza.id else None)
     return state, (*logs, *lapsed)
+
+
+def _refuse_rival_plaza(state: CoreState, plaza_id: int, name: str) -> None:
+    """PL-M7a: a plaza a rival holds or claims cannot be claimed (a war opens from PL-M7b)."""
+    from plaza.sim.rivals_state import Rivals
+
+    rivals = state.sub(Rivals)
+    for found in (rivals.holder_of(plaza_id), rivals.claimant_of(plaza_id)):
+        if found is not None:
+            rival = rivals.rival(found)
+            assert rival is not None
+            raise TerritoryRuleError(f"{name} is held or claimed by {rival.name}")
 
 
 def release_plaza(state: CoreState, action: ReleasePlaza, data: GameData) -> Outcome:

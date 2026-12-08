@@ -99,7 +99,7 @@ VOTE_STREAM: Final = "council_vote"  # row 32, key (motion_id, person_id)
 SPLIT_STREAM: Final = "council"  # PL-0009's alias of core row 17, key (challenge_id,)
 
 # members a holder counts as lost (PL-M5c: an expulsion too, PL-M5b follow-up c)
-LOSS_REASONS: Final = ("deserted", "arrested", "conflict", "expelled")
+LOSS_REASONS: Final = ("deserted", "arrested", "conflict", "expelled", "defected")
 SPLIT_REASON: Final = "split"
 NO_SUCCESSOR: Final = "no_successor"
 PLAYER_CAPTURED: Final = "player_captured"  # PL-M5c: the player convicted as a deposed holder

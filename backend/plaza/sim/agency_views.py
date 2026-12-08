@@ -146,14 +146,16 @@ def warning_view(state: CoreState, data: GameData, row: TargetRow) -> WarningVie
 
 
 def warnings(state: CoreState, data: GameData) -> tuple[WarningView, ...]:
-    rows = [r for r in state.sub(AgencyState).targets if r.attention >= WATCHED]
+    rows = [  # PL-M7a: a rival's attention is World news, never the player's warning
+        r for r in state.sub(AgencyState).targets if r.attention >= WATCHED and r.kind != "rival"
+    ]
     rows.sort(key=lambda r: (-r.attention, KIND_ORDER.index(r.kind), r.target_id))
     return tuple(warning_view(state, data, r) for r in rows)
 
 
 def explain_warning(state: CoreState, data: GameData, kind: str, target_id: int) -> WarningView:
     row = state.sub(AgencyState).target(kind, target_id)
-    if row is None or row.attention < WATCHED:
+    if row is None or row.attention < WATCHED or row.kind == "rival":
         raise CaseNotFoundError(f"no warning on {kind} {target_id}")
     return warning_view(state, data, row)
 

@@ -15,7 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 BP: Final = 10_000  # tunable-exempt: basis points in one
 STAGES: Final = ("surveillance", "investigation", "action", "indictment", "trial")
-CASE_KINDS: Final = ("organisation", "person", "site", "route", "front")
+CASE_KINDS: Final = ("organisation", "person", "site", "route", "front", "rival")  # PL-M7a
 HEAT_BANDS: Final = 5  # tunable-exempt: PL-M5a's five bands
 SUSPICION_STEPS: Final = 5  # tunable-exempt: none, slight, some, strong, grave (question 10)
 

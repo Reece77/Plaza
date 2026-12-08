@@ -152,6 +152,7 @@ class Holdings(_Strict):
 
 
 class Heat(_Strict):
+    decay_bp: int = Field(ge=0, le=BP)  # a month
     per_1000_lots_bp: int = Field(ge=0)  # a month per 1,000 lots shipped
     per_plaza_bp: int = Field(ge=0)  # a month per plaza held
     quiet_decay_bp: int = Field(ge=0, le=BP)  # extra decay a month while quiet
@@ -201,6 +202,7 @@ class Quiet(_Strict):
 
 class Inform(_Strict):
     intel_bp: int = Field(ge=0)  # agency intel an informing rival adds on its target
+    min_band: int = Field(ge=1, le=4)  # the heat band (1 raised .. 4 extreme) a target needs
 
 
 class LaunderAction(_Strict):

@@ -22,6 +22,7 @@ from simcore.state import CoreState
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import SiteNotFoundError, SupplyRuleError
 from plaza.sim.logistics_state import Logistics
+from plaza.sim.rivals_market import rivals_sold, shown_share_bp
 from plaza.sim.structure import active_units, org_view
 from plaza.sim.supply import (
     CREW_HUNDREDTHS,
@@ -459,6 +460,7 @@ class MarketProductView:
     stock_lots: int
     stock_quality_bp: int
     sell_cap: int | None
+    rivals_share_bp: int = 0  # PL-M7a: rivals' share of lots sold, in 5% steps
 
 
 @dataclass(frozen=True, slots=True)
@@ -501,6 +503,10 @@ def markets_view(state: CoreState, data: GameData) -> tuple[MarketView, ...]:
                     stock_lots=stock.lots,
                     stock_quality_bp=stock.quality_bp,
                     sell_cap=supply.sell_cap(product.key),
+                    rivals_share_bp=shown_share_bp(
+                        theirs := rivals_sold(state, data, market.id, product.key) if month else 0,
+                        sold + theirs,
+                    ),
                 )
             )
         out.append(MarketView(market.id, market.key, market.name, tuple(rows)))
@@ -640,7 +646,9 @@ def explain_margin(
     month = state.sub(Supply).market(market.id, product.key)
     if month is None:
         raise SupplyRuleError(f"{product.name} has not been traded here yet")
-    terms = price_terms(data, product, market, month.quality_bp, month.sold_lots, month.demand_lots)
+    theirs = rivals_sold(state, data, market.id, product.key)  # PL-M7a: saturation reads all
+    total = month.sold_lots + theirs
+    terms = price_terms(data, product, market, month.quality_bp, total, month.demand_lots)
     sites = [
         s for s in state.sub(Supply).sites if s.product == product.key and s.last_turn == month.turn
     ]
@@ -659,8 +667,11 @@ def explain_margin(
     notes = (
         SupplyExplainLine("Reference price", terms.ref_cents, "cents"),
         SupplyExplainLine(f"Quality factor ({terms.tier_key})", terms.quality_factor_bp, "bp"),
-        SupplyExplainLine("Left after the player's share", terms.saturation_bp, "bp"),
+        SupplyExplainLine("Left after the market's supply", terms.saturation_bp, "bp"),
         SupplyExplainLine("Lots sold", month.sold_lots, "lots"),
+        SupplyExplainLine(  # PL-M7a: rivals' lots stay hidden; their share in 5% steps
+            "Rivals' supply (share of lots sold)", shown_share_bp(theirs, total), "bp"
+        ),
         SupplyExplainLine("Demand", month.demand_lots, "lots"),
         SupplyExplainLine("Lots made", made, "lots"),
     )
