@@ -47,7 +47,8 @@ def test_routes_shipments_and_explain_through_the_api(save_dir: Path, data: Game
     start = routes[0]
     assert start["open"] and start["cash"] and start["crew_unit_id"] is None
     assert [s["key"] for s in start["path"]] == list(data.routes.routes[0].path)
-    assert {s["status"] for s in start["path"]} <= {"held", "neutral", "unaligned", "rival"}  # PL-M7a
+    statuses = {"held", "neutral", "unaligned", "rival"}  # PL-M7a: a rival's plaza
+    assert {s["status"] for s in start["path"]} <= statuses
     assert [r["id"] for r in routes if r["open"]] == [1]
     assert client.get("/api/saves/lg/routes/1").json() == start
     missing = client.get("/api/saves/lg/routes/99")
