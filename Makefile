@@ -1,7 +1,7 @@
 # Root tasks (adapted from Partner Track's Makefile). Recipes avoid shell-specific syntax so
 # they run under sh and cmd.exe.
 
-.PHONY: check check-fast check-backend check-timing check-lint nightly-timing check-api check-ui check-frontend golden golden-twice nightly e2e dev gen-api
+.PHONY: check check-fast check-backend check-timing check-lint nightly-timing check-api check-ui check-frontend golden golden-twice nightly e2e dev gen-api practice-saves
 
 check: check-backend check-timing check-api check-ui check-frontend
 
@@ -55,6 +55,12 @@ gen-api:
 
 e2e:
 	cd frontend && pnpm exec playwright test
+
+# PL-M5c: the five practice saves for playtests (docs/playtest.md), replacing older copies.
+practice-saves:
+	for s in pt-start pt-growth pt-heat pt-council pt-captured; do \
+		uv run --project backend python tools/practice_save.py $$s $$s --replace || exit 1; \
+	done
 
 dev:
 	cd backend && uv run python ../tools/dev.py

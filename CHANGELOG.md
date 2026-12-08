@@ -2,6 +2,18 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
+## PL-M5c (playtest readiness)
+
+- **Part 1, the council fixes** (PL-M5b follow-ups a and c) on sim-core v0.5.0, unchanged:
+  - **The player's person.** `structure.player_person` (the chart's root, the successor after a capture) replaces `LEADER_ID` in every council module, the council view, holder standing, votes, deposition and splits, and in the recruitment pitch's fallback (Reece's question 2). After a capture, then a deposition, the successor now plays on as the home plaza's holder; on `main` the captured founder's id was seated instead.
+  - **The person convicted.** `leader_lost` takes the person actually convicted. The player convicted while a deposed holder ends the game as `player_captured`; the council's leader stays (Reece's question 1). The Council screen and the log say so.
+  - **Expulsion is a loss.** `council.LOSS_REASONS` gains `expelled`, so an expelled member counts in the holder's plaza that month and in the 12-month losses term.
+  - **Tests:** five unit tests and a source guard (`test_council.py`), and a property test (after any capture, nothing on the council names the captured person; it finds `main`'s defect at `[capture, depose]`).
+  - **Recruitment's property test** stops when the game ends, as PL-M5b's member-bounds test does, and then checks that the end was a capture with no successor. On `main` it raised `GameOverError` on random examples (seeds 242 and 854 reproduce it there).
+- **Golden snapshots (seeds 1-3) and the state cache unchanged**, not re-recorded: no golden or cached game reaches a capture or an expulsion.
+- **Part 2, practice saves.** `tools/practice_save.py <scenario> <name>` (and `make practice-saves`) plays a reference player through the real save path to one of five positions, `pt-start`, `pt-growth`, `pt-heat`, `pt-council` and `pt-captured`, and leaves an ordinary save; `docs/playtest.md` describes them with the launcher steps. The players are in `backend/tests/practice.py`. `pt-heat` stops at exactly one member who has truly turned (Reece, 2026-12-06), read from the hidden state and never printed.
+- **Fix: shipment results kept sorted by id** (PL-M3c's logistics; PL-M5a's `named_this_month` now reads every result of the month). A consignment that leaves and lands within a month was appended after older ones, so the kept state's digest differed from the save read back (found by `pt-heat` under the cache check). No result changes. Golden snapshots and the state cache unchanged, not re-recorded.
+
 ## PL-M5b (the agency and cases)
 
 - **The agency and cases (sub-tasks 1-14)** on sim-core v0.5.0, unchanged:

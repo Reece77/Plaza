@@ -59,7 +59,6 @@ from plaza.sim.logistics import tidy_routes
 from plaza.sim.logistics_actions import LOGISTICS_ACTION_TYPES, LogisticsAction
 from plaza.sim.logistics_actions import REGISTRY as LOGISTICS_ACTIONS
 from plaza.sim.logistics_actions import apply_action as apply_logistics_action
-from plaza.sim.members import LEADER_ID
 from plaza.sim.org_actions import ORG_ACTION_TYPES, OrgAction
 from plaza.sim.org_actions import REGISTRY as ORG_ACTIONS
 from plaza.sim.org_actions import apply_action as apply_org_action
@@ -195,14 +194,13 @@ class ActionResult:
 
 def player_id(state: CoreState) -> int:
     """The player's person: the chart's root (after a capture, the successor), else the
-    founding leader's id."""
-    from plaza.sim.structure import root_leader
+    founding leader's id (`structure.player_person`)."""
+    from plaza.sim.structure import player_person
 
-    root = root_leader(state)
-    return LEADER_ID if root is None else root
+    return player_person(state)
 
 
-def _offer_maker(h: Holder, candidate_id: int, leader: int = LEADER_ID) -> int:
+def _offer_maker(h: Holder, candidate_id: int, leader: int) -> int:
     candidate = h.candidate(candidate_id)
     if candidate is None:
         raise UnknownCandidateError(f"no recruit {candidate_id}")

@@ -1,7 +1,12 @@
 """Recruitment's invariants (PL-M1b sub-task 17): over a campaign with a recruiting player and
 any pay policy, morale stays in 0-100, pay is never negative, every payroll entry balances in
 the dirty book and matches the payroll KPI, informant risk stays in 1-20 and never falls,
-every deserter's employment ends, and every recruit's shown ranges hold the true values."""
+every deserter's employment ends, and every recruit's shown ranges hold the true values.
+
+PL-M5c: the campaign stops when the game ends (PL-M5b's `to_the_end`, as in
+`test_members.py`): a leader captured with no successor ends a game (PL-0007 section 5; on
+`main` seeds 242 and 854 raised `GameOverError` at the next month's action). The leader is
+then not a member, and the end must be that capture."""
 
 from __future__ import annotations
 
@@ -15,11 +20,14 @@ from simcore.kernel.scale import ATTR_MAX, ATTR_MIN
 from plaza.loader import load_game_data
 from plaza.sim.actions import MakeOffer, Meet, OpenSearch, SetPayPolicy
 from plaza.sim.books import DIRTY
+from plaza.sim.council import NO_SUCCESSOR
+from plaza.sim.council_state import Council
 from plaza.sim.data_models import INFORMANT_RISK, GameData
 from plaza.sim.interfaces import PAYROLL_KPI
 from plaza.sim.members import LEADER_ID, Members
 from plaza.sim.recruitment import DESERTED, PAYROLL, Recruitment
 from plaza.sim.state import PLAYER_ORG_ID
+from plaza.sim.structure import player_person
 from tests.conftest import DATA_DIR
 from tests.property.test_members import check_bounds, check_ranges
 from tests.support import Game
@@ -66,6 +74,8 @@ def test_recruitment_invariants(
     game.act(SetPayPolicy(mode, pct))  # type: ignore[arg-type]
     risk = {p.id: p.hidden[INFORMANT_RISK] for p in game.state.sub(Members).people}
     for _ in range(turns):
+        if game.state.meta.status != "active":
+            break
         _recruit(game, zone, factor_pct)
         result = game.advance()
         members = game.state.sub(Members)
@@ -92,7 +102,11 @@ def test_recruitment_invariants(
                 if e.end_turn < game.state.turn:
                     assert e.status == "ended"
     members = game.state.sub(Members)
-    assert LEADER_ID in members.active_ids(PLAYER_ORG_ID)
+    if game.state.meta.status == "active":
+        assert player_person(game.state) in members.active_ids(PLAYER_ORG_ID)
+    else:  # the game ended: its leader was captured and nobody could succeed
+        assert game.state.sub(Council).game_over == NO_SUCCESSOR
+        assert any(e.end_reason == "capture" for e in members.employments)
     for p in members.people:
         check_bounds(p)
         reveal = members.reveal(PLAYER_ORG_ID, p.id)

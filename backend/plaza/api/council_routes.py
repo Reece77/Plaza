@@ -55,6 +55,9 @@ TEMPLATES: Final[dict[str, str]] = {
     "claim_over_mandate": "A claim on {plaza} went beyond the council's mandate.",
     "successor_chosen": "{name} succeeds as leader.",
     "no_successor": "No successor could be found: the organisation has no leader.",
+    "player_captured": (
+        "You were convicted while a plaza holder: your part in the organisation is over."
+    ),
 }
 
 

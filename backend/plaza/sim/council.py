@@ -77,12 +77,12 @@ from plaza.sim.council_state import (
     WorkPlaza,
 )
 from plaza.sim.data_models import GameData
-from plaza.sim.members import LEADER_ID, Members
+from plaza.sim.members import Members
 from plaza.sim.org_actions import DissolveUnit
 from plaza.sim.org_actions import apply_action as apply_org_action
 from plaza.sim.recruitment import commit, holder_of
 from plaza.sim.state import GAME_OVER, PLAYER_ORG_ID, Organisation
-from plaza.sim.structure import active_units, org_view, tidy
+from plaza.sim.structure import active_units, org_view, player_person, tidy
 from plaza.sim.supply_state import Supply
 from plaza.sim.territory_state import Territory
 
@@ -98,9 +98,11 @@ PLAZA_DIM: Final = "plaza"
 VOTE_STREAM: Final = "council_vote"  # row 32, key (motion_id, person_id)
 SPLIT_STREAM: Final = "council"  # PL-0009's alias of core row 17, key (challenge_id,)
 
-LOSS_REASONS: Final = ("deserted", "arrested", "conflict")  # members a holder counts as lost
+# members a holder counts as lost (PL-M5c: an expulsion too, PL-M5b follow-up c)
+LOSS_REASONS: Final = ("deserted", "arrested", "conflict", "expelled")
 SPLIT_REASON: Final = "split"
 NO_SUCCESSOR: Final = "no_successor"
+PLAYER_CAPTURED: Final = "player_captured"  # PL-M5c: the player convicted as a deposed holder
 FIXER: Final = "fixer"
 LOYALTY: Final = "loyalty"
 LEADERSHIP: Final = "leadership"
@@ -178,13 +180,20 @@ def month_of(state: CoreState) -> int:
     return turn_to_ym(state.turn, state.meta.start_ym)[1]
 
 
-def leader_id_of(council: Council) -> int:
-    """The council's leader: the player unless a challenger deposed them."""
-    return council.leader_id or LEADER_ID
+def leader_id_of(council: Council, player: int) -> int:
+    """The council's leader: the player (`player`, the player's person) unless a challenger
+    deposed them. PL-M5c: never the founding leader's id after a capture and succession."""
+    return council.leader_id or player
 
 
-def is_player_holder(council: Council, holder: PlazaHolder) -> bool:
-    return council.standing == HOLDER and holder.person_id == LEADER_ID
+def council_leader(state: CoreState) -> int:
+    """The council's leader in `state` (`leader_id_of` with the player's person)."""
+    return leader_id_of(state.sub(Council), player_person(state))
+
+
+def is_player_holder(council: Council, holder: PlazaHolder, player: int) -> bool:
+    """The player plays on as this holder (holder standing, after a deposition)."""
+    return council.standing == HOLDER and holder.person_id == player
 
 
 def active_member_ids(state: CoreState) -> set[int]:
@@ -217,7 +226,7 @@ def start_council(state: CoreState, data: GameData) -> Council:
         mandate=cb.expansion.start_mandate,
         mandate_year=year_of(state),
         claims_year=year_of(state),
-        leader_id=LEADER_ID,
+        leader_id=player_person(state),
     )
 
 
@@ -289,20 +298,20 @@ def reseat(council: Council, turn: int, cb: CouncilBalance, *, full: bool) -> Co
     return council
 
 
-def council_body(council: Council, turn: int, cb: CouncilBalance) -> Body:
+def council_body(council: Council, turn: int, cb: CouncilBalance, player: int) -> Body:
     """sim-core's `Body` over the seated holders the leader's confidence is counted on (the
     player as a holder is seated but holds no confidence in the new leader, so is left out),
     with each seat's live weight."""
     members = tuple(
         Member(h.person_id, live_weight(council, h.person_id, turn, cb), h.confidence)
         for h in council.seated()
-        if not is_player_holder(council, h)
+        if not is_player_holder(council, h, player)
     )
-    return Body(id=1, key="council", members=members, leader_id=leader_id_of(council))
+    return Body(id=1, key="council", members=members, leader_id=leader_id_of(council, player))
 
 
-def mean_confidence(council: Council, turn: int, cb: CouncilBalance) -> float | None:
-    body = council_body(council, turn, cb)
+def mean_confidence(council: Council, turn: int, cb: CouncilBalance, player: int) -> float | None:
+    body = council_body(council, turn, cb, player)
     return body.mean_confidence() if body.members else None
 
 
@@ -494,6 +503,7 @@ def tribute_and_confidence(
     turn = state.turn
     lost_now = _losses_this_month(state)
     where = _work_map(state)
+    me = player_person(state)
     fixer = state.sub(Organisation).background == FIXER and council.standing == LEADER
     entries: list[LedgerEntry] = []
     months = [m for m in council.months if m.turn > turn - TRAILING_MONTHS]
@@ -501,7 +511,7 @@ def tribute_and_confidence(
         hold = terr.hold(h.plaza_id)
         earnings = hold.yield_cents if hold is not None and hold.held else 0
         share, tribute = split_earnings(earnings, council.rate_bp)
-        player = is_player_holder(council, h)
+        player = is_player_holder(council, h, me)
         if share > 0:
             debit = HOLDER_PURSE if player else HOLDERS_SHARE
             memo = "Holder's purse" if player else "Holders' share"
@@ -640,7 +650,11 @@ def utility_terms(
     elif motion.kind == "expansion":
         proposal = cb.vote.expansion_term * motion.proposal * expansion_sign(state, cb)
     fixed = seat.fixed
-    if fixed == NO_VOTE and holder is not None and is_player_holder(council, holder):
+    if (
+        fixed == NO_VOTE
+        and holder is not None
+        and is_player_holder(council, holder, player_person(state))
+    ):
         fixed = 1 if motion.kind != "remove_leader" else 0  # the player as a holder: decision 10
     if motion.kind == "remove_leader":  # yes removes the leader: the signs turn over
         support, lobby = -support, -lobby
@@ -741,7 +755,7 @@ def resolve(
         id=1,
         key="council",
         members=tuple(Member(s.person_id, s.weight, terms[s.person_id].confidence) for s in seats),
-        leader_id=leader_id_of(council),
+        leader_id=leader_id_of(council, player_person(state)),
     )
     motion = Motion(cm.id, 1, cm.kind, cm.subject_id or None, cm.threshold_bp, cm.opened_turn)
     noises = {
@@ -853,11 +867,12 @@ def choose_challenger(state: CoreState, council: Council) -> PlazaHolder | None:
     ambition (true value, used only here and never shown) then the lower person id. In holder
     standing the player, when seated, stands (decision 10)."""
     seated = council.seated()
+    player = player_person(state)
     if council.standing == HOLDER:
-        mine = next((h for h in seated if h.person_id == LEADER_ID), None)
+        mine = next((h for h in seated if h.person_id == player), None)
         if mine is not None:
             return mine
-    candidates = [h for h in seated if not is_player_holder(council, h)]
+    candidates = [h for h in seated if not is_player_holder(council, h, player)]
     if not candidates:
         return None
     members = state.sub(Members)
@@ -875,7 +890,7 @@ def deposition(state: CoreState, rng: RngFactory, data: GameData) -> Outcome:
     challenge = council.open_challenge()
     if challenge is not None:
         return resolve_challenge(state, rng, data, challenge)
-    mean = mean_confidence(council, state.turn, cb)
+    mean = mean_confidence(council, state.turn, cb, player_person(state))
     low = mean is not None and mean < cb.confidence.low
     months_low = council.months_low + 1 if low else 0
     council = replace(council, months_low=months_low)
@@ -942,7 +957,7 @@ def resolve_challenge(state: CoreState, rng: RngFactory, data: GameData, ch: Cha
         state, entries, more = depose(state, data, ch)
         return state, entries, (*logs, *more)
     council = state.sub(Council)
-    if council.standing == HOLDER and ch.challenger_id == LEADER_ID:
+    if council.standing == HOLDER and ch.challenger_id == player_person(state):
         council = council.put_challenge(replace(ch, status="survived", resolved_turn=state.turn))
         item = log_item(state.turn, "challenge_failed_player", None, None)
         return state.with_sub(council), (), (*logs, item)
@@ -979,7 +994,8 @@ def depose(state: CoreState, data: GameData, ch: Challenge) -> Outcome:
     succession). When the challenger is the player, they lead again: their purse joins cash."""
     cb = data.balance.council
     council = state.sub(Council)
-    body = council_body(council, state.turn, cb)
+    player = player_person(state)
+    body = council_body(council, state.turn, cb, player)
     if all(m.person_id != ch.challenger_id for m in body.members):
         body = Body(
             id=1,
@@ -1009,7 +1025,7 @@ def depose(state: CoreState, data: GameData, ch: Challenge) -> Outcome:
     council = council.put_challenge(replace(ch, status="deposed", resolved_turn=state.turn))
     council = council.drop_holder(ch.plaza_id)
     council = _reset_confidence(council, CONFIDENCE_NEUTRAL)
-    if ch.challenger_id == LEADER_ID:
+    if ch.challenger_id == player:
         if council.purse_cents > 0:
             entries.append(
                 entry(
@@ -1021,14 +1037,14 @@ def depose(state: CoreState, data: GameData, ch: Challenge) -> Outcome:
                     None,
                 )
             )
-        council = replace(council, standing=LEADER, leader_id=LEADER_ID, purse_cents=0)
+        council = replace(council, standing=LEADER, leader_id=player, purse_cents=0)
         item = log_item(state.turn, "player_restored", None, None)
     else:
         council = replace(council, standing=HOLDER, leader_id=ch.challenger_id)
         home = state.sub(Territory).home_plaza_id
-        if council.holder(LEADER_ID) is None and council.holder_at(home) is None:
+        if council.holder(player) is None and council.holder_at(home) is None:
             council = council.put_holder(
-                PlazaHolder(home, LEADER_ID, state.turn, CONFIDENCE_NEUTRAL, seated=True)
+                PlazaHolder(home, player, state.turn, CONFIDENCE_NEUTRAL, seated=True)
             )
         item = log_item(
             state.turn,
@@ -1104,10 +1120,11 @@ def split_away(state: CoreState, data: GameData, ch: Challenge) -> Outcome:
     assigned there leave; the plaza leaves the territory and is held by a new splinter."""
     plaza_id = ch.plaza_id
     where = _work_map(state)
+    player = player_person(state)
     leaving = {ch.challenger_id} | {
-        pid for pid, plaza in where.items() if plaza == plaza_id and pid != LEADER_ID
+        pid for pid, plaza in where.items() if plaza == plaza_id and pid != player
     }
-    leaving.discard(leader_id_of(state.sub(Council)))
+    leaving.discard(leader_id_of(state.sub(Council), player))
     terr = state.sub(Territory)
     units = terr.units_at(plaza_id)
     state = end_members(state, leaving, SPLIT_REASON)
@@ -1167,19 +1184,28 @@ def succession_rating(state: CoreState, data: GameData, person_id: int) -> float
 
 
 def leader_lost(
-    state: CoreState, data: GameData, cause: str
+    state: CoreState, data: GameData, cause: str, person_id: int | None = None
 ) -> tuple[CoreState, tuple[LogItem, ...]]:
     """The leader is captured or dies (`cause`: "capture" or "death"): the seated holders
     choose a successor with sim-core's `succeed`; with no holder, the best-rated member of
     holder rank; with nobody, a defined vacancy and game over. The successor's plaza returns
     to the leader and every confidence resets to the start value. Nothing calls this until
     PL-M5 (capture) and PL-M18 (death); repointing the organisation chart's root to the
-    successor is theirs."""
+    successor is theirs.
+
+    PL-M5c: `person_id` is the person actually lost (default: the council's leader). When it
+    is the player playing on as a deposed holder, the council's leader stays and the game
+    ends (`player_captured`, Reece's decision of 2026-12-05)."""
     if cause not in ("capture", "death"):
         raise ValueError(f"unknown cause {cause!r}")
     cb = data.balance.council
     council = state.sub(Council)
-    lost = leader_id_of(council)
+    player = player_person(state)
+    lost = leader_id_of(council, player) if person_id is None else person_id
+    if lost != leader_id_of(council, player):
+        if lost != player:
+            raise ValueError(f"person {lost} is neither the leader nor the player")
+        return player_lost(state, cause)
     state = end_members(state, (lost,), cause)
     was = council.holder(lost)
     if was is not None:
@@ -1229,6 +1255,21 @@ def leader_lost(
     return state.with_sub(council), (item,)
 
 
+def player_lost(state: CoreState, cause: str) -> tuple[CoreState, tuple[LogItem, ...]]:
+    """PL-M5c: the player, playing on as a deposed holder, is captured or dies. Their
+    employment ends and their plaza leaves the council; the council's leader stays, and the
+    game ends (`player_captured`): nobody is left for the player to play."""
+    council = state.sub(Council)
+    player = player_person(state)
+    state = end_members(state, (player,), cause)
+    mine = council.holder(player)
+    if mine is not None:
+        council = council.drop_holder(mine.plaza_id)
+    council = replace(council, game_over=PLAYER_CAPTURED)
+    state = state.with_sub(council).with_meta(status=GAME_OVER)
+    return state, (log_item(state.turn, PLAYER_CAPTURED, None, None, cause=cause),)
+
+
 # --- claims against the mandate (decision 11) -----------------------------------------------------
 
 
@@ -1249,6 +1290,7 @@ def count_claims(
     if council.claims_year != year:
         council = replace(council, claims_year=year, claims=0)
     shock = data.balance.council.expansion.over_mandate_shock
+    player = player_person(after)
     for plaza_id in new:
         council = replace(council, claims=council.claims + 1)
         if council.claims > council.mandate and council.holders:
@@ -1256,7 +1298,7 @@ def count_claims(
                 council,
                 holders=tuple(
                     h
-                    if is_player_holder(council, h)
+                    if is_player_holder(council, h, player)
                     else replace(h, confidence=clamp_confidence(h.confidence - shock))
                     for h in council.holders
                 ),
@@ -1313,7 +1355,8 @@ class CouncilKpis:
         council = state.sub(Council)
         this = [h for h in council.holders if h.last_turn == state.turn]
         seated = council.seated()
-        body = [h for h in seated if not is_player_holder(council, h)]
+        player = player_person(state)
+        body = [h for h in seated if not is_player_holder(council, h, player)]
         mean: float | None = None
         if body:
             weights = [max(1, h.weight) for h in body]

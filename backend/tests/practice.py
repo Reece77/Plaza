@@ -1,0 +1,455 @@
+"""PL-M5c: practice saves for Reece's playtests. A tool's players, never imported by `plaza`.
+
+Each scenario plays a reference player (PL-M3a.1's load player, PL-M3c's logistics player,
+PL-M5b's aggressive player) month by month and stops at the first month that meets its
+position. `SaveDriven` runs a player through a save: every action through `saves.run_action`
+and every month through `saves.run_turn`, as the API does, so the result is an ordinary game.
+The players' decisions are unchanged; a scenario adds only the few actions its position
+needs (a cell, a head of security, holders, a lieutenant). Stop conditions read the state;
+the summary printed for a save is built from views and plain counts only, never a hidden value.
+
+`tools/practice_save.py` is the command line; `docs/playtest.md` describes the positions.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Final
+
+from simcore.kernel.ledger import LedgerBalances
+from simcore.org.models import OrgState
+from simcore.state import CoreState
+from simcore.turn import TurnResult
+
+from plaza.db import saves
+from plaza.sim.actions import Action, Promote
+from plaza.sim.agency_state import Enforcement
+from plaza.sim.agency_views import discovered_cases
+from plaza.sim.books_state import Books
+from plaza.sim.council import mean_confidence, month_of, plaza_name, rank_at_least, year_of
+from plaza.sim.council_actions import AppointHolder
+from plaza.sim.council_state import LEADER, Council
+from plaza.sim.data_models import GameData
+from plaza.sim.heat_views import organisation_view
+from plaza.sim.logistics import stage
+from plaza.sim.logistics_state import Logistics
+from plaza.sim.members import Members
+from plaza.sim.org_actions import AppointSeat, CreateUnit, MoveMember
+from plaza.sim.state import PLAYER_ORG_ID
+from plaza.sim.structure import HEAD_OF_SECURITY, player_person, seat_score
+from plaza.sim.supply_state import Supply
+from plaza.sim.territory_state import Territory
+from tests.agency_reference import AggressiveGame
+from tests.load import PureGame, month_actions
+from tests.logistics_reference import ReferenceGame
+
+ORG_NAME: Final = "Practice"  # tunable-exempt: a practice save's organisation
+LEADER_NAME: Final = "The Leader"  # tunable-exempt: as the reference players' games
+MONTHS_PER_YEAR: Final = 12  # tunable-exempt: the calendar
+FALLBACKS: Final = 3  # tunable-exempt: seeds tried after the pinned one (Reece, question 6)
+CELL_NAME: Final = "Cell 1"  # tunable-exempt: the growth player's first cell
+CELL_MEMBERS: Final = 3  # tunable-exempt: root members the growth player moves into its cell
+COUNCIL_BAND: Final = (30.0, 40.0)  # tunable-exempt: "near the deposition line" (question 3)
+COUNCIL_HOLDERS: Final = 2  # tunable-exempt: seated holders pt-council needs
+# A new holder's confidence drifts from about 54 to under 30 in about 11 months (seed 1), and
+# six months under 30 depose the leader: the council player appoints in February 2012, so
+# December's council meets with confidence near the line, not past it.
+COUNCIL_APPOINT_TURN: Final = 73  # tunable-exempt: February 2012
+SUSPECT_ABOVE: Final = 1  # tunable-exempt: a reading's lower step above "none" (shown only)
+
+
+# --- a player through a save -------------------------------------------------------------------
+
+
+class SaveDriven(PureGame):
+    """A reference player through a save. Subclasses set `save_dir`, `slug` and `background`
+    (see `driven`). The state is the save's after each action and turn."""
+
+    save_dir: Path
+    slug: str
+    background: str
+
+    def __init__(self, data: GameData, seed: int = 1) -> None:
+        self.data = data
+        self.path = saves.save_path(self.save_dir, self.slug)
+        saves.create_save(
+            self.save_dir,
+            self.slug,
+            org_name=ORG_NAME,
+            leader_name=LEADER_NAME,
+            background=self.background,
+            data=data,
+            seed=seed,
+        )
+        self.state, self.balances = saves.read_state(self.path)
+        self.entries = []
+        self.log = []
+        self.actions: list[tuple[int, int, Action]] = []
+
+    def _act(self, state: CoreState, action: Action) -> CoreState:
+        out = saves.run_action(self.path, self.data, action)
+        self.actions.append((state.turn, len(self.actions) + 1, action))
+        self.log.extend(out.log)
+        return out.state
+
+    def month(self) -> TurnResult:
+        self.state = month_actions(self.state, self.data, self._act, self.target)
+        result = saves.run_turn(self.path, self.data)
+        self.state, self.balances = result.new_state, dict(result.balances)
+        self.log.extend(result.log_items)
+        return result
+
+
+def driven(player: type[PureGame], save_dir: Path, slug: str, background: str) -> type[PureGame]:
+    """`player` played through the save `slug` in `save_dir`, with `background`."""
+    attrs = {"save_dir": save_dir, "slug": slug, "background": background}
+    bases = (SaveDriven,) if player is PureGame else (player, SaveDriven)
+    return type(f"Saved{player.__name__}", bases, attrs)
+
+
+# --- what the scenarios add ----------------------------------------------------------------------
+
+
+def _try(game: PureGame, action: Action) -> bool:
+    """Apply `action` if the game allows it; True when it changed the state."""
+    from simcore.kernel.errors import SimError
+
+    before = game.state
+    try:
+        game.state = game._act(game.state, action)
+    except SimError:
+        return False
+    return game.state is not before
+
+
+def _others(state: CoreState) -> list[int]:
+    """Active members other than the player's person, ascending."""
+    me = player_person(state)
+    return [p for p in state.sub(Members).active_ids(PLAYER_ORG_ID) if p != me]
+
+
+def seat_security(game: PureGame) -> None:
+    """A head of security, as `tests/e2e_fixture.py`'s `cases` (suspicions need one)."""
+    if seat_score(game.state, game.data, HEAD_OF_SECURITY) is not None:
+        return
+    for pid in _others(game.state):
+        if _try(game, AppointSeat(HEAD_OF_SECURITY, pid)):
+            return
+
+
+def open_cell(game: PureGame) -> None:
+    """Once cells unlock: one cell, with a few members who are in no unit."""
+    org = game.state.sub(OrgState)
+    if any(u.kind == "cell" for u in org.units):
+        return
+    unit_id = org.next_unit_id
+    if not _try(game, CreateUnit("cell", CELL_NAME)):
+        return
+    in_unit = {m.person_id for m in game.state.sub(OrgState).members}
+    free = [p for p in _others(game.state) if p not in in_unit]
+    for pid in free[:CELL_MEMBERS]:
+        _try(game, MoveMember(pid, unit_id))
+
+
+def lieutenant(game: PureGame) -> int | None:
+    """An active member of holder rank who holds no plaza, promoting the longest-serving
+    member if none is."""
+    data, members = game.data, game.state.sub(Members)
+    rank = data.balance.council.holder_min_rank
+    council = game.state.sub(Council)
+    others = [p for p in _others(game.state) if council.holder(p) is None]
+    for pid in others:
+        p = members.person(pid)
+        if p is not None and rank_at_least(data, p.level, rank):
+            return pid
+    for pid in others:
+        if council.holder(pid) is not None:
+            continue
+        while True:
+            p = game.state.sub(Members).person(pid)
+            if p is None or rank_at_least(data, p.level, rank):
+                break
+            if not _try(game, Promote(pid)):
+                break
+        p = game.state.sub(Members).person(pid)
+        if p is not None and rank_at_least(data, p.level, rank):
+            return pid
+    return None
+
+
+def appoint_holders(game: PureGame) -> None:
+    """A holder in every held plaza that may have one (not home, none yet), each a member
+    promoted to lieutenant if need be."""
+    council = game.state.sub(Council)
+    if council.standing != LEADER:
+        return
+    terr = game.state.sub(Territory)
+    for hold in terr.holds:
+        if not hold.held or hold.plaza_id == terr.home_plaza_id:
+            continue
+        if game.state.sub(Council).holder_at(hold.plaza_id) is not None:
+            continue
+        pid = lieutenant(game)
+        if pid is None:
+            return
+        _try(game, AppointHolder(hold.plaza_id, pid))
+
+
+# --- the positions -------------------------------------------------------------------------------
+
+
+def turn_in_year(state: CoreState, year: int) -> bool:
+    return year_of(state) == year
+
+
+def growth_ready(state: CoreState, data: GameData) -> bool:
+    log = state.sub(Logistics)
+    return (
+        turn_in_year(state, 2009)
+        and stage(state, data) == 2
+        and any(u.kind == "cell" for u in state.sub(OrgState).units)
+        and len(state.sub(Supply).sites) >= 2
+        and len(log.routes) >= 1
+        and len(state.sub(Books).fronts) >= 1
+        and any(c.named for c in log.in_transit)
+    )
+
+
+def suspects(state: CoreState) -> list[int]:
+    """Members whose shown suspicion reading starts above "none" (the Agency screen's)."""
+    return [s.person_id for s in state.sub(Enforcement).suspicions if s.low >= SUSPECT_ABOVE]
+
+
+def heat_ready(state: CoreState, data: GameData, balances: LedgerBalances) -> bool:
+    if not turn_in_year(state, 2011):
+        return False
+    if organisation_view(state, data, balances).band != "raised":
+        return False
+    if not any(
+        c.stage == "investigation" and c.outcome is None for c in discovered_cases(state, data)
+    ):
+        return False
+    return turned(state) == 1
+
+
+def turned(state: CoreState) -> int:
+    """Active members the agency has truly flipped. Hidden: read only to stop at pt-heat's
+    position (Reece, 2026-12-06), never printed."""
+    active = set(state.sub(Members).active_ids(PLAYER_ORG_ID))
+    return sum(1 for i in state.sub(Enforcement).informants if i.person_id in active)
+
+
+def council_mean(state: CoreState, data: GameData) -> float | None:
+    council = state.sub(Council)
+    return mean_confidence(council, state.turn, data.balance.council, player_person(state))
+
+
+def council_ready(state: CoreState, data: GameData) -> bool:
+    council = state.sub(Council)
+    mean = council_mean(state, data)
+    return (
+        turn_in_year(state, 2012)
+        and month_of(state) == MONTHS_PER_YEAR
+        and council.standing == LEADER
+        and len(council.seated()) >= COUNCIL_HOLDERS
+        and bool(council.open_motions())
+        and mean is not None
+        and COUNCIL_BAND[0] <= mean <= COUNCIL_BAND[1]
+    )
+
+
+def successor_candidates(state: CoreState, data: GameData) -> list[int]:
+    """Who could succeed: seated holders, else members of holder rank (PL-M6's pool)."""
+    council = state.sub(Council)
+    me = player_person(state)
+    seated = [h.person_id for h in council.seated() if h.person_id != me]
+    if seated:
+        return seated
+    members, rank = state.sub(Members), data.balance.council.holder_min_rank
+    return [
+        p
+        for p in _others(state)
+        if (person := members.person(p)) is not None and rank_at_least(data, person.level, rank)
+    ]
+
+
+def captured_ready(state: CoreState, data: GameData) -> bool:
+    return state.sub(Enforcement).custody_case is not None and bool(
+        successor_candidates(state, data)
+    )
+
+
+# --- the scenarios -------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class Scenario:
+    key: str
+    summary: str
+    background: str
+    player: type[PureGame]
+    seeds: tuple[int, ...]  # the pinned seed, then the fallbacks
+    limit: int  # the last turn to look at
+    before: Callable[[PureGame], None]  # the scenario's own actions, before each month
+    ready: Callable[[CoreState, GameData, LedgerBalances], bool]  # the position, each month
+
+
+def _none(_game: PureGame) -> None:
+    return None
+
+
+def _growth_before(game: PureGame) -> None:
+    open_cell(game)
+
+
+def _heat_before(game: PureGame) -> None:
+    seat_security(game)
+
+
+def _council_before(game: PureGame) -> None:
+    if game.state.turn >= COUNCIL_APPOINT_TURN:
+        appoint_holders(game)
+
+
+def _captured_before(game: PureGame) -> None:
+    lieutenant(game)  # a successor candidate; no holders, whose confidence would depose
+
+
+SCENARIOS: Final[dict[str, Scenario]] = {
+    s.key: s
+    for s in (
+        Scenario(
+            "pt-start",
+            "a new game, January 2006, accountant background",
+            "accountant",
+            PureGame,
+            (1,),
+            0,
+            _none,
+            lambda state, _data, _balances: state.turn == 0,
+        ),
+        Scenario(
+            "pt-growth",
+            "stage 2 in 2009: cells, two sites, a route, a front and named shipments running",
+            "accountant",
+            ReferenceGame,
+            (1, 2, 3, 4),
+            47,  # December 2009
+            _growth_before,
+            lambda state, data, _balances: growth_ready(state, data),
+        ),
+        Scenario(
+            "pt-heat",
+            "an aggressive organisation in 2011 at raised heat, an investigation open, "
+            "one informant",
+            "smuggler",
+            AggressiveGame,
+            (5, 1, 2, 6),
+            71,  # December 2011
+            _heat_before,
+            heat_ready,
+        ),
+        Scenario(
+            "pt-council",
+            "the December 2012 council, confidence near the deposition line",
+            "smuggler",
+            PureGame,
+            (1, 2, 3, 4),
+            83,  # December 2012
+            _council_before,
+            lambda state, data, _balances: council_ready(state, data),
+        ),
+        Scenario(
+            "pt-captured",
+            "the leader in custody before conviction, with a successor candidate",
+            "smuggler",
+            AggressiveGame,
+            (5, 4, 1, 6),
+            132,  # December 2016
+            _captured_before,
+            lambda state, data, _balances: captured_ready(state, data),
+        ),
+    )
+}
+
+
+class PositionNotReachedError(RuntimeError):
+    """A scenario's position was not reached on any of its seeds."""
+
+
+def play(scenario: Scenario, game: PureGame) -> bool:
+    """Play `game` until `scenario`'s position, or its limit; True when reached."""
+
+    def ready() -> bool:
+        return scenario.ready(game.state, game.data, game.balances)
+
+    if ready():
+        return True
+    while game.state.turn < scenario.limit and game.state.meta.status == "active":
+        scenario.before(game)
+        game.month()
+        if ready():
+            return True
+    return False
+
+
+def build(
+    key: str, data: GameData, save_dir: Path, name: str, *, replace: bool = False
+) -> tuple[Path, int]:
+    """Build the practice save `name` for scenario `key`; return its path and the seed used.
+    A seed that misses leaves no file behind."""
+    scenario = SCENARIOS[key]
+    path = saves.save_path(save_dir, name)
+    if path.exists():
+        if not replace:
+            raise saves.SaveExistsError(f"a save named {name!r} already exists")
+        _remove(path)
+    for seed in scenario.seeds[: 1 + FALLBACKS]:
+        game = driven(scenario.player, save_dir, name, scenario.background)(data, seed)
+        if play(scenario, game):
+            return path, seed
+        _remove(path)
+    raise PositionNotReachedError(
+        f"{key}: no seed of {scenario.seeds} reached the position ({scenario.summary}) "
+        f"by turn {scenario.limit}"
+    )
+
+
+def _remove(path: Path) -> None:
+    from plaza.db import live
+
+    live.forget(path)
+    for suffix in ("", "-wal", "-shm"):
+        Path(f"{path}{suffix}").unlink(missing_ok=True)
+
+
+def describe(state: CoreState, data: GameData, balances: LedgerBalances) -> list[str]:
+    """The save's position in shown terms only (views, bands, counts and names)."""
+    from simcore.kernel.calendar import turn_to_ym
+
+    year, month = turn_to_ym(state.turn, state.meta.start_ym)
+    council = state.sub(Council)
+    cases = [c for c in discovered_cases(state, data) if c.outcome is None]
+    lines = [
+        f"date: {year}-{month:02d} (turn {state.turn})",
+        f"members: {len(state.sub(Members).active_ids(PLAYER_ORG_ID))}, stage {stage(state, data)}",
+        f"sites: {len(state.sub(Supply).sites)}, routes: {len(state.sub(Logistics).routes)}, "
+        f"fronts: {len(state.sub(Books).fronts)}",
+        f"heat: {organisation_view(state, data, balances).band}",
+        "open cases: "
+        + (", ".join(f"{c.subject} ({c.stage})" for c in cases) if cases else "none"),
+        f"members under suspicion: {len(suspects(state))}",
+    ]
+    if council.holders:
+        mean = council_mean(state, data)
+        held = ", ".join(plaza_name(data, h.plaza_id) for h in council.holders if h.seated)
+        lines.append(
+            f"council: {council.standing}, seated holders in {held or 'none'}, mean confidence "
+            + ("-" if mean is None else f"{mean:.0f}")
+            + (", agenda open" if council.open_motions() else "")
+        )
+    if state.sub(Enforcement).custody_case is not None:
+        lines.append("the leader is in custody, not yet convicted")
+    return lines

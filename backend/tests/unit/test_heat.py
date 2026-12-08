@@ -403,3 +403,42 @@ def test_every_record_is_the_sum_of_its_parts_in_range(data: GameData) -> None:
         assert 0 <= r.value() <= BP and all(p.bp >= 0 for p in r.parts)
     assert 0 <= state.sub(Heat).org_bp <= BP
     assert opening_balances(data)
+
+
+def _result(rid: int, resolved: int) -> ShipmentResult:
+    return ShipmentResult(
+        id=rid,
+        route_id=1,
+        kind="cargo",
+        product="cannabis",
+        lots=1,
+        cents=0,
+        departed_turn=resolved,
+        resolved_turn=resolved,
+        outcome="seized",
+        lost_lots=1,
+        lost_cents=0,
+        crew_unit_id=-1,
+        value_cents=1,
+    )
+
+
+def test_named_this_month_reads_results_kept_by_id() -> None:
+    """PL-M5c: results are kept sorted by id (as a save reads them back), so a result that
+    resolves this month need not be last; every one of this month's is read."""
+    from plaza.sim.heat import named_this_month
+
+    logistics = Logistics(results=(_result(83, 18), _result(90, 20), _result(97, 19)))
+    assert [r.id for r in named_this_month(logistics, 20)] == [90]
+    assert [r.id for r in named_this_month(logistics, 19)] == [97]
+
+
+def test_a_month_keeps_shipment_results_sorted_by_id(data: GameData) -> None:
+    """PL-M5c: the logistics month keeps `results` sorted by id, as every tuple of state."""
+    from tests.agency_reference import AggressiveGame
+
+    game = AggressiveGame(data, 5)  # seed 5: id 97 lands in turn 19, ahead of 93 (turn 20)
+    for _ in range(24):
+        game.month()
+        ids = [r.id for r in game.state.sub(Logistics).results]
+        assert ids == sorted(ids)

@@ -38,8 +38,9 @@ from plaza.sim.council_state import (
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import CouncilRuleError, MotionNotFoundError, PersonNotFoundError
 from plaza.sim.heat import council_heat_band
-from plaza.sim.members import LEADER_ID, Members
+from plaza.sim.members import Members
 from plaza.sim.state import PLAYER_ORG_ID
+from plaza.sim.structure import player_person
 from plaza.sim.territory_state import Territory
 
 PAST_MOTIONS: Final = 12  # tunable-exempt: how many resolved motions the screen lists
@@ -186,7 +187,7 @@ class CouncilView:
 
 def _member(state: CoreState, data: GameData, h: PlazaHolder) -> MemberView:
     council = state.sub(Council)
-    player = is_player_holder(council, h)
+    player = is_player_holder(council, h, player_person(state))
     return MemberView(
         person_id=h.person_id,
         name=name_of(state, h.person_id),
@@ -257,7 +258,8 @@ def council_view(state: CoreState, data: GameData) -> CouncilView:
     council = state.sub(Council)
     terr = state.sub(Territory)
     members = state.sub(Members)
-    leader = leader_id_of(council)
+    player = player_person(state)
+    leader = leader_id_of(council, player)
     appointable = tuple(
         Choice(h.plaza_id, plaza_name(data, h.plaza_id))
         for h in terr.holds
@@ -266,7 +268,7 @@ def council_view(state: CoreState, data: GameData) -> CouncilView:
     eligible = tuple(
         Choice(pid, name_of(state, pid))
         for pid in members.active_ids(PLAYER_ORG_ID)
-        if pid not in (LEADER_ID, leader)
+        if pid not in (player, leader)
         and council.holder(pid) is None
         and (p := members.person(pid)) is not None
         and rank_at_least(data, p.level, cb.holder_min_rank)
@@ -287,7 +289,7 @@ def council_view(state: CoreState, data: GameData) -> CouncilView:
         claims_this_year=council.claims if council.claims_year == year_of(state) else 0,
         max_seats=cb.max_seats,
         seats_filled=len(council.seated()),
-        mean_confidence=mean_confidence(council, state.turn, cb),
+        mean_confidence=mean_confidence(council, state.turn, cb, player),
         months_low=council.months_low,
         low_months=cb.confidence.low_months,
         low_line=cb.confidence.low,
@@ -369,7 +371,7 @@ def explain_confidence(state: CoreState, data: GameData, person_id: int) -> Coun
     h = council.holder(person_id)
     if h is None:
         raise PersonNotFoundError(f"{person_id} holds no plaza")
-    if is_player_holder(council, h):
+    if is_player_holder(council, h, player_person(state)):
         raise CouncilRuleError("you hold no confidence in the leader as a holder")
     drift = data.balance.council.confidence.drift_bp * 100 // BP
     lines: tuple[CouncilExplainLine, ...] = (
