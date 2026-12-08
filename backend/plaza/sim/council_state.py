@@ -21,7 +21,7 @@ LEADER: Final = "leader"
 HOLDER: Final = "holder"
 
 type Standing = Literal["leader", "holder"]
-type MotionKind = Literal["tribute", "expansion", "remove_leader"]
+type MotionKind = Literal["tribute", "expansion", "remove_leader", "break_alliance"]  # PL-M7b
 type MotionStatus = Literal["open", "passed", "failed"]
 type ChallengeStatus = Literal["open", "survived", "deposed", "split"]
 

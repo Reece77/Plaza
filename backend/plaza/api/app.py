@@ -54,6 +54,7 @@ from plaza.sim.council_views import council_view
 from plaza.sim.errors import (
     BooksRuleError,
     CaseNotFoundError,
+    ConflictRuleError,
     CouncilRuleError,
     EnforcementRuleError,
     FinancierNotFoundError,
@@ -78,6 +79,7 @@ from plaza.sim.errors import (
     UnknownDifficultyError,
     UnknownKpiError,
     UnknownScenarioError,
+    WarNotFoundError,
 )
 from plaza.sim.fronts import front_type
 from plaza.sim.heat_views import band_of_record, heat_summary, person_heat, plaza_bands
@@ -114,6 +116,8 @@ _STATUS: dict[type[SimError], int] = {
     HeatNotFoundError: 404,  # PL-M5a
     CaseNotFoundError: 404,  # PL-M5b
     RivalNotFoundError: 404,  # PL-M7a
+    WarNotFoundError: 404,  # PL-M7b
+    ConflictRuleError: 400,  # PL-M7b
     EnforcementRuleError: 400,
     TerritoryRuleError: 400,
     SiteNotFoundError: 404,  # PL-M3b

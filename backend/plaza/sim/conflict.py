@@ -28,6 +28,7 @@ from typing import Final
 
 import numpy as np
 from simcore.interfaces import Effect
+from simcore.kernel.calendar import MONTHS_PER_YEAR
 from simcore.kernel.ledger import LedgerEntry, LedgerLine, account_balance
 from simcore.kernel.log import LogItem, ParamValue, inbox_item
 from simcore.kernel.rng import RngFactory
@@ -48,6 +49,8 @@ from plaza.sim.conflict_state import (
     TAKEN,
     TRUCE,
     WITHDRAWN,
+    Alliance,
+    Betrayal,
     Conflict,
     Front,
     PendingTruce,
@@ -978,3 +981,95 @@ def may_attack(state: CoreState, attacker: int, defender: int) -> str | None:
     if existing is not None and existing.attacker != attacker:
         return "defending"
     return None
+
+
+# --- alliances (sub-task 21) ----------------------------------------------------------------------
+
+
+def shared_enemies(state: CoreState, a: int, b: int) -> int:
+    """Organisations both `a` and `b` are at war with now."""
+    conflict = state.sub(Conflict)
+
+    def enemies(org: int) -> set[int]:
+        return {w.other(org) for w in conflict.wars_of(org)}
+
+    return len(enemies(a) & enemies(b))
+
+
+def alliance_refusal(state: CoreState, data: GameData, proposer: int, other: int) -> str | None:
+    """Why `other` refuses an alliance with `proposer`, or None if it agrees (question 16): its
+    relation with the proposer, plus `shared_enemy_bonus` a shared enemy, against
+    `accept_relation`; never while at war with it, or within `betrayal_years` of its betrayal."""
+    terms = data.balance.conflict.alliance
+    conflict = state.sub(Conflict)
+    if proposer == other:
+        return "self"
+    if conflict.allied(proposer, other) is not None:
+        return "allied"
+    if conflict.at_war(proposer, other) is not None:
+        return "at_war"
+    since = state.turn - terms.betrayal_years * MONTHS_PER_YEAR
+    if conflict.betrayed_since(other, proposer, since):
+        return "betrayed"
+    if other == PLAYER_ORG_ID:
+        return None  # the player proposes only; a rival's offer to the player is not modelled
+    rival = state.sub(Rivals).rival(other)
+    if rival is None or not rival.active:
+        return "gone"
+    score = rival.relation(proposer) + terms.shared_enemy_bonus * shared_enemies(
+        state, proposer, other
+    )
+    return None if score >= terms.accept_relation else "refused"
+
+
+def form_alliance(
+    state: CoreState, data: GameData, a: int, b: int
+) -> tuple[CoreState, Alliance, LogItem]:
+    conflict = state.sub(Conflict)
+    alliance = Alliance(conflict.next_alliance_id, min(a, b), max(a, b), state.turn)
+    conflict = replace(conflict.put_alliance(alliance), next_alliance_id=alliance.id + 1)
+    state = state.with_sub(conflict)
+    item = inbox_item(
+        state.turn, PLAYER_ORG_ID, "alliance_formed", link_kind="alliance", link_id=alliance.id,
+        a=org_name(state, alliance.a), b=org_name(state, alliance.b),
+    )  # fmt: skip
+    for org in (alliance.a, alliance.b):
+        if org != PLAYER_ORG_ID:
+            line = _cap(f"{org_name(state, alliance.a)} allied with {org_name(state, alliance.b)}.")
+            state = news(state, data, org, "ally", 0, line)
+            break
+    return state, alliance, item
+
+
+def break_alliance(
+    state: CoreState, data: GameData, alliance_id: int, betrayer: int
+) -> tuple[CoreState, LogItem]:
+    """The alliance ends; the betrayed side's relation with the betrayer falls by
+    `betrayal_relation` and it refuses to ally for `betrayal_years` (a `Betrayal`)."""
+    terms = data.balance.conflict.alliance
+    conflict = state.sub(Conflict)
+    alliance = conflict.alliance(alliance_id)
+    assert alliance is not None
+    betrayed = alliance.partner(betrayer)
+    conflict = replace(
+        conflict.drop_alliance(alliance_id),
+        betrayals=(*conflict.betrayals, Betrayal(betrayer, betrayed, state.turn)),
+    )
+    state = state.with_sub(conflict)
+    rivals = state.sub(Rivals)
+    rival = rivals.rival(betrayed)
+    if rival is not None:
+        rival = rival.with_relation(betrayer, rival.relation(betrayer) - terms.betrayal_relation)
+        state = state.with_sub(rivals.put(rival))
+    item = inbox_item(
+        state.turn, PLAYER_ORG_ID, "alliance_broken", link_kind="alliance", link_id=alliance_id,
+        betrayer=org_name(state, betrayer), betrayed=org_name(state, betrayed),
+    )  # fmt: skip
+    for org in (betrayer, betrayed):
+        if org != PLAYER_ORG_ID:
+            line = _cap(
+                f"{org_name(state, betrayer)} broke its alliance with {org_name(state, betrayed)}."
+            )
+            state = news(state, data, org, "ally", 0, line)
+            break
+    return state, item

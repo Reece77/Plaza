@@ -73,6 +73,7 @@ class AllianceTerms(_Strict):
     shared_enemy_bonus: int = Field(ge=0)  # relation points added per shared enemy at war
     betrayal_relation: int = Field(ge=0)  # relation lost by the betrayed side
     betrayal_years: int = Field(ge=0)  # years the betrayed side refuses to ally
+    break_threshold_bp: int = Field(gt=0, le=BP)  # the council's yes weight to break one
 
 
 class AgencyTerms(_Strict):
@@ -100,6 +101,7 @@ class ConflictBalance(_Strict):
     capture_control_bp: int = Field(ge=0, le=BP)  # the taker's control at capture
     capture_loyalty_bp: int = Field(ge=0, le=BP)  # and its local loyalty
     max_member_losses: int = Field(gt=0)  # members one member_loss effect may take
+    max_spending_cents: int = Field(ge=0)  # the most a side may add a month (set_war_spending)
     strength: StrengthTerms
     endurance: Endurance
     truce: Truce

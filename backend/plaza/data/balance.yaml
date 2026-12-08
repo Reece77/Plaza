@@ -753,6 +753,7 @@ conflict: # wars, truces and alliances (PL-M7b; ADR PL-0010; brief questions 12-
   capture_control_bp: 2000 # the taker holds a captured plaza at control 20, contested (question 14)
   capture_loyalty_bp: 2000 # and local loyalty 20
   max_member_losses: 10 # members one member_loss effect may take
+  max_spending_cents: 10000000 # $100,000 a month: the most the player may add to a war
   strength: # PL-0010 section 2; question 12
     role_weights: { enforcer: 1.5, lookout: 1.0, courier: 0.6, distributor: 0.6, producer: 0.4, accountant: 0.3, fixer: 0.8, recruiter: 0.5, lieutenant: 1.2, cell_leader: 1.0 } # a working member's weight by role
     default_role_weight: 0.5 # any other role
@@ -782,6 +783,7 @@ conflict: # wars, truces and alliances (PL-M7b; ADR PL-0010; brief questions 12-
     shared_enemy_bonus: 30 # relation points counted per shared enemy at war
     betrayal_relation: 50 # breaking an alliance costs the betrayed side's relation 50
     betrayal_years: 5 # and it refuses to ally again for 5 years
+    break_threshold_bp: 5000 # the council's yes weight of the weight cast to break an alliance
   agency: # sub-tasks 20 and 22
     stand_down_stage: action # a case at action or later on either side stands both down
     war_utility_bp: 500 # +5 points on each side's target utility while at war

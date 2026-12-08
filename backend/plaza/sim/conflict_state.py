@@ -175,7 +175,6 @@ class Conflict:
     betrayals: tuple[Betrayal, ...] = ()
     truces: tuple[TruceRecord, ...] = ()
     offers: tuple[PendingTruce, ...] = ()
-    pending_breaks: tuple[int, ...] = ()  # alliance ids the council votes on next phase
     next_war_id: int = 1
     next_alliance_id: int = 1
 

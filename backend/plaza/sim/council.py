@@ -598,7 +598,30 @@ def council_month(
     state, more_e, more_l = meeting(state, rng, data)
     out_entries += more_e
     out_logs += more_l
+    state, more_l = alliance_breaks(state, rng, data)  # PL-M7b
+    out_logs += more_l
     return CouncilMonth(state, tuple(out_entries), tuple(out_logs))
+
+
+def alliance_breaks(
+    state: CoreState, rng: RngFactory, data: GameData
+) -> tuple[CoreState, tuple[LogItem, ...]]:
+    """PL-M7b (question 16): each open `break_alliance` motion is voted in the council phase
+    after it was proposed; passed, the alliance breaks with the player as the betrayer."""
+    from plaza.sim.conflict import break_alliance
+    from plaza.sim.conflict_state import Conflict
+
+    logs: list[LogItem] = []
+    for m in state.sub(Council).open_motions():
+        if m.kind != "break_alliance":
+            continue
+        state, done = resolve(state, rng, data, m.id)
+        logs += _minutes(state, data, done)
+        alliance = state.sub(Conflict).alliance(done.subject_id)
+        if done.status == "passed" and alliance is not None:
+            state, item = break_alliance(state, data, alliance.id, PLAYER_ORG_ID)
+            logs.append(item)
+    return state, tuple(logs)
 
 
 # --- motions and the predicted range --------------------------------------------------------------

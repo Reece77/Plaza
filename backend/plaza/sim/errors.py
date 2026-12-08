@@ -152,3 +152,16 @@ class RivalNotFoundError(NotFoundError):  # PL-M7a
     """No rival organisation with that id."""
 
     code = "rival_not_found"
+
+
+class WarNotFoundError(NotFoundError):  # PL-M7b
+    """No war (or alliance) with that id that the player is part of."""
+
+    code = "war_not_found"
+
+
+class ConflictRuleError(SimError):  # PL-M7b
+    """A war or alliance action breaks a rule: the war has ended, the level or spending is
+    out of range, no truce offer is pending, or the rival refuses the alliance."""
+
+    code = "conflict_rule"
