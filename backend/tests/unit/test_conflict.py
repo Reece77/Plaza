@@ -59,7 +59,7 @@ from plaza.sim.streams import rng_factory
 from plaza.sim.territory import neighbour_ids
 from plaza.sim.territory_actions import AssignUnit
 from plaza.sim.territory_state import Territory
-from tests.support import opening_balances, started
+from tests.support import conflict_disabled, opening_balances, started
 
 CASH = 10**9  # tunable-exempt: enough dirty cash for any test's war
 
@@ -128,13 +128,8 @@ def test_a_unit_sent_to_a_rivals_plaza_opens_a_war_at_pressure(data: GameData) -
 
 def test_conflict_off_refuses_as_pl_m7a_did(data: GameData) -> None:
     state, plaza, _ = front_line(data)
-    cfg = data.balance.conflict
-    object.__setattr__(cfg, "enabled", False)
-    try:
-        with pytest.raises(TerritoryRuleError):
-            act(state, data, AssignUnit(1, plaza))
-    finally:
-        object.__setattr__(cfg, "enabled", True)
+    with pytest.raises(TerritoryRuleError):
+        act(state, conflict_disabled(data), AssignUnit(1, plaza))
     assert state.sub(Conflict).wars == ()
 
 
@@ -258,11 +253,12 @@ def test_the_player_losing_its_home_moves_home_or_goes_landless(data: GameData) 
 def test_a_truce_ends_the_war_and_bars_a_new_one(data: GameData) -> None:
     state, war = at_war(data)
     pers = data.rivals.personality(_rival(state).personality)
+    kept = pers.truce_bp
     object.__setattr__(pers, "truce_bp", BP)
     try:
         after = act(state, data, ProposeTruce(war.id), seq=5)
     finally:
-        object.__setattr__(pers, "truce_bp", pers.truce_bp)
+        object.__setattr__(pers, "truce_bp", kept)  # the session's data is shared
     w = after.sub(Conflict).war(war.id)
     assert w is not None and w.end_reason == TRUCE
     assert after.sub(Conflict).truce_between(PLAYER_ORG_ID, war.defender, after.turn)
