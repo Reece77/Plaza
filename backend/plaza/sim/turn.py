@@ -33,6 +33,7 @@ from plaza.sim.informants import informants_month
 from plaza.sim.interfaces import CashKpis, CoordinationKpi, MembersKpi, PayrollKpi
 from plaza.sim.logistics import CashAwayKpi, LogisticsKpis, logistics_month
 from plaza.sim.org_month import people_and_org_month
+from plaza.sim.rivals import close_rivals_month, rivals_month
 from plaza.sim.state import CAMPAIGN_COMPLETE, PLAYER_ORG_ID, SaveInfo, is_active, last_turn
 from plaza.sim.structure import org_view
 from plaza.sim.supply import ProductionKpis, production_month, sales_month
@@ -72,8 +73,15 @@ def agency(ctx: TurnContext) -> TurnContext:
 
 
 def rivals(ctx: TurnContext) -> TurnContext:
-    """3. Rival organisations decide (PL-M7)."""
-    return ctx
+    """3. Rival organisations (PL-M7a; `plaza.sim.rivals`). A save made before PL-M7a gains
+    its five rivals first, with New game's keyed draws (stream `org_gen`). Each rival's
+    holdings run through sim-core's `run_areas` (stream `rival_org`, keyed by area), then its
+    month at lower fidelity (stream `rival_org`): output offered to the market, costs, morale,
+    pools, heat, its council and laundering across `launder.rival`; in December its decisions."""
+    data = ctx.data
+    assert isinstance(data, GameData)
+    out = rivals_month(ctx.state, ctx.rng, data, ctx.balances)
+    return ctx.with_state(out.state).post(*out.entries).log(*out.log)
 
 
 def production(ctx: TurnContext) -> TurnContext:
@@ -101,11 +109,13 @@ def markets_and_sales(ctx: TurnContext) -> TurnContext:
     """6. Each market's demand (stream `market`); the lots that have reached the market sell
     up to demand and the sell cap at the market price, and sales post to the dirty cash away
     from home (PL-M3b, PL-M3c; `plaza.sim.supply`). Plaza tax posts in the territory phase
-    (PL-M3a)."""
+    (PL-M3a). From PL-M7a demand is shared with rivals' lots and each rival's month posts as
+    one summary entry (`plaza.sim.rivals_market`, `plaza.sim.rivals`)."""
     data = ctx.data
     assert isinstance(data, GameData)
     out = sales_month(ctx.state, ctx.rng, data)
-    return ctx.with_state(out.state).post(*out.entries).log(*out.log)
+    state, closed = close_rivals_month(out.state, data)  # PL-M7a: each rival's summary entry
+    return ctx.with_state(state).post(*out.entries, *closed).log(*out.log)
 
 
 def laundering(ctx: TurnContext) -> TurnContext:

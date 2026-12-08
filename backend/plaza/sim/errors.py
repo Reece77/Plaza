@@ -146,3 +146,9 @@ class EnforcementRuleError(SimError):  # PL-M5b
     cut out, or the cash does not cover counsel."""
 
     code = "enforcement_rule"
+
+
+class RivalNotFoundError(NotFoundError):  # PL-M7a
+    """No rival organisation with that id."""
+
+    code = "rival_not_found"

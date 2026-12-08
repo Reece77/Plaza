@@ -774,6 +774,87 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{slug}/rivals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Rivals
+         * @description Every rival organisation: size and strength as bands, plazas, products, last moves.
+         */
+        get: operations["getRivals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/rivals/{rival_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Rival
+         * @description An organisation's page: figures, territory, routes through the player's plazas,
+         *     relation with the player and History by year.
+         */
+        get: operations["getRival"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/news": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get News
+         * @description World news, newest first, optionally for one organisation or one kind of move.
+         */
+        get: operations["getWorldNews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get History
+         * @description Every organisation's December rows, the player's included.
+         */
+        get: operations["getHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/settings/llm": {
         parameters: {
             query?: never;
@@ -1602,6 +1683,17 @@ export interface components {
             /** Heat */
             heat: number;
         };
+        /** FigureOut */
+        FigureOut: {
+            /** Person Id */
+            person_id: number;
+            /** Name */
+            name: string;
+            /** Role */
+            role: string;
+            /** Leadership */
+            leadership: string;
+        };
         /** FinancierOut */
         FinancierOut: {
             /** Id */
@@ -1830,6 +1922,30 @@ export interface components {
             /** Pct */
             pct: number;
         };
+        /** HistoryListOut */
+        HistoryListOut: {
+            /** History */
+            history: components["schemas"]["HistoryOut"][];
+        };
+        /** HistoryOut */
+        HistoryOut: {
+            /** Org Id */
+            org_id: number;
+            /** Year */
+            year: number;
+            /** Name */
+            name: string;
+            /** Plazas */
+            plazas: number;
+            /** Members Band */
+            members_band: string;
+            /** Products */
+            products: string[];
+            /** Wars */
+            wars: number;
+            /** Alliances */
+            alliances: number;
+        };
         /** HomeStockOut */
         HomeStockOut: {
             /** Product */
@@ -2050,6 +2166,16 @@ export interface components {
             months_to_held_hi: number | null;
             /** Heat Band */
             heat_band?: string | null;
+            /** Org Id */
+            org_id?: number | null;
+            /** Org Name */
+            org_name?: string | null;
+            /** Org Kind */
+            org_kind?: ("player" | "rival" | "splinter") | null;
+            /** Rival Claim Id */
+            rival_claim_id?: number | null;
+            /** Rival Claim Name */
+            rival_claim_name?: string | null;
         };
         /**
          * MapRouteOut
@@ -2141,6 +2267,11 @@ export interface components {
             sell_cap: number | null;
             /** History */
             history: components["schemas"]["MarketMonthOut"][];
+            /**
+             * Rivals Share Bp
+             * @default 0
+             */
+            rivals_share_bp?: number;
         };
         /** MeetIn */
         MeetIn: {
@@ -2292,6 +2423,25 @@ export interface components {
             /** Unit Id */
             unit_id: number | null;
         };
+        /** MoveOut */
+        MoveOut: {
+            /** Id */
+            id: number;
+            /** Turn */
+            turn: number;
+            /** Date Label */
+            date_label: string;
+            /** Rival Id */
+            rival_id: number;
+            /** Action */
+            action: string;
+            /** Target Kind */
+            target_kind: string;
+            /** Target Id */
+            target_id: number;
+            /** Line */
+            line: string;
+        };
         /** NewGameIn */
         NewGameIn: {
             /** Slug */
@@ -2315,6 +2465,11 @@ export interface components {
             seed?: number | null;
             /** Leader Age */
             leader_age?: number | null;
+        };
+        /** NewsOut */
+        NewsOut: {
+            /** News */
+            news: components["schemas"]["MoveOut"][];
         };
         /** OfferHintOut */
         OfferHintOut: {
@@ -2590,6 +2745,15 @@ export interface components {
             band: components["schemas"]["Band"];
             /** Shares */
             shares: components["schemas"]["HeatShareOut"][];
+        };
+        /** PlazaRefOut */
+        PlazaRefOut: {
+            /** Plaza Id */
+            plaza_id: number;
+            /** Name */
+            name: string;
+            /** Claim */
+            claim: boolean;
         };
         /** PoolOut */
         PoolOut: {
@@ -2874,6 +3038,55 @@ export interface components {
             /** Value Cents */
             value_cents: number;
         };
+        /** RivalOut */
+        RivalOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Kind */
+            kind: string;
+            /** Status */
+            status: string;
+            /** Personality */
+            personality: string;
+            /** Leader */
+            leader: string;
+            /** Size Band */
+            size_band: string;
+            strength: components["schemas"]["StrengthOut"];
+            /** Plazas */
+            plazas: number[];
+            /** Claims */
+            claims: number[];
+            /** Products */
+            products: string[];
+            /** Last Moves */
+            last_moves: components["schemas"]["MoveOut"][];
+        };
+        /** RivalPageOut */
+        RivalPageOut: {
+            rival: components["schemas"]["RivalOut"];
+            /** Summary */
+            summary: string;
+            /** Founded Label */
+            founded_label: string;
+            /** Figures */
+            figures: components["schemas"]["FigureOut"][];
+            /** Territory */
+            territory: components["schemas"]["PlazaRefOut"][];
+            /** Routes Through Player */
+            routes_through_player: components["schemas"]["RouteRefOut"][];
+            /** Relation */
+            relation: string;
+            /** History */
+            history: components["schemas"]["HistoryOut"][];
+        };
+        /** RivalsOut */
+        RivalsOut: {
+            /** Rivals */
+            rivals: components["schemas"]["RivalOut"][];
+        };
         /** RouteExplainLineOut */
         RouteExplainLineOut: {
             /** Label */
@@ -2981,6 +3194,15 @@ export interface components {
             last_toll_cents: number;
             /** Last Cash Cost Cents */
             last_cash_cost_cents: number;
+        };
+        /** RouteRefOut */
+        RouteRefOut: {
+            /** Route Id */
+            route_id: number;
+            /** Name */
+            name: string;
+            /** Through */
+            through: string[];
         };
         /** RouteStopOut */
         RouteStopOut: {
@@ -3488,6 +3710,13 @@ export interface components {
              * @enum {string}
              */
             status: "active" | "campaign_complete" | "game_over";
+        };
+        /** StrengthOut */
+        StrengthOut: {
+            /** Low */
+            low: string;
+            /** High */
+            high: string;
         };
         /** SupplierOut */
         SupplierOut: {
@@ -6036,6 +6265,242 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CaseExplainOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getRivals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RivalsOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getRival: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                rival_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RivalPageOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getWorldNews: {
+        parameters: {
+            query?: {
+                org_id?: number | null;
+                action?: string | null;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewsOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryListOut"];
                 };
             };
             /** @description Bad Request */

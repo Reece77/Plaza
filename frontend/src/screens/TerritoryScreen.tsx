@@ -68,14 +68,23 @@ const helper = createColumnHelper<GameTableFeatures, MapPlaza>();
 /** Basis points shown as a whole number 0-100. */
 const points = (bp: number | null | undefined) => (bp == null ? '—' : String(Math.round(bp / 100)));
 
+// PL-M7a: each rival organisation's colour on the map, by its id (a display choice only).
+const RIVAL_COLOURS = ['grape', 'orange', 'cyan', 'pink', 'lime', 'indigo', 'yellow', 'violet'];
+const rivalColour = (id: number) =>
+  `var(--mantine-color-${RIVAL_COLOURS[id % RIVAL_COLOURS.length]}-6)`;
+
 function holderLabel(p: MapPlaza): string {
-  if (p.holder === 'unaligned')
-    return p.splinter_name ? `Splinter (${p.splinter_name})` : 'Unaligned';
+  if (p.org_kind === 'rival' && p.org_name) return p.org_name; // PL-M7a
+  if (p.holder === 'unaligned') {
+    if (p.splinter_name) return `Splinter (${p.splinter_name})`;
+    return p.rival_claim_name ? `Unaligned (claimed by ${p.rival_claim_name})` : 'Unaligned';
+  }
   if (p.claim) return 'Your claim';
   return p.contested ? 'Yours, contested' : 'Yours';
 }
 
 function holderColour(p: MapPlaza): string {
+  if (p.org_kind === 'rival' && p.org_id != null) return rivalColour(p.org_id); // PL-M7a
   if (p.holder === 'unaligned') return 'var(--tst-border)';
   return p.claim ? 'var(--tst-warn)' : 'var(--tst-good)';
 }
@@ -519,6 +528,12 @@ export function TerritoryScreen() {
     [placed, plazas],
   );
   const byId = useMemo(() => new Map(plazas.map((p) => [p.id, p])), [plazas]);
+  const rivalsOnMap = useMemo(() => {
+    const seen = new Map<number, string>(); // PL-M7a: the legend's organisations, by id
+    for (const p of plazas)
+      if (p.org_kind === 'rival' && p.org_id != null && p.org_name) seen.set(p.org_id, p.org_name);
+    return [...seen.entries()].sort((a, b) => a[0] - b[0]);
+  }, [plazas]);
   const zoneName = useMemo(
     () => new Map((map.data?.zones ?? []).map((z) => [z.id, z.name])),
     [map.data],
@@ -686,7 +701,7 @@ export function TerritoryScreen() {
                   aria-label={`${p.name}, ${KIND_LABEL[p.kind] ?? p.kind}, ${holderLabel(p)}`}
                   data-testid="map-plaza"
                   data-plaza-key={p.key}
-                  data-holder={p.claim ? 'claim' : p.holder}
+                  data-holder={p.org_kind === 'rival' ? 'rival' : p.claim ? 'claim' : p.holder}
                   data-contested={p.contested}
                   data-heat-band={p.heat_band ?? 'none'}
                   onClick={() => setSelected(p.id)}
@@ -848,6 +863,16 @@ export function TerritoryScreen() {
             <Text size="xs" style={{ color: CONTESTED }}>
               ◌ contested
             </Text>
+            {rivalsOnMap.map(([id, name]) => (
+              <Text
+                key={id}
+                size="xs"
+                style={{ color: rivalColour(id) }}
+                data-testid="legend-rival"
+              >
+                ● {name}
+              </Text>
+            ))}
             <Text size="xs" c="dimmed" mt={6}>
               ● district · ◆ crossing · ■ port · ○ corridor segment
             </Text>

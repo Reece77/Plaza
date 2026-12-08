@@ -103,7 +103,11 @@ def test_the_crew_starts_paid_at_match_and_the_leader_unpaid(data: GameData) -> 
 def test_payroll_is_one_dirty_book_entry_per_region_matching_the_kpi(data: GameData) -> None:
     game = Game(data)
     result = game.advance()
-    pay = [e for e in result.ledger_entries if any(ln.account == PAYROLL for ln in e.lines)]
+    pay = [  # the player's (PL-M7a: rivals post their own payroll under their own ids)
+        e
+        for e in result.ledger_entries
+        if e.entity_id == PLAYER_ORG_ID and any(ln.account == PAYROLL for ln in e.lines)
+    ]
     assert len(pay) == 1
     entry = pay[0]
     assert entry.book == DIRTY and sum(ln.amount for ln in entry.lines) == 0

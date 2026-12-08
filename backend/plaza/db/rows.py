@@ -88,6 +88,10 @@ from plaza.db.models import (
     PlazaHoldRow,
     RevealRecordRow,
     RevealStateRow,
+    RivalHistoryRow,
+    RivalNewsRow,
+    RivalRow,
+    RivalsMetaRow,
     SearchRow,
     SeatAuthorityRow,
     SeatDecisionRow,
@@ -104,6 +108,8 @@ from plaza.db.models import (
     TerritoryRow,
     WorkPlazaRow,
 )
+from plaza.db.rivals_io import history_row, news_row, rival_row
+from plaza.db.rivals_io import meta_row as rivals_meta_row
 from plaza.db.supply_io import SUPPLY_META_ID
 from plaza.db.territory_io import TERRITORY_ID
 from plaza.sim.agency_state import AgencyState, Enforcement
@@ -113,6 +119,7 @@ from plaza.sim.heat_state import Heat
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.recruitment import Recruitment
+from plaza.sim.rivals_state import Rivals
 from plaza.sim.state import PLAYER_ORG_ID, CellLevels
 from plaza.sim.supply_state import Supply
 from plaza.sim.territory_state import Territory
@@ -193,6 +200,10 @@ _MODELS: Final[tuple[Any, ...]] = (
     EnforcementInformantRow,
     EnforcementSuspicionRow,
     EnforcementHoldRow,
+    RivalsMetaRow,  # PL-M7a
+    RivalRow,
+    RivalNewsRow,
+    RivalHistoryRow,
 )
 TABLES: Final[tuple[Table, ...]] = tuple(m.__table__ for m in _MODELS)
 _BY_NAME: Final = {t.name: t for t in TABLES}
@@ -635,6 +646,34 @@ SECTIONS: Final[tuple[Section, ...]] = (
         lambda s: s.sub(Enforcement).cases,
         lambda x: (x.id,),
         lambda _k, c: {"enforcement_case": [case_row(c)]},
+    ),
+    # PL-M7a's rivals tables, as `rivals_io.write_rivals` writes them
+    Section(
+        "rivals_meta",
+        lambda s: (((), s.sub(Rivals)),),
+        lambda _k, r: {"rivals_meta": [rivals_meta_row(r)]},
+        {"rivals_meta": _whole},
+    ),
+    _items(
+        "rivals",
+        "rival",
+        lambda s: s.sub(Rivals).rivals,
+        lambda x: (x.id,),
+        lambda _k, r: {"rival": [rival_row(r)]},
+    ),
+    _items(
+        "rival_news",
+        "rival_news",
+        lambda s: s.sub(Rivals).news,
+        lambda x: (x.id,),
+        lambda _k, m: {"rival_news": [news_row(m)]},
+    ),
+    _items(
+        "rival_history",
+        "rival_history",
+        lambda s: s.sub(Rivals).history,
+        lambda x: (x.year, x.org_id),
+        lambda _k, h: {"rival_history": [history_row(h)]},
     ),
 )
 

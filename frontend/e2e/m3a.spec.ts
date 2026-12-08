@@ -22,11 +22,16 @@ test('territory: holder, a claim, Continue and Explain', async ({ page }) => {
   await page.getByTestId('move-submit').click();
   await expect(page.getByTestId('unit-member-row')).toHaveCount(1);
 
-  // The map: the start plaza is ours, the rest unaligned.
+  // The map: the start plaza is ours; the other 23 are unaligned or, from PL-M7a, a rival's.
   await page.keyboard.press('2');
   await expect(page.getByRole('heading', { name: 'Territory map' })).toBeVisible();
   await expect(page.locator('[data-testid="map-plaza"][data-holder="player"]')).toHaveCount(1);
-  await expect(page.locator('[data-testid="map-plaza"][data-holder="unaligned"]')).toHaveCount(23);
+  await expect(page.locator('[data-testid="map-plaza"]')).toHaveCount(24);
+  const rivalHeld = await page.locator('[data-testid="map-plaza"][data-holder="rival"]').count();
+  expect(rivalHeld).toBeGreaterThan(0);
+  await expect(page.locator('[data-testid="map-plaza"][data-holder="unaligned"]')).toHaveCount(
+    23 - rivalHeld,
+  );
   await page.locator('[data-plaza-key="sierra_sinaloa"]').click();
   await expect(page.getByTestId('plaza-holder')).toHaveText('Yours');
   await expect(page.getByTestId('plaza-home')).toBeVisible();

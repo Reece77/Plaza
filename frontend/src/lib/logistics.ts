@@ -16,6 +16,7 @@ export const STATUS: Readonly<Record<string, { label: string; color: string }>> 
   held: { label: 'held', color: 'green' },
   neutral: { label: 'claimed or contested', color: 'yellow' },
   unaligned: { label: 'toll', color: 'gray' },
+  rival: { label: "a rival's toll", color: 'grape' }, // PL-M7a
 };
 
 /** A named shipment's outcome in words: a result, never a scene (ADR PL-0008). */

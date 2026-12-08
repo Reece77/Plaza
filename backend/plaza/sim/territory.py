@@ -215,11 +215,12 @@ class ControlTarget:
     garrison: float
     no_holder: int = 0  # PL-M6: a plaza beyond the leader's own with no holder (Reece's decision 2)
     heat: int = 0  # PL-M5a: pressure by the plaza's heat band
+    rival: int = 0  # PL-M7a: pressure from the strongest rival next door, by its band
 
     @property
     def target(self) -> int:
         gains = self.base + self.presence + self.spending + self.loyalty
-        return _clamp(gains - self.pressure - self.no_holder - self.heat)
+        return _clamp(gains - self.pressure - self.no_holder - self.heat - self.rival)
 
 
 @dataclass(frozen=True, slots=True)
@@ -241,6 +242,7 @@ def control_target(
     members: int,
     no_holder_bp: int = 0,
     heat_bp: int = 0,
+    rival_bp: int = 0,
 ) -> ControlTarget:
     terms = data.balance.territory
     c = terms.control
@@ -258,6 +260,7 @@ def control_target(
         garrison=need,
         no_holder=no_holder_bp,
         heat=heat_bp,
+        rival=rival_bp,
     )
 
 
@@ -279,6 +282,14 @@ def _heat_pressure(state: CoreState, data: GameData, view: OrgView) -> dict[int,
     from plaza.sim.heat import heat_pressure_bp
 
     return heat_pressure_bp(state, data, view)
+
+
+def _rival_pressure(state: CoreState, data: GameData) -> dict[int, int]:
+    """PL-M7a: the control pressure the strongest rival next door adds
+    (`plaza.sim.rivals_holdings`)."""
+    from plaza.sim.rivals_holdings import rival_pressure
+
+    return {pid: p.bp for pid, p in rival_pressure(state, data).items()}
 
 
 def drift(current: int, target: int, drift_bp: int) -> int:
@@ -436,6 +447,7 @@ def territory_month(
     penalised = penalised_plazas(state, data)  # PL-M6
     penalty = data.balance.council.no_holder_penalty_bp
     pressure = _heat_pressure(state, data, view)  # PL-M5a
+    rivals = _rival_pressure(state, data)  # PL-M7a
     for hold in terr.holds:
         plaza = plaza_by_id(data, hold.plaza_id)
         assert plaza is not None
@@ -447,6 +459,7 @@ def territory_month(
             counts.get(plaza.id, 0),
             penalty if plaza.id in penalised else 0,
             pressure.get(plaza.id, 0),
+            rivals.get(plaza.id, 0),
         )
         ly = loyalty_target(data, plaza, hold)
         gen = rng.stream(state.turn, "plaza", plaza.id)

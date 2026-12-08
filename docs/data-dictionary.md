@@ -924,6 +924,54 @@ Current state. The mapper (`plaza.db.agency_io`) writes only rows that change. H
 | target_id | integer, key | The site's or route's id |
 | until_turn | integer | The last month it holds |
 
+## Schema v12 (migration 0012, PL-M7a): rival organisations
+
+Current state. The mapper (`plaza.db.rivals_io`) writes only rows that change. Each rival is one row holding sim-core's canonical encoding of its record (SC-0003), so a state read back encodes exactly as written; its figures, council (a sim-core `Body`), pools, capacity, routes, holdings, relations, intel and cooldowns live in that record. Hidden values (SC-0008), stored only to rebuild the state and never served: a rival's heat, morale, intel, last profit and costs, this month's offers, pending amounts and sales, its pools' security, its holdings' control and loyalty, and its figures' leadership and confidence. The player sees names, size and strength bands, plazas, products, moves and History. Each rival also has an `organisation` row (`is_player` false), written before any ledger entry names it; its entries post to the existing chart under its own entity id. The migration creates the tables empty: a save made at v11 gains its rivals at its next month, with the same keyed draws as a new game, and its PL-M6 splinter records become rivals then.
+
+### rivals_meta
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Always 1 |
+| generated | boolean | The five rivals have been generated |
+| next_id | integer | The next rival organisation's id (from 100) |
+| next_splinter | integer | The next splinter rival's ordinal (its stream key) |
+| next_move_id | integer | The next World news line's id |
+| next_motion_id | integer | The next rival council motion's id (from 1,000,000) |
+| last_splinter_id | integer | The last PL-M6 splinter record already made a rival |
+
+### rival
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | The rival organisation's id (also its `organisation` row and ledger entity) |
+| status | string | `active` or `collapsed` |
+| record_json | text | The rival's record, sim-core's canonical JSON (includes hidden fields) |
+
+### rival_news
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | The line's id (World news, the last `rivals.news_kept` kept) |
+| turn | integer | The month |
+| rival_id | integer | The rival it concerns (0: a line about the player's organisation) |
+| action | string | The move or outcome: expand, poach, inform, go_quiet, launder, split, raided, convicted, ... |
+| target_kind | string | `plaza`, `organisation`, `member`, `rival` or empty |
+| target_id | integer | The target's id, or 0 |
+| line | text | The outcome in words (outcomes only, ADR PL-0008) |
+
+### rival_history
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| year | integer, key | The December's year |
+| org_id | integer, key | The organisation (the player's is 1) |
+| name | string | Its name that year |
+| plazas | integer | Plazas held |
+| members_band | string | Size band: handful, crew, network, organisation, empire |
+| products_json | text | JSON list of the products it made |
+| wars, alliances | integer | Wars and alliances that year (from PL-M7b; 0 before) |
+
 ## alembic_version
 
 Alembic's own table: the save's schema revision.

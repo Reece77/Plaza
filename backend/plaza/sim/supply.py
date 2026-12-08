@@ -52,6 +52,7 @@ from plaza.sim.data_models import GameData
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.org_views import shown_bp
+from plaza.sim.rivals_market import first_market, offers, record_sales, share_demand
 from plaza.sim.state import PLAYER_ORG_ID, Organisation
 from plaza.sim.structure import active_units, coordination_bp, overhead_bp
 from plaza.sim.supply_crews import site_of_members
@@ -619,9 +620,17 @@ def sales_month(state: CoreState, rng: RngFactory, data: GameData) -> SupplyMont
             stock = logistics.stock_at(market.id, product.key)  # PL-M3c: what has arrived
             home = supply.stock_of(product.key)
             cap = supply.sell_cap(product.key)
-            sold = min(stock.lots, demand, stock.lots if cap is None else cap)
-            terms = price_terms(data, product, market, stock.quality_bp, sold, demand)
+            offer = min(stock.lots, stock.lots if cap is None else cap)
+            # PL-M7a: demand is shared with rivals' lots, and saturation reads the total sold
+            rival_offers = offers(state, product.key) if market.id == first_market(data) else ()
+            sold, rival_sold = share_demand(offer, rival_offers, demand)
+            total = sold + sum(rival_sold.values())
+            terms = price_terms(data, product, market, stock.quality_bp, total, demand)
             revenue = sold * terms.price_cents
+            if rival_sold:
+                rq = data.balance.rivals.flows.quality_bp
+                rp = price_terms(data, product, market, rq, total, demand).price_cents
+                state = record_sales(state, product.key, rival_sold, rp)
             dims = tuple(sorted({MARKET_DIM: market.key, PRODUCT_DIM: product.key}.items()))
             if revenue > 0:  # paid in the market: cash away from home until it travels (PL-M3c)
                 entries.append(_entry(turn, "Sales", CASH_AWAY, SALES, revenue, dims))

@@ -113,7 +113,10 @@ def check_standing(state: CoreState, kind: str, plaza_id: int | None) -> None:
     plaza."""
     council = state.sub(Council)
     if kind == "assign_unit" and plaza_id is not None and council.splinter_at(plaza_id):
-        raise CouncilRuleError("that plaza is held by a splinter")  # decision 13, until PL-M7
+        from plaza.sim.holders import SPLINTER_HOLDER, holder_of
+
+        if holder_of(state, plaza_id) == SPLINTER_HOLDER:  # PL-M7a: until it is a rival
+            raise CouncilRuleError("that plaza is held by a splinter")  # decision 13
     if council.standing == LEADER:
         if kind == "cast_vote":
             raise CouncilRuleError("the leader proposes and lobbies; holders vote")

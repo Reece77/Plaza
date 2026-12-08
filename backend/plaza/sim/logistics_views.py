@@ -36,6 +36,7 @@ from plaza.sim.logistics import (
 )
 from plaza.sim.logistics_data import BP
 from plaza.sim.logistics_state import NO_CREW, Consignment, Logistics, ShipmentResult
+from plaza.sim.rivals_state import Rivals
 from plaza.sim.structure import active_units, org_view
 from plaza.sim.supply import org_coordination_bp
 from plaza.sim.supply_state import ROOT_CREW
@@ -154,7 +155,8 @@ def route_view(state: CoreState, data: GameData, route_id: int) -> RouteView:
         capacity_lots=capacity_lots(data, rdef, crew_bp, coord) if is_cargo else 0,
         cash_capacity_cents=cash_capacity_cents(data, rdef, crew_bp, coord) if rdef.cash else 0,
         haul_cents_per_lot=terms.hop_cents * (BP - terms.smuggler_cost_bp) // BP,
-        toll_bp=lb.toll_bp * len(terms.toll_plazas),
+        toll_bp=lb.toll_bp * len(terms.toll_plazas)
+        + sum(lb.toll_bp * f // BP for _k, _r, f in terms.rival_tolls),  # PL-M7a
         transit_months=terms.transit_months,
         risk_bp=terms.risk_bp,
         heat=method.heat,
@@ -385,8 +387,17 @@ def explain_cost(state: CoreState, data: GameData, route_id: int) -> RouteExplai
         RouteExplainLine(f"Toll at {_plaza_name(data, k)}", lb.toll_bp, "bp")
         for k in terms.toll_plazas
     ]
+    rival_bp = 0
+    for key, rid, factor in terms.rival_tolls:  # PL-M7a: each rival holder names its toll
+        rival = state.sub(Rivals).rival(rid)
+        name = "a rival" if rival is None else rival.name
+        bp = lb.toll_bp * factor // BP
+        rival_bp += bp
+        notes.append(RouteExplainLine(f"Toll at {_plaza_name(data, key)} ({name})", bp, "bp"))
     notes.append(
-        RouteExplainLine("Tolls, of the cargo's value", lb.toll_bp * len(terms.toll_plazas), "bp")
+        RouteExplainLine(
+            "Tolls, of the cargo's value", lb.toll_bp * len(terms.toll_plazas) + rival_bp, "bp"
+        )
     )
     for product in sorted(data.products.products, key=lambda p: p.id):
         notes.append(

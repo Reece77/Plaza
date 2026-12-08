@@ -64,6 +64,8 @@ from plaza.sim.logistics_state import (
     ShipmentResult,
 )
 from plaza.sim.members import Members
+from plaza.sim.rivals_market import credit_tolls
+from plaza.sim.rivals_state import Rivals
 from plaza.sim.seizure_odds import seizure_rates
 from plaza.sim.state import PLAYER_ORG_ID, Organisation
 from plaza.sim.structure import active_units
@@ -86,6 +88,7 @@ SMUGGLER: Final = "smuggler"  # the background whose start route is cheaper and 
 HELD: Final = "held"  # held and uncontested: cuts cost and risk
 NEUTRAL: Final = "neutral"  # a claim, or a contested held plaza: neither
 UNALIGNED: Final = "unaligned"  # takes a toll
+RIVAL: Final = "rival"  # PL-M7a: held by a rival, which takes its own toll (Reece, question 8)
 
 
 # --- lookups ------------------------------------------------------------------------------
@@ -122,7 +125,7 @@ def plaza_status(state: CoreState, data: GameData, key: str) -> str:
     assert plaza is not None, key
     hold = state.sub(Territory).hold(plaza.id)
     if hold is None:
-        return UNALIGNED
+        return RIVAL if state.sub(Rivals).holder_of(plaza.id) is not None else UNALIGNED
     return HELD if hold.held and not hold.contested else NEUTRAL
 
 
@@ -166,6 +169,8 @@ class RouteTerms:
     hop_risk_bp: int
     held_risk_cut_bp: int
     smuggler_risk_bp: int
+    # PL-M7a: (plaza key, rival id, toll factor bp) for each rival-held plaza on the path
+    rival_tolls: tuple[tuple[str, int, int], ...] = ()
 
     @property
     def toll_plazas(self) -> tuple[str, ...]:
@@ -222,7 +227,28 @@ def route_terms(state: CoreState, data: GameData, route_id: int) -> RouteTerms:
         hop_risk_bp=lb.risk_per_hop_bp * n,
         held_risk_cut_bp=lb.held_risk_bp * held,
         smuggler_risk_bp=lb.smuggler_risk_bp if smuggler else 0,
+        rival_tolls=_rival_tolls(state, data, statuses),
     )
+
+
+def _rival_tolls(
+    state: CoreState, data: GameData, statuses: tuple[tuple[str, str], ...]
+) -> tuple[tuple[str, int, int], ...]:
+    """PL-M7a: each rival-held plaza on the path, its holder and its personality's toll
+    factor (brief question 8)."""
+    rivals = state.sub(Rivals)
+    out = []
+    for key, status in statuses:
+        if status != RIVAL:
+            continue
+        plaza = data.plazas.plaza(key)
+        assert plaza is not None
+        rid = rivals.holder_of(plaza.id)
+        rival = None if rid is None else rivals.rival(rid)
+        if rival is not None:
+            factor = data.rivals.personality(rival.personality).toll_factor_bp
+            out.append((key, rival.id, factor))
+    return tuple(out)
 
 
 def haul_per_lot_cents(data: GameData, terms: RouteTerms, bulk: int) -> int:
@@ -232,7 +258,21 @@ def haul_per_lot_cents(data: GameData, terms: RouteTerms, bulk: int) -> int:
 
 
 def toll_cents(data: GameData, terms: RouteTerms, value_cents: int) -> int:
-    return value_cents * data.balance.logistics.toll_bp * len(terms.toll_plazas) // BP
+    """Unaligned plazas' tolls (PL-M3c) and, from PL-M7a, each rival holder's own."""
+    unaligned = value_cents * data.balance.logistics.toll_bp * len(terms.toll_plazas) // BP
+    return unaligned + sum(cents for _, cents in rival_toll_parts(data, terms, value_cents))
+
+
+def rival_toll_parts(
+    data: GameData, terms: RouteTerms, value_cents: int
+) -> tuple[tuple[int, int], ...]:
+    """(rival id, cents) of the toll each rival holder on the path takes: `toll_bp` x its
+    toll factor of the value (PL-M7a; brief question 8)."""
+    toll_bp = data.balance.logistics.toll_bp
+    return tuple(
+        (rid, value_cents * toll_bp * factor // (BP * BP))
+        for _key, rid, factor in terms.rival_tolls
+    )
 
 
 def cash_cost_cents(data: GameData, cents: int) -> int:
@@ -488,6 +528,7 @@ def logistics_month(
     away = account_balance(balances, PLAYER_ORG_ID, CASH_AWAY) - logistics.cash_in_transit()
     next_id = logistics.next_shipment_id
     pending: list[Consignment] = list(logistics.in_transit)
+    tolls_to: dict[int, int] = {}  # PL-M7a: tolls paid to each rival holder this month
     for route in logistics.routes:
         rdef = route_def(data, route.route_id)
         terms = route_terms(state, data, route.route_id)
@@ -520,6 +561,8 @@ def logistics_month(
             value = lots * product.ref_price_cents
             haul = lots * haul_per_lot_cents(data, terms, product.bulk)
             toll = toll_cents(data, terms, value)
+            for rid, cents in rival_toll_parts(data, terms, value):  # PL-M7a
+                tolls_to[rid] = tolls_to.get(rid, 0) + cents
             m.post(
                 "Haul",
                 LOGISTICS,
@@ -598,6 +641,8 @@ def logistics_month(
             away -= cents
             cash_moved = cents
             cash_cost = cash_cost_cents(data, cents) + toll_cents(data, terms, cents)
+            for rid, part in rival_toll_parts(data, terms, cents):  # PL-M7a
+                tolls_to[rid] = tolls_to.get(rid, 0) + part
             m.post(
                 "Cash run",
                 LOGISTICS,
@@ -764,6 +809,7 @@ def logistics_month(
         ever_cash_home=logistics.ever_cash_home or first_cash,
     )
     state = state.with_sub(supply).with_sub(logistics)
+    state = credit_tolls(state, tolls_to)  # PL-M7a: into each rival's month
     return LogisticsMonthOut(state, tuple(m.entries), tuple(m.logs))
 
 

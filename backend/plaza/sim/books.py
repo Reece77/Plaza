@@ -44,23 +44,41 @@ LAUNDER: Final = "launder"  # the prefix of every laundering bridge
 
 
 def chart(data: GameData) -> Chart:
-    """The chart of books, with one laundering bridge per front type (PL-M4)."""
+    """The chart of books, with one laundering bridge per front type (PL-M4) and the rivals'
+    (PL-M7a)."""
     return Chart(
         books=(Book(CLEAN, "C", owner="entity"), Book(DIRTY, "D", owner="entity")),
         default_book=CLEAN,
-        bridges=tuple(
-            BookBridge(
-                t.bridge,
-                from_book=DIRTY,
-                to_book=CLEAN,
-                from_account=DIRTY_CASH,
-                from_contra=DIRTY_LAUNDERED_OUT,
-                to_account=CLEAN_CASH,
-                to_contra=CLEAN_LAUNDERED_IN,
-                leakage_bp=t.leakage_bp,
-            )
-            for t in data.front_types.types
+        bridges=(
+            *(
+                BookBridge(
+                    t.bridge,
+                    from_book=DIRTY,
+                    to_book=CLEAN,
+                    from_account=DIRTY_CASH,
+                    from_contra=DIRTY_LAUNDERED_OUT,
+                    to_account=CLEAN_CASH,
+                    to_contra=CLEAN_LAUNDERED_IN,
+                    leakage_bp=t.leakage_bp,
+                )
+                for t in data.front_types.types
+            ),
+            rival_bridge(data),  # PL-M7a: every rival launders across one bridge
         ),
+    )
+
+
+def rival_bridge(data: GameData) -> BookBridge:
+    """PL-M7a: the rivals' laundering at lower fidelity, one declared bridge for all."""
+    return BookBridge(
+        f"{LAUNDER}.rival",
+        from_book=DIRTY,
+        to_book=CLEAN,
+        from_account=DIRTY_CASH,
+        from_contra=DIRTY_LAUNDERED_OUT,
+        to_account=CLEAN_CASH,
+        to_contra=CLEAN_LAUNDERED_IN,
+        leakage_bp=data.balance.rivals.flows.launder_leakage_bp,
     )
 
 

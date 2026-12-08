@@ -45,6 +45,7 @@ from plaza.sim.heat_state import PRESS_ID, Heat
 from plaza.sim.logistics import route_def
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
+from plaza.sim.rivals_state import Rivals
 from plaza.sim.state import PLAYER_ORG_ID, SaveInfo
 from plaza.sim.supply import log_item, tier_of
 from plaza.sim.supply_state import Supply
@@ -52,7 +53,7 @@ from plaza.sim.world_data import Agency
 
 HUNDREDTHS: Final = 100  # tunable-exempt: the budget is kept in hundredths of the index
 DECEMBER: Final = 12  # tunable-exempt: the agency's year closes in December (PL-0006 section 2)
-KIND_ORDER: Final = ("organisation", "person", "site", "route", "front")
+KIND_ORDER: Final = ("organisation", "person", "site", "route", "front", "rival")  # PL-M7a
 TERMS: Final = ("own_heat", "org_heat", "press", "size", "priority", "political", "intel")
 
 
@@ -291,6 +292,8 @@ def prominence_bp(state: CoreState, data: GameData, kind: str, target_id: int) -
     if kind == "route":
         method = data.routes.method(route_def(data, target_id).method)
         return min(BP, (0 if method is None else method.heat) * p.route_per_heat_bp)
+    if kind == "rival":  # PL-M7a: a rival organisation is as prominent as the player's
+        return p.organisation_bp
     return p.front_bp
 
 
@@ -301,6 +304,9 @@ def own_heat_bp(state: CoreState, kind: str, target_id: int) -> int:
         return heat.org_bp
     if kind in ("person", "site", "route"):
         return heat.value(kind, target_id)
+    if kind == "rival":  # PL-M7a: the rival's own figure
+        rival = state.sub(Rivals).rival(target_id)
+        return 0 if rival is None else rival.heat_bp
     front = state.sub(Books).front(target_id)
     return 0 if front is None else front.exposure_bp
 
@@ -337,14 +343,19 @@ def candidates(state: CoreState, data: GameData) -> list[Candidate]:
     rows += [("site", sid, ag.priority(prod)) for sid, prod in sorted(sites.items())]
     rows += [("route", rid, best(prods)) for rid, prods in sorted(routes.items())]
     rows += [("front", f.id, 0) for f in state.sub(Books).fronts]
+    rival_size: dict[int, int] = {}
+    for r in state.sub(Rivals).active():  # PL-M7a: each active rival, appended
+        rows.append(("rival", r.id, best(tuple(p for p, _ in r.capacity))))
+        rival_size[r.id] = min(BP, r.members * BP // terms.size_ref_members)
     out = []
     for kind, tid, priority in rows:
         intel = enf.intel_on(kind, tid)
+        own = own_heat_bp(state, kind, tid)
         values = (
-            own_heat_bp(state, kind, tid),
-            heat.org_bp,
+            own,
+            own if kind == "rival" else heat.org_bp,
             press,
-            size,
+            rival_size[tid] if kind == "rival" else size,
             priority,
             pressure * prominence_bp(state, data, kind, tid) // BP,
             0 if intel_max <= 0 else min(BP, intel * BP // intel_max),
@@ -434,6 +445,9 @@ def target_name(state: CoreState, data: GameData, kind: str, target_id: int) -> 
         return f"{'' if product is None else product.name} site{where}".strip()
     if kind == "route":
         return route_def(data, target_id).name
+    if kind == "rival":  # PL-M7a
+        rival = state.sub(Rivals).rival(target_id)
+        return f"rival {target_id}" if rival is None else rival.name
     front = state.sub(Books).front(target_id)
     return f"front {target_id}" if front is None else f"front {front.id}"
 
@@ -463,7 +477,7 @@ def agency_month(state: CoreState, rng: RngFactory, data: GameData) -> AgencyMon
         rows = target_table(state, data, gen)
         opened = tuple(chosen(state, data, rows))
         for r in rows:
-            if r.attention >= WATCHED:
+            if r.attention >= WATCHED and r.kind != "rival":  # PL-M7a: rivals' is World news
                 logs.append(
                     log_item(
                         state.turn,

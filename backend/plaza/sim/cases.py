@@ -50,6 +50,7 @@ from plaza.sim.enforcement_effects import (
 from plaza.sim.heat_state import ENFORCEMENT_SOURCE, PRESS_ID, Heat
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
+from plaza.sim.rivals_state import Rivals
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.supply import log_item
 from plaza.sim.supply_state import Supply
@@ -69,6 +70,7 @@ CAPABILITY_OF: Final[dict[str, tuple[str, ...]]] = {
     "site": ("surveillance", "interdiction"),
     "route": ("interdiction",),
     "front": ("financial_intelligence",),
+    "rival": ("surveillance",),  # PL-M7a
 }
 
 
@@ -124,6 +126,9 @@ def target_exists(state: CoreState, kind: str, target_id: int) -> bool:
         return state.sub(Supply).site(target_id) is not None
     if kind == "route":
         return any(r.route_id == target_id for r in state.sub(Logistics).routes)
+    if kind == "rival":  # PL-M7a
+        rival = state.sub(Rivals).rival(target_id)
+        return rival is not None and rival.active
     return state.sub(Books).front(target_id) is not None
 
 
@@ -177,7 +182,7 @@ def odds_terms(
         heat=terms.heat_weight_bp * own_heat_bp(state, kind, target_id) // BP,
         capability=terms.capability_bp * max(0, level - 1),
         intel=state.sub(Enforcement).intel_on(kind, target_id),
-        counter=round(terms.counter_max_bp * counter_effect(state, data)),
+        counter=0 if kind == "rival" else round(terms.counter_max_bp * counter_effect(state, data)),
         gone=0 if exists else terms.gone_shift_bp,
         responses=0 if case is None else response_shift_bp(kind_of(state, data, kind), case),
     )
@@ -419,6 +424,11 @@ def run_action(m: _Month, pc: PlazaCase, u_equipment: float, u_leader: float) ->
                 ]
             )
             m.log("route_interdicted", "route", pc.target_id, route=_subject(m, pc), lots=lots)
+    elif pc.kind == "rival":  # PL-M7a: a raid on its capacity, arrests from its pools, cash
+        from plaza.sim.rivals_cases import rival_action
+
+        m.state, entries = rival_action(m.state, m.data, m.balances, pc.target_id, equipment)
+        m.entries += entries
     elif pc.kind == "front":
         if target_exists(m.state, "front", pc.target_id):
             m.apply(
@@ -468,6 +478,12 @@ def close_outcome(m: _Month, pc: PlazaCase) -> PlazaCase:
     outcome = pc.case.outcome
     enf = m.state.sub(Enforcement)
     holding = enf.custody_case == pc.id
+    if pc.kind == "rival":  # PL-M7a: seizures from the rival's books, World news
+        from plaza.sim.rivals_cases import rival_outcome
+
+        m.state, entries = rival_outcome(m.state, m.data, m.balances, pc.target_id, outcome or "")
+        m.entries += entries
+        return replace(pc, applied=True)
     if outcome in (CONVICTED, PLEA):
         share = o.conviction_dirty_bp if outcome == CONVICTED else o.plea_bp
         clean = o.conviction_clean_bp if outcome == CONVICTED else o.plea_bp
@@ -578,7 +594,7 @@ def process_case(m: _Month, rng: RngFactory, pc: PlazaCase) -> PlazaCase:
     case = with_odds(pc.case, true_odds_bp(m.state, data, pc.kind, pc.target_id, pc.case))
     pc = replace(pc, case=case)
     stage = STAGES[case.stage_index]
-    if not pc.discovered:
+    if not pc.discovered and pc.kind != "rival":  # PL-M7a: a rival's case is news, not theirs
         st = data.balance.agency.cases.stages[stage]
         chance = st.discovery_bp + round(
             data.balance.agency.cases.discovery_security_bp * counter_effect(m.state, data)
@@ -607,7 +623,9 @@ def process_case(m: _Month, rng: RngFactory, pc: PlazaCase) -> PlazaCase:
     pc = replace(pc, case=case)
     if case.open:
         new_stage = STAGES[case.stage_index]
-        if case.stage_index >= ACTION and not pc.discovered:
+        if pc.kind == "rival":  # PL-M7a: World news from the action on, never discovered
+            pass
+        elif case.stage_index >= ACTION and not pc.discovered:
             pc = replace(pc, discovered_turn=turn)
             m.log("case_discovered", "case", pc.id, subject=_subject(m, pc), stage=new_stage)
         elif pc.discovered:

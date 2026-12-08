@@ -38,6 +38,7 @@ from plaza.sim.decisions import Decisions
 from plaza.sim.members import LEADER_ID, Members
 from plaza.sim.org_actions import CreateUnit, MoveMember
 from plaza.sim.recruitment import Recruitment
+from plaza.sim.rivals_state import Rivals
 from plaza.sim.setup import new_game
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.streams import rng_factory
@@ -92,6 +93,8 @@ def _recruit(state: CoreState, data: GameData, act: Act, target: int = TARGET) -
 def _claim_target(state: CoreState, data: GameData) -> int | None:
     terr = state.sub(Territory)
     taken = {h.plaza_id for h in terr.holds}
+    # PL-M7a: a rival's plaza or claim is not unaligned (the claim would be refused)
+    taken |= {h.plaza_id for r in state.sub(Rivals).active() for h in r.holdings}
     near = {n for p in terr.held_ids() for n in neighbour_ids(data, p)}
     free = sorted(near - taken)
     return free[0] if free else None

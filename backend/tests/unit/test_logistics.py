@@ -50,6 +50,7 @@ from plaza.sim.logistics_state import NO_CREW, Consignment, Logistics
 from plaza.sim.logistics_views import EXPLAINS, routes_view, shipments_view
 from plaza.sim.org_actions import CreateUnit, DissolveUnit, MoveMember
 from plaza.sim.org_actions import apply_action as org_action
+from plaza.sim.rivals_state import Rivals
 from plaza.sim.seizure_odds import seizure_rates
 from plaza.sim.state import Organisation
 from plaza.sim.streams import rng_factory
@@ -129,7 +130,7 @@ def test_the_start_route(data: GameData) -> None:
 
 def test_the_start_routes_terms(data: GameData) -> None:
     lb = data.balance.logistics
-    state = started(data)
+    state = started(data).with_sub(Rivals())  # PL-M3c's unaligned plazas (rivals: PL-M7a's tests)
     terms = route_terms(state, data, 1)
     assert len(terms.hops) == 8 and len(terms.toll_plazas) == 9 and not terms.held_plazas
     assert terms.transit_months == 1  # trucking is 0 months; over six hops adds one
@@ -145,7 +146,7 @@ def test_the_start_routes_terms(data: GameData) -> None:
 
 def test_held_plazas_cut_cost_and_risk_and_take_no_toll(data: GameData) -> None:
     lb = data.balance.logistics
-    state = started(data)
+    state = started(data).with_sub(Rivals())  # no rival on the path (PL-M7a)
     base = route_terms(state, data, 1)
     held = route_terms(hold(state, LOS_MOCHIS), data, 1)
     assert len(held.toll_plazas) == 8 and held.held_plazas == ("los_mochis",)

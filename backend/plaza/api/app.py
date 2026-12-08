@@ -36,6 +36,7 @@ from plaza.api import (
     heat_routes,
     logistics_routes,
     org_routes,
+    rivals_routes,
     supply_routes,
     territory_routes,
 )
@@ -66,6 +67,7 @@ from plaza.sim.errors import (
     MotionNotFoundError,
     PersonNotFoundError,
     PlazaNotFoundError,
+    RivalNotFoundError,
     RouteNotFoundError,
     SaveExistsError,
     SaveNotFoundError,
@@ -79,6 +81,7 @@ from plaza.sim.errors import (
 )
 from plaza.sim.fronts import front_type
 from plaza.sim.heat_views import band_of_record, heat_summary, person_heat, plaza_bands
+from plaza.sim.holders import SPLINTER_HOLDER, holder_of
 from plaza.sim.interfaces import CLEAN_CASH_KPI, DIRTY_CASH_KPI
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.member_views import (
@@ -89,6 +92,7 @@ from plaza.sim.member_views import (
 )
 from plaza.sim.members import Members
 from plaza.sim.recruitment import Recruitment, monthly_payroll_cents
+from plaza.sim.rivals_state import Rivals
 from plaza.sim.state import PLAYER_ORG_ID, Organisation, SaveInfo, is_active, last_turn
 from plaza.sim.supply_state import Supply
 from plaza.sim.territory import TerritoryKpis
@@ -109,6 +113,7 @@ _STATUS: dict[type[SimError], int] = {
     PlazaNotFoundError: 404,  # PL-M3a
     HeatNotFoundError: 404,  # PL-M5a
     CaseNotFoundError: 404,  # PL-M5b
+    RivalNotFoundError: 404,  # PL-M7a
     EnforcementRuleError: 400,
     TerritoryRuleError: 400,
     SiteNotFoundError: 404,  # PL-M3b
@@ -330,6 +335,13 @@ class MapPlazaOut(BaseModel):
     months_to_held_lo: int | None
     months_to_held_hi: int | None
     heat_band: str | None = None  # PL-M5a: a held or claimed plaza's heat band
+    # PL-M7a: the organisation holding it (the player, a rival or a splinter not yet a rival),
+    # and a rival's claim on an unaligned plaza
+    org_id: int | None = None
+    org_name: str | None = None
+    org_kind: Literal["player", "rival", "splinter"] | None = None
+    rival_claim_id: int | None = None
+    rival_claim_name: str | None = None
 
 
 class MapEdgeOut(BaseModel):
@@ -461,6 +473,23 @@ def _state(slug: str) -> StateOut:
     )
 
 
+def _org_of(state: CoreState, plaza_id: int) -> dict[str, Any]:
+    """PL-M7a: who holds a plaza on the map, by organisation, and a rival's claim."""
+    rivals = state.sub(Rivals)
+    out: dict[str, Any] = {}
+    holder = holder_of(state, plaza_id)
+    if holder == PLAYER_ORG_ID:
+        out.update(org_id=PLAYER_ORG_ID, org_name=state.sub(Organisation).name, org_kind="player")
+    elif holder == SPLINTER_HOLDER:
+        out.update(org_kind="splinter")
+    elif (r := rivals.rival(holder)) is not None:
+        out.update(org_id=r.id, org_name=r.name, org_kind="rival")
+    claim = rivals.claimant_of(plaza_id)
+    if claim is not None and (c := rivals.rival(claim)) is not None:
+        out.update(rival_claim_id=c.id, rival_claim_name=c.name)
+    return out
+
+
 def _map(state: CoreState) -> MapOut:
     """The v1 map from plazas.yaml (PL-M0b) with each plaza's holder and public values
     (PL-M3a; `plaza.sim.territory_views`)."""
@@ -519,6 +548,7 @@ def _map(state: CoreState) -> MapOut:
                 months_to_held_lo=lo,
                 months_to_held_hi=hi,
                 heat_band=bands.get(p.id),  # PL-M5a
+                **_org_of(state, p.id),  # PL-M7a
             )
         )
     return MapOut(
@@ -787,6 +817,7 @@ def create_app() -> FastAPI:
     app.include_router(council_routes.register(errors))  # PL-M6: the council
     app.include_router(heat_routes.register(errors))  # PL-M5a: heat
     app.include_router(agency_routes.register(errors))  # PL-M5b: the agency and cases
+    app.include_router(rivals_routes.register(errors))  # PL-M7a: rivals, World news, History
 
     @app.get("/api/settings/llm", response_model=LlmSettingsOut, operation_id="getLlmSettings")
     def get_llm() -> LlmSettingsOut:

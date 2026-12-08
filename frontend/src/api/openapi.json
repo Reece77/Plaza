@@ -2969,6 +2969,327 @@
         }
       }
     },
+    "/api/saves/{slug}/rivals": {
+      "get": {
+        "summary": "Get Rivals",
+        "description": "Every rival organisation: size and strength as bands, plazas, products, last moves.",
+        "operationId": "getRivals",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RivalsOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/rivals/{rival_id}": {
+      "get": {
+        "summary": "Get Rival",
+        "description": "An organisation's page: figures, territory, routes through the player's plazas,\nrelation with the player and History by year.",
+        "operationId": "getRival",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "rival_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Rival Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RivalPageOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/news": {
+      "get": {
+        "summary": "Get News",
+        "description": "World news, newest first, optionally for one organisation or one kind of move.",
+        "operationId": "getWorldNews",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "org_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Org Id"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Action"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewsOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/history": {
+      "get": {
+        "summary": "Get History",
+        "description": "Every organisation's December rows, the player's included.",
+        "operationId": "getHistory",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryListOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/llm": {
       "get": {
         "summary": "Get Llm",
@@ -5464,6 +5785,34 @@
         ],
         "title": "FamilyNodeOut"
       },
+      "FigureOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "leadership": {
+            "type": "string",
+            "title": "Leadership"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "name",
+          "role",
+          "leadership"
+        ],
+        "title": "FigureOut"
+      },
       "FinancierOut": {
         "properties": {
           "id": {
@@ -6077,6 +6426,73 @@
         ],
         "title": "HeatShareOut"
       },
+      "HistoryListOut": {
+        "properties": {
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryOut"
+            },
+            "type": "array",
+            "title": "History"
+          }
+        },
+        "type": "object",
+        "required": [
+          "history"
+        ],
+        "title": "HistoryListOut"
+      },
+      "HistoryOut": {
+        "properties": {
+          "org_id": {
+            "type": "integer",
+            "title": "Org Id"
+          },
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "plazas": {
+            "type": "integer",
+            "title": "Plazas"
+          },
+          "members_band": {
+            "type": "string",
+            "title": "Members Band"
+          },
+          "products": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Products"
+          },
+          "wars": {
+            "type": "integer",
+            "title": "Wars"
+          },
+          "alliances": {
+            "type": "integer",
+            "title": "Alliances"
+          }
+        },
+        "type": "object",
+        "required": [
+          "org_id",
+          "year",
+          "name",
+          "plazas",
+          "members_band",
+          "products",
+          "wars",
+          "alliances"
+        ],
+        "title": "HistoryOut"
+      },
       "HomeStockOut": {
         "properties": {
           "product": {
@@ -6676,6 +7092,66 @@
               }
             ],
             "title": "Heat Band"
+          },
+          "org_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Org Id"
+          },
+          "org_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Org Name"
+          },
+          "org_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "player",
+                  "rival",
+                  "splinter"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Org Kind"
+          },
+          "rival_claim_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rival Claim Id"
+          },
+          "rival_claim_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rival Claim Name"
           }
         },
         "type": "object",
@@ -6940,6 +7416,11 @@
             },
             "type": "array",
             "title": "History"
+          },
+          "rivals_share_bp": {
+            "type": "integer",
+            "title": "Rivals Share Bp",
+            "default": 0
           }
         },
         "type": "object",
@@ -7422,6 +7903,54 @@
         ],
         "title": "MoveMemberIn"
       },
+      "MoveOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "turn": {
+            "type": "integer",
+            "title": "Turn"
+          },
+          "date_label": {
+            "type": "string",
+            "title": "Date Label"
+          },
+          "rival_id": {
+            "type": "integer",
+            "title": "Rival Id"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "target_kind": {
+            "type": "string",
+            "title": "Target Kind"
+          },
+          "target_id": {
+            "type": "integer",
+            "title": "Target Id"
+          },
+          "line": {
+            "type": "string",
+            "title": "Line"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "turn",
+          "date_label",
+          "rival_id",
+          "action",
+          "target_kind",
+          "target_id",
+          "line"
+        ],
+        "title": "MoveOut"
+      },
       "NewGameIn": {
         "properties": {
           "slug": {
@@ -7506,6 +8035,22 @@
           "background"
         ],
         "title": "NewGameIn"
+      },
+      "NewsOut": {
+        "properties": {
+          "news": {
+            "items": {
+              "$ref": "#/components/schemas/MoveOut"
+            },
+            "type": "array",
+            "title": "News"
+          }
+        },
+        "type": "object",
+        "required": [
+          "news"
+        ],
+        "title": "NewsOut"
       },
       "OfferHintOut": {
         "properties": {
@@ -8248,6 +8793,29 @@
         ],
         "title": "PlazaHeatOut"
       },
+      "PlazaRefOut": {
+        "properties": {
+          "plaza_id": {
+            "type": "integer",
+            "title": "Plaza Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "claim": {
+            "type": "boolean",
+            "title": "Claim"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plaza_id",
+          "name",
+          "claim"
+        ],
+        "title": "PlazaRefOut"
+      },
       "PoolOut": {
         "properties": {
           "id": {
@@ -8963,6 +9531,160 @@
         ],
         "title": "ResultOut"
       },
+      "RivalOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "personality": {
+            "type": "string",
+            "title": "Personality"
+          },
+          "leader": {
+            "type": "string",
+            "title": "Leader"
+          },
+          "size_band": {
+            "type": "string",
+            "title": "Size Band"
+          },
+          "strength": {
+            "$ref": "#/components/schemas/StrengthOut"
+          },
+          "plazas": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Plazas"
+          },
+          "claims": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Claims"
+          },
+          "products": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Products"
+          },
+          "last_moves": {
+            "items": {
+              "$ref": "#/components/schemas/MoveOut"
+            },
+            "type": "array",
+            "title": "Last Moves"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "status",
+          "personality",
+          "leader",
+          "size_band",
+          "strength",
+          "plazas",
+          "claims",
+          "products",
+          "last_moves"
+        ],
+        "title": "RivalOut"
+      },
+      "RivalPageOut": {
+        "properties": {
+          "rival": {
+            "$ref": "#/components/schemas/RivalOut"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "founded_label": {
+            "type": "string",
+            "title": "Founded Label"
+          },
+          "figures": {
+            "items": {
+              "$ref": "#/components/schemas/FigureOut"
+            },
+            "type": "array",
+            "title": "Figures"
+          },
+          "territory": {
+            "items": {
+              "$ref": "#/components/schemas/PlazaRefOut"
+            },
+            "type": "array",
+            "title": "Territory"
+          },
+          "routes_through_player": {
+            "items": {
+              "$ref": "#/components/schemas/RouteRefOut"
+            },
+            "type": "array",
+            "title": "Routes Through Player"
+          },
+          "relation": {
+            "type": "string",
+            "title": "Relation"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryOut"
+            },
+            "type": "array",
+            "title": "History"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rival",
+          "summary",
+          "founded_label",
+          "figures",
+          "territory",
+          "routes_through_player",
+          "relation",
+          "history"
+        ],
+        "title": "RivalPageOut"
+      },
+      "RivalsOut": {
+        "properties": {
+          "rivals": {
+            "items": {
+              "$ref": "#/components/schemas/RivalOut"
+            },
+            "type": "array",
+            "title": "Rivals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rivals"
+        ],
+        "title": "RivalsOut"
+      },
       "RouteExplainLineOut": {
         "properties": {
           "label": {
@@ -9263,6 +9985,32 @@
           "last_cash_cost_cents"
         ],
         "title": "RouteOut"
+      },
+      "RouteRefOut": {
+        "properties": {
+          "route_id": {
+            "type": "integer",
+            "title": "Route Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "through": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Through"
+          }
+        },
+        "type": "object",
+        "required": [
+          "route_id",
+          "name",
+          "through"
+        ],
+        "title": "RouteRefOut"
       },
       "RouteStopOut": {
         "properties": {
@@ -10578,6 +11326,24 @@
           "status"
         ],
         "title": "StateOut"
+      },
+      "StrengthOut": {
+        "properties": {
+          "low": {
+            "type": "string",
+            "title": "Low"
+          },
+          "high": {
+            "type": "string",
+            "title": "High"
+          }
+        },
+        "type": "object",
+        "required": [
+          "low",
+          "high"
+        ],
+        "title": "StrengthOut"
       },
       "SupplierOut": {
         "properties": {
