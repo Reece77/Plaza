@@ -25,7 +25,7 @@ describe('outcomes and statuses', () => {
   });
 
   it('marks every plaza status on a path', () => {
-    expect(Object.keys(STATUS).sort()).toEqual(['held', 'neutral', 'unaligned']);
+    expect(Object.keys(STATUS).sort()).toEqual(['held', 'neutral', 'rival', 'unaligned']);
   });
 });
 

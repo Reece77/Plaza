@@ -125,7 +125,7 @@ def test_each_action_runs_sets_its_cooldown_and_writes_news(data: GameData, acti
     state = replace(started(data), turn=11)
     rival = _first(state)
     other = state.sub(Rivals).active()[1]
-    state = _put(state, replace(other, heat_bp=5000))  # someone to inform on
+    state = _put(state, replace(other, heat_bp=7000))  # someone to inform on: severe heat
     before = len(state.sub(Rivals).news)
     out = _run(state, rng_factory(7), data, rival.id, action)
     after = out.sub(Rivals).rival(rival.id)
