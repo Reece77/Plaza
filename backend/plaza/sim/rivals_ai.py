@@ -141,10 +141,15 @@ def needs(
 def contest_target(state: CoreState, data: GameData, rival: Rival) -> tuple[int, int] | None:
     """PL-M7b: the best plaza next to one the rival holds, held by the player or another
     rival it may attack and not already fought over, as (plaza, holder): by its weakness
-    (`BP` less its control), its trade and the rival's dislike of the holder; ties to the
-    lower id. The player's control is shown to the player; a rival's is engine-internal."""
-    from plaza.sim.conflict import may_attack
+    (`BP` less its control, and the rival's share of the members who would fight there), its
+    trade and the rival's dislike of the holder, times `toward_player_bp` when the holder is
+    the player; ties to the lower id. The player's control is shown to the player; a rival's
+    is engine-internal."""
+    from plaza.sim.conflict import may_attack, rival_committed, working_members
     from plaza.sim.territory_state import Territory
+
+    terms = data.balance.conflict
+    pers = data.rivals.personality(rival.personality)
 
     near = _neighbours(data)
     trade = {p.id: p.trade_bp for p in data.plazas.plazas}
@@ -167,7 +172,16 @@ def contest_target(state: CoreState, data: GameData, rival: Rival) -> tuple[int,
             control = None if h is None or h.claim else h.control_bp
         if control is None or may_attack(state, rival.id, holder) is not None:
             continue
-        score = (BP - control) / BP + trade[pid] / BP - rival.relation(holder) / 100
+        if holder == PLAYER_ORG_ID:
+            theirs = float(len(working_members(state, pid)))
+        else:
+            assert other is not None
+            theirs = rival_committed(terms, other)
+        ours = rival_committed(terms, rival)
+        odds = 0.5 if ours + theirs <= 0 else ours / (ours + theirs)
+        score = (BP - control) / BP + odds + trade[pid] / BP - rival.relation(holder) / 100
+        if holder == PLAYER_ORG_ID:  # its personality's weight toward the player
+            score *= pers.toward_player_bp / BP
         if best is None or score > best[0]:
             best = (score, pid, holder)
     return None if best is None else (best[1], best[2])
