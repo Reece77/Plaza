@@ -299,7 +299,7 @@ function PlazaPanel({
   const ours = plaza.holder === 'player';
   const assignable = units.filter((u) => u.kind === 'crew' || u.kind === 'cell');
   const working = assignable.filter((u) => plaza.unit_ids.includes(u.id));
-  const canAssign = ours || plaza.can_claim;
+  const canAssign = ours || plaza.can_claim || plaza.can_attack;
   return (
     <Stack gap={6}>
       <Text fw={600} size="lg" data-testid="plaza-name">
@@ -423,7 +423,13 @@ function PlazaPanel({
         <Group gap={6} align="flex-end" wrap="nowrap">
           <Select
             size="xs"
-            label={ours ? 'Assign a crew or cell' : 'Claim with a crew or cell'}
+            label={
+              ours
+                ? 'Assign a crew or cell'
+                : plaza.can_attack
+                  ? 'Send a crew or cell (opens a war)'
+                  : 'Claim with a crew or cell'
+            }
             placeholder="Crew or cell"
             data={assignable.map((u) => ({ value: String(u.id), label: u.name }))}
             value={unitPick}
@@ -439,11 +445,11 @@ function PlazaPanel({
               act({ kind: 'assign_unit', unit_id: Number(unitPick), plaza_id: plaza.id })
             }
           >
-            {ours ? 'Assign' : 'Start claim'}
+            {ours ? 'Assign' : plaza.can_attack ? 'Open a war' : 'Start claim'}
           </Button>
         </Group>
       )}
-      {!ours && !plaza.can_claim && (
+      {!ours && !plaza.can_claim && !plaza.can_attack && (
         <Text size="xs" c="dimmed" data-testid="claim-refusal">
           {plaza.splinter_name
             ? `Held by ${plaza.splinter_name}'s splinter crew; no claim until it is dealt with.`

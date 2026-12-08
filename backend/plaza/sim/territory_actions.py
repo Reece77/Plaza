@@ -167,6 +167,17 @@ def _attack(
     return state, item
 
 
+def can_attack(state: CoreState, data: GameData, plaza_id: int) -> bool:
+    """PL-M7b: whether a unit sent to this plaza would open a war (a rival holds or claims it,
+    and conflict allows it); the caller checks that a held plaza is next to it."""
+    from plaza.sim.conflict import may_attack
+
+    rival_id, _holds = _rival_on(state, plaza_id)
+    if rival_id is None or not data.balance.conflict.enabled:
+        return False
+    return may_attack(state, PLAYER_ORG_ID, rival_id) is None
+
+
 WHY_NOT: Final = {
     "allied": "the organisation is allied with",
     "truce": "a truce holds with",

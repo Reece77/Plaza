@@ -347,6 +347,7 @@ class MapPlazaOut(BaseModel):
     org_kind: Literal["player", "rival", "splinter"] | None = None
     rival_claim_id: int | None = None
     rival_claim_name: str | None = None
+    can_attack: bool = False  # PL-M7b: sending a crew or cell here opens a war
 
 
 class MapEdgeOut(BaseModel):
@@ -554,6 +555,7 @@ def _map(state: CoreState) -> MapOut:
                 months_to_held_hi=hi,
                 heat_band=bands.get(p.id),  # PL-M5a
                 **_org_of(state, p.id),  # PL-M7a
+                can_attack=v.can_attack,  # PL-M7b
             )
         )
     return MapOut(

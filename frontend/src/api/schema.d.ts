@@ -2320,6 +2320,11 @@ export interface components {
             rival_claim_id?: number | null;
             /** Rival Claim Name */
             rival_claim_name?: string | null;
+            /**
+             * Can Attack
+             * @default false
+             */
+            can_attack?: boolean;
         };
         /**
          * MapRouteOut

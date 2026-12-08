@@ -7683,6 +7683,11 @@
               }
             ],
             "title": "Rival Claim Name"
+          },
+          "can_attack": {
+            "type": "boolean",
+            "title": "Can Attack",
+            "default": false
           }
         },
         "type": "object",
