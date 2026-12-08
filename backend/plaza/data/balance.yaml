@@ -734,7 +734,7 @@ rivals:
     output_bp: 6000 # keeps 60% of output while quiet
   inform:
     intel_bp: 1500 # agency intel an informing rival adds on its target, 15 points
-    min_band: 2 # informs only on an organisation at high heat or above (0 low .. 4 extreme)
+    min_band: 3 # informs only on an organisation at severe heat (60) or above (heat.bands: 1 raised .. 4 extreme; 2 before: four rivals informing on a passive player in one December ended nightly seeds 1 and 6)
   launder:
     months: 12
     share_bp: 2500 # launders 25% of the dirty cash above the floor a month while it lasts

@@ -242,3 +242,14 @@ Start a game and open Rivals: five organisations of different sizes, each with a
    Council confidence sitting higher with rivals on is recorded for PL-M10, the next balance milestone. PL-M6's council keys are not retuned here.
 15. **A rival council's motion counter** was advanced on a copy of the state and dropped, found while adding the council-vote test. It is fixed (`council_agrees` returns the state), and the golden snapshots and the state cache were re-recorded. With rivals off nothing changes.
 16. **PL-M5b's target-table test** asserted spare case capacity in its fixture game (`case_capacity >= 1`). After decision 15, the vote ids moved and that game took another course. Rival cases share the capacity (sub-task 11), and that position now has none spare. The test now checks what the assertion stood for: with no case open the budget carries at least one, and open cases, rivals' included, use it exactly.
+17. **Informing needs severe heat (question 17's rule; my own key).** The nightly campaign test (seeds 1-10, passive player through the save) failed on this branch and passed on `main`. Seeds 1 and 6 (producer) ended in game over on turns 92 and 104. Four rivals informed on the player in December 2011, an organisation case followed, and the leader was convicted with no successor. Rivals off, both reach December 2035.
+
+   | `rivals.inform` | game overs, seeds 1-10 | informs |
+   | --- | --- | --- |
+   | `min_band` 2, `intel_bp` 1,500 (before) | seeds 1, 6 | 9 |
+   | `min_band` 2, `intel_bp` 750 | seed 6 | 8 |
+   | `min_band` 2, `intel_bp` 500 | seed 6 | 12 |
+   | `min_band` 2, `ai.inform_need` 0.1 or 0.25 | seeds 1, 6 | 9 |
+   | **`min_band` 3 (after)**, `intel_bp` 1,500 | none | 0 |
+
+   Informing now needs the target at severe heat (60 or more). PL-M5b's aggressive reference peaks near 35, so in the readings so far no rival informs at all. The action stays in the AI for organisations that run that hot. PL-M5b's reference with this change: investigation by year 5 on 6/10, a site or leader-level member lost by year 8 on 6/10, and no cases for the cautious player. Golden snapshots and the state cache are unchanged.
