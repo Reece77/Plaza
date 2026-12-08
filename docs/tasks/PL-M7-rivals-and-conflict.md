@@ -240,3 +240,4 @@ Start a game and open Rivals: five organisations of different sizes, each with a
    - The playtest table is updated.
 
    Council confidence sitting higher with rivals on is recorded for PL-M10, the next balance milestone. PL-M6's council keys are not retuned here.
+15. **A rival council's motion counter** was advanced on a copy of the state and dropped, found while adding the council-vote test. It is fixed (`council_agrees` returns the state), and the golden snapshots and the state cache were re-recorded. With rivals off nothing changes.

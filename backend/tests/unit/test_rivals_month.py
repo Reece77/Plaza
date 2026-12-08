@@ -20,7 +20,7 @@ from plaza.sim.logistics import rival_toll_parts, route_terms, toll_cents
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.rivals import close_rivals_month, rivals_month
-from plaza.sim.rivals_ai import _run
+from plaza.sim.rivals_ai import _run, council_agrees
 from plaza.sim.rivals_cases import rival_action, rival_outcome
 from plaza.sim.rivals_data import BP
 from plaza.sim.rivals_holdings import control_target_bp, holdings_month, rival_pressure
@@ -155,6 +155,26 @@ def test_december_decisions_go_to_world_news_and_history(data: GameData) -> None
     assert december
     history = [h for h in rivals.history if h.year == 2006]
     assert {h.org_id for h in history} == {PLAYER_ORG_ID} | {r.id for r in rivals.rivals}
+
+
+def _confident(state, rival: Rival, confidence: float):  # type: ignore[no-untyped-def]
+    members = tuple(replace(m, confidence=confidence) for m in rival.body.members)
+    return _put(state, replace(rival, body=replace(rival.body, members=members)))
+
+
+def test_expanding_goes_to_the_rivals_council_and_moves_its_motion_counter(
+    data: GameData,
+) -> None:
+    state = replace(started(data), turn=11)
+    rival = _first(state)
+    first = state.sub(Rivals).next_motion_id
+    sure, agreed = council_agrees(_confident(state, rival, 100.0), rng_factory(7), data, rival.id)
+    assert agreed and sure.sub(Rivals).next_motion_id == first + 1
+    again, agreed_again = council_agrees(sure, rng_factory(7), data, rival.id)
+    assert agreed_again and again.sub(Rivals).next_motion_id == first + 2
+    doubt, refused = council_agrees(_confident(state, rival, 0.0), rng_factory(7), data, rival.id)
+    assert not refused and doubt.sub(Rivals).next_motion_id == first + 1
+    assert council_agrees(sure, rng_factory(7), data, rival.id) == (again, True)  # seeded
 
 
 # --- markets (sub-task 6) ------------------------------------------------------------------------

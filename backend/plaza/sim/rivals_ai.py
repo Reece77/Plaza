@@ -175,14 +175,21 @@ def decide(
     if len(scored) > 1 and scored[1].utility >= ai.second_action_min and chosen:
         chosen.append(scored[1])
     for s in chosen:
-        if s.action in COUNCIL_ACTIONS and not _council_agrees(state, rng, data, rival_id):
-            state = _news(state, rival_id, s.action, "", 0, "{name}'s council declined to expand.")
-            continue
+        if s.action in COUNCIL_ACTIONS:
+            state, agreed = council_agrees(state, rng, data, rival_id)
+            if not agreed:
+                line = "{name}'s council declined to expand."
+                state = _news(state, rival_id, s.action, "", 0, line)
+                continue
         state = _run(state, rng, data, rival_id, s.action)
     return state, ()
 
 
-def _council_agrees(state: CoreState, rng: RngFactory, data: GameData, rival_id: int) -> bool:
+def council_agrees(
+    state: CoreState, rng: RngFactory, data: GameData, rival_id: int
+) -> tuple[CoreState, bool]:
+    """Put a commitment to the rival's council (one motion, its id taken from the counter);
+    the state with the counter moved on, and whether the motion passed."""
     terms = data.balance.rivals.council
     rivals = state.sub(Rivals)
     rival = rivals.rival(rival_id)
@@ -206,7 +213,7 @@ def _council_agrees(state: CoreState, rng: RngFactory, data: GameData, rival_id:
         utility,
         lambda pid: ballot_noise(rng, state.turn, VOTE_STREAM, motion.id, pid, terms.vote_sd),
     )
-    return result.status == "passed"
+    return state, result.status == "passed"
 
 
 def _news(

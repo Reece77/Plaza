@@ -404,7 +404,7 @@
     36486041
    ]
   ],
-  "digest": "23340db5c150c2836b749f30014777f78330fc10705bed200c3586323ad2b731",
+  "digest": "014421e9b5025308c86d1640aa7cecb3d79b9a8b58bcb237515d2a8078e43d64",
   "kpis": [
    [
     1,
@@ -625,7 +625,7 @@
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "54cb7abf8d0ce97cfdaafeba515934731f651f6abc9ea744e6fe23094eec2b9e",
-   "rivals": "9c5728cfac844fc5b26ca038d179b216f577fd5610ceb8be4c0ad2d9b5d9b0e5",
+   "rivals": "38b3ef42850c3d242d27cc04ee3156abaa06e032ff91f2b5bc220a5347166686",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "6b9586afb322a60d381e0e10a57b1edfe994cc24198a28995523b16942683939",
    "territory": "90d79725de7df9922c474eed57cb38b8bb63756e529acf226f6b9f9c6eb657e5"
@@ -638,7 +638,7 @@
     1,
     "D1000_cash",
     "USD",
-    19288108
+    19182592
    ],
    [
     1,
@@ -662,7 +662,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -2946140
+    -2900120
    ],
    [
     1,
@@ -686,7 +686,7 @@
     1,
     "D5200_logistics",
     "USD",
-    7066916
+    7126412
    ],
    [
     1,
@@ -704,7 +704,7 @@
     100,
     "C1000_cash",
     "USD",
-    720594180
+    719745832
    ],
    [
     100,
@@ -716,13 +716,13 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -670594180
+    -669745832
    ],
    [
     100,
     "D1000_cash",
     "USD",
-    653049318
+    650611399
    ],
    [
     100,
@@ -764,19 +764,19 @@
     100,
     "D5200_logistics",
     "USD",
-    234799180
+    238368230
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    894125572
+    892994441
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    267040906
+    268828250
    ],
    [
     101,
@@ -788,13 +788,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -257040906
+    -258828250
    ],
    [
     101,
     "D1000_cash",
     "USD",
-    270517280
+    272750803
    ],
    [
     101,
@@ -812,13 +812,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -23170470
+    -27731120
+   ],
+   [
+    101,
+    "D4200_tolls_received",
+    "USD",
+    -6848998
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    78300000
+    91800000
    ],
    [
     101,
@@ -830,13 +836,13 @@
     101,
     "D5200_logistics",
     "USD",
-    157956210
+    151249210
    ],
    [
     101,
     "D5900_laundered_out",
     "USD",
-    342721211
+    345104336
    ],
    [
     102,
@@ -908,19 +914,19 @@
     103,
     "C1000_cash",
     "USD",
-    92234888
+    92081635
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -92234888
+    -92081635
    ],
    [
     103,
     "D1000_cash",
     "USD",
-    116926256
+    116482692
    ],
    [
     103,
@@ -962,31 +968,31 @@
     103,
     "D5200_logistics",
     "USD",
-    52621860
+    53269760
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    122979851
+    122775515
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    86262992
+    86106117
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -86262992
+    -86106117
    ],
    [
     104,
     "D1000_cash",
     "USD",
-    106442112
+    105988879
    ],
    [
     104,
@@ -1028,16 +1034,16 @@
     104,
     "D5200_logistics",
     "USD",
-    56768850
+    57431250
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    115017326
+    114808159
    ]
   ],
-  "digest": "a4ea4eaf4e8483528aa84f74d263b880c638a337135b18a2199ef3e4cd173b2a",
+  "digest": "fdfc37ce4795dc39753a5853d52f6f78f45e8c1a4c0e61ac00f0cd8a89a1e60a",
   "kpis": [
    [
     1,
@@ -1076,7 +1082,7 @@
      ],
      [
       "dirty_cash_cents",
-      19288108
+      19182592
      ],
      [
       "fees_and_leakage_cents",
@@ -1120,7 +1126,7 @@
      ],
      [
       "logistics_cents",
-      179259
+      182882
      ],
      [
       "lots_lost",
@@ -1148,7 +1154,7 @@
      ],
      [
       "mean_control_pct",
-      67
+      63
      ],
      [
       "members",
@@ -1160,7 +1166,7 @@
      ],
      [
       "months_of_cash_tenths",
-      297
+      293
      ],
      [
       "named_shipments",
@@ -1184,7 +1190,7 @@
      ],
      [
       "plaza_tax_cents",
-      133640
+      126140
      ],
      [
       "plazas_contested",
@@ -1246,22 +1252,22 @@
    ]
   ],
   "subs": {
-   "agency": "1bdcbe26af547ff5ad574dfa0f8d0c5262d54260e0dc0f02f105aa0f3d3a62cc",
-   "books": "3528af3839d9cb0fccfee1ad9cfbed2fa6f5da0efc46f6941f9baab59891a8d3",
+   "agency": "bccf2f1b33c43e04e507ffe15f2030e7a8400144c6ce2b79010da845ee8b4044",
+   "books": "dec7ff3844176c8fdb94ca7b158a31182032c9929af40f97fab8bebdc936159b",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "67ba5abe56cf2a3a09993190b7af90eda52a06f09e6f47d2d46a6602d65cea78",
    "enforcement": "f20ed17c49ddc84763037bfa844a89c0896ce23424c41ff55239cb1375cbcb03",
    "heat": "af728727664d500f438dea853c015f89b2fad688c06a5cc8e26356c9b8e879f2",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
-   "logistics": "e83d6a620dead5c2efce2ff50d1136628b1caf1f35ce74dea10db321233e3f5b",
+   "logistics": "5c1cdb1c2aeadd972d686d27be2372ff18493af18873daa9da46ee654ba4ce91",
    "members": "47f63369428d34c1db75045e029d73cf8d5f5ea649e3d453b854ade041010cfb",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "d620b9729bb7d29dc9d888d382a9020f4953e01e006c3e9d1ab4d569168a5a74",
-   "rivals": "4e0936c440395e8ddec9259961f47a19e5404b36d1056e9b75a332cd03bc40b2",
+   "rivals": "327d1808d6b06e4383b3763ed4a14d5a2cfaa0cf2462c1625cef3664c86e9fae",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "43ca3f27644ab529a2e46cc04feb5b22c998d67a6e7fdcc2b299de0282239059",
-   "territory": "d82d497919adf5533d615c4fa99f78b2b0175f1d5a66dfaccbf2152268c08093"
+   "territory": "fa48188532d02631890ebb20526a19ed3e39033760f10f048644d703793b6cd7"
   },
   "turn": 23
  },
@@ -1271,7 +1277,7 @@
     1,
     "D1000_cash",
     "USD",
-    23923911
+    23730733
    ],
    [
     1,
@@ -1295,7 +1301,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -4513340
+    -4391040
    ],
    [
     1,
@@ -1319,7 +1325,7 @@
     1,
     "D5200_logistics",
     "USD",
-    10479098
+    10549976
    ],
    [
     1,
@@ -1337,7 +1343,7 @@
     100,
     "C1000_cash",
     "USD",
-    1184460514
+    1182180391
    ],
    [
     100,
@@ -1349,13 +1355,13 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -1134460514
+    -1132180391
    ],
    [
     100,
     "D1000_cash",
     "USD",
-    676821344
+    675662906
    ],
    [
     100,
@@ -1397,19 +1403,19 @@
     100,
     "D5200_logistics",
     "USD",
-    342526320
+    346724920
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    1512614016
+    1509573854
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    446059805
+    444985772
    ],
    [
     101,
@@ -1421,13 +1427,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -436059805
+    -434985772
    ],
    [
     101,
     "D1000_cash",
     "USD",
-    270053356
+    258757225
    ],
    [
     101,
@@ -1445,19 +1451,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -39422120
+    -47663638
    ],
    [
     101,
     "D4200_tolls_received",
     "USD",
-    -6354239
+    -14480148
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    133200000
+    170100000
    ],
    [
     101,
@@ -1469,13 +1475,13 @@
     101,
     "D5200_logistics",
     "USD",
-    229648110
+    221843710
    ],
    [
     101,
     "D5900_laundered_out",
     "USD",
-    581413077
+    579981035
    ],
    [
     102,
@@ -1547,19 +1553,19 @@
     103,
     "C1000_cash",
     "USD",
-    162886017
+    162471517
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -162886017
+    -162471517
    ],
    [
     103,
     "D1000_cash",
     "USD",
-    120175102
+    119963515
    ],
    [
     103,
@@ -1601,31 +1607,31 @@
     103,
     "D5200_logistics",
     "USD",
-    80712420
+    81476670
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    217181357
+    216628694
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    147847964
+    147420325
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -147847964
+    -147420325
    ],
    [
     104,
     "D1000_cash",
     "USD",
-    103952152
+    103732287
    ],
    [
     104,
@@ -1667,16 +1673,16 @@
     104,
     "D5200_logistics",
     "USD",
-    85636150
+    86426200
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    197130622
+    196560437
    ]
   ],
-  "digest": "f766174943ee833514508b20777a3c9240f1e90809a0a1773fef25e7e8dc6e6c",
+  "digest": "726f361d0cc1dc02bab2821eabef4b4337ab9e50a64b34ae069b487bac211917",
   "kpis": [
    [
     1,
@@ -1715,7 +1721,7 @@
      ],
      [
       "dirty_cash_cents",
-      23923911
+      23730733
      ],
      [
       "fees_and_leakage_cents",
@@ -1787,7 +1793,7 @@
      ],
      [
       "mean_control_pct",
-      66
+      64
      ],
      [
       "members",
@@ -1799,7 +1805,7 @@
      ],
      [
       "months_of_cash_tenths",
-      270
+      268
      ],
      [
       "named_shipments",
@@ -1823,7 +1829,7 @@
      ],
      [
       "plaza_tax_cents",
-      131400
+      127700
      ],
      [
       "plazas_contested",
@@ -1885,8 +1891,8 @@
    ]
   ],
   "subs": {
-   "agency": "3bff4127b869e8996d2fee19934beb359b2af5561cb613502ed6fb799e6cc8b6",
-   "books": "ffa8908cff3d8833b152a741b9edc8c683306eedc2fd0c41050c45eddf864f85",
+   "agency": "8be183b6ff2d2caaf85e5f828dba4b722b7aefaa99d1663860409f5641db1de1",
+   "books": "c0308e87a1c48a1a1973ed5db1047449313675aa5f17214bf827f9c83470a323",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "67ba5abe56cf2a3a09993190b7af90eda52a06f09e6f47d2d46a6602d65cea78",
    "enforcement": "f2ba147e36fc663705418fa4198e887edce5271b20be9880221754cc7da7c732",
@@ -1897,10 +1903,10 @@
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "9ea4be0344d31eeca17d9cb46cdc5ce63f2bdafae5777a8dea11dcb134c549c7",
-   "rivals": "501608788724418d6a1e02d8f420d2a0c70b1f3187ec53fbb7548b539e8041db",
+   "rivals": "d79fa30fd456d148330d9e86ab038776a1bd6db623e7b508523cd4ed6f9eb630",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "e44af2e8e6b7a38c09cdec3e94395f92a1f1153c6958f623150d674ea4ab4bd9",
-   "territory": "e8cf9a1fd047a51795af6aba645af76e3d638d4eec627ebf7733dcf1cb88dc39"
+   "territory": "0df8dae8fe189e47e03c3dbbd9e12bea523332a5b961c5487163691f4def28da"
   },
   "turn": 35
  },
@@ -1910,7 +1916,7 @@
     1,
     "D1000_cash",
     "USD",
-    28750062
+    28533044
    ],
    [
     1,
@@ -1934,7 +1940,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -6086020
+    -5939880
    ],
    [
     1,
@@ -1958,7 +1964,7 @@
     1,
     "D5200_logistics",
     "USD",
-    13874041
+    13944919
    ],
    [
     1,
@@ -1976,7 +1982,7 @@
     100,
     "C1000_cash",
     "USD",
-    1673948558
+    1671119046
    ],
    [
     100,
@@ -1988,13 +1994,13 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -1623948558
+    -1621119046
    ],
    [
     100,
     "D1000_cash",
     "USD",
-    723894522
+    723468605
    ],
    [
     100,
@@ -2036,19 +2042,19 @@
     100,
     "D5200_logistics",
     "USD",
-    437716300
+    441914900
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    2165264743
+    2161492060
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    625288821
+    616016240
    ],
    [
     101,
@@ -2060,13 +2066,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -615288821
+    -606016240
    ],
    [
     101,
     "D1000_cash",
     "USD",
-    267499319
+    259996828
    ],
    [
     101,
@@ -2084,19 +2090,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -59237868
+    -68441630
    ],
    [
     101,
     "D4200_tolls_received",
     "USD",
-    -13749936
+    -21875845
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    211500000
+    256500000
    ],
    [
     101,
@@ -2108,13 +2114,13 @@
     101,
     "D5200_logistics",
     "USD",
-    303619070
+    295814670
    ],
    [
     101,
     "D5900_laundered_out",
     "USD",
-    820385097
+    808021659
    ],
    [
     102,
@@ -2186,19 +2192,19 @@
     103,
     "C1000_cash",
     "USD",
-    236007686
+    235492843
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -236007686
+    -235492843
    ],
    [
     103,
     "D1000_cash",
     "USD",
-    123411879
+    123334084
    ],
    [
     103,
@@ -2240,31 +2246,31 @@
     103,
     "D5200_logistics",
     "USD",
-    109658700
+    110422950
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    314676915
+    313990460
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    207179121
+    206647211
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -207179121
+    -206647211
    ],
    [
     104,
     "D1000_cash",
     "USD",
-    101541706
+    101460871
    ],
    [
     104,
@@ -2306,16 +2312,16 @@
     104,
     "D5200_logistics",
     "USD",
-    113551450
+    114341500
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    276238833
+    275529618
    ]
   ],
-  "digest": "f3d22a02ab424e3a36fcc5afa3d560c3564b723a974703d3e73df6032663d99c",
+  "digest": "0b8b49f6ba49424428fe1ade951fc980742921e14981e92aca2c07bad10199e5",
   "kpis": [
    [
     1,
@@ -2354,7 +2360,7 @@
      ],
      [
       "dirty_cash_cents",
-      28750062
+      28533044
      ],
      [
       "fees_and_leakage_cents",
@@ -2438,7 +2444,7 @@
      ],
      [
       "months_of_cash_tenths",
-      314
+      311
      ],
      [
       "named_shipments",
@@ -2462,7 +2468,7 @@
      ],
      [
       "plaza_tax_cents",
-      128680
+      127640
      ],
      [
       "plazas_contested",
@@ -2524,22 +2530,22 @@
    ]
   ],
   "subs": {
-   "agency": "7591dfc8ee79703bfa55194177311b6dd32c847d09029c7918c487ef10023c17",
-   "books": "f07316ad927b690185d75e2f69b9ea36c3f7b87cfb06b15af2a2b8169c97c2fb",
+   "agency": "42aa47e24226624142c6c81991789b96ade655aa262ed31d93cbc862c900310a",
+   "books": "f5e4d8a0bd35ca3a5391170ac0540442ddc433c47135f604d241d0c27786e43f",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "67ba5abe56cf2a3a09993190b7af90eda52a06f09e6f47d2d46a6602d65cea78",
    "enforcement": "9d5155c5c53bff8575692271852e81e8a058b93fb0961c5169a1686023a8cbce",
-   "heat": "a503d6cef87d52738ab0bede278488cd55aaa634a0d38c7a6170131bd524faee",
+   "heat": "a69e70701dfd858548533d46b9548ba8e8b5e7df44c20b13098942b676b5ef4a",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "a301d911e60fa06b34d1df4452de5bcd813ca15b74df5fbfda732d7397e643e6",
    "members": "203f2fdfc3ffd5eb9b1aa001001d96a3da8436c67e5f84f74c96fef49b7f9e94",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "49764c12df07619460e658ddd2b20c40f65e0c397b327a55fd3f7ca991befcaf",
-   "rivals": "822abd9803a24c0f2b596b03a889b9ffd214ebaff8d105b5e9acdfa76ea956c0",
+   "rivals": "bebb1b165b248d392a80ddc86faaa09de636f798db952f4170331dd2b5a33fa4",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "e10cd42ad73fdd0ab29b0fe0e78aa745b7678a0c012095dacb2d01fe61b533e7",
-   "territory": "712a32aa36106af48662264b5917486d7c82f06c61e0b06c9ce0f60a74dc7b77"
+   "territory": "624267c7cb20ae1640659cf2289e6cdc14c7589b67e93d503a89d6d35b4f9d68"
   },
   "turn": 47
  },
@@ -2549,7 +2555,7 @@
     1,
     "D1000_cash",
     "USD",
-    34159087
+    33973589
    ],
    [
     1,
@@ -2573,7 +2579,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -7462540
+    -7347920
    ],
    [
     1,
@@ -2597,7 +2603,7 @@
     1,
     "D5200_logistics",
     "USD",
-    17371983
+    17442861
    ],
    [
     1,
@@ -2615,7 +2621,7 @@
     100,
     "C1000_cash",
     "USD",
-    2187186260
+    2184154756
    ],
    [
     100,
@@ -2627,13 +2633,13 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -2137186260
+    -2134154756
    ],
    [
     100,
     "D1000_cash",
     "USD",
-    739575964
+    739419369
    ],
    [
     100,
@@ -2675,19 +2681,19 @@
     100,
     "D5200_logistics",
     "USD",
-    522500840
+    526699440
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    2849581677
+    2845539672
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    806807563
+    794021288
    ],
    [
     101,
@@ -2699,13 +2705,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -796807563
+    -784021288
    ],
    [
     101,
     "D1000_cash",
     "USD",
-    279295209
+    276612811
    ],
    [
     101,
@@ -2723,19 +2729,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -80007980
+    -89346914
    ],
    [
     101,
     "D4200_tolls_received",
     "USD",
-    -21247996
+    -29373905
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    297900000
+    342900000
    ],
    [
     101,
@@ -2747,19 +2753,19 @@
     101,
     "D5200_logistics",
     "USD",
-    382784150
+    374979750
    ],
    [
     101,
     "D5900_laundered_out",
     "USD",
-    1062410083
+    1045361724
    ],
    [
     102,
     "C1000_cash",
     "USD",
-    993385688
+    993893606
    ],
    [
     102,
@@ -2771,13 +2777,13 @@
     102,
     "C4900_laundered_in",
     "USD",
-    -983385688
+    -983893606
    ],
    [
     102,
     "D1000_cash",
     "USD",
-    321128791
+    326156008
    ],
    [
     102,
@@ -2795,13 +2801,13 @@
     102,
     "D4100_plaza_tax",
     "USD",
-    -155446064
+    -154480704
    ],
    [
     102,
     "D5000_payroll",
     "USD",
-    393300000
+    379800000
    ],
    [
     102,
@@ -2813,31 +2819,31 @@
     102,
     "D5200_logistics",
     "USD",
-    75444000
+    82274200
    ],
    [
     102,
     "D5900_laundered_out",
     "USD",
-    1311180920
+    1311858143
    ],
    [
     103,
     "C1000_cash",
     "USD",
-    311297165
+    310745429
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -311297165
+    -310745429
    ],
    [
     103,
     "D1000_cash",
     "USD",
-    126969494
+    126940892
    ],
    [
     103,
@@ -2879,31 +2885,31 @@
     103,
     "D5200_logistics",
     "USD",
-    138817400
+    139581650
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    415062890
+    414327242
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    265880282
+    265310034
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -265880282
+    -265310034
    ],
    [
     104,
     "D1000_cash",
     "USD",
-    103539978
+    103510259
    ],
    [
     104,
@@ -2945,16 +2951,16 @@
     104,
     "D5200_logistics",
     "USD",
-    142766050
+    143556100
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    354507047
+    353746716
    ]
   ],
-  "digest": "a6861308c958d2fd6db36ebbc563935a0285385ac1e989c67abf518af4ec1a85",
+  "digest": "4797e2325ee99fd7ef4f9592735282813bdaacc0c87de654a5ed564a2ded8fd2",
   "kpis": [
    [
     1,
@@ -2993,7 +2999,7 @@
      ],
      [
       "dirty_cash_cents",
-      34159087
+      33973589
      ],
      [
       "fees_and_leakage_cents",
@@ -3065,7 +3071,7 @@
      ],
      [
       "mean_control_pct",
-      55
+      57
      ],
      [
       "members",
@@ -3077,7 +3083,7 @@
      ],
      [
       "months_of_cash_tenths",
-      462
+      460
      ],
      [
       "named_shipments",
@@ -3101,7 +3107,7 @@
      ],
      [
       "plaza_tax_cents",
-      109300
+      114460
      ],
      [
       "plazas_contested",
@@ -3163,22 +3169,22 @@
    ]
   ],
   "subs": {
-   "agency": "fb668c7a7c0629dcb4a8a09fbbc6eee7ca316349979f144b5d63eff74dca350a",
-   "books": "1e7ffe6abcf719de5be72bf535cc6b843f7fd9305c3561170c0028ecec687882",
+   "agency": "4234f2560bf4fa9010c0353789549e05af2ab4e3b173997e190505f13b3d1b62",
+   "books": "e69c266706605ea0f715c87e3abb8919985fdeaac91e467e0bf240503f35ffdd",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "e9d12720e2c0215a431cde04c9a564a55ed8645f4106c6bb30251ff8b814075c",
    "enforcement": "edd24d369728e35b93d2c5fe5ec8ab5e8112b6d182ddef63ff64af093789c534",
-   "heat": "290fbda6a3187ab043a02d1d29c648cfa7f336db185e5ae0f9871d8d8a9d5e52",
+   "heat": "27a7ac943cad4dcf2cd8c194d4977a51f4ee50c2fb189a8028e064aafa2d20d3",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "42c285aef1452d4ce49bcf83410701127534ef09493a7c8b4c58bce891f2c21d",
    "members": "3d82b8093adf886b8a0761bc72a66a6bc75c8274569bb8482cec78f6e2e3b1e2",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "830176fea95f61ad054c198eb6a2d1f8de0a45cd187274b36f591eec9df63de5",
-   "rivals": "30eb444a0701be62aab5722581e03be07fc010d3d430debbacfb4e7f31300523",
+   "rivals": "db8182fd1f477fa9e6e87e6ab374df8b6fdeba1072fded7200b9facb11f64379",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "c3baaf86d8ec269d441cb5ec769e454f870c87a4f4dee2ccfeb714477a775cb0",
-   "territory": "d20fe42ec851b85e678f43c3fb25cda42963276fad0ee155fa63626dd13d2eea"
+   "territory": "d19cc73b47f83aaa69567c1f061da7ec104d1eb2017636af9e0e575579c27cd2"
   },
   "turn": 59
  },
@@ -3188,7 +3194,7 @@
     1,
     "D1000_cash",
     "USD",
-    39304528
+    39158030
    ],
    [
     1,
@@ -3212,7 +3218,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -8741320
+    -8665700
    ],
    [
     1,
@@ -3236,7 +3242,7 @@
     1,
     "D5200_logistics",
     "USD",
-    21332347
+    21403225
    ],
    [
     1,
@@ -3254,7 +3260,7 @@
     100,
     "C1000_cash",
     "USD",
-    2699389352
+    2696283582
    ],
    [
     100,
@@ -3266,13 +3272,13 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -2649389352
+    -2646283582
    ],
    [
     100,
     "D1000_cash",
     "USD",
-    722164784
+    722107210
    ],
    [
     100,
@@ -3314,19 +3320,19 @@
     100,
     "D5200_logistics",
     "USD",
-    606312870
+    610511470
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    3532519132
+    3528378106
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    988733923
+    974681899
    ],
    [
     101,
@@ -3338,13 +3344,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -978733923
+    -964681899
    ],
    [
     101,
     "D1000_cash",
     "USD",
-    273540200
+    272565317
    ],
    [
     101,
@@ -3362,19 +3368,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -101010720
+    -110369504
    ],
    [
     101,
     "D4200_tolls_received",
     "USD",
-    -28827177
+    -36953086
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    384300000
+    429300000
    ],
    [
     101,
@@ -3386,19 +3392,19 @@
     101,
     "D5200_logistics",
     "USD",
-    459258230
+    451453830
    ],
    [
     101,
     "D5900_laundered_out",
     "USD",
-    1304978562
+    1286242538
    ],
    [
     102,
     "C1000_cash",
     "USD",
-    1207634173
+    1213246737
    ],
    [
     102,
@@ -3410,13 +3416,13 @@
     102,
     "C4900_laundered_in",
     "USD",
-    -1197634173
+    -1203246737
    ],
    [
     102,
     "D1000_cash",
     "USD",
-    318625010
+    323860767
    ],
    [
     102,
@@ -3434,13 +3440,13 @@
     102,
     "D4100_plaza_tax",
     "USD",
-    -193353088
+    -191933264
    ],
    [
     102,
     "D5000_payroll",
     "USD",
-    522900000
+    501300000
    ],
    [
     102,
@@ -3452,31 +3458,31 @@
     102,
     "D5200_logistics",
     "USD",
-    83058000
+    90519000
    ],
    [
     102,
     "D5900_laundered_out",
     "USD",
-    1596845565
+    1604328984
    ],
    [
     103,
     "C1000_cash",
     "USD",
-    386636927
+    386071627
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -386636927
+    -386071627
    ],
    [
     103,
     "D1000_cash",
     "USD",
-    124319814
+    124309298
    ],
    [
     103,
@@ -3518,31 +3524,31 @@
     103,
     "D5200_logistics",
     "USD",
-    167042860
+    167807110
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    515515906
+    514762172
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    326463282
+    325878939
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -326463282
+    -325878939
    ],
    [
     104,
     "D1000_cash",
     "USD",
-    104527325
+    104516400
    ],
    [
     104,
@@ -3584,16 +3590,16 @@
     104,
     "D5200_logistics",
     "USD",
-    173296700
+    174086750
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    435284382
+    434505257
    ]
   ],
-  "digest": "638b99cc40b54b0c62dc3e6deb379f9bce51527d63eb82fbe280aa52dc66f6de",
+  "digest": "82ce992cfa05c8a74a34613cd826b5f10806403658ac6c44a2818b0cc7ba77e0",
   "kpis": [
    [
     1,
@@ -3632,7 +3638,7 @@
      ],
      [
       "dirty_cash_cents",
-      39304528
+      39158030
      ],
      [
       "fees_and_leakage_cents",
@@ -3704,7 +3710,7 @@
      ],
      [
       "mean_control_pct",
-      52
+      53
      ],
      [
       "members",
@@ -3716,7 +3722,7 @@
      ],
      [
       "months_of_cash_tenths",
-      487
+      485
      ],
      [
       "named_shipments",
@@ -3740,7 +3746,7 @@
      ],
      [
       "plaza_tax_cents",
-      104640
+      106340
      ],
      [
       "plazas_contested",
@@ -3802,22 +3808,22 @@
    ]
   ],
   "subs": {
-   "agency": "8f7977f045ae7394171edf426cc80d84099837855bdf725bd6e946515a5c37aa",
-   "books": "51824632978e9568f684cfdeed3bc32868fd56b8f515d3a859a32a639489e31a",
+   "agency": "46f8320985d706124f9701ed208e8c61a02329530f29476d264b6e5f7a161c82",
+   "books": "03a2d1f0a1fe3dff23d2e328d97ee804e556e1682d1e119078880e7d22c0f438",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "e9d12720e2c0215a431cde04c9a564a55ed8645f4106c6bb30251ff8b814075c",
-   "enforcement": "2140dbf7b2ee6442ec1526739fd0e8e9fb97c84fcfc13d796b340050fe50cd64",
-   "heat": "04c3ee535f296c5491fa1d28dfcc217295a71206c990da9c008bc384a724e5ad",
+   "enforcement": "e29d0f9afdce8bc7f21085b8524d03308d98643066033077296de78a8d110a94",
+   "heat": "ff8de5f1a9a8766fbca6bfe91847ccb29e094fa9e238a4d1e4eaf81ec4254bbd",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "b537747b1c49f5436dea815f8c5244884b81de4f9e7fd1ba3b214382dc2f46ff",
    "members": "720b7ac6e0d4417f44ff4d996cf40a2d4da4c371f974452a4b1f6d5a32a53072",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "f0995936251829caacfab71e492e3d7fabb362b69c5b6a6f47befcf6ea35bf33",
-   "rivals": "5b3120a3d3c81b28ba77931731e209c51c13b16d44c178a90b214a9fcd738012",
+   "rivals": "b080555767ab4b75585a19cee623552f2fc0dba6598b5d31e5125e2a10652832",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "889293b961e45282fb91b5b11c738ee83bd0c84667fa8189b780b0ac4d242334",
-   "territory": "43554034ad8e8624f8bd2578893d36f4e39928386e15dd7c46d2cf56fe8e51ed"
+   "territory": "40e04c0877f247906ad29e0614250c037eace865381408dcd51eb808d1bf5d06"
   },
   "turn": 71
  },
@@ -3827,7 +3833,7 @@
     1,
     "D1000_cash",
     "USD",
-    44519486
+    44383808
    ],
    [
     1,
@@ -3851,7 +3857,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -10006040
+    -9941240
    ],
    [
     1,
@@ -3875,7 +3881,7 @@
     1,
     "D5200_logistics",
     "USD",
-    25475835
+    25546713
    ],
    [
     1,
@@ -3893,7 +3899,7 @@
     100,
     "C1000_cash",
     "USD",
-    3208605899
+    3205472823
    ],
    [
     100,
@@ -3905,13 +3911,13 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -3158605899
+    -3155472823
    ],
    [
     100,
     "D1000_cash",
     "USD",
-    730750221
+    730729051
    ],
    [
     100,
@@ -3953,19 +3959,19 @@
     100,
     "D5200_logistics",
     "USD",
-    689756820
+    693955420
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    4211474527
+    4207297097
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    1173390111
+    1158876638
    ],
    [
     101,
@@ -3977,13 +3983,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -1163390111
+    -1148876638
    ],
    [
     101,
     "D1000_cash",
     "USD",
-    284199608
+    283842502
    ],
    [
     101,
@@ -4001,19 +4007,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -122145280
+    -131506576
    ],
    [
     101,
     "D4200_tolls_received",
     "USD",
-    -36442378
+    -44568287
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    470700000
+    515700000
    ],
    [
     101,
@@ -4025,19 +4031,19 @@
     101,
     "D5200_logistics",
     "USD",
-    535399040
+    527594640
    ],
    [
     101,
     "D5900_laundered_out",
     "USD",
-    1551186812
+    1531835523
    ],
    [
     102,
     "C1000_cash",
     "USD",
-    1422762869
+    1430839173
    ],
    [
     102,
@@ -4049,13 +4055,13 @@
     102,
     "C4900_laundered_in",
     "USD",
-    -1412762869
+    -1420839173
    ],
    [
     102,
     "D1000_cash",
     "USD",
-    325649471
+    327541315
    ],
    [
     102,
@@ -4073,13 +4079,13 @@
     102,
     "D4100_plaza_tax",
     "USD",
-    -230959152
+    -229480400
    ],
    [
     102,
     "D5000_payroll",
     "USD",
-    652500000
+    630900000
    ],
    [
     102,
@@ -4091,31 +4097,31 @@
     102,
     "D5200_logistics",
     "USD",
-    90475200
+    97936200
    ],
    [
     102,
     "D5900_laundered_out",
     "USD",
-    1883683826
+    1894452230
    ],
    [
     103,
     "C1000_cash",
     "USD",
-    464134615
+    463564329
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -464134615
+    -463564329
    ],
    [
     103,
     "D1000_cash",
     "USD",
-    129363603
+    129359736
    ],
    [
     103,
@@ -4157,31 +4163,31 @@
     103,
     "D5200_logistics",
     "USD",
-    196003600
+    196767850
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    618846157
+    618085774
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    389271836
+    388682310
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -389271836
+    -388682310
    ],
    [
     104,
     "D1000_cash",
     "USD",
-    109219216
+    109215198
    ],
    [
     104,
@@ -4223,16 +4229,16 @@
     104,
     "D5200_logistics",
     "USD",
-    203234900
+    204024950
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    519029120
+    518243088
    ]
   ],
-  "digest": "e94fdaf5c3f8596f0acdfbe29f660109cd9dfdcd50267d31fb47c0529f4f364e",
+  "digest": "cd0608a6dde1fcd8c1655e6cbf392ea804498eb4e049682f19ba658101e327e9",
   "kpis": [
    [
     1,
@@ -4271,7 +4277,7 @@
      ],
      [
       "dirty_cash_cents",
-      44519486
+      44383808
      ],
      [
       "fees_and_leakage_cents",
@@ -4343,7 +4349,7 @@
      ],
      [
       "mean_control_pct",
-      52
+      53
      ],
      [
       "members",
@@ -4355,7 +4361,7 @@
      ],
      [
       "months_of_cash_tenths",
-      596
+      594
      ],
      [
       "named_shipments",
@@ -4379,7 +4385,7 @@
      ],
      [
       "plaza_tax_cents",
-      104740
+      105220
      ],
      [
       "plazas_contested",
@@ -4441,22 +4447,22 @@
    ]
   ],
   "subs": {
-   "agency": "eca6d8c9ca369efb0c9baaef6afebe222624ce33c7b355c32b81c2ab235bfbc6",
-   "books": "2b51028c9995b69fdfb27272eb4fe5b93b3b0920a28d9ab6c48a115c042b21ff",
+   "agency": "2265174517cd4313f9f2e44543b59f0dfe91de583aab59489fb16aa72daba70a",
+   "books": "12af57dbe49421eed54c8e88ef2908ded68f7f656639078b6134203f082c713d",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "e9d12720e2c0215a431cde04c9a564a55ed8645f4106c6bb30251ff8b814075c",
-   "enforcement": "5cdccdc8a9282fe7e3d26351767dae16683caa0367b9b786afead75d035b9e86",
-   "heat": "82153c3b1f5c472e560aa32d632e146c05a9ea82a3d39d3eadf0b309fdb59e01",
+   "enforcement": "bc713bab0586916387bc60ed5ecf44008bdd8286bc298ebb81d072bb1e833603",
+   "heat": "c2e98cc538385cc6f1f7f46d858ba0b2349acd066b52a2ce2e2fc9e1de8f3da0",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "e7176c4622ea038e2de02ece0ff843b0e99fd3cab7cbed9241dfefe7065aa155",
    "members": "f16d5146871cd7a3068a4f6647c5a37330fdd9089a1b1512f069f79006cd7d0c",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "ae42c982a09bd6aea70770fdbab5da97e7a19fc6839458152078aeda03404d25",
-   "rivals": "c96ed8f34cd76d997285cfd04a72be35d4c6aa388aab186e6754e1e7705e0658",
+   "rivals": "2bf409cc0740657a759244f46ed18dc1da29eac68af530b8fa489186214c33fd",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "526b751b1eb26c46e9000bd0262ec1f9a2f126f4559d478e849d1352aca3419b",
-   "territory": "7194a748b38e66a3c4036061cab4a861824f54631de4d5f0d0e0845984152736"
+   "territory": "e667b3f899115d1601f968e7598f7de052c9f3c75c56e644e97ef47b29a61375"
   },
   "turn": 83
  },
@@ -4466,7 +4472,7 @@
     1,
     "D1000_cash",
     "USD",
-    52599485
+    52467027
    ],
    [
     1,
@@ -4490,7 +4496,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -11221200
+    -11159620
    ],
    [
     1,
@@ -4514,7 +4520,7 @@
     1,
     "D5200_logistics",
     "USD",
-    29706116
+    29776994
    ],
    [
     1,
@@ -4532,7 +4538,7 @@
     100,
     "C1000_cash",
     "USD",
-    3719143197
+    3716000082
    ],
    [
     100,
@@ -4544,13 +4550,13 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -3669143197
+    -3666000082
    ],
    [
     100,
     "D1000_cash",
     "USD",
-    802524216
+    802516431
    ],
    [
     100,
@@ -4592,19 +4598,19 @@
     100,
     "D5200_logistics",
     "USD",
-    772999610
+    777198210
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    4892190924
+    4888000109
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    1391873603
+    1377190817
    ],
    [
     101,
@@ -4616,13 +4622,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -1381873603
+    -1367190817
    ],
    [
     101,
     "D1000_cash",
     "USD",
-    352199457
+    352068217
    ],
    [
     101,
@@ -4640,19 +4646,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -143021682
+    -152383090
    ],
    [
     101,
     "D4200_tolls_received",
     "USD",
-    -44080549
+    -52206458
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    557100000
+    602100000
    ],
    [
     101,
@@ -4664,19 +4670,19 @@
     101,
     "D5200_logistics",
     "USD",
-    626458340
+    618653940
    ],
    [
     101,
     "D5900_laundered_out",
     "USD",
-    1842498136
+    1822921093
    ],
    [
     102,
     "C1000_cash",
     "USD",
-    1674674646
+    1683645448
    ],
    [
     102,
@@ -4688,13 +4694,13 @@
     102,
     "C4900_laundered_in",
     "USD",
-    -1664674646
+    -1673645448
    ],
    [
     102,
     "D1000_cash",
     "USD",
-    392114940
+    392805910
    ],
    [
     102,
@@ -4712,13 +4718,13 @@
     102,
     "D4100_plaza_tax",
     "USD",
-    -268985656
+    -267498696
    ],
    [
     102,
     "D5000_payroll",
     "USD",
-    782100000
+    760500000
    ],
    [
     102,
@@ -4730,31 +4736,31 @@
     102,
     "D5200_logistics",
     "USD",
-    99161800
+    106622800
    ],
    [
     102,
     "D5900_laundered_out",
     "USD",
-    2219566194
+    2231527264
    ],
    [
     103,
     "C1000_cash",
     "USD",
-    549446006
+    548873884
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -549446006
+    -548873884
    ],
    [
     103,
     "D1000_cash",
     "USD",
-    142383361
+    142381939
    ],
    [
     103,
@@ -4796,31 +4802,31 @@
     103,
     "D5200_logistics",
     "USD",
-    225305720
+    226069970
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    732594677
+    731831849
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    459386449
+    458795015
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -459386449
+    -458795015
    ],
    [
     104,
     "D1000_cash",
     "USD",
-    120235366
+    120233889
    ],
    [
     104,
@@ -4862,16 +4868,16 @@
     104,
     "D5200_logistics",
     "USD",
-    232957850
+    233747900
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    612515269
+    611726696
    ]
   ],
-  "digest": "7b70053a3927e6d899ee0e7f74597f0a050e777e9acb9ccb3f62b81061b57a84",
+  "digest": "104d39b3a342f5b8735efc144c3f26101c5ead4c559b925a8ba2313a539f3f36",
   "kpis": [
    [
     1,
@@ -4910,7 +4916,7 @@
      ],
      [
       "dirty_cash_cents",
-      52599485
+      52467027
      ],
      [
       "fees_and_leakage_cents",
@@ -4998,7 +5004,7 @@
      ],
      [
       "months_of_cash_tenths",
-      801
+      799
      ],
      [
       "named_shipments",
@@ -5022,7 +5028,7 @@
      ],
      [
       "plaza_tax_cents",
-      104460
+      104620
      ],
      [
       "plazas_contested",
@@ -5092,22 +5098,22 @@
    ]
   ],
   "subs": {
-   "agency": "1b0c3394314838e8e1bf72e0687dd4f9e2561c309e4b5afd5699dff85e7e20ff",
-   "books": "9ee3c06f1b43a7cda62e25783fd03fb49bca8c5cb6cffc67e564a248cbcd751e",
+   "agency": "fa435d59cb76782e4482d8b09d02ff0b9ff89bdf30cbfb3bd855ab5b78f008d0",
+   "books": "3d39f59a0a8002663835387cda40ab6b644fc76b302c620e4440acdd895cb14d",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "cf6a9318743844f4f9f43f6ab8e68fd580a672e3887a996493e90c6482edbcfd",
-   "enforcement": "97882070b5c978ba2fce017dc415bb2ab6f07f53ce33d5f875359e02ffdeb53f",
-   "heat": "c51e9bcc56f39945851fad5d303fe292b644f756afd1be01a832145734aa6eb6",
+   "enforcement": "ea24f9f44570da44727fae6d87ed94f00123923c97a731d1d8763ca806e8edf3",
+   "heat": "5601627b12ff95d4a33b37603c0ccb1e743e594b6638c09d30fb6fa98c452e53",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "4d214973d1e8b44e80ab5915536bfebc38d3c0639efb62fce55c67e3be25a9f7",
    "members": "4d9fd1fc97e41eab25c0cbb522b2d2ef8494cb4e529d8bdebd1c267958a50ac3",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "211ca1026555a304463c64f15c5f64024674c767b0132b22bf73e8c9402ff255",
-   "rivals": "6daf165fa8a9f3f11fbc79cb3b23d24b6c5597ba87ca3ad999061635ad30a209",
+   "rivals": "893dc51906b68ee6ed32ca9a1b9f8f319b0035c72395a1c194111b15759b36c3",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "f9e8c93d878f3832b98e6e32516507fd5158426c305d0bae73e24ed80e306fd5",
-   "territory": "c443b1ce2cb0ff3798c264952f741aec4262e8652348e60cf85e0eacd986991b"
+   "territory": "a9fa3ed3e6d7fbf661f24f25bb1081b66a1898e1e086aeb833559418a3df457a"
   },
   "turn": 95
  },
@@ -5117,7 +5123,7 @@
     1,
     "D1000_cash",
     "USD",
-    61340209
+    61208831
    ],
    [
     1,
@@ -5141,7 +5147,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -12545000
+    -12484500
    ],
    [
     1,
@@ -5165,7 +5171,7 @@
     1,
     "D5200_logistics",
     "USD",
-    33381519
+    33452397
    ],
    [
     1,
@@ -5183,7 +5189,7 @@
     100,
     "C1000_cash",
     "USD",
-    4326065929
+    4322919123
    ],
    [
     100,
@@ -5195,13 +5201,13 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -4276065929
+    -4272919123
    ],
    [
     100,
     "D1000_cash",
     "USD",
-    897087346
+    897084484
    ],
    [
     100,
@@ -5243,19 +5249,19 @@
     100,
     "D5200_logistics",
     "USD",
-    870931360
+    875129960
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    5701421233
+    5697225495
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    1641171795
+    1626426770
    ],
    [
     101,
@@ -5267,13 +5273,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -1631171795
+    -1616426770
    ],
    [
     101,
     "D1000_cash",
     "USD",
-    379323914
+    379275661
    ],
    [
     101,
@@ -5291,19 +5297,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -163967078
+    -173328486
    ],
    [
     101,
     "D4200_tolls_received",
     "USD",
-    -51549443
+    -59675352
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    643500000
+    688500000
    ],
    [
     101,
@@ -5315,19 +5321,19 @@
     101,
     "D5200_logistics",
     "USD",
-    716762090
+    708957690
    ],
    [
     101,
     "D5900_laundered_out",
     "USD",
-    2174895726
+    2155235696
    ],
    [
     102,
     "C1000_cash",
     "USD",
-    1958828680
+    1968126796
    ],
    [
     102,
@@ -5339,13 +5345,13 @@
     102,
     "C4900_laundered_in",
     "USD",
-    -1948828680
+    -1958126796
    ],
    [
     102,
     "D1000_cash",
     "USD",
-    439967331
+    440220699
    ],
    [
     102,
@@ -5363,13 +5369,13 @@
     102,
     "D4100_plaza_tax",
     "USD",
-    -306976204
+    -305488060
    ],
    [
     102,
     "D5000_payroll",
     "USD",
-    911700000
+    890100000
    ],
    [
     102,
@@ -5381,31 +5387,31 @@
     102,
     "D5200_logistics",
     "USD",
-    108210400
+    115671400
    ],
    [
     102,
     "D5900_laundered_out",
     "USD",
-    2598438239
+    2610835727
    ],
    [
     103,
     "C1000_cash",
     "USD",
-    693103543
+    692530395
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -693103543
+    -692530395
    ],
    [
     103,
     "D1000_cash",
     "USD",
-    68839411
+    68839356
    ],
    [
     103,
@@ -5447,31 +5453,31 @@
     103,
     "D5200_logistics",
     "USD",
-    253735200
+    254499450
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    924138061
+    923373866
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    532574716
+    531982581
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -532574716
+    -531982581
    ],
    [
     104,
     "D1000_cash",
     "USD",
-    121856864
+    121856319
    ],
    [
     104,
@@ -5513,16 +5519,16 @@
     104,
     "D5200_logistics",
     "USD",
-    262584450
+    263374500
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    710099623
+    709310118
    ]
   ],
-  "digest": "471d4b7fc714925a17a5b8d5a84d08184aec024a831815145c3e626788a406be",
+  "digest": "9de3fc20991c125fed908dd8b60c018ca4682e5a2604d90f779a6beff1d7754b",
   "kpis": [
    [
     1,
@@ -5561,7 +5567,7 @@
      ],
      [
       "dirty_cash_cents",
-      61340209
+      61208831
      ],
      [
       "fees_and_leakage_cents",
@@ -5649,7 +5655,7 @@
      ],
      [
       "months_of_cash_tenths",
-      1199
+      1196
      ],
      [
       "named_shipments",
@@ -5673,7 +5679,7 @@
      ],
      [
       "plaza_tax_cents",
-      109460
+      109500
      ],
      [
       "plazas_contested",
@@ -5743,22 +5749,22 @@
    ]
   ],
   "subs": {
-   "agency": "5f26ea4a759cde43c35b0d20b22a3f4f5438b46dfbbcd0be5872eb5131635911",
-   "books": "252b7f1333940a747a59861794996374477dd48fccfca51d1a8351a7de183703",
+   "agency": "c1efed67b3fae93015514966d448ca463f2539525ad552b417e1e9e8234f06d2",
+   "books": "5e0b0ae5d652ee2cd563b2752af006e957b0ecfd84088f185664845ed49dc15e",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "cf6a9318743844f4f9f43f6ab8e68fd580a672e3887a996493e90c6482edbcfd",
-   "enforcement": "d8f22969eaebfa6c708e8111d464b79e926cd654dfc9adcb9d80fb1d040ffb23",
-   "heat": "fd40c824ac557f9d675b78cd8f0db7936b4fb71d45a9658c3339df2dfe43978c",
+   "enforcement": "8dcb449d38ff1650ef579f99f2e0fc3c46e8fd37b8dd831a33aefe4b638b8771",
+   "heat": "b71644077006c18ac69bce3a4d4762bd298f9527a511005b1f1bf852355fea72",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "3de97cd309c9870b90462a866734304359ba6dbc53a05ed5798f839cadf2cca9",
    "members": "cc9f27966885d0dd286bedfe8fd5b122d9b02f4e49c5d98ec429bdc1f73247a3",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "324c5727622d81aa1f2990ad52a9d6ec542d0616475d381414c99ebd9b516aa8",
-   "rivals": "5e567b50bf65f8b460352c8c0229ae68375f1a4ed20b9fef587aed98a1506185",
+   "rivals": "0a6aef4ed747bcb94b0a555f9ba6fee13c2ca0e341727d7137c514ddf930ddc1",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "0ae4c14eb021f3ad589416dba6a0446e3fadc532e74f1d04509a16aaf587169d",
-   "territory": "548eeb1d68db6a46117490e75a24281a11757ff29b16d2fa8f9e625acadd476b"
+   "territory": "3d3c65f50d1d8d953253ca96f3c678a2c6951c950c52e2b898ccd47b960e905c"
   },
   "turn": 107
  },
@@ -5768,7 +5774,7 @@
     1,
     "D1000_cash",
     "USD",
-    70185762
+    70054444
    ],
    [
     1,
@@ -5792,7 +5798,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -13906240
+    -13845800
    ],
    [
     1,
@@ -5816,7 +5822,7 @@
     1,
     "D5200_logistics",
     "USD",
-    35782703
+    35853581
    ],
    [
     1,
@@ -5834,7 +5840,7 @@
     100,
     "C1000_cash",
     "USD",
-    4923528491
+    4920380324
    ],
    [
     100,
@@ -5846,13 +5852,13 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -4873528491
+    -4870380324
    ],
    [
     100,
     "D1000_cash",
     "USD",
-    880507904
+    880506851
    ],
    [
     100,
@@ -5894,19 +5900,19 @@
     100,
     "D5200_logistics",
     "USD",
-    954707010
+    958905610
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    6498037980
+    6493840433
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    1912946376
+    1898178467
    ],
    [
     101,
@@ -5918,13 +5924,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -1902946376
+    -1888178467
    ],
    [
     101,
     "D1000_cash",
     "USD",
-    409591073
+    409573333
    ],
    [
     101,
@@ -5942,19 +5948,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -184925944
+    -194287352
    ],
    [
     101,
     "D4200_tolls_received",
     "USD",
-    -58861979
+    -66987888
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    729900000
+    774900000
    ],
    [
     101,
@@ -5966,19 +5972,19 @@
     101,
     "D5200_logistics",
     "USD",
-    811292780
+    803488380
    ],
    [
     101,
     "D5900_laundered_out",
     "USD",
-    2537261835
+    2517571292
    ],
    [
     102,
     "C1000_cash",
     "USD",
-    2268495474
+    2277913669
    ],
    [
     102,
@@ -5990,13 +5996,13 @@
     102,
     "C4900_laundered_in",
     "USD",
-    -2258495474
+    -2267913669
    ],
    [
     102,
     "D1000_cash",
     "USD",
-    454743129
+    454836120
    ],
    [
     102,
@@ -6014,13 +6020,13 @@
     102,
     "D4100_plaza_tax",
     "USD",
-    -345064968
+    -343576552
    ],
    [
     102,
     "D5000_payroll",
     "USD",
-    1041300000
+    1019700000
    ],
    [
     102,
@@ -6032,31 +6038,31 @@
     102,
     "D5200_logistics",
     "USD",
-    117071800
+    124532800
    ],
    [
     102,
     "D5900_laundered_out",
     "USD",
-    3011327298
+    3023884891
    ],
    [
     103,
     "C1000_cash",
     "USD",
-    748733920
+    748160747
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -748733920
+    -748160747
    ],
    [
     103,
     "D1000_cash",
     "USD",
-    118122857
+    118122836
    ],
    [
     103,
@@ -6098,31 +6104,31 @@
     103,
     "D5200_logistics",
     "USD",
-    283049440
+    283813690
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    998311897
+    997547668
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    605289836
+    604697443
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -605289836
+    -604697443
    ],
    [
     104,
     "D1000_cash",
     "USD",
-    118718174
+    118717975
    ],
    [
     104,
@@ -6164,16 +6170,16 @@
     104,
     "D5200_logistics",
     "USD",
-    290995400
+    291785450
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    807053117
+    806263266
    ]
   ],
-  "digest": "8cf8a9f871345ef2f472662e8aff255083ecb07fd42fa1f6cd35961dbb7536ab",
+  "digest": "f11dbb74da635dba937016d000bea54f673cfc636875fbb2cbbacc40d1cb74df",
   "kpis": [
    [
     1,
@@ -6212,7 +6218,7 @@
      ],
      [
       "dirty_cash_cents",
-      70185762
+      70054444
      ],
      [
       "fees_and_leakage_cents",
@@ -6300,7 +6306,7 @@
      ],
      [
       "months_of_cash_tenths",
-      1836
+      1833
      ],
      [
       "named_shipments",
@@ -6394,19 +6400,19 @@
    ]
   ],
   "subs": {
-   "agency": "a3a2f444b7780ea06182a5a33d3197f4fd6edfa156fb790f7ace8db74aa0120f",
-   "books": "78dcbb498a358aad1d298149fd1bbefa8bbd068cb916e22fdcce13d55c3b18cf",
+   "agency": "fc0051f89320e15444590c99007f2fd21c71e878e7c58c95f05f79368e25b114",
+   "books": "4a6b5dd24b73f141c9f9f6bb7674dfb23ba1e285619570040d3b55acc12c28e7",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "baec03ea87d1a4df846474fbe296dcd93dca30416169bfd810a3d96863a3d8f6",
-   "enforcement": "d549dbaf5c322935817107a8a9ae3801504cce5d65436ebdd65f5459aafc8860",
-   "heat": "5fb9a839b62cc08bda15eec69e1c567a6083313100b42ce83e37827e74c5d258",
+   "enforcement": "3bad7e2767d67bd042e5c4705460e4387209f27694d888cb290c82bef1e837f1",
+   "heat": "0154a7c626de395d6437992e075922620305ba4558b4dfcd7dca782298f14852",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "461e7be4d302087b2614adf91ded35a6bec854473cce335cc50473eb55e80987",
    "members": "394bbfe9f02f5173c2ac1719af5517141e3db6ca3d1c7f48ae1a83eb300226e6",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "510e995a8d5a45804cf6de04656dcdd6dbdd40ba604c2eeade4e4cdcb81b3902",
-   "rivals": "ef1fae9e461bb9d975937f2af079eb5a77a6f6512811f90668056dd511a50432",
+   "rivals": "ef629176690b24a37dbd777f09ce8ccaf108d99b92f3f7a24e63401134f21c22",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "2f445272909118eafb28712312184a9372262166e099cd391e1472d9ee2b2833",
    "territory": "a0b47bd362142933774b6fbdef78d69e3c36fd16137ac77407aec636cf0561f2"
@@ -6419,7 +6425,7 @@
     1,
     "D1000_cash",
     "USD",
-    73117139
+    72998953
    ],
    [
     1,
@@ -6443,7 +6449,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -15099340
+    -15038900
    ],
    [
     1,
@@ -6467,13 +6473,13 @@
     1,
     "D5200_logistics",
     "USD",
-    37663728
+    37734606
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    7146204
+    7133072
    ],
    [
     1,
@@ -6485,7 +6491,7 @@
     100,
     "C1000_cash",
     "USD",
-    5494735875
+    5491587209
    ],
    [
     100,
@@ -6497,13 +6503,13 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -5444735875
+    -5441587209
    ],
    [
     100,
     "D1000_cash",
     "USD",
-    827919203
+    827918817
    ],
    [
     100,
@@ -6545,19 +6551,19 @@
     100,
     "D5200_logistics",
     "USD",
-    1038295410
+    1042494010
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    7259647827
+    7255449613
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    2365021382
+    2350240687
    ],
    [
     101,
@@ -6569,13 +6575,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -2355021382
+    -2340240687
    ],
    [
     101,
     "D1000_cash",
     "USD",
-    166207616
+    166206927
    ],
    [
     101,
@@ -6593,19 +6599,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -206088336
+    -215449744
    ],
    [
     101,
     "D4200_tolls_received",
     "USD",
-    -66121322
+    -74247231
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    816300000
+    861300000
    ],
    [
     101,
@@ -6617,19 +6623,19 @@
     101,
     "D5200_logistics",
     "USD",
-    906386510
+    898582110
    ],
    [
     101,
     "D5900_laundered_out",
     "USD",
-    3140028511
+    3120320917
    ],
    [
     102,
     "C1000_cash",
     "USD",
-    2772160218
+    2781645353
    ],
    [
     102,
@@ -6641,13 +6647,13 @@
     102,
     "C4900_laundered_in",
     "USD",
-    -2762160218
+    -2771645353
    ],
    [
     102,
     "D1000_cash",
     "USD",
-    178616689
+    178620230
    ],
    [
     102,
@@ -6665,13 +6671,13 @@
     102,
     "D4100_plaza_tax",
     "USD",
-    -383082080
+    -381593472
    ],
    [
     102,
     "D5000_payroll",
     "USD",
-    1170900000
+    1149300000
    ],
    [
     102,
@@ -6683,31 +6689,31 @@
     102,
     "D5200_logistics",
     "USD",
-    125886600
+    133347600
    ],
    [
     102,
     "D5900_laundered_out",
     "USD",
-    3682880288
+    3695527139
    ],
    [
     103,
     "C1000_cash",
     "USD",
-    822852492
+    822279308
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -822852492
+    -822279308
    ],
    [
     103,
     "D1000_cash",
     "USD",
-    124417647
+    124417639
    ],
    [
     103,
@@ -6749,31 +6755,31 @@
     103,
     "D5200_logistics",
     "USD",
-    311832420
+    312596670
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    1097136659
+    1096372417
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    674357133
+    673764644
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -674357133
+    -673764644
    ],
    [
     104,
     "D1000_cash",
     "USD",
-    109033172
+    109033099
    ],
    [
     104,
@@ -6815,16 +6821,16 @@
     104,
     "D5200_logistics",
     "USD",
-    319908600
+    320698650
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    899142846
+    898352869
    ]
   ],
-  "digest": "f22818bdbcd63ee6df32c6c55a10ce5c12072e41ee7c26d343120e87d7bbc571",
+  "digest": "a77c39235fccfeffde739983fb3172dfc6fe53d46ea3540b813090e51987d15f",
   "kpis": [
    [
     1,
@@ -6863,7 +6869,7 @@
      ],
      [
       "dirty_cash_cents",
-      73117139
+      72998953
      ],
      [
       "fees_and_leakage_cents",
@@ -6951,7 +6957,7 @@
      ],
      [
       "months_of_cash_tenths",
-      1701
+      1698
      ],
      [
       "named_shipments",
@@ -7045,19 +7051,19 @@
    ]
   ],
   "subs": {
-   "agency": "c02b936141f40dc615a3703b98587a0d1eba598dd027d1fcbbd5d33bf08d6b96",
-   "books": "493995321f4861feccb4e7bea110011bf1ade3def97cd0f3215a6f380ad0ae3a",
+   "agency": "814b97b2106aefecfa8b8b25182050235b8b4438889a4d47e5819fa30bff0901",
+   "books": "936d7d7d6d97e5285839311bd8d5fc500f4d7ae3a7d2c0d91748c6ab24b3aa1d",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "baec03ea87d1a4df846474fbe296dcd93dca30416169bfd810a3d96863a3d8f6",
-   "enforcement": "f29ef41e25ff4b4f985db87ecaddacb571569f9dde47ebee78bb92689e3fcf9c",
-   "heat": "53843ade246bf38a5182af76556270561f62dcae429423ffccd3d25dcb24cbe6",
+   "enforcement": "54333ffbf12414914419c07b26a51d2cb842b859c0f2ea5e1aff84f4782ad4a9",
+   "heat": "28a5626c0c730c1530c251f1e82493e8071e46ebf5d5f34d1b7047bb545ba9f2",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "b9bfb389c019217646d41f4e5e87539e517d6dce821e41e18e30dcafa349ae26",
    "members": "2a981a29f56680b0b30d4e9eb0b79fb0e965fb6e48e445792d3105d745d46837",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "fb38b1748cd6d0b6c986c23065f8ecc09e8280cec591c8be992c2c23886a10f3",
-   "rivals": "f5279b688513c7de7f7c7bbf94da45c9bc37d3d9145d4601cbd80c5347a4cd40",
+   "rivals": "01507ae3fbc0068983e0fb9c5de672f19d8304df5d465e50791ed3ad3475a277",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "3538bd7a0076f6e4bba391f80b734fd6cf0e02e8f57dac3daf2b48970b5f07a2",
    "territory": "5e2614ce16e749476e3ece551eeed4ec816baefbe1d55cd5b07cda2c907d8337"
@@ -7070,7 +7076,7 @@
     1,
     "D1000_cash",
     "USD",
-    81740389
+    81622203
    ],
    [
     1,
@@ -7094,7 +7100,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -16207000
+    -16146560
    ],
    [
     1,
@@ -7118,13 +7124,13 @@
     1,
     "D5200_logistics",
     "USD",
-    39740309
+    39811187
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    7253982
+    7240850
    ],
    [
     1,
@@ -7136,7 +7142,7 @@
     100,
     "C1000_cash",
     "USD",
-    6039467671
+    6036318823
    ],
    [
     100,
@@ -7148,13 +7154,13 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -5989467671
+    -5986318823
    ],
    [
     100,
     "D1000_cash",
     "USD",
-    808513547
+    808513404
    ],
    [
     100,
@@ -7196,19 +7202,19 @@
     100,
     "D5200_logistics",
     "USD",
-    1122385640
+    1126584240
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    7985956888
+    7981758431
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    2525247850
+    2510466829
    ],
    [
     101,
@@ -7220,13 +7226,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -2515247850
+    -2500466829
    ],
    [
     101,
     "D1000_cash",
     "USD",
-    294531229
+    294530976
    ],
    [
     101,
@@ -7244,19 +7250,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -227292388
+    -236653796
    ],
    [
     101,
     "D4200_tolls_received",
     "USD",
-    -73391696
+    -81517605
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    902700000
+    947700000
    ],
    [
     101,
@@ -7268,19 +7274,19 @@
     101,
     "D5200_logistics",
     "USD",
-    997518260
+    989713860
    ],
    [
     101,
     "D5900_laundered_out",
     "USD",
-    3353663801
+    3333955771
    ],
    [
     102,
     "C1000_cash",
     "USD",
-    2954367757
+    2963854571
    ],
    [
     102,
@@ -7292,13 +7298,13 @@
     102,
     "C4900_laundered_in",
     "USD",
-    -2944367757
+    -2953854571
    ],
    [
     102,
     "D1000_cash",
     "USD",
-    341860692
+    341861994
    ],
    [
     102,
@@ -7316,13 +7322,13 @@
     102,
     "D4100_plaza_tax",
     "USD",
-    -420876100
+    -419387492
    ],
    [
     102,
     "D5000_payroll",
     "USD",
-    1300500000
+    1278900000
    ],
    [
     102,
@@ -7334,31 +7340,31 @@
     102,
     "D5200_logistics",
     "USD",
-    135078800
+    142539800
    ],
    [
     102,
     "D5900_laundered_out",
     "USD",
-    3925823672
+    3938472762
    ],
    [
     103,
     "C1000_cash",
     "USD",
-    899863169
+    899289982
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -899863169
+    -899289982
    ],
    [
     103,
     "D1000_cash",
     "USD",
-    126614446
+    126614441
    ],
    [
     103,
@@ -7400,31 +7406,31 @@
     103,
     "D5200_logistics",
     "USD",
-    340722460
+    341486710
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    1199817560
+    1199053315
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    738396195
+    737803670
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -738396195
+    -737803670
    ],
    [
     104,
     "D1000_cash",
     "USD",
-    104562764
+    104562739
    ],
    [
     104,
@@ -7466,16 +7472,16 @@
     104,
     "D5200_logistics",
     "USD",
-    348653700
+    349443750
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    984528263
+    983738238
    ]
   ],
-  "digest": "636ccd5cc30dfcf8fcd2a6e4e0f6d86a7d40afb32a3fec2f8723d0e922e276ad",
+  "digest": "d1096ead85c74f7fb59520ebcc6915054274d64e0d69046d57fc4662167ff06a",
   "kpis": [
    [
     1,
@@ -7514,7 +7520,7 @@
      ],
      [
       "dirty_cash_cents",
-      81740389
+      81622203
      ],
      [
       "fees_and_leakage_cents",
@@ -7602,7 +7608,7 @@
      ],
      [
       "months_of_cash_tenths",
-      1958
+      1955
      ],
      [
       "named_shipments",
@@ -7696,19 +7702,19 @@
    ]
   ],
   "subs": {
-   "agency": "912585dedf997b9b60dd1e65e90fabfaa5e4263a234de5b0a14a36e3437ebf9c",
-   "books": "569c9a8851edb54fac420cb3f2ebcc7639be600b517bb3be0e87f23d393c6332",
+   "agency": "ceedc4a666981e2fb22802b65bcf2f5242f096504f01683c47af8cd2b72e87ee",
+   "books": "86cb1a31e1d604cc490f53eaf2d41f9e6f4c3b4588d3e0192be54618c2d3de7b",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "baec03ea87d1a4df846474fbe296dcd93dca30416169bfd810a3d96863a3d8f6",
-   "enforcement": "83ffb4083d1746c8e1d9ba86c7b536fa0c59478af442bb8512779db03270856d",
-   "heat": "9c2cad1358b61a9280a7513b8af09d803d06c5f0dbc45fa5c73c98bf9e016840",
+   "enforcement": "2fc6c9b610b7ee6737a8ee064b5f7ce223513c4cee170591151d627c2f1b27c3",
+   "heat": "6987cb66d4dcccbda40b56faa11310f3142bfcdf604f41ae7ae3039c5d4dbd5f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "e41ef7ae29c34b24bb68336886a2a896a4df520298e9a96bff6b50f8e6251586",
    "members": "ebf885200848d2dbcd0fed25a248ac1b3a99129e0a5cca0b02643cc6f9e4c338",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "45f95afd7f26acd1ce6a7fac6f84b3a57b8c7fe4e83287e78810f4f0373626b6",
-   "rivals": "0ceb184387b9d12b8901201844ab2a09fff137c8f48e9dd7594b087631f583b4",
+   "rivals": "dd20bc466ae5abc114ada29dbc69e3da49ace3b2b1c62426a842e2b490226905",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "26f27831a0a44797af363b47ebcaf7dd7e0033f2ab279161e9d581c744a30b69",
    "territory": "74daab8bc56d5c538d5cf9dd4add30b1323eda7ed88df17d353600fdf2370fda"
@@ -7721,7 +7727,7 @@
     1,
     "D1000_cash",
     "USD",
-    89712492
+    89594306
    ],
    [
     1,
@@ -7745,7 +7751,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -17252640
+    -17192200
    ],
    [
     1,
@@ -7769,13 +7775,13 @@
     1,
     "D5200_logistics",
     "USD",
-    41647774
+    41718652
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    7350598
+    7337466
    ],
    [
     1,
@@ -7787,7 +7793,7 @@
     100,
     "C1000_cash",
     "USD",
-    6577526382
+    6574377466
    ],
    [
     100,
@@ -7799,13 +7805,13 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -6527526382
+    -6524377466
    ],
    [
     100,
     "D1000_cash",
     "USD",
-    789407001
+    789406948
    ],
    [
     100,
@@ -7847,19 +7853,19 @@
     100,
     "D5200_logistics",
     "USD",
-    1205793210
+    1209991810
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    8703368503
+    8699169956
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    2748611615
+    2733830474
    ],
    [
     101,
@@ -7871,13 +7877,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -2738611615
+    -2723830474
    ],
    [
     101,
     "D1000_cash",
     "USD",
-    341342413
+    341342320
    ],
    [
     101,
@@ -7895,19 +7901,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -248452610
+    -257814018
    ],
    [
     101,
     "D4200_tolls_received",
     "USD",
-    -80742087
+    -88867996
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    989100000
+    1034100000
    ],
    [
     101,
@@ -7919,19 +7925,19 @@
     101,
     "D5200_logistics",
     "USD",
-    1090007930
+    1082203530
    ],
    [
     101,
     "D5900_laundered_out",
     "USD",
-    3651482155
+    3631773965
    ],
    [
     102,
     "C1000_cash",
     "USD",
-    3208213001
+    3217700435
    ],
    [
     102,
@@ -7943,13 +7949,13 @@
     102,
     "C4900_laundered_in",
     "USD",
-    -3198213001
+    -3207700435
    ],
    [
     102,
     "D1000_cash",
     "USD",
-    384243411
+    384243888
    ],
    [
     102,
@@ -7967,13 +7973,13 @@
     102,
     "D4100_plaza_tax",
     "USD",
-    -458593556
+    -457104948
    ],
    [
     102,
     "D5000_payroll",
     "USD",
-    1430100000
+    1408500000
    ],
    [
     102,
@@ -7985,31 +7991,31 @@
     102,
     "D5200_logistics",
     "USD",
-    143847400
+    151308400
    ],
    [
     102,
     "D5900_laundered_out",
     "USD",
-    4264283999
+    4276933914
    ],
    [
     103,
     "C1000_cash",
     "USD",
-    978334086
+    977760898
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -978334086
+    -977760898
    ],
    [
     103,
     "D1000_cash",
     "USD",
-    127644319
+    127644317
    ],
    [
     103,
@@ -8051,31 +8057,31 @@
     103,
     "D5200_logistics",
     "USD",
-    369808440
+    370572690
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    1304445451
+    1303681203
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    800165331
+    799572792
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -800165331
+    -799572792
    ],
    [
     104,
     "D1000_cash",
     "USD",
-    104438985
+    104438977
    ],
    [
     104,
@@ -8117,16 +8123,16 @@
     104,
     "D5200_logistics",
     "USD",
-    377985100
+    378775150
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    1066887110
+    1066097068
    ]
   ],
-  "digest": "a203c466491c916ec079b8db9368dc80e65b0118c4e574031597edc59b2c9c34",
+  "digest": "a95ad42c78f48ad6fc4b68041f67e49480e4f994ea65ac828ef63792d93d5ae7",
   "kpis": [
    [
     1,
@@ -8165,7 +8171,7 @@
      ],
      [
       "dirty_cash_cents",
-      89712492
+      89594306
      ],
      [
       "fees_and_leakage_cents",
@@ -8253,7 +8259,7 @@
      ],
      [
       "months_of_cash_tenths",
-      2140
+      2137
      ],
      [
       "named_shipments",
@@ -8347,19 +8353,19 @@
    ]
   ],
   "subs": {
-   "agency": "be3671514228e7e0588b9ac02d8d7c20dd5f9bb0f68fbae61bdd38e4582b10ff",
-   "books": "d292d7c332bd403f1cc8e53382c5159ce16bc8332ab811d8b987fca197bee281",
+   "agency": "9407ba77d7756a7653534c3587fc8b999352f29df16029c57c9ea521ab44a237",
+   "books": "6d08f640743233facda8a03e9bbaf54d0fc8b87896848105eaa753652d8cda8a",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "baec03ea87d1a4df846474fbe296dcd93dca30416169bfd810a3d96863a3d8f6",
-   "enforcement": "a716a5745ea313c73501e07d75f4a2d165304553c4d8ee828b218461189606fe",
-   "heat": "4040f57ef03229c2c71058d21fa80f5417be67f74dad87ec2c66659cf09cbd0c",
+   "enforcement": "e96c9959765cd8c9cd79ae6142c69d278cce998ed85f19a3db6000fe8f3c94eb",
+   "heat": "b0d708ce2755c6eaabce845d64f4bae7c24860d0f70e46b081bf7f3a606e8b68",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "dd6009a7ecc963bb109bdd091803f87f5fd7419668d80ade76bf00cc586a27ce",
    "members": "54b20dcc54d881dd360f499d51c27c0d288907954114d660785571934242eaa0",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "8dfed8b8c7914ed436a8d3c8818f1c3b61f39fa0360852f1373a399667cdd393",
-   "rivals": "0e0c11c1fdf435a53e738b79b7bee1210f179a92424effa9442108876af842b7",
+   "rivals": "c7e1bfb4d80615a5eeecc5d40db04e1d54c80a172f8b07b5e6e1ff11712608db",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "6e566d2e389462e764deb8a27ad20fd477f5e5a5ed77cae813fdb1e5c10e1696",
    "territory": "6f376634532c3630fe4770bae246190ad4125781cc53ded99d0756ed3f274b2c"
@@ -8372,7 +8378,7 @@
     1,
     "D1000_cash",
     "USD",
-    90156623
+    90050256
    ],
    [
     1,
@@ -8396,7 +8402,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -18216280
+    -18155840
    ],
    [
     1,
@@ -8420,13 +8426,13 @@
     1,
     "D5200_logistics",
     "USD",
-    43778523
+    43849401
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    14707705
+    14682754
    ],
    [
     1,
@@ -8438,7 +8444,7 @@
     100,
     "C1000_cash",
     "USD",
-    7106954985
+    7103806045
    ],
    [
     100,
@@ -8450,13 +8456,13 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -7056954985
+    -7053806045
    ],
    [
     100,
     "D1000_cash",
     "USD",
-    790792099
+    790792079
    ],
    [
     100,
@@ -8498,19 +8504,19 @@
     100,
     "D5200_logistics",
     "USD",
-    1289247860
+    1293446460
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    9409273307
+    9405074727
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    2988142262
+    2973361075
    ],
    [
     101,
@@ -8522,13 +8528,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -2978142262
+    -2963361075
    ],
    [
     101,
     "D1000_cash",
     "USD",
-    352466751
+    352466718
    ],
    [
     101,
@@ -8546,19 +8552,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -269691252
+    -279052660
    ],
    [
     101,
     "D4200_tolls_received",
     "USD",
-    -88089492
+    -96215401
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    1075500000
+    1120500000
    ],
    [
     101,
@@ -8570,19 +8576,19 @@
     101,
     "D5200_logistics",
     "USD",
-    1178121620
+    1170317220
    ],
    [
     101,
     "D5900_laundered_out",
     "USD",
-    3970856348
+    3951148098
    ],
    [
     102,
     "C1000_cash",
     "USD",
-    3483733591
+    3493221251
    ],
    [
     102,
@@ -8594,13 +8600,13 @@
     102,
     "C4900_laundered_in",
     "USD",
-    -3473733591
+    -3483221251
    ],
    [
     102,
     "D1000_cash",
     "USD",
-    410863840
+    410864015
    ],
    [
     102,
@@ -8618,13 +8624,13 @@
     102,
     "D4100_plaza_tax",
     "USD",
-    -496481948
+    -494993340
    ],
    [
     102,
     "D5000_payroll",
     "USD",
-    1559700000
+    1538100000
    ],
    [
     102,
@@ -8636,31 +8642,31 @@
     102,
     "D5200_logistics",
     "USD",
-    152646800
+    160107800
    ],
    [
     102,
     "D5900_laundered_out",
     "USD",
-    4631644786
+    4644295003
    ],
    [
     103,
     "C1000_cash",
     "USD",
-    1057423091
+    1056849903
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -1057423091
+    -1056849903
    ],
    [
     103,
     "D1000_cash",
     "USD",
-    128311741
+    128311740
    ],
    [
     103,
@@ -8702,31 +8708,31 @@
     103,
     "D5200_logistics",
     "USD",
-    398603540
+    399367790
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    1409897459
+    1409133210
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    862603145
+    862010603
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -862603145
+    -862010603
    ],
    [
     104,
     "D1000_cash",
     "USD",
-    106264705
+    106264701
    ],
    [
     104,
@@ -8768,16 +8774,16 @@
     104,
     "D5200_logistics",
     "USD",
-    407425150
+    408215200
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    1150137531
+    1149347485
    ]
   ],
-  "digest": "43add36f920a0c8f53c147c1a91475232b819235c99be8046bfcd7b98324eeba",
+  "digest": "ea222e2eb91c10b181922c357797819a46d1c28a09a8b2161d648f5a530701cb",
   "kpis": [
    [
     1,
@@ -8816,7 +8822,7 @@
      ],
      [
       "dirty_cash_cents",
-      90156623
+      90050256
      ],
      [
       "fees_and_leakage_cents",
@@ -8904,7 +8910,7 @@
      ],
      [
       "months_of_cash_tenths",
-      1996
+      1994
      ],
      [
       "named_shipments",
@@ -8984,7 +8990,7 @@
      ],
      [
       "theft_cents",
-      7244540
+      7232721
      ],
      [
       "tribute_cents",
@@ -8998,19 +9004,19 @@
    ]
   ],
   "subs": {
-   "agency": "dd0c6ab6fa5c02a274d8fdcc5b15ead310441aea4b396bcb1a9ead6069e1a658",
-   "books": "5e023c2634d412bb82f62cf08df9001e0a967b8aa16e50ea0b6777d6f3cf803c",
+   "agency": "113e2a9e9746c3cb9601b7f6ad1171c4c67aa8fab74073dfe3e73dccdde0a7a7",
+   "books": "f9e1d1956d066b67c1a1334731f18a4061995c923eab6d29669ee20732d77adf",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "baec03ea87d1a4df846474fbe296dcd93dca30416169bfd810a3d96863a3d8f6",
-   "enforcement": "0a8a01b64db6ecd3e51a5165697d9413b61ad29038eb9542510707fd30cbeebe",
-   "heat": "261acf015d18565b56c077616461fb8953f97148a5178266c383cba047d77e86",
+   "enforcement": "e4b4e7d0f1525e6ee17037a257f123eb6b0f433963e0be21db363605404e9954",
+   "heat": "80d584c5107fa583d8d4db1f7e923990e672e3662f941cc03ca58f5fcf6caa74",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "421f07f39c455f43fa4988935769584f0d32b4a7bba7dca7f19f6ebacfb49720",
    "members": "12852067a5efe003451a4380b6ed6d2fbdd56e3e43cca724bfb26f5161199610",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "47a501620e8ed6fa0b6d4b3999debbf8a1b89411b7cfd860072a23339c5dcf28",
-   "rivals": "48a9759944a67b996629f8d82ccdd710e2a8a026129dda4bd8ae4e7aab61395e",
+   "rivals": "ad72cdfa9036433090d6154e6ca936f2863e7874d7eada7da0fbd4cf19f62525",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "d1c6b645264eef07b54cc60f731d10f891300b7e9c4cfc27c37baa0a59f8f7e3",
    "territory": "facfa203a98324e2b7d1cd81a31e0af3ba4a9b1fdcdcfef712a94d8fb9578128"
@@ -9023,7 +9029,7 @@
     1,
     "D1000_cash",
     "USD",
-    91451010
+    91355279
    ],
    [
     1,
@@ -9047,7 +9053,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -19143880
+    -19083440
    ],
    [
     1,
@@ -9071,13 +9077,13 @@
     1,
     "D5200_logistics",
     "USD",
-    45864981
+    45935859
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    21635982
+    21600395
    ],
    [
     1,
@@ -9089,7 +9095,7 @@
     100,
     "C1000_cash",
     "USD",
-    7638716211
+    7635567262
    ],
    [
     100,
@@ -9101,13 +9107,13 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -7588716211
+    -7585567262
    ],
    [
     100,
     "D1000_cash",
     "USD",
-    795856454
+    795856446
    ],
    [
     100,
@@ -9149,19 +9155,19 @@
     100,
     "D5200_logistics",
     "USD",
-    1372210310
+    1376408910
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    10118288275
+    10114089683
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    3238952417
+    3224171212
    ],
    [
     101,
@@ -9173,13 +9179,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -3228952417
+    -3214171212
    ],
    [
     101,
     "D1000_cash",
     "USD",
-    372757705
+    372757693
    ],
    [
     101,
@@ -9197,19 +9203,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -290932506
+    -300293914
    ],
    [
     101,
     "D4200_tolls_received",
     "USD",
-    -95402122
+    -103528031
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    1161900000
+    1206900000
    ],
    [
     101,
@@ -9221,19 +9227,19 @@
     101,
     "D5200_logistics",
     "USD",
-    1271101880
+    1263297480
    ],
    [
     101,
     "D5900_laundered_out",
     "USD",
-    4305269886
+    4285561615
    ],
    [
     102,
     "C1000_cash",
     "USD",
-    3772349286
+    3781837026
    ],
    [
     102,
@@ -9245,13 +9251,13 @@
     102,
     "C4900_laundered_in",
     "USD",
-    -3762349286
+    -3771837026
    ],
    [
     102,
     "D1000_cash",
     "USD",
-    421120473
+    421120537
    ],
    [
     102,
@@ -9269,13 +9275,13 @@
     102,
     "D4100_plaza_tax",
     "USD",
-    -534387456
+    -532898848
    ],
    [
     102,
     "D5000_payroll",
     "USD",
-    1689300000
+    1667700000
    ],
    [
     102,
@@ -9287,31 +9293,31 @@
     102,
     "D5200_logistics",
     "USD",
-    161548000
+    169009000
    ],
    [
     102,
     "D5900_laundered_out",
     "USD",
-    5016465709
+    5029116037
    ],
    [
     103,
     "C1000_cash",
     "USD",
-    1137006472
+    1136433284
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -1137006472
+    -1136433284
    ],
    [
     103,
     "D1000_cash",
     "USD",
-    128504544
+    128504543
    ],
    [
     103,
@@ -9353,31 +9359,31 @@
     103,
     "D5200_logistics",
     "USD",
-    427303700
+    428067950
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    1516008637
+    1515244388
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    925626891
+    925034347
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -925626891
+    -925034347
    ],
    [
     104,
     "D1000_cash",
     "USD",
-    105613307
+    105613306
    ],
    [
     104,
@@ -9419,16 +9425,16 @@
     104,
     "D5200_logistics",
     "USD",
-    436703250
+    437493300
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    1234169194
+    1233379145
    ]
   ],
-  "digest": "a81033d1af646b516f3ce28a2ec2d9689ee5bc8b7dad2c26659529e61e92e700",
+  "digest": "a0ea98517f23520cd3a00b10469a6064e4d395fd3ac8990de036e25643c8a1bb",
   "kpis": [
    [
     1,
@@ -9467,7 +9473,7 @@
      ],
      [
       "dirty_cash_cents",
-      91451010
+      91355279
      ],
      [
       "fees_and_leakage_cents",
@@ -9555,7 +9561,7 @@
      ],
      [
       "months_of_cash_tenths",
-      2020
+      2018
      ],
      [
       "named_shipments",
@@ -9649,19 +9655,19 @@
    ]
   ],
   "subs": {
-   "agency": "89727df279eeafd68cc704d84cd9798248dc7cb0b8cfc7cf88c2ba1adda342ac",
-   "books": "c2c2669ae23451b9fa8acacec5a0d82d90cbea2d850972438022bd368fc6731e",
+   "agency": "6e3d5497f3d6320c4494f86ed89ad3638748d3942b86d98e61a657b346489315",
+   "books": "237c99c541e55a59f91a1e6ddf4c78b8f94a175a4175ae47c074264df2eeff2a",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "baec03ea87d1a4df846474fbe296dcd93dca30416169bfd810a3d96863a3d8f6",
-   "enforcement": "6a84dfb7f89b9e6f0ad68bb3768f51cab04b6c194e597ab672900d7f7b161be0",
-   "heat": "174546b225ed07411c7d259c545e182c62bb24a284eb57d98f9d96979ed8f3a7",
+   "enforcement": "765bac213e52196b7c58ef00763fe88c34fec444032771f168a4afd832b4fa60",
+   "heat": "b2823bf1d181dc244b9bb267f54ffe6974d9f04bc68e934b9a94e837612580a7",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "48f371476324ea27bdf8544b5e7b77abe9704d03078722e2ffaa50be31947693",
    "members": "c45336aae34c9bed2fedf8ee73851dcc3179bf269a6600bb2f5b4ad5910faba0",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "76da5a9268f01f8aed2eddb2ece5a2cdf72e260164ae983b01c8b0cc69912525",
-   "rivals": "bb04bfa23ebf316d6a9301bda76a47d236a0eb12defc9839750ea07eae756a87",
+   "rivals": "13119ae81e49d9ecef555fb5e68ac70083260851491c70b24220476f562a1462",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "e0751ca37fc397f225439d78975045a31894aaaa19f5a4d3e0ed16233d9121bf",
    "territory": "438b9b975962c6caa64dfaf2c360524e372b3ef43ae6b685c8fe68f0e0bb215d"
@@ -9674,7 +9680,7 @@
     1,
     "D1000_cash",
     "USD",
-    91936681
+    91850523
    ],
    [
     1,
@@ -9698,7 +9704,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -20085200
+    -20024760
    ],
    [
     1,
@@ -9722,13 +9728,13 @@
     1,
     "D5200_logistics",
     "USD",
-    47632981
+    47703859
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    29180307
+    29135147
    ],
    [
     1,
@@ -9740,7 +9746,7 @@
     100,
     "C1000_cash",
     "USD",
-    8174841328
+    8171692374
    ],
    [
     100,
@@ -9752,13 +9758,13 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -8124841328
+    -8121692374
    ],
    [
     100,
     "D1000_cash",
     "USD",
-    807678316
+    807678314
    ],
    [
     100,
@@ -9800,19 +9806,19 @@
     100,
     "D5200_logistics",
     "USD",
-    1457690470
+    1461889070
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    10833121764
+    10828923166
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    3499323542
+    3484542332
    ],
    [
     101,
@@ -9824,13 +9830,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -3489323542
+    -3474542332
    ],
    [
     101,
     "D1000_cash",
     "USD",
-    371386200
+    371386195
    ],
    [
     101,
@@ -9848,19 +9854,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -312109030
+    -321470438
    ],
    [
     101,
     "D4200_tolls_received",
     "USD",
-    -102628345
+    -110754254
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    1248300000
+    1293300000
    ],
    [
     101,
@@ -9872,19 +9878,19 @@
     101,
     "D5200_logistics",
     "USD",
-    1362465470
+    1354661070
    ],
    [
     101,
     "D5900_laundered_out",
     "USD",
-    4652431385
+    4632723107
    ],
    [
     102,
     "C1000_cash",
     "USD",
-    4063642725
+    4073130496
    ],
    [
     102,
@@ -9896,13 +9902,13 @@
     102,
     "C4900_laundered_in",
     "USD",
-    -4053642725
+    -4063130496
    ],
    [
     102,
     "D1000_cash",
     "USD",
-    421047552
+    421047576
    ],
    [
     102,
@@ -9920,13 +9926,13 @@
     102,
     "D4100_plaza_tax",
     "USD",
-    -572149680
+    -570661072
    ],
    [
     102,
     "D5000_payroll",
     "USD",
-    1818900000
+    1797300000
    ],
    [
     102,
@@ -9938,25 +9944,25 @@
     102,
     "D5200_logistics",
     "USD",
-    170268400
+    177729400
    ],
    [
     102,
     "D5900_laundered_out",
     "USD",
-    5404856960
+    5417507328
    ],
    [
     103,
     "C1000_cash",
     "USD",
-    1215344273
+    1214771084
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -1215344273
+    -1214771084
    ],
    [
     103,
@@ -10004,25 +10010,25 @@
     103,
     "D5200_logistics",
     "USD",
-    455373620
+    456137870
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    1620459039
+    1619694789
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    988566703
+    987974159
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -988566703
+    -987974159
    ],
    [
     104,
@@ -10070,16 +10076,16 @@
     104,
     "D5200_logistics",
     "USD",
-    466149450
+    466939500
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    1318088945
+    1317298895
    ]
   ],
-  "digest": "7eec0242ae7bb4c226d6d8439c66334e26d6d9f1ba35ee5fa3c2c42c5cf6824c",
+  "digest": "0b81d21d5895a2c21ca60fb3c1d7813b74209fbf6210f00188a644e80bb85cfe",
   "kpis": [
    [
     1,
@@ -10118,7 +10124,7 @@
      ],
      [
       "dirty_cash_cents",
-      91936681
+      91850523
      ],
      [
       "fees_and_leakage_cents",
@@ -10206,7 +10212,7 @@
      ],
      [
       "months_of_cash_tenths",
-      2528
+      2525
      ],
      [
       "named_shipments",
@@ -10286,7 +10292,7 @@
      ],
      [
       "theft_cents",
-      7442077
+      7432504
      ],
      [
       "tribute_cents",
@@ -10300,19 +10306,19 @@
    ]
   ],
   "subs": {
-   "agency": "24f078ce3f08a1cdeeb7c7a0d280b0a5c9908ec6cd006638f26aec5bddd0b712",
-   "books": "f2ef8213aa354d42d437967e187d93d1e6b7a3537770146b211d986a90f1f272",
+   "agency": "3c893d79ec57d610e8105fabc0b6448a55b4d5c54a51177d4284fb48f523f701",
+   "books": "98837d2124dbfb4a500a019539689ce2070c14196012d7e208f104f9ec8eeff0",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "baec03ea87d1a4df846474fbe296dcd93dca30416169bfd810a3d96863a3d8f6",
-   "enforcement": "dabe545d0c19d12198f0ca65084d70c8f1623d6641e7ff0be35889519f50a6e4",
-   "heat": "b3893e1087a2dd7e2fb5ea040ce377dc16d52a56e9e8a6fee18da9e2d0b97148",
+   "enforcement": "8718397375bac34651b36c433f54fcaf2ef3329e2ffbefee356c013c50a84f85",
+   "heat": "7b65bf4b58a9760216a3f838c35c7385d682cfde924d6505076ebcb870b02d3d",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "6712e256c0df5908f47de53e98bcc5ed698a9d8ae67f2f033342966db1784732",
    "members": "412b08404601cb8b59ff632a0d90949bd1961e2a3adc1fa4f8944f9a2f531a07",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "1a93789a568d95205ccd2db0293a0b44c9e91566772879cb1c75de7f605f084a",
-   "rivals": "20b49e20d56403460b261f7bbbcd621f4bbe210a11d23f568d6302f8ac7074b3",
+   "rivals": "0d863ab6a490b8349dbbbdf40b19fc27dc047580290080452aac33bc24ece5c5",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "e5895831a9f8045a014d32637c5fcb08a616252ff2b39b9b9111875ef1eedaeb",
    "territory": "9046cde4c4b9ca863154eda89fe95dbfde69bbd07e26d43e8611efdcc50b4b3d"
@@ -10325,7 +10331,7 @@
     1,
     "D1000_cash",
     "USD",
-    92579549
+    92502007
    ],
    [
     1,
@@ -10349,7 +10355,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -21006040
+    -20945600
    ],
    [
     1,
@@ -10373,13 +10379,13 @@
     1,
     "D5200_logistics",
     "USD",
-    49606284
+    49677162
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    36324719
+    36270943
    ],
    [
     1,
@@ -10391,7 +10397,7 @@
     100,
     "C1000_cash",
     "USD",
-    8715525102
+    8712376148
    ],
    [
     100,
@@ -10403,13 +10409,13 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -8665525102
+    -8662376148
    ],
    [
     100,
     "D1000_cash",
     "USD",
-    809821396
+    809821394
    ],
    [
     100,
@@ -10451,19 +10457,19 @@
     100,
     "D5200_logistics",
     "USD",
-    1542817530
+    1547016130
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    11554033463
+    11549834865
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    3760188439
+    3745407225
    ],
    [
     101,
@@ -10475,13 +10481,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -3750188439
+    -3735407225
    ],
    [
     101,
     "D1000_cash",
     "USD",
-    378013890
+    378013889
    ],
    [
     101,
@@ -10499,19 +10505,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -333225352
+    -342586760
    ],
    [
     101,
     "D4200_tolls_received",
     "USD",
-    -110076522
+    -118202431
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    1334700000
+    1379700000
    ],
    [
     101,
@@ -10523,19 +10529,19 @@
     101,
     "D5200_logistics",
     "USD",
-    1455474710
+    1447670310
    ],
    [
     101,
     "D5900_laundered_out",
     "USD",
-    5000251246
+    4980542964
    ],
    [
     102,
     "C1000_cash",
     "USD",
-    4354196326
+    4363684109
    ],
    [
     102,
@@ -10547,13 +10553,13 @@
     102,
     "C4900_laundered_in",
     "USD",
-    -4344196326
+    -4353684109
    ],
    [
     102,
     "D1000_cash",
     "USD",
-    416680555
+    416680563
    ],
    [
     102,
@@ -10571,13 +10577,13 @@
     102,
     "D4100_plaza_tax",
     "USD",
-    -610046164
+    -608557556
    ],
    [
     102,
     "D5000_payroll",
     "USD",
-    1948500000
+    1926900000
    ],
    [
     102,
@@ -10589,25 +10595,25 @@
     102,
     "D5200_logistics",
     "USD",
-    178934000
+    186395000
    ],
    [
     102,
     "D5900_laundered_out",
     "USD",
-    5792261762
+    5804912146
    ],
    [
     103,
     "C1000_cash",
     "USD",
-    1294230980
+    1293657791
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -1294230980
+    -1293657791
    ],
    [
     103,
@@ -10655,25 +10661,25 @@
     103,
     "D5200_logistics",
     "USD",
-    484910060
+    485674310
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    1725641314
+    1724877064
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    1050872622
+    1050280078
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -1050872622
+    -1050280078
    ],
    [
     104,
@@ -10721,16 +10727,16 @@
     104,
     "D5200_logistics",
     "USD",
-    495778100
+    496568150
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    1401163504
+    1400373454
    ]
   ],
-  "digest": "07290ae26a506f6587098d5092f6bc007b97784f0c5b4d5f40c23ca849f43d65",
+  "digest": "fed752bf2db4aa3de377cf8c0d0bbd68c066718d89f6b213e44d9a03632b9f6d",
   "kpis": [
    [
     1,
@@ -10769,7 +10775,7 @@
      ],
      [
       "dirty_cash_cents",
-      92579549
+      92502007
      ],
      [
       "fees_and_leakage_cents",
@@ -10857,7 +10863,7 @@
      ],
      [
       "months_of_cash_tenths",
-      2217
+      2216
      ],
      [
       "named_shipments",
@@ -10951,19 +10957,19 @@
    ]
   ],
   "subs": {
-   "agency": "ad4c5592a48c31dd0c120a7ca2d52a623f835be1556e3576f4dc0e0961e888b1",
-   "books": "0548bc21c910e01fb6fa28185b611cc994f8d7f5f31e75d4ca7ae9da8bc2bed0",
+   "agency": "378d43256a0dd3493df3df3a9766de316d54b55485c0e08fa179457c094b6b2f",
+   "books": "71809b88aa3a7a2aea4dcc9e7c356336b8332fa75d7ab62e97546a7b59ebcbfe",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "baec03ea87d1a4df846474fbe296dcd93dca30416169bfd810a3d96863a3d8f6",
-   "enforcement": "e58b61b9b69fb4d3ba250861274e967bcf0691a33811f11479eaf675677511b1",
-   "heat": "1ef4be07196d74cd75fea8f0c9ef9b4ba743be05627c55dd82660729a41740b7",
+   "enforcement": "1cb4c56e2395a76e64d7c89c158303ecbb6868b75ade42d295423671576c81f8",
+   "heat": "80dc0159447edc7f6290bc33871ef262ca59212f7b643635076541447e181c67",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "21326a5363944403f7fa52e3169933b6e237d5a09fdaa315efc0785450fcf88d",
    "members": "46d658a80ac5077b37092e9c4f92df26008c1cf42821c5bb51b9ad71dc9abf06",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "87e715fb01056a5856812ad07a418260c726243a0b26c75df2f6f46246f4c489",
-   "rivals": "d5f1f44e74ac0fabdd5a169c111b0a3542867c2fa2b7fb7fe488327fe737323e",
+   "rivals": "96dabaa0df95a5347ad2764a6205df468885c20ee7369d4f17314bd99e9d378d",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "34ccc3f59da11c5d759077b09597ba0d48f5ff42eb6f90690025965c53f70435",
    "territory": "5e2a8d1552e5c0862489d0f6f919fe6fa6dd347030f3e90c3c10e1ee0fdc317b"
@@ -10976,7 +10982,7 @@
     1,
     "D1000_cash",
     "USD",
-    100606970
+    100529428
    ],
    [
     1,
@@ -11000,7 +11006,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -21913280
+    -21852840
    ],
    [
     1,
@@ -11024,13 +11030,13 @@
     1,
     "D5200_logistics",
     "USD",
-    51605721
+    51676599
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    36437738
+    36383962
    ],
    [
     1,
@@ -11042,7 +11048,7 @@
     100,
     "C1000_cash",
     "USD",
-    9251850076
+    9248701121
    ],
    [
     100,
@@ -11054,13 +11060,13 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -9201850076
+    -9198701121
    ],
    [
     100,
     "D1000_cash",
     "USD",
-    799048543
+    799048542
    ],
    [
     100,
@@ -11102,19 +11108,19 @@
     100,
     "D5200_logistics",
     "USD",
-    1625334860
+    1629533460
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    12269133429
+    12264934830
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    4020745205
+    4005963990
    ],
    [
     101,
@@ -11126,7 +11132,7 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -4010745205
+    -3995963990
    ],
    [
     101,
@@ -11150,19 +11156,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -354095010
+    -363456418
    ],
    [
     101,
     "D4200_tolls_received",
     "USD",
-    -117475791
+    -125601700
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    1421100000
+    1466100000
    ],
    [
     101,
@@ -11174,19 +11180,19 @@
     101,
     "D5200_logistics",
     "USD",
-    1544025170
+    1536220770
    ],
    [
     101,
     "D5900_laundered_out",
     "USD",
-    5347660265
+    5327951982
    ],
    [
     102,
     "C1000_cash",
     "USD",
-    4648879262
+    4658367049
    ],
    [
     102,
@@ -11198,13 +11204,13 @@
     102,
     "C4900_laundered_in",
     "USD",
-    -4638879262
+    -4648367049
    ],
    [
     102,
     "D1000_cash",
     "USD",
-    426619197
+    426619200
    ],
    [
     102,
@@ -11222,13 +11228,13 @@
     102,
     "D4100_plaza_tax",
     "USD",
-    -648125392
+    -646636784
    ],
    [
     102,
     "D5000_payroll",
     "USD",
-    2078100000
+    2056500000
    ],
    [
     102,
@@ -11240,25 +11246,25 @@
     102,
     "D5200_logistics",
     "USD",
-    187842400
+    195303400
    ],
    [
     102,
     "D5900_laundered_out",
     "USD",
-    6185172343
+    6197822732
    ],
    [
     103,
     "C1000_cash",
     "USD",
-    1374769529
+    1374196340
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -1374769529
+    -1374196340
    ],
    [
     103,
@@ -11306,25 +11312,25 @@
     103,
     "D5200_logistics",
     "USD",
-    513733440
+    514497690
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    1833026046
+    1832261796
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    1115324901
+    1114732357
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -1115324901
+    -1114732357
    ],
    [
     104,
@@ -11372,16 +11378,16 @@
     104,
     "D5200_logistics",
     "USD",
-    525708100
+    526498150
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    1487099876
+    1486309826
    ]
   ],
-  "digest": "b0d56c0885891c67b1c11a667609f12025c94fb3e7926ead8b0e3c310c5de0ee",
+  "digest": "bedd13a2c338f3d17700eb16f64b2571decec8b2fb786b8e7ce7623a71820909",
   "kpis": [
    [
     1,
@@ -11420,7 +11426,7 @@
      ],
      [
       "dirty_cash_cents",
-      100606970
+      100529428
      ],
      [
       "fees_and_leakage_cents",
@@ -11508,7 +11514,7 @@
      ],
      [
       "months_of_cash_tenths",
-      2377
+      2375
      ],
      [
       "named_shipments",
@@ -11602,19 +11608,19 @@
    ]
   ],
   "subs": {
-   "agency": "0270b43b788232625f6fcdb5b94a557b6a0f8a73c203ee4e435d73d67138a613",
-   "books": "614686f5aa6c3134fb58e51ed371df043a454c3086e46f559c183449e71c9dbc",
+   "agency": "6d130ff4aca1eb9ca5e4a01cc2bf6053ea4f6051144b0ab2cf6e62c0565e27a6",
+   "books": "716c827d7ac81fcef81cb5940ae7307c5e89dc2b351a0c5a3041c9808a293ee1",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "baec03ea87d1a4df846474fbe296dcd93dca30416169bfd810a3d96863a3d8f6",
-   "enforcement": "68422a8caac431a6453265718e3bb7f41250fb159ba8c52b8f815910f44112aa",
-   "heat": "42334f82cf168562312eb43e4e41c531a9c6029d5a5740dcdca1412d77be92a9",
+   "enforcement": "e105ad2966b18dd57ce53b7511f8e3d70b814585931024e0a69af79e1a4d895e",
+   "heat": "88af443d98dcdd2c7d29f2e8a6234b528f17939340b7c4cd2bde437ca4d1db41",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "02a82a225cb6dd3e23747d52976fb626088eefda3a9dd058108e87cef30d74a1",
    "members": "9b57edd2a9826456ac26c8f8db0a2a3d7dead4a905be87ae35ade572f2497aea",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "9d05ef2b32e23e0c314aa24d4e4317cedbc4246bf5c0b0136c1810b194302758",
-   "rivals": "d24e2bbe4db102d692e09d9a76fcd6214455acc990a0af2cb744388773ffa994",
+   "rivals": "8591a842f0fe40dee83ca7abb684ec97ce284485059c5186521677e469bd2693",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "731c27ab4e63eec5954b3d2b60ed21b1380cc9b903a6c430890861a293eb43b5",
    "territory": "fe000d12898b9b430cbdfeead55059f75fa92b4fb135c30638f97c8e024c6d19"
@@ -11627,7 +11633,7 @@
     1,
     "D1000_cash",
     "USD",
-    100590301
+    100520514
    ],
    [
     1,
@@ -11651,7 +11657,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -22851720
+    -22791280
    ],
    [
     1,
@@ -11675,13 +11681,13 @@
     1,
     "D5200_logistics",
     "USD",
-    53822794
+    53893672
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    44608211
+    44546680
    ],
    [
     1,
@@ -11693,7 +11699,7 @@
     100,
     "C1000_cash",
     "USD",
-    9785448580
+    9782299624
    ],
    [
     100,
@@ -11705,7 +11711,7 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -9735448580
+    -9732299624
    ],
    [
     100,
@@ -11753,19 +11759,19 @@
     100,
     "D5200_logistics",
     "USD",
-    1703214810
+    1707413410
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    12980598100
+    12976399500
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    4274471516
+    4259690301
    ],
    [
     101,
@@ -11777,7 +11783,7 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -4264471516
+    -4249690301
    ],
    [
     101,
@@ -11801,19 +11807,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -375236184
+    -384597592
    ],
    [
     101,
     "D4200_tolls_received",
     "USD",
-    -125082032
+    -133207941
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    1507500000
+    1552500000
    ],
    [
     101,
@@ -11825,19 +11831,19 @@
     101,
     "D5200_logistics",
     "USD",
-    1633983230
+    1626178830
    ],
    [
     101,
     "D5900_laundered_out",
     "USD",
-    5685962012
+    5666253729
    ],
    [
     102,
     "C1000_cash",
     "USD",
-    4943722936
+    4953210726
    ],
    [
     102,
@@ -11849,7 +11855,7 @@
     102,
     "C4900_laundered_in",
     "USD",
-    -4933722936
+    -4943210726
    ],
    [
     102,
@@ -11873,13 +11879,13 @@
     102,
     "D4100_plaza_tax",
     "USD",
-    -686254680
+    -684766072
    ],
    [
     102,
     "D5000_payroll",
     "USD",
-    2207700000
+    2186100000
    ],
    [
     102,
@@ -11891,25 +11897,25 @@
     102,
     "D5200_logistics",
     "USD",
-    196590200
+    204051200
    ],
    [
     102,
     "D5900_laundered_out",
     "USD",
-    6578297242
+    6590947634
    ],
    [
     103,
     "C1000_cash",
     "USD",
-    1505643376
+    1505070187
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -1505643376
+    -1505070187
    ],
    [
     103,
@@ -11957,25 +11963,25 @@
     103,
     "D5200_logistics",
     "USD",
-    543488040
+    544252290
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    2007524508
+    2006760258
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    1179985737
+    1179393193
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -1179985737
+    -1179393193
    ],
    [
     104,
@@ -12023,16 +12029,16 @@
     104,
     "D5200_logistics",
     "USD",
-    556222350
+    557012400
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    1573314323
+    1572524273
    ]
   ],
-  "digest": "041a707c226990f7e508a137d381c3ce2c43bf5b10fe642ad008073141eaf32a",
+  "digest": "a65b76f4a516ef7e8ce280856cb3027b5dacd112e6a2bd37712b96a3c92953e5",
   "kpis": [
    [
     1,
@@ -12071,7 +12077,7 @@
      ],
      [
       "dirty_cash_cents",
-      100590301
+      100520514
      ],
      [
       "fees_and_leakage_cents",
@@ -12159,7 +12165,7 @@
      ],
      [
       "months_of_cash_tenths",
-      3207
+      3205
      ],
      [
       "named_shipments",
@@ -12253,19 +12259,19 @@
    ]
   ],
   "subs": {
-   "agency": "974b69c783e8a4e310bec204ad74f8babc4a2dd5a51264f92b377adeeeb20075",
-   "books": "08ea0ab553049a7efdd7f26532f59dcaba827da5977a7a300f44553146417fdc",
+   "agency": "79b9bde48482063b98fa216f038587afc7c1c8b7ef91087484c12fc4a45ea9ec",
+   "books": "17f17b3da65de05bf37526a6edc7392755e24ee79be9874385600aed63ca087b",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "baec03ea87d1a4df846474fbe296dcd93dca30416169bfd810a3d96863a3d8f6",
-   "enforcement": "3f9d9d7320ab0241e893539f15ab8a440e56a437877507c55bb87918777e8e15",
-   "heat": "6819b5454c18cc8e4766f6ec4deaf49938a21a196e0e0e19461a18f2aa1fd748",
+   "enforcement": "c400e4c08859a0a25150661d4e3bbf8393e8edda91a9e5539649cdf29f3cb34e",
+   "heat": "fc8af925228172d892050b081803adfda78feac8e1e1dcc3b734809816057e7e",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "bf537d2a24523556a867f49b029c5e949457dddad2019c6d046c0440d84fc215",
    "members": "3ada8bef08e87c90b2190af59cee8fc617366bb845acda2d616e076d7fef2b64",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "6cab5712acd30a67cee8d74414541a5fd33c811d7f37399bfa82cdad754491ab",
-   "rivals": "f75112264a4a5a9001e534a0e17e8c3bc873246fba56f23b48d903c08a3319d3",
+   "rivals": "df3dd09f39c00b91279a208c447ef355e3ba83ee7559f61affbbca5d7295e0ff",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "860a7d959435c88b9a9f83519d025de13e33806eca903a9f17d1f6d5a19e3fe9",
    "territory": "ce88a4f97ab8ed0687b46ce7ac03635709d150130e2f99a86e7aadcba493799d"
@@ -12278,7 +12284,7 @@
     1,
     "D1000_cash",
     "USD",
-    108404872
+    108335085
    ],
    [
     1,
@@ -12302,7 +12308,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -23762020
+    -23701580
    ],
    [
     1,
@@ -12326,13 +12332,13 @@
     1,
     "D5200_logistics",
     "USD",
-    55980386
+    56051264
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    44744813
+    44683282
    ],
    [
     1,
@@ -12344,7 +12350,7 @@
     100,
     "C1000_cash",
     "USD",
-    10287072773
+    10283923817
    ],
    [
     100,
@@ -12356,7 +12362,7 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -10237072773
+    -10233923817
    ],
    [
     100,
@@ -12404,19 +12410,19 @@
     100,
     "D5200_logistics",
     "USD",
-    1768444150
+    1772642750
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    13649430356
+    13645231756
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    4539570404
+    4524789189
    ],
    [
     101,
@@ -12428,7 +12434,7 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -4529570404
+    -4514789189
    ],
    [
     101,
@@ -12452,19 +12458,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -396520476
+    -405881884
    ],
    [
     101,
     "D4200_tolls_received",
     "USD",
-    -132426696
+    -140552605
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    1593900000
+    1638900000
    ],
    [
     101,
@@ -12476,19 +12482,19 @@
     101,
     "D5200_logistics",
     "USD",
-    1726595030
+    1718790630
    ],
    [
     101,
     "D5900_laundered_out",
     "USD",
-    6039427195
+    6019718912
    ],
    [
     102,
     "C1000_cash",
     "USD",
-    5243180250
+    5252668040
    ],
    [
     102,
@@ -12500,7 +12506,7 @@
     102,
     "C4900_laundered_in",
     "USD",
-    -5233180250
+    -5242668040
    ],
    [
     102,
@@ -12524,13 +12530,13 @@
     102,
     "D4100_plaza_tax",
     "USD",
-    -724350368
+    -722861760
    ],
    [
     102,
     "D5000_payroll",
     "USD",
-    2337300000
+    2315700000
    ],
    [
     102,
@@ -12542,25 +12548,25 @@
     102,
     "D5200_logistics",
     "USD",
-    205164400
+    212625400
    ],
    [
     102,
     "D5900_laundered_out",
     "USD",
-    6977573659
+    6990224051
    ],
    [
     103,
     "C1000_cash",
     "USD",
-    1559620362
+    1559047173
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -1559620362
+    -1559047173
    ],
    [
     103,
@@ -12608,25 +12614,25 @@
     103,
     "D5200_logistics",
     "USD",
-    572677040
+    573441290
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    2079493824
+    2078729574
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    1247425445
+    1246832901
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -1247425445
+    -1246832901
    ],
    [
     104,
@@ -12674,16 +12680,16 @@
     104,
     "D5200_logistics",
     "USD",
-    585213450
+    586003500
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    1663233934
+    1662443884
    ]
   ],
-  "digest": "bbdb7729d18a2c6a132291f6cf6040f1b2795e8b2e143c175c428f3516e5c172",
+  "digest": "94517c4155d5bad62139309bad5e7d7c4a0ff805b4c3f83edb6cbfec3428c5e8",
   "kpis": [
    [
     1,
@@ -12722,7 +12728,7 @@
      ],
      [
       "dirty_cash_cents",
-      108404872
+      108335085
      ],
      [
       "fees_and_leakage_cents",
@@ -12810,7 +12816,7 @@
      ],
      [
       "months_of_cash_tenths",
-      2954
+      2952
      ],
      [
       "named_shipments",
@@ -12904,19 +12910,19 @@
    ]
   ],
   "subs": {
-   "agency": "071239c002632ab8aec87863889be0b7bf86adb8317f161a52ebbeeff17c59a3",
-   "books": "b7a6b599e9745da15d92195c931406ba070cd6ffd2d1c5451d3b6b7127a0b714",
+   "agency": "574eb2197318c7ead83272ff93705bcd2632154a3466c0c8dcccc78188c38a95",
+   "books": "321199b90a054318131950e0efaec15612959f4a0ad6f6a0401ab7f2a7e61c60",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "baec03ea87d1a4df846474fbe296dcd93dca30416169bfd810a3d96863a3d8f6",
-   "enforcement": "0316917dc1681eec794181ea0d8bae01cd58b709d27eec14e1cd7a08b0794696",
-   "heat": "24d0332c54429c28f38b7e989cf6a40fe9f04739a00876a3845b60f5a7856ab1",
+   "enforcement": "c3f462d82f632bfcd64b2f6e0aa9d19807c092472f1e85b1ff6fc316e14cd999",
+   "heat": "f2a18c39833bb1fff4d3d57a85f2a351497a4224e1cf7b6f5b3462b145506572",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "bbcc29a56ffbf82c1784b2bd60c8baf2dc221e83d1cab72e18d27bed844577d8",
    "members": "f5d679919ec4f08f53ed0f3d66297d21430f99272ab5271c7a98522d4f180403",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "bb8bee0b487ccbb61629d481cffaa2cd668c9c5fe03c79b1018452d36c21a714",
-   "rivals": "9911a38a2b9b38dc92a445ae718e64f31284be08eb81909219f41c54407c172d",
+   "rivals": "a6709d1ec84eb146441c225890dc7172ffd7eff76513a5ee36afc3a81e7d7bc2",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "d6f6082299afd0589ebe98c06b341f3ce50302b743882de69d550d23b76625ba",
    "territory": "6c79024ab62d33cca4c9e87978465365d9d9c11e6556e737900d48e3c51895c3"
@@ -12929,7 +12935,7 @@
     1,
     "D1000_cash",
     "USD",
-    107919644
+    107856835
    ],
    [
     1,
@@ -12953,7 +12959,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -24693540
+    -24633100
    ],
    [
     1,
@@ -12977,13 +12983,13 @@
     1,
     "D5200_logistics",
     "USD",
-    58050996
+    58121874
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    53591778
+    53523269
    ],
    [
     1,
@@ -12995,7 +13001,7 @@
     100,
     "C1000_cash",
     "USD",
-    10772831049
+    10769682093
    ],
    [
     100,
@@ -13007,7 +13013,7 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -10722831049
+    -10719682093
    ],
    [
     100,
@@ -13055,19 +13061,19 @@
     100,
     "D5200_logistics",
     "USD",
-    1833221950
+    1837420550
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    14297108059
+    14292909459
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    4813497743
+    4798716528
    ],
    [
     101,
@@ -13079,7 +13085,7 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -4803497743
+    -4788716528
    ],
    [
     101,
@@ -13103,19 +13109,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -417434036
+    -426795444
    ],
    [
     101,
     "D4200_tolls_received",
     "USD",
-    -139855776
+    -147981685
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    1680300000
+    1725300000
    ],
    [
     101,
@@ -13127,19 +13133,19 @@
     101,
     "D5200_logistics",
     "USD",
-    1814654900
+    1806850500
    ],
    [
     101,
     "D5900_laundered_out",
     "USD",
-    6404663648
+    6384955365
    ],
    [
     102,
     "C1000_cash",
     "USD",
-    5551082125
+    5560569915
    ],
    [
     102,
@@ -13151,7 +13157,7 @@
     102,
     "C4900_laundered_in",
     "USD",
-    -5541082125
+    -5550569915
    ],
    [
     102,
@@ -13175,13 +13181,13 @@
     102,
     "D4100_plaza_tax",
     "USD",
-    -762427432
+    -760938824
    ],
    [
     102,
     "D5000_payroll",
     "USD",
-    2466900000
+    2445300000
    ],
    [
     102,
@@ -13193,25 +13199,25 @@
     102,
     "D5200_logistics",
     "USD",
-    214081400
+    221542400
    ],
    [
     102,
     "D5900_laundered_out",
     "USD",
-    7388109491
+    7400759883
    ],
    [
     103,
     "C1000_cash",
     "USD",
-    1634498339
+    1633925150
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -1634498339
+    -1633925150
    ],
    [
     103,
@@ -13259,25 +13265,25 @@
     103,
     "D5200_logistics",
     "USD",
-    600977240
+    601741490
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    2179331127
+    2178566877
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    1318461627
+    1317869083
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -1318461627
+    -1317869083
    ],
    [
     104,
@@ -13325,16 +13331,16 @@
     104,
     "D5200_logistics",
     "USD",
-    615860950
+    616651000
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    1757948845
+    1757158795
    ]
   ],
-  "digest": "ef9ccff359c10210eb1e1daad76956424cf024234751d587049f9ceb91be4d71",
+  "digest": "52a2c932e9b5d54e2dc5b054244eceeab96e8ab3d28f0fbd4d4026c109802524",
   "kpis": [
    [
     1,
@@ -13373,7 +13379,7 @@
      ],
      [
       "dirty_cash_cents",
-      107919644
+      107856835
      ],
      [
       "fees_and_leakage_cents",
@@ -13461,7 +13467,7 @@
      ],
      [
       "months_of_cash_tenths",
-      2405
+      2403
      ],
      [
       "named_shipments",
@@ -13556,18 +13562,18 @@
   ],
   "subs": {
    "agency": "d0be7b9d2a786508e7596c8bc0227a9b22e69da96fe2c5b14e3b2703015b05e6",
-   "books": "dcafe0de413b48dfcaf7b79258da96207e8ccec9ff40e40e4e728c2810935e51",
+   "books": "d8b5cef57d69148afefeb336a73efb52590fae04c32365325ca79108ab8d6c6c",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "baec03ea87d1a4df846474fbe296dcd93dca30416169bfd810a3d96863a3d8f6",
-   "enforcement": "082d5aedf827acab4e4ac41d0f7a688dbcb5f56feb14ebcd67fd7b62c549b296",
-   "heat": "0d52fac92b79cf30a8e37ac34ab14ff0cb3026aa74084284fc5d2bc7d4566779",
+   "enforcement": "85c84566bc262d1d203f4e90d221acec8c9a5608596c493980209afdb31cea53",
+   "heat": "d51ce65ee559689cb1fc4f898b3f9f711c655915757f596b80fe9d198973d080",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "1b0c038854dd48ac572ed2de1494fefe9e32181732843671dce131787de9bded",
    "members": "cd003492a59330353a22e18867c2b365fd57668fd76cecf5d831d9d49295563f",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "54a68c025e4624818e597a1baea61b4e1856a3d516e88bbc8d26c7327ee21cb7",
-   "rivals": "f2c39923755cb8ba1132cb1b82b6b97137f2b106d66435cc61f72a3126d4be19",
+   "rivals": "43c0d6889035837c8d7dcc2e20d61936f06cc4ae127fedf7052e8b5160e93bcd",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "e2f7111466b1fb5a7676d44cbcdabce6e4ba036f105e297dcc274c4ef1a44e69",
    "territory": "04c0bfa942fa0ea0558cf30c05a0f0a982e5045b0cb5058c8f5640be51018dd4"
@@ -13580,7 +13586,7 @@
     1,
     "D1000_cash",
     "USD",
-    108036367
+    107979839
    ],
    [
     1,
@@ -13604,7 +13610,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -25510060
+    -25449620
    ],
    [
     1,
@@ -13628,13 +13634,13 @@
     1,
     "D5200_logistics",
     "USD",
-    59667377
+    59738255
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    62844231
+    62769441
    ],
    [
     1,
@@ -13646,7 +13652,7 @@
     100,
     "C1000_cash",
     "USD",
-    11250301708
+    11247152752
    ],
    [
     100,
@@ -13658,7 +13664,7 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -11200301708
+    -11197152752
    ],
    [
     100,
@@ -13706,19 +13712,19 @@
     100,
     "D5200_logistics",
     "USD",
-    1897241120
+    1901439720
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    14933735604
+    14929537004
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    4063242132
+    4051417160
    ],
    [
     101,
@@ -13730,13 +13736,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -5047433713
+    -5032652498
    ],
    [
     101,
     "C5500_losses",
     "USD",
-    994191581
+    991235338
    ],
    [
     101,
@@ -13760,19 +13766,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -438400476
+    -447761884
    ],
    [
     101,
     "D4200_tolls_received",
     "USD",
-    -147322173
+    -155448082
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    1767480000
+    1812480000
    ],
    [
     101,
@@ -13784,7 +13790,7 @@
     101,
     "D5200_logistics",
     "USD",
-    1890603200
+    1882798800
    ],
    [
     101,
@@ -13796,13 +13802,13 @@
     101,
     "D5900_laundered_out",
     "USD",
-    6729911608
+    6710203325
    ],
    [
     102,
     "C1000_cash",
     "USD",
-    5869208397
+    5878696187
    ],
    [
     102,
@@ -13814,7 +13820,7 @@
     102,
     "C4900_laundered_in",
     "USD",
-    -5859208397
+    -5868696187
    ],
    [
     102,
@@ -13838,13 +13844,13 @@
     102,
     "D4100_plaza_tax",
     "USD",
-    -800205632
+    -798717024
    ],
    [
     102,
     "D5000_payroll",
     "USD",
-    2596500000
+    2574900000
    ],
    [
     102,
@@ -13856,25 +13862,25 @@
     102,
     "D5200_logistics",
     "USD",
-    223073600
+    230534600
    ],
    [
     102,
     "D5900_laundered_out",
     "USD",
-    7812277853
+    7824928245
    ],
    [
     103,
     "C1000_cash",
     "USD",
-    1769857276
+    1769284087
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -1769857276
+    -1769284087
    ],
    [
     103,
@@ -13922,25 +13928,25 @@
     103,
     "D5200_logistics",
     "USD",
-    630085440
+    630849690
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    2359809710
+    2359045460
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    1391695707
+    1391103163
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -1391695707
+    -1391103163
    ],
    [
     104,
@@ -13988,16 +13994,16 @@
     104,
     "D5200_logistics",
     "USD",
-    646332150
+    647122200
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    1855594286
+    1854804236
    ]
   ],
-  "digest": "f2f533f7b43843930d10329d0880b641d62af1a48004d026574d09c738b2e2f6",
+  "digest": "199bf9eeedb7844aeba00592478a2a7b19cb1f53b01e1cf121d2bfd754db8cf1",
   "kpis": [
    [
     1,
@@ -14036,7 +14042,7 @@
      ],
      [
       "dirty_cash_cents",
-      108036367
+      107979839
      ],
      [
       "fees_and_leakage_cents",
@@ -14219,18 +14225,18 @@
   ],
   "subs": {
    "agency": "5bdb6aa7271029f03b379b01214c4ac369ee25b58822f051e1c4abdecf8db34d",
-   "books": "4571d45ced719eb3742eed020012e31a7e4415b612f11ee839ae6ef860ff8e8f",
+   "books": "297800ba6370d2280e9f294142e26aada041befd6e07032be8d80288ac9cf003",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "1679b8f19a73475aaacbf9d53a05395fa8dc07201971cda480afecc23e097898",
-   "enforcement": "5e83dfb694e6fec945f68aa7196b98ed522fdcb7c280f401fde780fd1cf036ef",
-   "heat": "e30e2184cfdd01d3fe9ea19d54d93c28d9f51d7008518ecc1fc47358dc26599a",
+   "enforcement": "4b4725a4a147b6b6dc7010d9f74444d46a98dc6330cf9d172d75bcefdcab765f",
+   "heat": "71a400098a88965dae8628c168e7ed815466d357939f55cda366babdbdd48d73",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "739560f2ccf5d6243711a2129910b61d85dc3eef5f06f7c322a6ecd029ccaabb",
    "members": "6433139fc800572cf7b88a2530f775ae5a40015e781035fe3eef7ddb0c6d8b26",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "783307522dcccba294a24a1abc31d0da8167796e148346fa14495dbf3fe6f8c5",
-   "rivals": "dc6052f1c0817be252d5f97c2d31eddbec032c6fc79388835b38e71806147d26",
+   "rivals": "b2e99e1230b6640b0c3481395596c2df7c05049da58e6032a6fd3f9113eca1b6",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "c9fda752d55f78f86f63d67186d1ac7dea3032a4b944da1615d57c5780634b47",
    "territory": "fbcdf399b6e82067a9c51f5de97cdbd2330de025fe1c983c57a01fc106dad007"
@@ -14243,7 +14249,7 @@
     1,
     "D1000_cash",
     "USD",
-    117424503
+    117367975
    ],
    [
     1,
@@ -14267,7 +14273,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -26216840
+    -26156400
    ],
    [
     1,
@@ -14291,13 +14297,13 @@
     1,
     "D5200_logistics",
     "USD",
-    61283883
+    61354761
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    62956924
+    62882134
    ],
    [
     1,
@@ -14309,7 +14315,7 @@
     100,
     "C1000_cash",
     "USD",
-    11707777425
+    11704628469
    ],
    [
     100,
@@ -14321,7 +14327,7 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -11657777425
+    -11654628469
    ],
    [
     100,
@@ -14369,19 +14375,19 @@
     100,
     "D5200_logistics",
     "USD",
-    1958620600
+    1962819200
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    15543703225
+    15539504625
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    4285802001
+    4273977029
    ],
    [
     101,
@@ -14393,13 +14399,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -5269993582
+    -5255212367
    ],
    [
     101,
     "C5500_losses",
     "USD",
-    994191581
+    991235338
    ],
    [
     101,
@@ -14423,19 +14429,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -459398450
+    -468759858
    ],
    [
     101,
     "D4200_tolls_received",
     "USD",
-    -154703806
+    -162829715
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    1855320000
+    1900320000
    ],
    [
     101,
@@ -14447,7 +14453,7 @@
     101,
     "D5200_logistics",
     "USD",
-    1963018010
+    1955213610
    ],
    [
     101,
@@ -14459,13 +14465,13 @@
     101,
     "D5900_laundered_out",
     "USD",
-    7026658098
+    7006949815
    ],
    [
     102,
     "C1000_cash",
     "USD",
-    6407970984
+    6417458774
    ],
    [
     102,
@@ -14477,7 +14483,7 @@
     102,
     "C4900_laundered_in",
     "USD",
-    -6397970984
+    -6407458774
    ],
    [
     102,
@@ -14501,13 +14507,13 @@
     102,
     "D4100_plaza_tax",
     "USD",
-    -838585560
+    -837096952
    ],
    [
     102,
     "D5000_payroll",
     "USD",
-    2726100000
+    2704500000
    ],
    [
     102,
@@ -14519,25 +14525,25 @@
     102,
     "D5200_logistics",
     "USD",
-    232052800
+    239513800
    ],
    [
     102,
     "D5900_laundered_out",
     "USD",
-    8530627970
+    8543278362
    ],
    [
     103,
     "C1000_cash",
     "USD",
-    1825890313
+    1825317124
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -1825890313
+    -1825317124
    ],
    [
     103,
@@ -14585,25 +14591,25 @@
     103,
     "D5200_logistics",
     "USD",
-    658886600
+    659650850
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    2434520426
+    2433756176
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    1469530144
+    1468937600
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -1469530144
+    -1468937600
    ],
    [
     104,
@@ -14651,16 +14657,16 @@
     104,
     "D5200_logistics",
     "USD",
-    676417950
+    677208000
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    1959373533
+    1958583483
    ]
   ],
-  "digest": "91e39248ecb928d3bcb71f17fd6e202fc8cf1891c14bee43a8abf027cf3258bd",
+  "digest": "220d95f544c02a1e98cb376f250fbe739ecb1a6eaafb2f25612d8aa159aabcf6",
   "kpis": [
    [
     1,
@@ -14699,7 +14705,7 @@
      ],
      [
       "dirty_cash_cents",
-      117424503
+      117367975
      ],
      [
       "fees_and_leakage_cents",
@@ -14787,7 +14793,7 @@
      ],
      [
       "months_of_cash_tenths",
-      7647
+      7643
      ],
      [
       "named_shipments",
@@ -14882,18 +14888,18 @@
   ],
   "subs": {
    "agency": "4ac053469488a574dc9664b355eb966d395a7ca4c8a0f57c9c3da40cfde0c570",
-   "books": "9934d43ae9b6e0646beda49efe1fd11ba4c734b1f6e4a4b2e835b4fbd8da423e",
+   "books": "b77b8cc3ba7ae3533d8e0779e254a5dc0fc76c7b042a2fea5c6b532b913d688f",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "1679b8f19a73475aaacbf9d53a05395fa8dc07201971cda480afecc23e097898",
-   "enforcement": "211c82ae0b2390770b0fec14e00a541f8b80dc02a4cf8dba5896911de5fc6000",
-   "heat": "49616a400c74c53048c1a493537e4ccfcdfde6c5530c8aad19ef97eb389f6700",
+   "enforcement": "c8caf396706c368c9f2f3956d8a82c6a998df4b88922a28bd8e0342a64be6fb0",
+   "heat": "b5b85e88229b2b77844774d5559ce8a969327c213a962b2f7fe410a91d442f59",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "0caf295cf30bb48a5acd6f78c94fcf232bf13f1670c1f2b5c17022cb0cb1bd6f",
    "members": "2b7d620cadb4de4d67d71a39a9d7c22d0a8d040219ccc9624f2fb9600900882b",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "3a6cb8c01060d1a44eb5763dd1ed0f8d3136dcd95fb2fef572da4154c55b9d79",
-   "rivals": "1f79560a4eb2b814fdbf8d97a8750fcd5c59485ea93b099f1fa6822b5e48a1e2",
+   "rivals": "c9ff0d95e74e1fc52de5bedc7dc10a1ec2aa10347b36ea94d9f430f050929bfa",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "3e282af987c6b935700d89367bdb2d1ef0ef8ddcbaebe96e5d2ab80d945f0f86",
    "territory": "eb46198eb481b668c4bc9d6079269919c9a5ebd00a88d607ec405e09a65d7c2a"
@@ -14906,7 +14912,7 @@
     1,
     "D1000_cash",
     "USD",
-    124189058
+    124132530
    ],
    [
     1,
@@ -14930,7 +14936,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -26567130
+    -26506690
    ],
    [
     1,
@@ -14954,13 +14960,13 @@
     1,
     "D5200_logistics",
     "USD",
-    62597691
+    62668569
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    63045860
+    62971070
    ],
    [
     1,
@@ -14972,7 +14978,7 @@
     100,
     "C1000_cash",
     "USD",
-    12172317049
+    12169168093
    ],
    [
     100,
@@ -14984,7 +14990,7 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -12122317049
+    -12119168093
    ],
    [
     100,
@@ -15032,19 +15038,19 @@
     100,
     "D5200_logistics",
     "USD",
-    2022877310
+    2027075910
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    16163089388
+    16158890788
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    4665685213
+    4653860241
    ],
    [
     101,
@@ -15056,13 +15062,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -5649876794
+    -5635095579
    ],
    [
     101,
     "C5500_losses",
     "USD",
-    994191581
+    991235338
    ],
    [
     101,
@@ -15086,19 +15092,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -480370902
+    -489732310
    ],
    [
     101,
     "D4200_tolls_received",
     "USD",
-    -162149748
+    -170275657
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    1943160000
+    1988160000
    ],
    [
     101,
@@ -15110,7 +15116,7 @@
     101,
     "D5200_logistics",
     "USD",
-    2035277570
+    2027473170
    ],
    [
     101,
@@ -15122,13 +15128,13 @@
     101,
     "D5900_laundered_out",
     "USD",
-    7533169046
+    7513460763
    ],
    [
     102,
     "C1000_cash",
     "USD",
-    6591470497
+    6600958287
    ],
    [
     102,
@@ -15140,7 +15146,7 @@
     102,
     "C4900_laundered_in",
     "USD",
-    -6581470497
+    -6590958287
    ],
    [
     102,
@@ -15164,13 +15170,13 @@
     102,
     "D4100_plaza_tax",
     "USD",
-    -876784808
+    -875296200
    ],
    [
     102,
     "D5000_payroll",
     "USD",
-    2856600000
+    2835000000
    ],
    [
     102,
@@ -15182,25 +15188,25 @@
     102,
     "D5200_logistics",
     "USD",
-    239213000
+    246674000
    ],
    [
     102,
     "D5900_laundered_out",
     "USD",
-    8775293990
+    8787944382
    ],
    [
     103,
     "C1000_cash",
     "USD",
-    1907253201
+    1906680012
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -1907253201
+    -1906680012
    ],
    [
     103,
@@ -15248,25 +15254,25 @@
     103,
     "D5200_logistics",
     "USD",
-    688499800
+    689264050
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    2543004278
+    2542240028
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    1548471180
+    1547878636
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -1548471180
+    -1547878636
    ],
    [
     104,
@@ -15314,16 +15320,16 @@
     104,
     "D5200_logistics",
     "USD",
-    706436100
+    707226150
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    2064628249
+    2063838199
    ]
   ],
-  "digest": "7d1b37a4064d98e32cbbd498bea7c83492b67451f966d2279ac43e50749acd13",
+  "digest": "017c8de0a37df53365261b8709e42e78984e8cce952d25bdad53701082004999",
   "kpis": [
    [
     1,
@@ -15362,7 +15368,7 @@
      ],
      [
       "dirty_cash_cents",
-      124189058
+      124132530
      ],
      [
       "fees_and_leakage_cents",
@@ -15450,7 +15456,7 @@
      ],
      [
       "months_of_cash_tenths",
-      5773
+      5770
      ],
      [
       "named_shipments",
@@ -15545,10 +15551,10 @@
   ],
   "subs": {
    "agency": "b86636ed28f6e8e1e9933cf5fc09562751e5bece5f2dd7fe5bd30d0a727d57d8",
-   "books": "23a95e4282371472d9a4d3bc192db673f42896c967a347e5f952206fe44a817d",
+   "books": "9ae070af631dfcd33b1bcf3d955debfb8e6ef99db6b0416bce396fbba86a32bb",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "1679b8f19a73475aaacbf9d53a05395fa8dc07201971cda480afecc23e097898",
-   "enforcement": "b49a34240ee240056a3dea40a430f46eaac65617c01390744711d2e012e45529",
+   "enforcement": "fab9407c565511733556dbfc6a155645fdce7bca703752598a58d0e7151b7d69",
    "heat": "9cb4ce1557b7c5db6db6a674ea193ab2be5609fdbaba1b31cd5da6b6a0d74769",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "db6a20ee1c8f19df4d99d262a19060ac7a1c415b474f9f37e8e7f23248cc4997",
@@ -15556,7 +15562,7 @@
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "532d9904635d21510649a623a40a0848ee74c8d80b1403cd4b515d019facf6f9",
-   "rivals": "ae965d90cf7fab87dac07b326148643adbab6fea1447bba9f81c836f873a92cf",
+   "rivals": "158680bdec0ec8c7ae09be489dd8075ff76ddd85c6003c5cdf4dac585878f323",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "9dd6f926782b01f9d792165d8a907ba66653bc4f379b86e567812f38059b95f6",
    "territory": "d319bf38c0389744c8f56a8cdfe4fcb1f8ea97a9ef05244e031b8a8f47868ebe"
@@ -15569,7 +15575,7 @@
     1,
     "D1000_cash",
     "USD",
-    120684114
+    120633239
    ],
    [
     1,
@@ -15593,7 +15599,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -26880900
+    -26820460
    ],
    [
     1,
@@ -15617,13 +15623,13 @@
     1,
     "D5200_logistics",
     "USD",
-    63940433
+    64011311
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    73157876
+    73077433
    ],
    [
     1,
@@ -15635,7 +15641,7 @@
     100,
     "C1000_cash",
     "USD",
-    12643061533
+    12639912577
    ],
    [
     100,
@@ -15647,7 +15653,7 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -12593061533
+    -12589912577
    ],
    [
     100,
@@ -15695,19 +15701,19 @@
     100,
     "D5200_logistics",
     "USD",
-    2085708780
+    2089907380
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    16790748700
+    16786550100
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    4810984381
+    4799159409
    ],
    [
     101,
@@ -15719,13 +15725,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -5795175962
+    -5780394747
    ],
    [
     101,
     "C5500_losses",
     "USD",
-    994191581
+    991235338
    ],
    [
     101,
@@ -15749,19 +15755,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -501346910
+    -510708318
    ],
    [
     101,
     "D4200_tolls_received",
     "USD",
-    -169340162
+    -177466071
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    2031000000
+    2076000000
    ],
    [
     101,
@@ -15773,7 +15779,7 @@
     101,
     "D5200_logistics",
     "USD",
-    2106909920
+    2099105520
    ],
    [
     101,
@@ -15785,13 +15791,13 @@
     101,
     "D5900_laundered_out",
     "USD",
-    7726901270
+    7707192987
    ],
    [
     102,
     "C1000_cash",
     "USD",
-    6825770903
+    6835258693
    ],
    [
     102,
@@ -15803,7 +15809,7 @@
     102,
     "C4900_laundered_in",
     "USD",
-    -6815770903
+    -6825258693
    ],
    [
     102,
@@ -15827,13 +15833,13 @@
     102,
     "D4100_plaza_tax",
     "USD",
-    -914530196
+    -913041588
    ],
    [
     102,
     "D5000_payroll",
     "USD",
-    2987640000
+    2966040000
    ],
    [
     102,
@@ -15845,25 +15851,25 @@
     102,
     "D5200_logistics",
     "USD",
-    246085400
+    253546400
    ],
    [
     102,
     "D5900_laundered_out",
     "USD",
-    9087694534
+    9100344926
    ],
    [
     103,
     "C1000_cash",
     "USD",
-    2055804430
+    2055231241
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -2055804430
+    -2055231241
    ],
    [
     103,
@@ -15911,25 +15917,25 @@
     103,
     "D5200_logistics",
     "USD",
-    717032300
+    717796550
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    2741072586
+    2740308336
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    1628530816
+    1627938272
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -1628530816
+    -1627938272
    ],
    [
     104,
@@ -15977,16 +15983,16 @@
     104,
     "D5200_logistics",
     "USD",
-    735433350
+    736223400
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    2171374429
+    2170584379
    ]
   ],
-  "digest": "d1cd2212235e3ec54a3394e07ebff4586cf6ca8f9d6cf04f22abe76067cf6fdd",
+  "digest": "41d58cf62189017925536aa5d92746b1fbb64f4300e9e99aa941df52e2f76041",
   "kpis": [
    [
     1,
@@ -16025,7 +16031,7 @@
      ],
      [
       "dirty_cash_cents",
-      120684114
+      120633239
      ],
      [
       "fees_and_leakage_cents",
@@ -16113,7 +16119,7 @@
      ],
      [
       "months_of_cash_tenths",
-      4987
+      4985
      ],
      [
       "named_shipments",
@@ -16207,19 +16213,19 @@
    ]
   ],
   "subs": {
-   "agency": "7b1a631c9406c90a5ad0dd0c404a122eccb0c354c36147479d842988dc2357fc",
-   "books": "eb7c02a2f81166b10c8b6515ac62afcd6eb0037f3c6891d8486d161f373a2664",
+   "agency": "93e91aafeb24eebfea805e1ae230b65df166059f0c45e5ca182ef91ce04f6365",
+   "books": "68e917c9499dfddb69b9661811d747cbbe9010ea0999dc79fd228b0b6ef54b3c",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "1679b8f19a73475aaacbf9d53a05395fa8dc07201971cda480afecc23e097898",
-   "enforcement": "140ef3438efcce520dcb6a93b3c9492a8cbf14c3649bf46b3d315f8420dba1e4",
-   "heat": "1b2ff0ccd009045f1e42944bd33755f6cae23c41fa51fb32b1bb6bf4d457f1e5",
+   "enforcement": "bbb8f289d1a9ec16f41bd806540d7d2b3b0536fac4fa872fff18a9d1e835f80b",
+   "heat": "1e997b63a0ed3c6792cabb7f7b35e0e9a4fbd39a66c87fc543cebcac355db1e5",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "121dad051c8e11bedf9eaddb94cd0d6ee4783fc3c265d3df1e4853a2ed6db962",
    "members": "b20f1f16d27a5c56d0229d5fe82c3d6521fc50e53c55aa86d79b8fe4e89d5fd4",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "48b26deda1f5a497bd83874c197580a8c4da6dae785a61ff5080bc695e8b25c9",
-   "rivals": "096ca9125b17a4030d8add8a1d1a4b8c8394811e63834bab25dbed2e501ab2e8",
+   "rivals": "7e137b3b6545534484d2ab0bd83c8517755a5ef51a4657dd8e32f06e661bea6b",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "e071ad0be30c4f2178b14ba367f84680a4723d7049ee5b52a3129c574260fe36",
    "territory": "1516223026fb72db83a80524b4858f0af8f96faad249b5ab29bb4ab816b2293b"
@@ -16232,7 +16238,7 @@
     1,
     "D1000_cash",
     "USD",
-    117821647
+    117775860
    ],
    [
     1,
@@ -16256,7 +16262,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -27482270
+    -27421830
    ],
    [
     1,
@@ -16280,13 +16286,13 @@
     1,
     "D5200_logistics",
     "USD",
-    65435713
+    65506591
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    82943967
+    82858436
    ],
    [
     1,
@@ -16298,7 +16304,7 @@
     100,
     "C1000_cash",
     "USD",
-    13116504744
+    13113355788
    ],
    [
     100,
@@ -16310,7 +16316,7 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -13066504744
+    -13063355788
    ],
    [
     100,
@@ -16358,19 +16364,19 @@
     100,
     "D5200_logistics",
     "USD",
-    2149549260
+    2153747860
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    17422006315
+    17417807715
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    5019053360
+    5007228388
    ],
    [
     101,
@@ -16382,13 +16388,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -6003244941
+    -5988463726
    ],
    [
     101,
     "C5500_losses",
     "USD",
-    994191581
+    991235338
    ],
    [
     101,
@@ -16412,19 +16418,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -522485992
+    -531847400
    ],
    [
     101,
     "D4200_tolls_received",
     "USD",
-    -176645787
+    -184771696
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    2118840000
+    2163840000
    ],
    [
     101,
@@ -16436,7 +16442,7 @@
     101,
     "D5200_logistics",
     "USD",
-    2178962480
+    2171158080
    ],
    [
     101,
@@ -16448,13 +16454,13 @@
     101,
     "D5900_laundered_out",
     "USD",
-    8004326575
+    7984618292
    ],
    [
     102,
     "C1000_cash",
     "USD",
-    7075715858
+    7085203648
    ],
    [
     102,
@@ -16466,7 +16472,7 @@
     102,
     "C4900_laundered_in",
     "USD",
-    -7065715858
+    -7075203648
    ],
    [
     102,
@@ -16490,13 +16496,13 @@
     102,
     "D4100_plaza_tax",
     "USD",
-    -952619800
+    -951131192
    ],
    [
     102,
     "D5000_payroll",
     "USD",
-    3118680000
+    3097080000
    ],
    [
     102,
@@ -16508,25 +16514,25 @@
     102,
     "D5200_logistics",
     "USD",
-    252884000
+    260345000
    ],
    [
     102,
     "D5900_laundered_out",
     "USD",
-    9420954470
+    9433604862
    ],
    [
     103,
     "C1000_cash",
     "USD",
-    2113995940
+    2113422751
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -2113995940
+    -2113422751
    ],
    [
     103,
@@ -16574,25 +16580,25 @@
     103,
     "D5200_logistics",
     "USD",
-    745615300
+    746379550
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    2818661261
+    2817897011
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    1709001428
+    1708408884
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -1709001428
+    -1708408884
    ],
    [
     104,
@@ -16640,16 +16646,16 @@
     104,
     "D5200_logistics",
     "USD",
-    765205500
+    765995550
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    2278668579
+    2277878529
    ]
   ],
-  "digest": "b66edfae1263d764435961d2cc8d26644a69e1bf81cd12a2208a853c09cdd406",
+  "digest": "ea5192968d8296766f3546d24c91efa188d01dd8b2afa3795507d0f83e9f21e5",
   "kpis": [
    [
     1,
@@ -16688,7 +16694,7 @@
      ],
      [
       "dirty_cash_cents",
-      117821647
+      117775860
      ],
      [
       "fees_and_leakage_cents",
@@ -16776,7 +16782,7 @@
      ],
      [
       "months_of_cash_tenths",
-      4318
+      4316
      ],
      [
       "named_shipments",
@@ -16871,10 +16877,10 @@
   ],
   "subs": {
    "agency": "dfea583626d24d8104bd08b647648c3f85df72e9470b6a165f11fec8955bd4d7",
-   "books": "05494e4aac5fe7a062356dc5b23176f9b7a396f4b7f03b446ed0fad3f45b2340",
+   "books": "a44b0f0b169e4bc0eb28fae49b2748be77e84a40218a740276340bbf1b23402f",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "1679b8f19a73475aaacbf9d53a05395fa8dc07201971cda480afecc23e097898",
-   "enforcement": "e9d59c249042476413893a4426a9d7793abe8f0b2d6e1ee26111d7d46607981c",
+   "enforcement": "fc54c9a4dc55240cb9416a60c12fa7a21e6f7b641659990a0f7ebe822770360f",
    "heat": "3d1222d49cd45e4a2f8158d424f7e6f1caf4851d941f86f0fc43200bcb4db04d",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "60c11c6fcaa66e969c8b85c13d64c41652df83bef5db59e06a13c1082bb41905",
@@ -16882,7 +16888,7 @@
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "053613506e86418ae4860e2f25a05166a089bf664706ea626470887e7f1b952e",
-   "rivals": "e4fb6c095215fdada9e3645cfd5e85bab62f31ae89476916ed9720694a303a7d",
+   "rivals": "a55e70925a50dcf50118fc335669124493982c400606edfe00081b3592d1f223",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "f7d9c433acac93b2a6fdaaf5997539bbe3a38c59b7034ba659c8069a338131b1",
    "territory": "e009c3646a68cc3f770c697db7d971b490ee701b8463023589162756c5f90046"
@@ -16895,7 +16901,7 @@
     1,
     "D1000_cash",
     "USD",
-    124764972
+    124719185
    ],
    [
     1,
@@ -16919,7 +16925,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -28122600
+    -28062160
    ],
    [
     1,
@@ -16943,13 +16949,13 @@
     1,
     "D5200_logistics",
     "USD",
-    66730656
+    66801534
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    83033633
+    82948102
    ],
    [
     1,
@@ -16961,7 +16967,7 @@
     100,
     "C1000_cash",
     "USD",
-    13595972707
+    13592823751
    ],
    [
     100,
@@ -16973,7 +16979,7 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -13545972707
+    -13542823751
    ],
    [
     100,
@@ -17021,19 +17027,19 @@
     100,
     "D5200_logistics",
     "USD",
-    2213370480
+    2217569080
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    18061296935
+    18057098335
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    5248448410
+    5236623438
    ],
    [
     101,
@@ -17045,13 +17051,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -6232639991
+    -6217858776
    ],
    [
     101,
     "C5500_losses",
     "USD",
-    994191581
+    991235338
    ],
    [
     101,
@@ -17075,19 +17081,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -543591640
+    -552953048
    ],
    [
     101,
     "D4200_tolls_received",
     "USD",
-    -183962156
+    -192088065
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    2206680000
+    2251680000
    ],
    [
     101,
@@ -17099,7 +17105,7 @@
     101,
     "D5200_logistics",
     "USD",
-    2250478910
+    2242674510
    ],
    [
     101,
@@ -17111,13 +17117,13 @@
     101,
     "D5900_laundered_out",
     "USD",
-    8310186641
+    8290478358
    ],
    [
     102,
     "C1000_cash",
     "USD",
-    7331559326
+    7341047116
    ],
    [
     102,
@@ -17129,7 +17135,7 @@
     102,
     "C4900_laundered_in",
     "USD",
-    -7321559326
+    -7331047116
    ],
    [
     102,
@@ -17153,13 +17159,13 @@
     102,
     "D4100_plaza_tax",
     "USD",
-    -990674032
+    -989185424
    ],
    [
     102,
     "D5000_payroll",
     "USD",
-    3249720000
+    3228120000
    ],
    [
     102,
@@ -17171,25 +17177,25 @@
     102,
     "D5200_logistics",
     "USD",
-    259630800
+    267091800
    ],
    [
     102,
     "D5900_laundered_out",
     "USD",
-    9762079094
+    9774729486
    ],
    [
     103,
     "C1000_cash",
     "USD",
-    2197379009
+    2196805820
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -2197379009
+    -2196805820
    ],
    [
     103,
@@ -17237,25 +17243,25 @@
     103,
     "D5200_logistics",
     "USD",
-    774691180
+    775455430
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    2929838687
+    2929074437
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    1791491988
+    1790899444
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -1791491988
+    -1790899444
    ],
    [
     104,
@@ -17303,16 +17309,16 @@
     104,
     "D5200_logistics",
     "USD",
-    794719350
+    795509400
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    2388655994
+    2387865944
    ]
   ],
-  "digest": "977aa3f860d786cf1d6964863450f94138a546222ba00c08e4fddb820a816d10",
+  "digest": "ce185b56e5dfe0473cb6f723c4eb6ece2c8c74cb4f547eefc609312bd0bf26ff",
   "kpis": [
    [
     1,
@@ -17351,7 +17357,7 @@
      ],
      [
       "dirty_cash_cents",
-      124764972
+      124719185
      ],
      [
       "fees_and_leakage_cents",
@@ -17439,7 +17445,7 @@
      ],
      [
       "months_of_cash_tenths",
-      8488
+      8485
      ],
      [
       "named_shipments",
@@ -17534,10 +17540,10 @@
   ],
   "subs": {
    "agency": "713bd0725e162ba78e180631be23600b4188559e9967cf88c1790a0cddb049ab",
-   "books": "c416e3fef9ebe3c62f26ace3df0ac5d4bc1057def4b8b693052025d20cda8844",
+   "books": "72436f2596fc8521d17cb55e4e8e2a2980498cce0f7ae99e30d17fc17b768e71",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "1679b8f19a73475aaacbf9d53a05395fa8dc07201971cda480afecc23e097898",
-   "enforcement": "21f47fa8cb4ee0032e224121e71cb49455ddef250415fbaea052f174a1219e8c",
+   "enforcement": "56368a102f40d5f63c22348fdb713277d8d3f4d0c4e383bd2093e1efe080d4d4",
    "heat": "df0da8746fbec11aa69d9613bf6f21566b3f77a6a55ad2d083d3da420112312b",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "c90372bdc74e4997b96117b0dc5e902ff41749fdafbea666546c272131b043e5",
@@ -17545,7 +17551,7 @@
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "6476031f000f4f8f24625c6eb27b75674619cfbe32982715271ba9cb126fdf7b",
-   "rivals": "b0f13d90c87288de7e0546915d11cc05ee923ca29d6210a55c0ec0d20673acf2",
+   "rivals": "1ccf56ee6b8045ffa6caaff15f6c20a6e7937720567a4e17ec79533b29d84a73",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "6cbcde32bdc8222973271010d143ed8b3f715d4468ba731c8b7b525981a27667",
    "territory": "1dbae93e275ba4a9ee02eea3a937a6b6a3946d2ad0dad37271524c40086e96cf"
@@ -17558,7 +17564,7 @@
     1,
     "D1000_cash",
     "USD",
-    131068457
+    131022670
    ],
    [
     1,
@@ -17582,7 +17588,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -28393430
+    -28332990
    ],
    [
     1,
@@ -17606,13 +17612,13 @@
     1,
     "D5200_logistics",
     "USD",
-    68155212
+    68226090
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    83128565
+    83043034
    ],
    [
     1,
@@ -17624,7 +17630,7 @@
     100,
     "C1000_cash",
     "USD",
-    14079291626
+    14076142670
    ],
    [
     100,
@@ -17636,7 +17642,7 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -14029291626
+    -14026142670
    ],
    [
     100,
@@ -17684,19 +17690,19 @@
     100,
     "D5200_logistics",
     "USD",
-    2278726080
+    2282924680
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    18705722159
+    18701523559
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    5637250160
+    5625425188
    ],
    [
     101,
@@ -17708,13 +17714,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -6621441741
+    -6606660526
    ],
    [
     101,
     "C5500_losses",
     "USD",
-    994191581
+    991235338
    ],
    [
     101,
@@ -17738,19 +17744,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -564624902
+    -573986310
    ],
    [
     101,
     "D4200_tolls_received",
     "USD",
-    -191184365
+    -199310274
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    2294520000
+    2339520000
    ],
    [
     101,
@@ -17762,7 +17768,7 @@
     101,
     "D5200_logistics",
     "USD",
-    2321829740
+    2314025340
    ],
    [
     101,
@@ -17774,13 +17780,13 @@
     101,
     "D5900_laundered_out",
     "USD",
-    8828588975
+    8808880692
    ],
    [
     102,
     "C1000_cash",
     "USD",
-    7590373070
+    7599860860
    ],
    [
     102,
@@ -17792,7 +17798,7 @@
     102,
     "C4900_laundered_in",
     "USD",
-    -7580373070
+    -7589860860
    ],
    [
     102,
@@ -17816,13 +17822,13 @@
     102,
     "D4100_plaza_tax",
     "USD",
-    -1028574208
+    -1027085600
    ],
    [
     102,
     "D5000_payroll",
     "USD",
-    3380760000
+    3359160000
    ],
    [
     102,
@@ -17834,25 +17840,25 @@
     102,
     "D5200_logistics",
     "USD",
-    266555400
+    274016400
    ],
    [
     102,
     "D5900_laundered_out",
     "USD",
-    10107164084
+    10119814476
    ],
    [
     103,
     "C1000_cash",
     "USD",
-    2345929421
+    2345356232
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -2345929421
+    -2345356232
    ],
    [
     103,
@@ -17900,25 +17906,25 @@
     103,
     "D5200_logistics",
     "USD",
-    802868160
+    803632410
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    3127905901
+    3127141651
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    1871882102
+    1871289558
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -1871882102
+    -1871289558
    ],
    [
     104,
@@ -17966,16 +17972,16 @@
     104,
     "D5200_logistics",
     "USD",
-    824278300
+    825068350
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    2495842810
+    2495052760
    ]
   ],
-  "digest": "b2c9ac6f8fe8d21ec99de7c9849f3e17b58758d5570782f7e5f13362b931b1f9",
+  "digest": "0a86f931755a926a6a976770b9cc0c5ed2af1a1d54186f7814eab9579ce67c7c",
   "kpis": [
    [
     1,
@@ -18014,7 +18020,7 @@
      ],
      [
       "dirty_cash_cents",
-      131068457
+      131022670
      ],
      [
       "fees_and_leakage_cents",
@@ -18102,7 +18108,7 @@
      ],
      [
       "months_of_cash_tenths",
-      4452
+      4450
      ],
      [
       "named_shipments",
@@ -18197,10 +18203,10 @@
   ],
   "subs": {
    "agency": "575416b3e9f7ff52ca1ed53870e9a0552709f541cceb27d17440af912414e9a8",
-   "books": "956f13e1b46347805404fd24a204e2333164f34224ad644c10b9a1b7d5d355f8",
+   "books": "df084e4486a0d1fb60ab343f05c07fb4164296ae5f181fed27b9898104299712",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "1679b8f19a73475aaacbf9d53a05395fa8dc07201971cda480afecc23e097898",
-   "enforcement": "e471f55ad521b5ebf558a68683690f9a5725d962b8d0e9ffb1824dd4fe4ca03d",
+   "enforcement": "1a5fe797bdb547300e681619608f7ac8c8f58448ba05e17afcdef1bbbedfb1c2",
    "heat": "1df4c8b620aa095c31f207a16f4325770dd59cbd76654e24fed57755f1ba0b95",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "1e0da0fcfa8acada91368b64dd303b5a8b83c62b90dc5145622a76b7f00d8e82",
@@ -18208,7 +18214,7 @@
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "92832de4ac295a65cbe8c8ab219c06e779caa02044e4631edaedc6634c1496f6",
-   "rivals": "a7055107f69b144a66e7c24c43d0217d94dd87f82da7551a3526a802d0b81422",
+   "rivals": "be20ed06c5605db488f79be1926babe1fb62b010cde93a5d47c9b445080ffcba",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "694c7a971088189044def5cdbbeec3cc89cc5a54102e2c52681a34f388eb276d",
    "territory": "b188c323b9dfa27d9fa22b259c8d9250e71b75f8c9661a3cbd558849ab7ff797"
@@ -18221,7 +18227,7 @@
     1,
     "D1000_cash",
     "USD",
-    127073493
+    127032284
    ],
    [
     1,
@@ -18245,7 +18251,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -28642840
+    -28582400
    ],
    [
     1,
@@ -18269,13 +18275,13 @@
     1,
     "D5200_logistics",
     "USD",
-    69720077
+    69790955
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    93904348
+    93814239
    ],
    [
     1,
@@ -18287,7 +18293,7 @@
     100,
     "C1000_cash",
     "USD",
-    14562569168
+    14559420212
    ],
    [
     100,
@@ -18299,7 +18305,7 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -14512569168
+    -14509420212
    ],
    [
     100,
@@ -18347,19 +18353,19 @@
     100,
     "D5200_logistics",
     "USD",
-    2343323050
+    2347521650
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    19350092216
+    19345893616
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    5782965338
+    5771140366
    ],
    [
     101,
@@ -18371,13 +18377,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -6767156919
+    -6752375704
    ],
    [
     101,
     "C5500_losses",
     "USD",
-    994191581
+    991235338
    ],
    [
     101,
@@ -18401,19 +18407,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -585752798
+    -595114206
    ],
    [
     101,
     "D4200_tolls_received",
     "USD",
-    -198515248
+    -206641157
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    2382360000
+    2427360000
    ],
    [
     101,
@@ -18425,7 +18431,7 @@
     101,
     "D5200_logistics",
     "USD",
-    2393828480
+    2386024080
    ],
    [
     101,
@@ -18437,13 +18443,13 @@
     101,
     "D5900_laundered_out",
     "USD",
-    9022875879
+    9003167596
    ],
    [
     102,
     "C1000_cash",
     "USD",
-    8015913177
+    8025400967
    ],
    [
     102,
@@ -18455,7 +18461,7 @@
     102,
     "C4900_laundered_in",
     "USD",
-    -8005913177
+    -8015400967
    ],
    [
     102,
@@ -18479,13 +18485,13 @@
     102,
     "D4100_plaza_tax",
     "USD",
-    -1066292412
+    -1064803804
    ],
    [
     102,
     "D5000_payroll",
     "USD",
-    3511800000
+    3490200000
    ],
    [
     102,
@@ -18497,25 +18503,25 @@
     102,
     "D5200_logistics",
     "USD",
-    273494600
+    280955600
    ],
    [
     102,
     "D5900_laundered_out",
     "USD",
-    10674550893
+    10687201285
    ],
    [
     103,
     "C1000_cash",
     "USD",
-    2404356561
+    2403783372
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -2404356561
+    -2403783372
    ],
    [
     103,
@@ -18563,25 +18569,25 @@
     103,
     "D5200_logistics",
     "USD",
-    831507720
+    832271970
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    3205808753
+    3205044503
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    1953369950
+    1952777406
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -1953369950
+    -1952777406
    ],
    [
     104,
@@ -18629,16 +18635,16 @@
     104,
     "D5200_logistics",
     "USD",
-    854150900
+    854940950
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    2604493276
+    2603703226
    ]
   ],
-  "digest": "633d8633a7c72b33bf0edf34394297f456185e599b62291fafa08bcbced3c3c7",
+  "digest": "5cdd30181c70584b02e1b56514af2bdcdc6af25e9b0046b4b9509f53370de9fb",
   "kpis": [
    [
     1,
@@ -18677,7 +18683,7 @@
      ],
      [
       "dirty_cash_cents",
-      127073493
+      127032284
      ],
      [
       "fees_and_leakage_cents",
@@ -18765,7 +18771,7 @@
      ],
      [
       "months_of_cash_tenths",
-      4591
+      4589
      ],
      [
       "named_shipments",
@@ -18860,18 +18866,18 @@
   ],
   "subs": {
    "agency": "6ae545a658b0c21c87319d41803f826526950287cb99ba15c9228a51e98ee980",
-   "books": "217e0696cc1a736ff58d1076a5a08c126445ee2b41f6afcc628f8f8fa6733df7",
+   "books": "a13d815a9eb13b59bedcf880bc0c2c5ed00d4500c7d02f5f2af961d5e6b33238",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "1679b8f19a73475aaacbf9d53a05395fa8dc07201971cda480afecc23e097898",
-   "enforcement": "a59da17d6a0298f95895299c82491661c063de01e9e33dabcccf30f8f5d3bade",
-   "heat": "4bf64b4cc6486e33556a83b41fb818030e5ecce9f8748d38915d84e115134d52",
+   "enforcement": "49054da841f5d48b74e7fcc359b96816b662a7bf10ab99fc7fb7c0248654683d",
+   "heat": "90b85351b080c6e429ddc0e58e396fafa30d530b5048ebaef82a3d624329276d",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "ce36c51f773a0142f5a823cb0067dd5e68d6106a6c677505c16f1a0eb4b0b009",
    "members": "f6355ea3325f9f41ff7c3513f0a4bfd9bf501b4a1138da0ad3b3fd00c8ab8704",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "56ca194f918aeeba3754399f013aaa715d111ca8b2cdab3fe1cd1d24171671aa",
-   "rivals": "a4d91f6def1f54f224ea8d7f780b6fc19b6a92b023efc14add0904dd48da3f8f",
+   "rivals": "d55503ce070df0c6df614901bb42af5497e3aaff2fc9675f1c924c4d60806933",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
    "supply": "3cd4739d070d07cf260c3bd49ee6a53720ab24f5267e8f744e25d2f5fd224b3a",
    "territory": "fbb488babe5c5367e1218d6b59adfe47f130f2c7a0319c3441ca523d751f1d1b"
@@ -18884,7 +18890,7 @@
     1,
     "D1000_cash",
     "USD",
-    134067649
+    134026440
    ],
    [
     1,
@@ -18908,7 +18914,7 @@
     1,
     "D4100_plaza_tax",
     "USD",
-    -28885290
+    -28824850
    ],
    [
     1,
@@ -18932,13 +18938,13 @@
     1,
     "D5200_logistics",
     "USD",
-    71312652
+    71383530
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    94014952
+    93924843
    ],
    [
     1,
@@ -18950,7 +18956,7 @@
     100,
     "C1000_cash",
     "USD",
-    15045242650
+    15042093694
    ],
    [
     100,
@@ -18962,7 +18968,7 @@
     100,
     "C4900_laundered_in",
     "USD",
-    -14995242650
+    -14992093694
    ],
    [
     100,
@@ -19010,19 +19016,19 @@
     100,
     "D5200_logistics",
     "USD",
-    2409503620
+    2413702220
    ],
    [
     100,
     "D5900_laundered_out",
     "USD",
-    19993656860
+    19989458260
    ],
    [
     101,
     "C1000_cash",
     "USD",
-    5985269976
+    5973445004
    ],
    [
     101,
@@ -19034,13 +19040,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -6969461557
+    -6954680342
    ],
    [
     101,
     "C5500_losses",
     "USD",
-    994191581
+    991235338
    ],
    [
     101,
@@ -19064,19 +19070,19 @@
     101,
     "D4100_plaza_tax",
     "USD",
-    -606689132
+    -616050540
    ],
    [
     101,
     "D4200_tolls_received",
     "USD",
-    -205877906
+    -214003815
    ],
    [
     101,
     "D5000_payroll",
     "USD",
-    2470200000
+    2515200000
    ],
    [
     101,
@@ -19088,7 +19094,7 @@
     101,
     "D5200_logistics",
     "USD",
-    2464852250
+    2457047850
    ],
    [
     101,
@@ -19100,13 +19106,13 @@
     101,
     "D5900_laundered_out",
     "USD",
-    9292615396
+    9272907113
    ],
    [
     102,
     "C1000_cash",
     "USD",
-    8178758243
+    8188246033
    ],
    [
     102,
@@ -19118,7 +19124,7 @@
     102,
     "C4900_laundered_in",
     "USD",
-    -8168758243
+    -8178246033
    ],
    [
     102,
@@ -19142,13 +19148,13 @@
     102,
     "D4100_plaza_tax",
     "USD",
-    -1104316556
+    -1102827948
    ],
    [
     102,
     "D5000_payroll",
     "USD",
-    3642840000
+    3621240000
    ],
    [
     102,
@@ -19160,25 +19166,25 @@
     102,
     "D5200_logistics",
     "USD",
-    280664200
+    288125200
    ],
    [
     102,
     "D5900_laundered_out",
     "USD",
-    10891677648
+    10904328040
    ],
    [
     103,
     "C1000_cash",
     "USD",
-    2486842230
+    2486269041
    ],
    [
     103,
     "C4900_laundered_in",
     "USD",
-    -2486842230
+    -2486269041
    ],
    [
     103,
@@ -19226,25 +19232,25 @@
     103,
     "D5200_logistics",
     "USD",
-    860498760
+    861263010
    ],
    [
     103,
     "D5900_laundered_out",
     "USD",
-    3315789646
+    3315025396
    ],
    [
     104,
     "C1000_cash",
     "USD",
-    2034099497
+    2033506953
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -2034099497
+    -2033506953
    ],
    [
     104,
@@ -19292,16 +19298,16 @@
     104,
     "D5200_logistics",
     "USD",
-    883906650
+    884696700
    ],
    [
     104,
     "D5900_laundered_out",
     "USD",
-    2712132672
+    2711342622
    ]
   ],
-  "digest": "d3d2f9520a724a948690280a6958d051be9f6da028e1acfb6d707dde997f183c",
+  "digest": "8151d9294ce2b0e562ab4dc67b36f44a5aa17c1f58efebfc3927e7c091d07ddc",
   "kpis": [
    [
     1,
@@ -19340,7 +19346,7 @@
      ],
      [
       "dirty_cash_cents",
-      134067649
+      134026440
      ],
      [
       "fees_and_leakage_cents",
@@ -19428,7 +19434,7 @@
      ],
      [
       "months_of_cash_tenths",
-      5357
+      5355
      ],
      [
       "named_shipments",
@@ -19523,10 +19529,10 @@
   ],
   "subs": {
    "agency": "ea08653ea94d264f40d567697e0dbc0f9fbf9e6075fefe8409a31f22f8a79f10",
-   "books": "e1364242dfd4819e123faec16cdc2f8c4fa7ba215db9017536dcb9d3e059863f",
+   "books": "0bffb5f4166c5cbb737610d21ac8c4acd44a2d328e88085d1be55f5c28182d73",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "council": "1679b8f19a73475aaacbf9d53a05395fa8dc07201971cda480afecc23e097898",
-   "enforcement": "1bdd1d096b81575f09e72ee8331519bb626f1e59f3b3c1ee8336e3a0917d1afe",
+   "enforcement": "93a598d43aeb34ca914db81dfb67654ef2d6c346a54547352f33c0bd3dd235e2",
    "heat": "11b281e187641699f71e8bf7c1172b7166925002c8eac8160a054df9acc001b1",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "logistics": "2473b959d6c925a2acc47a089888131da08c1eab25cbe203519a3e9e145308fa",
@@ -19534,7 +19540,7 @@
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "4e8548d8023be92637b28d283140d436670ae2e564df5543d9ac17da605ba6e6",
-   "rivals": "b76529708cc5683e5960a1a6c460569f3f1b54fc441192ef035728faf09255c2",
+   "rivals": "d16208fe6fe9f7cf392ba476361d824d4e9ae863f7088e71dec90ec8ee518702",
    "save": "2997f41c60bc943d3bbec08e0b876712aa8e888935fc06ba792d9a4b66bf3e96",
    "supply": "b61d9e128bbb6e0eae473bdff2397f83f0078bdbf4070f0dc129cdfb92b5387b",
    "territory": "710c3b18acaccfaa3c84ffc7b8dd57b8c0071d3ddceebc94400367f733e96bbf"
@@ -19543,7 +19549,7 @@
  },
  {
   "final_turn": 360,
-  "sha256": "d057ca0ca368f389073409514d717c5f6b8143cb792878a4dbea33498096615d",
+  "sha256": "f0e93703e3ffc47c7e6fb29e2c8fbd1f6dcabbb2382ff24a7432b9c74f5ea308",
   "status": "campaign_complete"
  }
 ]

@@ -22,6 +22,7 @@ Golden snapshots and the state cache are regenerated only with a line here sayin
   - **Front end:** the Rivals, rival page, World news and History screens. Rivals appear on the Territory map and in the command palette. New e2e spec `m7a.spec.ts`.
 - **Golden snapshots (seeds 1-3) and the state cache re-recorded.** The new sub-state joins the state, and rivals act in every game: they share markets, hold plazas, pay tolls and draw the agency's attention.
   - **Check before re-recording.** Seeds 1-3 were played for 120 months on `main` (`51d3e0a`) and on this branch with `rivals.enabled: false`. Every sub-state, the ledger balances and the log had identical digests on all three seeds.
+- **Fix before merge: a rival council's motion counter.** `council_agrees` returns the state with `next_motion_id` advanced. Before this, it was advanced on a copy and dropped, so the stored counter never moved. Draws did not collide: the ballot noise is keyed by turn and figure as well. The golden snapshots and the state cache were re-recorded again for it, in the same milestone. Results with rivals off are unchanged.
 - **Earlier milestones' tests (integration):**
   - The sub-state, bridge and map-key lists are extended.
   - Payroll and stake readings count the player only.
