@@ -70,12 +70,14 @@ from plaza.sim.territory_state import PlazaHold, Territory
 CONFLICT_COSTS: Final = "D5960_conflict"
 SOURCE: Final = "conflict"  # the heat and press source
 TRUCE_KEY: Final = 1  # tunable-exempt: the second key part of a truce answer's draw
+LOSS_KEY: Final = 2  # tunable-exempt: the second key part of a member's loss-order draw
 NO_CASH_MONTHS: Final = 99  # tunable-exempt: months of cash shown when a side costs nothing
 
 
 def war_gen(rng: RngFactory, turn: int, *key: int) -> np.random.Generator:
     """Every war draw (the one call site of `war`): the month keys `(war_id,)`, a truce answer
-    `(war_id, TRUCE_KEY, sequence)`, so one war's draws never move another's."""
+    `(war_id, TRUCE_KEY, sequence)` and a member's place in the order of the player's losses
+    `(war_id, LOSS_KEY, person_id)`, so one war's draws never move another's."""
     return rng.stream(turn, "war", *key)
 
 
@@ -462,13 +464,12 @@ def _war_month(m: _Month, war_id: int) -> None:
             _change_hands(m, war_id, front.plaza_id)
     # 4-6. costs, losses, heat, press and loyalty
     loss_draws = (float(gen.random()), float(gen.random()))
-    pick = gen.permutation(1_000_000)  # the player's losses, by rank among those working
     totals_s = {s: sum(x.total for x in by_side[s]) for s in (ATTACKER, DEFENDER)}
     whole = totals_s[ATTACKER] + totals_s[DEFENDER]
     for i, side in enumerate((ATTACKER, DEFENDER)):
         other = DEFENDER if side == ATTACKER else ATTACKER
         other_share = 0.5 if whole <= 0 else totals_s[other] / whole
-        _side_month(m, war_id, side, by_side[side], other_share, factor, loss_draws[i], pick)
+        _side_month(m, war_id, side, by_side[side], other_share, factor, loss_draws[i])
     # 7. the month counted
     war = _war(m, war_id)
     war = replace(war, months=war.months + 1)
@@ -510,7 +511,6 @@ def _side_month(
     other_share: float,
     factor: int,
     loss_u: float,
-    pick: np.ndarray,
 ) -> None:
     terms = m.data.balance.conflict
     war = _war(m, war_id)
@@ -537,7 +537,7 @@ def _side_month(
     war_level = terms.intensities[INTENSITIES[_level_of_factor(terms, factor)]]
     expected = committed * war_level.loss_bp / BP * other_share
     lost = math.floor(expected) + (1 if loss_u < expected - math.floor(expected) else 0)
-    lost = _lose(m, org, lost, strengths, pick)
+    lost = _lose(m, war_id, org, lost, strengths)
     # heat, press and loyalty
     heat_added = 0
     press_added = 0
@@ -571,9 +571,10 @@ def _org_members(state: CoreState, org_id: int) -> int:
     return 0 if rival is None else rival.members
 
 
-def _lose(m: _Month, org: int, count: int, strengths: list[Strength], pick: np.ndarray) -> int:
+def _lose(m: _Month, war_id: int, org: int, count: int, strengths: list[Strength]) -> int:
     """`count` members lost through `member_loss`; the player's chosen among those working the
-    contested plazas by the war's permutation, never the player's person."""
+    contested plazas in the order of one keyed draw each `(war_id, LOSS_KEY, person_id)`,
+    never the player's person."""
     if count <= 0:
         return 0
     registry = conflict_effects(m.data)
@@ -590,7 +591,9 @@ def _lose(m: _Month, org: int, count: int, strengths: list[Strength], pick: np.n
 
     me = player_person(m.state)
     pool = sorted({p for s in strengths for p in s.working if p != me})
-    ranked = sorted(pool, key=lambda p: int(pick[p % len(pick)]))
+    turn = m.state.turn
+    order = {p: float(war_gen(m.rng, turn, war_id, LOSS_KEY, p).random()) for p in pool}
+    ranked = sorted(pool, key=lambda p: (order[p], p))
     lost = 0
     for pid in ranked:
         if lost >= count:
