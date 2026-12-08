@@ -6,9 +6,9 @@ PL-M5c. Five prepared positions, each an ordinary save reached by play: a refere
 | --- | --- | --- | --- |
 | `pt-start` | A new game, accountant background: one site, one route, a retail front, nine members. | 1 | January 2006 |
 | `pt-growth` | Stage 2 (24 members), a cell, three sites, four routes, the retail front and named shipments on the road. An investigation is already open on a route. | 1 | January 2009 |
-| `pt-heat` | An aggressive organisation at **raised** heat, an investigation open on a route, and **exactly one member who has turned**. The head of security reads every member, so the Agency screen shows many readings: finding the informant is the exercise. | 5 | January 2011 |
-| `pt-council` | December 2012: three seated holders whose confidence averages about 34, just above the deposition line of 30, with November's agenda open. The organisation has lost its sites to the agency by now, so cash is short. | 1 | December 2012 |
-| `pt-captured` | The leader in custody before conviction (a case on the leader at trial), with a lieutenant who could succeed. | 5 | July 2013 |
+| `pt-heat` | An aggressive organisation at **raised** heat, an investigation open on a route, and **exactly one member who has turned**. The head of security reads every member, so the Agency screen shows many readings: finding the informant is the exercise. | 5 | November 2011 |
+| `pt-council` | December 2012: two seated holders whose confidence averages about 40, in the band 30-40 just above the deposition line of 30, with November's agenda open. | 9 | December 2012 |
+| `pt-captured` | The leader in custody before conviction (a case on the leader at trial), with a lieutenant who could succeed. | 4 | January 2013 |
 
 ## Building the saves
 

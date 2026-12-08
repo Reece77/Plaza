@@ -356,7 +356,7 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             "the December 2012 council, confidence near the deposition line",
             "smuggler",
             PureGame,
-            (1, 2, 3, 4),
+            (9, 1, 2, 3),  # PL-M7a: 9 the only seed of 1-12 to reach it with rivals
             83,  # December 2012
             _council_before,
             lambda state, data, _balances: council_ready(state, data),
@@ -366,7 +366,7 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             "the leader in custody before conviction, with a successor candidate",
             "smuggler",
             AggressiveGame,
-            (5, 4, 1, 6),
+            (4, 3, 5, 1),  # PL-M7a: 4 and 3 reach it with rivals (5, the pin before, does not)
             132,  # December 2016
             _captured_before,
             lambda state, data, _balances: captured_ready(state, data),

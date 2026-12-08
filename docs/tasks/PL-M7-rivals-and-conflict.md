@@ -233,3 +233,10 @@ Start a game and open Rivals: five organisations of different sizes, each with a
 11. **The turn-time load player** (rule 2: a script without a sensible player's behaviour) now skips plazas a rival holds or claims. Before the fix, its refused claim dropped the save's kept state, and year 30's first month read 1,544 ms. After it, `make check-timing` reads 114-133 ms a month (`main`: 83-106).
 12. **The e2e map test (m3a)** checks the player holds 1, rivals hold at least 1, and unaligned plus rival-held is 23. The 23 unaligned it expected before is not an invariant once rivals start with plazas. **The agency API action test** picks the first suspect still active: rivals change the fixture game's course, and the first suspicion is now a member serving notice after deserting, whom the rules refuse to cut out.
 13. **Plazas held at the start: 10, not 11.** Question 2's sizes (4, 2, 2, 1 and 1 plazas) make 10, not the 11 it states. The game follows the sizes: 10 of the 23 unaligned plazas start with rivals and 13 stay unaligned.
+14. **Practice saves re-pinned** (rule 2: the scripts; `docs/playtest.md`'s own procedure). With rivals, and with the load player claiming only unaligned plazas, two positions moved.
+   - `pt-council` reaches its position on seed 9 alone of seeds 1-12, so it is re-pinned to `(9, 1, 2, 3)`. On the other seeds the council's confidence levels off at 41-48, above the scenario's 30-40 band. Appointing holders from turn 58, 62 or 66 instead of 73 reached the band only on seed 4, so `COUNCIL_APPOINT_TURN` stays at 73.
+   - `pt-captured` is re-pinned to `(4, 3, 5, 1)`, reached in January 2013. Seed 5 no longer reaches it by 2016.
+   - `pt-heat` now stops in November 2011, not January 2011.
+   - The playtest table is updated.
+
+   Council confidence sitting higher with rivals on is recorded for PL-M10, the next balance milestone. PL-M6's council keys are not retuned here.
