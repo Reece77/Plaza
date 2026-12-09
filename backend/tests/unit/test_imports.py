@@ -276,7 +276,7 @@ def test_lots_arriving_at_a_crossing_wait_there_and_are_owed(data: GameData) -> 
     out, entries = _phase(state, data)
     imp = out.sub(Imports)
     assert imp.stock_at(NOGALES, "cocaine").lots == 48
-    assert imp.payables == (Payable(900, 1, 48 * 100_000, 1),)
+    assert imp.payables == (Payable(900, 1, 48 * 100_000, data.balance.imports.payment.due_months),)
     owed = [e for e in entries if e.memo == "Import owed"]
     assert len(owed) == 1 and owed[0].lines[0].amount == 48 * 100_000
     assert all(sum(line.amount for line in e.lines) == 0 for e in entries)
@@ -316,6 +316,23 @@ def test_money_due_is_paid_in_full_when_cash_covers_it(data: GameData) -> None:
     paid = [e for e in entries if e.memo == "Producer paid"]
     assert paid and paid[0].lines[0].account == "D2000_owed_to_suppliers"
     assert out.sub(Imports).producer(1).months_on_time == 1  # type: ignore[union-attr]
+
+
+def test_a_bill_is_paid_whole_or_not_at_all_oldest_first(data: GameData) -> None:
+    """Two bills due: the cash covers the older one only, so it is paid whole, the newer one
+    stays owed whole, and the producer has a late month."""
+    state = _owing(started(data), 3_000_000)
+    imp = state.sub(Imports)
+    old = imp.payables[0]
+    newer = replace(old, consignment_id=old.consignment_id + 1, cents=2_500_000)
+    state = state.with_sub(replace(imp, payables=(old, newer)))
+    out, entries = _phase(state, data, cash=4_000_000)
+    left = out.sub(Imports).payables
+    assert [x.cents for x in left] == [2_500_000]
+    paid = [e for e in entries if e.memo == "Producer paid"]
+    assert len(paid) == 1 and paid[0].lines[0].amount == 3_000_000
+    p = out.sub(Imports).producer(1)
+    assert p is not None and p.months_late == 1 and p.late_run == 1
 
 
 def test_money_due_is_not_paid_in_part(data: GameData) -> None:

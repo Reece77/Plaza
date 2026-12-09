@@ -16,7 +16,7 @@ test('supply: the chain, a site, Continue, Explain and a sell cap', async ({ pag
   // The Supply chain: products, families and inputs, linked by requires and accepts.
   await page.keyboard.press('6');
   await expect(page.getByRole('heading', { name: 'Supply chain' })).toBeVisible();
-  await expect(page.getByTestId('chain-node')).toHaveCount(17);
+  await expect(page.getByTestId('chain-node')).toHaveCount(22); // PL-M7c: heroin, its family and plant input; cocaine and its import node
   await page.locator('[data-testid="chain-node"][data-key="ephedrine"]').click();
   await expect(page.getByTestId('chain-node-name')).toHaveText('Ephedrine');
   await expect(page.getByTestId('chain-control-list')).toContainText('Table I');

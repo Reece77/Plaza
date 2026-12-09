@@ -68,7 +68,7 @@ precursors:
   # any node. It is linked only by the heroin family's `accepts`; nothing is made from it here.
   - id: 6
     key: opium_poppy
-    kind: plant_input
+    kind: plant_input  # [A] heroin's plant input, linked only by `accepts`
     name: Opium poppy
     control_list: "UN Single Convention on Narcotic Drugs, 1961"  # [S]
     source_region: Sierra Madre Occidental  # [A] dossier 6.2: Mexico the leading source of US heroin

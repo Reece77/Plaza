@@ -61,7 +61,8 @@ class OfferTerms(_Strict):
 
 
 class PaymentTerms(_Strict):
-    """Payment for arrived lots only, all or nothing from dirty cash at home (question 7)."""
+    """Payment for arrived lots only, from dirty cash at home: each bill whole or not at all,
+    oldest first (question 7)."""
 
     due_months: int = Field(ge=0)
     late_price_bp: int = Field(ge=0)

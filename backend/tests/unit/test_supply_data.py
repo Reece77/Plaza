@@ -24,15 +24,17 @@ SUPPLY_FILES = (
 )
 
 
-def test_the_three_products_carry_their_trade_terms(data: GameData) -> None:
+def test_the_products_carry_their_trade_terms(data: GameData) -> None:
     by_key = {p.key: p for p in data.products.products}
-    assert set(by_key) == {"cannabis", "methamphetamine", "fentanyl"}
+    assert set(by_key) == {"cannabis", "methamphetamine", "fentanyl", "heroin", "cocaine"}
     for product in by_key.values():
         assert 1 <= product.bulk <= 5
         assert 1 <= product.heat <= 5
         assert product.ref_price_cents > 0
-        assert product.requires
+        # PL-M7c: an imported product is bought whole, so it requires no reagent category
+        assert bool(product.requires) == (product.supply == "produced"), product.key
         assert "us_southwest" in product.quality_preference_bp
+    assert [p.key for p in by_key.values() if p.supply == "imported"] == ["cocaine"]
     assert by_key["fentanyl"].heat == max(p.heat for p in by_key.values())
     market = data.markets.markets[0]
     for series in market.demand:
@@ -46,12 +48,32 @@ def test_the_graph_links_by_requires_only(data: GameData) -> None:
         assert set(family.accepts) <= precursors
     for product in data.products.products:
         assert set(product.requires) <= categories
-        assert data.process_families.of_product(product.key)
+        # PL-M7c: a produced product has a family; an imported one has none
+        made = bool(data.process_families.of_product(product.key))
+        assert made == (product.supply == "produced"), product.key
 
 
 def test_every_precursor_cites_a_control_list(data: GameData) -> None:
     for p in data.precursors.precursors:
+        if p.kind == "plant_input":  # PL-M7c: the controlled plant, as the 1961 Convention lists it
+            assert p.control_list == "UN Single Convention on Narcotic Drugs, 1961", p.key
+            continue
         assert re.search(r"UN 1988 Convention|DEA List I|Schedule II", p.control_list), p.key
+
+
+def test_the_plant_input_is_linked_only_by_accepts(data: GameData) -> None:
+    """PL-M7c (ADR PL-0008): heroin's plant input feeds no product directly and names no other
+    node; one family accepts it, and nothing is made from it in sequence."""
+    plants = [p for p in data.precursors.precursors if p.kind == "plant_input"]
+    assert [p.key for p in plants] == ["opium_poppy"]
+    plant = plants[0]
+    assert plant.substitutes == ()
+    families = [f for f in data.process_families.families if plant.key in f.accepts]
+    assert [f.product for f in families] == ["heroin"]
+    assert all(plant.key not in p.requires for p in data.products.products)
+    cocaine = data.products.product("cocaine")
+    assert cocaine is not None and cocaine.requires == ()
+    assert data.process_families.of_product("cocaine") == ()
 
 
 def test_no_precursor_names_another_and_no_family_lists_reagents() -> None:
@@ -62,9 +84,11 @@ def test_no_precursor_names_another_and_no_family_lists_reagents() -> None:
         "tracking",
         "substitutes",
         "available_from",
+        "kind",  # PL-M7c: precursor (the default) or plant_input
     }
     for p in raw["precursors"]:
         assert set(p) <= allowed, p["key"]
+        assert p.get("kind", "precursor") in ("precursor", "plant_input"), p["key"]
     families = yaml.safe_load((DATA / "process_families.yaml").read_text(encoding="utf-8"))
     for f in families["families"]:
         assert "requires" not in f and "reagents" not in f, f["key"]

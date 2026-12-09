@@ -362,23 +362,32 @@ def imports_month(
                 lost=lost + c.lost_at_departure,
             )
         )
-    # --- settlement: each producer's money owed and due, all or nothing
+    # --- settlement: each bill due is paid whole or not at all, oldest first; a producer with
+    # a bill left unpaid has a late month
     cash = dirty_cash_of(balances) - totals.toll_cents
     pay = ib.payment
     for pid in sorted(producers):
         p = producers[pid]
-        due = [x for x in payables if x.producer_id == pid and x.due_turn <= turn]
+        due = sorted(
+            (x for x in payables if x.producer_id == pid and x.due_turn <= turn),
+            key=lambda x: (x.due_turn, x.consignment_id),
+        )
         decayed = p.late_bp * (BP - pay.late_decay_bp) // BP
         if not due:
             producers[pid] = replace(p, late_bp=decayed)
             continue
-        total = sum(x.cents for x in due)
-        if cash >= total:
-            cash -= total
-            payables = [x for x in payables if x not in due]
+        paid = []
+        for x in due:
+            if x.cents <= cash:
+                cash -= x.cents
+                paid.append(x)
+        if paid:
+            total = sum(x.cents for x in paid)
+            payables = [x for x in payables if x not in paid]
             dims = {"kind": IMPORT_KIND, "producer": str(pid)}
             entries.append(_entry(turn, "Producer paid", OWED, DIRTY_CASH, total, dims))
             totals = replace(totals, paid_cents=totals.paid_cents + total)
+        if len(paid) == len(due):
             if refuses(data, p):
                 logs.append(log_item(turn, "producer_resumes", "producer", pid, producer=p.name))
             producers[pid] = replace(

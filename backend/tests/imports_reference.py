@@ -5,8 +5,8 @@ PL-M3c's logistics reference player (`tests.logistics_reference`), which also:
 
 - each month buys the cheapest cocaine offer, delivered to the plaza with the lowest toll
   among those its lots can move on from (Mazatlán, whose lots join the home stock, or a
-  crossing one of its open routes passes), when the dirty cash at home covers the toll, the
-  money already owed and the offer's bill (the lots are paid for a month after they arrive);
+  crossing one of its open routes passes), when the dirty cash at home covers the toll and the
+  money already owed (the lots are paid for from their own sales, after they arrive);
 - stops hiring while what it owes producers and a reserve for the next bill exceed its dirty
   cash (payroll would otherwise take what the producers are owed);
 - from January 2007 runs a heroin small lab in its home plaza (held, in the producing region),
@@ -54,6 +54,8 @@ PRODUCTS = ("cannabis", "methamphetamine", "fentanyl", "heroin", "cocaine")
 class ImportsGame(ReferenceGame):
     """The logistics reference player with imports and the two new labs."""
 
+    rule = "owed"  # buy when dirty cash covers: "toll", "owed" (toll and money owed), "bill"
+
     def _lab(self, state: CoreState, product: str, family: str, name: str) -> CoreState:
         supply = state.sub(Supply)
         before = {s.id for s in supply.sites}
@@ -96,7 +98,12 @@ class ImportsGame(ReferenceGame):
                     choices.append((terms.toll_bp, terms.transit_months, lane.key, plaza.id))
             for toll_bp, _months, lane_key, plaza_id in sorted(choices):
                 toll = offer.lots * product.ref_price_cents * toll_bp // 10_000
-                if toll + owed + offer.price_cents * offer.lots > dirty:
+                need = toll
+                if self.rule in ("owed", "bill"):
+                    need += owed
+                if self.rule == "bill":
+                    need += offer.price_cents * offer.lots
+                if need > dirty:
                     continue
                 bought = self._try(state, BuyImport(offer.producer_id, lane_key, plaza_id))
                 if bought is not state:
