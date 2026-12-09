@@ -133,6 +133,21 @@ All fourteen defaults accepted, with two clarifications:
 
    The priority retune (cannabis 5500 to 3000, methamphetamine 4500 to 2500) causes most of the drop. With the old priorities, the other changes (rival mixes and the extra rival draws) still cost seed 4 on the site-or-leader target. Work paused pending Reece's decision.
 
+2. **Reece's guard decision (2026-12-09).** Read seeds 1-40 on `main` and the branch. If the branch is behind, scale the old shares into 6,000 (cannabis 3,300, methamphetamine 2,700) and give the remaining 4,000 to cocaine and heroin. Accept if each aggressive target on the branch is within 10 percentage points of `main` over seeds 1-40, with no cautious violations; otherwise stop. Tuning PL-M5b's own keys stays ruled out. `main` here is 89b30f6 (PL-M7b merged), and the branch has `main` merged in (df91de1).
+
+   | Run, seeds 1-40, events off, 10 years | Investigation by year 5 | Site or leader by year 8 | Cautious violations |
+   |---|---|---|---|
+   | `main` | 22/40 (55%) | 14/40 (35%) | 0 |
+   | branch, brief's shares (3000/2500/3000/1500) | 10/40 (25%) | 5/40 (12.5%) | 0 |
+   | branch, scaled shares (3300/2700/2600/1400) | 9/40 (22.5%) | 5/40 (12.5%) | 0 |
+   | probe: 80% (4400/3600/1300/700) | 17/40 (42.5%) | 7/40 (17.5%) | 0 |
+   | probe: 90% (5000/4000/600/400) | 19/40 (47.5%) | 7/40 (17.5%) | 0 |
+   | probe: old shares (5500/4500/0/0, old shifts) | 21/40 (52.5%) | 11/40 (27.5%) | 0 |
+
+   (Shares are cannabis/methamphetamine/cocaine/heroin.) The scaled shares fail the rule on both targets: 32.5 and 22.5 points behind. Cocaine and heroin take 2,600 and 1,400 in RAND's 2006 proportions (58 : 31). The cause is how priority enters PL-M5b's engine. It counts in absolute terms in two places: in target utility it is weighted 1,500 against a fixed opening line of 3,000, and in seizure odds the factor is 5,000 plus the share. Any share moved off cannabis and methamphetamine therefore weakens enforcement on the aggressive player, who runs only those lines. With the old shares, the rest of the branch (rival mixes, extra draws, heroin and cocaine) stays within the rule (2.5 and 7.5 points). **Stopped and reported to Reece.** The branch carries the scaled shares as instructed.
+
+3. **Finding for PL-M10: `main` has drifted.** Before any PL-M7c change, `main`'s aggressive investigation target reads 6/10 on seeds 1-10 (at 75e9fab, PL-M7a merged), against 10/10 at PL-M5b's merge. Over seeds 1-40 at 89b30f6 it reads 22/40, and the site-or-leader target 14/40. On seeds 1-10 the site-or-leader target reads 6/10 at 75e9fab and 4/10 at 89b30f6, after PL-M7b.
+
 ## Appendix A: dossier section 6, heroin and cocaine (2006–2016)
 
 For Reece's review and the dossier's Claude doc (question 1). Public macro sources only (PL-0008 §5). Every fact is tagged **S** (sourced), **D** (derived from sourced figures) or **A** (assumed, to verify or tune). No individual is named and nothing operational is recorded. "Checked" says how each S fact was confirmed on 2026-12-09.

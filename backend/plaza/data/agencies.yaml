@@ -12,13 +12,14 @@ agencies:
     fictional: true  # [A] PL-0006 section 6
     budget_index: 100  # [A] January 2006 = 100; dated shocks move it from PL-M5
     priorities:
-      # PL-M7c (Reece, question 10): five products; RAND's 2006 proportions weighted toward the
-      # corridor's own lines (before PL-M7c: cannabis 5,500, methamphetamine 4,500)
-      - { product: cannabis, weight_bp: 3000 }  # [A] share of attention in 2006
-      - { product: methamphetamine, weight_bp: 2500 }  # [A]
+      # PL-M7c (Reece, question 10; guard decision 2026-12-09): the old shares scaled into 6,000
+      # (before PL-M7c: cannabis 5,500, methamphetamine 4,500); cocaine and heroin take the
+      # remaining 4,000 in RAND's 2006 proportions (58 : 31, dossier 6.1)
+      - { product: cannabis, weight_bp: 3300 }  # [D] 5,500 x 0.6
+      - { product: methamphetamine, weight_bp: 2700 }  # [D] 4,500 x 0.6
       - { product: fentanyl, weight_bp: 0 }  # [A] none before the fentanyl era (dossier 3)
-      - { product: heroin, weight_bp: 1500 }  # [A] PL-M7c
-      - { product: cocaine, weight_bp: 3000 }  # [A] PL-M7c: the largest market in 2006 (dossier 1)
+      - { product: heroin, weight_bp: 1400 }  # [D] 4,000 x 31/89, rounded to 100
+      - { product: cocaine, weight_bp: 2600 }  # [D] 4,000 x 58/89: the largest market in 2006
     # PL-M5b (Reece, question 2): four capability levels 0-5 that rise with budget. A level
     # is a name and a number; nothing says how the agency works. weight_bp: the share of the
     # year's research points the capability takes (they sum to 10,000).
