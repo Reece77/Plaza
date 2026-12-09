@@ -186,6 +186,20 @@ def reference_data() -> GameData:
     return conflict_disabled(agency_disabled(game_data()))
 
 
+def displacement(years: dict[int, dict[str, int]]) -> str:
+    """The calibration's second target (Decisions made 10): fentanyl's revenue over heroin's,
+    in 2013 (year 8) and over 2014-2016 (years 9-11), on a seed where fentanyl opens."""
+    if not any(years.get(y, {}).get("fentanyl", 0) for y in range(8, 12)):
+        return "fentanyl never opens"
+    f13, h13 = years[8]["fentanyl"], years[8]["heroin"]
+    f = sum(years[y]["fentanyl"] for y in (9, 10, 11))
+    h = sum(years[y]["heroin"] for y in (9, 10, 11))
+    if not h13:
+        return "no heroin sold in 2013: miss"
+    before, after = f13 / h13, (f / h if h else float("inf"))
+    return f"2013 {before:.2f}, 2014-2016 {after:.2f}: {'rises' if after > before else 'miss'}"
+
+
 def main(seeds: range = range(1, 11)) -> None:
     data = reference_data()
     w = sys.stdout.write
@@ -199,9 +213,12 @@ def main(seeds: range = range(1, 11)) -> None:
             vals = " | ".join(str(row[p] // 100) for p in PRODUCTS)
             w(f"| {seed} | {year} | {vals} | {top} |\n")
         w(f"| {seed} | seizures | {seized} |\n")
+        w(f"| {seed} | fentanyl to heroin | {displacement(years)} |\n")
 
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    first, last = (int(args[0]), int(args[-1])) if len(args) > 1 else (1, int(args[0]) if args else 10)
-    main(range(first, last + 1))  # `N` runs seeds 1 to N; `A B` runs seeds A to B
+    # `N` runs seeds 1 to N; `A B` runs seeds A to B
+    first = int(args[0]) if len(args) > 1 else 1
+    last = int(args[-1]) if args else 10
+    main(range(first, last + 1))
