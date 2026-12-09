@@ -215,4 +215,51 @@ Start a game and continue a few months: events arrive in the Inbox with two or t
 
 ## Decisions made
 
-(Filled in as the session works.)
+Recorded by the PL-M8 session, 2026-12-09. Numbers are balance-tuned fictions (A) and placeholders until PL-M10.
+
+1. **Five categories, not eight.** sim-core's director needs a minor, a major and a critical template in every category it draws, so the brief's eight families are grouped into five categories: `members`, `operations` (supply, sites, shipments, books), `enforcement` (heat, the agency, cases), `council` and `rivals`. Each has all three severities.
+2. **The engine writes the words; the LLM rewrites words only.** The events phase gives every new event its template's title, body and choices at once (`template_draft`, checked by `validate_draft`), so a headless run and a replay need no service. After the turn commits, the event service may replace the **words** (title, body, choice labels) with an adapter's draft that passes the validator. The draft's choice keys must match the template's, and every choice keeps the template's effects, so no number in the game depends on the adapter. A rejected draft is retried once with the reason, then the template stays. Effects a draft gets wrong (an unknown type, a target outside the list, over a cap) are dropped or clamped by `validate_draft`, and the template's effects are kept.
+3. **The answers phase** is registered as an extra phase in slot `decisions`, after `world_and_policy_shocks` (an appended line in `turn.py`). It resolves last month's open events to their first choice, critical ones included. The API and the plain CLI refuse Continue while a critical event waits (`check_continue`), so a critical event reaches the phase unanswered only in a headless run (question 3).
+4. **Answers are immediate actions.** `answer_event` goes through the shared action log (`plaza.sim.events_actions`, appended to the dispatcher). A deposed player may still answer: `answer_event` is appended to `HOLDER_KINDS`.
+5. **Succession.** It opens on the leader's capture only. The removal vote is a single critical event, not a storyline step. The no-successor ending is dropped, because PL-M5b's game-over rule already ends the game.
+6. **`member_leaves`** uses PL-M5b's `expel`, which can reveal an informant through the engine's existing rule, rather than PL-M1b's "deserted". It never targets the player, and an arrested member is no longer staff, so it never targets one.
+7. **Heat** has no plaza target; organisation heat lands on the player's own record, as PL-M5a's roll-up reads it. A new heat source, `events` ("Answers to events"), is appended.
+8. **Triggers.**
+   - Poaching is rival-only.
+   - The challenger trigger reads the holders' low confidence before a challenge rises.
+   - `named_loss` is split from `named_result`, so a loss can be major while an arrival stays minor.
+   - An informant suspicion clears after `informant_clear_months: 6` months below the line.
+   - A rival's rise peaks after `rival_peak_months: 12` months without a further band.
+9. **Describing choices.** Values the screens show as numbers are given as numbers: dirty cash, control, loyalty and confidence. Values shown only as bands are given as a direction: morale, heat, press and relations (`plaza.sim.events_describe`).
+10. **The hidden-values re-draw test** exempts the Heat sub-state, whose bands are shown values.
+11. **The call log** records non-template calls only; the template adapter makes no calls and costs nothing.
+12. **The API calls the informant tip kind `tip`**, so no schema or response names the informant machinery (PL-M5b's hidden-words guard). It is stored as `informant_tip`.
+13. **Effect sources.** Every applied effect names its event: the cash memo carries the event id, morale nudges carry the template id, and heat records the source `events`. History shows the response taken with its described effects. A separate log line per effect, so Explain can name it, is a follow-up.
+14. **Tests changed for designed behaviour, never weakened.**
+    - The navigation test expects the appended Inbox.
+    - The practice-save check answers a waiting critical event before playing its month (`pt-captured` now opens on the capture's critical event, as the manual check expects).
+    - The timing gate times the event service's writing with each month.
+15. **The Playwright critical pause.** No seed reaches a critical event within a few months, so `m8.spec.ts` supplies the state's critical event id to test the banner and the disabled Continue. The API's 409 is covered by `test_api_events.py`, the CLI's stop by `test_cli_events.py`.
+16. **The navigation scrolls.** With the Inbox appended, the left navigation outgrew the window and its last links could not be reached.
+17. **Tuning (my keys only).**
+    - `template_cooldown_turns` changed from 12 to 4. With 12 the reference players read 2.4-3.9 events a year (cautious) and 4.8-6.4 (aggressive): triggers held often (supply shortages, rising stars, desertion talk), but each template could be drawn only once a year.
+    - With 4 (pre-merge readings, seeds 1-10, 10 years): cautious 4.5-7.0 events a year (mean 5.2), aggressive 8.5-10.4 (mean 9.4).
+    - No breaches: no month over `max_slots`, no two crises inside `critical_gap_turns`, never more than `max_storylines`.
+    - Critical events: 0 for every cautious seed; at most 1 a year for aggressive seeds 3 and 4, both captures.
+    - The year-end report and the council minutes land every January.
+    - The `count_weights` comment is corrected to these readings.
+18. **Earlier calibration targets (question 7).**
+    - PL-M3c's named-shipment reading, the one earlier target in the guards, is measured with events off (`tests.support.events_disabled`, beside the agency and rivals switches). Seeds 1-10, events off: stage 2 1.04 a month (1,364 months), stage 3 3.29 (831). Events on, for PL-M10: stage 2 1.04 (1,376), stage 3 3.27 (819). Both are inside the targets (1-2 and 3-5).
+    - The nightly campaign (books balanced, December 2035 reached) is an invariant, not a calibration target, and runs with events on.
+19. **The equivalence check** passed before the golden snapshots and the state cache were re-recorded. With `events.enabled: false`, seeds 1-3 at months 0, 11, 59 and 119 give the same sub-states (all but `events` and `event_notes`) and balances as `main` at `89b30f6`, with PL-M7b merged.
+20. **The migration** was written as `0013_events` on `0012_rivals`. PL-M7b merged `0013_conflict` first, so the events revision moved to `0014_events` on `0013_conflict` before merging (question 15); it was never on `main`.
+21. **The timing gate**, alone, with the event service's writing in each month: year 30's slowest month 222 ms, mean 166 ms (budget 500 ms).
+22. **Sub-task 14 is a separate brief** (Reece's addition 1). PL-M7b merged before PL-M8; PL-M7c had not. Sub-task 14 is written as `docs/tasks/PL-M8b-war-and-product-events.md`: part A, wars and alliances, can start at once; part B follows PL-M7c.
+
+### Follow-ups
+
+- A log line per applied effect, so Explain names its event (decision 13).
+- The confidence term "events" in the council's Explain.
+- An Overview link to the latest year-end report (the Reports tab holds it).
+- Duplicate OpenAPI operation id `getSeats` (pre-existing, PL-M2) warns at every client generation.
+- Cash effects read small against a growing organisation ($240-$600 at year 2): PL-M10's `caps.cash`.
