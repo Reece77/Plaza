@@ -157,7 +157,7 @@ All fourteen defaults accepted, with two clarifications:
 5. **Finding for PL-M10: `main` has drifted.** Before any PL-M7c change, `main`'s aggressive investigation target reads 6/10 on seeds 1-10 (at 75e9fab, PL-M7a merged), against 10/10 at PL-M5b's merge. Over seeds 1-40 at 89b30f6 it reads 22/40, and the site-or-leader target 14/40. On seeds 1-10 the site-or-leader target reads 6/10 at 75e9fab and 4/10 at 89b30f6, after PL-M7b.
 
 6. **Engineering decisions (imports).**
-   - Producers, offers, imports in transit, money owed and import stock live in their own sub-state, `Imports` (`plaza/sim/imports_state.py`), persisted in migration 0014; the import phase runs in the operations slot after production, so departures, arrivals and settlement happen before routes load and markets sell.
+   - Producers, offers, imports in transit, money owed and import stock live in their own sub-state, `Imports` (`plaza/sim/imports_state.py`), persisted in migration 0014; the import phase runs in the progress slot after conflict and before production, so producers' bills are settled before production buys its inputs (in the operations slot, production spent the month's cash first and every bill went late), and departures and arrivals happen before routes load and markets sell.
    - Lane ids start at 101, so no lane id can equal a route id; lanes are listed in `routes.yaml` under `import_lanes`. A consignment's id comes from PL-M3c's shipment counter.
    - An inbound lane's seizure odds read the organisation's heat (`seizure_rates(..., heat_bp=...)`) and are never interdicted: the agency's interdiction targets the player's own routes.
    - The toll on an import is posted in the import phase of the month it departs, to the plaza's holder (a rival is credited as on routes).
@@ -165,7 +165,20 @@ All fourteen defaults accepted, with two clarifications:
    - Rivals' cocaine costs them `flows.cost_bp` of the market price, like their other products; they do not buy from the player's producers.
    - `GET /imports` serves the producers panel (record, offer, lanes, money owed, import stock and transit) and `/supply-chain` marks cocaine `supply: imported`, rather than embedding producers in the supply chain; the brief's `GET .../imports/offers` is folded into `GET .../imports`, which also feeds the Sites screen's import stock and the Shipments screen's imports (in transit and resolved), so `/sites` and `/shipments` are unchanged.
    - Row 41 `producer` is recorded here and in `tests/unit/test_streams.py`; ADR PL-0009's table is a design-pack file and is listed as a follow-up for Reece.
-   - The calibration reference (`tests/imports_reference.py`) runs with the agency disabled, as PL-M3c's and PL-M7a's references do: the targets are about revenue by product, and raids on sites would measure the agency instead.
+   - Settlement (question 7, "all or nothing") is read per bill: each producer's due bills are paid oldest first, each whole or not at all, and any due bill left unpaid makes the month late. Read per producer, one large bill the cash could not cover held back every smaller one, and three late months refused the producer for good on most seeds.
+   - The calibration reference (`tests/imports_reference.py`) runs with the agency and conflict disabled, as PL-M3c's and PL-M7a's references run with the agency disabled: the targets are about revenue by product, and raids or a war taking the home plaza would measure those systems instead.
+7. **Imports keys tuned for the calibration (rule 1, keys owned by this milestone).** `imports.offers.lots` [20, 80] → [10, 40] (an offer the reference can pay for in its first years); `imports.price_ref_bp` 3,600 → 2,000 (a lot at $2,500 costs $500; at 3,600 cocaine's margin after toll and haul did not beat methamphetamine's). `imports.payment.due_months` stays at 1 as approved (a trial at 2 made no difference once cash came home).
+8. **Reference behaviours (rule 2: what a sensible player would do, added to the reference script, not the game).** PL-M3c's reference runs cash on only some routes and hires toward its headcount whatever its cash. On it, the import reference:
+   - turns cash runs on for every open route, so sales proceeds away from home come back to pay producers;
+   - holds hiring while members' pay is owed, a producer's bill is overdue, or a lab that is due is not yet open;
+   - keeps a due lab's setup cost back from its import buying, and retries each lab every month from its date until it opens;
+   - buys only what it can pay the toll on with the money owed to producers covered.
+
+9. **Calibration readings (2026-12-09), agency and conflict disabled, rivals on, 11 years.**
+   - **Cocaine the largest line over 2006–2009:** seeds 1-10 10/10; seeds 1-40 35/40. Misses 17, 21, 22, 35 (the player's dirty cash is below -$89,000 by month 6, its cocaine producers refuse it in month 3, and it sells no cocaine after 2006) and 31 (a tie).
+   - **Heroin's share lower in 2014–2016 than 2010–2012:** seeds 1-10 7/10 (misses 6: 19.7% to 19.7%; 7: 40.8% to 53.8%; 8: 9.0% to 10.3%); seeds 11-40 22/30; 1-40 29/40.
+   - Why it misses: heroin's index is sourced and barely falls (2014–16 mean 112 against 115 for 2010–12), and the player's heroin is limited by its one small lab, not by demand, so the share falls only when fentanyl and the other lines grow. Seed 7 never opens fentanyl: its pay owed is over $180,000 from 2012 (PL-M3c's reference on `main`, seed 7, owes $1.25m of pay at month 96), so it never holds the lab's $25,000 setup. On seed 38 the heroin lab gets a quarter of its supplies and sells nothing.
+   - **Seizures (Reece's question):** cocaine lots lost on the inbound lanes, against methamphetamine lots lost on named routes, seeds 1-40: cocaine 9,463 of 108,149 (8.7%); methamphetamine 3,560 of 36,265 (9.8%). Seeds 1-10: 8.7% against 9.8%. The agency is disabled in this reference, so these are the lanes' and routes' base odds with heat.
 
 ## Appendix A: dossier section 6, heroin and cocaine (2006–2016)
 
