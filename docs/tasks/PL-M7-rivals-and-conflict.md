@@ -326,3 +326,11 @@ Start a game and open Rivals: five organisations of different sizes, each with a
    - "Loses a site or leader-level member by year 8" still misses on seeds 1-10 with conflict on (4/10, against 6/10 off). On seeds 11-40 the target misses on `main` too (7/30 with conflict off), and the branch is no worse there (10/30). **Reece, 2026-12-09: recorded as an inherited miss owned by PL-M10, the next balance milestone (PT CLAUDE.md §12 rule 3 by analogy), and merged.** Readings for both sides are in the table above: seeds 1-10, 6/10 off and 4/10 on; seeds 11-40, 7/30 off and 10/30 on.
 26. **Turn time.** `make check-timing` alone: year 30 with five rivals reads 118-146 ms a month (mean 135 ms) against the 500 ms gate. Before decision 22 a turn with a war open was about four times slower.
 27. **Golden snapshots and the state cache.** These were re-recorded once, after the equivalence check. With `conflict.enabled: false`, seeds 1-3 were played for 360 months through the save. Every month's entries and log matched PL-M7a's recording, and so did every December's balances, KPIs and sub-state digests except `agency`. Those target rows now carry a zero `war` term; with it removed, the `agency` digest matched too (checked at December 2007, seed 1).
+28. **The nightly campaign's seed 6 is seed variance.** The nightly campaign test (seeds 1-10, a passive player through the save) failed on this branch on seed 6. It reached game over on turn 106: a route case and then an organisation case ran to conviction, and the leader had no successor. That player is never at war, and its heat and the agency's target utilities match conflict-off almost exactly. The cases' draws fall differently because rivals' cases and wars change the agency's month. Readings, 360 months, the nightly's backgrounds:
+
+   | Game overs | Seeds 1-10 | Seeds 11-40 | Seeds 1-40 |
+   | --- | --- | --- | --- |
+   | Conflict off (`main` + PL-M7a) | none | seed 36 (turn 108) | 1 |
+   | Conflict on (this branch) | seed 6 (turn 106) | none | 1 |
+
+   On seeds 1-10 it misses on the branch and passes on `main`. On seeds 11-40 it passes on the branch and fails on `main`. Over 40 seeds it is equal. By PT CLAUDE.md §12 rule 2, by analogy and as Reece settled for decision 25, seed 6 is a non-strict xfail owned by PL-M10.
