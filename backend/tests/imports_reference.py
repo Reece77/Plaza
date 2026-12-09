@@ -191,6 +191,8 @@ def displacement(years: dict[int, dict[str, int]]) -> str:
     in 2013 (year 8) and over 2014-2016 (years 9-11), on a seed where fentanyl opens."""
     if not any(years.get(y, {}).get("fentanyl", 0) for y in range(8, 12)):
         return "fentanyl never opens"
+    if any(y not in years for y in range(8, 12)):
+        return "the game ended before 2016"  # from PL-M5b, a leader captured with no successor
     f13, h13 = years[8]["fentanyl"], years[8]["heroin"]
     f = sum(years[y]["fentanyl"] for y in (9, 10, 11))
     h = sum(years[y]["heroin"] for y in (9, 10, 11))
