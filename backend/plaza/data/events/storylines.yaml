@@ -1,0 +1,188 @@
+# Storylines (PL-M8 sub-task 6; TST 16.6): threads of steps across months. The engine chooses each
+# ending from the game's state and queues it by template id, so every storyline ends in an
+# offline template whatever an LLM writes. Outcomes only (ADR PL-0008). Every choice A is the
+# cautious answer.
+templates:
+  # --- an investigation closing in (enforcement) ---
+  - id: investigation_open
+    category: enforcement
+    trigger: case_stage
+    severities: [minor, major]
+    weight: 1.0
+    title: "A case on {item}"
+    body: "The organisation has learned that the agency has an open case on {item}. Its stage and odds are on the Investigations screen."
+    storyline: { key: investigation, step: 1, title: "The case on {item}", next_after_turns: 4, next_template: investigation_progress, summary: "The agency opened a case on {item}." }
+    choices:
+      - { key: A, label: "Keep to routine", do_nothing: true }
+      - { key: B, label: "Retain counsel early", effects: [{ type: cash, target: organisation, share: -0.4 }, { type: confidence, target: organisation, share: 0.3 }] }
+      - { key: C, label: "Scale back for a season", effects: [{ type: cash, target: organisation, share: -0.3 }, { type: heat, target: organisation, share: -0.5 }] }
+  - id: investigation_progress
+    category: enforcement
+    trigger: storyline
+    severities: [minor, major]
+    weight: 1.0
+    title: "The case on {item} goes on"
+    body: "Months on, the agency's case on {item} is still open. The holders are asking how long it will run."
+    storyline: { key: investigation, step: 2, summary: "The case on {item} is still open." }
+    choices:
+      - { key: A, label: "Keep to routine", do_nothing: true }
+      - { key: B, label: "Reassure the holders", effects: [{ type: cash, target: organisation, share: -0.3 }, { type: confidence, target: organisation, share: 0.5 }] }
+  - id: investigation_dropped
+    category: enforcement
+    trigger: investigation_end
+    severities: [major, critical]
+    weight: 1.0
+    title: "The case on {item} was dropped"
+    body: "The agency has closed its case on {item} without action. The organisation is clear of it, for now."
+    choices:
+      - { key: A, label: "Note it", do_nothing: true }
+      - { key: B, label: "Reward the crews' discretion", effects: [{ type: cash, target: organisation, share: -0.2 }, { type: morale, target: organisation, share: 0.4 }] }
+  - id: investigation_action
+    category: enforcement
+    trigger: investigation_end
+    severities: [major, critical]
+    weight: 1.0
+    title: "The case on {item} reached action"
+    body: "The agency acted on its case on {item}. The outcome is in the month's report; the case moves on to the courts or closes."
+    choices:
+      - { key: A, label: "Keep to routine", do_nothing: true }
+      - { key: B, label: "Support those affected", effects: [{ type: cash, target: organisation, share: -0.5 }, { type: morale, target: organisation, share: 0.6 }] }
+  - id: investigation_verdict
+    category: enforcement
+    trigger: investigation_end
+    severities: [major, critical]
+    weight: 1.0
+    title: "The case on {item} has ended in court"
+    body: "The case on {item} has reached its end in court, by plea or by verdict. The outcome is recorded on the Investigations screen."
+    choices:
+      - { key: A, label: "Note it", do_nothing: true }
+      - { key: B, label: "Steady the holders", effects: [{ type: cash, target: organisation, share: -0.3 }, { type: confidence, target: organisation, share: 0.5 }] }
+  # --- an informant suspicion (members) ---
+  - id: informant_open
+    category: members
+    trigger: suspected_informant
+    severities: [minor, major]
+    weight: 1.0
+    title: "Questions about {person}"
+    body: "The head of security's latest reading puts {person} under suspicion of talking to the agency. Nothing is certain; the reading is a range."
+    storyline: { key: informant, step: 1, title: "Questions about {person}", next_after_turns: 4, next_template: informant_progress, summary: "The head of security raised a suspicion about {person}." }
+    choices:
+      - { key: A, label: "Watch and wait", do_nothing: true }
+      - { key: B, label: "Move {person} to other work", effects: [{ type: morale, target: person, share: -0.4 }] }
+      - { key: C, label: "Expel {person}", effects: [{ type: member_leaves, target: person }, { type: morale, target: organisation, share: -0.3 }] }
+  - id: informant_progress
+    category: members
+    trigger: storyline
+    severities: [minor, major]
+    weight: 1.0
+    title: "The suspicion about {person} lingers"
+    body: "The suspicion about {person} has not gone away. The crews who work with {person} are uneasy."
+    storyline: { key: informant, step: 2, summary: "The suspicion about {person} lingers." }
+    choices:
+      - { key: A, label: "Watch and wait", effects: [{ type: morale, target: unit, share: -0.3 }] }
+      - { key: B, label: "Reassure the crews", effects: [{ type: morale, target: unit, share: 0.5 }, { type: morale, target: person, share: -0.3 }] }
+  - id: informant_revealed
+    category: members
+    trigger: informant_end
+    severities: [major, critical]
+    weight: 1.0
+    title: "{person} was an informant"
+    body: "It is now known that {person} was working with the agency. The organisation counts what {person} may have passed on."
+    choices:
+      - { key: A, label: "Close the matter", do_nothing: true }
+      - { key: B, label: "Steady the crews", effects: [{ type: cash, target: organisation, share: -0.3 }, { type: morale, target: organisation, share: 0.5 }] }
+  - id: informant_cleared
+    category: members
+    trigger: informant_end
+    severities: [major, critical]
+    weight: 1.0
+    title: "The suspicion about {person} has faded"
+    body: "Two quarters on, the head of security no longer reads {person} as a risk. The matter is closed."
+    choices:
+      - { key: A, label: "Close the matter", do_nothing: true }
+      - { key: B, label: "Make amends with {person}", effects: [{ type: cash, target: organisation, share: -0.2 }, { type: morale, target: person, share: 0.8 }] }
+  - id: informant_gone
+    category: members
+    trigger: informant_end
+    severities: [major, critical]
+    weight: 1.0
+    title: "{person} is gone"
+    body: "{person} is no longer with the organisation, and the question of what they did is closed with them."
+    choices:
+      - { key: A, label: "Close the matter", do_nothing: true }
+      - { key: B, label: "Steady the crews", effects: [{ type: cash, target: organisation, share: -0.2 }, { type: morale, target: organisation, share: 0.4 }] }
+  # --- a succession (council), opened by the capture (enforcement.yaml) ---
+  - id: succession_progress
+    category: council
+    trigger: storyline
+    severities: [major]
+    weight: 1.0
+    title: "The council weighs a successor"
+    body: "With {person} in custody, the holders are weighing who should lead. Confidence in the council is the measure that matters now."
+    storyline: { key: succession, step: 2, summary: "The council is weighing a successor while {person} is held." }
+    choices:
+      - { key: A, label: "Let the holders deliberate", do_nothing: true }
+      - { key: B, label: "Pay the holders' expenses", effects: [{ type: cash, target: organisation, share: -0.4 }, { type: confidence, target: organisation, share: 0.6 }] }
+  - id: succession_successor
+    category: council
+    trigger: succession_end
+    severities: [major, critical]
+    weight: 1.0
+    title: "A new leader"
+    body: "The council has named a successor to {person}. The organisation carries on under new leadership."
+    choices:
+      - { key: A, label: "Carry on", do_nothing: true }
+      - { key: B, label: "Mark the change with the crews", effects: [{ type: cash, target: organisation, share: -0.3 }, { type: morale, target: organisation, share: 0.5 }] }
+  - id: succession_returned
+    category: council
+    trigger: succession_end
+    severities: [major, critical]
+    weight: 1.0
+    title: "{person} is back"
+    body: "{person} is out of custody and leads the organisation again. The holders adjust to the return."
+    choices:
+      - { key: A, label: "Carry on", do_nothing: true }
+      - { key: B, label: "Thank the holders who held firm", effects: [{ type: cash, target: organisation, share: -0.3 }, { type: confidence, target: organisation, share: 0.6 }] }
+  # --- a rival's rise (rivals) ---
+  - id: rival_rise_open
+    category: rivals
+    trigger: rival_rise
+    severities: [minor]
+    weight: 1.0
+    title: "{rival} is growing"
+    body: "{rival} has grown this month. Its people talk of more to come."
+    storyline: { key: rival_rise, step: 1, title: "The rise of {rival}", next_after_turns: 4, next_template: rival_rise_progress, summary: "{rival} began to grow." }
+    choices:
+      - { key: A, label: "Watch {rival}", do_nothing: true }
+      - { key: B, label: "Open a channel to {rival}", effects: [{ type: relation, target: rival, share: 0.6 }] }
+  - id: rival_rise_progress
+    category: rivals
+    trigger: storyline
+    severities: [minor, major]
+    weight: 1.0
+    title: "{rival} keeps growing"
+    body: "{rival} is still on the rise, and the plazas near its holdings feel the pressure."
+    storyline: { key: rival_rise, step: 2, summary: "{rival} is still rising." }
+    choices:
+      - { key: A, label: "Watch {rival}", do_nothing: true }
+      - { key: B, label: "Seek terms with {rival}", effects: [{ type: relation, target: rival, share: 0.5 }, { type: confidence, target: organisation, share: -0.3 }] }
+  - id: rival_peaked
+    category: rivals
+    trigger: rival_end
+    severities: [major, critical]
+    weight: 1.0
+    title: "{rival} has stopped growing"
+    body: "A year on, {rival} has grown no further. Its rise appears to be over."
+    choices:
+      - { key: A, label: "Note it", do_nothing: true }
+      - { key: B, label: "Keep the channel to {rival} open", effects: [{ type: relation, target: rival, share: 0.4 }] }
+  - id: rival_collapsed
+    category: rivals
+    trigger: rival_end
+    severities: [major, critical]
+    weight: 1.0
+    title: "{rival} has collapsed"
+    body: "{rival} has fallen apart. Its plazas and people are scattering."
+    choices:
+      - { key: A, label: "Note it", do_nothing: true }
+      - { key: B, label: "Take in some of its people", effects: [{ type: cash, target: organisation, share: -0.3 }, { type: morale, target: organisation, share: 0.3 }] }

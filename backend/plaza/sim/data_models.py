@@ -32,6 +32,7 @@ from simcore.people.config import (
 from plaza.sim.agency_data import AgencyBalance
 from plaza.sim.books_data import BOOKS_SECTIONS, BooksBalance, FrontTypes
 from plaza.sim.council_data import CouncilBalance
+from plaza.sim.events_data import EventsBalance, EventsFile, TextsFile
 from plaza.sim.heat_data import HeatBalance
 from plaza.sim.logistics_data import LogisticsBalance
 from plaza.sim.org_data import (
@@ -302,6 +303,7 @@ class Balance(_Strict):
     heat: HeatBalance  # PL-M5a: heat at four levels, press, and what reads heat
     agency: AgencyBalance  # PL-M5b: the agency, cases, informants, custody
     rivals: RivalsBalance  # PL-M7a: rival organisations at lower fidelity
+    events: EventsBalance  # PL-M8: the event director, its caps and the text kinds
 
 
 # --- skills.yaml, personality.yaml, interests.yaml, names.yaml, roles.yaml ---------------
@@ -464,6 +466,8 @@ SECTIONS: Final = (
     *SUPPLY_SECTIONS,  # PL-M3b: the supply graph (plaza.sim.supply_data)
     *BOOKS_SECTIONS,  # PL-M4: the front types (plaza.sim.books_data)
     ("rivals", RivalsFile),  # PL-M7a: rival names, personalities and sizes
+    ("events", EventsFile),  # PL-M8: event templates (a folder, data/events/)
+    ("texts", TextsFile),  # PL-M8: the text kinds' offline bodies
 )
 
 
@@ -573,6 +577,14 @@ class GameData:
     @property
     def rivals(self) -> RivalsFile:  # PL-M7a
         return self._set.section("rivals", RivalsFile)
+
+    @property
+    def events(self) -> EventsFile:  # PL-M8
+        return self._set.section("events", EventsFile)
+
+    @property
+    def texts(self) -> TextsFile:  # PL-M8
+        return self._set.section("texts", TextsFile)
 
     @property
     def people(self) -> PeopleTables:

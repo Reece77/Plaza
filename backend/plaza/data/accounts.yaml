@@ -44,3 +44,5 @@ accounts:
   - { code: D1400_holder_purse, name: "The player's purse as a plaza holder", type: asset, book: dirty } # PL-M6: the deposed player's share (Reece, 2026-12-05)
   - { code: D5470_legal_costs, name: "Legal costs", type: cost, book: dirty } # PL-M5b: retaining counsel in a case (Reece, 2026-12-05)
   - { code: D4200_tolls_received, name: "Tolls received", type: income, book: dirty } # PL-M7a: rivals' routes through the player's plazas (Reece, 2026-12-08)
+  - { code: D5970_event_costs, name: "Event costs", type: cost, book: dirty } # PL-M8: what the player's answers to events spend (Reece, 2026-12-09)
+  - { code: D4300_event_income, name: "Event income", type: income, book: dirty } # PL-M8: what answers to events bring in (Reece, 2026-12-09)

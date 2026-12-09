@@ -9,7 +9,8 @@ compartment level, `plaza.sim.structure`) and from PL-M3a its territory
 (`plaza.sim.books_state`), from PL-M3c its routes and shipments
 (`plaza.sim.logistics_state`), from PL-M6 its council (`plaza.sim.council_state`), from
 PL-M5a its heat (`plaza.sim.heat_state`), from PL-M5b the agency and its cases
-(`plaza.sim.agency_state`), from PL-M7a the rival organisations (`plaza.sim.rivals_state`);
+(`plaza.sim.agency_state`), from PL-M7a the rival organisations (`plaza.sim.rivals_state`),
+from PL-M8 its events (`plaza.sim.events_state`);
 the rest
 arrive with their milestones, each as its own sub-state. The core `SaveMeta` carries the save
 name, master seed, game id, the month of turn 0 (`start_ym`), the first turn and the status
@@ -21,6 +22,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Final
 
+from simcore.events.models import EventsState
 from simcore.org.models import EMPTY_ORG, OrgState
 from simcore.org.seat_models import EMPTY_LEADERSHIP, LeadershipState
 from simcore.state import CoreState, SaveMeta, SubStateRegistry, SubStateSpec
@@ -28,6 +30,7 @@ from simcore.state import CoreState, SaveMeta, SubStateRegistry, SubStateSpec
 from plaza.sim.agency_state import AgencyState, Enforcement
 from plaza.sim.books_state import Books
 from plaza.sim.council_state import Council
+from plaza.sim.events_state import EVENTS_EMPTY, EventNotes
 from plaza.sim.heat_state import Heat
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
@@ -98,6 +101,8 @@ SPECS: Final = (
     SubStateSpec("agency", AgencyState, AgencyState()),  # PL-M5b: the agency
     SubStateSpec("enforcement", Enforcement, Enforcement()),  # PL-M5b: cases, informants
     SubStateSpec("rivals", Rivals, Rivals()),  # PL-M7a: rival organisations, news, history
+    SubStateSpec("events", EventsState, EVENTS_EMPTY),  # PL-M8: events, storylines, queue
+    SubStateSpec("event_notes", EventNotes, EventNotes()),  # PL-M8: text requests, memory
 )
 
 REGISTRY: Final = SubStateRegistry(SPECS).freeze()
