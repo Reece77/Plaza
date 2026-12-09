@@ -184,9 +184,9 @@ def load_state(session: Session) -> CoreState:
     state = state.with_sub(load_heat(session))  # PL-M5a
     state = state.with_sub(load_agency(session)).with_sub(load_enforcement(session))  # PL-M5b
     state = state.with_sub(load_rivals(session))  # PL-M7a
+    state = state.with_sub(load_conflict(session))  # PL-M7b
     events, notes = load_events(session)  # PL-M8
     return state.with_sub(events).with_sub(notes)
-    return state.with_sub(load_conflict(session))  # PL-M7b
 
 
 def ledger_balances(session: Session) -> Balances:
