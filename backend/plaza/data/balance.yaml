@@ -742,10 +742,10 @@ rivals:
   news_kept: 60 # World news items kept
 events: # the event director, its caps and the text kinds (PL-M8; spec 16; TST formulas.md 16); every number a balance-tuned fiction and a placeholder until PL-M10 (A)
   enabled: true # false skips the events phase (the equivalence check with main)
-  count_weights: [0.30, 0.45, 0.20, 0.05] # probability of 0, 1, 2, 3 drawn events a month (about 11 a year, plus outcomes and storyline steps)
+  count_weights: [0.30, 0.45, 0.20, 0.05] # probability of 0, 1, 2, 3 drawn events a month, when that many triggers hold (read: about 5 a year for a passive player, 9 for an active one)
   max_slots: 3 # drawn events a month at most
   category_repeat_factor: 0.5 # weight multiplier for a category used last month
-  template_cooldown_turns: 12 # months before the same template may be drawn again
+  template_cooldown_turns: 4 # months before the same template may be drawn again (12 left about 3 events a year: PL-M8 decisions made)
   person_cooldown_turns: 4 # months before an event may name the same member again
   rival_cooldown_turns: 6 # months before an event may name the same rival again
   plaza_cooldown_turns: 3 # months before an event may name the same plaza again
