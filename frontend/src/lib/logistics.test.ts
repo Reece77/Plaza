@@ -60,6 +60,7 @@ describe('nav', () => {
       'rivals', // PL-M7a, appended after Agency
       'news',
       'history',
+      'inbox', // PL-M8, appended after History
     ]);
   });
 });

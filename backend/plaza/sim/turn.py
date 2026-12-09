@@ -28,6 +28,7 @@ from plaza.sim.council import CouncilKpis, council_month
 from plaza.sim.data_models import GameData
 from plaza.sim.decisions import Decisions
 from plaza.sim.errors import GameOverError
+from plaza.sim.events_month import answers_phase, events_phase
 from plaza.sim.fronts import BooksKpis
 from plaza.sim.heat import BAND_HEAT, HeatKpis, heat_informant_drift, heat_month, mark_sitdowns
 from plaza.sim.imports import imports_month
@@ -206,8 +207,14 @@ def council(ctx: TurnContext) -> TurnContext:
 
 
 def events(ctx: TurnContext) -> TurnContext:
-    """11. The event director (PL-M8)."""
-    return ctx
+    """11. The event director (PL-M8; `plaza.sim.events_month`): due storyline endings, next
+    month's events from Plaza's triggers (stream `events`), each with its template's words."""
+    return events_phase(ctx)
+
+
+def answers(ctx: TurnContext) -> TurnContext:
+    """1b. Last month's open events resolve to their first choice (PL-M8)."""
+    return answers_phase(ctx)
 
 
 def snapshot(ctx: TurnContext) -> TurnContext:
@@ -240,6 +247,7 @@ PHASES: Final[tuple[tuple[str, str, Phase], ...]] = (
 # (slot, phase, function, after).
 EXTRA_PHASES: Final[tuple[tuple[str, str, Phase, tuple[str, ...]], ...]] = (
     ("world", "territory", territory, ("people",)),  # PL-M3a (Reece's decision 5)
+    ("decisions", "answers", answers, ("world_and_policy_shocks",)),  # PL-M8
     ("progress", "conflict", conflict, ("rivals",)),  # PL-M7b
     ("progress", "imports", imports, ("conflict",)),  # PL-M7c: bills before inputs
 )

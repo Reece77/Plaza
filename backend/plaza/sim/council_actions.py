@@ -103,6 +103,7 @@ HOLDER_KINDS: Final = frozenset(
         "check",
         "make_offer",
         "withdraw_offer",
+        "answer_event",  # PL-M8: a deposed player still answers events
     }
 )
 OWN_PLAZA_KINDS: Final = frozenset({"set_tax_level", "set_plaza_spending"})

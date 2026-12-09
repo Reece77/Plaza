@@ -1,11 +1,11 @@
-"""Schema v14 (PL-M7c): imports (imports_meta, producer, import_consignment, import_result).
+"""Schema v15 (PL-M7c): imports (imports_meta, producer, import_consignment, import_result).
 
 A save made before this revision is brought forward without a draw: it gains no rows, so its
 imports sub-state reads as not started, and its first imports phase draws the producers with
 New game's draws. The revision reads no data file.
 
-Revision ID: 0014_imports
-Revises: 0013_conflict
+Revision ID: 0015_imports
+Revises: 0014_events
 Create Date: 2026-12-09
 """
 
@@ -14,8 +14,8 @@ from __future__ import annotations
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0014_imports"
-down_revision = "0013_conflict"
+revision = "0015_imports"
+down_revision = "0014_events"
 branch_labels = None
 depends_on = None
 

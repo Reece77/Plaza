@@ -1,0 +1,25 @@
+# Heat and agency events (PL-M8; spec 13). Outcomes and warnings only: what is coming, never how
+# to avoid it (ADR PL-0008; PL-M5b's rule). Every choice A is the cautious answer.
+templates:
+  - id: heat_warning
+    category: enforcement
+    trigger: heat_warning
+    severities: [minor, major]
+    weight: 1.0
+    title: "The agency's attention on {item} is rising"
+    body: "People who follow such things say the agency is looking harder at {item} this year. No case is known yet."
+    choices:
+      - { key: A, label: "Keep to routine", do_nothing: true }
+      - { key: B, label: "Scale back for a season", effects: [{ type: cash, target: organisation, share: -0.4 }, { type: heat, target: organisation, share: -0.5 }] }
+  - id: leader_captured
+    category: enforcement
+    trigger: leader_captured
+    severities: [critical]
+    weight: 1.0
+    title: "{person} is in custody"
+    body: "The agency has taken {person} into custody. The organisation is leaderless in practice until a court rules or the council names a successor."
+    storyline: { key: succession, step: 1, title: "After {person}'s arrest", next_after_turns: 3, next_template: succession_progress, summary: "{person} was taken into custody and the council must steady the organisation." }
+    choices:
+      - { key: A, label: "Let the council steady things", effects: [{ type: confidence, target: organisation, share: 0.3 }] }
+      - { key: B, label: "Retain counsel for {person}", effects: [{ type: cash, target: organisation, share: -0.6 }, { type: confidence, target: organisation, share: 0.6 }] }
+      - { key: C, label: "Have every crew keep a low profile", effects: [{ type: heat, target: organisation, share: -0.5 }, { type: morale, target: organisation, share: -0.4 }] }

@@ -49,12 +49,13 @@ PRESS_SOURCES: Final = (
 )
 ENFORCEMENT_SOURCE: Final = "enforcement"  # PL-M5b: heat added by an enforcement action
 RELIEF_SOURCES: Final = ("concealment", "corruption")  # PL-M11, PL-M16 (question 13)
+EVENTS_SOURCE: Final = "events"  # PL-M8: heat an answer to an event adds or lifts
 
 SOURCES: Final[dict[Level, tuple[str, ...]]] = {
     "site": (*SITE_SOURCES, ENFORCEMENT_SOURCE, *RELIEF_SOURCES),
     "route": (*ROUTE_SOURCES, ENFORCEMENT_SOURCE, *RELIEF_SOURCES),
-    "person": (*PERSON_SOURCES, ENFORCEMENT_SOURCE, *RELIEF_SOURCES),
-    "press": PRESS_SOURCES,
+    "person": (*PERSON_SOURCES, ENFORCEMENT_SOURCE, *RELIEF_SOURCES, EVENTS_SOURCE),
+    "press": (*PRESS_SOURCES, EVENTS_SOURCE),
 }
 
 

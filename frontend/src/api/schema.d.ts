@@ -855,6 +855,123 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{slug}/inbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Inbox
+         * @description This month's events with their responses, and last month's log lines.
+         */
+        get: operations["getInbox"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/events/{event_id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer Event
+         * @description Answer an open event with one of its choices, at once (TST ADR-0014).
+         */
+        post: operations["answerEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/texts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Texts
+         * @description The written texts, newest first; `kind` narrows them.
+         */
+        get: operations["getTexts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/texts/{text_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Text */
+        get: operations["getText"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/storylines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Storylines
+         * @description Every storyline, running ones first, then newest first.
+         */
+        get: operations["getStorylines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/history/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Event History
+         * @description A year's events (with the answers taken) and texts; the latest year by default.
+         */
+        get: operations["getEventHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saves/{slug}/wars": {
         parameters: {
             query?: never;
@@ -1187,6 +1304,17 @@ export interface components {
         AlliancesOut: {
             /** Alliances */
             alliances: components["schemas"]["AllianceOut"][];
+        };
+        /** AnswerIn */
+        AnswerIn: {
+            /** Choice */
+            choice: string;
+        };
+        /** AnswerOut */
+        AnswerOut: {
+            event: components["schemas"]["GameEventOut"];
+            /** Messages */
+            messages: string[];
         };
         /** AnswerTruceIn */
         AnswerTruceIn: {
@@ -1829,6 +1957,19 @@ export interface components {
             code: string;
             /** Message */
             message: string;
+            /** Event Id */
+            event_id?: number | null;
+        };
+        /** EventChoiceOut */
+        EventChoiceOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Effects */
+            effects: string[];
+            /** Do Nothing */
+            do_nothing: boolean;
         };
         /** EventOut */
         EventOut: {
@@ -2047,6 +2188,41 @@ export interface components {
             /** Plaza Ids */
             plaza_ids: number[];
         };
+        /** GameEventOut */
+        GameEventOut: {
+            /** Id */
+            id: number;
+            /** Turn */
+            turn: number;
+            /** Date Label */
+            date_label: string;
+            /** Category */
+            category: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "minor" | "major" | "critical";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "open" | "answered" | "auto";
+            /** Title */
+            title: string;
+            /** Body */
+            body: string;
+            /** Choices */
+            choices: components["schemas"]["EventChoiceOut"][];
+            /** Chosen */
+            chosen: string | null;
+            /** Chosen Label */
+            chosen_label: string | null;
+            /** Storyline Id */
+            storyline_id: number | null;
+            /** Source */
+            source: string;
+        };
         /** GraphEdgeOut */
         GraphEdgeOut: {
             /** Source */
@@ -2121,6 +2297,17 @@ export interface components {
             label: string;
             /** Pct */
             pct: number;
+        };
+        /** HistoryEventsOut */
+        HistoryEventsOut: {
+            /** Year */
+            year: number;
+            /** Years */
+            years: number[];
+            /** Events */
+            events: components["schemas"]["GameEventOut"][];
+            /** Texts */
+            texts: components["schemas"]["TextOut"][];
         };
         /** HistoryListOut */
         HistoryListOut: {
@@ -2255,6 +2442,21 @@ export interface components {
             lots_arrived: number;
             /** Paid Cents */
             paid_cents: number;
+        };
+        /** InboxOut */
+        InboxOut: {
+            /** Turn */
+            turn: number;
+            /** Date Label */
+            date_label: string;
+            /** Critical Event Id */
+            critical_event_id: number | null;
+            /** Unread */
+            unread: number;
+            /** Events */
+            events: components["schemas"]["GameEventOut"][];
+            /** Lines */
+            lines: components["schemas"]["LogLineOut"][];
         };
         /** LandedCostOut */
         LandedCostOut: {
@@ -2416,6 +2618,15 @@ export interface components {
              * @enum {string}
              */
             method: "payment" | "sitdown";
+        };
+        /** LogLineOut */
+        LogLineOut: {
+            /** Id */
+            id: number;
+            /** Kind */
+            kind: string;
+            /** Text */
+            text: string;
         };
         /** MakeOfferIn */
         MakeOfferIn: {
@@ -4152,6 +4363,42 @@ export interface components {
              * @enum {string}
              */
             status: "active" | "campaign_complete" | "game_over";
+            /** Critical Event Id */
+            critical_event_id?: number | null;
+            /**
+             * Inbox Unread
+             * @default 0
+             */
+            inbox_unread?: number;
+        };
+        /** StorylineOut */
+        StorylineOut: {
+            /** Id */
+            id: number;
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+            /** Summary */
+            summary: string;
+            /** Step */
+            step: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "ended";
+            /** Started Label */
+            started_label: string;
+            /** Ended Label */
+            ended_label: string | null;
+            /** Events */
+            events: number[];
+        };
+        /** StorylinesOut */
+        StorylinesOut: {
+            /** Storylines */
+            storylines: components["schemas"]["StorylineOut"][];
         };
         /** StrengthOut */
         StrengthOut: {
@@ -4283,6 +4530,28 @@ export interface components {
             label: string;
             /** Band */
             band: string;
+        };
+        /** TextOut */
+        TextOut: {
+            /** Id */
+            id: number;
+            /** Kind */
+            kind: string;
+            /** Turn */
+            turn: number;
+            /** Date Label */
+            date_label: string;
+            /** Title */
+            title: string;
+            /** Body */
+            body: string;
+            /** Source */
+            source: string;
+        };
+        /** TextsOut */
+        TextsOut: {
+            /** Texts */
+            texts: components["schemas"]["TextOut"][];
         };
         /** TierOut */
         TierOut: {
@@ -7075,6 +7344,364 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HistoryListOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getInbox: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answerEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnswerOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getTexts: {
+        parameters: {
+            query?: {
+                kind?: ("field_report" | "council_minutes" | "tip" | "year_end_report") | null;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextsOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getText: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                text_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getStorylines: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorylinesOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getEventHistory: {
+        parameters: {
+            query?: {
+                year?: number | null;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEventsOut"];
                 };
             };
             /** @description Bad Request */

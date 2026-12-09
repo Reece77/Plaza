@@ -86,7 +86,7 @@ def named_by_stage(data: GameData, seed: int, months: int = MONTHS) -> dict[int,
     return dict(out)
 
 
-def readings(seeds: range = range(1, 11)) -> dict[int, tuple[float, int]]:
+def readings(seeds: range = range(1, 11), events: bool = False) -> dict[int, tuple[float, int]]:
     """Each stage's mean named shipments a month over the seeds, with its month count.
 
     PL-M5b (Reece, 2026-12-05): measured with the agency disabled (`agency.enabled: false`,
@@ -94,10 +94,15 @@ def readings(seeds: range = range(1, 11)) -> dict[int, tuple[float, int]]:
     survival under enforcement, and the agency raids its sites.
 
     PL-M7a (Reece, 2026-12-08): measured with rivals disabled too (`rivals.enabled: false`,
-    the same switch), for the same reason; rivals' effect on named shipments is PL-M10's."""
-    from tests.support import agency_disabled, rivals_disabled
+    the same switch), for the same reason; rivals' effect on named shipments is PL-M10's.
+
+    PL-M8 (Reece, 2026-12-09, question 7): measured with events disabled too
+    (`events.enabled: false`); `events=True` reads it with events on (PL-M10's input)."""
+    from tests.support import agency_disabled, events_disabled, rivals_disabled
 
     data = rivals_disabled(agency_disabled(game_data()))
+    if not events:
+        data = events_disabled(data)
     pooled: dict[int, list[int]] = defaultdict(list)
     for seed in seeds:
         for stage_no, counts in named_by_stage(data, seed).items():
@@ -106,5 +111,5 @@ def readings(seeds: range = range(1, 11)) -> dict[int, tuple[float, int]]:
 
 
 if __name__ == "__main__":
-    for stage_no, (mean, n) in readings().items():
+    for stage_no, (mean, n) in readings(events="--events-on" in sys.argv).items():
         sys.stdout.write(f"stage {stage_no}: {mean:.2f} named a month over {n} months\n")

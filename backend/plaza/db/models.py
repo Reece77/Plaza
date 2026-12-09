@@ -1003,6 +1003,80 @@ class RivalHistoryRow(Base):
     alliances: Mapped[int] = mapped_column(Integer)
 
 
+# --- PL-M8: events (schema v14) --------------------------------------------------------------
+
+
+class EventsMetaRow(Base):
+    __tablename__ = "events_meta"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    next_event_id: Mapped[int] = mapped_column(Integer)
+    next_storyline_id: Mapped[int] = mapped_column(Integer)
+    next_queued_id: Mapped[int] = mapped_column(Integer)
+    next_modifier_id: Mapped[int] = mapped_column(Integer)
+
+
+class EventRow(Base):
+    """One event, its words, choices and answer, as sim-core's canonical encoding (SC-0003)."""
+
+    __tablename__ = "event"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    turn: Mapped[int] = mapped_column(Integer, index=True)
+    status: Mapped[str] = mapped_column(String(10))
+    record_json: Mapped[str] = mapped_column(Text)
+
+
+class EventStorylineRow(Base):
+    __tablename__ = "event_storyline"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    status: Mapped[str] = mapped_column(String(10))
+    record_json: Mapped[str] = mapped_column(Text)
+
+
+class EventQueuedRow(Base):
+    __tablename__ = "event_queued"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    done: Mapped[bool] = mapped_column(Boolean)
+    record_json: Mapped[str] = mapped_column(Text)
+
+
+class EventNotesRow(Base):
+    """Plaza's `event_notes` sub-state: text requests and the triggers' memory."""
+
+    __tablename__ = "event_notes"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    record_json: Mapped[str] = mapped_column(Text)
+
+
+class EventTextRow(Base):
+    """A written text (field report, council minutes, informant tip, year-end report): not game
+    state; written by the event service after the turn commits, keyed by its request's id."""
+
+    __tablename__ = "event_text"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    kind: Mapped[str] = mapped_column(String(20), index=True)
+    turn: Mapped[int] = mapped_column(Integer, index=True)
+    title: Mapped[str] = mapped_column(String(200))
+    body: Mapped[str] = mapped_column(Text)
+    source: Mapped[str] = mapped_column(String(10))
+
+
+class LlmCallRow(Base):
+    """One adapter call (TST ADR-0005 section 6): never the key, never a hidden value."""
+
+    __tablename__ = "llm_call"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    turn: Mapped[int] = mapped_column(Integer, index=True)
+    purpose: Mapped[str] = mapped_column(String(40))
+    model: Mapped[str] = mapped_column(String(60))
+    prompt_hash: Mapped[str] = mapped_column(String(64))
+    input_tokens: Mapped[int] = mapped_column(Integer)
+    output_tokens: Mapped[int] = mapped_column(Integer)
+    cost_cents: Mapped[float] = mapped_column(Float)  # real-world spend, not game money
+    latency_ms: Mapped[int] = mapped_column(Integer)
+    outcome: Mapped[str] = mapped_column(String(12))
+    reason: Mapped[str] = mapped_column(Text)  # a rejection's rule, or ""
+
+
 class ConflictMetaRow(Base):  # PL-M7b
     """The conflict sub-state's counters, betrayals, truces and pending truce offers."""
 

@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 from collections.abc import Iterable
 
+from simcore.events.models import EventsState
 from simcore.interfaces import Snapshot
 from simcore.kernel.ledger import DEFAULT_CURRENCY, LedgerEntry
 from simcore.kernel.log import LogItem
@@ -21,6 +22,7 @@ from plaza.db.agency_io import load_agency, load_enforcement, write_agency
 from plaza.db.books_io import load_books, write_books
 from plaza.db.conflict_io import load_conflict, write_conflict
 from plaza.db.council_io import load_council, write_council
+from plaza.db.events_io import load_events, write_events
 from plaza.db.heat_io import load_heat, write_heat
 from plaza.db.imports_io import load_imports, write_imports
 from plaza.db.logistics_io import load_logistics, write_logistics
@@ -44,6 +46,7 @@ from plaza.sim.books import CLEAN
 from plaza.sim.books_state import Books
 from plaza.sim.conflict_state import Conflict
 from plaza.sim.council_state import Council
+from plaza.sim.events_state import EventNotes
 from plaza.sim.heat_state import Heat
 from plaza.sim.imports_state import Imports
 from plaza.sim.logistics_state import Logistics
@@ -118,6 +121,7 @@ def write_people(session: Session, state: CoreState) -> None:
     write_heat(session, state.sub(Heat))  # PL-M5a: changed rows only
     write_agency(session, state.sub(AgencyState), state.sub(Enforcement))  # PL-M5b
     write_rivals(session, state.sub(Rivals))  # PL-M7a: changed rows only
+    write_events(session, state.sub(EventsState), state.sub(EventNotes))  # PL-M8
     write_conflict(session, state.sub(Conflict))  # PL-M7b: changed rows only
     write_imports(session, state.sub(Imports))  # PL-M7c: changed rows only
 
@@ -184,7 +188,9 @@ def load_state(session: Session) -> CoreState:
     state = state.with_sub(load_agency(session)).with_sub(load_enforcement(session))  # PL-M5b
     state = state.with_sub(load_rivals(session))  # PL-M7a
     state = state.with_sub(load_conflict(session))  # PL-M7b
-    return state.with_sub(load_imports(session))  # PL-M7c
+    state = state.with_sub(load_imports(session))  # PL-M7c
+    events, notes = load_events(session)  # PL-M8
+    return state.with_sub(events).with_sub(notes)
 
 
 def ledger_balances(session: Session) -> Balances:

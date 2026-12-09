@@ -13,7 +13,7 @@ Golden snapshots and the state cache are regenerated only with a line here sayin
     - Monthly offers and `buy_import` on an inbound lane to a port or crossing, with the toll paid to the plaza's holder.
     - Arrived lots are paid a month later, each bill whole or not at all, oldest first. Lateness raises the producer's price, and three late months stop its offers.
     - Lots delivered to a crossing wait there as import stock for the next route.
-  - **Persistence and API:** schema v14 (`0014_imports`); `GET /imports`, landed-cost Explain, `buy_import`; `/supply-chain` marks cocaine imported.
+  - **Persistence and API:** schema v15 (`0015_imports`, after `0014_events`); `GET /imports`, landed-cost Explain, `buy_import`; `/supply-chain` marks cocaine imported.
   - **Front end:** the import node and producers panel on Supply chain, import stock on Sites, imports on Shipments; e2e `m7c.spec.ts`.
   - **Calibration:** `tests/imports_reference.py`. Cocaine is the largest line over 2006–2009 on seeds 1-10, 10/10. Fentanyl's revenue over heroin's rises from 2013 to 2014–2016 on 8 of the 9 seeds 1-10 that open fentanyl. Reece replaced the original heroin-share target (Decisions made 9 and 10).
 - **Golden snapshots (seeds 1-3) and the state cache re-recorded.** The new `imports` sub-state joins the state. From month 0, rivals trade cocaine and heroin, and the agency carries five independent priority levels. Every game changes.
@@ -26,6 +26,16 @@ Golden snapshots and the state cache are regenerated only with a line here sayin
   - The supply and API tests cover five products.
   - `test_turn_order` lists `progress.imports`.
   - Practice saves try new seeds first: `pt-heat` (8, 10, 5, 1) and `pt-council` (21, 22, 2, 9). Seed 2, the PL-M7b pin, no longer reaches the council scene.
+
+## PL-M8 (events and the LLM)
+
+- **Events, storylines, texts and the validator** on sim-core v0.5.0, unchanged:
+  - **Data:** the `events` balance section, `plaza/data/events/` (five categories, every template's first choice the cautious one), `storylines.yaml`, `texts.yaml`, the accounts `D5970_event_costs` and `D4300_event_income`. Every value is a placeholder tagged A; `template_cooldown_turns` 12 to 4 after the readings.
+  - **State and phases:** the `events` and `event_notes` sub-states; `decisions.answers` (open events resolve to their first choice) and the `report.events` director on core row 6 `events`. A critical event (capture, crew split, removal vote) blocks Continue.
+  - **Storylines:** investigation, informant suspicion, succession and a rival's rise, each ending in an offline template the engine chooses from state.
+  - **LLM:** the event service writes words after the turn commits, with the template adapter by default; the validator (PL-0008) and the red-team fixtures; prompts carry shown values only; the budget meter records every call.
+  - **Persistence, API and front end:** schema v14 (`0014_events`, after `0013_conflict`); the Inbox, answer, texts, storylines and events-history endpoints; Continue answers 409 while a critical event waits; CLI `inbox`, `answer` and `advance --auto-events`; the Inbox screen, the critical banner, History's Events and Reports tabs, the Overview's inbox card; the navigation scrolls; new e2e spec `m8.spec.ts`.
+- **Golden snapshots (seeds 1-3) and the state cache re-recorded** because events now run every month. The equivalence check passed first: with `events.enabled: false`, seeds 1-3 at months 0, 11, 59 and 119 give the same sub-states (all but `events` and `event_notes`) and balances as `main` at `89b30f6`.
 
 ## PL-M7b (conflict)
 

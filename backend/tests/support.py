@@ -231,3 +231,16 @@ def conflict_disabled(data: GameData) -> GameData:
     sections = dict(data._set._sections)
     sections["balance"] = balance
     return GameData(DataSet(sections))  # type: ignore[arg-type]
+
+
+def events_disabled(data: GameData) -> GameData:
+    """The game's data with `events.enabled: false` (PL-M8's equivalence switch: no event is
+    drawn or answered, so earlier milestones' calibration targets read as on `main`; Reece's
+    decision on PL-M8 question 7)."""
+    from simcore.data import DataSet
+
+    events = data.balance.events.model_copy(update={"enabled": False})
+    balance = data.balance.model_copy(update={"events": events})
+    sections = dict(data._set._sections)
+    sections["balance"] = balance
+    return GameData(DataSet(sections))  # type: ignore[arg-type]

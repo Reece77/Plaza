@@ -156,13 +156,13 @@ def test_a_save_from_before_the_council_is_brought_forward(save_dir: Path, data:
 
 
 def test_a_save_from_before_imports_is_brought_forward(save_dir: Path, data: GameData) -> None:
-    """PL-M7c's 0014: a save made at schema v13 loads with no producers and imports not yet
+    """PL-M7c's 0015: a save made at schema v14 loads with no producers and imports not yet
     started; its next month generates the producers, with their first offers, and plays on."""
     from plaza.sim.imports_state import Imports
 
     path = make_save(save_dir, data)
     saves.run_turn(path, data)
-    MIGRATOR.downgrade(path, "0013_conflict")
+    MIGRATOR.downgrade(path, "0014_events")
     MIGRATOR.forget(path)
     MIGRATOR.ensure_current(path)
     state, _ = saves.read_state(path)

@@ -1,4 +1,4 @@
-"""Headless commands: new-game, advance, inspect, saves (adapted from Partner Track's CLI)."""
+"""Headless commands: new-game, advance, inbox, answer, inspect, saves (after PT's CLI)."""
 
 from __future__ import annotations
 
@@ -6,19 +6,27 @@ from collections import Counter
 from typing import Any
 
 import typer
+from simcore.events.effects import critical_open
+from simcore.events.models import EventsState
 from simcore.kernel.calendar import format_turn
 from simcore.kernel.ledger import LedgerBalances, account_balance
 from simcore.kernel.money import format_money
 from simcore.state import CoreState
 
 from plaza import loader
+from plaza.api.events_routes import inbox_events
 from plaza.config import get_settings
 from plaza.db import saves
+from plaza.events.service import Meter, write_month
+from plaza.llm.kinds import adapter as llm_adapter
+from plaza.llm.kinds import llm_settings
 from plaza.sim.agency_views import agency_view, discovered_cases
 from plaza.sim.books import cash
 from plaza.sim.books_views import books_view
 from plaza.sim.council_views import council_view
 from plaza.sim.data_models import GameData
+from plaza.sim.events_actions import AnswerEvent
+from plaza.sim.events_describe import choice_lines
 from plaza.sim.heat_views import heat_screen
 from plaza.sim.imports_views import imports_view
 from plaza.sim.logistics import CASH_AWAY
@@ -63,14 +71,31 @@ def new_game_cmd(
 
 
 @app.command()
-def advance(save: str = typer.Option(...), turns: int = typer.Option(1, min=1)) -> None:
-    path = saves.open_save(get_settings().resolved_save_dir(), save)
+def advance(
+    save: str = typer.Option(...),
+    turns: int = typer.Option(1, min=1),
+    auto_events: bool = typer.Option(
+        False, help="Answer a critical event with its first choice instead of stopping"
+    ),
+) -> None:
+    folder = get_settings().resolved_save_dir()
+    path = saves.open_save(folder, save)
+    data = loader.game_data()
     played = 0
     for _ in range(turns):
         state, _ = saves.read_state(path)
         if not is_active(state):
             break
-        saves.run_turn(path, loader.game_data())
+        waiting = critical_open(state.sub(EventsState), PLAYER_ORG_ID)  # PL-M8
+        if waiting and not auto_events:
+            e = waiting[0]
+            typer.echo(f"Stopped: answer event {e.id} first: {e.title}")
+            for c in e.choices:
+                typer.echo(f"  {c.key}. {c.label}")
+            typer.echo("  (plaza answer --save ... --event ID --choice KEY, or --auto-events)")
+            break
+        saves.run_turn(path, data)
+        write_month(path, data, llm_adapter(), Meter(llm_settings(folder), folder))  # PL-M8
         played += 1
     state, _ = saves.read_state(path)
     shown = state.turn - 1 if not is_active(state) else state.turn
@@ -78,6 +103,37 @@ def advance(save: str = typer.Option(...), turns: int = typer.Option(1, min=1)) 
         f"{save}: {played} turn(s) played; {format_turn(shown, state.meta.start_ym)}"
         f" ({state.meta.status})"
     )
+
+
+@app.command()
+def inbox(save: str = typer.Option(...)) -> None:
+    """PL-M8: this month's events and their responses."""
+    path = saves.open_save(get_settings().resolved_save_dir(), save)
+    state, _ = saves.read_state(path)
+    data = loader.game_data()
+    events = inbox_events(state)
+    typer.echo(f"Inbox, {format_turn(state.turn, state.meta.start_ym)}: {len(events)} event(s)")
+    for e in events:
+        typer.echo(f"[{e.id}] {e.severity} ({e.status}): {e.title}")
+        typer.echo(f"    {e.body}")
+        for c in e.choices:
+            mark = " *" if e.chosen == c.key else ""
+            lines = "; ".join(choice_lines(state, data, e, c))
+            typer.echo(f"    {c.key}. {c.label}{mark}: {lines}")
+
+
+@app.command()
+def answer(
+    save: str = typer.Option(...),
+    event: int = typer.Option(..., help="The event's id (plaza inbox)"),
+    choice: str = typer.Option(..., help="The choice's key: A, B or C"),
+) -> None:
+    """PL-M8: answer an open event at once."""
+    path = saves.open_save(get_settings().resolved_save_dir(), save)
+    out = saves.run_action(path, loader.game_data(), AnswerEvent(event, choice.upper()))
+    done = out.state.sub(EventsState).event(event)
+    label = "" if done is None or done.chosen is None else done.choice(done.chosen)
+    typer.echo(f"Answered event {event}: {getattr(label, 'label', choice)}")
 
 
 @app.command()

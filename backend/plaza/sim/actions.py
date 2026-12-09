@@ -58,6 +58,9 @@ from plaza.sim.enforcement_actions import ENFORCEMENT_ACTION_TYPES, EnforcementA
 from plaza.sim.enforcement_actions import REGISTRY as ENFORCEMENT_ACTIONS
 from plaza.sim.enforcement_actions import apply_action as apply_enforcement_action
 from plaza.sim.errors import GameOverError
+from plaza.sim.events_actions import EVENTS_ACTION_TYPES, EventsAction
+from plaza.sim.events_actions import REGISTRY as EVENTS_ACTIONS
+from plaza.sim.events_actions import apply_action as apply_events_action
 from plaza.sim.imports_actions import IMPORTS_ACTION_TYPES, ImportsAction
 from plaza.sim.imports_actions import REGISTRY as IMPORTS_ACTIONS
 from plaza.sim.imports_actions import apply_action as apply_imports_action
@@ -169,6 +172,7 @@ type Action = (
     | LogisticsAction  # PL-M3c
     | CouncilAction  # PL-M6
     | EnforcementAction  # PL-M5b
+    | EventsAction  # PL-M8
     | ConflictAction  # PL-M7b
     | ImportsAction  # PL-M7c
 )
@@ -190,6 +194,7 @@ ACTION_KINDS: Final = (
     *LOGISTICS_ACTIONS.kinds,  # PL-M3c
     *COUNCIL_ACTIONS.kinds,  # PL-M6
     *ENFORCEMENT_ACTIONS.kinds,  # PL-M5b
+    *EVENTS_ACTIONS.kinds,  # PL-M8
     *CONFLICT_ACTIONS.kinds,  # PL-M7b
     *IMPORTS_ACTIONS.kinds,  # PL-M7c
 )
@@ -278,6 +283,9 @@ def _apply(
         return ActionResult(routed, entries, items)
     if isinstance(action, IMPORTS_ACTION_TYPES):  # PL-M7c: buying an imported product
         changed, entries, items = apply_imports_action(state, action, data, rng, dirty_cash)
+        return ActionResult(changed, entries, items)
+    if isinstance(action, EVENTS_ACTION_TYPES):  # PL-M8: an answer to an event
+        changed, entries, items = apply_events_action(state, action, data, rng, dirty_cash)
         return ActionResult(changed, entries, items)
     if isinstance(action, CONFLICT_ACTION_TYPES):  # PL-M7b: wars and alliances
         changed, items = apply_conflict_action(state, action, data, rng, seq)

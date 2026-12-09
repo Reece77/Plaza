@@ -231,6 +231,22 @@ export function OverviewScreen() {
             Investigations
           </Anchor>
         </Card>
+        <Card withBorder miw={200} data-testid="overview-inbox">
+          <Text c="dimmed" size="sm">
+            Inbox
+          </Text>
+          <Text size="lg" fw={600} data-testid="overview-inbox-unread">
+            {g.inbox_unread ?? 0} to answer
+          </Text>
+          {g.critical_event_id != null && (
+            <Text size="xs" c="red" data-testid="overview-critical">
+              A critical event waits: Continue is refused until it is answered
+            </Text>
+          )}
+          <Anchor component={Link} to={`/game/${slug}/inbox`} size="xs">
+            Inbox
+          </Anchor>
+        </Card>
         <WarsCard slug={slug} wars={wars.data?.wars ?? []} />
       </Group>
       {heatOpen && (
@@ -245,7 +261,7 @@ export function OverviewScreen() {
         <Button
           onClick={() => advance.mutate()}
           loading={advance.isPending}
-          disabled={ended}
+          disabled={ended || g.critical_event_id != null}
           data-testid="overview-continue"
         >
           {ended ? 'Campaign complete' : 'Continue'}

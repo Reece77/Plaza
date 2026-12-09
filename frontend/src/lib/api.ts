@@ -70,6 +70,7 @@ export function useAdvance(slug: string) {
       for (const key of ['rivals', 'rival', 'news', 'history']) {
         void client.invalidateQueries({ queryKey: [key, slug] }); // PL-M7a
       }
+      invalidateEvents(client, slug); // PL-M8
       for (const key of ['wars', 'war', 'war-explain', 'alliances']) {
         void client.invalidateQueries({ queryKey: [key, slug] }); // PL-M7b
       }
@@ -844,6 +845,50 @@ export const useHistory = (slug: string) =>
       unwrap(await api.GET('/api/saves/{slug}/history', { params: { path: { slug } } })),
   });
 
+// PL-M8: the Inbox, answers, texts, storylines and History's events (words and described
+// choices from the API; nothing computed here).
+export type InboxData = Schemas['InboxOut'];
+export type GameEventItem = Schemas['GameEventOut'];
+export type EventChoiceItem = Schemas['EventChoiceOut'];
+export type TextItem = Schemas['TextOut'];
+export type StorylineItem = Schemas['StorylineOut'];
+export type TextKindName = 'field_report' | 'council_minutes' | 'tip' | 'year_end_report';
+
+export function invalidateEvents(client: ReturnType<typeof useQueryClient>, slug: string) {
+  for (const key of ['inbox', 'texts', 'storylines', 'event-history']) {
+    void client.invalidateQueries({ queryKey: [key, slug] });
+  }
+  void client.invalidateQueries({ queryKey: ['llm'] }); // the meter
+}
+
+export const useInbox = (slug: string) =>
+  useQuery({
+    queryKey: ['inbox', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/inbox', { params: { path: { slug } } })),
+  });
+
+export function useAnswerEvent(slug: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ eventId, choice }: { eventId: number; choice: string }) =>
+      unwrap(
+        await api.POST('/api/saves/{slug}/events/{event_id}/answer', {
+          params: { path: { slug, event_id: eventId } },
+          body: { choice },
+        }),
+      ),
+    onSettled: () => {
+      invalidateEvents(client, slug);
+      invalidateCouncil(client, slug);
+      invalidateBooks(client, slug);
+      for (const key of ['state', 'people', 'organisation', 'explain', 'map', 'rivals']) {
+        void client.invalidateQueries({ queryKey: [key, slug] });
+      }
+    },
+  });
+}
+
 // PL-M7b: wars and alliances. A rival's side is an estimate; the player's is exact.
 export type War = Schemas['WarOut'];
 export type WarFront = Schemas['WarFrontOut'];
@@ -981,3 +1026,32 @@ export function useImportsAction(slug: string) {
     },
   });
 }
+
+export const useTexts = (slug: string, kind: TextKindName | null) =>
+  useQuery({
+    queryKey: ['texts', slug, kind],
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/api/saves/{slug}/texts', {
+          params: { path: { slug }, query: { kind: kind ?? undefined } },
+        }),
+      ),
+  });
+
+export const useStorylines = (slug: string) =>
+  useQuery({
+    queryKey: ['storylines', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/storylines', { params: { path: { slug } } })),
+  });
+
+export const useEventHistory = (slug: string, year: number | null) =>
+  useQuery({
+    queryKey: ['event-history', slug, year],
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/api/saves/{slug}/history/events', {
+          params: { path: { slug }, query: { year: year ?? undefined } },
+        }),
+      ),
+  });
