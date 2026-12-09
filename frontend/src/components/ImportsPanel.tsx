@@ -8,6 +8,7 @@ import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
 import { formatMoney } from '../core/lib/format';
 import {
+  type ImportResult,
   type ImportStock,
   type ImportInTransit,
   useImports,
@@ -342,6 +343,55 @@ export function ImportStockCard({ slug }: { slug: string }) {
         label="Imports in transit"
         rowTestId="import-transit-row"
         empty="Nothing in transit."
+      />
+    </Stack>
+  );
+}
+
+const resultHelper = createColumnHelper<GameTableFeatures, ImportResult>();
+
+/** The Shipments screen's imports: deliveries in transit and resolved, from `/imports`. */
+export function ImportShipmentsCard({ slug }: { slug: string }) {
+  const imports = useImports(slug);
+  const columns = useMemo(
+    () =>
+      resultHelper.columns([
+        resultHelper.accessor('resolved_label', { header: 'Month' }),
+        resultHelper.accessor('producer', { header: 'Producer' }),
+        resultHelper.accessor('lane', { header: 'Lane' }),
+        resultHelper.accessor('plaza', { header: 'To' }),
+        resultHelper.accessor('lots', {
+          header: 'Lots',
+          cell: ({ getValue }) => <span className="tst-num">{getValue()}</span>,
+        }),
+        resultHelper.accessor('arrived_lots', {
+          header: 'Arrived',
+          cell: ({ getValue }) => <span className="tst-num">{getValue()}</span>,
+        }),
+        resultHelper.accessor('outcome', { header: 'Outcome' }),
+      ]),
+    [],
+  );
+  const table = useTable({
+    features: gameTableFeatures,
+    columns,
+    data: imports.data?.results ?? [],
+    getRowId: (r) => String(r.id),
+  });
+  if (!imports.data?.enabled) return null;
+  return (
+    <Stack gap="xs" data-testid="import-shipments">
+      <Text fw={600}>Imports: {imports.data.product_name}</Text>
+      <Text size="sm">
+        In transit:{' '}
+        <b className="tst-num">{imports.data.in_transit.reduce((n, c) => n + c.lots, 0)} lots</b> in{' '}
+        {imports.data.in_transit.length} deliveries
+      </Text>
+      <DataTable
+        table={table}
+        label="Imports resolved"
+        rowTestId="import-result-row"
+        empty="No import has arrived yet."
       />
     </Stack>
   );

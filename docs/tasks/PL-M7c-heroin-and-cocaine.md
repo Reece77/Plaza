@@ -163,7 +163,7 @@ All fourteen defaults accepted, with two clarifications:
    - The toll on an import is posted in the import phase of the month it departs, to the plaza's holder (a rival is credited as on routes).
    - Lots delivered to a producing-region plaza (Mazatlán) join PL-M3c's home stock; lots delivered to a crossing wait there as import stock (question 9) and are loaded first by any open route passing the plaza, with haul, tolls and risk only from that plaza on (`route_terms(..., start=)`).
    - Rivals' cocaine costs them `flows.cost_bp` of the market price, like their other products; they do not buy from the player's producers.
-   - `GET /imports` serves the producers panel (record, offer, lanes, money owed, import stock and transit) and `/supply-chain` marks cocaine `supply: imported`, rather than embedding producers in the supply chain; the brief's `GET .../imports/offers` is folded into `GET .../imports`.
+   - `GET /imports` serves the producers panel (record, offer, lanes, money owed, import stock and transit) and `/supply-chain` marks cocaine `supply: imported`, rather than embedding producers in the supply chain; the brief's `GET .../imports/offers` is folded into `GET .../imports`, which also feeds the Sites screen's import stock and the Shipments screen's imports (in transit and resolved), so `/sites` and `/shipments` are unchanged.
    - Row 41 `producer` is recorded here and in `tests/unit/test_streams.py`; ADR PL-0009's table is a design-pack file and is listed as a follow-up for Reece.
    - The calibration reference (`tests/imports_reference.py`) runs with the agency disabled, as PL-M3c's and PL-M7a's references do: the targets are about revenue by product, and raids on sites would measure the agency instead.
 

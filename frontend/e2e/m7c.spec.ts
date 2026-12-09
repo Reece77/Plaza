@@ -4,7 +4,8 @@ import { expect, test } from '@playwright/test';
 // plant input, and cocaine's import node; the import node opens the producers panel, where a
 // producer's offer is taken to a lane and a delivery plaza, its landed cost Explained (a range
 // for losses, never the producer's reliability) and bought behind a confirm; the Sites screen
-// lists the import in transit; Continue resolves it; the Markets screen lists both products.
+// lists the import in transit; Continue resolves it and Shipments lists it; the Markets screen
+// lists both products.
 
 test('imports: the chain, producers, landed cost, a purchase, Sites and Markets', async ({
   page,
@@ -71,6 +72,11 @@ test('imports: the chain, producers, landed cost, a purchase, Sites and Markets'
   expect((await played).ok()).toBe(true);
   await expect(page.getByTestId('date')).toHaveText('Feb 2006');
   await expect(page.getByTestId('import-transit-row')).toHaveCount(0);
+
+  // Shipments: the resolved import, arrived or lost.
+  await page.getByRole('link', { name: 'Shipments', exact: true }).click();
+  await expect(page.getByTestId('import-shipments')).toBeVisible();
+  await expect(page.getByTestId('import-result-row')).toHaveCount(1);
 
   // Markets: both new products are listed.
   await page.getByRole('link', { name: 'Markets', exact: true }).click();

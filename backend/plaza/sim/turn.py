@@ -241,7 +241,7 @@ PHASES: Final[tuple[tuple[str, str, Phase], ...]] = (
 EXTRA_PHASES: Final[tuple[tuple[str, str, Phase, tuple[str, ...]], ...]] = (
     ("world", "territory", territory, ("people",)),  # PL-M3a (Reece's decision 5)
     ("progress", "conflict", conflict, ("rivals",)),  # PL-M7b
-    ("operations", "imports", imports, ("production",)),  # PL-M7c
+    ("progress", "imports", imports, ("conflict",)),  # PL-M7c: bills before inputs
 )
 
 

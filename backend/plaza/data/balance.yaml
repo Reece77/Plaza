@@ -812,7 +812,7 @@ imports: # an imported product bought from off-map producers (PL-M7c; brief ques
     quality_bp: [4000, 8000] # the offered lots' quality (uniform)
     price_noise_bp: [9500, 10500] # the month's price against the producer's factor (uniform)
   payment:
-    due_months: 2 # arrived lots are paid for this many months after they arrive
+    due_months: 1 # arrived lots are paid for this many months after they arrive
     late_price_bp: 500 # each late month adds this to the producer's price factor
     late_decay_bp: 1000 # the late step loses 10% a month it is not added to
     refuse_late_months: 3 # this many late months in a row and the producer refuses until paid

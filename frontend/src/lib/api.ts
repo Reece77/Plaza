@@ -936,6 +936,7 @@ export type Producer = Schemas['ProducerOut'];
 export type ImportLane = Schemas['LaneOut'];
 export type ImportStock = Schemas['ImportStockOut'];
 export type ImportInTransit = Schemas['ImportOut'];
+export type ImportResult = Schemas['ImportResultOut'];
 export type LandedCost = Schemas['LandedCostOut'];
 export type ImportsActionBody = Schemas['BuyImportIn'];
 

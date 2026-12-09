@@ -7,11 +7,14 @@ PL-M3c's logistics reference player (`tests.logistics_reference`), which also:
   among those its lots can move on from (Mazatlán, whose lots join the home stock, or a
   crossing one of its open routes passes), when the dirty cash at home covers the toll and the
   money already owed (the lots are paid for from their own sales, after they arrive);
-- stops hiring while what it owes producers and a reserve for the next bill exceed its dirty
-  cash (payroll would otherwise take what the producers are owed);
+- runs cash home on every open route (PL-M3c's reference keeps two routes cargo-only, which
+  leaves cocaine's takings away from home, where the producers cannot be paid from them);
+- hires no one while it owes its members pay, while a producer's bill is overdue, or while
+  saving for a lab that is due;
 - from January 2007 runs a heroin small lab in its home plaza (held, in the producing region),
-  worked by a crew of two;
-- from January 2013 runs a fentanyl small lab in its home plaza, worked by a crew of two.
+  worked by a crew of two, trying each month until it can pay the setup;
+- from January 2013 runs a fentanyl small lab in its home plaza, worked by a crew of two, on
+  the same terms.
 
 For each seed it records each product's market revenue by year (1 = 2006), from the markets'
 monthly records. The targets (Decisions made): cocaine is the largest revenue line over
@@ -30,10 +33,12 @@ from simcore.turn import TurnResult
 
 from plaza.loader import game_data
 from plaza.sim.books import cash
+from plaza.sim.books_state import Books
 from plaza.sim.data_models import GameData
 from plaza.sim.imports import lane_terms
 from plaza.sim.imports_actions import BuyImport
 from plaza.sim.imports_state import Imports
+from plaza.sim.logistics_actions import SetRouteCash
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.org_actions import CreateUnit, MoveMember
@@ -46,7 +51,6 @@ from tests.logistics_reference import HOME, TARGET, ReferenceGame
 HEROIN_TURN = 12  # tunable-exempt: January 2007
 FENTANYL_TURN = 84  # tunable-exempt: January 2013
 YEARS = 11  # tunable-exempt: 2006-2016
-RESERVE_CENTS = 5_000_000  # tunable-exempt: dirty cash kept for the next producer bill
 MONTHS_PER_YEAR = 12  # tunable-exempt: the calendar
 PRODUCTS = ("cannabis", "methamphetamine", "fentanyl", "heroin", "cocaine")
 
@@ -54,7 +58,10 @@ PRODUCTS = ("cannabis", "methamphetamine", "fentanyl", "heroin", "cocaine")
 class ImportsGame(ReferenceGame):
     """The logistics reference player with imports and the two new labs."""
 
-    rule = "owed"  # buy when dirty cash covers: "toll", "owed" (toll and money owed), "bill"
+    def __init__(self, data: GameData, seed: int) -> None:
+        super().__init__(data, seed)
+        for route in self.state.sub(Logistics).routes:  # cash runs on every open route
+            self.state = self._try(self.state, SetRouteCash(route.route_id, True))
 
     def _lab(self, state: CoreState, product: str, family: str, name: str) -> CoreState:
         supply = state.sub(Supply)
@@ -98,12 +105,7 @@ class ImportsGame(ReferenceGame):
                     choices.append((terms.toll_bp, terms.transit_months, lane.key, plaza.id))
             for toll_bp, _months, lane_key, plaza_id in sorted(choices):
                 toll = offer.lots * product.ref_price_cents * toll_bp // 10_000
-                need = toll
-                if self.rule in ("owed", "bill"):
-                    need += owed
-                if self.rule == "bill":
-                    need += offer.price_cents * offer.lots
-                if need > dirty:
+                if toll + owed > dirty:
                     continue
                 bought = self._try(state, BuyImport(offer.producer_id, lane_key, plaza_id))
                 if bought is not state:
@@ -111,18 +113,26 @@ class ImportsGame(ReferenceGame):
         return state
 
     def _hold_hiring(self, state: CoreState) -> None:
-        """Stop hiring while the money owed to producers and a reserve for the next bill exceed
-        the dirty cash at home: payroll would otherwise take what the producers are owed."""
-        dirty, _clean = cash(self.balances, PLAYER_ORG_ID)
-        owed = sum(p.cents for p in state.sub(Imports).payables)
+        """No new hires while pay is owed, a producer's bill is overdue or a lab that is due is
+        not yet open:
+        payroll would take the cash for them (PL-M3c's reference hires toward its headcount
+        whatever its cash)."""
+        overdue = any(p.due_turn < state.turn for p in state.sub(Imports).payables)
+        made = {s.product for s in state.sub(Supply).sites}
+        saving = (state.turn >= HEROIN_TURN and "heroin" not in made) or (
+            state.turn >= FENTANYL_TURN and "fentanyl" not in made
+        )
+        unpaid = state.sub(Books).pay_owed_cents > 0  # members' pay missed and still owed
         headcount = len(state.sub(Members).active_ids(PLAYER_ORG_ID))
-        self.target = TARGET if owed + RESERVE_CENTS <= dirty else min(TARGET, headcount)
+        self.target = min(TARGET, headcount) if overdue or saving or unpaid else TARGET
 
     def month(self) -> TurnResult:
         self._hold_hiring(self.state)
-        if self.state.turn == HEROIN_TURN:
+        # each lab from its month, tried again each month until the dirty cash covers its setup
+        made = {s.product for s in self.state.sub(Supply).sites}
+        if self.state.turn >= HEROIN_TURN and "heroin" not in made:
             self.state = self._lab(self.state, "heroin", "sierra_opium_era", "Heroin lab")
-        if self.state.turn == FENTANYL_TURN:
+        if self.state.turn >= FENTANYL_TURN and "fentanyl" not in made:
             self.state = self._lab(self.state, "fentanyl", "synthetic_opioid_era", "Fentanyl lab")
         self.state = self._buy(self.state)
         return super().month()
@@ -161,12 +171,13 @@ def revenue_by_year(
 
 
 def reference_data() -> GameData:
-    """Measured with the agency disabled (`agency.enabled: false`), as PL-M3c's and PL-M7a's
-    references are: these targets calibrate revenue by product, and the agency raids the sites.
-    Rivals trade and share demand as in play."""
-    from tests.support import agency_disabled
+    """Measured with the agency and conflict disabled (`agency.enabled`, `conflict.enabled`:
+    false), as PL-M3c's and PL-M7a's references run without the agency and PL-M4's books play
+    without wars: these targets calibrate revenue by product, and raids or a war that takes the
+    home plaza would measure those systems instead. Rivals trade and share demand as in play."""
+    from tests.support import agency_disabled, conflict_disabled
 
-    return agency_disabled(game_data())
+    return conflict_disabled(agency_disabled(game_data()))
 
 
 def main(seeds: range = range(1, 11)) -> None:
