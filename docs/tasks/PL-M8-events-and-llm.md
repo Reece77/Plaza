@@ -1,6 +1,6 @@
 # PL-M8: Events and the LLM (brief)
 
-Dec 9, 2026 · drafted by the PL-M8 session from Reece's instructions of 2026-12-09; **awaiting Reece's approval**
+Dec 9, 2026 · drafted by the PL-M8 session from Reece's instructions of 2026-12-09; **approved by Reece on 2026-12-09: every default accepted except question 7 (changed), with two additions (below)**
 
 **Goal:** the month starts to talk back. An **event director** on sim-core's `simcore.events` picks, each month, a few **events** from what is actually happening in the organisation: a member talking of leaving, a rising star, a suspected informant, a contested plaza, a loyal one, a supply shortage, a raid, a named shipment's result, an audit, a theft, the agency's warning or its next stage, a capture, a council challenger, a crew split, a rival's poaching offer or tip-off. Each event is an outcome with two or three **responses** whose effects land through Plaza's `EffectRegistry`, capped by severity. **Slots, cooldowns, severity caps and the critical gap** keep the inbox readable; a **critical** event pauses the turn: Continue is refused until it is answered (TST's interruption rules). Four **storylines** run across months (an investigation closing in, an informant suspicion, a succession, a rival's rise), each ending in an offline template. Every event, and four **text kinds** (field reports, council minutes, informant tips and the year-end report each January), is written by `simcore_llm` with the **template adapter as the default**; Claude is used only when the player chooses it in Settings, within the live budget meter. Prompts carry only shown values. A **validator** carries ADR PL-0008 into every draft and falls back to the template on any breach, proven by a red-team fixture set. The **Inbox** shows events with their responses, **History** keeps them, and the year-end report lands each January.
 
@@ -45,7 +45,7 @@ Every template, prompt, fixture, test name and screen string is under the guard.
 
 ## Size (question 1)
 
-Fourteen sub-tasks, under the guide of about 15, so **one milestone, tag `pl-m8-done`**. Sub-task 14 waits for PL-M7b and PL-M7c to merge; sub-tasks 1-13 do not depend on them. If either is still open when 1-13 are green, I report and you choose between waiting and a split (PL-M8 merged without 14, then **PL-M8b** with tag `pl-m8b-done`).
+Fourteen sub-tasks, under the guide of about 15, so **one milestone, tag `pl-m8-done`**. Sub-task 14 waits for PL-M7b and PL-M7c to merge; sub-tasks 1-13 do not depend on them. If either is still open when 1-13 are green, PL-M8 merges without it and sub-task 14 becomes `docs/tasks/PL-M8b-war-and-product-events.md` (Reece's addition 1).
 
 ## Sub-tasks (commit after each)
 
@@ -99,6 +99,8 @@ Fourteen sub-tasks, under the guide of about 15, so **one milestone, tag `pl-m8-
    | `cash` | organisation | money: a balanced dirty-book entry outside `apply` (`D5970_event_costs` or `D4300_event_income` against `D1000_cash`) | 50, 150, 400 bp of the cash base |
    | `member_leaves` | person | new, valueless, not minor: PL-M1b's `lose_member(..., "deserted")` | — |
    | `follow_up` | — | sim-core's | — |
+
+   **The first choice** (Reece's addition 2): every template's choice A is the cautious one: no `cash` cost, no `heat`, `press` or `relation` loss, no `member_leaves`, no negative `plaza_control`; a test checks every template.
 
    Content effect rules (`ContentRules.effect_rule`): `member_leaves` never targets the leader or a member in custody; no effect targets a rival's hidden values; a refused effect is skipped. Every applied effect is logged with its event id, so Explain and History can name the source ("events: +3 heat after the Nogales seizure"). Out-of-range values are clamped by the caps and again by each type's `validate`.
 
@@ -154,7 +156,7 @@ Fourteen sub-tasks, under the guide of about 15, so **one milestone, tag `pl-m8-
    - **Reference players** (`tests/events_reference.py`, run as a module, output to a file): PL-M5b's *cautious* and *aggressive*, seeds 1-10, 10 years, reporting events per year by category and severity, critical events per year, storylines opened and how each ended, texts per kind, and the months any cap bound.
    - **Within caps** (tests): no month brings more than `max_slots` drawn events; no two critical events fall within `critical_gap_turns`; cooldowns hold; at most `max_storylines` active. Readings recorded in Decisions made (question 13).
    - Unit tests: data and catalog; each trigger; each effect's handler, clamp and refusal; the director's slots, caps and pause; each storyline's every ending; each text kind's fallback; the service's retry and fallback; the budget meter. Seeded tests: same seed and answers, same events; the director's draws do not move any other stream. Hypothesis (360 months, random answers): every entry balances; morale, heat, press, control, loyalty, confidence and relation stay in range; no event is about a member who has left; no prompt carries a hidden value.
-   - **Earlier guards** run with events on (question 7).
+   - **Earlier guards** are measured with events off (Reece's decision on question 7) and read again with events on, both recorded.
    - **Turn time:** `make check-timing` alone, year 30 under 500 ms a month with the template adapter, the event service's writing included.
    - **Golden seeds 1-3 and the state cache** re-recorded once, after the equivalence check: with `events.enabled: false`, seeds 1-3 for 120 months give the same sub-states and balances as `main`.
 
@@ -203,6 +205,13 @@ Start a game and continue a few months: events arrive in the Inbox with two or t
 - **PL-M7b and PL-M7c run at the same time.** Shared files (`turn.py`, `balance.yaml`, `accounts.yaml`, the action dispatcher, the API router list, the navigation, `terms.yaml`) take appended lines only. Integration edits in merged lanes' files (CLAUDE.md §11, TST rule 8 by analogy): PL-M2's morale nudges, PL-M5a's heat and press sources, PL-M6's confidence terms, PL-M7a's relations. Their own keys are not retuned.
 - The events phase reads state after the council phase and writes only the events sub-state, effects' targets and its entries; it never reads the ledger beyond the closing balances the snapshot already reads.
 - Placeholder numbers are recorded with their values in Decisions made; tuning beyond this brief's caps is PL-M10's.
+
+## Reece's decisions (2026-12-09)
+
+- **Question 7, changed.** Every earlier milestone's calibration target is measured with `events.enabled: false`, as for rivals in PL-M7a decision 18, so those targets stay unchanged and attributable. Each is also read with events on and recorded in Decisions made as PL-M10's input. Only the `events` section's keys are tuned.
+- **Every other default accepted**, including question 2 (the four critical events), 5 (triggers read only shown values, the informant reveal excepted), 13 (readings and slot caps; PL-M10 sets a band) and 14 (stay on sim-core v0.5.0; v0.6.0's exact draws are a separate milestone).
+- **Addition 1 (sub-task 14).** If PL-M7b or PL-M7c has not merged when sub-tasks 1-13 pass, do not wait: merge PL-M8 with `pl-m8-done` and write sub-task 14 as `docs/tasks/PL-M8b-war-and-product-events.md` for a follow-up session.
+- **Addition 2 (the first choice).** An unanswered event resolves to its first choice, so every template's first choice is the cautious, lowest-cost response: no spending, no escalation, no new exposure. A test checks it for every template.
 
 ## Decisions made
 
