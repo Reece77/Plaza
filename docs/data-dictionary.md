@@ -1073,3 +1073,36 @@ Alembic's own table: the save's schema revision.
 | latency_ms | integer | Call time |
 | outcome | string | `ok`, `rejected`, `error`, `template` or `budget` |
 | reason | text | Why a draft was rejected, or empty |
+
+## Schema v15 (migration 0015, PL-M7d): cut and quality
+
+A save made before v15 has no rows here: every cut reads as none, every reputation starts at `market_quality.reputation.start_bp` when first needed, and harm reads as 0. Reputation and harm values are hidden (SC-0008): the API serves bands, trends and 5% shares only.
+
+### quality_meta (PL-M7d)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Always 1 (one row) |
+| started | boolean | The sub-state has been started |
+| record_json | text | The player's cut levels (`cuts`: market id, product, level; none is not stored), the harm part of each opioid's agency level (`agency_parts`) and the dated level changes (`level_changes`: turn, product, change, part after) |
+
+### quality_brand (PL-M7d)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| owner_id, market_id, product | integer, integer, string; key | The organisation (1 the player, 100+ a rival), the market and the product |
+| record_json | text | sim-core's canonical `Brand`: reputation 0-10,000, last month's value and the year's moving mean (hidden), the last turn |
+
+### quality_sale (PL-M7d)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| market_id, product | integer, string; key | The market-product |
+| record_json | text | The last month's `SaleMonth`: the player's level, lots taken from stock, lots sold, quality delivered and sold, the price before reputation, the reputation's price and demand factors, the month's demand, and each rival's level, lots sold and quality (hidden) |
+
+### quality_harm (PL-M7d)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| market_id | integer, key | The market |
+| record_json | text | sim-core's canonical `Harm`: the index 0-10,000 by source (`organisation`, `rivals`) with this month's rise, last month's value and the year's mean (hidden), the last turn |
