@@ -3,16 +3,20 @@
 // stop on the graph: the arrow keys move within and across its three columns, Home and End
 // to the first and last node. The panel shows the selected node's values and, for an input,
 // its suppliers with their delivery record (reliability is never shown: it is hidden).
+// PL-M7c: a plant input sits with the precursors; an imported product's "Imports" node opens
+// the producers panel (record, offer, lane and plaza, landed cost, Buy).
 import { Badge, Card, Group, Stack, Text, Title } from '@mantine/core';
 import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo, useState, type KeyboardEvent } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
+import { ImportsPanel } from '../components/ImportsPanel';
 import { LoadError, Loading } from '../core/components/ScreenState';
 import { formatMoney } from '../core/lib/format';
 import { useSupplyChain, type SupplyChain } from '../lib/api';
 import {
   COLUMN_X,
+  IMPORT_PREFIX,
   ROW_PX,
   TOP_PX,
   layoutGraph,
@@ -29,8 +33,10 @@ const WIDTH = COLUMN_X[2] + NODE_W + 20;
 const COLUMN_TITLES = ['Inputs', 'Process families', 'Products'];
 const KIND_COLOUR: Readonly<Record<string, string>> = {
   precursor: 'var(--tst-warn)',
+  plant_input: 'var(--tst-warn)',
   category: 'var(--tst-muted)',
   family: 'var(--tst-accent)',
+  import: 'var(--tst-accent)',
   product: 'var(--tst-good)',
 };
 const pct = (bp: number | null | undefined) => (bp == null ? '—' : `${Math.round(bp / 100)}%`);
@@ -77,7 +83,24 @@ function Suppliers({ suppliers }: { suppliers: Supplier[] }) {
   return <DataTable table={table} label="Suppliers" rowTestId="supplier-row" />;
 }
 
-function Panel({ chain, nodeKey }: { chain: SupplyChain; nodeKey: string }) {
+const INPUT_LABEL: Readonly<Record<string, string>> = {
+  precursor: 'Precursor',
+  plant_input: 'Plant input',
+  category: 'Reagent category',
+};
+
+function Panel({ slug, chain, nodeKey }: { slug: string; chain: SupplyChain; nodeKey: string }) {
+  if (nodeKey.startsWith(IMPORT_PREFIX)) {
+    const imported = chain.products.find((p) => p.key === nodeKey.slice(IMPORT_PREFIX.length));
+    return (
+      <Stack gap={4}>
+        <Text fw={600} size="lg" data-testid="chain-node-name">
+          Imports: {imported?.name}
+        </Text>
+        <ImportsPanel slug={slug} />
+      </Stack>
+    );
+  }
   const product = chain.products.find((p) => p.key === nodeKey);
   const family = chain.families.find((f) => f.key === nodeKey);
   const input = chain.nodes.find((n) => n.key === nodeKey);
@@ -95,6 +118,7 @@ function Panel({ chain, nodeKey }: { chain: SupplyChain; nodeKey: string }) {
         <Row label="Margin" value={product.margin_band} />
         <Row label="Bulk (1-5)" value={String(product.bulk)} />
         <Row label="Heat (1-5)" value={String(product.heat)} />
+        <Row label="Supply" value={product.supply === 'imported' ? 'Imported' : 'Produced'} />
         <Row label="Requires" value={product.requires.map(name).join(', ') || 'Nothing'} />
       </Stack>
     );
@@ -121,8 +145,8 @@ function Panel({ chain, nodeKey }: { chain: SupplyChain; nodeKey: string }) {
         <Text fw={600} size="lg" data-testid="chain-node-name">
           {input.name}
         </Text>
-        <Badge variant="light" color={input.node_kind === 'precursor' ? 'yellow' : 'gray'}>
-          {input.node_kind === 'precursor' ? 'Precursor' : 'Reagent category'}
+        <Badge variant="light" color={input.node_kind === 'category' ? 'gray' : 'yellow'}>
+          {INPUT_LABEL[input.node_kind]}
         </Badge>
         {input.control_list && (
           <Text size="xs" c="dimmed" data-testid="chain-control-list">
@@ -131,7 +155,7 @@ function Panel({ chain, nodeKey }: { chain: SupplyChain; nodeKey: string }) {
         )}
         <Row label="Source region" value={input.source_region} />
         <Row label="Cost a unit" value={formatMoney(input.cost_cents)} />
-        {input.node_kind === 'precursor' && (
+        {input.node_kind !== 'category' && (
           <Row label="Scheduling risk" value={pct(input.scheduling_risk_bp)} />
         )}
         <Row label="Tracking (1-5)" value={String(input.tracking)} />
@@ -243,9 +267,9 @@ export function SupplyChainScreen() {
             })}
           </svg>
         </Card>
-        <Stack gap="md" w={360}>
+        <Stack gap="md" w={current.startsWith(IMPORT_PREFIX) ? 640 : 360}>
           <Card withBorder data-testid="chain-panel">
-            <Panel chain={chain.data} nodeKey={current} />
+            <Panel slug={slug} chain={chain.data} nodeKey={current} />
           </Card>
           <Card withBorder>
             <Text size="xs" c="dimmed">

@@ -156,6 +156,17 @@ All fourteen defaults accepted, with two clarifications:
 
 5. **Finding for PL-M10: `main` has drifted.** Before any PL-M7c change, `main`'s aggressive investigation target reads 6/10 on seeds 1-10 (at 75e9fab, PL-M7a merged), against 10/10 at PL-M5b's merge. Over seeds 1-40 at 89b30f6 it reads 22/40, and the site-or-leader target 14/40. On seeds 1-10 the site-or-leader target reads 6/10 at 75e9fab and 4/10 at 89b30f6, after PL-M7b.
 
+6. **Engineering decisions (imports).**
+   - Producers, offers, imports in transit, money owed and import stock live in their own sub-state, `Imports` (`plaza/sim/imports_state.py`), persisted in migration 0014; the import phase runs in the operations slot after production, so departures, arrivals and settlement happen before routes load and markets sell.
+   - Lane ids start at 101, so no lane id can equal a route id; lanes are listed in `routes.yaml` under `import_lanes`. A consignment's id comes from PL-M3c's shipment counter.
+   - An inbound lane's seizure odds read the organisation's heat (`seizure_rates(..., heat_bp=...)`) and are never interdicted: the agency's interdiction targets the player's own routes.
+   - The toll on an import is posted in the import phase of the month it departs, to the plaza's holder (a rival is credited as on routes).
+   - Lots delivered to a producing-region plaza (Mazatlán) join PL-M3c's home stock; lots delivered to a crossing wait there as import stock (question 9) and are loaded first by any open route passing the plaza, with haul, tolls and risk only from that plaza on (`route_terms(..., start=)`).
+   - Rivals' cocaine costs them `flows.cost_bp` of the market price, like their other products; they do not buy from the player's producers.
+   - `GET /imports` serves the producers panel (record, offer, lanes, money owed, import stock and transit) and `/supply-chain` marks cocaine `supply: imported`, rather than embedding producers in the supply chain; the brief's `GET .../imports/offers` is folded into `GET .../imports`.
+   - Row 41 `producer` is recorded here and in `tests/unit/test_streams.py`; ADR PL-0009's table is a design-pack file and is listed as a follow-up for Reece.
+   - The calibration reference (`tests/imports_reference.py`) runs with the agency disabled, as PL-M3c's and PL-M7a's references do: the targets are about revenue by product, and raids on sites would measure the agency instead.
+
 ## Appendix A: dossier section 6, heroin and cocaine (2006–2016)
 
 For Reece's review and the dossier's Claude doc (question 1). Public macro sources only (PL-0008 §5). Every fact is tagged **S** (sourced), **D** (derived from sourced figures) or **A** (assumed, to verify or tune). No individual is named and nothing operational is recorded. "Checked" says how each S fact was confirmed on 2026-12-09.

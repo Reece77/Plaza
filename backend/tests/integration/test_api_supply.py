@@ -43,7 +43,15 @@ def test_sites_markets_and_explain_through_the_api(save_dir: Path, data: GameDat
     assert client.post("/api/saves", json=NEW).status_code == 200
 
     chain = client.get("/api/saves/sup/supply-chain").json()
-    assert {p["key"] for p in chain["products"]} == {"cannabis", "methamphetamine", "fentanyl"}
+    assert {p["key"] for p in chain["products"]} == {
+        "cannabis",
+        "methamphetamine",
+        "fentanyl",
+        "heroin",
+        "cocaine",
+    }
+    supply = {p["key"]: p["supply"] for p in chain["products"]}
+    assert supply["cocaine"] == "imported" and supply["heroin"] == "produced"
     assert {e["kind"] for e in chain["edges"]} == {"requires", "accepts"}
     precursors = [n for n in chain["nodes"] if n["node_kind"] == "precursor"]
     assert precursors and all(n["control_list"] for n in precursors)

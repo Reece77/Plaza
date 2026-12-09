@@ -33,7 +33,7 @@ TEMPLATES: Final[dict[str, str]] = {
 type Unit = Literal["cents", "bp", "lots", "months", "count"]
 
 
-class OfferOut(BaseModel):
+class ImportOfferOut(BaseModel):
     lots: int
     quality_bp: int
     price_cents: int
@@ -53,7 +53,7 @@ class ProducerOut(BaseModel):
     refuses: bool
     owed_cents: int
     in_transit: bool
-    offer: OfferOut | None
+    offer: ImportOfferOut | None
 
 
 class LanePlazaOut(BaseModel):

@@ -1003,6 +1003,42 @@ Current state. The mapper (`plaza.db.conflict_io`) writes only rows that change.
 | a, b | integer | The two organisations (a < b; the player's is 1) |
 | since_turn | integer | The month it was formed |
 
+## Schema v14 (migration 0014, PL-M7c): imports
+
+Current state. The mapper (`plaza.db.imports_io`) writes only rows that change. Cocaine is imported: producers in the producing countries offer lots each month, the player buys an offer to a port or crossing over an import lane, and pays for the lots that arrive a month after they arrive, from dirty cash at home. Each producer, consignment in transit and resolved consignment is one row holding sim-core's canonical encoding of its record (SC-0003). Hidden values (SC-0008), stored only to rebuild the state and never served: a producer's reliability and price level, and a consignment's drawn outcome until it resolves. The player sees a producer's record (lots bought, delivered and lost, months paid on time and late), its late-payment step on prices, and the landed cost's range. The migration creates the tables empty: a save made at v13 generates its producers when it is next played, from their own stream, with no other draw.
+
+### imports_meta
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Always 1 |
+| started | boolean | True once the producers have been generated |
+| offers_json | text | JSON list of offers: (producer, turn, lots, quality bp, price a lot in cents) |
+| payables_json | text | JSON list of money owed: (producer, consignment, cents, due turn) |
+| stock_json | text | JSON list of import stock waiting at a delivery plaza: (plaza, product, lots, quality bp) |
+| month_json | text | JSON of last month's totals (lots bought, arrived and lost; owed, paid and toll cents) |
+
+### producer
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | The producer's id |
+| record_json | text | The producer's record, sim-core's canonical JSON (includes hidden fields): name, region, late-payment step, lots bought, delivered and lost, months on time and late, the current late run and the month it stopped offering |
+
+### import_consignment
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | The consignment's id (from the shipment counter) |
+| record_json | text | An import in transit, sim-core's canonical JSON (includes the hidden outcome): producer, lane, delivery plaza, product, lots, quality, price, departure and due months, value, toll and its taker |
+
+### import_result
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | The consignment's id |
+| record_json | text | A resolved import, sim-core's canonical JSON: producer, lane, delivery plaza, lots and lots arrived, departure and resolution months, outcome, and whether it was named |
+
 ## alembic_version
 
 Alembic's own table: the save's schema revision.

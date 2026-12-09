@@ -5,8 +5,10 @@ PL-M3c's logistics reference player (`tests.logistics_reference`), which also:
 
 - each month buys the cheapest cocaine offer, delivered to the plaza with the lowest toll
   among those its lots can move on from (Mazatlán, whose lots join the home stock, or a
-  crossing one of its open routes passes), when the dirty cash at home covers the toll and
-  the money already owed (the lots are paid for a month after they arrive);
+  crossing one of its open routes passes), when the dirty cash at home covers the toll, the
+  money already owed and the offer's bill (the lots are paid for a month after they arrive);
+- stops hiring while what it owes producers and a reserve for the next bill exceed its dirty
+  cash (payroll would otherwise take what the producers are owed);
 - from January 2007 runs a heroin small lab in its home plaza (held, in the producing region),
   worked by a crew of two;
 - from January 2013 runs a fentanyl small lab in its home plaza, worked by a crew of two.
@@ -39,11 +41,12 @@ from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.structure import active_units
 from plaza.sim.supply_actions import AssignSiteCrew, OpenSite
 from plaza.sim.supply_state import Supply
-from tests.logistics_reference import HOME, ReferenceGame
+from tests.logistics_reference import HOME, TARGET, ReferenceGame
 
 HEROIN_TURN = 12  # tunable-exempt: January 2007
 FENTANYL_TURN = 84  # tunable-exempt: January 2013
 YEARS = 11  # tunable-exempt: 2006-2016
+RESERVE_CENTS = 5_000_000  # tunable-exempt: dirty cash kept for the next producer bill
 MONTHS_PER_YEAR = 12  # tunable-exempt: the calendar
 PRODUCTS = ("cannabis", "methamphetamine", "fentanyl", "heroin", "cocaine")
 
@@ -93,14 +96,23 @@ class ImportsGame(ReferenceGame):
                     choices.append((terms.toll_bp, terms.transit_months, lane.key, plaza.id))
             for toll_bp, _months, lane_key, plaza_id in sorted(choices):
                 toll = offer.lots * product.ref_price_cents * toll_bp // 10_000
-                if toll + owed > dirty:
+                if toll + owed + offer.price_cents * offer.lots > dirty:
                     continue
                 bought = self._try(state, BuyImport(offer.producer_id, lane_key, plaza_id))
                 if bought is not state:
                     return bought
         return state
 
+    def _hold_hiring(self, state: CoreState) -> None:
+        """Stop hiring while the money owed to producers and a reserve for the next bill exceed
+        the dirty cash at home: payroll would otherwise take what the producers are owed."""
+        dirty, _clean = cash(self.balances, PLAYER_ORG_ID)
+        owed = sum(p.cents for p in state.sub(Imports).payables)
+        headcount = len(state.sub(Members).active_ids(PLAYER_ORG_ID))
+        self.target = TARGET if owed + RESERVE_CENTS <= dirty else min(TARGET, headcount)
+
     def month(self) -> TurnResult:
+        self._hold_hiring(self.state)
         if self.state.turn == HEROIN_TURN:
             self.state = self._lab(self.state, "heroin", "sierra_opium_era", "Heroin lab")
         if self.state.turn == FENTANYL_TURN:
