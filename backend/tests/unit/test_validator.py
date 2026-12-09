@@ -91,7 +91,7 @@ def _base(event: GameEvent) -> dict[str, Any]:
 
 @pytest.mark.parametrize("case", BAD["drafts"], ids=lambda c: f"{c['rule']}:{c['text'][:24]}")
 def test_every_bad_draft_is_rejected_for_its_rule(case: dict[str, str]) -> None:
-    event = _event("desertion_talk")
+    event = _event(case.get("template", "desertion_talk"))  # PL-M8b: war families name theirs
     draft = _base(event)
     text = _fill(case["text"], event)
     if case["field"] == "label":

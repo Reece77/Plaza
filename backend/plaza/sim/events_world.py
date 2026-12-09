@@ -28,6 +28,8 @@ from simcore.state import CoreState
 from plaza.sim.agency import target_name
 from plaza.sim.agency_state import WATCHED, AgencyState, Enforcement
 from plaza.sim.cases import ACTION
+from plaza.sim.conflict_data import BP
+from plaza.sim.conflict_state import Conflict, War
 from plaza.sim.council import name_of, plaza_name
 from plaza.sim.council_state import Council
 from plaza.sim.data_models import GameData
@@ -134,6 +136,12 @@ class PlazaWorld:
         if kind == "supplier":
             supplier = self.state.sub(Supply).supplier(ident)
             return "" if supplier is None else supplier.name
+        if kind == "war":  # PL-M8b
+            war = self.state.sub(Conflict).war(ident)
+            if war is None:
+                return "the war"
+            rival = self.state.sub(Rivals).rival(war.other(PLAYER_ORG_ID))
+            return "the war" if rival is None else f"the war with {rival.name}"
         return target_name(self.state, self.data, kind, ident)
 
     # --- DirectorWorld ------------------------------------------------------------------------
@@ -194,12 +202,14 @@ class PlazaWorld:
                 )
         hits += self._challenger()
         hits += self._rival_news()
+        hits += self._war_news()
         if not hits:
             hits.append(TriggerHit("quiet_month", self._fixed("quiet_month")))
         return hits
 
     def crisis_hits(self) -> list[TriggerHit]:
-        """The fixed order: a capture, then a split, then a removal vote (question 2)."""
+        """The fixed order: a capture, then a split, then a removal vote (question 2), then a
+        rival's war on a held plaza (PL-M8b)."""
         out: list[TriggerHit] = []
         if self._logs("leader_custody"):
             out.append(
@@ -238,6 +248,17 @@ class PlazaWorld:
             )
             out.append(
                 TriggerHit("removal_vote", 1.0, (i.link_id,), project_id=plaza, critical_ok=True)
+            )
+        for war, plaza_id in self._opened_on(held=True):  # PL-M8b: the fourth crisis
+            out.append(
+                TriggerHit(
+                    "war_on_held_plaza",
+                    1.0,
+                    party_id=war.attacker,
+                    project_id=plaza_id,
+                    area=f"war:{war.id}",
+                    critical_ok=True,
+                )
             )
         return out
 
@@ -399,6 +420,125 @@ class PlazaWorld:
             if last is not None and strength_band(bal, rival) > last:
                 hits.append(TriggerHit("rival_rise", self._fixed("rival_rise"), party_id=rival.id))
         return hits
+
+    # --- PL-M8b: wars and alliances -------------------------------------------------------------
+    # On PL-M7b's report lines and the conflict sub-state, shown values only: a war, which plazas
+    # it is fought over and who took them, the player's side's losses and months short of cash
+    # or morale (both on the war page), alliances and betrayals. Only the organisation's own wars.
+
+    def _start_war(self, war_id: int) -> War | None:
+        return None if self.start is None else self.start.sub(Conflict).war(war_id)
+
+    def _opened_on(self, held: bool) -> list[tuple[War, int]]:
+        """(war, plaza) for each plaza a rival's war opened on this month: held plazas, or
+        (held False) claims. Read from the conflict sub-state, not the report: a rival's own
+        war opens in its December council without a report line (`rivals_ai._contest`)."""
+        territory = self.state.sub(Territory)
+        out: list[tuple[War, int]] = []
+        for war in self.state.sub(Conflict).wars_of(PLAYER_ORG_ID):
+            if war.defender != PLAYER_ORG_ID:
+                continue
+            before = self._start_war(war.id)
+            if before is None and self.start is None and war.opened_turn != self.turn:
+                continue
+            earlier = set() if before is None else set(before.plazas)
+            for plaza_id in war.plazas:
+                hold = territory.hold(plaza_id)
+                if plaza_id not in earlier and hold is not None and hold.held == held:
+                    out.append((war, plaza_id))
+        return out
+
+    def _war_news(self) -> list[TriggerHit]:
+        hits = [
+            TriggerHit(
+                "war_opened",
+                self._fixed("war_opened"),
+                party_id=war.attacker,
+                project_id=plaza_id,
+                area=f"war:{war.id}",
+            )
+            for war, plaza_id in self._opened_on(held=False)
+        ]
+        seen: set[int] = set()
+        for i in self._logs("war_plaza_taken"):
+            war = _player_war(self.state, i.link_id)
+            if war is None or war.id in seen:
+                continue
+            seen.add(war.id)
+            before = self._start_war(war.id)
+            earlier = set() if before is None else set(before.taken)
+            for plaza_id, taker in war.taken:
+                if (plaza_id, taker) in earlier:
+                    continue
+                trigger = "war_plaza_won" if taker == PLAYER_ORG_ID else "war_plaza_lost"
+                hits.append(
+                    TriggerHit(
+                        trigger,
+                        self._fixed(trigger),
+                        party_id=war.other(PLAYER_ORG_ID),
+                        project_id=plaza_id,
+                        area=f"war:{war.id}",
+                    )
+                )
+        offers = {o.war_id for o in self.state.sub(Conflict).offers}
+        for i in self._logs("war_truce_offered"):
+            war = _player_war(self.state, i.link_id)
+            if war is not None and war.active and war.id in offers:
+                hits.append(
+                    TriggerHit("truce_offered", self._fixed("truce_offered"), area=f"war:{war.id}")
+                )
+        hits += self._exhaustion()
+        conflict = self.state.sub(Conflict)
+        hits += [
+            TriggerHit(
+                "alliance_formed",
+                self._fixed("alliance_formed"),
+                party_id=a.partner(PLAYER_ORG_ID),
+            )
+            for a in conflict.alliances
+            if a.has(PLAYER_ORG_ID) and a.since_turn == self.turn
+        ]
+        hits += [
+            TriggerHit("alliance_betrayed", self._fixed("alliance_betrayed"), party_id=b.betrayer)
+            for b in conflict.betrayals
+            if b.betrayed == PLAYER_ORG_ID and b.turn == self.turn
+        ]
+        return hits
+
+    def _exhaustion(self) -> list[TriggerHit]:
+        """The player's side fell under PL-M7b's exhaustion line this month (short of cash or
+        morale), or its losses passed `at_least` bp of the members it began the war with."""
+        line = self.data.balance.events.trigger["war_exhaustion"].at_least or 0
+        hits = []
+
+        def over(lost: int, start: int) -> bool:
+            return start > 0 and lost * BP >= line * start
+
+        for war in self.state.sub(Conflict).wars_of(PLAYER_ORG_ID):
+            side = war.side_of(PLAYER_ORG_ID)
+            assert side is not None
+            now = war.totals(side)
+            before = self._start_war(war.id)
+            was = None if before is None else before.totals(side)
+            short = now.exhausted_months >= 1 and (was is None or was.exhausted_months == 0)
+            losses = over(now.members_lost, now.starting_members) and (
+                was is None or not over(was.members_lost, was.starting_members)
+            )
+            if short or losses:
+                hits.append(
+                    TriggerHit(
+                        "war_exhaustion",
+                        self._fixed("war_exhaustion"),
+                        party_id=war.other(PLAYER_ORG_ID),
+                        area=f"war:{war.id}",
+                    )
+                )
+        return hits
+
+
+def _player_war(state: CoreState, war_id: int | None) -> War | None:
+    war = None if war_id is None else state.sub(Conflict).war(war_id)
+    return war if war is not None and war.side_of(PLAYER_ORG_ID) is not None else None
 
 
 def rival_bands(state: CoreState, data: GameData) -> tuple[tuple[int, int], ...]:

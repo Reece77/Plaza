@@ -186,3 +186,13 @@ templates:
     choices:
       - { key: A, label: "Note it", do_nothing: true }
       - { key: B, label: "Take in some of its people", effects: [{ type: cash, target: organisation, share: -0.3 }, { type: morale, target: organisation, share: 0.3 }] }
+  - id: rival_war
+    category: rivals
+    trigger: rival_end
+    severities: [major, critical]
+    weight: 1.0
+    title: "{rival}'s rise has turned to war"
+    body: "{rival}, which had been growing for months, has now gone to war with the organisation. Its rise is no longer only a matter of size."
+    choices:
+      - { key: A, label: "Watch the war's page", do_nothing: true }
+      - { key: B, label: "Rally the holders", effects: [{ type: cash, target: organisation, share: -0.3 }, { type: confidence, target: organisation, share: 0.5 }] }

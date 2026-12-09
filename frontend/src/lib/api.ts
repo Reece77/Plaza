@@ -885,6 +885,9 @@ export function useAnswerEvent(slug: string) {
       for (const key of ['state', 'people', 'organisation', 'explain', 'map', 'rivals']) {
         void client.invalidateQueries({ queryKey: [key, slug] });
       }
+      for (const key of ['wars', 'war', 'war-explain', 'alliances']) {
+        void client.invalidateQueries({ queryKey: [key, slug] }); // PL-M8b: war events
+      }
     },
   });
 }

@@ -8,9 +8,11 @@ event resolves to its first choice at the next Continue, as a headless run does
 For each seed it records events a year (all, and by severity), the most critical events in any
 year, drawn events against `max_slots` (months the cap bound), storylines opened and how each
 ended, texts by kind, and checks the caps: drawn events a month, the critical gap, active
-storylines.
+storylines. PL-M8b adds PL-M7b's two reference players (`tests.rivals_reference`): the
+*warlord*, who opens an all-out war in its third year, and the *passive* player, on whom the
+rivals' wars fall; and a column of the conflict category's templates.
 
-Run `uv run python -m tests.events_reference [years] [seeds] > file` (CLAUDE.md rule 7).
+Run `uv run python -m tests.events_reference [years] [seeds] [players] > file` (CLAUDE.md rule 7).
 """
 
 from __future__ import annotations
@@ -20,6 +22,7 @@ from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from itertools import pairwise
+from typing import Final
 
 from simcore.events.models import EventsState
 from simcore.kernel.errors import SimError
@@ -31,6 +34,7 @@ from plaza.sim.events_state import EventNotes
 from plaza.sim.events_story import PROGRESS
 from tests.agency_reference import AggressiveGame, CautiousGame
 from tests.load import PureGame
+from tests.rivals_reference import PassiveGame, WarlordGame
 
 YEARS = 10  # tunable-exempt: the v1 horizon (2006-2015)
 MONTHS_PER_YEAR = 12  # tunable-exempt: the calendar
@@ -51,6 +55,7 @@ class EventsReading:
     storylines: Counter[str] = field(default_factory=Counter)  # key -> opened
     endings: Counter[str] = field(default_factory=Counter)  # ending template -> count
     texts: Counter[str] = field(default_factory=Counter)
+    conflict: Counter[str] = field(default_factory=Counter)  # PL-M8b: conflict templates shown
 
     @property
     def per_year(self) -> float:
@@ -97,6 +102,7 @@ def play(make: Callable[[GameData, int], PureGame], seed: int, years: int) -> Ev
         mine = [e for e in es.events if e.storyline_id == s.id]
         r.endings[mine[-1].template_id if mine else "(none)"] += 1
     r.texts = Counter(n.kind for n in game.state.sub(EventNotes).texts)
+    r.conflict = Counter(e.template_id for e in shown if e.category == "conflict")
     return r
 
 
@@ -104,13 +110,24 @@ def _counter(c: Counter[str]) -> str:
     return ", ".join(f"{k} {v}" for k, v in sorted(c.items())) or "-"
 
 
-def main(years: int = YEARS, seeds: range = range(1, 11)) -> None:
+PLAYERS: Final = {
+    "cautious": CautiousGame,
+    "aggressive": AggressiveGame,
+    "warlord": WarlordGame,  # PL-M8b
+    "passive": PassiveGame,
+}
+
+
+def main(
+    years: int = YEARS, seeds: range = range(1, 11), players: tuple[str, ...] = tuple(PLAYERS)
+) -> None:
     w = sys.stdout.write
-    for label, make in (("cautious", CautiousGame), ("aggressive", AggressiveGame)):
+    for label in players:
+        make = PLAYERS[label]
         w(f"\n## {label}\n\n")
         cols = (
             "seed", "events/yr", "minor", "major", "critical", "crit max/yr", "cap months",
-            "breaches", "storylines", "endings", "texts", "categories",
+            "breaches", "storylines", "endings", "texts", "categories", "conflict",
         )  # fmt: skip
         w("| " + " | ".join(cols) + " |\n")
         w("|" + " --- |" * len(cols) + "\n")
@@ -122,7 +139,7 @@ def main(years: int = YEARS, seeds: range = range(1, 11)) -> None:
                 f"{r.by_severity['major']} | {r.by_severity['critical']} | "
                 f"{r.critical_max_year} | {r.cap_months} | {breaches} | "
                 f"{_counter(r.storylines)} | {_counter(r.endings)} | {_counter(r.texts)} | "
-                f"{_counter(r.by_category)} |\n"
+                f"{_counter(r.by_category)} | {_counter(r.conflict)} |\n"
             )
             sys.stdout.flush()
 
@@ -130,4 +147,5 @@ def main(years: int = YEARS, seeds: range = range(1, 11)) -> None:
 if __name__ == "__main__":
     args = sys.argv[1:]
     years = int(args[0]) if args else YEARS
-    main(years, range(1, int(args[1]) + 1) if len(args) > 1 else range(1, 11))
+    chosen = tuple(args[2].split(",")) if len(args) > 2 else tuple(PLAYERS)
+    main(years, range(1, int(args[1]) + 1) if len(args) > 1 else range(1, 11), chosen)

@@ -1,0 +1,90 @@
+# Conflict events (PL-M8b part A; spec 12; ADR PL-0010): PL-M7b's wars, truces and alliances as
+# outcomes only. A war is pressure, losses and plazas changing hands in reports, never a scene
+# (ADR PL-0008 section 4). The war is named in words ({item}: "the war with ..."). Choices that
+# change a war call PL-M7b's own actions (accept_truce, decline_truce, escalate_war, calm_war).
+# Every choice A is the cautious answer: no spending, no escalation, no new exposure.
+templates:
+  - id: war_on_held_plaza
+    category: conflict
+    trigger: war_on_held_plaza
+    severities: [critical]
+    weight: 1.0
+    title: "{rival} has gone to war over {plaza}"
+    body: "{rival} has opened a war on {plaza}, which the organisation holds. The holders want to know how far the organisation will go to keep it. The war's page shows the fronts and the cost."
+    choices:
+      - { key: A, label: "Hold {plaza} at pressure", effects: [{ type: calm_war, target: organisation }, { type: confidence, target: organisation, share: 0.3 }] }
+      - { key: B, label: "Answer in force", effects: [{ type: escalate_war, target: organisation }, { type: morale, target: organisation, share: 0.5 }, { type: heat, target: organisation, share: 0.5 }] }
+      - { key: C, label: "Pay to steady {plaza}", effects: [{ type: cash, target: organisation, share: -0.6 }, { type: plaza_control, target: plaza, share: 0.6 }] }
+  - id: war_opened
+    category: conflict
+    trigger: war_opened
+    severities: [minor, major]
+    weight: 1.0
+    title: "{rival} is contesting {plaza}"
+    body: "{rival} has opened a war over {plaza}, where the organisation's claim is not yet complete. The claim cannot complete while the war runs."
+    choices:
+      - { key: A, label: "Keep the claim at pressure", effects: [{ type: calm_war, target: organisation }] }
+      - { key: B, label: "Answer in force", effects: [{ type: escalate_war, target: organisation }, { type: morale, target: organisation, share: 0.4 }, { type: heat, target: organisation, share: 0.4 }] }
+  - id: war_plaza_won
+    category: conflict
+    trigger: war_plaza_won
+    severities: [minor, major]
+    weight: 1.0
+    title: "{plaza} has changed hands"
+    body: "The organisation has taken {plaza} from {rival} in {item}. Control there is thin for now, and the people of {plaza} are waiting to see who stays."
+    choices:
+      - { key: A, label: "Settle {plaza} quietly", effects: [{ type: plaza_loyalty, target: plaza, share: 0.3 }] }
+      - { key: B, label: "Reward the crews", effects: [{ type: cash, target: organisation, share: -0.4 }, { type: morale, target: organisation, share: 0.6 }] }
+      - { key: C, label: "Press on against {rival}", effects: [{ type: escalate_war, target: organisation }, { type: morale, target: organisation, share: 0.4 }, { type: heat, target: organisation, share: 0.4 }] }
+  - id: war_plaza_lost
+    category: conflict
+    trigger: war_plaza_lost
+    severities: [minor, major]
+    weight: 1.0
+    title: "{plaza} is lost"
+    body: "{rival} has taken {plaza} from the organisation in {item}. Its income is gone, and the crews who worked there have fallen back."
+    choices:
+      - { key: A, label: "Regroup", do_nothing: true }
+      - { key: B, label: "Look after the crews who held out", effects: [{ type: cash, target: organisation, share: -0.4 }, { type: morale, target: organisation, share: 0.6 }] }
+      - { key: C, label: "Push to win {plaza} back", effects: [{ type: escalate_war, target: organisation }, { type: morale, target: organisation, share: 0.3 }, { type: heat, target: organisation, share: 0.4 }] }
+  - id: truce_offered
+    category: conflict
+    trigger: truce_offered
+    severities: [minor, major]
+    weight: 1.0
+    title: "A truce is offered in {item}"
+    body: "The other side in {item} has offered a truce. Holdings would stay as they are, and neither side could start a new war on the other for a year."
+    choices:
+      - { key: A, label: "Accept the truce", effects: [{ type: accept_truce, target: organisation }] }
+      - { key: B, label: "Fight on", effects: [{ type: decline_truce, target: organisation }, { type: morale, target: organisation, share: 0.3 }] }
+  - id: war_exhaustion
+    category: conflict
+    trigger: war_exhaustion
+    severities: [minor, major]
+    weight: 1.0
+    title: "{item} is wearing the organisation down"
+    body: "The cost of {item} is telling: the crews are tired, the money is running short, or too many members have been lost. If it goes on, the organisation will have to stop."
+    choices:
+      - { key: A, label: "Scale back to pressure", effects: [{ type: calm_war, target: organisation }] }
+      - { key: B, label: "Find the money to carry on", effects: [{ type: cash, target: organisation, share: -0.5 }, { type: morale, target: organisation, share: 0.5 }] }
+  - id: alliance_formed
+    category: conflict
+    trigger: alliance_formed
+    severities: [minor]
+    weight: 1.0
+    title: "The alliance with {rival} is sealed"
+    body: "{rival} has agreed to stand with the organisation. In any war either side fights, the other will lend part of its strength."
+    choices:
+      - { key: A, label: "Keep it quiet", do_nothing: true }
+      - { key: B, label: "Mark it with {rival}", effects: [{ type: cash, target: organisation, share: -0.3 }, { type: relation, target: rival, share: 0.5 }] }
+  - id: alliance_betrayed
+    category: conflict
+    trigger: alliance_betrayed
+    severities: [minor, major]
+    weight: 1.0
+    title: "{rival} has broken the alliance"
+    body: "{rival} has ended its alliance with the organisation without warning. The holders are asking what else it has planned."
+    choices:
+      - { key: A, label: "Absorb it", do_nothing: true }
+      - { key: B, label: "Cut all dealings with {rival}", effects: [{ type: relation, target: rival, share: -0.5 }, { type: morale, target: organisation, share: 0.3 }] }
+      - { key: C, label: "Reassure the crews", effects: [{ type: cash, target: organisation, share: -0.3 }, { type: morale, target: organisation, share: 0.5 }] }
