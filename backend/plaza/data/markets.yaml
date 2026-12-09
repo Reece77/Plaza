@@ -63,6 +63,43 @@ markets:
           - { year: 2014, index: 180 }  # [D] from the CDC rate [S]
           - { year: 2015, index: 310 }  # [D] from the CDC rate [S]
           - { year: 2016, index: 620 }  # [D] from the CDC rate [S]
+      # PL-M7c: cocaine follows RAND's national series (dossier 6.4, D); it was the largest of
+      # the four markets in 2006 (dossier 1).
+      - product: cocaine
+        base_year: 2006  # [D]
+        base_lots: 2700  # [A] PL-M7c: a month's demand in lots at index 100, a balance-tuned fiction
+        saturation_bp: 6000  # [A] PL-M7c
+        points:
+          - { year: 2006, spend_bn: 58, index: 100 }  # [S] spend, [D] index
+          - { year: 2007, spend_bn: 48, index: 83 }  # [S] spend, [D] index
+          - { year: 2008, spend_bn: 39, index: 67 }  # [S] spend, [D] index
+          - { year: 2009, spend_bn: 35, index: 60 }  # [S] spend, [D] index
+          - { year: 2010, spend_bn: 31, index: 53 }  # [S] spend, [D] index
+          - { year: 2011, spend_bn: 29, index: 50 }  # [S] spend, [D] index
+          - { year: 2012, spend_bn: 27, index: 47 }  # [S] spend, [D] index
+          - { year: 2013, spend_bn: 24, index: 41 }  # [S] spend, [D] index
+          - { year: 2014, spend_bn: 24, index: 41 }  # [S] spend, [D] index
+          - { year: 2015, spend_bn: 24, index: 41 }  # [S] spend, [D] index
+          - { year: 2016, spend_bn: 24, index: 41 }  # [S] spend, [D] index
+      # PL-M7c: heroin follows RAND's national series to 2013, then loses fentanyl's rising
+      # share of opioid deaths over its 2013 level (CDC Data Brief 294: 0, 8%, 16%, 29% for
+      # 2013-2016; dossier 6.3 and 6.4), since RAND could not separate fentanyl from heroin.
+      - product: heroin
+        base_year: 2006  # [D]
+        base_lots: 1200  # [A] PL-M7c
+        saturation_bp: 6000  # [A] PL-M7c
+        points:
+          - { year: 2006, spend_bn: 31, national: 100, index: 100 }  # [S] spend, [D] indexes
+          - { year: 2007, spend_bn: 29, national: 94, index: 94 }  # [S] spend, [D] indexes
+          - { year: 2008, spend_bn: 31, national: 100, index: 100 }  # [S] spend, [D] indexes
+          - { year: 2009, spend_bn: 36, national: 116, index: 116 }  # [S] spend, [D] indexes
+          - { year: 2010, spend_bn: 35, national: 113, index: 113 }  # [S] spend, [D] indexes
+          - { year: 2011, spend_bn: 35, national: 113, index: 113 }  # [S] spend, [D] indexes
+          - { year: 2012, spend_bn: 37, national: 119, index: 119 }  # [S] spend, [D] indexes
+          - { year: 2013, spend_bn: 40, national: 129, index: 129 }  # [S] spend, [D] indexes
+          - { year: 2014, spend_bn: 42, national: 135, index: 125 }  # [S] spend, [D] indexes: x (1 - 0.076)
+          - { year: 2015, spend_bn: 41, national: 132, index: 111 }  # [S] spend, [D] indexes: x (1 - 0.160)
+          - { year: 2016, spend_bn: 43, national: 139, index: 99 }  # [S] spend, [D] indexes: x (1 - 0.288)
     # Each wave adds its own decline to imported cannabis from the year it bites, compounding
     # (dossier 4: about 10-15% a year after each wave; 12.5% is the midpoint). The 2016 wave
     # bites from 2017, after v1's research span, so it shapes no index here.

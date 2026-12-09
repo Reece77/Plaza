@@ -19,6 +19,7 @@ type Zone = Literal["producing_region", "transit_corridor", "consumer_market"]
 type PlazaKind = Literal["district", "crossing", "port", "corridor"]
 type Country = Literal["MX", "US"]
 type ProductKind = Literal["plant_based", "synthetic", "emerging_synthetic"]
+type SupplyKind = Literal["produced", "imported"]  # PL-M7c: imported products have no sites
 type Carries = Literal["product", "cash"]
 type Precision = Literal["day", "month", "year"]
 type ShockKind = Literal["policy", "enforcement", "market", "violence", "health"]
@@ -151,12 +152,23 @@ class Product(_Strict):
     requires: tuple[str, ...]  # reagent category keys (reagent_categories.yaml)
     ref_price_cents: int = Field(gt=0)  # a lot's price at the standard quality tier
     quality_preference_bp: dict[str, int]  # by market key: how far quality moves the price
+    # PL-M7c: an imported product is bought from off-map producers, never made on the map;
+    # `site_kinds` and `zones`, when set, narrow where the product's sites may stand.
+    supply: SupplyKind = "produced"
+    site_kinds: tuple[str, ...] = ()
+    zones: tuple[Zone, ...] = ()
 
     @model_validator(mode="after")
     def _month(self) -> Self:
         if not 1 <= self.unlock_ym[1] <= MONTHS:
             raise ValueError(f"product {self.key}: unlock month must be 1..12")
+        if self.supply == "imported" and (self.requires or self.site_kinds or self.zones):
+            raise ValueError(f"product {self.key}: an imported product has no supply graph")
         return self
+
+    @property
+    def imported(self) -> bool:
+        return self.supply == "imported"
 
 
 class Products(_Strict):

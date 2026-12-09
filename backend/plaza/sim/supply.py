@@ -181,13 +181,22 @@ def generate_suppliers(
     terms = data.balance.supply.suppliers
     gen_turn = -1  # the month before turn 0: the breakaway's contacts
     roster = _supplier_draws(rng, gen_turn, ROSTER_KEY)
+    by_id = sorted(data.precursors.precursors, key=lambda p: p.id)
     nodes: list[tuple[str, str, str, tuple[int, int], tuple[int, int]]] = [
         ("precursor", p.key, p.source_region, p.available_from, terms.per_precursor)
-        for p in sorted(data.precursors.precursors, key=lambda p: p.id)
+        for p in by_id
+        if p.kind == "precursor"
     ]
     nodes += [
         ("category", c.key, c.source_region, start, terms.per_category)
         for c in sorted(data.reagent_categories.categories, key=lambda c: c.id)
+    ]
+    # PL-M7c: plant inputs come after every earlier node, so no earlier supplier's id or draws
+    # move (their suppliers are precursor-kind nodes to the rest of the engine)
+    nodes += [
+        ("precursor", p.key, p.source_region, p.available_from, terms.per_precursor)
+        for p in by_id
+        if p.kind == "plant_input"
     ]
     out: list[Supplier] = []
     names: set[str] = set()
@@ -243,7 +252,17 @@ def ensure_suppliers(state: CoreState, rng: RngFactory, data: GameData) -> CoreS
     with none its default suppliers. Nothing changes once suppliers exist."""
     supply = state.sub(Supply)
     if supply.suppliers:
-        return state
+        # PL-M7c: a save from before a node was added gains that node's suppliers, which New
+        # game's generation lists after every earlier one (the same ids and draws)
+        have = {s.node for s in supply.suppliers}
+        top = max(s.id for s in supply.suppliers)
+        extra = [
+            s for s in generate_suppliers(rng, data, state.meta.start_ym)
+            if s.id > top and s.node not in have
+        ]
+        if not extra:
+            return state
+        return state.with_sub(replace(supply, suppliers=(*supply.suppliers, *extra)))
     supply = replace(supply, suppliers=generate_suppliers(rng, data, state.meta.start_ym))
     for site in supply.sites:
         if not site.suppliers:

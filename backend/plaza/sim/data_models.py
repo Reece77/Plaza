@@ -59,6 +59,7 @@ from plaza.sim.supply_data import (
     ProcessFamilies,
     ReagentCategories,
     SupplyBalance,
+    product_site_kinds,
 )
 from plaza.sim.territory_data import TerritoryBalance
 from plaza.sim.world_data import (
@@ -797,9 +798,18 @@ def _supply_problems(data: GameData) -> list[str]:
             for k in product.quality_preference_bp
             if k not in markets
         ]
+        if product.imported:  # PL-M7c: bought from off-map producers; no family, no site
+            if data.process_families.of_product(product.key):
+                problems.append(f"product {product.key}: an imported product has no family")
+            continue
         if not data.process_families.of_product(product.key):
             problems.append(f"product {product.key}: no process family")
-        if not any(product.kind in k.products for k in sb.site_kinds.values()):
+        problems += [
+            f"product {product.key}: unknown site kind {k!r}"
+            for k in product.site_kinds
+            if k not in sb.site_kinds
+        ]
+        if not product_site_kinds(product, sb.site_kinds):
             problems.append(f"product {product.key}: no site kind can make it")
     for family in data.process_families.families:
         made = products.get(family.product)
@@ -1028,6 +1038,20 @@ def _rivals_problems(data: GameData) -> list[str]:
         ]
         if size.plazas > len(data.plazas.plazas):
             problems.append(f"rivals.sizes.{size.key}: more plazas than the map holds")
+    mixes = {m.key for m in defs.mixes}  # PL-M7c
+    problems += [
+        f"rivals.generation.mixes: unknown mix {k!r}"
+        for k in bal.generation.mixes
+        if k not in mixes
+    ]
+    if len(bal.generation.mixes) > len(bal.generation.sizes):
+        problems.append("rivals.generation.mixes: more mixes than generated rivals")
+    problems += [
+        f"rivals.mixes.{m.key}: unknown product {k!r}"
+        for m in defs.mixes
+        for k in m.capacity
+        if k not in products
+    ]
     problems += [
         f"rivals.flows.cost_bp: unknown product {k!r}"
         for k in bal.flows.cost_bp

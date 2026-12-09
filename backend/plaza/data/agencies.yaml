@@ -12,9 +12,13 @@ agencies:
     fictional: true  # [A] PL-0006 section 6
     budget_index: 100  # [A] January 2006 = 100; dated shocks move it from PL-M5
     priorities:
-      - { product: cannabis, weight_bp: 5500 }  # [A] share of attention in 2006, tune at PL-M5
-      - { product: methamphetamine, weight_bp: 4500 }  # [A] tune at PL-M5
+      # PL-M7c (Reece, question 10): five products; RAND's 2006 proportions weighted toward the
+      # corridor's own lines (before PL-M7c: cannabis 5,500, methamphetamine 4,500)
+      - { product: cannabis, weight_bp: 3000 }  # [A] share of attention in 2006
+      - { product: methamphetamine, weight_bp: 2500 }  # [A]
       - { product: fentanyl, weight_bp: 0 }  # [A] none before the fentanyl era (dossier 3)
+      - { product: heroin, weight_bp: 1500 }  # [A] PL-M7c
+      - { product: cocaine, weight_bp: 3000 }  # [A] PL-M7c: the largest market in 2006 (dossier 1)
     # PL-M5b (Reece, question 2): four capability levels 0-5 that rise with budget. A level
     # is a name and a number; nothing says how the agency works. weight_bp: the share of the
     # year's research points the capability takes (they sum to 10,000).
@@ -36,6 +40,8 @@ agencies:
       - { shock: mx_extraditions_2007, era: extradition }  # [A] the extradition era
       - { shock: merida_announced_2007, pressure_bp: 1000 }  # [A]
       - { shock: merida_signed_2008, budget_bp: 1500, points: { surveillance: 100, interdiction: 100 } }  # [A]
-      - { shock: us_synthetic_opioids_2013, shifts: [{ from: cannabis, to: fentanyl, weight_bp: 2500 }] }  # [A] the synthetics era
+      # PL-M7c: the synthetics era takes from three lines (before: 2,500 from cannabis alone)
+      - { shock: us_synthetic_opioids_2013, shifts: [{ from: cannabis, to: fentanyl, weight_bp: 1000 }, { from: cocaine, to: fentanyl, weight_bp: 1000 }, { from: methamphetamine, to: fentanyl, weight_bp: 500 }] }  # [A] the synthetics era
       - { shock: us_cannabis_votes_2014, shifts: [{ from: cannabis, to: methamphetamine, weight_bp: 500 }] }  # [A]
       - { shock: us_cannabis_votes_2016, shifts: [{ from: cannabis, to: methamphetamine, weight_bp: 500 }] }  # [A]
+      - { shock: us_heroin_deaths_2010, shifts: [{ from: cocaine, to: heroin, weight_bp: 1000 }] }  # [A] PL-M7c: dossier 6.5

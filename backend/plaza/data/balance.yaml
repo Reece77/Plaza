@@ -661,6 +661,7 @@ rivals:
   enabled: true # false only for the equivalence test and focused tests: no rival is generated
   generation:
     sizes: [large, medium, medium, small, small] # one rival each, by org index (question 2)
+    mixes: [importer, highland, wholesale, highland_small, wholesale_small] # PL-M7c: each rival's product mix by org index (rivals.yaml mixes; question 11)
     first_id: 100 # rival organisation ids are 100-104 (the player is 1, unaligned 0)
     home_min_distance: 2 # a rival's home lies at least two edges from the start plaza
     start_control_bp: 6500 # control in each held plaza at New game
@@ -670,7 +671,7 @@ rivals:
     default_security: 8.0 # mean security skill (1-20) of a role the size template leaves out
   flows: # a rival's month (question 4)
     output_noise_sd_bp: 1000 # sd of each product's output, 10% of capacity
-    cost_bp: { cannabis: 4000, methamphetamine: 3500, fentanyl: 3000 } # supply and haul per lot, of the reference price
+    cost_bp: { cannabis: 4000, methamphetamine: 3500, fentanyl: 3000, heroin: 3500, cocaine: 5500 } # supply and haul per lot, of the reference price; PL-M7c: cocaine's is its wholesale price, bought off the map (A)
     quality_bp: 5000 # its lots sell at mid quality
     pay_cents: 60000 # $600 a member a month, about the player's member rate
     toll_value_bp: 5000 # half its cargo's value passes tolled plazas

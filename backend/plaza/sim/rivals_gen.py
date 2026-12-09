@@ -184,13 +184,23 @@ def _generate_one(
             for role, n in sorted(size.pools.items())
             if n > 0
         ),
-        capacity=tuple(sorted((p, n) for p, n in size.capacity.items() if n > 0)),
+        capacity=_capacity(data, size, index),
         routes=_routes(data, holdings, size.routes, route_u),
         holdings=tuple(sorted(holdings, key=lambda h: h.plaza_id)),
         morale=terms.start_morale,
     )
     rivals = replace(rivals.put(rival), next_id=rid + 1)
     return state.with_sub(rivals), _stake(rid, state.turn, size.dirty_cents, size.clean_cents)
+
+
+def _capacity(data: GameData, size: SizeTemplate, index: int) -> tuple[tuple[str, int], ...]:
+    """The size's capacity with the rival slot's product mix merged on (PL-M7c; no draw)."""
+    caps = dict(size.capacity)
+    mixes = data.balance.rivals.generation.mixes
+    mix = data.rivals.mix(mixes[index]) if index < len(mixes) else None
+    if mix is not None:
+        caps.update(mix.capacity)
+    return tuple(sorted((p, n) for p, n in caps.items() if n > 0))
 
 
 def _name(form: str, place_at: int, surname: str, places: tuple[str, ...], used: set[str]) -> str:

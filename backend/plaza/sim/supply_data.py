@@ -14,12 +14,12 @@ until PL-M10. Money is integer cents; rates are basis points.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Final, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from plaza.sim.world_data import RATING_MAX, RATING_MIN, ProductKind
+from plaza.sim.world_data import RATING_MAX, RATING_MIN, Product, ProductKind
 
 BP: Final = 10_000  # tunable-exempt: basis points in one
 MONTHS: Final = 12  # tunable-exempt: the calendar
@@ -47,6 +47,9 @@ def _check_month(ym: tuple[int, int], what: str) -> None:
 class Precursor(_Strict):
     id: int = Field(gt=0)
     key: str
+    # PL-M7c: a plant input is the controlled plant a family requires, named as the 1961
+    # Single Convention names it; a precursor is named as a control list names it.
+    kind: Literal["precursor", "plant_input"] = "precursor"
     name: str  # as the cited control list names it
     control_list: str = Field(min_length=1)  # the list (and year) that names it
     source_region: str
@@ -273,6 +276,19 @@ class SupplyBalance(_Strict):
     def tier_index(self, quality_bp: int) -> int:
         """1-based tier number (1 low ... 4 premium)."""
         return self.quality_tiers.index(self.tier_of(quality_bp)) + 1
+
+
+def product_site_kinds(
+    product: Product, site_kinds: Mapping[SiteKindKey, SiteKind]
+) -> tuple[str, ...]:
+    """The site kinds that may make a product (PL-M7c): its own `site_kinds` when it lists
+    them, otherwise every kind whose product kinds include its kind; none for an imported
+    product."""
+    if product.imported:
+        return ()
+    if product.site_kinds:
+        return tuple(k for k in site_kinds if k in product.site_kinds)
+    return tuple(k for k, terms in site_kinds.items() if product.kind in terms.products)
 
 
 SUPPLY_SECTIONS: Final = (

@@ -75,11 +75,21 @@ class SizeTemplate(_Strict):
     clean_cents: int = Field(ge=0)  # its starting clean cash
 
 
+class MixDef(_Strict):
+    """PL-M7c: a named product mix, merged onto a size's capacity (a product listed here
+    takes this capacity; 0 drops it)."""
+
+    key: str
+    label: str
+    capacity: dict[str, int]  # lots a month by product
+
+
 class RivalsFile(_Strict):
     names: NameParts
     personalities: tuple[PersonalityDef, ...] = Field(min_length=1)
     splinter_personality: str  # a crew that split away (PL-M6) takes this personality
     sizes: tuple[SizeTemplate, ...] = Field(min_length=1)
+    mixes: tuple[MixDef, ...] = ()  # PL-M7c: by generated rival slot (balance generation.mixes)
 
     @model_validator(mode="after")
     def _check(self) -> Self:
@@ -103,12 +113,16 @@ class RivalsFile(_Strict):
     def size(self, key: str) -> SizeTemplate:
         return next(s for s in self.sizes if s.key == key)
 
+    def mix(self, key: str) -> MixDef | None:
+        return next((m for m in self.mixes if m.key == key), None)
+
 
 # --- balance.yaml: rivals ------------------------------------------------------------------------
 
 
 class Generation(_Strict):
     sizes: tuple[str, ...] = Field(min_length=1)  # one rival per entry, by org_index
+    mixes: tuple[str, ...] = ()  # PL-M7c: each rival's product mix, by org_index (no draw)
     first_id: int = Field(gt=1)  # rival ids start here (the player is 1)
     home_min_distance: int = Field(ge=1)  # edges from the start plaza to a rival's home
     start_control_bp: int = Field(ge=0, le=BP)  # a rival's plazas at New game
