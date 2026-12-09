@@ -16,7 +16,8 @@ def test_new_game_advance_360_turns_and_inspect(save_dir: Path) -> None:
     )
     assert made.exit_code == 0, made.output
     assert "Jan 2006" in made.output
-    played = runner.invoke(app, ["advance", "--save", "cli", "--turns", "360"])
+    # PL-M8b: a rival's war on a held plaza is critical; a headless run answers it (choice A)
+    played = runner.invoke(app, ["advance", "--save", "cli", "--turns", "360", "--auto-events"])
     assert played.exit_code == 0, played.output
     assert "360 turn(s) played; Dec 2035 (campaign_complete)" in played.output
     shown = runner.invoke(app, ["inspect", "--save", "cli"])
