@@ -2,6 +2,16 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
+## PL-M8 (events and the LLM)
+
+- **Events, storylines, texts and the validator** on sim-core v0.5.0, unchanged:
+  - **Data:** the `events` balance section, `plaza/data/events/` (five categories, every template's first choice the cautious one), `storylines.yaml`, `texts.yaml`, the accounts `D5970_event_costs` and `D4300_event_income`. Every value is a placeholder tagged A; `template_cooldown_turns` 12 to 4 after the readings.
+  - **State and phases:** the `events` and `event_notes` sub-states; `decisions.answers` (open events resolve to their first choice) and the `report.events` director on core row 6 `events`. A critical event (capture, crew split, removal vote) blocks Continue.
+  - **Storylines:** investigation, informant suspicion, succession and a rival's rise, each ending in an offline template the engine chooses from state.
+  - **LLM:** the event service writes words after the turn commits, with the template adapter by default; the validator (PL-0008) and the red-team fixtures; prompts carry shown values only; the budget meter records every call.
+  - **Persistence, API and front end:** schema v14 (`0014_events`, after `0013_conflict`); the Inbox, answer, texts, storylines and events-history endpoints; Continue answers 409 while a critical event waits; CLI `inbox`, `answer` and `advance --auto-events`; the Inbox screen, the critical banner, History's Events and Reports tabs, the Overview's inbox card; the navigation scrolls; new e2e spec `m8.spec.ts`.
+- **Golden snapshots (seeds 1-3) and the state cache re-recorded** because events now run every month. The equivalence check passed first: with `events.enabled: false`, seeds 1-3 at months 0, 11, 59 and 119 give the same sub-states (all but `events` and `event_notes`) and balances as `main` at `89b30f6`.
+
 ## PL-M7b (conflict)
 
 - **Wars, truces and alliances (sub-tasks 15-25)** on sim-core v0.5.0, unchanged:
