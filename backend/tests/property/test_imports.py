@@ -1,10 +1,10 @@
 """PL-M7c's Hypothesis properties: a player buying any producer's offer to any lane and
 plaza, month after month for five years, keeps every lot accounted for (each producer's lots
 bought are its lots delivered, lost and in transit; a resolved import's arrived lots are 0
-to its lots); money owed is positive, for lots that arrived, and due a set time after they arrived; import stock is
-positive; a producer's late step, late run and record are never negative; every agency
-priority level stays in 0-10,000; and every entry balances in its own book and currency, with
-only laundering pairs crossing books."""
+to its lots); money owed is positive, for lots that arrived, and due a set time after they
+arrived; import stock is positive; a producer's late step, late run and record are never
+negative; every agency priority level stays in 0-10,000; and every entry balances in its own
+book and currency, with only laundering pairs crossing books."""
 
 from __future__ import annotations
 
