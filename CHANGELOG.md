@@ -17,9 +17,9 @@ Golden snapshots and the state cache are regenerated only with a line here sayin
   - **Front end:** the import node and producers panel on Supply chain, import stock on Sites, imports on Shipments; e2e `m7c.spec.ts`.
   - **Calibration:** `tests/imports_reference.py`. Cocaine is the largest line over 2006–2009 on seeds 1-10, 10/10. Fentanyl's revenue over heroin's rises from 2013 to 2014–2016 on 8 of the 9 seeds 1-10 that open fentanyl. Reece replaced the original heroin-share target (Decisions made 9 and 10).
 - **Golden snapshots (seeds 1-3) and the state cache re-recorded.** The new `imports` sub-state joins the state. From month 0, rivals trade cocaine and heroin, and the agency carries five independent priority levels. Every game changes.
-  - **Check before re-recording.** Seeds 1-3 were played for 120 months with no player, on the branch and on `main` (89b30f6), comparing every month's sub-state digests.
+  - **Check before re-recording.** Seeds 1-3 were played for 120 months with no player, on the branch and on `main`, comparing every month's sub-state digests: first at 89b30f6, then again at cc47db1 after PL-M8 was merged in, before the final re-recording.
     - With rivals and the agency enabled, `agency`, `rivals` and `supply` differ from month 0, and the rest follow from them.
-    - With rivals and the agency disabled on both sides, only `supply` differs (the new products' markets and suppliers). Every other sub-state is identical in all 120 months.
+    - With rivals and the agency disabled on both sides, only `supply` differs (the new products' markets and suppliers). Every other sub-state is identical in all 120 months, PL-M8's `events` and `event_notes` included.
 - **Design pack:** the roadmap (PL-M7c's row, decision 3's amendment, milestone statuses) and spec section 6.1 copied again from their Claude docs. The spec copy also gains section 5.1's PL-M1a note, which the earlier copy lacked. The dossier gains section 6 from the brief's Appendix A. `test_design_pack.py` and `docs/README.md` carry the new sha256s.
 - **Earlier milestones' tests:**
   - `test_books`' missed-pay test runs without rivals, whose tolls now cover a month's pay.
