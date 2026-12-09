@@ -75,7 +75,7 @@ const REPORT_KINDS: { value: TextKindName; label: string }[] = [
   { value: 'year_end_report', label: 'Year-end reports' },
   { value: 'council_minutes', label: 'Council minutes' },
   { value: 'field_report', label: 'Field reports' },
-  { value: 'informant_tip', label: 'Informant tips' },
+  { value: 'tip', label: 'Tips' },
 ];
 
 function Report({ text }: { text: TextItem }) {

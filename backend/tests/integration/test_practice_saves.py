@@ -41,6 +41,10 @@ def _plays_a_month(name: str) -> None:
     client = TestClient(create_app())
     before = client.get(f"/api/saves/{name}/state")
     assert before.status_code == 200, before.text
+    waiting = before.json()["critical_event_id"]  # PL-M8: a capture's critical event waits
+    if waiting is not None:
+        answered = client.post(f"/api/saves/{name}/events/{waiting}/answer", json={"choice": "A"})
+        assert answered.status_code == 200, answered.text
     after = client.post(f"/api/saves/{name}/advance")
     assert after.status_code == 200, after.text
     assert after.json()["turn"] == before.json()["turn"] + 1

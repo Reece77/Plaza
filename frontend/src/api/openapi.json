@@ -3474,7 +3474,7 @@
                   "enum": [
                     "field_report",
                     "council_minutes",
-                    "informant_tip",
+                    "tip",
                     "year_end_report"
                   ],
                   "type": "string"

@@ -847,7 +847,7 @@ export type GameEventItem = Schemas['GameEventOut'];
 export type EventChoiceItem = Schemas['EventChoiceOut'];
 export type TextItem = Schemas['TextOut'];
 export type StorylineItem = Schemas['StorylineOut'];
-export type TextKindName = 'field_report' | 'council_minutes' | 'informant_tip' | 'year_end_report';
+export type TextKindName = 'field_report' | 'council_minutes' | 'tip' | 'year_end_report';
 
 export function invalidateEvents(client: ReturnType<typeof useQueryClient>, slug: string) {
   for (const key of ['inbox', 'texts', 'storylines', 'event-history']) {

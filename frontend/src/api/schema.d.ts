@@ -6934,7 +6934,7 @@ export interface operations {
     getTexts: {
         parameters: {
             query?: {
-                kind?: ("field_report" | "council_minutes" | "informant_tip" | "year_end_report") | null;
+                kind?: ("field_report" | "council_minutes" | "tip" | "year_end_report") | null;
             };
             header?: never;
             path: {

@@ -32,7 +32,11 @@ from plaza.sim.events_describe import choice_lines
 from plaza.sim.state import PLAYER_ORG_ID
 
 SEVERITY_ORDER: Final = {"critical": 0, "major": 1, "minor": 2}
-TextKind = Literal["field_report", "council_minutes", "informant_tip", "year_end_report"]
+# The API's names for the text kinds: the tip kind is called `tip` on the wire, so no schema or
+# response names the informant machinery (the hidden-words guard, `test_api_people`).
+TextKind = Literal["field_report", "council_minutes", "tip", "year_end_report"]
+API_KIND: Final = {"informant_tip": "tip"}
+STORED_KIND: Final = {v: k for k, v in API_KIND.items()}
 
 
 class EventChoiceOut(BaseModel):
@@ -159,7 +163,7 @@ def event_out(state: CoreState, data: GameData, e: GameEvent) -> GameEventOut:
 def _text_out(row: EventTextRow, start: tuple[int, int]) -> TextOut:
     return TextOut(
         id=row.id,
-        kind=row.kind,
+        kind=API_KIND.get(row.kind, row.kind),
         turn=row.turn,
         date_label=format_turn(row.turn, start),
         title=row.title,
@@ -276,7 +280,7 @@ def register(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
         with saves.session_for(path) as session:
             stmt = select(EventTextRow).order_by(EventTextRow.turn.desc(), EventTextRow.id.desc())
             if kind is not None:
-                stmt = stmt.where(EventTextRow.kind == kind)
+                stmt = stmt.where(EventTextRow.kind == STORED_KIND.get(kind, kind))
             rows = list(session.scalars(stmt))
             return TextsOut(texts=[_text_out(r, state.meta.start_ym) for r in rows])
 
