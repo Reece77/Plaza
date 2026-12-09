@@ -15,7 +15,6 @@ from plaza.sim.data_models import GameData
 from plaza.sim.decisions import Decisions
 from plaza.sim.errors import ImportRuleError, ProducerNotFoundError
 from plaza.sim.imports import (
-    STREAM,
     generate_producers,
     imports_month,
     lane_terms,
@@ -91,7 +90,7 @@ def test_producers_are_seeded(data: GameData) -> None:
 
 
 def test_the_producer_row_is_41() -> None:
-    assert OWN_ROWS[STREAM] == 41
+    assert OWN_ROWS["producer"] == 41
 
 
 def test_every_other_sub_state_is_unchanged_at_turn_0_when_producers_exist(

@@ -70,10 +70,16 @@ from plaza.sim.supply import log_item
 from plaza.sim.supply_state import Stock, Supply
 from plaza.sim.world_data import ImportLane
 
-STREAM: Final = "producer"
 GEN_TURN: Final = -1  # the month before turn 0: the breakaway's contacts abroad
 OWED: Final = "D2000_owed_to_suppliers"
 SUPPLY_COST: Final = "D5100_supply"
+
+
+def producer_stream(rng: RngFactory, turn: int, producer_id: int) -> np.random.Generator:
+    """Row 41 `producer`, key (producer_id,): the one call site for generation and offers."""
+    return rng.stream(turn, "producer", producer_id)
+
+
 LOGISTICS: Final = "D5200_logistics"
 IMPORT_KIND: Final = "import"
 
@@ -124,7 +130,7 @@ def generate_producers(
     offers: list[Offer] = []
     names: set[str] = set()
     for pid in range(1, terms.count + 1):
-        gen = rng.stream(GEN_TURN, STREAM, pid)
+        gen = producer_stream(rng, GEN_TURN, pid)
         reliability = _uniform_int(gen, *terms.reliability_bp)
         price = _uniform_int(gen, *terms.price_bp)
         first = terms.name_first[int(gen.integers(0, len(terms.name_first)))]
@@ -169,7 +175,7 @@ def next_offers(state: CoreState, rng: RngFactory, data: GameData) -> tuple[Offe
     out = []
     for producer in state.sub(Imports).producers:
         offer = _offer_from(
-            rng.stream(state.turn, STREAM, producer.id), data, producer, state.turn + 1
+            producer_stream(rng, state.turn, producer.id), data, producer, state.turn + 1
         )
         if offer is not None:
             out.append(offer)
