@@ -356,7 +356,7 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             "the December 2012 council, confidence near the deposition line",
             "smuggler",
             PureGame,
-            (9, 1, 2, 3),  # PL-M7a: 9 the only seed of 1-12 to reach it with rivals
+            (2, 9, 1, 3),  # PL-M7b: 2 reaches it with conflict (9, the PL-M7a pin, no longer does)
             83,  # December 2012
             _council_before,
             lambda state, data, _balances: council_ready(state, data),

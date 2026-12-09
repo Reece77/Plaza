@@ -71,6 +71,9 @@ export function useAdvance(slug: string) {
         void client.invalidateQueries({ queryKey: [key, slug] }); // PL-M7a
       }
       invalidateEvents(client, slug); // PL-M8
+      for (const key of ['wars', 'war', 'war-explain', 'alliances']) {
+        void client.invalidateQueries({ queryKey: [key, slug] }); // PL-M7b
+      }
     },
   });
 }
@@ -134,6 +137,8 @@ export function useTerritoryAction(slug: string) {
         'state',
         'sites',
         ...LOGISTICS_KEYS,
+        'wars', // PL-M7b: a unit sent to a rival's plaza opens a war
+        'rivals',
       ]) {
         void client.invalidateQueries({ queryKey: [key, slug] });
       }
@@ -878,6 +883,91 @@ export function useAnswerEvent(slug: string) {
       invalidateCouncil(client, slug);
       invalidateBooks(client, slug);
       for (const key of ['state', 'people', 'organisation', 'explain', 'map', 'rivals']) {
+        void client.invalidateQueries({ queryKey: [key, slug] });
+      }
+    },
+  });
+}
+
+// PL-M7b: wars and alliances. A rival's side is an estimate; the player's is exact.
+export type War = Schemas['WarOut'];
+export type WarFront = Schemas['WarFrontOut'];
+export type WarSide = Schemas['WarSideOut'];
+export type WarExplain = Schemas['WarExplainOut'];
+export type WarExplainKind = 'strength' | 'shift';
+export type Alliance = Schemas['AllianceOut'];
+export type ConflictActionBody =
+  | Schemas['SetWarIntensityIn']
+  | Schemas['SetWarSpendingIn']
+  | Schemas['ProposeTruceIn']
+  | Schemas['AnswerTruceIn']
+  | Schemas['ProposeAllianceIn']
+  | Schemas['BreakAllianceIn'];
+
+export const useWars = (slug: string) =>
+  useQuery({
+    queryKey: ['wars', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/wars', { params: { path: { slug } } })),
+  });
+
+export const useWar = (slug: string, warId: number) =>
+  useQuery({
+    queryKey: ['war', slug, warId],
+    retry: false,
+    enabled: warId > 0,
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/api/saves/{slug}/wars/{war_id}', {
+          params: { path: { slug, war_id: warId } },
+        }),
+      ),
+  });
+
+export const useWarExplain = (
+  slug: string,
+  warId: number,
+  target: { kind: WarExplainKind; plazaId: number; orgId?: number } | null,
+) =>
+  useQuery({
+    queryKey: ['war-explain', slug, warId, target],
+    enabled: target !== null,
+    retry: false,
+    queryFn: async () => {
+      const t = target as { kind: WarExplainKind; plazaId: number; orgId?: number };
+      if (t.kind === 'strength') {
+        return unwrap(
+          await api.GET('/api/saves/{slug}/wars/{war_id}/explain/strength/{plaza_id}', {
+            params: {
+              path: { slug, war_id: warId, plaza_id: t.plazaId },
+              query: { org_id: t.orgId },
+            },
+          }),
+        );
+      }
+      return unwrap(
+        await api.GET('/api/saves/{slug}/wars/{war_id}/explain/shift/{plaza_id}', {
+          params: { path: { slug, war_id: warId, plaza_id: t.plazaId } },
+        }),
+      );
+    },
+  });
+
+export const useAlliances = (slug: string) =>
+  useQuery({
+    queryKey: ['alliances', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/alliances', { params: { path: { slug } } })),
+  });
+
+export function useConflictAction(slug: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: ConflictActionBody) =>
+      unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
+    onSettled: () => {
+      invalidateCouncil(client, slug);
+      for (const key of ['wars', 'war', 'war-explain', 'alliances', 'rivals', 'rival', 'map']) {
         void client.invalidateQueries({ queryKey: [key, slug] });
       }
     },

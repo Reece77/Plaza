@@ -43,6 +43,7 @@ TERM_LABELS: Final[dict[str, str]] = {
     "size": "The organisation's size",
     "priority": "The agency's priority on its products",
     "political": "Political value",
+    "war": "Its wars",  # PL-M7b
 }
 TERM_BANDS: Final = ((7000, "high"), (4000, "moderate"), (1500, "low"), (0, "none"))
 PRESSURE_BANDS: Final = ((6000, "intense"), (3000, "high"), (1000, "moderate"), (0, "low"))

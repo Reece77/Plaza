@@ -8,6 +8,7 @@
 // route actions.
 // Every number comes from the API; this screen only formats it (basis points shown 0-100).
 import {
+  Anchor,
   Alert,
   Badge,
   Button,
@@ -31,7 +32,9 @@ import { PlazaHolder } from '../components/PlazaHolder';
 import { LoadError, Loading } from '../core/components/ScreenState';
 import { formatMoney } from '../core/lib/format';
 import {
+  useAlliances,
   useMap,
+  useWars,
   useOrganisation,
   usePlazaExplain,
   useRoutes,
@@ -63,6 +66,7 @@ const ZONE_COLOUR: Readonly<Record<string, string>> = {
   consumer_market: 'var(--tst-accent)',
 };
 const CONTESTED = 'var(--mantine-color-red-6)';
+const AT_WAR = 'var(--mantine-color-orange-6)'; // PL-M7b: a plaza an active war is fought over
 const helper = createColumnHelper<GameTableFeatures, MapPlaza>();
 
 /** Basis points shown as a whole number 0-100. */
@@ -295,7 +299,7 @@ function PlazaPanel({
   const ours = plaza.holder === 'player';
   const assignable = units.filter((u) => u.kind === 'crew' || u.kind === 'cell');
   const working = assignable.filter((u) => plaza.unit_ids.includes(u.id));
-  const canAssign = ours || plaza.can_claim;
+  const canAssign = ours || plaza.can_claim || plaza.can_attack;
   return (
     <Stack gap={6}>
       <Text fw={600} size="lg" data-testid="plaza-name">
@@ -419,7 +423,13 @@ function PlazaPanel({
         <Group gap={6} align="flex-end" wrap="nowrap">
           <Select
             size="xs"
-            label={ours ? 'Assign a crew or cell' : 'Claim with a crew or cell'}
+            label={
+              ours
+                ? 'Assign a crew or cell'
+                : plaza.can_attack
+                  ? 'Send a crew or cell (opens a war)'
+                  : 'Claim with a crew or cell'
+            }
             placeholder="Crew or cell"
             data={assignable.map((u) => ({ value: String(u.id), label: u.name }))}
             value={unitPick}
@@ -435,11 +445,11 @@ function PlazaPanel({
               act({ kind: 'assign_unit', unit_id: Number(unitPick), plaza_id: plaza.id })
             }
           >
-            {ours ? 'Assign' : 'Start claim'}
+            {ours ? 'Assign' : plaza.can_attack ? 'Open a war' : 'Start claim'}
           </Button>
         </Group>
       )}
-      {!ours && !plaza.can_claim && (
+      {!ours && !plaza.can_claim && !plaza.can_attack && (
         <Text size="xs" c="dimmed" data-testid="claim-refusal">
           {plaza.splinter_name
             ? `Held by ${plaza.splinter_name}'s splinter crew; no claim until it is dealt with.`
@@ -511,6 +521,8 @@ export function TerritoryScreen() {
   const org = useOrganisation(slug);
   const action = useTerritoryAction(slug);
   const routes = useRoutes(slug);
+  const wars = useWars(slug); // PL-M7b
+  const alliances = useAlliances(slug);
   const [selected, setSelected] = useState<number | null>(null);
   const [routeId, setRouteId] = useState<number | null>(null);
   const [allRoutes, setAllRoutes] = useState<'open' | 'all'>('open');
@@ -528,6 +540,14 @@ export function TerritoryScreen() {
     [placed, plazas],
   );
   const byId = useMemo(() => new Map(plazas.map((p) => [p.id, p])), [plazas]);
+  const warAt = useMemo(() => {
+    const out = new Map<number, { id: number; sides: string }>(); // PL-M7b: plaza -> its war
+    for (const w of wars.data?.wars ?? [])
+      if (w.status === 'active')
+        for (const f of w.fronts)
+          out.set(f.plaza_id, { id: w.id, sides: `${w.attacker.name} against ${w.defender.name}` });
+    return out;
+  }, [wars.data]);
   const rivalsOnMap = useMemo(() => {
     const seen = new Map<number, string>(); // PL-M7a: the legend's organisations, by id
     for (const p of plazas)
@@ -732,6 +752,19 @@ export function TerritoryScreen() {
                       data-testid="contested-mark"
                     />
                   )}
+                  {warAt.has(p.id) && (
+                    <circle
+                      cx={pos.x}
+                      cy={pos.y}
+                      r={RING_R + 6}
+                      fill="none"
+                      stroke={AT_WAR}
+                      strokeWidth={2.5}
+                      data-testid="war-mark"
+                    >
+                      <title>{warAt.get(p.id)?.sides}</title>
+                    </circle>
+                  )}
                   {isSelected && (
                     <circle
                       cx={pos.x}
@@ -784,6 +817,18 @@ export function TerritoryScreen() {
                 busy={action.isPending}
                 onSelect={setSelected}
               />
+            )}
+            {current && warAt.has(current.id) && (
+              <Anchor
+                component={Link}
+                to={`/game/${slug}/wars/${warAt.get(current.id)?.id}`}
+                size="sm"
+                mt="xs"
+                display="block"
+                data-testid="plaza-war-link"
+              >
+                At war: {warAt.get(current.id)?.sides}
+              </Anchor>
             )}
           </Card>
           <Card withBorder>
@@ -863,6 +908,9 @@ export function TerritoryScreen() {
             <Text size="xs" style={{ color: CONTESTED }}>
               ◌ contested
             </Text>
+            <Text size="xs" style={{ color: AT_WAR }} data-testid="legend-war">
+              ○ fought over in a war
+            </Text>
             {rivalsOnMap.map(([id, name]) => (
               <Text
                 key={id}
@@ -871,6 +919,11 @@ export function TerritoryScreen() {
                 data-testid="legend-rival"
               >
                 ● {name}
+              </Text>
+            ))}
+            {(alliances.data?.alliances ?? []).map((a) => (
+              <Text key={a.id} size="xs" c="dimmed" data-testid="legend-alliance">
+                ⚭ {a.a} and {a.b} are allied
               </Text>
             ))}
             <Text size="xs" c="dimmed" mt={6}>

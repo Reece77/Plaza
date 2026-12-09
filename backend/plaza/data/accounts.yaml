@@ -46,3 +46,4 @@ accounts:
   - { code: D4200_tolls_received, name: "Tolls received", type: income, book: dirty } # PL-M7a: rivals' routes through the player's plazas (Reece, 2026-12-08)
   - { code: D5970_event_costs, name: "Event costs", type: cost, book: dirty } # PL-M8: what the player's answers to events spend (Reece, 2026-12-09)
   - { code: D4300_event_income, name: "Event income", type: income, book: dirty } # PL-M8: what answers to events bring in (Reece, 2026-12-09)
+  - { code: D5960_conflict, name: "Conflict costs", type: cost, book: dirty } # PL-M7b: a war's monthly cost (Reece, 2026-12-08)

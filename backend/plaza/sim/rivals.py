@@ -34,6 +34,7 @@ from simcore.kernel.rng import RngFactory
 from simcore.state import CoreState
 
 from plaza.sim.books import DIRTY, DIRTY_CASH
+from plaza.sim.conflict_state import Conflict
 from plaza.sim.data_models import GameData
 from plaza.sim.rivals_ai import _news, decide
 from plaza.sim.rivals_data import BP
@@ -194,9 +195,10 @@ def _claims_won(state: CoreState, data: GameData) -> CoreState:
     """A rival's claim is held once its control reaches PL-M3a's `contest_clear_bp`."""
     clear = data.balance.territory.control.contest_clear_bp
     names = {p.id: p.name for p in data.plazas.plazas}
+    at_war = state.sub(Conflict).contested_ids()  # PL-M7b: a claim in a war waits for its end
     for rival in state.sub(Rivals).active():
         for h in rival.holdings:
-            if h.claim and h.control_bp >= clear:
+            if h.claim and h.control_bp >= clear and h.plaza_id not in at_war:
                 rival = rival.put_holding(replace(h, claim=False, since_turn=state.turn))
                 state = state.with_sub(state.sub(Rivals).put(rival))
                 state = _news(state, rival.id, "expand", "plaza", h.plaza_id,

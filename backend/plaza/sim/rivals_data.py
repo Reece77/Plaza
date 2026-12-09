@@ -17,9 +17,12 @@ BP: Final = 10_000  # tunable-exempt: basis points in one
 
 # The December actions, in the order their noise is drawn (PT's RIVAL_ACTIONS). Appended
 # only: a new action draws after the others, so earlier draws do not move.
-ACTIONS: Final = ("expand", "poach", "inform", "go_quiet", "launder")
+ACTIONS: Final = ("expand", "poach", "inform", "go_quiet", "launder", "contest", "ally")
+# PL-M7b's: their noise is drawn only while conflict is on, after the first five, so a game
+# with conflict off draws as PL-M7a did.
+WAR_ACTIONS: Final = ("contest", "ally")
 # Actions that commit the organisation go to its council first (brief sub-task 5).
-COUNCIL_ACTIONS: Final = frozenset({"expand"})
+COUNCIL_ACTIONS: Final = frozenset({"expand", "contest"})
 # War intensities, mildest first (ADR PL-0010; the war itself is PL-M7b).
 INTENSITIES: Final = ("pressure", "open_conflict", "all_out")
 

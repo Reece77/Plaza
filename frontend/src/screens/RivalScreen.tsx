@@ -1,16 +1,17 @@
 // A rival organisation's page (spec 17; PL-M7a): its leader and council with leadership as a
 // band, the plazas it holds and claims, its products, its routes through the player's plazas,
 // its relation with the player, its last moves and its History by year. From the API only.
-import { Anchor, Badge, Card, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core';
+import { Anchor, Badge, Button, Card, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core';
 import { Link, useParams } from 'react-router';
 import { HistoryTable } from '../components/HistoryTable';
 import { LoadError, Loading } from '../core/components/ScreenState';
-import { useRival } from '../lib/api';
+import { useConflictAction, useRival } from '../lib/api';
 import { kindLabel, strengthLabel } from '../lib/rivals';
 
 export function RivalScreen() {
   const { slug = '', rivalId = '' } = useParams();
   const page = useRival(slug, Number(rivalId));
+  const act = useConflictAction(slug); // PL-M7b
   if (page.isPending) return <Loading />;
   if (!page.data) return <LoadError title="Rival" error={page.error} />;
   const p = page.data;
@@ -54,6 +55,27 @@ export function RivalScreen() {
             Toward us
           </Text>
           <Text data-testid="rival-relation">{p.relation}</Text>
+          {r.status === 'active' && (
+            <Button
+              size="compact-xs"
+              variant="subtle"
+              mt={4}
+              data-testid="rival-propose-alliance"
+              onClick={() => act.mutate({ kind: 'propose_alliance', rival_id: r.id })}
+            >
+              Propose an alliance
+            </Button>
+          )}
+          {act.data?.messages.map((m, i) => (
+            <Text key={i} size="xs">
+              {m}
+            </Text>
+          ))}
+          {act.error && (
+            <Text c="red" size="xs">
+              {act.error.message}
+            </Text>
+          )}
           <Text size="xs" c="dimmed" mt="xs">
             Founded
           </Text>

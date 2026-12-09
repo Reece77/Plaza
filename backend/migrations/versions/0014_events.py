@@ -1,12 +1,12 @@
-"""Schema v13 (PL-M8): events (events_meta, event, event_storyline, event_queued, event_notes)
+"""Schema v14 (PL-M8): events (events_meta, event, event_storyline, event_queued, event_notes)
 and the event service's tables (event_text, llm_call).
 
 A save made before this revision is brought forward without a draw: it gains no rows, so its
 events read as empty and its first events phase starts the director from there. The revision
 reads no data file.
 
-Revision ID: 0013_events
-Revises: 0012_rivals
+Revision ID: 0014_events
+Revises: 0013_conflict
 Create Date: 2026-12-09
 """
 
@@ -15,8 +15,8 @@ from __future__ import annotations
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0013_events"
-down_revision = "0012_rivals"
+revision = "0014_events"
+down_revision = "0013_conflict"
 branch_labels = None
 depends_on = None
 

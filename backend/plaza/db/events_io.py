@@ -1,4 +1,4 @@
-"""The events mapper (PL-M8, schema v13): Plaza's `events` and `event_notes` sub-states <-> their
+"""The events mapper (PL-M8, schema v14): Plaza's `events` and `event_notes` sub-states <-> their
 tables, and the event service's own tables (written texts and the LLM call log).
 
 Each event, storyline and queued event is one row holding sim-core's canonical encoding of the

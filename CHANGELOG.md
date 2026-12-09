@@ -2,6 +2,40 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
+## PL-M7b (conflict)
+
+- **Wars, truces and alliances (sub-tasks 15-25)** on sim-core v0.5.0, unchanged:
+  - **Data:** the `conflict` balance section and the `D5960_conflict` account. Every value is a placeholder tagged A. The brief's Decisions made lists the ones changed after the readings: `conflict.ai.contest_need` 0.6 to 1.0, and `conflict.agency` 500/1,500 to 250/750.
+  - **State and phase:**
+    - The `conflict` sub-state holds wars, alliances, betrayals, truces and offers.
+    - A `progress.conflict` phase runs after rivals. Each war's month draws on PL-0009's `war` stream (30), keyed by war, so one war's draws never move another's.
+    - Strength comes from revealed midpoints, with the intelligence multiplier. The shift goes through a new `war_shift` effect, and plazas change hands at control 0.
+    - Costs post to `D5960_conflict`. Losses go through `member_loss` and PL-M1b's `lose_member`. Heat, press and local loyalty follow intensity.
+    - Wars end by truce, exhaustion, collapse, the agency's pressure, or every plaza decided.
+    - Alliances carry betrayal. Breaking one is a council motion, `break_alliance`.
+  - **Rivals and the agency:**
+    - Rivals contest and ally in December, through their councils.
+    - A rival's war heat rolls up as the player's organisation heat does.
+    - The agency's target table has a `war` term.
+  - **Views, persistence and API:**
+    - Schema v13 (`0013_conflict`).
+    - The wars, war, Explain (strength, shift) and alliances endpoints.
+    - Six actions: intensity, spending, truce, answer, propose and break alliance.
+    - The map's `can_attack`.
+  - **Front end:**
+    - The war page, the Wars table and card, and Explain drawers.
+    - Wars and alliances on the Territory map, where "Open a war" sends a unit.
+    - Alliances on Rivals; propose an alliance on a rival's page.
+    - New e2e spec `m7b.spec.ts`.
+  - **Calibration:** `tests/rivals_reference.py` reads the passive and warlord reference players. Passive: 9/10 lose a plaza by year 6. Warlord: 10/10 end the all-out war by their own rule.
+  - **The 1.0 report:** `docs/reports/PL-M7-core-interfaces.md`.
+- **Golden snapshots (seeds 1-3) and the state cache re-recorded.** The new sub-state joins the state, and wars, losses, costs and the agency's war term change every game.
+  - **Check before re-recording.** Seeds 1-3 were played for 360 months through the save with `conflict.enabled: false`. Every month's entries and log matched PL-M7a's recording, and so did every December's balances, KPIs and sub-state digests except `agency`. With the stored target rows' new zero `war` term removed, the `agency` digest matched too.
+- **Earlier milestones' tests:**
+  - The save's cash identity subtracts war costs.
+  - PL-M4's 360-month books play runs on conflict-disabled data: its fronts stand in a home plaza that a war may now take.
+  - Practice save `pt-council` is re-pinned to seed 2.
+
 ## PL-M7a (rival organisations)
 
 - **Rival organisations (sub-tasks 1-14)** on sim-core v0.5.0, unchanged:

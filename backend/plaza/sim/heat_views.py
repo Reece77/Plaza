@@ -58,6 +58,7 @@ SOURCE_LABELS: Final[dict[str, str]] = {
     "spending": "Conspicuous spending",
     "purchases": "Dirty cash in a front purchase",
     "sitdowns": "Lobbying sit-downs",
+    "conflict": "A war",  # PL-M7b: people and the press
     # press
     "audits": "Front audits",
     "splits": "Crews splitting away",

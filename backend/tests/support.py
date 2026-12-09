@@ -219,3 +219,15 @@ def rivals_disabled(data: GameData) -> GameData:
     sections = dict(data._set._sections)
     sections["balance"] = balance
     return GameData(DataSet(sections))  # type: ignore[arg-type]
+
+
+def conflict_disabled(data: GameData) -> GameData:
+    """The game's data with `conflict.enabled: false` (PL-M7b's equivalence switch: no war
+    opens, so a plaza the player holds is never lost to a rival)."""
+    from simcore.data import DataSet
+
+    conflict = data.balance.conflict.model_copy(update={"enabled": False})
+    balance = data.balance.model_copy(update={"conflict": conflict})
+    sections = dict(data._set._sections)
+    sections["balance"] = balance
+    return GameData(DataSet(sections))  # type: ignore[arg-type]

@@ -23,6 +23,7 @@ from plaza.sim.agency import agency_month
 from plaza.sim.books import chart, check_declared
 from plaza.sim.books_month import books_month, dirty_cash_of, dirty_costs_of
 from plaza.sim.cases import cases_month, open_cases
+from plaza.sim.conflict import conflict_month
 from plaza.sim.council import CouncilKpis, council_month
 from plaza.sim.data_models import GameData
 from plaza.sim.decisions import Decisions
@@ -82,6 +83,16 @@ def rivals(ctx: TurnContext) -> TurnContext:
     data = ctx.data
     assert isinstance(data, GameData)
     out = rivals_month(ctx.state, ctx.rng, data, ctx.balances)
+    return ctx.with_state(out.state).post(*out.entries).log(*out.log)
+
+
+def conflict(ctx: TurnContext) -> TurnContext:
+    """3b. Wars (PL-M7b; `plaza.sim.conflict`): each active war's month, after the rivals'
+    (stream `war`, keyed by war): each contested plaza's shift, losses, costs, heat and press,
+    and the ends (taken, collapse, agency pressure, exhaustion, truce)."""
+    data = ctx.data
+    assert isinstance(data, GameData)
+    out = conflict_month(ctx.state, ctx.rng, data, ctx.balances)
     return ctx.with_state(out.state).post(*out.entries).log(*out.log)
 
 
@@ -226,6 +237,7 @@ PHASES: Final[tuple[tuple[str, str, Phase], ...]] = (
 EXTRA_PHASES: Final[tuple[tuple[str, str, Phase, tuple[str, ...]], ...]] = (
     ("world", "territory", territory, ("people",)),  # PL-M3a (Reece's decision 5)
     ("decisions", "answers", answers, ("world_and_policy_shocks",)),  # PL-M8
+    ("progress", "conflict", conflict, ("rivals",)),  # PL-M7b
 )
 
 

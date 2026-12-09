@@ -1,7 +1,7 @@
 // PL-M6: formatting for the Council screen. No game logic: every value comes from the API; these
 // helpers only turn basis points, weights and vote codes into words.
 
-export type MotionKind = 'tribute' | 'expansion' | 'remove_leader';
+export type MotionKind = 'tribute' | 'expansion' | 'remove_leader' | 'break_alliance'; // PL-M7b
 
 /** A basis-point share as a percentage with one decimal, e.g. 2000 -> "20.0%". */
 export const pct = (bp: number) => `${(bp / 100).toFixed(1)}%`;
@@ -10,6 +10,7 @@ export const pct = (bp: number) => `${(bp / 100).toFixed(1)}%`;
 export function motionValue(kind: MotionKind, value: number): string {
   if (kind === 'tribute') return `${pct(value)} tribute`;
   if (kind === 'expansion') return `${value} ${value === 1 ? 'claim' : 'claims'}`;
+  if (kind === 'break_alliance') return 'break the alliance'; // PL-M7b
   return value === 1 ? 'remove the leader' : 'keep the leader';
 }
 
@@ -17,6 +18,7 @@ export const MOTION_TITLE: Readonly<Record<MotionKind, string>> = {
   tribute: 'Tribute rule',
   expansion: 'Expansion mandate',
   remove_leader: 'Challenge to the leader',
+  break_alliance: 'Breaking an alliance', // PL-M7b
 };
 
 /** The predicted range of yes weight, as shares of the council's weight. */

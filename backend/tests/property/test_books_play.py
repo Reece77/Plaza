@@ -39,7 +39,7 @@ from plaza.sim.missed_pay import PAY_OWED
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.streams import rng_factory
 from tests.conftest import DATA_DIR
-from tests.support import Game
+from tests.support import Game, conflict_disabled
 
 DATA: GameData = load_game_data(DATA_DIR)
 CHART = chart(DATA)
@@ -133,8 +133,11 @@ def test_books_invariants(steps: list[tuple[BooksAction, bool]], seed: int) -> N
 
 def test_a_campaign_with_three_fronts_and_a_loan() -> None:
     """360 months of the whole turn: the accountant's front and two more, laundering at their
-    ceilings, and a loan; the books balance and every bridge entry is a laundering bridge."""
-    game = Game(DATA, seed=5, background="accountant")
+    ceilings, and a loan; the books balance and every bridge entry is a laundering bridge.
+    PL-M7b: with conflict off, so the home plaza the fronts stand in is never lost to a war (a
+    lost plaza's fronts are written off by PL-M6's rule, tested there and in the conflict
+    properties)."""
+    game = Game(conflict_disabled(DATA), seed=5, background="accountant")
     game.act(Borrow(1, 5_000_000))
     game.act(SetLaundering(1, 500_000))
     for _ in range(360):

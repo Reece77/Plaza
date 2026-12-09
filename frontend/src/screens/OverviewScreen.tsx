@@ -5,8 +5,16 @@ import { Explain } from '../components/Explain';
 import { HeatBand, HeatExplainDrawer } from '../components/HeatExplain';
 import { LoadError, Loading } from '../core/components/ScreenState';
 import { formatMoney } from '../core/lib/format';
-import { useAdvance, useGameState, useOrganisation, useShipments } from '../lib/api';
+import {
+  useAdvance,
+  useGameState,
+  useOrganisation,
+  useShipments,
+  useWars,
+  type War,
+} from '../lib/api';
 import { stageLabel } from '../lib/agency';
+import { intensityLabel } from '../lib/conflict';
 import { confidenceText } from '../lib/council';
 import { bandLabel, trendLabel } from '../lib/heat';
 import { percent } from '../lib/orgTree';
@@ -17,6 +25,7 @@ export function OverviewScreen() {
   const advance = useAdvance(slug);
   const org = useOrganisation(slug);
   const shipments = useShipments(slug);
+  const wars = useWars(slug); // PL-M7b
   const [heatOpen, setHeatOpen] = useState(false); // PL-M5a
   if (game.isPending) return <Loading />;
   if (!game.data) return <LoadError title="Overview" error={game.error} />;
@@ -238,6 +247,7 @@ export function OverviewScreen() {
             Inbox
           </Anchor>
         </Card>
+        <WarsCard slug={slug} wars={wars.data?.wars ?? []} />
       </Group>
       {heatOpen && (
         <HeatExplainDrawer
@@ -258,5 +268,36 @@ export function OverviewScreen() {
         </Button>
       </Group>
     </>
+  );
+}
+
+// PL-M7b: the player's active wars, each with its intensity and the rival.
+function WarsCard({ slug, wars }: { slug: string; wars: War[] }) {
+  const ours = wars.filter((w) => w.status === 'active' && w.player_role !== 'none');
+  return (
+    <Card withBorder miw={200} data-testid="overview-wars">
+      <Text c="dimmed" size="sm">
+        Wars
+      </Text>
+      <Text size="lg" fw={600} data-testid="overview-wars-count">
+        {ours.length === 0 ? 'At peace' : `${ours.length} active`}
+      </Text>
+      {ours.slice(0, 3).map((w) => {
+        const them = w.player_role === 'attacker' ? w.defender : w.attacker;
+        const us = w.player_role === 'attacker' ? w.attacker : w.defender;
+        return (
+          <Anchor
+            key={w.id}
+            component={Link}
+            to={`/game/${slug}/wars/${w.id}`}
+            size="xs"
+            display="block"
+            data-testid="overview-war"
+          >
+            {them.name}: {intensityLabel(us.intensity).toLowerCase()}
+          </Anchor>
+        );
+      })}
+    </Card>
   );
 }
