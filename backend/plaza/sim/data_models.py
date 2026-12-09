@@ -34,6 +34,7 @@ from plaza.sim.books_data import BOOKS_SECTIONS, BooksBalance, FrontTypes
 from plaza.sim.conflict_data import ConflictBalance
 from plaza.sim.council_data import CouncilBalance
 from plaza.sim.heat_data import HeatBalance
+from plaza.sim.imports_data import ImportsBalance
 from plaza.sim.logistics_data import LogisticsBalance
 from plaza.sim.org_data import (
     AuthorityBalance,
@@ -305,6 +306,7 @@ class Balance(_Strict):
     agency: AgencyBalance  # PL-M5b: the agency, cases, informants, custody
     rivals: RivalsBalance  # PL-M7a: rival organisations at lower fidelity
     conflict: ConflictBalance  # PL-M7b: wars, truces and alliances (ADR PL-0010)
+    imports: ImportsBalance  # PL-M7c: producers, offers, lanes and payment
 
 
 # --- skills.yaml, personality.yaml, interests.yaml, names.yaml, roles.yaml ---------------
@@ -691,6 +693,7 @@ def check_consistency(data: GameData) -> None:
     problems += _heat_problems(data)  # PL-M5a
     problems += _agency_problems(data)  # PL-M5b
     problems += _rivals_problems(data)  # PL-M7a
+    problems += _imports_problems(data)  # PL-M7c
     if sorted(bal.reveal.strength) != sorted(REVEAL_ACTIONS):  # also checked by sim-core
         problems.append("reveal.strength must define every knowledge action")
     if problems:
@@ -1012,6 +1015,26 @@ def _agency_problems(data: GameData) -> list[str]:
 
 
 RIVALS_ACCOUNTS: Final = ("D4200_tolls_received",)  # PL-M7a
+
+
+def _imports_problems(data: GameData) -> list[str]:
+    """PL-M7c's checks across sections: the imported product exists and is imported; each
+    lane delivers only to known port or crossing plazas."""
+    problems: list[str] = []
+    ib = data.balance.imports
+    product = data.products.product(ib.product)
+    if product is None or not product.imported:
+        problems.append(f"imports.product {ib.product!r} must be an imported product")
+    for lane in data.routes.import_lanes:
+        for key in lane.plazas:
+            plaza = data.plazas.plaza(key)
+            if plaza is None:
+                problems.append(f"import lane {lane.key}: unknown plaza {key!r}")
+            elif plaza.kind not in ("port", "crossing"):
+                problems.append(f"import lane {lane.key}: {key} is not a port or crossing")
+    if ib.enabled and not data.routes.import_lanes:
+        problems.append("imports are enabled but routes.yaml lists no import lane")
+    return problems
 
 
 def _rivals_problems(data: GameData) -> list[str]:

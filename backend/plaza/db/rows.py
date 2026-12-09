@@ -36,6 +36,8 @@ from plaza.db.conflict_io import meta_row as conflict_meta_row
 from plaza.db.council_io import meta_row as council_meta_row
 from plaza.db.heat_io import meta_row as heat_meta_row
 from plaza.db.heat_io import part_rows, record_row
+from plaza.db.imports_io import consignment_row, producer_row, result_row
+from plaza.db.imports_io import meta_row as imports_meta_row
 from plaza.db.logistics_io import meta_row as logistics_meta_row
 from plaza.db.logistics_io import route_row
 from plaza.db.members_io import ATTR_SETS
@@ -70,6 +72,9 @@ from plaza.db.models import (
     HeatRecordRow,
     HiringPlanRow,
     HolderMonthRow,
+    ImportConsignmentRow,
+    ImportResultRow,
+    ImportsMetaRow,
     LoanRow,
     LogisticsMetaRow,
     MarketMonthRow,
@@ -90,6 +95,7 @@ from plaza.db.models import (
     PlazaAssignmentRow,
     PlazaHolderRow,
     PlazaHoldRow,
+    ProducerRow,
     RevealRecordRow,
     RevealStateRow,
     RivalHistoryRow,
@@ -122,6 +128,7 @@ from plaza.sim.books_state import Books
 from plaza.sim.conflict_state import Conflict
 from plaza.sim.council_state import Council
 from plaza.sim.heat_state import Heat
+from plaza.sim.imports_state import Imports
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.recruitment import Recruitment
@@ -213,6 +220,10 @@ _MODELS: Final[tuple[Any, ...]] = (
     ConflictMetaRow,  # PL-M7b
     WarRow,
     AllianceRow,
+    ImportsMetaRow,  # PL-M7c
+    ProducerRow,
+    ImportConsignmentRow,
+    ImportResultRow,
 )
 TABLES: Final[tuple[Table, ...]] = tuple(m.__table__ for m in _MODELS)
 _BY_NAME: Final = {t.name: t for t in TABLES}
@@ -704,6 +715,34 @@ SECTIONS: Final[tuple[Section, ...]] = (
         lambda s: s.sub(Conflict).alliances,
         lambda x: (x.id,),
         lambda _k, a: {"alliance": [alliance_row(a)]},
+    ),
+    # PL-M7c's imports tables, as `imports_io.write_imports` writes them
+    Section(
+        "imports_meta",
+        lambda s: (((), s.sub(Imports)),),
+        lambda _k, i: {"imports_meta": [imports_meta_row(i)]},
+        {"imports_meta": _whole},
+    ),
+    _items(
+        "producers",
+        "producer",
+        lambda s: s.sub(Imports).producers,
+        lambda x: (x.id,),
+        lambda _k, p: {"producer": [producer_row(p)]},
+    ),
+    _items(
+        "import_consignments",
+        "import_consignment",
+        lambda s: s.sub(Imports).in_transit,
+        lambda x: (x.id,),
+        lambda _k, c: {"import_consignment": [consignment_row(c)]},
+    ),
+    _items(
+        "import_results",
+        "import_result",
+        lambda s: s.sub(Imports).results,
+        lambda x: (x.id,),
+        lambda _k, r: {"import_result": [result_row(r)]},
     ),
 )
 

@@ -796,3 +796,23 @@ conflict: # wars, truces and alliances (PL-M7b; ADR PL-0010; brief questions 12-
     ally_need: 0.5 # need to ally against a shared enemy
     losing_share_bp: 4000 # under 40% of the strength in a war it escalates
     short_cash_months: 3 # under 3 months of cash it de-escalates
+imports: # an imported product bought from off-map producers (PL-M7c; brief questions 5-7); every number a balance-tuned fiction (ADR PL-0008) and a placeholder until PL-M10 (A)
+  enabled: true
+  product: cocaine # the imported product the producers sell
+  price_ref_bp: 3600 # a lot's price at factor 1, in bp of the product's reference price ($900 a lot at $2,500)
+  producers:
+    count: 3 # producers drawn at the turn before the first month (brief question 5)
+    regions: [Colombia, Peru, Bolivia] # [S] coca cultivation is concentrated in the three (dossier 6.2); one each, by producer id
+    reliability_bp: [7000, 9800] # hidden: the chance a month brings an offer (70-98%)
+    price_bp: [8500, 12500] # hidden: the producer's base price factor (0.85-1.25)
+    name_first: [Andes, Cordillera, Altiplano, Valle Alto, Selva Norte, Ribera, Monteverde, Piedemonte] # fictional name parts (PL-0008 rule 3)
+    name_second: [Trading, Partners, Group, Associates, Holdings, Brothers] # fictional
+  offers:
+    lots: [20, 80] # lots an offer holds (uniform)
+    quality_bp: [4000, 8000] # the offered lots' quality (uniform)
+    price_noise_bp: [9500, 10500] # the month's price against the producer's factor (uniform)
+  payment:
+    due_months: 1 # arrived lots are paid for this many months after they arrive
+    late_price_bp: 500 # each late month adds this to the producer's price factor
+    late_decay_bp: 1000 # the late step loses 10% a month it is not added to
+    refuse_late_months: 3 # this many late months in a row and the producer refuses until paid

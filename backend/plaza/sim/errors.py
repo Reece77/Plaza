@@ -165,3 +165,17 @@ class ConflictRuleError(SimError):  # PL-M7b
     out of range, no truce offer is pending, or the rival refuses the alliance."""
 
     code = "conflict_rule"
+
+
+class ProducerNotFoundError(NotFoundError):  # PL-M7c
+    """No producer with that id."""
+
+    code = "producer_not_found"
+
+
+class ImportRuleError(SimError):  # PL-M7c
+    """An import purchase breaks a rule: no offer this month, a producer that refuses the
+    player, a lane that does not serve the plaza, an import from that producer already in
+    transit, or too little dirty cash for the toll."""
+
+    code = "import_rule"

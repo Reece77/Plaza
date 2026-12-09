@@ -311,9 +311,21 @@ class RouteDef(_Strict):
         return self
 
 
+class ImportLane(_Strict):
+    """PL-M7c: how an imported product reaches the map. A lane is a method category and the
+    port or crossing plazas it delivers to; its ratings are its method's, as a route's are."""
+
+    id: int = Field(gt=0)
+    key: str
+    name: str
+    method: str
+    plazas: tuple[str, ...] = Field(min_length=1)
+
+
 class Routes(_Strict):
     methods: tuple[RouteMethod, ...]
     routes: tuple[RouteDef, ...] = ()  # PL-M3c: the catalogue
+    import_lanes: tuple[ImportLane, ...] = ()  # PL-M7c
 
     @model_validator(mode="after")
     def _ids(self) -> Self:
@@ -335,7 +347,23 @@ class Routes(_Strict):
                 raise ValueError(f"route {route.key}: {method.name} carries only cash")
             if route.direct != (route.method == "air"):
                 raise ValueError(f"route {route.key}: only an air route is direct")
+        _unique("import lane id", [lane.id for lane in self.import_lanes])
+        _unique("import lane key", [lane.key for lane in self.import_lanes])
+        route_ids = {r.id for r in self.routes}
+        for lane in self.import_lanes:
+            if lane.id in route_ids:  # a lane's id names it in seizure odds and dimensions
+                raise ValueError(f"import lane {lane.key}: id {lane.id} is a route's")
+            method = self.method(lane.method)
+            if method is None or "product" not in method.carries:
+                raise ValueError(f"import lane {lane.key}: method must carry product")
+            _unique(f"plaza in import lane {lane.key}", list(lane.plazas))
         return self
+
+    def lane(self, key: str) -> ImportLane | None:
+        return next((lane for lane in self.import_lanes if lane.key == key), None)
+
+    def lane_by_id(self, lane_id: int) -> ImportLane | None:
+        return next((lane for lane in self.import_lanes if lane.id == lane_id), None)
 
     def method(self, key: str) -> RouteMethod | None:
         return next((m for m in self.methods if m.key == key), None)

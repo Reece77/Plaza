@@ -41,7 +41,7 @@ from plaza.sim.supply import (
     unlocked,
     ym,
 )
-from plaza.sim.supply_data import BP
+from plaza.sim.supply_data import BP, product_site_kinds
 from plaza.sim.supply_state import PRECURSOR_SLOT, ROOT_CREW, Site, Supplier, Supply
 from plaza.sim.territory import plaza_by_id
 from plaza.sim.territory_state import Territory
@@ -82,6 +82,7 @@ class ProductNode:
     bulk: int
     heat: int
     requires: tuple[str, ...]
+    supply: str = "produced"  # PL-M7c: produced, or imported (bought from producers)
 
 
 @dataclass(frozen=True, slots=True)
@@ -104,7 +105,7 @@ class SupplyNode:
 
     key: str
     name: str
-    node_kind: Literal["precursor", "category"]
+    node_kind: Literal["precursor", "category", "plant_input"]  # PL-M7c: plant inputs
     control_list: str | None
     source_region: str
     cost_cents: int
@@ -174,6 +175,7 @@ def supply_chain_view(state: CoreState, data: GameData) -> SupplyChainView:
             bulk=p.bulk,
             heat=p.heat,
             requires=p.requires,
+            supply=p.supply,
         )
         for p in sorted(data.products.products, key=lambda p: p.id)
     )
@@ -196,7 +198,7 @@ def supply_chain_view(state: CoreState, data: GameData) -> SupplyChainView:
         SupplyNode(
             key=p.key,
             name=p.name,
-            node_kind="precursor",
+            node_kind=p.kind,
             control_list=p.control_list,
             source_region=p.source_region,
             cost_cents=p.cost_cents,
@@ -403,7 +405,8 @@ def sites_view(state: CoreState, data: GameData) -> SitesView:
             products=tuple(
                 p.key
                 for p in sorted(data.products.products, key=lambda p: p.id)
-                if p.kind in kind.products and unlocked(p, now)
+                # PL-M7c: by the product's own site kinds (none for an imported product)
+                if key in product_site_kinds(p, sb.site_kinds) and unlocked(p, now)
             ),
             tiers=kind.tiers,
         )

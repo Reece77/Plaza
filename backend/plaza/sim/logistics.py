@@ -52,6 +52,7 @@ from simcore.state import CoreState
 
 from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.data_models import GameData
+from plaza.sim.imports_state import Imports
 from plaza.sim.logistics_data import BP, LogisticsBalance
 from plaza.sim.logistics_state import (
     NO_CREW,
@@ -72,7 +73,7 @@ from plaza.sim.structure import active_units
 from plaza.sim.supply import log_item, org_coordination_bp
 from plaza.sim.supply_state import ROOT_CREW, Supply
 from plaza.sim.territory_state import Territory
-from plaza.sim.world_data import RouteDef, RouteMethod
+from plaza.sim.world_data import Product, RouteDef, RouteMethod
 
 CASH_AWAY: Final = "D1050_cash_away"
 LOGISTICS: Final = "D5200_logistics"
@@ -195,14 +196,18 @@ class RouteTerms:
         return sum(h.cents for h in self.hops)
 
 
-def route_terms(state: CoreState, data: GameData, route_id: int) -> RouteTerms:
+def route_terms(state: CoreState, data: GameData, route_id: int, start: int = 0) -> RouteTerms:
+    """`start` (PL-M7c): the terms from the plaza at that index of the path on, for import
+    stock loaded where it waits: only the plazas after it toll, cut or add hops, and the
+    Smuggler's cut belongs to the head alone."""
     lb = data.balance.logistics
     route = route_def(data, route_id)
     method = method_of(data, route)
-    statuses = tuple((k, plaza_status(state, data, k)) for k in route.path)
+    walked = route.path if start == 0 else route.path[start + 1 :]
+    statuses = tuple((k, plaza_status(state, data, k)) for k in walked)
     by_key = dict(statuses)
     per_hop = _rating(lb.cost_cents_per_lot_hop, method.cost)
-    entered = (route.path[-1],) if route.direct else route.path[1:]
+    entered = walked if start else (route.path[-1],) if route.direct else route.path[1:]
     hop_list = tuple(
         Hop(
             plaza=k,
@@ -212,8 +217,8 @@ def route_terms(state: CoreState, data: GameData, route_id: int) -> RouteTerms:
         )
         for k in entered
     )
-    n = hops(route)
-    smuggler = is_smuggler_start(state, data, route_id)
+    n = len(entered) if start else hops(route)
+    smuggler = start == 0 and is_smuggler_start(state, data, route_id)
     held = sum(1 for _k, s in statuses if s == HELD)
     return RouteTerms(
         route_id=route_id,
@@ -529,6 +534,9 @@ def logistics_month(
     next_id = logistics.next_shipment_id
     pending: list[Consignment] = list(logistics.in_transit)
     tolls_to: dict[int, int] = {}  # PL-M7a: tolls paid to each rival holder this month
+    imports = state.sub(Imports)  # PL-M7c: import stock waiting at crossings
+    waiting = bool(imports.stock)
+    plaza_ids = {p.key: p.id for p in data.plazas.plazas}
     for route in logistics.routes:
         rdef = route_def(data, route.route_id)
         terms = route_terms(state, data, route.route_id)
@@ -544,20 +552,24 @@ def logistics_month(
         moved = lost_lots = haul_total = toll_total = cash_moved = cash_cost = 0
         full_with_stock = False
         # --- cargo
-        for product in sorted(data.products.products, key=lambda p: p.id):
-            if left <= 0:
-                if supply.stock_of(product.key).lots > 0:
-                    full_with_stock = True
-                continue
-            home = supply.stock_of(product.key)
-            load = route.load_of(product.key)
-            lots = min(home.lots, left, home.lots if load is None else load)
-            if lots <= 0:
-                continue
-            left -= lots
-            if home.lots > lots and (load is None or load > lots):
-                full_with_stock = True
-            supply = supply.put_stock(replace(home, lots=home.lots - lots))
+        limit = threshold_cents(data, stage_no, "cargo")
+
+        def depart(
+            product: Product,
+            lots: int,
+            quality: int,
+            terms: RouteTerms,
+            *,
+            route: OpenRoute = route,
+            limit: int | None = limit,
+            crew_bp: int = crew_bp,
+            crew_unit: int = crew_unit,
+            crew_c: int = crew_c,
+            market_id: int = market_id,
+        ) -> None:
+            """One consignment of `lots` leaves on the route under `terms` (the loop's values
+            bound as defaults)."""
+            nonlocal next_id, logistics, moved, lost_lots, haul_total, toll_total
             value = lots * product.ref_price_cents
             haul = lots * haul_per_lot_cents(data, terms, product.bulk)
             toll = toll_cents(data, terms, value)
@@ -581,7 +593,6 @@ def logistics_month(
             toll_total += toll
             m.ship(product.key, lots, haul + toll)
             moved += lots
-            limit = threshold_cents(data, stage_no, "cargo")
             named = limit is not None and value >= limit
             rates = seizure_rates(state, data, route.route_id, terms.risk_bp, product.key)
             if named:
@@ -593,10 +604,10 @@ def logistics_month(
                         kind="cargo",
                         product=product.key,
                         lots=lots,
-                        quality_bp=home.quality_bp,
+                        quality_bp=quality,
                         cents=0,
                         departed_turn=turn,
-                        due_turn=turn + months,
+                        due_turn=turn + terms.transit_months,
                         named=True,
                         crew_unit_id=crew_unit,
                         crew_weight_c=crew_c,
@@ -608,13 +619,11 @@ def logistics_month(
                 )
                 next_id += 1
                 m.add(named=1)
-                continue
+                return
             lost = lots * rates[0] // BP
             lost_lots += lost
-            if months == 0:
-                logistics = _arrive_cargo(
-                    logistics, market_id, product.key, lots - lost, home.quality_bp
-                )
+            if terms.transit_months == 0:
+                logistics = _arrive_cargo(logistics, market_id, product.key, lots - lost, quality)
             elif lots - lost > 0:
                 pending.append(
                     Consignment(
@@ -623,10 +632,10 @@ def logistics_month(
                         kind="cargo",
                         product=product.key,
                         lots=lots - lost,
-                        quality_bp=home.quality_bp,
+                        quality_bp=quality,
                         cents=0,
                         departed_turn=turn,
-                        due_turn=turn + months,
+                        due_turn=turn + terms.transit_months,
                         named=False,
                         crew_unit_id=crew_unit,
                         crew_weight_c=crew_c,
@@ -635,6 +644,39 @@ def logistics_month(
                     )
                 )
                 next_id += 1
+
+        for product in sorted(data.products.products, key=lambda p: p.id):
+            if left <= 0:
+                if supply.stock_of(product.key).lots > 0:
+                    full_with_stock = True
+                continue
+            load = route.load_of(product.key)
+            budget = left if load is None else min(left, load)
+            # PL-M7c: import stock waiting at a plaza on the path goes first, in path order
+            if waiting and not rdef.direct:
+                for idx, key in enumerate(rdef.path[1:], start=1):
+                    held = imports.stock_at(plaza_ids[key], product.key)
+                    take = min(held.lots, budget)
+                    if take <= 0:
+                        continue
+                    imports = imports.put_stock(replace(held, lots=held.lots - take))
+                    budget -= take
+                    left -= take
+                    depart(
+                        product,
+                        take,
+                        held.quality_bp,
+                        route_terms(state, data, route.route_id, idx),
+                    )
+            home = supply.stock_of(product.key)
+            lots = min(home.lots, budget)
+            if lots <= 0:
+                continue
+            left -= lots
+            if home.lots > lots and (load is None or load > lots):
+                full_with_stock = True
+            supply = supply.put_stock(replace(home, lots=home.lots - lots))
+            depart(product, lots, home.quality_bp, terms)
         # --- cash home
         if route.cash and away > 0 and cash_cap > 0:
             cents = min(away, cash_cap)
@@ -809,6 +851,8 @@ def logistics_month(
         ever_cash_home=logistics.ever_cash_home or first_cash,
     )
     state = state.with_sub(supply).with_sub(logistics)
+    if waiting:
+        state = state.with_sub(imports)  # PL-M7c
     state = credit_tolls(state, tolls_to)  # PL-M7a: into each rival's month
     return LogisticsMonthOut(state, tuple(m.entries), tuple(m.logs))
 

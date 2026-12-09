@@ -76,6 +76,7 @@ class ProductNodeOut(BaseModel):
     bulk: int
     heat: int
     requires: list[str]
+    supply: str  # PL-M7c: produced, or imported (its producers: GET .../imports)
 
 
 class FamilyNodeOut(BaseModel):
@@ -94,7 +95,7 @@ class FamilyNodeOut(BaseModel):
 class SupplyNodeOut(BaseModel):
     key: str
     name: str
-    node_kind: Literal["precursor", "category"]
+    node_kind: Literal["precursor", "category", "plant_input"]  # PL-M7c: plant inputs
     control_list: str | None
     source_region: str
     cost_cents: int
@@ -459,6 +460,7 @@ def register(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
                     bulk=p.bulk,
                     heat=p.heat,
                     requires=list(p.requires),
+                    supply=p.supply,
                 )
                 for p in v.products
             ],

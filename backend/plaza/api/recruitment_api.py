@@ -23,6 +23,7 @@ from plaza.api import books_routes as books
 from plaza.api import conflict_routes as war
 from plaza.api import council_routes as council
 from plaza.api import heat_routes as heat
+from plaza.api import imports_routes as imports
 from plaza.api import logistics_routes as lg
 from plaza.api import org_routes as org
 from plaza.api import supply_routes as sup
@@ -260,7 +261,8 @@ type ActionIn = Annotated[
     | war.ProposeTruceIn
     | war.AnswerTruceIn
     | war.ProposeAllianceIn
-    | war.BreakAllianceIn,
+    | war.BreakAllianceIn
+    | imports.BuyImportIn,  # PL-M7c: buying an imported product
     Field(discriminator="kind"),
 ]
 
@@ -286,6 +288,8 @@ def _action(body: Any) -> act.Action:
         return agency.to_action(body)
     if isinstance(body, war.CONFLICT_BODIES):  # PL-M7b
         return war.to_action(body)
+    if isinstance(body, imports.IMPORTS_BODIES):  # PL-M7c
+        return imports.to_action(body)
     fields = body.model_dump(exclude={"kind"})
     match body.kind:
         case "open_search":
@@ -319,6 +323,7 @@ def render(template: str | None, params: dict[str, Any]) -> str | None:
         | heat.TEMPLATES  # PL-M5a
         | agency.TEMPLATES  # PL-M5b
         | war.TEMPLATES  # PL-M7b
+        | imports.TEMPLATES  # PL-M7c
     )
     text = None if template is None else every.get(template)
     if text is None:
