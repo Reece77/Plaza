@@ -22,6 +22,7 @@ from simcore.state import CoreState
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import SiteNotFoundError, SupplyRuleError
 from plaza.sim.logistics_state import Logistics
+from plaza.sim.quality_state import MarketQuality, SaleMonth
 from plaza.sim.rivals_market import rivals_sold, shown_share_bp
 from plaza.sim.structure import active_units, org_view
 from plaza.sim.supply import (
@@ -657,9 +658,12 @@ def explain_margin(
     running_per = sum(s.last_running_cents for s in sites) // made if made else 0
     shipped, carried = state.sub(Logistics).month.shipped(product.key)
     transit_per = carried // shipped if shipped else 0  # PL-M3c: this month's haul and tolls
-    margin = terms.price_cents - supply_per - running_per - transit_per
+    sale = state.sub(MarketQuality).sale(market.id, product.key)  # PL-M7d: cut, reputation
+    factor = sale.price_factor_bp if sale is not None and sale.turn == month.turn else BP
+    price = terms.price_cents * factor // BP
+    margin = price - supply_per - running_per - transit_per
     lines = (
-        SupplyExplainLine("Price a lot", terms.price_cents, "cents"),
+        SupplyExplainLine("Price a lot", price, "cents"),
         SupplyExplainLine("Supply a lot", supply_per, "cents"),
         SupplyExplainLine("Running cost a lot", running_per, "cents"),
         SupplyExplainLine("Haul and tolls a lot shipped", transit_per, "cents"),
@@ -668,6 +672,8 @@ def explain_margin(
         SupplyExplainLine("Reference price", terms.ref_cents, "cents"),
         SupplyExplainLine(f"Quality factor ({terms.tier_key})", terms.quality_factor_bp, "bp"),
         SupplyExplainLine("Left after the market's supply", terms.saturation_bp, "bp"),
+        SupplyExplainLine("Reputation price factor", factor, "bp"),  # PL-M7d
+        *_cut_notes(sale if sale is not None and sale.turn == month.turn else None),  # PL-M7d
         SupplyExplainLine("Lots sold", month.sold_lots, "lots"),
         SupplyExplainLine(  # PL-M7a: rivals' lots stay hidden; their share in 5% steps
             "Rivals' supply (share of lots sold)", shown_share_bp(theirs, total), "bp"
@@ -677,4 +683,19 @@ def explain_margin(
     )
     return SupplyExplain(
         f"{product.name} in {market.name}", "margin", margin, "cents", "subtract", lines, notes
+    )
+
+
+def _cut_notes(sale: SaleMonth | None) -> tuple[SupplyExplainLine, ...]:
+    """PL-M7d: the cut's outcomes in the month (lots from stock, extra lots sold, the quality
+    delivered against the quality sold). No mixture is described: these are game numbers."""
+    if sale is None:
+        return ()
+    return (
+        SupplyExplainLine("Lots taken from stock", sale.stock_used_lots, "lots"),
+        SupplyExplainLine(
+            "Extra lots sold from the cut", sale.sold_lots - sale.stock_used_lots, "lots"
+        ),
+        SupplyExplainLine("Quality delivered", sale.quality_in_bp, "bp"),
+        SupplyExplainLine("Quality sold", sale.quality_sold_bp, "bp"),
     )

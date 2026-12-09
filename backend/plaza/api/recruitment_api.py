@@ -25,6 +25,7 @@ from plaza.api import council_routes as council
 from plaza.api import heat_routes as heat
 from plaza.api import logistics_routes as lg
 from plaza.api import org_routes as org
+from plaza.api import quality_routes as quality
 from plaza.api import supply_routes as sup
 from plaza.api import territory_routes as terr
 from plaza.config import get_settings
@@ -234,6 +235,7 @@ type ActionIn = Annotated[
     | sup.AssignSiteCrewIn
     | sup.SetSitePlanIn
     | sup.SetSellCapIn
+    | sup.SetCutIn  # PL-M7d
     | books.BuyFrontIn  # PL-M4: the books
     | books.SellFrontIn
     | books.SetLaunderingIn
@@ -319,6 +321,7 @@ def render(template: str | None, params: dict[str, Any]) -> str | None:
         | heat.TEMPLATES  # PL-M5a
         | agency.TEMPLATES  # PL-M5b
         | war.TEMPLATES  # PL-M7b
+        | quality.TEMPLATES  # PL-M7d
     )
     text = None if template is None else every.get(template)
     if text is None:

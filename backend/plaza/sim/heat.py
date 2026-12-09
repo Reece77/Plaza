@@ -53,6 +53,7 @@ from plaza.sim.heat_state import (
 from plaza.sim.logistics import route_def, route_of_members
 from plaza.sim.logistics_state import Logistics, OpenRoute, ShipmentResult
 from plaza.sim.members import Members
+from plaza.sim.quality import harm_press_bp, harm_site_heat
 from plaza.sim.recruitment import market_pay_cents
 from plaza.sim.state import PLAYER_ORG_ID, Organisation
 from plaza.sim.supply import family_of, input_slots, log_item, product_of, tier_of
@@ -430,6 +431,14 @@ def press_sources(
     return contested
 
 
+def harm_sources(state: CoreState, data: GameData, adds: _Adds) -> None:
+    """PL-M7d: the markets' harm adds press attention, and site heat on the player's sites
+    making a heavy-cut opioid by the player's share (`plaza.sim.quality`)."""
+    adds.add("press", PRESS_ID, "harm", harm_press_bp(state, data))
+    for site_id, points in sorted(harm_site_heat(state, data).items()):
+        adds.add("site", site_id, "harm", points)
+
+
 def seizure_effects(
     state: CoreState, data: GameData, named: list[ShipmentResult]
 ) -> tuple[list[Effect], list[LogItem]]:
@@ -767,6 +776,7 @@ def heat_month(
     plaza_sources(state, data, view, adds)
     account = spending_sources(state, data, view, adds, balances)
     contested = press_sources(state, data, adds, named)
+    harm_sources(state, data, adds)  # PL-M7d
     leader = leader_of(view)
     gained = state.sub(Organisation).background == terms.leader.gain_background
     effects: list[Effect] = []

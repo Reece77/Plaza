@@ -1,15 +1,37 @@
 // Markets (spec 6, 17; PL-M3b): each market's products last month, with demand, the share
 // sold, price, quality, stock on hand and the sell cap, Explain for the margin a lot, and the
 // last twelve months' sales. Every number comes from the API; this screen only formats it.
-import { Alert, Button, Card, Group, NumberInput, Stack, Text, Title } from '@mantine/core';
+// PL-M7d: the cut level per product (applied from the next month's sales), the reputation
+// band and the market's harm band, each with Explain; bands only, never a value.
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  Group,
+  NumberInput,
+  SegmentedControl,
+  Stack,
+  Text,
+  Title,
+} from '@mantine/core';
 import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
+import { HarmExplainDrawer, ReputationExplainDrawer } from '../components/QualityExplain';
 import { ExplainButton, MarginExplainDrawer } from '../components/SupplyExplain';
 import { LoadError, Loading } from '../core/components/ScreenState';
 import { formatMoney } from '../core/lib/format';
-import { useMarkets, useSupplyAction, type Market, type MarketProduct } from '../lib/api';
+import {
+  useMarketQuality,
+  useMarkets,
+  useSupplyAction,
+  type CutLevel,
+  type Market,
+  type MarketProduct,
+  type MarketQuality,
+} from '../lib/api';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 
 type Month = MarketProduct['history'][number];
@@ -104,10 +126,60 @@ function CapForm({
   );
 }
 
-function MarketCard({ slug, market }: { slug: string; market: Market }) {
+const CUT_LABELS: Readonly<Record<string, string>> = {
+  none: 'None',
+  light: 'Light',
+  standard: 'Standard',
+  heavy: 'Heavy',
+};
+
+/** PL-M7d: the cut control for one product (a level; its outcomes are in the margin's Explain). */
+function CutControl({
+  levels,
+  level,
+  onSet,
+  busy,
+  productName,
+}: {
+  levels: string[];
+  level: string;
+  onSet: (level: CutLevel) => void;
+  busy: boolean;
+  productName: string;
+}) {
+  return (
+    <Stack gap={2}>
+      <Text size="sm">Cut level for {productName}</Text>
+      <SegmentedControl
+        size="xs"
+        disabled={busy}
+        value={level}
+        data={levels.map((l) => ({ value: l, label: CUT_LABELS[l] ?? l }))}
+        onChange={(v) => onSet(v as CutLevel)}
+        aria-label={`Cut level for ${productName}`}
+        data-testid="market-cut"
+      />
+      <Text size="xs" c="dimmed">
+        A cut sells more lots at a lower quality and price; reputation follows the quality sold.
+      </Text>
+    </Stack>
+  );
+}
+
+function MarketCard({
+  slug,
+  market,
+  quality,
+}: {
+  slug: string;
+  market: Market;
+  quality: MarketQuality | undefined;
+}) {
   const action = useSupplyAction(slug);
   const [selected, setSelected] = useState<string>(market.products[0]?.product ?? '');
   const [margin, setMargin] = useState<MarketProduct | null>(null);
+  const [reputation, setReputation] = useState<string | null>(null);
+  const [harm, setHarm] = useState(false);
   const columns = useMemo(
     () =>
       helper.columns([
@@ -154,8 +226,34 @@ function MarketCard({ slug, market }: { slug: string; market: Market }) {
           header: 'Cap',
           cell: ({ getValue }) => <span className="tst-num">{getValue() ?? '—'}</span>,
         }),
+        helper.display({
+          id: 'cut',
+          header: 'Cut',
+          cell: ({ row }) => {
+            const r = quality?.products.find((p) => p.product === row.original.product);
+            return <span data-testid="market-cut-level">{r ? CUT_LABELS[r.cut_level] : '—'}</span>;
+          },
+        }),
+        helper.display({
+          id: 'reputation',
+          header: 'Reputation',
+          cell: ({ row }) => {
+            const r = quality?.products.find((p) => p.product === row.original.product);
+            if (!r || !r.traded) return '—';
+            return (
+              <span data-testid={`market-reputation-${r.product}`}>
+                {r.band} ({r.year}){' '}
+                <ExplainButton
+                  label={`${row.original.product_name} reputation`}
+                  onClick={() => setReputation(r.product)}
+                  testId={`explain-reputation-${r.product}`}
+                />
+              </span>
+            );
+          },
+        }),
       ]),
-    [],
+    [quality],
   );
   const table = useTable({
     features: gameTableFeatures,
@@ -166,9 +264,27 @@ function MarketCard({ slug, market }: { slug: string; market: Market }) {
   const current = market.products.find((p) => p.product === selected);
   return (
     <Card withBorder data-testid="market-card">
-      <Text fw={600} size="lg" mb="xs">
-        {market.name}
-      </Text>
+      <Group justify="space-between" mb="xs">
+        <Text fw={600} size="lg">
+          {market.name}
+        </Text>
+        {quality && (
+          <Group gap="xs">
+            <Text size="sm">Harm</Text>
+            <Badge variant="light" data-testid="market-harm-band">
+              {quality.harm_band}
+            </Badge>
+            <Text size="xs" c="dimmed">
+              {quality.harm_month} this month
+            </Text>
+            <ExplainButton
+              label={`${market.name} harm`}
+              onClick={() => setHarm(true)}
+              testId="explain-harm"
+            />
+          </Group>
+        )}
+      </Group>
       {action.error && (
         <Alert color="red" mb="sm" data-testid="markets-error">
           {action.error.message}
@@ -202,6 +318,24 @@ function MarketCard({ slug, market }: { slug: string; market: Market }) {
               Demand index {current.index ?? '—'} · quality preference{' '}
               {pct(current.quality_preference_bp)}
             </Text>
+            {quality && current.traded && (
+              <CutControl
+                levels={quality.cut_levels}
+                level={
+                  quality.products.find((p) => p.product === current.product)?.cut_level ?? 'none'
+                }
+                busy={action.isPending}
+                productName={current.product_name}
+                onSet={(level) =>
+                  action.mutate({
+                    kind: 'set_cut',
+                    market: market.key,
+                    product: current.product,
+                    level,
+                  })
+                }
+              />
+            )}
             <CapForm
               key={`${current.product}-${current.sell_cap}`}
               product={current}
@@ -222,6 +356,15 @@ function MarketCard({ slug, market }: { slug: string; market: Market }) {
           onClose={() => setMargin(null)}
         />
       )}
+      {reputation && (
+        <ReputationExplainDrawer
+          slug={slug}
+          market={market.key}
+          product={reputation}
+          onClose={() => setReputation(null)}
+        />
+      )}
+      {harm && <HarmExplainDrawer slug={slug} market={market.key} onClose={() => setHarm(false)} />}
     </Card>
   );
 }
@@ -229,6 +372,7 @@ function MarketCard({ slug, market }: { slug: string; market: Market }) {
 export function MarketsScreen() {
   const { slug = '' } = useParams();
   const markets = useMarkets(slug);
+  const quality = useMarketQuality(slug); // PL-M7d
   if (markets.isPending) return <Loading />;
   if (!markets.data) return <LoadError title="Markets" error={markets.error} />;
   return (
@@ -238,7 +382,12 @@ export function MarketsScreen() {
       </Title>
       <Stack gap="md">
         {markets.data.map((m) => (
-          <MarketCard key={m.key} slug={slug} market={m} />
+          <MarketCard
+            key={m.key}
+            slug={slug}
+            market={m}
+            quality={quality.data?.find((q) => q.market === m.key)}
+          />
         ))}
       </Stack>
     </>

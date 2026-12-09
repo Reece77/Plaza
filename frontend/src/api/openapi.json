@@ -4180,6 +4180,247 @@
         }
       }
     },
+    "/api/saves/{slug}/market-quality": {
+      "get": {
+        "summary": "Get Market Quality",
+        "description": "Each market's harm band and trend, and each product's cut level and reputation band\nand trend there.",
+        "operationId": "getMarketQuality",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MarketQualityOut"
+                  },
+                  "title": "Response Getmarketquality"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/markets/{market}/products/{product}/explain/reputation": {
+      "get": {
+        "summary": "Get Explain Reputation",
+        "description": "Explain a product's reputation in a market: band, trend, the quality sold as a tier\nand the price and demand factors it sets.",
+        "operationId": "explainReputation",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "market",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Market"
+            }
+          },
+          {
+            "name": "product",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Product"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReputationExplainOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/markets/{market}/explain/harm": {
+      "get": {
+        "summary": "Get Explain Harm",
+        "description": "Explain a market's harm index: band, trend, the shares of its sources and its\noutcomes.",
+        "operationId": "explainHarm",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "market",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Market"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HarmExplainOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/llm": {
       "get": {
         "summary": "Get Llm",
@@ -4587,6 +4828,9 @@
                     "$ref": "#/components/schemas/SetSellCapIn"
                   },
                   {
+                    "$ref": "#/components/schemas/SetCutIn"
+                  },
+                  {
                     "$ref": "#/components/schemas/BuyFrontIn"
                   },
                   {
@@ -4702,6 +4946,7 @@
                     "assign_site_crew": "#/components/schemas/AssignSiteCrewIn",
                     "set_site_plan": "#/components/schemas/SetSitePlanIn",
                     "set_sell_cap": "#/components/schemas/SetSellCapIn",
+                    "set_cut": "#/components/schemas/SetCutIn",
                     "buy_front": "#/components/schemas/BuyFrontIn",
                     "sell_front": "#/components/schemas/SellFrontIn",
                     "set_laundering": "#/components/schemas/SetLaunderingIn",
@@ -7511,6 +7756,56 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "HarmExplainOut": {
+        "properties": {
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "band": {
+            "type": "string",
+            "title": "Band"
+          },
+          "month": {
+            "$ref": "#/components/schemas/Trend"
+          },
+          "year": {
+            "$ref": "#/components/schemas/Trend"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ShareOut"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "month_sources": {
+            "items": {
+              "$ref": "#/components/schemas/ShareOut"
+            },
+            "type": "array",
+            "title": "Month Sources"
+          },
+          "outcomes": {
+            "items": {
+              "$ref": "#/components/schemas/QualityLineOut"
+            },
+            "type": "array",
+            "title": "Outcomes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "subject",
+          "band",
+          "month",
+          "year",
+          "sources",
+          "month_sources",
+          "outcomes"
+        ],
+        "title": "HarmExplainOut"
+      },
       "HeatOut": {
         "properties": {
           "organisation": {
@@ -8759,6 +9054,58 @@
           "history"
         ],
         "title": "MarketProductOut"
+      },
+      "MarketQualityOut": {
+        "properties": {
+          "market": {
+            "type": "string",
+            "title": "Market"
+          },
+          "market_name": {
+            "type": "string",
+            "title": "Market Name"
+          },
+          "harm_band": {
+            "type": "string",
+            "title": "Harm Band"
+          },
+          "harm_month": {
+            "$ref": "#/components/schemas/Trend"
+          },
+          "harm_year": {
+            "$ref": "#/components/schemas/Trend"
+          },
+          "harm_active": {
+            "type": "boolean",
+            "title": "Harm Active"
+          },
+          "cut_levels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Cut Levels"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/ReputationOut"
+            },
+            "type": "array",
+            "title": "Products"
+          }
+        },
+        "type": "object",
+        "required": [
+          "market",
+          "market_name",
+          "harm_band",
+          "harm_month",
+          "harm_year",
+          "harm_active",
+          "cut_levels",
+          "products"
+        ],
+        "title": "MarketQualityOut"
       },
       "MeetIn": {
         "properties": {
@@ -10355,6 +10702,41 @@
         ],
         "title": "ProposeTruceIn"
       },
+      "QualityLineOut": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "integer",
+            "title": "Value"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "lots",
+              "pct",
+              "points",
+              "tier",
+              "band"
+            ],
+            "title": "Unit"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "value",
+          "unit",
+          "text"
+        ],
+        "title": "QualityLineOut"
+      },
       "RangeOut": {
         "properties": {
           "key": {
@@ -10766,6 +11148,81 @@
           "amount_cents"
         ],
         "title": "RepayIn"
+      },
+      "ReputationExplainOut": {
+        "properties": {
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "band": {
+            "type": "string",
+            "title": "Band"
+          },
+          "month": {
+            "$ref": "#/components/schemas/Trend"
+          },
+          "year": {
+            "$ref": "#/components/schemas/Trend"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/QualityLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "subject",
+          "band",
+          "month",
+          "year",
+          "lines"
+        ],
+        "title": "ReputationExplainOut"
+      },
+      "ReputationOut": {
+        "properties": {
+          "product": {
+            "type": "string",
+            "title": "Product"
+          },
+          "product_name": {
+            "type": "string",
+            "title": "Product Name"
+          },
+          "traded": {
+            "type": "boolean",
+            "title": "Traded"
+          },
+          "cut_level": {
+            "type": "string",
+            "title": "Cut Level"
+          },
+          "band": {
+            "type": "string",
+            "title": "Band"
+          },
+          "month": {
+            "$ref": "#/components/schemas/Trend"
+          },
+          "year": {
+            "$ref": "#/components/schemas/Trend"
+          }
+        },
+        "type": "object",
+        "required": [
+          "product",
+          "product_name",
+          "traded",
+          "cut_level",
+          "band",
+          "month",
+          "year"
+        ],
+        "title": "ReputationOut"
       },
       "RespondCaseIn": {
         "properties": {
@@ -11613,6 +12070,41 @@
         ],
         "title": "SetCompartmentIn"
       },
+      "SetCutIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "set_cut",
+            "title": "Kind"
+          },
+          "market": {
+            "type": "string",
+            "title": "Market"
+          },
+          "product": {
+            "type": "string",
+            "title": "Product"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "none",
+              "light",
+              "standard",
+              "heavy"
+            ],
+            "title": "Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "market",
+          "product",
+          "level"
+        ],
+        "title": "SetCutIn"
+      },
       "SetHomePlazaIn": {
         "properties": {
           "kind": {
@@ -11955,6 +12447,29 @@
           "monthly_cents"
         ],
         "title": "SetWarSpendingIn"
+      },
+      "ShareOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "pct": {
+            "type": "integer",
+            "title": "Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "pct"
+        ],
+        "title": "ShareOut"
       },
       "ShipmentsOut": {
         "properties": {

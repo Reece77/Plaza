@@ -151,6 +151,7 @@ class Product(_Strict):
     requires: tuple[str, ...]  # reagent category keys (reagent_categories.yaml)
     ref_price_cents: int = Field(gt=0)  # a lot's price at the standard quality tier
     quality_preference_bp: dict[str, int]  # by market key: how far quality moves the price
+    opioid: bool = False  # PL-M7d: heavy cuts raise the market's harm index from harm.from_ym
 
     @model_validator(mode="after")
     def _month(self) -> Self:

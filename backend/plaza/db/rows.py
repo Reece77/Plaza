@@ -98,6 +98,10 @@ from plaza.db.models import (
     PlazaAssignmentRow,
     PlazaHolderRow,
     PlazaHoldRow,
+    QualityBrandRow,
+    QualityHarmRow,
+    QualityMetaRow,
+    QualitySaleRow,
     RevealRecordRow,
     RevealStateRow,
     RivalHistoryRow,
@@ -121,6 +125,8 @@ from plaza.db.models import (
     WarRow,
     WorkPlazaRow,
 )
+from plaza.db.quality_io import brand_row, harm_row, sale_row
+from plaza.db.quality_io import meta_row as quality_meta_row
 from plaza.db.rivals_io import history_row, news_row, rival_row
 from plaza.db.rivals_io import meta_row as rivals_meta_row
 from plaza.db.supply_io import SUPPLY_META_ID
@@ -133,6 +139,7 @@ from plaza.sim.events_state import EventNotes
 from plaza.sim.heat_state import Heat
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
+from plaza.sim.quality_state import MarketQuality
 from plaza.sim.recruitment import Recruitment
 from plaza.sim.rivals_state import Rivals
 from plaza.sim.state import PLAYER_ORG_ID, CellLevels
@@ -227,6 +234,10 @@ _MODELS: Final[tuple[Any, ...]] = (
     ConflictMetaRow,  # PL-M7b
     WarRow,
     AllianceRow,
+    QualityMetaRow,  # PL-M7d
+    QualityBrandRow,
+    QualitySaleRow,
+    QualityHarmRow,
 )
 TABLES: Final[tuple[Table, ...]] = tuple(m.__table__ for m in _MODELS)
 _BY_NAME: Final = {t.name: t for t in TABLES}
@@ -752,6 +763,34 @@ SECTIONS: Final[tuple[Section, ...]] = (
         lambda s: s.sub(Conflict).alliances,
         lambda x: (x.id,),
         lambda _k, a: {"alliance": [alliance_row(a)]},
+    ),
+    # PL-M7d's cut-and-quality tables, as `quality_io.write_quality` writes them
+    Section(
+        "quality_meta",
+        lambda s: (((), s.sub(MarketQuality)),),
+        lambda _k, mq: {"quality_meta": [quality_meta_row(mq)]},
+        {"quality_meta": _whole},
+    ),
+    _items(
+        "quality_brands",
+        "quality_brand",
+        lambda s: s.sub(MarketQuality).brands,
+        lambda x: x.key,
+        lambda _k, b: {"quality_brand": [brand_row(b)]},
+    ),
+    _items(
+        "quality_sales",
+        "quality_sale",
+        lambda s: s.sub(MarketQuality).sales,
+        lambda x: (x.market_id, x.product),
+        lambda _k, m: {"quality_sale": [sale_row(m)]},
+    ),
+    _items(
+        "quality_harm",
+        "quality_harm",
+        lambda s: s.sub(MarketQuality).harm,
+        lambda x: (x.market_id,),
+        lambda _k, h: {"quality_harm": [harm_row(h)]},
     ),
 )
 

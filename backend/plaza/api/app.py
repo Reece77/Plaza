@@ -43,6 +43,7 @@ from plaza.api import (
     heat_routes,
     logistics_routes,
     org_routes,
+    quality_routes,
     rivals_routes,
     supply_routes,
     territory_routes,
@@ -853,6 +854,7 @@ def create_app() -> FastAPI:
     app.include_router(rivals_routes.register(errors))  # PL-M7a: rivals, World news, History
     app.include_router(events_routes.register(errors))  # PL-M8: Inbox, texts, storylines
     app.include_router(conflict_routes.register(errors))  # PL-M7b: wars and alliances
+    app.include_router(quality_routes.register(errors))  # PL-M7d: cut and quality
 
     @app.get("/api/settings/llm", response_model=LlmSettingsOut, operation_id="getLlmSettings")
     def get_llm() -> LlmSettingsOut:

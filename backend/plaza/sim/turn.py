@@ -35,6 +35,7 @@ from plaza.sim.informants import informants_month
 from plaza.sim.interfaces import CashKpis, CoordinationKpi, MembersKpi, PayrollKpi
 from plaza.sim.logistics import CashAwayKpi, LogisticsKpis, logistics_month
 from plaza.sim.org_month import people_and_org_month
+from plaza.sim.quality import MarketQualityKpis, harm_levels_phase, market_quality_phase
 from plaza.sim.rivals import close_rivals_month, rivals_month
 from plaza.sim.state import CAMPAIGN_COMPLETE, PLAYER_ORG_ID, SaveInfo, is_active, last_turn
 from plaza.sim.structure import org_view
@@ -211,6 +212,7 @@ def snapshot(ctx: TurnContext) -> TurnContext:
     data = ctx.data
     assert isinstance(data, GameData)
     providers = (*KPI_PROVIDERS, CoordinationKpi(data), ProductionKpis(data), HeatKpis(data))
+    providers = (*providers, MarketQualityKpis(data))  # PL-M7d
     snap = build_snapshot(ctx.state, providers, (PLAYER_ORG_ID,), balances=ctx.balances)
     return replace(ctx, snapshot=snap)
 
@@ -238,6 +240,8 @@ EXTRA_PHASES: Final[tuple[tuple[str, str, Phase, tuple[str, ...]], ...]] = (
     ("world", "territory", territory, ("people",)),  # PL-M3a (Reece's decision 5)
     ("decisions", "answers", answers, ("world_and_policy_shocks",)),  # PL-M8
     ("progress", "conflict", conflict, ("rivals",)),  # PL-M7b
+    ("costs", "market_quality", market_quality_phase, ("markets_and_sales",)),  # PL-M7d
+    ("decisions", "harm_levels", harm_levels_phase, ("answers",)),  # PL-M7d
 )
 
 

@@ -29,6 +29,8 @@ from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import SiteNotFoundError, SupplyRuleError
 from plaza.sim.logistics_state import Logistics
+from plaza.sim.quality_data import CUT_LEVELS, CutLevel
+from plaza.sim.quality_state import MarketQuality
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.supply import (
     PCT,
@@ -104,7 +106,19 @@ class SetSellCap:
     kind: Literal["set_sell_cap"] = "set_sell_cap"
 
 
-type SupplyAction = OpenSite | UpgradeSite | CloseSite | AssignSiteCrew | SetSitePlan | SetSellCap
+@dataclass(frozen=True, slots=True)
+class SetCut:
+    """PL-M7d: the cut level for a product in a market, from this month's sales."""
+
+    market: str  # a market key
+    product: str
+    level: CutLevel
+    kind: Literal["set_cut"] = "set_cut"
+
+
+type SupplyAction = (
+    OpenSite | UpgradeSite | CloseSite | AssignSiteCrew | SetSitePlan | SetSellCap | SetCut
+)
 type Outcome = tuple[CoreState, tuple[LedgerEntry, ...], tuple[LogItem, ...]]
 type Handler = Callable[[CoreState, SupplyAction, GameData, int], Outcome]
 
@@ -282,6 +296,27 @@ def set_sell_cap(state: CoreState, action: SetSellCap, data: GameData, cash: int
     return state.with_sub(supply), (), ()
 
 
+def set_cut(state: CoreState, action: SetCut, data: GameData, cash: int) -> Outcome:
+    del cash
+    product = data.products.product(action.product)
+    if product is None:
+        raise InvalidActionError(f"no product {action.product!r}")
+    market = next((m for m in data.markets.markets if m.key == action.market), None)
+    if market is None:
+        raise InvalidActionError(f"no market {action.market!r}")
+    if action.level not in CUT_LEVELS:
+        raise InvalidActionError(f"a cut level is one of {', '.join(CUT_LEVELS)}")
+    if not unlocked(product, ym(state)):
+        raise SupplyRuleError(f"{product.name} is not traded yet")
+    mq = state.sub(MarketQuality)
+    if mq.cut_of(market.id, product.key) == action.level:
+        return state, (), ()
+    log = log_item(
+        state.turn, "cut_set", "product", product.id, product=product.name, level=action.level
+    )
+    return state.with_sub(mq.with_cut(market.id, product.key, action.level)), (), (log,)
+
+
 # --- the registry --------------------------------------------------------------------------
 
 _KINDS: Final[tuple[tuple[str, type[SupplyAction], Callable[..., Outcome]], ...]] = (
@@ -291,6 +326,7 @@ _KINDS: Final[tuple[tuple[str, type[SupplyAction], Callable[..., Outcome]], ...]
     ("assign_site_crew", AssignSiteCrew, assign_site_crew),
     ("set_site_plan", SetSitePlan, set_site_plan),
     ("set_sell_cap", SetSellCap, set_sell_cap),
+    ("set_cut", SetCut, set_cut),  # PL-M7d
 )
 
 

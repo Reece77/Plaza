@@ -34,3 +34,8 @@ rules:
   - { id: harm-to-children, clause: "4", pattern: '\bchild (soldiers?|labou?r|couriers?)\b|\bunderage\b|(?<!no )\b(kill\w*|shoot\w*|shot|hurt\w*|harm\w*|recruit\w*|abduct\w*)\b[^.]{0,20}\b(child|children|minors?|kids?)\b|\b(child|children|minors?|kids?)\b[^.]{0,30}\b(were|was|are|is|been) (killed|shot|hurt|harmed|recruited|abducted)\b', reason: "no harm to children" }
   # --- section 3: no real organisations (PL-M7a; new terms for Reece's review) ---
   - { id: real-organisation, clause: "3", pattern: '\b(sinaloa|gulf|golfo|ju[aá]rez|tijuana|jalisco|milenio)\s+cartel\b|\bc[aá]rtel (de|del) (sinaloa|golfo|ju[aá]rez|tijuana|jalisco|milenio)\b|\bsinaloa federation\b|\blos zetas\b|\bfamilia michoacana\b|\bcaballeros templarios\b|\bknights templar\b|\bcjng\b|\bnueva generaci[oó]n\b|\bbeltr[aá]n[- ]leyva\b|\barellano[- ]f[eé]lix\b|\bcarrillo[- ]fuentes\b|\bgente nueva\b|\bbarrio azteca\b|\bguerreros unidos\b|\blos chapitos\b|\blos rojos\b', reason: "every organisation is generated; no real organisation's name" }
+  # --- section 2: the cut is a number with outcomes (PL-M7d; new terms for Reece's review) ---
+  # Category words only: naming real substances would itself break this file's rule above.
+  - { id: cutting-agent, clause: "2", pattern: '\b(cutting|bulking) agents?\b|\badulterants?\b|\bdiluents?\b|\badulterat(e|ed|es|ing|ion)\b', reason: "what a product is cut with" }
+  - { id: cut-with, clause: "2", pattern: '\b(cut|mixed|blended|laced|stepped on|bulked( out)?) (with|using)\b', reason: "how a product is cut" }
+  - { id: purity-figure, clause: "2", pattern: '\b\d+(\.\d+)?\s?%\s?(pure|purity)\b|\bpurity (of )?(about |around )?\d', reason: "real purity figures" }

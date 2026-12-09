@@ -45,6 +45,7 @@ products:
     margin_band: high  # [A]
     bulk: 1  # [A] the least bulky line
     heat: 5  # [A] extreme heat (spec 6.1)
+    opioid: true  # [A] PL-M7d: heavy cuts raise the market harm index from 2013
     requires: [bulk_solvents, controlled_reagents]  # [A]
     ref_price_cents: 400000  # [A] a lot's price at the standard tier
     quality_preference_bp: { us_southwest: 4000 }  # [A]

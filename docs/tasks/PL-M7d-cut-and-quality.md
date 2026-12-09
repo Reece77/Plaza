@@ -1,6 +1,6 @@
 # PL-M7d: Cut and quality (brief)
 
-Dec 9, 2026 · drafted by the PL-M7d session from Reece's instructions of 2026-12-09. **Not yet approved: shown to Reece before coding.**
+Dec 9, 2026 · drafted by the PL-M7d session from Reece's instructions of 2026-12-09; **approved by Reece as drafted (2026-12-09): all thirteen defaults accepted**
 
 **Goal:** what the organisation sells becomes a choice with a delayed cost. For each product in each market the player chooses a **cut level**: none, light, standard or heavy. A cut is a number with outcomes. From the same lots delivered to the market it sells more lots, and the lots sold carry a lower quality, so a lower quality tier and a lower price. A **brand reputation** per product and market moves slowly toward the quality actually sold. It feeds the price and the player's share of demand, so heavy cutting pays at first and costs later. For the opioids from 2013, heavy cutting raises a stored **market harm index**. Through PL-M5a's effects, harm adds press attention and heat. Through PL-M5b's dated-level mechanism (independent levels, as PL-M7c's decision 3 made it), it raises the agency's level for that product. Rivals choose a cut level by personality. The **Markets** screen carries the cut control, the reputation band and the harm band, each with Explain.
 
@@ -13,15 +13,15 @@ Dec 9, 2026 · drafted by the PL-M7d session from Reece's instructions of 2026-1
 
 ## Out of scope
 
-What a product is cut with, in any form. Purity as a displayed percentage. Harm as anything but a market index and its news-level outcomes: no case, count, person or scene. Harm events and press stories as text (PL-M8b or a later events brief; this milestone only writes log lines). Demand moved by harm. A cut at the production site or in transit. Reputation by plaza (spec §14, a different reputation). Research that raises quality (PL-M11). More markets (PL-M14). Delegated cut policy (PL-M17). Retuning any key owned by an earlier milestone (Partner Track's §12 rule 6, by analogy). No stubs for any of these.
+What goes into a cut, in any form. Purity as a displayed percentage. Harm as anything but a market index and its news-level outcomes: no case, count, person or scene. Harm events and press stories as text (PL-M8b or a later events brief; this milestone only writes log lines). Demand moved by harm. A cut at the production site or in transit. Reputation by plaza (spec §14, a different reputation). Research that raises quality (PL-M11). More markets (PL-M14). Delegated cut policy (PL-M17). Retuning any key owned by an earlier milestone (Partner Track's §12 rule 6, by analogy). No stubs for any of these.
 
 ## Content rules for this milestone (PL-0008)
 
 Every new data file, comment, prompt, test name and screen string is under the guard. In addition:
 
-- **The cut is a level and a number with outcomes:** lots sold up, quality down, a tier, a price, a reputation. No file, comment, label or log line names what a product is cut with, by name or by category. None gives a real ratio, purity or quantity, or describes how cutting is done. A level's numbers are game modifiers on abstract lots, tagged A, and are shown as outcomes ("+12 lots sold, quality one tier lower"), never as a mixture.
+- **The cut is a level and a number with outcomes:** lots sold up, quality down, a tier, a price, a reputation. No file, comment, label or log line names what goes into a cut, by name or by category. None gives a real ratio, purity or quantity, or describes how cutting is done. A level's numbers are game modifiers on abstract lots, tagged A, and are shown as outcomes ("+12 lots sold, quality one tier lower"), never as a mixture.
 - **Harm is a market index** (0-100, shown as a band) and its outcomes: press attention, heat, the agency's level. No death, injury, overdose, patient, victim, hospital or individual case appears anywhere, in data, code, tests or screens. The log says "harm in US Southwest rose to high", nothing more.
-- **Guard terms** (question 13): new patterns for cutting agents and adulterants (category words and common named agents), for "cut with" or "mixed with" phrasing next to a product, and for purity percentages. The term list lives in `tools/content_rules/terms.yaml` only, never in this brief, and is listed for Reece's review.
+- **Guard terms** (question 13): new patterns for the category words that name what goes into a cut (category words only: naming real substances would break the term list's own rule; see Decisions made), for phrasing that says what a product was combined with, and for purity percentages. The term list lives in `tools/content_rules/terms.yaml` only, never in this brief, and is listed for Reece's review.
 - Reece's data review: the new `balance.yaml` section and any `products.yaml` or `rivals.yaml` lines.
 
 ## Sub-tasks (commit after each)
