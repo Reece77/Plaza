@@ -44,6 +44,7 @@ from plaza.sim.members import Members
 from plaza.sim.org_actions import CreateUnit, MoveMember
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.structure import active_units
+from plaza.sim.supply import tier_of
 from plaza.sim.supply_actions import AssignSiteCrew, OpenSite
 from plaza.sim.supply_state import Supply
 from tests.logistics_reference import HOME, TARGET, ReferenceGame
@@ -84,6 +85,11 @@ class ImportsGame(ReferenceGame):
         )
         dirty, _clean = cash(self.balances, PLAYER_ORG_ID)
         owed = sum(p.cents for p in imp.payables)
+        made = {s.product for s in state.sub(Supply).sites}
+        due = (state.turn >= HEROIN_TURN and "heroin" not in made) or (
+            state.turn >= FENTANYL_TURN and "fentanyl" not in made
+        )
+        reserve = tier_of(data, "small_lab").setup_cents if due else 0  # a due lab's setup
         product = data.products.product(data.balance.imports.product)
         assert product is not None
         # only where its lots can move on: a producing-region plaza (the home stock) or a
@@ -105,7 +111,7 @@ class ImportsGame(ReferenceGame):
                     choices.append((terms.toll_bp, terms.transit_months, lane.key, plaza.id))
             for toll_bp, _months, lane_key, plaza_id in sorted(choices):
                 toll = offer.lots * product.ref_price_cents * toll_bp // 10_000
-                if toll + owed > dirty:
+                if toll + owed + reserve > dirty:
                     continue
                 bought = self._try(state, BuyImport(offer.producer_id, lane_key, plaza_id))
                 if bought is not state:
@@ -197,4 +203,5 @@ def main(seeds: range = range(1, 11)) -> None:
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    main(range(1, int(args[0]) + 1) if args else range(1, 11))
+    first, last = (int(args[0]), int(args[-1])) if len(args) > 1 else (1, int(args[0]) if args else 10)
+    main(range(first, last + 1))  # `N` runs seeds 1 to N; `A B` runs seeds A to B
