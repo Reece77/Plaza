@@ -1,6 +1,6 @@
 # PL-M8b: War and product events (brief)
 
-Dec 9, 2026 · written by the PL-M8 session as PL-M8's sub-task 14, under Reece's addition 1 of 2026-12-09 ("if PL-M7b or PL-M7c has not merged when sub-tasks 1-13 pass, do not wait: merge PL-M8 with `pl-m8-done` and write sub-task 14 as this brief"). **Not yet approved: show it to Reece before coding.**
+Dec 9, 2026 · written by the PL-M8 session as PL-M8's sub-task 14, under Reece's addition 1 of 2026-12-09 ("if PL-M7b or PL-M7c has not merged when sub-tasks 1-13 pass, do not wait: merge PL-M8 with `pl-m8-done` and write sub-task 14 as this brief"). **Approved by Reece on 2026-12-09, with every default in "Questions for Reece".** PL-M7c had not merged at approval, so part A is built first and merges as `pl-m8b-done`; part B becomes `PL-M8c` if PL-M7c is still open then (question 1).
 
 **Goal:** the events of PL-M8 reach the systems built beside it. **Wars and alliances** (PL-M7b, merged into `main` on 2026-12-09 before PL-M8) and **heroin and cocaine with their imports** (PL-M7c, not merged when PL-M8 merged) gain their own events, with triggers, effects through the `EffectRegistry`, templates, red-team coverage and readings, on the same director, slots, caps and validator as PL-M8. The `rival_rise` storyline gains its war ending; field reports include war reports.
 
@@ -51,3 +51,12 @@ Dec 9, 2026 · written by the PL-M8 session as PL-M8's sub-task 14, under Reece'
 2. **Category.** *Default:* a new `conflict` category with minor, major and critical templates (sim-core needs all three per category). *Alternative:* append to `rivals`.
 3. **Truce by event.** *Default:* a truce offer arrives as an event whose choices call PL-M7b's truce action; the cautious first choice accepts. *Alternative:* the event only reports; the War screen decides.
 4. **Readings.** *Default:* readings and caps only, as PL-M8 question 13; PL-M10 sets a band.
+
+## Decisions made
+
+Reece approved this brief on 2026-12-09 and accepted every default:
+
+1. **Split:** part A merges alone as `pl-m8b-done`. If PL-M7c is still open then, part B becomes `PL-M8c`.
+2. **Category:** a new `conflict` category with minor, major and critical templates.
+3. **Truce:** a truce offer arrives as an event whose choices use PL-M7b's truce action. The cautious first choice accepts.
+4. **Readings:** readings and caps only. PL-M10 sets the bands.
