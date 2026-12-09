@@ -122,7 +122,16 @@ All fourteen defaults accepted, with two clarifications:
 
 ## Decisions made
 
-(Filled in as the session works.)
+1. **PL-M5b guard after the retune (2026-12-09): stopped and reported to Reece.** PL-M5b's calibration targets were run with events off, seeds 1-10, 10 years (`tests/agency_reference.py`):
+
+   | Run | Aggressive investigation by year 5 (needs 6) | Aggressive site or leader by year 8 (needs 6) | Cautious violations |
+   |---|---|---|---|
+   | `main` | 6/10 (1, 2, 6, 7, 8, 10) | 6/10 (1, 4, 6, 7, 8, 10) | 0 |
+   | branch, all data changes | 2/10 (1, 7) | 3/10 (1, 6, 8) | 0 |
+   | A: branch with the old agency priorities | 6/10 (1, 2, 6, 7, 8, 10) | 5/10 (1, 6, 7, 8, 10) | 0 |
+   | B: branch with the new priorities, no rival mixes | 2/10 (6, 7) | 4/10 (1, 5, 6, 8) | 0 |
+
+   The priority retune (cannabis 5500 to 3000, methamphetamine 4500 to 2500) causes most of the drop. With the old priorities, the other changes (rival mixes and the extra rival draws) still cost seed 4 on the site-or-leader target. Work paused pending Reece's decision.
 
 ## Appendix A: dossier section 6, heroin and cocaine (2006–2016)
 
