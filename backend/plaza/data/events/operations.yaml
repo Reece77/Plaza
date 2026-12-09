@@ -27,8 +27,8 @@ templates:
     trigger: supply_shortage
     severities: [minor, major]
     weight: 1.0
-    title: "A delivery of {item} came up short"
-    body: "A supplier delivered less {item} than was ordered this month. The sites will run below plan until the gap is made up."
+    title: "{item} delivered short"
+    body: "The supplier {item} delivered less than was ordered this month. The sites will run below plan until the gap is made up."
     choices:
       - { key: A, label: "Wait for the next delivery", do_nothing: true }
       - { key: B, label: "Pay a premium to make it up", effects: [{ type: cash, target: organisation, share: -0.4 }, { type: morale, target: organisation, share: 0.3 }] }

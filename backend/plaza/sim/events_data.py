@@ -33,6 +33,9 @@ class EventTexts(_Strict):
     tips_per_month: int = Field(ge=0)  # informant tips at most this many a month
     year_end_month: int = Field(ge=1, le=12)  # the calendar month the year-end report lands
     minutes_month: int = Field(ge=1, le=12)  # the month after the December meeting
+    confidence_bands: tuple[
+        float, float
+    ]  # council confidence: below the first low, from the second high
 
 
 class EventsBalance(_Strict):
@@ -49,6 +52,8 @@ class EventsBalance(_Strict):
     light_tone_chance_bp: int = Field(ge=0, le=10_000)
     max_storylines: int = Field(ge=0)
     progress_months: int = Field(ge=1)  # months between a running storyline's progress steps
+    informant_clear_months: int = Field(ge=1)  # months read below the line that clear a suspicion
+    rival_peak_months: int = Field(ge=1)  # months without a further rise that end a rival's rise
     body_words: int = Field(gt=0)
     summary_words: int = Field(gt=0)
     recent_summaries: int = Field(ge=0)

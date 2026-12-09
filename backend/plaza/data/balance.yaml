@@ -754,6 +754,8 @@ events: # the event director, its caps and the text kinds (PL-M8; spec 16; TST f
   light_tone_chance_bp: 500 # bp chance an event asks for a lighter, wry touch
   max_storylines: 2 # storylines active at once (one of each kind)
   progress_months: 4 # months between a running storyline's progress steps
+  informant_clear_months: 6 # months a suspicion reads below the line before the storyline clears it
+  rival_peak_months: 12 # months without a further size band before a rival's rise ends
   body_words: 140 # words in an event body
   summary_words: 50 # words in a storyline summary
   recent_summaries: 8 # past event summaries passed to the LLM
@@ -791,3 +793,4 @@ events: # the event director, its caps and the text kinds (PL-M8; spec 16; TST f
     tips_per_month: 1 # informant tips at most this many a month
     year_end_month: 1 # the year-end report lands in January, for the year just ended
     minutes_month: 1 # council minutes after the December meeting land in January
+    confidence_bands: [40, 65] # confidence points (0-100): below 40 the texts call the council's mood low, from 65 high
