@@ -49,7 +49,7 @@ export function GameLayout() {
           </Group>
         </Group>
       </AppShell.Header>
-      <AppShell.Navbar p="xs">
+      <AppShell.Navbar p="xs" style={{ overflowY: 'auto' }}>
         {SCREENS.map((s) => (
           <NavLink
             key={s.path}

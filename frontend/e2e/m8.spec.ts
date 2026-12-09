@@ -89,7 +89,7 @@ test('events: the Inbox, an answer by keyboard, a critical pause, History', asyn
   const report = page.locator('[data-testid^="text-"]').first();
   await expect(report).toContainText('Jan 2007');
   await page.getByRole('tab', { name: 'Events' }).click();
-  await page.getByLabel('Year').click();
+  await page.getByRole('combobox', { name: 'Year' }).click();
   await page.getByRole('option', { name: '2006' }).click();
   await expect(page.getByTestId(`chosen-${id}`)).toHaveText(`Answered: ${label}`);
 });
