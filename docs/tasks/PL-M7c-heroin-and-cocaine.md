@@ -1,6 +1,6 @@
 # PL-M7c: Heroin and cocaine (brief)
 
-Dec 9, 2026 · drafted by the PL-M7c session from Reece's instructions of 2026-12-09; **awaiting Reece's approval**
+Dec 9, 2026 · drafted by the PL-M7c session from Reece's instructions of 2026-12-09; **approved by Reece on 2026-12-09: all fourteen defaults accepted, with clarifications to questions 1 and 10 (below)**
 
 **Goal:** v1 carries five products (roadmap decision 3 and spec §6.1, both amended 2026-12-08). **Heroin** is produced in the v1 map: the producing region's second plant-based line. Its sites stand in held producing-region plazas, it requires a plant input grown in the producing region and two reagent categories, and it has one process family as a named era. Its demand follows the dossier and erodes from 2013 as fentanyl displaces it. **Cocaine** is v1's first **imported** product. Generated producers off the map offer wholesale lots each month, with a price, a lot size, a quality tier and a hidden reliability. The player buys a lot for delivery to a port or crossing plaza that it holds or pays a toll through. The delivery is a consignment on PL-M3c's shipment machinery, with the same outcomes and PL-M5b's seizure odds. On arrival the player owes the price, and a producer remembers late payment (TST's contracts pattern). From there cocaine is moved and sold like any product. Its demand follows the dossier: the largest US market in 2006, falling to 2013. The agency gives both products a priority with dated shifts, and rivals trade both, each rival's mix set by data. Supply chain, Markets and Sites show both products, and the Supply chain screen carries the import purchase with Explain on landed cost.
 
@@ -25,11 +25,11 @@ Every new data line, comment, prompt, test name, screen string and dossier line 
 
 ## Sub-tasks (commit after each)
 
-1. **Dossier, section 6** (question 1). New section "Heroin and cocaine, 2006–2016" in the dossier, each fact tagged, each S fact checked against its source in this session and recorded as PL-M0b recorded `verification`. Planned contents (all to verify; an entry the source does not carry drops to A):
+1. **Dossier, section 6** (question 1, as Reece clarified it). The new section is written as **Appendix A** of this brief, each fact tagged and sourced; Reece reviews it and adds it to the dossier's Claude doc, and it is copied into `docs/research/dossier-v1.md` at merge. Planned contents (the appendix records what was verified):
    - **Market size (S, already §1):** RAND's cocaine series (58 → 24, 2006–2016) and heroin series (31 → 43), with RAND's note that heroin estimates could not separate fentanyl.
    - **Supply geography (S, news level):** coca cultivation concentrated in Colombia, Peru and Bolivia (UNODC World Drug Report); most US-bound cocaine transits Mexico and Central America (US State Department INCSR); Colombian cultivation and US cocaine availability falling from about 2007 to 2013 and rising after 2014 (UNODC Colombia survey, DEA National Drug Threat Assessment); Mexico the leading source of US heroin in the 2010s, with US government estimates of Mexican opium poppy cultivation rising from 2013 to 2016 (DEA NDTA, ONDCP).
    - **The heroin-to-fentanyl shift (S and D):** CDC death rates involving heroin, 2010–2016, beside the synthetic-opioid series already in §2 (Data Brief 294); fentanyl displacing heroin in US markets from 2014 (DEA NDTA).
-   - **Game indexes (D):** cocaine's index from RAND (100, 83, 67, 60, 53, 50, 47, 41, 41, 41, 41). Heroin's from RAND to 2013, then times (1 − erosion), where erosion is the rise in synthetic opioids' share of heroin-plus-synthetic deaths over its 2013 level (about 0, 8%, 16% and 29% for 2013–2016, so the index runs 129, 124, 111, 99 instead of 129, 135, 132, 139).
+   - **Game indexes (D):** cocaine's index from RAND (100, 83, 67, 60, 53, 50, 47, 41, 41, 41, 41). Heroin's from RAND to 2013, then times (1 − erosion), where erosion is the rise in synthetic opioids' share of heroin-plus-synthetic deaths over its 2013 level (about 0, 8%, 16% and 29% for 2013–2016, so the index runs 129, 125, 111, 99 instead of 129, 135, 132, 139).
    - **Agency anchors (D/A):** a new dated shock, US deaths involving heroin rising each year from 2010 (CDC, S), and the priority shifts of sub-task 7.
 2. **Product and market data.** Validated at load, cross-checked by `check_consistency`, linted, every value line tagged (the existing tag guard covers these files).
    - `products.yaml` appends **heroin** (id 4; kind `plant_based`; unlock 2006-01; margin high; bulk 1; heat 4; requires `bulk_solvents`, `controlled_reagents`; reference price $3,000 a lot; US Southwest quality preference 6,000; `site_kinds: [small_lab, industrial_lab]`; `zones: [producing_region]`) and **cocaine** (id 5; kind `plant_based`; `supply: imported`; unlock 2006-01; margin high; bulk 1; heat 3; requires nothing; reference price $2,500 a lot; quality preference 7,000). Existing products gain `supply: produced` by default (question 2). All numbers A.
@@ -106,6 +106,14 @@ Start a game. On Supply chain, read heroin's column (plant input, two reagent ca
 13. **Bringing `main` in.** Your instruction says rebase onto whichever lane merges first. This branch will be pushed, and CLAUDE.md and the session rules forbid force-pushing, which a rebase of a pushed branch needs. *Default:* merge `main` into the branch by a merge commit, as PL-M3c did. *Alternative:* keep the branch unpushed until the first lane merges, then rebase once and push (CI would not run on it until then).
 14. **sim-core.** *Default:* stay on v0.5.0; nothing here needs a core change.
 
+## Reece's decisions (2026-12-09)
+
+All fourteen defaults accepted, with two clarifications:
+
+- **Question 1.** The Claude doc is not edited by this session. The new dossier section is Appendix A of this brief; Reece reviews it and adds it to the dossier Claude doc. At merge it is copied into `docs/research/dossier-v1.md` with the roadmap and spec amendments, `test_design_pack.py`'s hashes updated, with a CHANGELOG line.
+- **Question 10.** The retune is accepted with a guard: after it, PL-M5b's calibration targets are re-run with events off on seeds 1-10. If any falls below its threshold (the aggressive site-or-leader target stood at exactly 6 of 10), the session stops and reports to Reece; it does not retune PL-M5b's own keys.
+- Questions 9 (stock at the delivery plaza) and 13 (`main` merged in by a merge commit; never force-push) accepted as proposed. Merge with `Milestone-Tag: pl-m7c-done`.
+
 ## Notes for the session
 
 - `simcore` is used as released. TST's `contracts/` is read for its shape only (memory of counterparties); nothing is copied.
@@ -115,3 +123,63 @@ Start a game. On Supply chain, read heroin's column (plant input, two reagent ca
 ## Decisions made
 
 (Filled in as the session works.)
+
+## Appendix A: dossier section 6, heroin and cocaine (2006–2016)
+
+For Reece's review and the dossier's Claude doc (question 1). Public macro sources only (PL-0008 §5). Every fact is tagged **S** (sourced), **D** (derived from sourced figures) or **A** (assumed, to verify or tune). No individual is named and nothing operational is recorded. "Checked" says how each S fact was confirmed on 2026-12-09.
+
+### 6.1 US market size (S; already in section 1)
+
+RAND's retail spending series, billions of 2018 dollars: cocaine 58, 48, 39, 35, 31, 29, 27, 24, 24, 24, 24 and heroin 31, 29, 31, 36, 35, 35, 37, 40, 42, 41, 43 for 2006–2016 (S, RAND 2019). RAND could not fully separate fentanyl's effect on the heroin estimates (S, RAND 2019). In 2006 cocaine was the largest of the four markets (S).
+
+### 6.2 Supply geography, news level (S unless tagged)
+
+| Fact | Tag | Source | Checked |
+| --- | --- | --- | --- |
+| Coca cultivation is concentrated in the Andean region: Colombia, Peru and Bolivia. | S | UNODC World Drug Report; UNODC data portal | the portal's cultivation page names the three countries |
+| Global coca cultivation fell to around 2013; the 2014 area was the second smallest since the 1980s, after a 10% rise from 2013. | S (2014 statement); A (2013 as the low) | UNODC World Drug Report 2016, as reported | press summary of the report; 2013 as the low is inferred |
+| Colombia's coca area rose 44% from 48,000 ha (2013) to 69,000 ha (2014), and to 96,000 ha in 2015. | S | UNODC Colombia Coca Survey 2014 and 2015 | UNODC press releases |
+| About 86% of US-bound cocaine passed through the Mexico and Central America corridor in the first half of 2013, about 90% in the first half of 2015; the ONDCP put it at 91% (2008) and 93% (2009). | S | US State Department INCSR 2014 and 2016, as reported; ONDCP, Cocaine Smuggling in 2009 | press summaries; the ONDCP figures by search excerpt |
+| Mexico was the origin of 93% (by weight) of heroin samples the DEA classified in 2015, and 86% in 2016. | S | DEA Heroin Signature Program reports, 2015 and 2017 | search excerpts of the reports; the PDFs were not read (A until they are) |
+| US government estimates of opium poppy cultivation in Mexico: 11,000 ha (2013), 17,000 (2014), 28,000 (2015), 32,000 (2016). A UNODC and Mexican government survey, on another method and season, gives about 25,200 ha for 2015–2016. | S | ONDCP releases on Mexican poppy cultivation; UNODC press release (2018) | release table, by search excerpt |
+
+### 6.3 The heroin-to-fentanyl shift (S, D)
+
+Age-adjusted US death rates per 100,000 (S, CDC NCHS Data Brief 294, data table for figure 4; checked in the table itself):
+
+| Year | 2010 | 2011 | 2012 | 2013 | 2014 | 2015 | 2016 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Involving heroin | 1.0 | 1.4 | 1.9 | 2.7 | 3.4 | 4.1 | 4.9 |
+| Synthetic opioids other than methadone | 1.0 | 0.8 | 0.8 | 1.0 | 1.8 | 3.1 | 6.2 |
+
+Synthetic opioids' share of the two together (D): 27% (2013), 35% (2014), 43% (2015), 56% (2016). Its rise over the 2013 level, the game's **erosion** of heroin demand (D): 0, 8%, 16% and 29%. That synthetic opioids displaced heroin in US markets from 2014 is A: the death series shows the rise, not the displacement.
+
+### 6.4 Game indexes (D unless tagged)
+
+| Year | 2006 | 2007 | 2008 | 2009 | 2010 | 2011 | 2012 | 2013 | 2014 | 2015 | 2016 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Cocaine (RAND, 2006 = 100) | 100 | 83 | 67 | 60 | 53 | 50 | 47 | 41 | 41 | 41 | 41 |
+| Heroin, national (RAND) | 100 | 94 | 100 | 116 | 113 | 113 | 119 | 129 | 135 | 132 | 139 |
+| Heroin, game (national × (1 − erosion)) | 100 | 94 | 100 | 116 | 113 | 113 | 119 | 129 | 125 | 111 | 99 |
+
+Cocaine's game index follows RAND, not the post-2014 cultivation rise, since RAND's spending stays flat to 2016 (A). Both indexes hold their 2016 value until PL-M13.
+
+### 6.5 Agency anchors (S, D, A)
+
+- A new dated shock: US deaths involving heroin rise each year from 2010 (1.0 to 4.9 per 100,000 by 2016) (S, CDC Data Brief 294). Game effect: the agency's priority shifts toward heroin from 2010 (A).
+- The synthetics era of 2013 (already in section 3) takes priority from cannabis, cocaine and methamphetamine, not cannabis alone (A).
+
+### Sources
+
+- RAND, What America's Users Spend on Illegal Drugs, 2006–2016 (2019): https://www.issup.net/files/2019-08/What%20America%27s%20Users%20Spend%20on%20Illegal%20Drugs%2C%202006%E2%80%932016.pdf
+- CDC NCHS Data Brief 294 and its data table: https://www.cdc.gov/nchs/products/databriefs/db294.htm, https://www.cdc.gov/nchs/data/databriefs/db294_table.pdf
+- UNODC data portal, cultivation: https://data.unodc.org/wdr2026?page=0
+- UNODC, Colombia Coca Survey 2014: https://www.unodc.org/unodc/en/frontpage/2015/July/colombia-survey-2014_-unodc-study-shows-significant-increase-in-coca-leaf-production-in-high-density-areas.html
+- UNODC, Colombia survey 2015: https://unodc.org/colombia/en/press/2016/Julio/informe-cultivos-de-ilicitos.html
+- World Drug Report 2016, as reported: https://weforum.org/stories/2016/07/these-maps-show-how-illegal-drugs-flow-around-the-globe
+- INCSR figures, as reported: https://insightcrime.org/news-analysis/central-america-still-dominant-cocaine-route-us-state-department-report
+- ONDCP, Cocaine Smuggling in 2009: https://www.ojp.gov/pdffiles1/ondcp/Cocaine_Smuggling_in_2009.pdf
+- DEA, The 2015 Heroin Signature Report: https://www.dea.gov/sites/default/files/2018-07/DEA-DCW-DIR-032-17%20The%202015%20Heroin%20Signature%20Report.pdf
+- DEA, 2017 Heroin Signature Program: https://dea.gov/documents/2020/2020-08/2020-08-11/2017-heroin-signature-program-publication
+- ONDCP, Mexican poppy cultivation estimates: https://trumpwhitehouse.archives.gov/briefings-statements/new-annual-data-released-white-house-office-national-drug-control-policy-shows-poppy-cultivation-potential-heroin-production-remain-record-high-levels-mexico
+- UNODC, Mexico's second opium poppy survey (2018): https://www.unodc.org/unodc/en/press/releases/2018/November/mexico-and-unodc-present-second-opium-poppy-cultivation-survey.html
