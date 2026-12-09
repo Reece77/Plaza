@@ -23,6 +23,7 @@ import { RivalsScreen } from './screens/RivalsScreen'; // PL-M7a
 import { RivalScreen } from './screens/RivalScreen';
 import { NewsScreen } from './screens/NewsScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
+import { InboxScreen } from './screens/InboxScreen'; // PL-M8
 
 export default function App() {
   return (
@@ -52,6 +53,7 @@ export default function App() {
           <Route path="rivals/:rivalId" element={<RivalScreen />} />
           <Route path="news" element={<NewsScreen />} />
           <Route path="history" element={<HistoryScreen />} />
+          <Route path="inbox" element={<InboxScreen />} />
         </Route>
       </Routes>
     </BrowserRouter>

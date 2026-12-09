@@ -152,3 +152,9 @@ class RivalNotFoundError(NotFoundError):  # PL-M7a
     """No rival organisation with that id."""
 
     code = "rival_not_found"
+
+
+class TextNotFoundError(NotFoundError):
+    """PL-M8: no written text with that id."""
+
+    code = "text_not_found"

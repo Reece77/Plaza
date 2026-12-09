@@ -14,10 +14,15 @@ from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from simcore.events.effects import check_continue
+from simcore.events.models import EventsState
 from simcore.kernel.calendar import YearMonth, format_turn, turn_to_ym, ym_to_turn
 from simcore.kernel.errors import (
+    CriticalEventOpenError,
+    EventActionError,
     SimError,
     UnknownCandidateError,
+    UnknownEventError,
     UnknownOfferError,
     UnknownPersonError,
     UnknownSearchError,
@@ -33,6 +38,7 @@ from plaza.api import (
     agency_routes,
     books_routes,
     council_routes,
+    events_routes,
     heat_routes,
     logistics_routes,
     org_routes,
@@ -43,6 +49,8 @@ from plaza.api import (
 from plaza.api.recruitment_api import add_recruitment_routes
 from plaza.config import get_settings
 from plaza.db import saves
+from plaza.events.service import Meter, write_month
+from plaza.llm.kinds import adapter as llm_adapter
 from plaza.llm.kinds import llm_settings
 from plaza.sim.agency_views import cases_summary, suspicion_view
 from plaza.sim.books import CLEAN_CASH, DIRTY_CASH, cash
@@ -74,6 +82,7 @@ from plaza.sim.errors import (
     SiteNotFoundError,
     SupplyRuleError,
     TerritoryRuleError,
+    TextNotFoundError,
     UnknownBackgroundError,
     UnknownDifficultyError,
     UnknownKpiError,
@@ -132,6 +141,10 @@ _STATUS: dict[type[SimError], int] = {
     BooksRuleError: 400,
     MotionNotFoundError: 404,  # PL-M6
     CouncilRuleError: 400,
+    CriticalEventOpenError: 409,  # PL-M8
+    UnknownEventError: 404,
+    EventActionError: 400,
+    TextNotFoundError: 404,
 }
 _KPI_ACCOUNTS = {DIRTY_CASH_KPI: DIRTY_CASH, CLEAN_CASH_KPI: CLEAN_CASH}
 
@@ -139,6 +152,7 @@ _KPI_ACCOUNTS = {DIRTY_CASH_KPI: DIRTY_CASH, CLEAN_CASH_KPI: CLEAN_CASH}
 class ErrorBody(BaseModel):
     code: str
     message: str
+    event_id: int | None = None  # PL-M8: the critical event Continue waits on
 
 
 class OptionOut(BaseModel):
@@ -219,6 +233,8 @@ class StateOut(BaseModel):
     cases_furthest: str | None = None  # PL-M5b: the furthest stage among them
     leader_in_custody: bool = False  # PL-M5b
     status: Literal["active", "campaign_complete", "game_over"]
+    critical_event_id: int | None = None  # PL-M8: Continue is refused while it waits
+    inbox_unread: int = 0  # PL-M8: events still to answer
 
 
 class AttrRangeOut(BaseModel):
@@ -470,6 +486,8 @@ def _state(slug: str) -> StateOut:
         status="game_over"
         if status == "game_over"
         else ("campaign_complete" if status == "campaign_complete" else "active"),
+        critical_event_id=events_routes.critical_event_id(state),  # PL-M8
+        inbox_unread=events_routes.unread(state),
     )
 
 
@@ -640,7 +658,10 @@ def create_app() -> FastAPI:
     @app.exception_handler(SimError)
     async def _sim_error(_request: Request, exc: SimError) -> JSONResponse:
         status = next((s for cls, s in _STATUS.items() if isinstance(exc, cls)), 400)
-        return JSONResponse(status_code=status, content={"code": exc.code, "message": exc.message})
+        content: dict[str, Any] = {"code": exc.code, "message": exc.message}
+        if isinstance(exc, CriticalEventOpenError):  # PL-M8
+            content["event_id"] = exc.event_id
+        return JSONResponse(status_code=status, content=content)
 
     errors: dict[int | str, dict[str, Any]] = {
         400: {"model": ErrorBody},
@@ -717,8 +738,13 @@ def create_app() -> FastAPI:
         operation_id="advance",
     )
     def advance(slug: str) -> StateOut:
-        path = saves.open_save(get_settings().resolved_save_dir(), slug)
-        saves.run_turn(path, loader.game_data())
+        folder = get_settings().resolved_save_dir()
+        path = saves.open_save(folder, slug)
+        state, _balances = saves.read_state(path)
+        check_continue(state.sub(EventsState), PLAYER_ORG_ID)  # PL-M8: a critical event waits
+        data = loader.game_data()
+        saves.run_turn(path, data)
+        write_month(path, data, llm_adapter(), Meter(llm_settings(folder), folder))  # PL-M8
         return _state(slug)
 
     @app.get(
@@ -818,6 +844,7 @@ def create_app() -> FastAPI:
     app.include_router(heat_routes.register(errors))  # PL-M5a: heat
     app.include_router(agency_routes.register(errors))  # PL-M5b: the agency and cases
     app.include_router(rivals_routes.register(errors))  # PL-M7a: rivals, World news, History
+    app.include_router(events_routes.register(errors))  # PL-M8: Inbox, texts, storylines
 
     @app.get("/api/settings/llm", response_model=LlmSettingsOut, operation_id="getLlmSettings")
     def get_llm() -> LlmSettingsOut:
