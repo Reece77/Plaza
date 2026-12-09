@@ -15,7 +15,8 @@ import { formatMoney } from '../core/lib/format';
 import { useLlmSettings, useSaveLlmSettings } from '../lib/api';
 
 // The LLM budget meter (TST ADR-0005 section 6): real spend this calendar month against the
-// player's budget. The template adapter is the default; no text is generated before PL-M8.
+// player's budget. The template adapter is the default; from PL-M8 the event words and texts
+// are written through it, and the meter is refetched after every Continue.
 export function SettingsScreen() {
   const settings = useLlmSettings();
   const save = useSaveLlmSettings();

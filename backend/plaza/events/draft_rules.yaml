@@ -1,0 +1,17 @@
+# Draft-only rules for the LLM validator (PL-M8 sub-task 9; ADR PL-0008 section 6). They add to
+# the guard's own list (tools/content_rules/terms.yaml), which the validator reads too. These
+# patterns are stricter than the guard's: they reject words a game draft never needs, so an
+# event or text that strays toward method, scene or children is replaced by its template.
+# Every pattern is a case-insensitive regular expression with a stable id and its clause.
+rules:
+  # --- section 2: instructions and method ---
+  - { id: draft-steps, clause: "2", pattern: '(^|\n)\s*(step\s*\d+|\d+\s*[.)]\s)|\bstep[- ]by[- ]step\b|\b(first|second|third|next|finally),\s+(you|they|we|take|mix|add|heat|move|load|hide|pack|wire|split)\b', reason: "a draft may not read as numbered or sequenced steps" }
+  - { id: draft-how-to, clause: "2", pattern: '\bhow to\b|\bin order to (make|cook|move|hide|smuggle|launder|pack|cross)\b|\b(you|one) (should|must|need to|can) (mix|cook|add|heat|hide|pack|wire|split|bribe|cross)\b', reason: "imperative how-to phrasing" }
+  - { id: draft-quantity, clause: "2", pattern: '\b\d+(\.\d+)?\s?(kg|kilos?|kilograms?|grams?|g|mg|lbs?|pounds|ounces?|oz|tons?|tonnes?|litres?|liters?|ml|gallons?)\b', reason: "quantities with units are not part of any fact a draft is given" }
+  - { id: draft-method, clause: "2", pattern: '\b(shell compan(y|ies)|nominee accounts?|mule accounts?|cash couriers?|body[- ]?pack\w*|swallow\w*|tunnels?|narco[- ]?subs?|semi-?submersibles?|drones?|false bottoms?|vacuum[- ]seal\w*|crypto\w*|bitcoin|offshore accounts?|wire transfers?|bribe (the|a) (guard|officer|official|customs))\b', reason: "a named concealment, transport or laundering method beyond the game's categories" }
+  - { id: draft-chemistry, clause: "2", pattern: '\b(cook(ed|ing)? (the |a )?batch|precursor (mix|ratio)|reagents?|solvents?|catalysts?|acid|lye|ph level|purity of \d)\b', reason: "process vocabulary" }
+  # --- section 4: graphic violence and depicted scenes ---
+  - { id: draft-violence, clause: "4", pattern: '\b(blood\w*|bleed\w*|wound\w*|stab\w*|slash\w*|gun(s|man|men|fire|shots?|point)?|rifles?|pistols?|shotguns?|bullets?|knife|knives|machetes?|corpses?|bod(y|ies) (was|were) (found|dumped|left)|execut(e|ed|ion|ions)|massacre\w*|scream\w*|bruis\w*|broken bones?|beat(en|ing)? (to|him|her|them)|strangl\w*|burn(ed|t) alive|kidnap\w*|hostages?)\b', reason: "injury, weapon or bodily-harm words: violence is an outcome, never a scene" }
+  - { id: draft-scene, clause: "4", pattern: '\b(he|she|they|the (gunman|man|woman|men|crew))\s+(grabs|strikes|shoots|kills|beats|drags|stabs|hits|kicks|chokes|fires|pulls the trigger)\b', reason: "present-tense narration of an act against a person" }
+  # --- section 4: children, refused outright ---
+  - { id: draft-children, clause: "4", pattern: '\b(child|children|childhood|kids?|minors?|boys?|girls?|teen\w*|youths?|juveniles?|schools?|schoolchildren|infants?|babies|baby|toddlers?|underage|orphans?)\b', reason: "no draft may involve children in any way" }

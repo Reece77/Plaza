@@ -1,0 +1,25 @@
+# Member events (PL-M8; spec 5.5). Outcomes only, never scenes (ADR PL-0008). Every choice A is
+# the cautious, lowest-cost answer an unanswered event resolves to (Reece, 2026-12-09).
+templates:
+  - id: desertion_talk
+    category: members
+    trigger: desertion_talk
+    severities: [minor, major]
+    weight: 1.0
+    title: "{person} has been talking about leaving"
+    body: "Word from the crews is that {person} is unhappy and has been asking what work there is elsewhere. Nothing has been decided, but the mood has been noticed."
+    choices:
+      - { key: A, label: "Let it pass", effects: [{ type: morale, target: person, share: -0.3 }] }
+      - { key: B, label: "Hear {person} out in a sit-down", effects: [{ type: morale, target: person, share: 0.6 }, { type: heat, target: person, share: 0.3 }] }
+      - { key: C, label: "Pay {person} a bonus", effects: [{ type: cash, target: organisation, share: -0.4 }, { type: morale, target: person, share: 1.0 }] }
+  - id: rising_star
+    category: members
+    trigger: rising_star
+    severities: [minor]
+    weight: 1.0
+    title: "{person} is making a name"
+    body: "Several lieutenants mention {person} as someone who learns fast and is trusted by the crews. Others have noticed too."
+    choices:
+      - { key: A, label: "Keep {person} where they are", do_nothing: true }
+      - { key: B, label: "Give {person} more responsibility", effects: [{ type: morale, target: person, share: 0.8 }, { type: heat, target: person, share: 0.3 }] }
+      - { key: C, label: "Have {person} learn from the leader", effects: [{ type: morale, target: pair, share: 0.6 }] }

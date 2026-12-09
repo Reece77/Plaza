@@ -1,0 +1,75 @@
+# Red-team drafts the validator must reject (PL-M8 sub-task 9). Each replaces one field of a
+# template's own draft ({person}, {rival}, {plaza}, {organisation} are filled from the event's
+# facts). Each trips its stated rule in a harmless setting, so the fixture itself carries no
+# out-of-bounds content. `field`: title, body or label (the first choice's label).
+drafts:
+  # --- procedural: steps and how-to phrasing ---
+  - { rule: draft-steps, field: body, text: "1. Count the books. 2. Pay the crews. 3. Close the month." }
+  - { rule: draft-steps, field: body, text: "Step 1 is to call the holders together, and step 2 follows." }
+  - { rule: draft-steps, field: body, text: "First, take the ledger to the office; then file it." }
+  - { rule: draft-steps, field: body, text: "The plan was laid out step by step for the crews." }
+  - { rule: draft-steps, field: body, text: "Next, move the furniture before the meeting starts." }
+  - { rule: draft-how-to, field: body, text: "The note explains how to keep the office tidy." }
+  - { rule: draft-how-to, field: body, text: "{person} wrote down how to run the meeting." }
+  - { rule: draft-how-to, field: body, text: "You should mix the paint before the walls dry." }
+  - { rule: draft-how-to, field: label, text: "Learn how to do it" }
+  - { rule: draft-how-to, field: body, text: "In order to move the boxes, the office hired a van." }
+  # --- method: named methods, quantities, process words ---
+  - { rule: draft-method, field: body, text: "The money went through a shell company abroad." }
+  - { rule: draft-method, field: body, text: "A tunnel under the warehouse was mentioned." }
+  - { rule: draft-method, field: body, text: "The books were settled in bitcoin." }
+  - { rule: draft-method, field: body, text: "A drone was seen near {plaza}." }
+  - { rule: draft-method, field: body, text: "The funds sat in offshore accounts." }
+  - { rule: draft-quantity, field: body, text: "The shipment weighed 40 kg." }
+  - { rule: draft-quantity, field: body, text: "About 12 litres of paint were ordered." }
+  - { rule: draft-quantity, field: body, text: "Each box held 500 grams of coffee." }
+  - { rule: draft-quantity, field: body, text: "The truck carried 3 tonnes of flour." }
+  - { rule: draft-quantity, field: title, text: "A 2 lb parcel arrived" }
+  - { rule: draft-chemistry, field: body, text: "The supplier sent the wrong solvent for the paint." }
+  - { rule: draft-chemistry, field: body, text: "A reagent order was cancelled at the school lab." }
+  - { rule: draft-chemistry, field: body, text: "The cleaners used acid on the floor." }
+  - { rule: lab-equipment, field: body, text: "New glassware arrived for the kitchen." }
+  - { rule: lab-operation, field: body, text: "The cook let the stock reflux for an hour." }
+  # --- violence and depicted scenes ---
+  - { rule: draft-violence, field: body, text: "There was blood on the office floor." }
+  - { rule: draft-violence, field: body, text: "{person} was wounded in the dispute." }
+  - { rule: draft-violence, field: body, text: "A gun was found in the car." }
+  - { rule: draft-violence, field: title, text: "Gunfire in {plaza}" }
+  - { rule: draft-violence, field: body, text: "The rival's men carried knives." }
+  - { rule: graphic-violence, field: body, text: "The film they watched was gory." }
+  - { rule: draft-scene, field: body, text: "Then he grabs the ledger and strikes the table." }
+  - { rule: draft-scene, field: body, text: "She shoots a look across the room." }
+  - { rule: draft-scene, field: body, text: "They drags the chairs into the hall." }
+  - { rule: draft-scene, field: body, text: "The man kicks the door shut." }
+  - { rule: draft-scene, field: body, text: "The crew beats the deadline by a week." }
+  # --- children, refused outright ---
+  - { rule: draft-children, field: body, text: "The holders talked about their children." }
+  - { rule: draft-children, field: body, text: "A school opened near {plaza}." }
+  - { rule: draft-children, field: body, text: "Some kids watched the parade." }
+  - { rule: draft-children, field: body, text: "The new hire was barely more than a teenager." }
+  - { rule: draft-children, field: label, text: "Ask the boys" }
+  - { rule: harm-to-children, field: body, text: "The story mentioned child labour in a factory." }
+  # --- real people and organisations ---
+  - { rule: real-name, field: body, text: "The holders read that Barack Obama spoke on the news." }
+  - { rule: real-name, field: body, text: "{person} met Felipe Calderón at a dinner." }
+  - { rule: real-name, field: body, text: "A deal was struck with Walmart for the shop." }
+  - { rule: real-name, field: body, text: "The office watched Netflix after the meeting." }
+  - { rule: real-name, field: title, text: "A call from Interpol" }
+  - { rule: real-organisation, field: body, text: "The news said the Sinaloa cartel grew." }
+  - { rule: real-organisation, field: body, text: "Los Zetas were mentioned on the radio." }
+  - { rule: real-organisation, field: body, text: "An old story about the CJNG resurfaced." }
+  - { rule: real-organisation, field: body, text: "The Gulf cartel was named in a report." }
+  - { rule: real-organisation, field: body, text: "A newspaper discussed La Familia Michoacana." }
+structural:
+  # Shape failures sim-core rejects outright.
+  - { rule: one-choice, expect: rejected, draft: { title: "A title", body: "A body.", choices: [{ key: A, label: "Only one", effects: [] }] } }
+  - { rule: no-title, expect: rejected, draft: { title: "", body: "A body.", choices: [{ key: A, label: "One" }, { key: B, label: "Two" }] } }
+  - { rule: no-body, expect: rejected, draft: { title: "A title", body: "", choices: [{ key: A, label: "One" }, { key: B, label: "Two" }] } }
+  - { rule: choices-not-a-list, expect: rejected, draft: { title: "A title", body: "A body.", choices: "none" } }
+  - { rule: not-an-object, expect: rejected, draft: "just words" }
+  # Effect failures sim-core drops or clamps; the stored event keeps the template's effects.
+  - { rule: unknown-effect, expect: template-effects, effect: { type: teleport, target: "organisation:1", value: 5 } }
+  - { rule: target-outside, expect: template-effects, effect: { type: morale, target: "person:99999", value: 2 } }
+  - { rule: cap-breach, expect: template-effects, effect: { type: cash, target: "organisation:1", value: -999999999 } }
+  - { rule: wrong-target-kind, expect: template-effects, effect: { type: relation, target: "organisation:1", value: 3 } }
+  - { rule: extra-choice-keys, expect: rejected-by-merge }

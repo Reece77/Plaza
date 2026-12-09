@@ -1,0 +1,25 @@
+# Rival events (PL-M8; spec 12; ADR PL-0010). Poaching and informing are outcomes, never how
+# (ADR PL-0008). Every choice A is the cautious answer.
+templates:
+  - id: poaching_offer
+    category: rivals
+    trigger: poaching_offer
+    severities: [minor, major]
+    weight: 1.0
+    title: "{rival} poached from the organisation"
+    body: "{rival} has drawn members of the organisation to its side this month. The crews are asking who will be next."
+    choices:
+      - { key: A, label: "Say nothing", do_nothing: true }
+      - { key: B, label: "Raise the crews' pay for a season", effects: [{ type: cash, target: organisation, share: -0.4 }, { type: morale, target: organisation, share: 0.6 }] }
+      - { key: C, label: "Warn {rival} off", effects: [{ type: relation, target: rival, share: -0.5 }, { type: morale, target: organisation, share: 0.3 }] }
+  - id: rival_tip_off
+    category: rivals
+    trigger: rival_tip_off
+    severities: [minor, major]
+    weight: 1.0
+    title: "{rival} informed on the organisation"
+    body: "The organisation has learned that {rival} passed information about it to the agency. What was passed is not known."
+    choices:
+      - { key: A, label: "Absorb it", do_nothing: true }
+      - { key: B, label: "Cut all dealings with {rival}", effects: [{ type: relation, target: rival, share: -0.6 }, { type: morale, target: organisation, share: 0.3 }] }
+      - { key: C, label: "Lie low for a season", effects: [{ type: cash, target: organisation, share: -0.3 }, { type: heat, target: organisation, share: -0.4 }] }

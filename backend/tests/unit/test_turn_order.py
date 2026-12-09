@@ -12,6 +12,7 @@ from plaza.sim.turn import EXTRA_PHASES, PHASES, REGISTRY
 
 EXPECTED = (
     "decisions.world_and_policy_shocks",
+    "decisions.answers",  # PL-M8: last month's open events resolve
     "actors.agency",
     "progress.rivals",
     "progress.conflict",  # PL-M7b

@@ -740,6 +740,60 @@ rivals:
     share_bp: 2500 # launders 25% of the dirty cash above the floor a month while it lasts
   strength_bands: [30, 80, 150] # members at which a rival reads fair, strong, dominant
   news_kept: 60 # World news items kept
+events: # the event director, its caps and the text kinds (PL-M8; spec 16; TST formulas.md 16); every number a balance-tuned fiction and a placeholder until PL-M10 (A)
+  enabled: true # false skips the events phase (the equivalence check with main)
+  count_weights: [0.30, 0.45, 0.20, 0.05] # probability of 0, 1, 2, 3 drawn events a month, when that many triggers hold (read: about 5 a year for a passive player, 9 for an active one)
+  max_slots: 3 # drawn events a month at most
+  category_repeat_factor: 0.5 # weight multiplier for a category used last month
+  template_cooldown_turns: 4 # months before the same template may be drawn again (12 left about 3 events a year: PL-M8 decisions made)
+  person_cooldown_turns: 4 # months before an event may name the same member again
+  rival_cooldown_turns: 6 # months before an event may name the same rival again
+  plaza_cooldown_turns: 3 # months before an event may name the same plaza again
+  critical_gap_turns: 6 # at most one critical event in any this many months
+  major_from: 0.5 # trigger strength from which an event is major, below it minor
+  light_tone_chance_bp: 500 # bp chance an event asks for a lighter, wry touch
+  max_storylines: 2 # storylines active at once (one of each kind)
+  progress_months: 4 # months between a running storyline's progress steps
+  informant_clear_months: 6 # months a suspicion reads below the line before the storyline clears it
+  rival_peak_months: 12 # months without a further size band before a rival's rise ends
+  body_words: 140 # words in an event body
+  summary_words: 50 # words in a storyline summary
+  recent_summaries: 8 # past event summaries passed to the LLM
+  cash_revenue_months: 3 # months of dirty income in the cash cap base
+  cash_gain_share: 0.5 # money gains reach at most this share of the cost cap
+  effect_size_bounds: [0.34, 0.67] # share of the cap: up to the first "a little", above the second "considerably"
+  trigger: # when each trigger holds and how strong it is; strengths are clamped to 0..1
+    desertion_talk: { at_most: 1, span: 3 } # shown morale band index (0 very low, 1 low): (at_most + 1 - band) / span
+    rising_star: { top_fraction: 0.10, tenure_months: 12, age: 30, strength: 0.35 } # under this age, with this tenure, in the top share of members by shown rating
+    suspected_informant: { at_least: 2, strength: 0.6 } # suspicion steps (0 none .. 4 grave): the reading's lower end at least this
+    plaza_contest: { strength: 0.5 } # a held plaza became contested this month
+    loyal_plaza: { at_least: 8000, strength: 0.25 } # local loyalty bp of a held plaza (shown as its top band)
+    supply_shortage: { strength: 0.35 } # a supplier delivered short this month
+    named_result: { strength: 0.3 } # a named shipment arrived this month
+    named_loss: { strength: 0.6 } # a named shipment was seized or lost this month
+    front_audit: { strength: 0.5 } # a front was audited this month
+    cash_theft: { strength: 0.5 } # dirty cash was lost this month
+    heat_warning: { strength: 0.45 } # an attention warning rose this December
+    case_stage: { strength: 0.6 } # a case on the organisation was discovered or moved stage
+    challenger: { strength: 0.4 } # the holders' confidence has been below the line for a month or more, short of a challenge
+    poaching_offer: { strength: 0.45 } # a rival poached members this month
+    rival_tip_off: { strength: 0.6 } # a rival informed on the organisation this month
+    rival_rise: { strength: 0.3 } # a rival's size band rose, or it took a plaza, this month
+    quiet_month: { strength: 0.2 } # nothing else holds
+  caps: # largest effect per choice by severity [minor, major, critical]
+    morale: [3, 8, 15] # morale points
+    heat: [100, 300, 600] # heat bp (1, 3, 6 points of 100)
+    press: [200, 500, 1000] # press index bp
+    plaza_control: [200, 500, 1000] # control bp
+    plaza_loyalty: [300, 600, 1200] # local loyalty bp
+    confidence: [3, 6, 12] # council confidence points (0-100)
+    relation: [5, 15, 30] # relation points (-100..100)
+    cash: [50, 150, 400] # bp of max(dirty cash, cash_revenue_months x monthly dirty income); gains up to cash_gain_share of it
+  texts: # the read-only text kinds (spec 16; brief question 10)
+    tips_per_month: 1 # informant tips at most this many a month
+    year_end_month: 1 # the year-end report lands in January, for the year just ended
+    minutes_month: 1 # council minutes after the December meeting land in January
+    confidence_bands: [40, 65] # confidence points (0-100): below 40 the texts call the council's mood low, from 65 high
 
 conflict: # wars, truces and alliances (PL-M7b; ADR PL-0010; brief questions 12-16); every number a balance-tuned fiction and a placeholder until PL-M10 (A)
   enabled: true # false: no war opens (equivalence checks, tests)

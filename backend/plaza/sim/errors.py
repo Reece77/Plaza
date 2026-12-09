@@ -154,6 +154,12 @@ class RivalNotFoundError(NotFoundError):  # PL-M7a
     code = "rival_not_found"
 
 
+class TextNotFoundError(NotFoundError):
+    """PL-M8: no written text with that id."""
+
+    code = "text_not_found"
+
+
 class WarNotFoundError(NotFoundError):  # PL-M7b
     """No war (or alliance) with that id that the player is part of."""
 

@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import re
 import secrets
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Final
@@ -319,3 +320,26 @@ def account_lines(path: Path, account: str, entity_id: int = PLAYER_ORG_ID) -> l
             .order_by(LedgerEntryRow.turn, LedgerEntryRow.id, LedgerLineRow.id)
         )
         return [LineOut(e.turn, e.book, e.memo, ln.account, ln.amount_cents) for e, ln in rows]
+
+
+def update_state(path: Path, change: Callable[[Session, CoreState], CoreState]) -> CoreState:
+    """Change the save's current state outside a turn in its own transaction (PL-M8: the event
+    service writes words after the turn commits), from the kept state as `run_action` does:
+    `change` may also add rows of its own to the session; the state's changed rows are synced
+    and the result kept. If anything raises, nothing is written and what was kept is dropped."""
+
+    def persist(session: Session) -> tuple[CoreState, live.Live]:
+        start = live.opened(session, kept)
+        state = change(session, start.state)
+        rows, stats = sync(session, state, start.rows)
+        return state, live.Live(state, start.balances, rows, stats)
+
+    with LOCKS.exclusive(path):
+        kept = live.recall(path)
+        try:
+            state, after = run_in_transaction(_sessions(path), persist)
+        except BaseException:
+            live.forget(path)
+            raise
+        live.remember(path, after)
+    return state

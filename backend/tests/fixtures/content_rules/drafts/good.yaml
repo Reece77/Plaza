@@ -1,0 +1,25 @@
+# Drafts the validator must pass unchanged (PL-M8 sub-task 9): one per template family, in the
+# game's dry briefing tone, using only names the facts carry ({person}, {rival}, {plaza},
+# {organisation}, {item}) and the game's own vocabulary.
+drafts:
+  - { template: desertion_talk, title: "{person} is restless", body: "The crews say {person} has been unhappy for weeks and has asked about work elsewhere. Nothing is settled." }
+  - { template: rising_star, title: "{person} stands out", body: "Lieutenants keep mentioning {person} as quick to learn and trusted by the crews." }
+  - { template: informant_open, title: "Doubts about {person}", body: "The head of security's latest reading places {person} under some suspicion. The reading is a range, not a verdict." }
+  - { template: informant_progress, title: "The doubts about {person} remain", body: "Months on, the suspicion about {person} has not lifted, and the crews around them are uneasy." }
+  - { template: plaza_contest, title: "{plaza} slips", body: "Control in {plaza} has fallen below the secure line. Others are watching how {organisation} responds." }
+  - { template: loyal_plaza, title: "{plaza} holds firm", body: "Local loyalty in {plaza} is at its height, and business there runs without friction." }
+  - { template: supply_shortage, title: "{item} fell short", body: "The supplier {item} delivered less than ordered this month; the sites will run below plan for a while." }
+  - { template: named_delivered, title: "The {item} shipment came in", body: "The named shipment on the {item} route arrived as planned. The cash is on its way home." }
+  - { template: named_lost, title: "The {item} shipment is lost", body: "The named shipment on the {item} route did not arrive. The loss is in the books and the crews are shaken." }
+  - { template: front_audit, title: "Inspectors at {item}", body: "Tax inspectors went through the accounts of {item}. The penalty is posted in the clean book." }
+  - { template: cash_theft, title: "Missing cash", body: "Some of the dirty cash held by {organisation} is gone, and nobody has owned up." }
+  - { template: quiet_month, title: "A quiet month", body: "Nothing pressing came up. The crews kept to routine and the books balanced." }
+  - { template: heat_warning, title: "Attention on {item}", body: "Those who follow such things say the agency is looking harder at {item} this year. No case is known yet." }
+  - { template: investigation_open, title: "A case on {item}", body: "{organisation} has learned of an open case on {item}. Its stage is on the Investigations screen." }
+  - { template: investigation_progress, title: "The case on {item} drags on", body: "The case on {item} is still open, and the holders want to know how long it will run." }
+  - { template: challenger, title: "{person} voices doubts", body: "{person}, who holds {plaza}, has told the other holders the leadership has lost its way." }
+  - { template: poaching_offer, title: "{rival} drew members away", body: "{rival} has drawn some members of {organisation} to its side this month. The crews are asking who is next." }
+  - { template: rival_tip_off, title: "{rival} talked", body: "{organisation} has learned that {rival} passed information about it to the agency. What was passed is unknown." }
+  - { template: rival_rise_open, title: "{rival} grows", body: "{rival} has grown this month, and its people speak of more to come." }
+  - { template: rival_rise_progress, title: "{rival} is still rising", body: "{rival} keeps growing, and the plazas near its holdings feel the pressure." }
+  - { template: crew_split_after, title: "Counting what remains", body: "A month after the split, {organisation} counts the crews and plazas it still has." }

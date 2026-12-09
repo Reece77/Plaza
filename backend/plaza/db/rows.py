@@ -22,6 +22,7 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import asdict, dataclass
 from typing import Any, Final
 
+from simcore.events.models import EventsState
 from simcore.org.models import OrgState
 from simcore.org.seat_models import LeadershipState
 from simcore.people.models import Person, RevealState
@@ -34,6 +35,8 @@ from plaza.db.books_io import meta_row
 from plaza.db.conflict_io import alliance_row, war_row
 from plaza.db.conflict_io import meta_row as conflict_meta_row
 from plaza.db.council_io import meta_row as council_meta_row
+from plaza.db.events_io import event_row, notes_row, queued_row, storyline_row
+from plaza.db.events_io import meta_row as events_meta_row
 from plaza.db.heat_io import meta_row as heat_meta_row
 from plaza.db.heat_io import part_rows, record_row
 from plaza.db.logistics_io import meta_row as logistics_meta_row
@@ -62,6 +65,11 @@ from plaza.db.models import (
     EnforcementMetaRow,
     EnforcementSuspicionRow,
     EntityLeadershipRow,
+    EventNotesRow,
+    EventQueuedRow,
+    EventRow,
+    EventsMetaRow,
+    EventStorylineRow,
     FinancierRow,
     FormerHolderRow,
     FrontRow,
@@ -121,6 +129,7 @@ from plaza.sim.agency_state import AgencyState, Enforcement
 from plaza.sim.books_state import Books
 from plaza.sim.conflict_state import Conflict
 from plaza.sim.council_state import Council
+from plaza.sim.events_state import EventNotes
 from plaza.sim.heat_state import Heat
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
@@ -210,6 +219,11 @@ _MODELS: Final[tuple[Any, ...]] = (
     RivalRow,
     RivalNewsRow,
     RivalHistoryRow,
+    EventsMetaRow,  # PL-M8
+    EventRow,
+    EventStorylineRow,
+    EventQueuedRow,
+    EventNotesRow,
     ConflictMetaRow,  # PL-M7b
     WarRow,
     AllianceRow,
@@ -683,6 +697,40 @@ SECTIONS: Final[tuple[Section, ...]] = (
         lambda s: s.sub(Rivals).history,
         lambda x: (x.year, x.org_id),
         lambda _k, h: {"rival_history": [history_row(h)]},
+    ),
+    # PL-M8's events tables, as `events_io.write_events` writes them
+    Section(
+        "events_meta",
+        lambda s: (((), s.sub(EventsState)),),
+        lambda _k, es: {"events_meta": [events_meta_row(es)]},
+        {"events_meta": _whole},
+    ),
+    _items(
+        "events",
+        "event",
+        lambda s: s.sub(EventsState).events,
+        lambda x: (x.id,),
+        lambda _k, e: {"event": [event_row(e)]},
+    ),
+    _items(
+        "event_storylines",
+        "event_storyline",
+        lambda s: s.sub(EventsState).storylines,
+        lambda x: (x.id,),
+        lambda _k, st: {"event_storyline": [storyline_row(st)]},
+    ),
+    _items(
+        "event_queued",
+        "event_queued",
+        lambda s: s.sub(EventsState).queued,
+        lambda x: (x.id,),
+        lambda _k, q: {"event_queued": [queued_row(q)]},
+    ),
+    Section(
+        "event_notes",
+        lambda s: (((), s.sub(EventNotes)),),
+        lambda _k, n: {"event_notes": [notes_row(n)]},
+        {"event_notes": _whole},
     ),
     # PL-M7b's conflict tables, as `conflict_io.write_conflict` writes them
     Section(

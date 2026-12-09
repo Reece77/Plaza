@@ -1,0 +1,96 @@
+# Operations events: territory, supply, shipments and the books (PL-M8; spec 6-10). Outcomes
+# only, never scenes or methods (ADR PL-0008). Every choice A is the cautious answer.
+templates:
+  - id: plaza_contest
+    category: operations
+    trigger: plaza_contest
+    severities: [minor, major]
+    weight: 1.0
+    title: "{plaza} is contested"
+    body: "Control in {plaza} has slipped below the line where the organisation's hold is secure. Local loyalty is uncertain and others are paying attention."
+    choices:
+      - { key: A, label: "Hold position", do_nothing: true }
+      - { key: B, label: "Send more people to {plaza}", effects: [{ type: plaza_control, target: plaza, share: 0.6 }, { type: heat, target: organisation, share: 0.3 }] }
+      - { key: C, label: "Spend on local goodwill", effects: [{ type: cash, target: organisation, share: -0.4 }, { type: plaza_loyalty, target: plaza, share: 0.6 }] }
+  - id: loyal_plaza
+    category: operations
+    trigger: loyal_plaza
+    severities: [minor]
+    weight: 1.0
+    title: "{plaza} stands with the organisation"
+    body: "Local loyalty in {plaza} is as high as it has been. Business there runs smoothly and people speak well of the organisation."
+    choices:
+      - { key: A, label: "Keep things as they are", do_nothing: true }
+      - { key: B, label: "Reward {plaza}'s goodwill", effects: [{ type: cash, target: organisation, share: -0.3 }, { type: plaza_loyalty, target: plaza, share: 0.8 }] }
+  - id: supply_shortage
+    category: operations
+    trigger: supply_shortage
+    severities: [minor, major]
+    weight: 1.0
+    title: "{item} delivered short"
+    body: "The supplier {item} delivered less than was ordered this month. The sites will run below plan until the gap is made up."
+    choices:
+      - { key: A, label: "Wait for the next delivery", do_nothing: true }
+      - { key: B, label: "Pay a premium to make it up", effects: [{ type: cash, target: organisation, share: -0.4 }, { type: morale, target: organisation, share: 0.3 }] }
+  - id: named_delivered
+    category: operations
+    trigger: named_result
+    severities: [minor]
+    weight: 1.0
+    title: "The {item} shipment arrived"
+    body: "The named shipment on the {item} route arrived as planned and the cash is on its way home."
+    choices:
+      - { key: A, label: "Note it", do_nothing: true }
+      - { key: B, label: "Share a bonus with the crews", effects: [{ type: cash, target: organisation, share: -0.3 }, { type: morale, target: organisation, share: 0.6 }] }
+  - id: named_lost
+    category: operations
+    trigger: named_loss
+    severities: [minor, major]
+    weight: 1.0
+    title: "Trouble with the {item} shipment"
+    body: "The named shipment on the {item} route did not arrive as planned. The loss is counted in the books and the crews are shaken."
+    choices:
+      - { key: A, label: "Let it pass", effects: [{ type: morale, target: organisation, share: -0.3 }] }
+      - { key: B, label: "Support the families of those caught", effects: [{ type: cash, target: organisation, share: -0.5 }, { type: morale, target: organisation, share: 0.8 }] }
+      - { key: C, label: "Rest the route for a season", effects: [{ type: cash, target: organisation, share: -0.3 }, { type: heat, target: organisation, share: -0.4 }] }
+  - id: front_audit
+    category: operations
+    trigger: front_audit
+    severities: [minor, major]
+    weight: 1.0
+    title: "{item} was audited"
+    body: "Tax inspectors went through the accounts of {item} this month. The penalty is posted in the clean book, and the press has noticed the business."
+    choices:
+      - { key: A, label: "Cooperate quietly", do_nothing: true }
+      - { key: B, label: "Retain a respectable accountant", effects: [{ type: cash, target: organisation, share: -0.4 }, { type: press, target: organisation, share: -0.5 }] }
+  - id: cash_theft
+    category: operations
+    trigger: cash_theft
+    severities: [minor, major]
+    weight: 1.0
+    title: "Cash went missing"
+    body: "{amount} of dirty cash held by the organisation is gone. Nobody has owned up, and the crews know it."
+    choices:
+      - { key: A, label: "Absorb the loss", do_nothing: true }
+      - { key: B, label: "Hold an inquiry", effects: [{ type: morale, target: organisation, share: -0.4 }, { type: confidence, target: organisation, share: 0.4 }] }
+  - id: site_raided
+    category: operations
+    trigger: site_raided
+    severities: [major, critical]
+    weight: 1.0
+    title: "{item} was raided"
+    body: "The agency raided {item} this month. The site is closed and members of its crew were arrested; the losses are in the books."
+    choices:
+      - { key: A, label: "Keep everyone away from {plaza} for now", do_nothing: true }
+      - { key: B, label: "Support the crew's families", effects: [{ type: cash, target: organisation, share: -0.5 }, { type: morale, target: organisation, share: 0.6 }] }
+      - { key: C, label: "Shore up the hold on {plaza}", effects: [{ type: plaza_control, target: plaza, share: 0.5 }, { type: heat, target: organisation, share: 0.4 }] }
+  - id: quiet_month
+    category: operations
+    trigger: quiet_month
+    severities: [minor]
+    weight: 1.0
+    title: "A quiet month"
+    body: "Nothing pressing came up this month. The crews kept to routine and the books balanced."
+    choices:
+      - { key: A, label: "Keep to routine", do_nothing: true }
+      - { key: B, label: "Reward the crews", effects: [{ type: cash, target: organisation, share: -0.2 }, { type: morale, target: organisation, share: 0.4 }] }

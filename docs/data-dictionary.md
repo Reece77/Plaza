@@ -1006,3 +1006,70 @@ Current state. The mapper (`plaza.db.conflict_io`) writes only rows that change.
 ## alembic_version
 
 Alembic's own table: the save's schema revision.
+
+## Schema v14 (migration 0014, PL-M8): events
+
+### events_meta (PL-M8)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Always 1 (one row) |
+| next_event_id, next_storyline_id, next_queued_id, next_modifier_id | integer | sim-core `EventsState` id counters |
+
+### event (PL-M8)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | The event's id |
+| turn | integer, indexed | The month it is shown in |
+| status | string | `pending`, `open`, `answered` or `auto` |
+| record_json | text | sim-core's `GameEvent`, canonical JSON: template, severity, subject, words, choices, the answer |
+
+### event_storyline (PL-M8)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | The storyline's id |
+| status | string | `active` or `ended` |
+| record_json | text | sim-core's `Storyline`, canonical JSON |
+
+### event_queued (PL-M8)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | The queued event's id |
+| done | boolean | Shown already |
+| record_json | text | sim-core's `QueuedEvent` (a raid, a follow-up, a storyline's ending), canonical JSON |
+
+### event_notes (PL-M8)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Always 1 (one row) |
+| record_json | text | `EventNotes`: the text notes' index, rivals' last size bands, informant clear quarters |
+
+### event_text (PL-M8)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | The text's id (an `EventNotes` text note) |
+| kind | string, indexed | `field_report`, `council_minutes`, `informant_tip` or `year_end_report` |
+| turn | integer, indexed | The month it lands |
+| title | string | Its title |
+| body | text | Its words (template, or an LLM draft that passed the validator) |
+| source | string | `template`, `claude` or `mock` |
+
+### llm_call (PL-M8)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Autoincrement |
+| turn | integer, indexed | The month the call wrote words for |
+| purpose | string | `event`, or a text kind |
+| model | string | The adapter's model, or `template` |
+| prompt_hash | string | SHA-256 of the prompt (the prompt itself is not stored) |
+| input_tokens, output_tokens | integer | Token counts |
+| cost_cents | real | Real-world spend in fractional cents (the budget meter; not game money) |
+| latency_ms | integer | Call time |
+| outcome | string | `ok`, `rejected`, `error`, `template` or `budget` |
+| reason | text | Why a draft was rejected, or empty |

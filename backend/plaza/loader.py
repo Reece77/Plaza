@@ -23,9 +23,23 @@ def _read(path: Path) -> dict[str, Any]:
     return loaded
 
 
+def _read_dir(path: Path) -> dict[str, Any]:
+    """A section kept as a folder of files (PL-M8: `events/`): each file's `templates`, joined
+    in file-name order."""
+    templates: list[Any] = []
+    for file in sorted(path.glob("*.yaml")):
+        templates += _read(file).get("templates", [])
+    return {"templates": templates}
+
+
 def load_game_data(data_dir: Path) -> GameData:
-    """One section per file: `<section>.yaml` in `data_dir`."""
-    raw = {name: _read(data_dir / f"{name}.yaml") for name, _model in SECTIONS}
+    """One section per file, `<section>.yaml` in `data_dir`, or per folder (`events/`)."""
+    raw = {
+        name: _read_dir(data_dir / name)
+        if (data_dir / name).is_dir()
+        else _read(data_dir / f"{name}.yaml")
+        for name, _model in SECTIONS
+    }
     data = GameData(registry().load(raw))
     try:
         check_world(data.plazas, data.products, data.markets, data.agencies, data.policy_shocks)

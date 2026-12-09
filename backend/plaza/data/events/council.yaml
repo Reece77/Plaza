@@ -1,0 +1,46 @@
+# Council events (PL-M8; spec 11.1; ADR PL-0007). Motions, votes and splits as outcomes only.
+# Every choice A is the cautious answer.
+templates:
+  - id: challenger
+    category: council
+    trigger: challenger
+    severities: [minor, major]
+    weight: 1.0
+    title: "{person} is voicing doubts"
+    body: "{person}, who holds {plaza}, has been telling the other holders that the leadership has lost its way. If confidence stays low, a challenge may follow."
+    choices:
+      - { key: A, label: "Let it pass", do_nothing: true }
+      - { key: B, label: "Meet {person} and make an offer", effects: [{ type: cash, target: organisation, share: -0.3 }, { type: confidence, target: person, share: 0.8 }] }
+      - { key: C, label: "Rally the other holders", effects: [{ type: confidence, target: organisation, share: 0.5 }, { type: morale, target: person, share: -0.5 }] }
+  - id: removal_vote
+    category: council
+    trigger: removal_vote
+    severities: [critical]
+    weight: 1.0
+    title: "The council votes on the leadership"
+    body: "The removal motion brought by {person} is tallied this month. The holders' confidence will decide whether the leadership stands."
+    choices:
+      - { key: A, label: "Let the vote stand on its own", do_nothing: true }
+      - { key: B, label: "Lobby the holders", effects: [{ type: cash, target: organisation, share: -0.6 }, { type: confidence, target: organisation, share: 0.8 }] }
+      - { key: C, label: "Offer {person} more say over {plaza}", effects: [{ type: plaza_control, target: plaza, share: -0.5 }, { type: confidence, target: person, share: 1.0 }] }
+  - id: crew_split
+    category: council
+    trigger: crew_split
+    severities: [critical]
+    weight: 1.0
+    title: "{person} has split away"
+    body: "After the failed challenge, {person} has left the organisation with the crews of {plaza}. The plaza is no longer the organisation's."
+    follow_up: crew_split_after
+    choices:
+      - { key: A, label: "Let them go", effects: [{ type: follow_up }] }
+      - { key: B, label: "Steady the remaining crews", effects: [{ type: cash, target: organisation, share: -0.5 }, { type: morale, target: organisation, share: 0.6 }, { type: follow_up }] }
+  - id: crew_split_after
+    category: council
+    trigger: follow_up
+    severities: [major]
+    weight: 1.0
+    title: "After the split"
+    body: "A month after {person} left with the crews of {plaza}, the organisation counts what remains."
+    choices:
+      - { key: A, label: "Close ranks", do_nothing: true }
+      - { key: B, label: "Recruit to fill the gap", effects: [{ type: cash, target: organisation, share: -0.3 }, { type: morale, target: organisation, share: 0.4 }] }

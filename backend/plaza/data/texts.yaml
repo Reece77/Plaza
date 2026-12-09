@@ -1,0 +1,39 @@
+# The offline body of each text kind (PL-M8 sub-task 8; spec 16): the template adapter's words and
+# every fallback. Each line is rendered from the text's public facts (bands, ranges, names and
+# posted amounts only, ADR-0023); a line naming a fact the text does not have is left out.
+# Outcomes only, never operational detail or scenes (ADR PL-0008).
+texts:
+  - kind: field_report
+    title: "Field report, {month}"
+    lines:
+      - "Field report for {organisation}, {month}."
+      - "Named shipments: {shipments}."
+      - "Raids and seizures: {raids}."
+      - "Cases known to the organisation: {cases}."
+      - "Organisation heat is {heat_band}; press attention is {press_band}."
+      - "Dirty cash at month end: {dirty_cash}."
+  - kind: council_minutes
+    title: "Council minutes, {month}"
+    lines:
+      - "Minutes of the council of {organisation}, {month}."
+      - "Seated holders: {holders}."
+      - "{motions}"
+      - "The council's confidence in the leadership is {confidence_band}."
+  - kind: informant_tip
+    title: "A tip, {month}"
+    lines:
+      - "A tip reached {organisation} this month."
+      - "{subject} may be drawing attention: the reading is {reading}."
+      - "Nothing is certain; the head of security will read again next quarter."
+  - kind: year_end_report
+    title: "Year-end report, {year}"
+    lines:
+      - "Year-end report of {organisation} for {year}."
+      - "Revenue: {revenue}; plaza tax: {plaza_tax}."
+      - "Plazas held at year end: {plazas_held}."
+      - "Dirty cash: {dirty_cash}; clean cash: {clean_cash}."
+      - "Members: {members} at year end; {joined} joined and {lost} were lost."
+      - "Organisation heat ended the year {heat_band}; press attention {press_band}."
+      - "Council: {council}."
+      - "The year's critical events: {criticals}."
+      - "Rivals at year end: {rivals}."

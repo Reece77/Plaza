@@ -17,8 +17,11 @@ import time
 from pathlib import Path
 
 import pytest
+from simcore_llm.offline import TemplateAdapter
+from simcore_llm.settings import LLMSettings
 
 from plaza.db import live, saves
+from plaza.events.service import Meter, write_month
 from plaza.sim.data_models import GameData
 from tests.load import campaign_reading, reading_table, save_month, written_save
 
@@ -26,6 +29,7 @@ YEAR_30_BUDGET_S = 0.5  # tunable-exempt: the gate, no year-30 month at or over 
 CAMPAIGN_MEAN_BUDGET_S = 0.25  # tunable-exempt: the nightly, the 360-month mean under 250 ms
 RUNS = 3  # tunable-exempt: replays of year 30; each month reads its fastest (question 1)
 YEAR_30 = 348  # tunable-exempt: January 2035, the campaign's 30th year
+TEMPLATES = Meter(LLMSettings(adapter="templates"))  # PL-M8: the default adapter, no meter file
 
 
 @pytest.fixture
@@ -55,6 +59,7 @@ def test_year_30_turns_stay_under_500_ms(
             save_month(path, data)
             start = time.perf_counter()
             saves.run_turn(path, data)
+            write_month(path, data, TemplateAdapter(), TEMPLATES)  # PL-M8: the event service
             times.append(time.perf_counter() - start)
         runs.append(times)
     fastest = [min(month) for month in zip(*runs, strict=True)]
