@@ -102,5 +102,5 @@ Reece approved this brief on 2026-12-09 and accepted every default:
 
 1. **PL-M7b's rival AI drops its war's report line.** The month's report never says that a rival opened a war on the organisation (`rivals_ai._contest`); only the event and the war page do. A small fix for PL-M7b's owner or PL-M10.
 2. **Alliance events cannot fire under PL-M7b's rules.** Rivals never offer an alliance to the player or break one. If a later milestone adds either, the triggers are ready.
-4. **PL-M7a's invariant against PL-M7b's claim-against-claim war** (decision 16): either the invariant allows two claims on a plaza fought over, or the player's claim waits for the war. That is a decision for Reece, made in PL-M10 or a PL-M7b fix.
 3. **The crisis is frequent for an aggressive player:** 25 over 10 seeds, up to 6 in one game. PL-M10 may want a cooldown per rival or a strength rule, read against these numbers.
+4. **PL-M7a's invariant against PL-M7b's claim-against-claim war** (decision 16): either the invariant allows two claims on a plaza fought over, or the player's claim waits for the war. That is a decision for Reece, made in PL-M10 or a PL-M7b fix.
