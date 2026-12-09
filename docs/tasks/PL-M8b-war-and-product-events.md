@@ -85,10 +85,22 @@ Reece approved this brief on 2026-12-09 and accepted every default:
     - `pt-heat` reaches its position on seed 2 with war events, and on seed 5 (the PL-M8 pin) no longer does. It is re-pinned `(2, 5, 1, 6)`, as PL-M7b re-pinned `pt-council`.
     - The CLI's 360-turn test now meets a critical war event and stops, as PL-M8's `advance` does, so it passes `--auto-events`.
 15. **Timing.** `make check-timing` alone: year 30 reads a mean of 150 ms a month, max 185 ms.
-16. **Part B.** PL-M7c had not merged when part A was done, so part B becomes `PL-M8c` (question 1).
+16. **An inherited property failure (rule 3).** `tests/property/test_rivals.py::test_a_campaign_keeps_the_rivals_invariants` failed in a local `make check`. Hypothesis drew seed 126, with the player sending crew 1 to plaza 1 in January 2008. Rival 100 already claimed plaza 1, so the player's claim met it, and PL-M7b opened a war with both claims standing (its question 14). PL-M7a's invariant says no two organisations claim the same plaza. The failing case was replayed with a standalone script:
+
+    | Code | Events | Result |
+    | --- | --- | --- |
+    | this branch | on | fails, month 24 |
+    | this branch | off | fails, month 24 |
+    | `main` `cc47db1` | on | fails, month 24 |
+    | `main` `cc47db1` | off | fails, month 24 |
+    | `89b30f6` (PL-M7b's merge, before PL-M8) | (no events) | fails, month 24 |
+
+    It came with PL-M7b, and PL-M8b changes nothing in it. Which side is right is a design question about PL-M7b's claim-against-claim war, so it is not fixed here and not marked; follow-up 4. The test runs three random examples a run, so CI meets this case only by chance; it passed on CI before.
+17. **Part B.** PL-M7c had not merged when part A was done, so part B becomes `PL-M8c` (question 1).
 
 ### Follow-ups
 
 1. **PL-M7b's rival AI drops its war's report line.** The month's report never says that a rival opened a war on the organisation (`rivals_ai._contest`); only the event and the war page do. A small fix for PL-M7b's owner or PL-M10.
 2. **Alliance events cannot fire under PL-M7b's rules.** Rivals never offer an alliance to the player or break one. If a later milestone adds either, the triggers are ready.
+4. **PL-M7a's invariant against PL-M7b's claim-against-claim war** (decision 16): either the invariant allows two claims on a plaza fought over, or the player's claim waits for the war. That is a decision for Reece, made in PL-M10 or a PL-M7b fix.
 3. **The crisis is frequent for an aggressive player:** 25 over 10 seeds, up to 6 in one game. PL-M10 may want a cooldown per rival or a strength rule, read against these numbers.
