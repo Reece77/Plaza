@@ -9426,16 +9426,16 @@
             "type": "string",
             "title": "Name"
           },
-          "pct": {
+          "level": {
             "type": "integer",
-            "title": "Pct"
+            "title": "Level"
           }
         },
         "type": "object",
         "required": [
           "product",
           "name",
-          "pct"
+          "level"
         ],
         "title": "PriorityOut"
       },

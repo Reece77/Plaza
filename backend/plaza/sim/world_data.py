@@ -348,8 +348,11 @@ class Routes(_Strict):
 
 
 class Priority(_Strict):
+    """The agency's priority level on one product, 0-10,000 bp. PL-M7c (Reece, 2026-12-09):
+    levels are independent per product, not shares of a whole."""
+
     product: str
-    weight_bp: int = Field(ge=0, le=10_000)
+    level_bp: int = Field(ge=0, le=10_000)
 
 
 CAPABILITY_KEYS: Final = (
@@ -374,12 +377,17 @@ class PoliticalCycle(_Strict):
     first_year_budget_bp: int = Field(ge=0)
 
 
-class PriorityShift(_Strict):
-    model_config = ConfigDict(extra="forbid", frozen=True, populate_by_name=True)
+class LevelChange(_Strict):
+    """A dated change to one product's priority level (PL-M7c): nothing is reallocated."""
 
-    from_product: str = Field(alias="from")
-    to: str
-    weight_bp: int = Field(gt=0, le=10_000)
+    product: str
+    by_bp: int = Field(ge=-10_000, le=10_000)
+
+    @model_validator(mode="after")
+    def _nonzero(self) -> Self:
+        if self.by_bp == 0:
+            raise ValueError(f"level change for {self.product}: by_bp must not be 0")
+        return self
 
 
 class ShockResponse(_Strict):
@@ -389,7 +397,7 @@ class ShockResponse(_Strict):
     budget_bp: int = 0  # the budget index moves by this share
     pressure_bp: int = Field(default=0, ge=0, le=10_000)  # pressure added
     points: dict[str, int] = Field(default_factory=dict)  # research points added by capability
-    shifts: tuple[PriorityShift, ...] = ()
+    levels: tuple[LevelChange, ...] = ()
     era: Literal["extradition"] | None = None
 
 
@@ -410,8 +418,6 @@ class Agency(_Strict):
     @model_validator(mode="after")
     def _weights(self) -> Self:
         _unique(f"priority in {self.key}", [p.product for p in self.priorities])
-        if sum(p.weight_bp for p in self.priorities) != 10_000:  # tunable-exempt: a whole
-            raise ValueError(f"agency {self.key}: priority weights must sum to 10,000 bp")
         if tuple(c.key for c in self.capabilities) != CAPABILITY_KEYS:
             raise ValueError(f"agency {self.key}: capabilities must be {list(CAPABILITY_KEYS)}")
         if sum(c.weight_bp for c in self.capabilities) != 10_000:  # tunable-exempt: a whole
@@ -528,7 +534,6 @@ def check_world(
         for response in agency.responses:
             if shocks.shock(response.shock) is None:
                 raise ValueError(f"agency {agency.key}: unknown shock {response.shock!r}")
-            for shift in response.shifts:
-                for key in (shift.from_product, shift.to):
-                    if products.product(key) is None:
-                        raise ValueError(f"agency {agency.key}: unknown product {key!r}")
+            for change in response.levels:
+                if products.product(change.product) is None:
+                    raise ValueError(f"agency {agency.key}: unknown product {change.product!r}")

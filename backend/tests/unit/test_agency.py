@@ -137,7 +137,10 @@ def test_the_agency_starts_from_its_data(fresh: CoreState, data: GameData) -> No
     ag = fresh.sub(AgencyState)
     assert ag.started and fresh.sub(Enforcement).started
     assert ag.budget_c == ag.budget_prev_c > 0
-    assert sum(w for _p, w in ag.priorities) == BP
+    # PL-M7c: independent levels, each as the data sets it (no sum)
+    want = {p.product: p.level_bp for p in data.agencies.agencies[0].priorities}
+    assert dict(ag.priorities) == want
+    assert all(0 <= w <= BP for _p, w in ag.priorities)
     thresholds = data.balance.agency.research.thresholds
     for c in ag.capabilities:
         assert c.points == thresholds[c.level]

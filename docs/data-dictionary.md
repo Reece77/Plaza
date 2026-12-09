@@ -813,7 +813,7 @@ Current state. The mapper (`plaza.db.heat_io`) writes only rows that change. Eve
 
 ## Schema v11 (migration 0011, PL-M5b): the agency and enforcement
 
-Current state. The mapper (`plaza.db.agency_io`) writes only rows that change. Hidden values (SC-0008), stored only to rebuild the state and never served: the budget, pressure, capability points, the target table's utilities and terms, a case's true odds, intel, informants and the members who fed a case. The player sees bands, levels, shares, warnings and each discovered case's shown range. The migration brings a save made at v10 forward without a draw: it writes an `agency_meta` and an `enforcement_meta` row that have not started and no other rows; the first agency phase starts the agency at its data's levels and applies the shocks already dated, once each.
+Current state. The mapper (`plaza.db.agency_io`) writes only rows that change. Hidden values (SC-0008), stored only to rebuild the state and never served: the budget, pressure, capability points, the target table's utilities and terms, a case's true odds, intel, informants and the members who fed a case. The player sees bands, levels, priority levels, warnings and each discovered case's shown range. The migration brings a save made at v10 forward without a draw: it writes an `agency_meta` and an `enforcement_meta` row that have not started and no other rows; the first agency phase starts the agency at its data's levels and applies the shocks already dated, once each.
 
 ### agency_meta
 
@@ -825,7 +825,7 @@ Current state. The mapper (`plaza.db.agency_io`) writes only rows that change. H
 | budget_prev_c | integer | Hidden: last year's, for the trend |
 | pressure_bp | integer | Hidden: political pressure, 0-10,000 |
 | pressure_prev_bp | integer | Hidden: last month's |
-| priorities_json | text | JSON list of [product key, bp] (summing to 10,000), shown as shares in 5% steps |
+| priorities_json | text | JSON list of [product key, level bp], each 0-10,000 and independent (PL-M7c), shown as levels 0-100 in 5-point steps |
 | era | string | `""` or `extradition` (from the extraditions shock) |
 | targets_year | integer | The year of the target table held in `agency_target` |
 | last_turn | integer | The month of the last agency phase, `-1` before the first |

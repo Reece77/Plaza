@@ -2935,8 +2935,8 @@ export interface components {
             product: string;
             /** Name */
             name: string;
-            /** Pct */
-            pct: number;
+            /** Level */
+            level: number;
         };
         /** ProductNodeOut */
         ProductNodeOut: {

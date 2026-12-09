@@ -52,8 +52,8 @@ class AppliedShock:
 @dataclass(frozen=True, slots=True)
 class AgencyState:
     """The agency (one in v1): budget in hundredths of the index (2006 = 10,000), pressure in
-    basis points, priorities by product (bp, summing to 10,000), capabilities, shocks
-    applied, the era, and the year's target table."""
+    basis points, priority levels by product (0-10,000 bp each, independent: PL-M7c),
+    capabilities, shocks applied, the era, and the year's target table."""
 
     agency_id: int = 1
     budget_c: int = hidden_field(default=0)

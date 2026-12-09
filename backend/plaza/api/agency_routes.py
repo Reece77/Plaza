@@ -1,5 +1,5 @@
 """The agency and cases API (PL-M5b sub-task 13): the Agency page (budget and pressure as
-bands, priorities as shares, capability levels, the era, past shocks and the year's warnings
+bands, priority levels, capability levels, the era, past shocks and the year's warnings
 with Explain by band), Investigations (discovered cases with their shown odds range and the
 responses open now, and Explain by band), the action bodies, and the inbox lines.
 
@@ -107,7 +107,7 @@ class WarningOut(BaseModel):
 class PriorityOut(BaseModel):
     product: str
     name: str
-    pct: int
+    level: int  # 0-100 in 5-point steps (PL-M7c)
 
 
 class CapabilityOut(BaseModel):
@@ -274,7 +274,7 @@ def register(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
             else ("falling" if v.budget_trend == "falling" else "steady"),
             pressure=v.pressure,
             priorities=[
-                PriorityOut(product=p.product, name=p.name, pct=p.pct) for p in v.priorities
+                PriorityOut(product=p.product, name=p.name, level=p.level) for p in v.priorities
             ],
             capabilities=[
                 CapabilityOut(key=c.key, label=c.label, level=c.level) for c in v.capabilities

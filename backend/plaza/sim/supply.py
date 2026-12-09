@@ -257,7 +257,8 @@ def ensure_suppliers(state: CoreState, rng: RngFactory, data: GameData) -> CoreS
         have = {s.node for s in supply.suppliers}
         top = max(s.id for s in supply.suppliers)
         extra = [
-            s for s in generate_suppliers(rng, data, state.meta.start_ym)
+            s
+            for s in generate_suppliers(rng, data, state.meta.start_ym)
             if s.id > top and s.node not in have
         ]
         if not extra:
