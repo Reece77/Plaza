@@ -46,6 +46,9 @@ from plaza.sim.books import chart
 from plaza.sim.books_actions import BOOKS_ACTION_TYPES, BooksAction, Money
 from plaza.sim.books_actions import REGISTRY as BOOKS_ACTIONS
 from plaza.sim.books_actions import apply_action as apply_books_action
+from plaza.sim.conflict_actions import CONFLICT_ACTION_TYPES, ConflictAction
+from plaza.sim.conflict_actions import REGISTRY as CONFLICT_ACTIONS
+from plaza.sim.conflict_actions import apply_action as apply_conflict_action
 from plaza.sim.council import count_claims, reconcile
 from plaza.sim.council_actions import COUNCIL_ACTION_TYPES, CouncilAction, check_standing
 from plaza.sim.council_actions import REGISTRY as COUNCIL_ACTIONS
@@ -163,6 +166,7 @@ type Action = (
     | LogisticsAction  # PL-M3c
     | CouncilAction  # PL-M6
     | EnforcementAction  # PL-M5b
+    | ConflictAction  # PL-M7b
 )
 
 ACTION_KINDS: Final = (
@@ -182,6 +186,7 @@ ACTION_KINDS: Final = (
     *LOGISTICS_ACTIONS.kinds,  # PL-M3c
     *COUNCIL_ACTIONS.kinds,  # PL-M6
     *ENFORCEMENT_ACTIONS.kinds,  # PL-M5b
+    *CONFLICT_ACTIONS.kinds,  # PL-M7b
 )
 
 
@@ -266,6 +271,9 @@ def _apply(
     if isinstance(action, LOGISTICS_ACTION_TYPES):  # PL-M3c: routes
         routed, entries, items = apply_logistics_action(state, action, data)
         return ActionResult(routed, entries, items)
+    if isinstance(action, CONFLICT_ACTION_TYPES):  # PL-M7b: wars and alliances
+        changed, items = apply_conflict_action(state, action, data, rng, seq)
+        return ActionResult(changed, log=items)
     ctx = PlazaRecruiting(data)
     h = holder_of(state)
     leader = player_id(state)  # PL-M5b: after a capture the successor acts

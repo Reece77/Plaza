@@ -1001,3 +1001,32 @@ class RivalHistoryRow(Base):
     products_json: Mapped[str] = mapped_column(Text)
     wars: Mapped[int] = mapped_column(Integer)
     alliances: Mapped[int] = mapped_column(Integer)
+
+
+class ConflictMetaRow(Base):  # PL-M7b
+    """The conflict sub-state's counters, betrayals, truces and pending truce offers."""
+
+    __tablename__ = "conflict_meta"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    next_war_id: Mapped[int] = mapped_column(Integer)
+    next_alliance_id: Mapped[int] = mapped_column(Integer)
+    betrayals_json: Mapped[str] = mapped_column(Text)
+    truces_json: Mapped[str] = mapped_column(Text)
+    offers_json: Mapped[str] = mapped_column(Text)
+
+
+class WarRow(Base):  # PL-M7b
+    """One war, its sides, fronts and totals, as sim-core's canonical encoding (SC-0003)."""
+
+    __tablename__ = "war"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    status: Mapped[str] = mapped_column(String(15))
+    record_json: Mapped[str] = mapped_column(Text)
+
+
+class AllianceRow(Base):  # PL-M7b
+    __tablename__ = "alliance"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    a: Mapped[int] = mapped_column(Integer)
+    b: Mapped[int] = mapped_column(Integer)
+    since_turn: Mapped[int] = mapped_column(Integer)

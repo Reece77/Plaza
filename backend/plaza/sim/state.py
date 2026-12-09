@@ -10,7 +10,7 @@ compartment level, `plaza.sim.structure`) and from PL-M3a its territory
 (`plaza.sim.logistics_state`), from PL-M6 its council (`plaza.sim.council_state`), from
 PL-M5a its heat (`plaza.sim.heat_state`), from PL-M5b the agency and its cases
 (`plaza.sim.agency_state`), from PL-M7a the rival organisations (`plaza.sim.rivals_state`);
-the rest
+from PL-M7b wars and alliances (`plaza.sim.conflict_state`); the rest
 arrive with their milestones, each as its own sub-state. The core `SaveMeta` carries the save
 name, master seed, game id, the month of turn 0 (`start_ym`), the first turn and the status
 ("active", "campaign_complete" or, from PL-M6, "game_over").
@@ -27,6 +27,7 @@ from simcore.state import CoreState, SaveMeta, SubStateRegistry, SubStateSpec
 
 from plaza.sim.agency_state import AgencyState, Enforcement
 from plaza.sim.books_state import Books
+from plaza.sim.conflict_state import Conflict
 from plaza.sim.council_state import Council
 from plaza.sim.heat_state import Heat
 from plaza.sim.logistics_state import Logistics
@@ -98,6 +99,7 @@ SPECS: Final = (
     SubStateSpec("agency", AgencyState, AgencyState()),  # PL-M5b: the agency
     SubStateSpec("enforcement", Enforcement, Enforcement()),  # PL-M5b: cases, informants
     SubStateSpec("rivals", Rivals, Rivals()),  # PL-M7a: rival organisations, news, history
+    SubStateSpec("conflict", Conflict, Conflict()),  # PL-M7b: wars, alliances, betrayals
 )
 
 REGISTRY: Final = SubStateRegistry(SPECS).freeze()

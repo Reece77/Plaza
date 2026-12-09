@@ -7,6 +7,10 @@ fixture is. Run `uv run python -m tests.e2e_fixture <save dir> <slug>`.
 PL-M5b: the slug `cases` builds instead PL-M5b's aggressive reference player (seed 1) with a
 head of security seated from the first month, played until a discovered case is open and a
 suspicion reading has been taken (`e2e/m5b.spec.ts`).
+
+PL-M7b: the slug `war` builds the warlord reference player (seed `WAR_SEED`) played to the first
+January from year 2 when a rival holds a plaza next to one it holds, with its war crew formed
+but not yet sent (`e2e/m7b.spec.ts` sends it, and a war opens).
 """
 
 from __future__ import annotations
@@ -28,6 +32,8 @@ from tests.load import PureGame
 SEED = 1  # tunable-exempt: the fixture's seed
 LIMIT = 240  # tunable-exempt: months to look for a named result before giving up
 CASE_LIMIT = 120  # tunable-exempt: months to look for a discovered case (PL-M5b)
+WAR_SEED = 10  # tunable-exempt: the war fixture's seed (its war opens in month 14)
+WAR_LIMIT = 60  # tunable-exempt: months to look for a rival neighbour (PL-M7b)
 
 
 def _named(data: GameData) -> PureGame:
@@ -70,9 +76,27 @@ def _cases(data: GameData) -> PureGame:
     raise SystemExit("no discovered case within the limit")
 
 
+def war_ready(data: GameData, seed: int = WAR_SEED) -> tuple[PureGame, int, int]:
+    """PL-M7b: the warlord with its war crew formed next to a rival's plaza:
+    (game, unit id, plaza id)."""
+    from tests.rivals_reference import WAR_TURN, WarlordGame
+
+    game = WarlordGame(data, seed)
+    for _ in range(WAR_LIMIT):
+        if game.state.turn >= WAR_TURN:
+            ready = game.form_crew()
+            if ready is not None:
+                return game, *ready
+        super(WarlordGame, game).month()  # the aggressive player's month, no war yet
+    raise SystemExit("no rival neighbour within the limit")
+
+
 def build(save_dir: Path, slug: str) -> Path:
     data = game_data()
-    game = _cases(data) if slug == "cases" else _named(data)
+    if slug == "war":
+        game: PureGame = war_ready(data)[0]
+    else:
+        game = _cases(data) if slug == "cases" else _named(data)
     path = saves.save_path(save_dir, slug)
     save_dir.mkdir(parents=True, exist_ok=True)
     saves.MIGRATOR.upgrade_new(path)

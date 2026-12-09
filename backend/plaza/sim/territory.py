@@ -35,6 +35,7 @@ from simcore.org.rules import OrgView
 from simcore.state import CoreState
 
 from plaza.sim.books import DIRTY, DIRTY_CASH
+from plaza.sim.conflict_state import Conflict
 from plaza.sim.council import penalised_plazas
 from plaza.sim.data_models import GameData
 from plaza.sim.members import Members
@@ -448,6 +449,7 @@ def territory_month(
     penalty = data.balance.council.no_holder_penalty_bp
     pressure = _heat_pressure(state, data, view)  # PL-M5a
     rivals = _rival_pressure(state, data)  # PL-M7a
+    at_war = state.sub(Conflict).contested_ids()  # PL-M7b: a claim in a war waits for its end
     for hold in terr.holds:
         plaza = plaza_by_id(data, hold.plaza_id)
         assert plaza is not None
@@ -475,7 +477,7 @@ def territory_month(
             last_noise_bp=noise_c,
         )
         if hold.claim:
-            if control >= c.contest_clear_bp:
+            if control >= c.contest_clear_bp and plaza.id not in at_war:  # PL-M7b
                 new = replace(new, claim=False, contested=False, since_turn=state.turn)
                 logs.append(log_item(state.turn, "claim_won", plaza))
         elif not hold.contested and control < c.contest_below_bp:

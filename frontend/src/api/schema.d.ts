@@ -855,6 +855,106 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{slug}/wars": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Wars
+         * @description Every war, newest first: the player's with its own costs, and those between rivals.
+         */
+        get: operations["getWars"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/wars/{war_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get War
+         * @description One war: both sides, the contested plazas, costs and months of cash.
+         */
+        get: operations["getWar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/wars/{war_id}/explain/strength/{plaza_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Strength
+         * @description One side's strength on a plaza: the player's term by term, a rival's estimated.
+         */
+        get: operations["explainWarStrength"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/wars/{war_id}/explain/shift/{plaza_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Shift
+         * @description Last month's shift on a plaza and what made it.
+         */
+        get: operations["explainWarShift"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/alliances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Alliances
+         * @description Every alliance, the player's and rivals'.
+         */
+        get: operations["getAlliances"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/settings/llm": {
         parameters: {
             query?: never;
@@ -1023,6 +1123,40 @@ export interface components {
             custody: boolean;
             /** Death Note */
             death_note: string;
+        };
+        /** AllianceOut */
+        AllianceOut: {
+            /** Id */
+            id: number;
+            /** A */
+            a: string;
+            /** B */
+            b: string;
+            /** A Id */
+            a_id: number;
+            /** B Id */
+            b_id: number;
+            /** Since Label */
+            since_label: string;
+            /** Break Pending */
+            break_pending: boolean;
+        };
+        /** AlliancesOut */
+        AlliancesOut: {
+            /** Alliances */
+            alliances: components["schemas"]["AllianceOut"][];
+        };
+        /** AnswerTruceIn */
+        AnswerTruceIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "answer_truce";
+            /** War Id */
+            war_id: number;
+            /** Accept */
+            accept: boolean;
         };
         /** AppointHolderIn */
         AppointHolderIn: {
@@ -1196,6 +1330,16 @@ export interface components {
             financier_id: number;
             /** Amount Cents */
             amount_cents: number;
+        };
+        /** BreakAllianceIn */
+        BreakAllianceIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "break_alliance";
+            /** Alliance Id */
+            alliance_id: number;
         };
         /** BuyFrontIn */
         BuyFrontIn: {
@@ -2176,6 +2320,11 @@ export interface components {
             rival_claim_id?: number | null;
             /** Rival Claim Name */
             rival_claim_name?: string | null;
+            /**
+             * Can Attack
+             * @default false
+             */
+            can_attack?: boolean;
         };
         /**
          * MapRouteOut
@@ -2378,7 +2527,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "tribute" | "expansion" | "remove_leader";
+            kind: "tribute" | "expansion" | "remove_leader" | "break_alliance";
             /** Opened Label */
             opened_label: string;
             /** Proposal */
@@ -2820,6 +2969,16 @@ export interface components {
             /** Person Id */
             person_id: number;
         };
+        /** ProposeAllianceIn */
+        ProposeAllianceIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "propose_alliance";
+            /** Rival Id */
+            rival_id: number;
+        };
         /** ProposeIn */
         ProposeIn: {
             /**
@@ -2831,6 +2990,16 @@ export interface components {
             motion_id: number;
             /** Value */
             value: number;
+        };
+        /** ProposeTruceIn */
+        ProposeTruceIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "propose_truce";
+            /** War Id */
+            war_id: number;
         };
         /** RangeOut */
         RangeOut: {
@@ -3436,6 +3605,33 @@ export interface components {
             /** Person Id */
             person_id: number | null;
         };
+        /** SetWarIntensityIn */
+        SetWarIntensityIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "set_war_intensity";
+            /** War Id */
+            war_id: number;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "pressure" | "open_conflict" | "all_out";
+        };
+        /** SetWarSpendingIn */
+        SetWarSpendingIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "set_war_spending";
+            /** War Id */
+            war_id: number;
+            /** Monthly Cents */
+            monthly_cents: number;
+        };
         /** ShipmentsOut */
         ShipmentsOut: {
             /** Turn */
@@ -3945,6 +4141,131 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /** WarExplainOut */
+        WarExplainOut: {
+            /** War Id */
+            war_id: number;
+            /** Plaza Id */
+            plaza_id: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "strength" | "shift";
+            /** Org */
+            org: string;
+            /** Exact */
+            exact: boolean;
+            /** Base */
+            base: number;
+            /** Total */
+            total: number;
+            /** Low */
+            low: number | null;
+            /** High */
+            high: number | null;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "strength" | "bp" | "factor" | "cents" | "count" | "months";
+            /** Lines */
+            lines: components["schemas"]["WarLineOut"][];
+            /** Notes */
+            notes: components["schemas"]["WarLineOut"][];
+        };
+        /** WarFrontOut */
+        WarFrontOut: {
+            /** Plaza Id */
+            plaza_id: number;
+            /** Plaza */
+            plaza: string;
+            /** Holder */
+            holder: string;
+            /** Control Bp */
+            control_bp: number | null;
+            /** Control */
+            control: string;
+            /** Shift Bp */
+            shift_bp: number;
+            /** Changed Hands */
+            changed_hands: boolean;
+        };
+        /** WarLineOut */
+        WarLineOut: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: number;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "strength" | "bp" | "factor" | "cents" | "count" | "months";
+        };
+        /** WarOut */
+        WarOut: {
+            /** Id */
+            id: number;
+            /** Status */
+            status: string;
+            /** End Reason */
+            end_reason: string;
+            /** Opened Label */
+            opened_label: string;
+            /** Ended Label */
+            ended_label: string | null;
+            /** Months */
+            months: number;
+            /**
+             * Player Role
+             * @enum {string}
+             */
+            player_role: "attacker" | "defender" | "none";
+            attacker: components["schemas"]["WarSideOut"];
+            defender: components["schemas"]["WarSideOut"];
+            /** Fronts */
+            fronts: components["schemas"]["WarFrontOut"][];
+            /** Taken */
+            taken: components["schemas"]["WarTakenOut"][];
+            /** Monthly Cost Cents */
+            monthly_cost_cents: number | null;
+            /** Months Of Cash */
+            months_of_cash: number | null;
+            /** Truce Offered */
+            truce_offered: boolean;
+        };
+        /** WarSideOut */
+        WarSideOut: {
+            /** Org Id */
+            org_id: number;
+            /** Name */
+            name: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "attacker" | "defender";
+            /** Intensity */
+            intensity: string;
+            /** Members Lost */
+            members_lost: number;
+            /** Spending Cents */
+            spending_cents: number | null;
+            /** Cost Cents */
+            cost_cents: number | null;
+            /** Heat Bp */
+            heat_bp: number | null;
+            /** Press Bp */
+            press_bp: number | null;
+        };
+        /** WarTakenOut */
+        WarTakenOut: {
+            /** Plaza */
+            plaza: string;
+            /** Taker */
+            taker: string;
+        };
         /** WarningOut */
         WarningOut: {
             /** Kind */
@@ -3962,6 +4283,11 @@ export interface components {
             case_opened: boolean;
             /** Terms */
             terms: components["schemas"]["TermBandOut"][];
+        };
+        /** WarsOut */
+        WarsOut: {
+            /** Wars */
+            wars: components["schemas"]["WarOut"][];
         };
         /** WithdrawOfferIn */
         WithdrawOfferIn: {
@@ -6541,6 +6867,303 @@ export interface operations {
             };
         };
     };
+    getWars: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WarsOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getWar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                war_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WarOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explainWarStrength: {
+        parameters: {
+            query?: {
+                org_id?: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+                war_id: number;
+                plaza_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WarExplainOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explainWarShift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                war_id: number;
+                plaza_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WarExplainOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getAlliances: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlliancesOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     getLlmSettings: {
         parameters: {
             query?: never;
@@ -6783,7 +7406,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"] | components["schemas"]["OpenSiteIn"] | components["schemas"]["UpgradeSiteIn"] | components["schemas"]["CloseSiteIn"] | components["schemas"]["AssignSiteCrewIn"] | components["schemas"]["SetSitePlanIn"] | components["schemas"]["SetSellCapIn"] | components["schemas"]["BuyFrontIn"] | components["schemas"]["SellFrontIn"] | components["schemas"]["SetLaunderingIn"] | components["schemas"]["PayLeaderIn"] | components["schemas"]["PayBackIn"] | components["schemas"]["BorrowIn"] | components["schemas"]["RepayIn"] | components["schemas"]["OpenRouteIn"] | components["schemas"]["CloseRouteIn"] | components["schemas"]["AssignRouteCrewIn"] | components["schemas"]["SetRouteLoadIn"] | components["schemas"]["SetRouteCashIn"] | components["schemas"]["AppointHolderIn"] | components["schemas"]["RemoveHolderIn"] | components["schemas"]["ProposeIn"] | components["schemas"]["LobbyIn"] | components["schemas"]["CastVoteIn"] | components["schemas"]["RespondCaseIn"] | components["schemas"]["ReassignSuspectIn"] | components["schemas"]["CutOutIn"] | components["schemas"]["ExpelIn"];
+                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"] | components["schemas"]["OpenSiteIn"] | components["schemas"]["UpgradeSiteIn"] | components["schemas"]["CloseSiteIn"] | components["schemas"]["AssignSiteCrewIn"] | components["schemas"]["SetSitePlanIn"] | components["schemas"]["SetSellCapIn"] | components["schemas"]["BuyFrontIn"] | components["schemas"]["SellFrontIn"] | components["schemas"]["SetLaunderingIn"] | components["schemas"]["PayLeaderIn"] | components["schemas"]["PayBackIn"] | components["schemas"]["BorrowIn"] | components["schemas"]["RepayIn"] | components["schemas"]["OpenRouteIn"] | components["schemas"]["CloseRouteIn"] | components["schemas"]["AssignRouteCrewIn"] | components["schemas"]["SetRouteLoadIn"] | components["schemas"]["SetRouteCashIn"] | components["schemas"]["AppointHolderIn"] | components["schemas"]["RemoveHolderIn"] | components["schemas"]["ProposeIn"] | components["schemas"]["LobbyIn"] | components["schemas"]["CastVoteIn"] | components["schemas"]["RespondCaseIn"] | components["schemas"]["ReassignSuspectIn"] | components["schemas"]["CutOutIn"] | components["schemas"]["ExpelIn"] | components["schemas"]["SetWarIntensityIn"] | components["schemas"]["SetWarSpendingIn"] | components["schemas"]["ProposeTruceIn"] | components["schemas"]["AnswerTruceIn"] | components["schemas"]["ProposeAllianceIn"] | components["schemas"]["BreakAllianceIn"];
             };
         };
         responses: {

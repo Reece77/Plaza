@@ -124,24 +124,65 @@ def assign_unit(state: CoreState, action: AssignUnit, data: GameData) -> Outcome
         held = set(terr.held_ids())
         if not held.intersection(neighbour_ids(data, plaza.id)):
             raise TerritoryRuleError("a claim needs a plaza you hold next to it")
-        _refuse_rival_plaza(state, plaza.id, plaza.name)  # PL-M7a
-        terr = terr.put(new_claim(data, plaza.id, state.turn))
-        logs.append(log_item(state.turn, "claim_started", plaza, unit=unit.name))
+        rival_id, holds = _rival_on(state, plaza.id)
+        if rival_id is not None:  # PL-M7b: a war over a rival's plaza or claim
+            state, war_log = _attack(state, data, rival_id, plaza.id, plaza.name)
+            logs.append(war_log)
+            terr = state.sub(Territory)
+        if not holds:
+            terr = terr.put(new_claim(data, plaza.id, state.turn))
+            logs.append(log_item(state.turn, "claim_started", plaza, unit=unit.name))
     state = state.with_sub(terr.assign(unit.id, plaza.id))
     state, lapsed = lapse_if_unworked(state, data, before if before != plaza.id else None)
     return state, (*logs, *lapsed)
 
 
-def _refuse_rival_plaza(state: CoreState, plaza_id: int, name: str) -> None:
-    """PL-M7a: a plaza a rival holds or claims cannot be claimed (a war opens from PL-M7b)."""
+def _rival_on(state: CoreState, plaza_id: int) -> tuple[int | None, bool]:
+    """The rival holding or claiming a plaza, and whether it holds it."""
     from plaza.sim.rivals_state import Rivals
 
     rivals = state.sub(Rivals)
-    for found in (rivals.holder_of(plaza_id), rivals.claimant_of(plaza_id)):
-        if found is not None:
-            rival = rivals.rival(found)
-            assert rival is not None
-            raise TerritoryRuleError(f"{name} is held or claimed by {rival.name}")
+    holder = rivals.holder_of(plaza_id)
+    if holder is not None:
+        return holder, True
+    return rivals.claimant_of(plaza_id), False
+
+
+def _attack(
+    state: CoreState, data: GameData, rival_id: int, plaza_id: int, name: str
+) -> tuple[CoreState, LogItem]:
+    """PL-M7b (question 14): a unit sent to a rival's plaza, or a claim that meets a rival's
+    claim, opens a war at pressure (or adds the plaza to the player's war on that rival)."""
+    from plaza.sim.conflict import may_attack, open_war
+    from plaza.sim.rivals_state import Rivals
+
+    rival = state.sub(Rivals).rival(rival_id)
+    assert rival is not None
+    if not data.balance.conflict.enabled:
+        raise TerritoryRuleError(f"{name} is held or claimed by {rival.name}")
+    why = may_attack(state, PLAYER_ORG_ID, rival_id)
+    if why is not None:
+        raise TerritoryRuleError(f"{name} cannot be contested: {WHY_NOT[why]} {rival.name}")
+    state, _war, item = open_war(state, data, PLAYER_ORG_ID, rival_id, plaza_id)
+    return state, item
+
+
+def can_attack(state: CoreState, data: GameData, plaza_id: int) -> bool:
+    """PL-M7b: whether a unit sent to this plaza would open a war (a rival holds or claims it,
+    and conflict allows it); the caller checks that a held plaza is next to it."""
+    from plaza.sim.conflict import may_attack
+
+    rival_id, _holds = _rival_on(state, plaza_id)
+    if rival_id is None or not data.balance.conflict.enabled:
+        return False
+    return may_attack(state, PLAYER_ORG_ID, rival_id) is None
+
+
+WHY_NOT: Final = {
+    "allied": "the organisation is allied with",
+    "truce": "a truce holds with",
+    "defending": "the organisation is already defending against",
+}
 
 
 def release_plaza(state: CoreState, action: ReleasePlaza, data: GameData) -> Outcome:

@@ -31,6 +31,8 @@ from sqlalchemy.orm import Session
 
 from plaza.db.agency_io import agency_tables, case_row, enforcement_tables
 from plaza.db.books_io import meta_row
+from plaza.db.conflict_io import alliance_row, war_row
+from plaza.db.conflict_io import meta_row as conflict_meta_row
 from plaza.db.council_io import meta_row as council_meta_row
 from plaza.db.heat_io import meta_row as heat_meta_row
 from plaza.db.heat_io import part_rows, record_row
@@ -42,9 +44,11 @@ from plaza.db.models import (
     AgencyMetaRow,
     AgencyShockRow,
     AgencyTargetRow,
+    AllianceRow,
     BooksMetaRow,
     CandidateRow,
     CellLevelRow,
+    ConflictMetaRow,
     ConsignmentRow,
     CouncilChallengeRow,
     CouncilMetaRow,
@@ -106,6 +110,7 @@ from plaza.db.models import (
     SupplierRow,
     SupplyMetaRow,
     TerritoryRow,
+    WarRow,
     WorkPlazaRow,
 )
 from plaza.db.rivals_io import history_row, news_row, rival_row
@@ -114,6 +119,7 @@ from plaza.db.supply_io import SUPPLY_META_ID
 from plaza.db.territory_io import TERRITORY_ID
 from plaza.sim.agency_state import AgencyState, Enforcement
 from plaza.sim.books_state import Books
+from plaza.sim.conflict_state import Conflict
 from plaza.sim.council_state import Council
 from plaza.sim.heat_state import Heat
 from plaza.sim.logistics_state import Logistics
@@ -204,6 +210,9 @@ _MODELS: Final[tuple[Any, ...]] = (
     RivalRow,
     RivalNewsRow,
     RivalHistoryRow,
+    ConflictMetaRow,  # PL-M7b
+    WarRow,
+    AllianceRow,
 )
 TABLES: Final[tuple[Table, ...]] = tuple(m.__table__ for m in _MODELS)
 _BY_NAME: Final = {t.name: t for t in TABLES}
@@ -674,6 +683,27 @@ SECTIONS: Final[tuple[Section, ...]] = (
         lambda s: s.sub(Rivals).history,
         lambda x: (x.year, x.org_id),
         lambda _k, h: {"rival_history": [history_row(h)]},
+    ),
+    # PL-M7b's conflict tables, as `conflict_io.write_conflict` writes them
+    Section(
+        "conflict_meta",
+        lambda s: (((), s.sub(Conflict)),),
+        lambda _k, c: {"conflict_meta": [conflict_meta_row(c)]},
+        {"conflict_meta": _whole},
+    ),
+    _items(
+        "wars",
+        "war",
+        lambda s: s.sub(Conflict).wars,
+        lambda x: (x.id,),
+        lambda _k, w: {"war": [war_row(w)]},
+    ),
+    _items(
+        "alliances",
+        "alliance",
+        lambda s: s.sub(Conflict).alliances,
+        lambda x: (x.id,),
+        lambda _k, a: {"alliance": [alliance_row(a)]},
     ),
 )
 

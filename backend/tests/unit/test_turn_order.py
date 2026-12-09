@@ -14,6 +14,7 @@ EXPECTED = (
     "decisions.world_and_policy_shocks",
     "actors.agency",
     "progress.rivals",
+    "progress.conflict",  # PL-M7b
     "operations.production",
     "revenue.logistics",
     "costs.markets_and_sales",
