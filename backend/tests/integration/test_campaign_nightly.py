@@ -12,7 +12,6 @@ from plaza.sim.books import totals_by_type
 from plaza.sim.data_models import GameData
 from tests.support import BACKGROUNDS, make_save
 
-
 # PL-M7b (brief decision 28): seed 6 ends in game over in month 106 with conflict on (an
 # organisation case convicts the leader with no successor); the player is never at war. Over
 # seeds 1-40 there is one game over with conflict on (seed 6) and one off (seed 36): seed
