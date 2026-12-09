@@ -54,7 +54,10 @@ from plaza.sim.world_data import Agency
 HUNDREDTHS: Final = 100  # tunable-exempt: the budget is kept in hundredths of the index
 DECEMBER: Final = 12  # tunable-exempt: the agency's year closes in December (PL-0006 section 2)
 KIND_ORDER: Final = ("organisation", "person", "site", "route", "front", "rival")  # PL-M7a
-TERMS: Final = ("own_heat", "org_heat", "press", "size", "priority", "political", "intel")
+TERMS: Final = ("own_heat", "org_heat", "press", "size", "priority", "political", "intel", "war")
+# PL-M7b: `war` is utility points (bp) directly, weight `BP`: `conflict.agency`'s
+# `war_utility_bp` while the organisation is at war, plus `all_out_utility_bp` while any of
+# its wars is all-out on either side.
 
 
 def agency_def(data: GameData) -> Agency:
@@ -359,6 +362,7 @@ def candidates(state: CoreState, data: GameData) -> list[Candidate]:
             priority,
             pressure * prominence_bp(state, data, kind, tid) // BP,
             0 if intel_max <= 0 else min(BP, intel * BP // intel_max),
+            war_term_bp(state, data, kind, tid),  # PL-M7b
         )
         out.append(
             Candidate(
@@ -371,9 +375,24 @@ def candidates(state: CoreState, data: GameData) -> list[Candidate]:
     return out
 
 
+def war_term_bp(state: CoreState, data: GameData, kind: str, target_id: int) -> int:
+    """PL-M7b sub-task 22: the organisation's or a rival's war term (TERMS' note)."""
+    from plaza.sim.conflict_state import Conflict
+
+    if kind not in ("organisation", "rival") or not data.balance.conflict.enabled:
+        return 0
+    terms = data.balance.conflict.agency
+    wars = state.sub(Conflict).wars_of(target_id)
+    if not wars:
+        return 0
+    hot = any("all_out" in (w.attacker_intensity, w.defender_intensity) for w in wars)
+    return terms.war_utility_bp + (terms.all_out_utility_bp if hot else 0)
+
+
 def weights(data: GameData) -> Mapping[str, int]:
     t = data.balance.agency.targets
     return {
+        "war": BP,  # PL-M7b: utility points directly
         "own_heat": t.own_heat_bp,
         "org_heat": t.org_heat_bp,
         "press": t.press_bp,

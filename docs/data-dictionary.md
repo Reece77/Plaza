@@ -972,6 +972,37 @@ Current state. The mapper (`plaza.db.rivals_io`) writes only rows that change. E
 | products_json | text | JSON list of the products it made |
 | wars, alliances | integer | Wars and alliances that year (from PL-M7b; 0 before) |
 
+## Schema v13 (migration 0013, PL-M7b): wars and alliances
+
+Current state. The mapper (`plaza.db.conflict_io`) writes only rows that change. Each war is one row holding sim-core's canonical encoding of its record (SC-0003): both sides, the contested plazas, each side's intensity and extra spending, its running totals (cost, members lost, heat, press, starting members, months short of cash) and last month's front on each plaza. Hidden values (SC-0008), stored only to rebuild the state and never served: a front's local-events noise and, on a rival's plaza, its control; a rival side's cost, heat, press and spending. The player sees intensities, the fronts' shift, its own side's figures and a rival's strength as a range. The migration creates the tables empty: a save made at v12 reads as no wars and no alliances, with no draw.
+
+### conflict_meta
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Always 1 |
+| next_war_id | integer | The next war's id |
+| next_alliance_id | integer | The next alliance's id |
+| betrayals_json | text | JSON list of betrayals: (betrayer, betrayed, turn); an organisation refuses to ally with its betrayer for `alliance.betrayal_years` |
+| truces_json | text | JSON list of truces: (a, b, until turn); no war between the two until then |
+| offers_json | text | JSON list of a rival's truce offers to the player awaiting an answer: (war id, turn) |
+
+### war
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | The war's id |
+| status | string | `active` or `ended` |
+| record_json | text | The war's record, sim-core's canonical JSON (includes hidden fields); its end reason is one of truce, exhaustion, collapse, agency, taken, withdrawn |
+
+### alliance
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | The alliance's id |
+| a, b | integer | The two organisations (a < b; the player's is 1) |
+| since_turn | integer | The month it was formed |
+
 ## alembic_version
 
 Alembic's own table: the save's schema revision.

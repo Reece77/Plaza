@@ -142,6 +142,12 @@ class Rival:
     def relation(self, org_id: int) -> int:
         return next((v for o, v in self.relations if o == org_id), 0)
 
+    def with_relation(self, org_id: int, value: int) -> Rival:
+        """PL-M7b: the relation with an organisation, clamped to -100..100."""
+        value = max(-100, min(100, value))  # tunable-exempt: the relation scale
+        rest = [(o, v) for o, v in self.relations if o != org_id]
+        return replace(self, relations=tuple(sorted((*rest, (org_id, value)))))
+
     def intel_on(self, org_id: int) -> int:
         return next((v for o, v in self.intel if o == org_id), 0)
 

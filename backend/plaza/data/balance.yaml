@@ -711,7 +711,7 @@ rivals:
   ai: # the December utility AI (question 6)
     noise_sd: 0.15 # sd of each action's utility noise
     second_action_min: 1.0 # a second action runs only when its utility reaches 1.0
-    cooldown_months: { expand: 12, poach: 12, inform: 24, go_quiet: 12, launder: 12 }
+    cooldown_months: { expand: 12, poach: 12, inform: 24, go_quiet: 12, launder: 12, contest: 12, ally: 24 }
     expand_cash_months: 6 # expands only with six months of costs in cash
     expand_need: 1.0 # need for ground when it can afford it
     poach_need: 0.6 # need for people when short of its staffing target
@@ -741,3 +741,58 @@ rivals:
     share_bp: 2500 # launders 25% of the dirty cash above the floor a month while it lasts
   strength_bands: [30, 80, 150] # members at which a rival reads fair, strong, dominant
   news_kept: 60 # World news items kept
+
+conflict: # wars, truces and alliances (PL-M7b; ADR PL-0010; brief questions 12-16); every number a balance-tuned fiction and a placeholder until PL-M10 (A)
+  enabled: true # false: no war opens (equivalence checks, tests)
+  intensities: # question 13: the shift's multiplier and a month's cost, losses, heat and press at each intensity
+    pressure: { factor: 1, cost_cents: 200000, loss_bp: 50, heat_bp: 100, leader_heat_bp: 30, press_bp: 0, loyalty_bp: 0 } # $2,000 a committed member a month; 0.5% of committed members lost at the other side's full share
+    open_conflict: { factor: 2, cost_cents: 500000, loss_bp: 150, heat_bp: 300, leader_heat_bp: 100, press_bp: 0, loyalty_bp: -100 } # $5,000; 1.5%; local loyalty -1 point a month
+    all_out: { factor: 4, cost_cents: 1200000, loss_bp: 400, heat_bp: 800, leader_heat_bp: 300, press_bp: 300, loyalty_bp: -300 } # $12,000; 4%; press +3 points a month; loyalty -3
+  k_bp: 600 # the shift's scale: control points a month at factor 1 and full strength advantage (PL-0010 section 3)
+  noise_sd_bp: 300 # sd of a contested plaza's monthly local events, 3 control points
+  max_shift_bp: 2500 # war_shift clamps a month's change to 25 control points
+  capture_control_bp: 2000 # the taker holds a captured plaza at control 20, contested (question 14)
+  capture_loyalty_bp: 2000 # and local loyalty 20
+  max_member_losses: 10 # members one member_loss effect may take
+  max_spending_cents: 10000000 # $100,000 a month: the most the player may add to a war
+  strength: # PL-0010 section 2; question 12
+    role_weights: { enforcer: 1.5, lookout: 1.0, courier: 0.6, distributor: 0.6, producer: 0.4, accountant: 0.3, fixer: 0.8, recruiter: 0.5, lieutenant: 1.2, cell_leader: 1.0 } # a working member's weight by role
+    default_role_weight: 0.5 # any other role
+    rival_role_weights: { enforcer: 1.5, lookout: 1.0, courier: 0.6, distributor: 0.6, producer: 0.4 } # a rival's pool weight by role
+    morale_floor: 0.5 # the morale factor runs from 0.5 at morale 0 to 1 at 100
+    spending_unit_cents: 200000 # $2,000 of a month's war spending is one point of strength
+    rival_share_bp: 5000 # half of a rival's members per plaza it holds fight for a contested plaza
+    counter_intel_per_point: 0.02 # the head of security's score (1-20) x 0.02, up to +0.4
+    intel_weight: 0.5 # intel on the other side at 10,000 adds 0.5
+    shown_width_bp: 4000 # a rival's strength is shown +/-40% with no intel
+    shown_narrow_bp: 1000 # and +/-10% at full intel
+    shown_member_strength: 0.6 # strength points a rival member is shown at (a fair crew member)
+  endurance: # question 15
+    exhaust_months: 2 # a side with under 2 months of cash at its current cost
+    exhaust_morale: 30.0 # or morale under 30
+    streak: 2 # for two months stops fighting
+    collapse_members: 5 # a rival under 5 members collapses (also with no plaza and no cash)
+  truce: # question 15: a rival's answer is its truce_bp plus these, with one draw
+    months: 12 # holdings frozen and no war between the two for a year
+    loss_weight_bp: 1500 # +15% per 10% of its members lost in the war
+    cash_weight_bp: 1000 # +10% per month of cash under cash_months
+    cash_months: 6
+    relation_weight_bp: 2000 # +20% at relation 100 (-20% at -100)
+    rival_offer_bp: 1500 # a losing rival offers a truce 15% of months
+  alliance: # question 16
+    share_bp: 2500 # an ally commits 25% of its strength to its partner's wars
+    accept_relation: 20 # an organisation agrees at relation 20 or better
+    shared_enemy_bonus: 30 # relation points counted per shared enemy at war
+    betrayal_relation: 50 # breaking an alliance costs the betrayed side's relation 50
+    betrayal_years: 5 # and it refuses to ally again for 5 years
+    break_threshold_bp: 5000 # the council's yes weight of the weight cast to break an alliance
+  agency: # sub-tasks 20 and 22
+    stand_down_stage: action # a case at action or later on either side stands both down
+    war_utility_bp: 250 # +2.5 points on each side's target utility while at war (500 before: rival cases took the case capacity, PL-M5b's loss reading 3/10)
+    all_out_utility_bp: 750 # +7.5 points while all-out (1500 before, as above)
+  ai: # a rival's war by rule (sub-task 16)
+    contest_need: 1.0 # need to take a weaker neighbour's plaza (0.6 before calibration: 2/10 passive losses by year 6; 1.0: 7/10)
+    contest_cash_months: 4 # months of costs in cash before it contests
+    ally_need: 0.5 # need to ally against a shared enemy
+    losing_share_bp: 4000 # under 40% of the strength in a war it escalates
+    short_cash_months: 3 # under 3 months of cash it de-escalates

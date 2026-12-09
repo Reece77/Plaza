@@ -37,8 +37,16 @@ PERSON_SOURCES: Final = (
     "spending",
     "purchases",
     "sitdowns",
+    "conflict",  # PL-M7b: working a plaza at war, and the leader of a side
 )
-PRESS_SOURCES: Final = ("seizures", "audits", "contested", "splits", "cases")  # cases: PL-M5b
+PRESS_SOURCES: Final = (
+    "seizures",
+    "audits",
+    "contested",
+    "splits",
+    "cases",  # PL-M5b
+    "conflict",  # PL-M7b: a war at all-out
+)
 ENFORCEMENT_SOURCE: Final = "enforcement"  # PL-M5b: heat added by an enforcement action
 RELIEF_SOURCES: Final = ("concealment", "corruption")  # PL-M11, PL-M16 (question 13)
 

@@ -75,7 +75,7 @@ class CouncilSeatOut(BaseModel):
 
 class MotionOut(BaseModel):
     id: int
-    kind: Literal["tribute", "expansion", "remove_leader"]
+    kind: Literal["tribute", "expansion", "remove_leader", "break_alliance"]  # PL-M7b
     opened_label: str
     proposal: int
     standing: int

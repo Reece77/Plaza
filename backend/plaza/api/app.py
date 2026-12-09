@@ -32,6 +32,7 @@ from plaza import loader
 from plaza.api import (
     agency_routes,
     books_routes,
+    conflict_routes,
     council_routes,
     heat_routes,
     logistics_routes,
@@ -54,6 +55,7 @@ from plaza.sim.council_views import council_view
 from plaza.sim.errors import (
     BooksRuleError,
     CaseNotFoundError,
+    ConflictRuleError,
     CouncilRuleError,
     EnforcementRuleError,
     FinancierNotFoundError,
@@ -78,6 +80,7 @@ from plaza.sim.errors import (
     UnknownDifficultyError,
     UnknownKpiError,
     UnknownScenarioError,
+    WarNotFoundError,
 )
 from plaza.sim.fronts import front_type
 from plaza.sim.heat_views import band_of_record, heat_summary, person_heat, plaza_bands
@@ -114,6 +117,8 @@ _STATUS: dict[type[SimError], int] = {
     HeatNotFoundError: 404,  # PL-M5a
     CaseNotFoundError: 404,  # PL-M5b
     RivalNotFoundError: 404,  # PL-M7a
+    WarNotFoundError: 404,  # PL-M7b
+    ConflictRuleError: 400,  # PL-M7b
     EnforcementRuleError: 400,
     TerritoryRuleError: 400,
     SiteNotFoundError: 404,  # PL-M3b
@@ -342,6 +347,7 @@ class MapPlazaOut(BaseModel):
     org_kind: Literal["player", "rival", "splinter"] | None = None
     rival_claim_id: int | None = None
     rival_claim_name: str | None = None
+    can_attack: bool = False  # PL-M7b: sending a crew or cell here opens a war
 
 
 class MapEdgeOut(BaseModel):
@@ -549,6 +555,7 @@ def _map(state: CoreState) -> MapOut:
                 months_to_held_hi=hi,
                 heat_band=bands.get(p.id),  # PL-M5a
                 **_org_of(state, p.id),  # PL-M7a
+                can_attack=v.can_attack,  # PL-M7b
             )
         )
     return MapOut(
@@ -818,6 +825,7 @@ def create_app() -> FastAPI:
     app.include_router(heat_routes.register(errors))  # PL-M5a: heat
     app.include_router(agency_routes.register(errors))  # PL-M5b: the agency and cases
     app.include_router(rivals_routes.register(errors))  # PL-M7a: rivals, World news, History
+    app.include_router(conflict_routes.register(errors))  # PL-M7b: wars and alliances
 
     @app.get("/api/settings/llm", response_model=LlmSettingsOut, operation_id="getLlmSettings")
     def get_llm() -> LlmSettingsOut:

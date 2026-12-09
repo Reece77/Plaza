@@ -31,6 +31,7 @@ from plaza.sim.territory import (
     weights_by_plaza,
     yield_breakdown,
 )
+from plaza.sim.territory_actions import can_attack
 from plaza.sim.territory_data import BP
 from plaza.sim.territory_state import UNALIGNED, PlazaHold, Territory
 from plaza.sim.world_data import Plaza
@@ -58,6 +59,7 @@ class PlazaStateView:
     members: int  # members working the plaza
     can_claim: bool  # unaligned, next to a held plaza, and no splinter's (PL-M6)
     months_to_held: tuple[int | None, int | None] | None  # a claim's estimate (lo, hi)
+    can_attack: bool = False  # PL-M7b: a rival's, next to a held plaza; a unit sent opens a war
 
 
 @dataclass(frozen=True, slots=True)
@@ -123,6 +125,8 @@ def territory_view(state: CoreState, data: GameData) -> TerritoryView:
                     and holder_of(state, plaza.id) == UNALIGNED  # PL-M6, PL-M7a: no one's
                     and claimant_of(state, plaza.id) == UNALIGNED,
                     months_to_held=None,
+                    can_attack=bool(held.intersection(neighbour_ids(data, plaza.id)))
+                    and can_attack(state, data, plaza.id),
                 )
             )
             continue

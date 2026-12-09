@@ -64,7 +64,11 @@ def test_full_campaign_ends_in_december_2035_and_reloads_cold(
     assert sold > 0 and bought > 0 and running > 0 and transit > 0 and lost > 0
     # PL-M7a: tolls rivals' routes pay at the organisation's plazas
     tolls = -balances.get((1, "D4200_tolls_received", "USD"), 0)
-    expected = stake - paid + taxed + sold - bought - running - transit - lost + owed - away + tolls
+    # PL-M7b: a war's monthly cost, paid from dirty cash (defending, the player pays too)
+    war = balances.get((1, "D5960_conflict", "USD"), 0)
+    expected = (
+        stake - paid + taxed + sold - bought - running - transit - lost + owed - away + tolls - war
+    )
     assert balances[(1, DIRTY_CASH, "USD")] == expected
     assert away >= state.sub(Logistics).cash_in_transit() >= 0  # in transit is part of away
     with pytest.raises(GameOverError):
