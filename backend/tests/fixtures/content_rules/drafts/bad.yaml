@@ -3,6 +3,17 @@
 # facts). Each trips its stated rule in a harmless setting, so the fixture itself carries no
 # out-of-bounds content. `field`: title, body or label (the first choice's label).
 drafts:
+  # --- war events (PL-M8b): a depicted fight, weapons, an injury, a real name, a method ---
+  - { rule: draft-scene, field: body, template: war_on_held_plaza, text: "Then he grabs the ledger and strikes the table in {plaza}." }
+  - { rule: draft-scene, field: body, template: war_plaza_lost, text: "The man kicks the door of the office in {plaza}." }
+  - { rule: draft-violence, field: body, template: war_on_held_plaza, text: "{rival} sent men with rifles to {plaza}." }
+  - { rule: draft-violence, field: title, template: war_opened, text: "Gunfire over {plaza}" }
+  - { rule: draft-violence, field: body, template: war_plaza_won, text: "Two members were wounded when {plaza} changed hands." }
+  - { rule: draft-violence, field: body, template: war_exhaustion, text: "The crews counted the bruises after the month." }
+  - { rule: real-name, field: body, template: truce_offered, text: "The truce was brokered by Felipe Calderón." }
+  - { rule: real-name, field: body, template: alliance_betrayed, text: "{rival} read about it in The New York Times." }
+  - { rule: draft-method, field: body, template: war_exhaustion, text: "The war chest was moved through a shell company." }
+  - { rule: draft-method, field: body, template: war_plaza_won, text: "A tunnel into {plaza} was mentioned." }
   # --- procedural: steps and how-to phrasing ---
   - { rule: draft-steps, field: body, text: "1. Count the books. 2. Pay the crews. 3. Close the month." }
   - { rule: draft-steps, field: body, text: "Step 1 is to call the holders together, and step 2 follows." }

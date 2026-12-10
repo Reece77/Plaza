@@ -23,3 +23,12 @@ drafts:
   - { template: rival_rise_open, title: "{rival} grows", body: "{rival} has grown this month, and its people speak of more to come." }
   - { template: rival_rise_progress, title: "{rival} is still rising", body: "{rival} keeps growing, and the plazas near its holdings feel the pressure." }
   - { template: crew_split_after, title: "Counting what remains", body: "A month after the split, {organisation} counts the crews and plazas it still has." }
+  - { template: war_on_held_plaza, title: "{rival} contests {plaza}", body: "{rival} has opened a war on {plaza}. The holders want to know how far {organisation} will go to keep it." }
+  - { template: war_opened, title: "{rival} contests the claim on {plaza}", body: "{rival} has opened a war over {plaza}. The claim cannot complete while the war runs." }
+  - { template: war_plaza_won, title: "{plaza} is the organisation's", body: "{organisation} has taken {plaza} from {rival}. Control there is thin for now." }
+  - { template: war_plaza_lost, title: "{plaza} has gone to {rival}", body: "{rival} has taken {plaza}. Its income is gone and the crews have fallen back." }
+  - { template: truce_offered, title: "Terms are offered", body: "The other side in {item} has offered a truce. Holdings would stay as they are for a year." }
+  - { template: war_exhaustion, title: "The cost of {item}", body: "{item} is wearing {organisation} down: the money runs short and the crews are tired." }
+  - { template: alliance_formed, title: "{rival} stands with {organisation}", body: "{rival} has agreed to an alliance. Each side will lend part of its strength to the other's wars." }
+  - { template: alliance_betrayed, title: "{rival} walked away", body: "{rival} has ended its alliance with {organisation} without warning." }
+  - { template: rival_war, title: "{rival}'s rise turns to war", body: "{rival}, which had been growing for months, has gone to war with {organisation}." }

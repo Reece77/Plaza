@@ -24,7 +24,16 @@ from plaza.loader import load_game_data
 from plaza.sim.books import DIRTY_CASH, chart
 from plaza.sim.council_state import Council
 from plaza.sim.data_models import GameData
-from plaza.sim.events_catalog import CASH, CATALOG, HEAT, MEMBER_LEAVES, PRESS, RELATION
+from plaza.sim.events_catalog import (
+    CASH,
+    CATALOG,
+    DECLINE_TRUCE,
+    ESCALATE_WAR,
+    HEAT,
+    MEMBER_LEAVES,
+    PRESS,
+    RELATION,
+)
 from plaza.sim.events_effects import EventEffects
 from plaza.sim.events_state import EventNotes
 from plaza.sim.events_story import ENDING_KEY, PROGRESS, queue_endings
@@ -59,6 +68,8 @@ def _cautious(effect_type: str, share: float) -> bool:
     if effect_type in (CASH, RELATION) and share < 0:
         return False
     if effect_type in (HEAT, PRESS) and share > 0:
+        return False
+    if effect_type in (ESCALATE_WAR, DECLINE_TRUCE):  # PL-M8b: escalation
         return False
     return effect_type != MEMBER_LEAVES
 

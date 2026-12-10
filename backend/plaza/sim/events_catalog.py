@@ -12,7 +12,12 @@ the organisation or the people concerned (brief question 6).
 
 sim-core asks every category to have a minor, a major and a critical template, so Plaza groups
 its systems into five categories (Decisions made): members; operations (territory, supply,
-shipments, books); enforcement (heat and the agency); the council; rivals.
+shipments, books); enforcement (heat and the agency); the council; rivals. PL-M8b adds a sixth,
+conflict (PL-M7b's wars and alliances; brief question 2), with its own critical event: a war
+on a plaza the organisation holds. A war's events name it in words (`item`, from the subject's
+`area` `war:<id>`); their choices may call PL-M7b's own war actions through four valueless,
+template-only effects (accept or decline a truce, raise the war's intensity a step, scale it
+back to pressure).
 """
 
 from __future__ import annotations
@@ -28,7 +33,7 @@ ORGANISATION: Final = "organisation"
 RIVAL: Final = "rival"
 PLAZA: Final = "plaza"
 
-CATEGORIES: Final = ("members", "operations", "enforcement", "council", "rivals")
+CATEGORIES: Final = ("members", "operations", "enforcement", "council", "rivals", "conflict")
 
 # Computed triggers, in the order `PlazaWorld.trigger_hits` returns them.
 TRIGGERS: Final = (
@@ -48,10 +53,17 @@ TRIGGERS: Final = (
     "poaching_offer",
     "rival_tip_off",
     "rival_rise",
+    "war_opened",  # PL-M8b: a rival's war on a plaza the organisation claims
+    "war_plaza_won",
+    "war_plaza_lost",
+    "truce_offered",
+    "war_exhaustion",
+    "alliance_formed",
+    "alliance_betrayed",
     "quiet_month",
 )
-# The four critical events (Reece's decision on question 2): three here, a war from PL-M7b.
-CRISES: Final = ("leader_captured", "crew_split", "removal_vote")
+# The four critical events (Reece's decision on question 2); the fourth, a war, from PL-M8b.
+CRISES: Final = ("leader_captured", "crew_split", "removal_vote", "war_on_held_plaza")
 # Queued by the engine by template id, never drawn: a raid, and each storyline's ending.
 ENGINE_QUEUED: Final = (
     "site_raided",
@@ -71,6 +83,11 @@ CONFIDENCE: Final = "confidence"
 RELATION: Final = "relation"
 CASH: Final = "cash"
 MEMBER_LEAVES: Final = "member_leaves"
+ACCEPT_TRUCE: Final = "accept_truce"  # PL-M8b: PL-M7b's answer_truce, accepting
+DECLINE_TRUCE: Final = "decline_truce"  # answer_truce, declining
+ESCALATE_WAR: Final = "escalate_war"  # set_war_intensity one step up
+CALM_WAR: Final = "calm_war"  # set_war_intensity to pressure and set_war_spending to 0
+WAR_EFFECTS: Final = (ACCEPT_TRUCE, DECLINE_TRUCE, ESCALATE_WAR, CALM_WAR)
 
 PEOPLE: Final = ("person", "other", "pair", "unit", ORGANISATION)
 EFFECTS: Final = (
@@ -86,6 +103,10 @@ EFFECTS: Final = (
         MEMBER_LEAVES, ("person", "other"), valueless=True, not_minor=True, template_only=True
     ),
     EffectKind("follow_up", ("",), valueless=True),
+    EffectKind(ACCEPT_TRUCE, (ORGANISATION,), valueless=True, not_minor=True, template_only=True),
+    EffectKind(DECLINE_TRUCE, (ORGANISATION,), valueless=True, not_minor=True, template_only=True),
+    EffectKind(ESCALATE_WAR, (ORGANISATION,), valueless=True, not_minor=True, template_only=True),
+    EffectKind(CALM_WAR, (ORGANISATION,), valueless=True, template_only=True),
 )
 
 # What a template may write in braces. `amount` is a sum (the subject's, else the template's
@@ -130,6 +151,14 @@ SUPPLIES: Final = {
     "informant_end": frozenset({"person", "unit"}),
     "succession_end": frozenset({"person"}),
     "rival_end": frozenset({RIVAL}),
+    "war_opened": frozenset({RIVAL, PLAZA, "item"}),
+    "war_plaza_won": frozenset({RIVAL, PLAZA, "item"}),
+    "war_plaza_lost": frozenset({RIVAL, PLAZA, "item"}),
+    "truce_offered": frozenset({"item"}),
+    "war_exhaustion": frozenset({RIVAL, "item"}),
+    "alliance_formed": frozenset({RIVAL}),
+    "alliance_betrayed": frozenset({RIVAL}),
+    "war_on_held_plaza": frozenset({RIVAL, PLAZA, "item"}),
 }
 
 CATALOG: Final = EventCatalog(

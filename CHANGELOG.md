@@ -25,7 +25,18 @@ Golden snapshots and the state cache are regenerated only with a line here sayin
   - `test_books`' missed-pay test runs without rivals, whose tolls now cover a month's pay.
   - The supply and API tests cover five products.
   - `test_turn_order` lists `progress.imports`; `m3b.spec.ts` counts five market rows.
-  - Practice saves try new seeds first: `pt-heat` (8, 10, 5, 1) and `pt-council` (21, 22, 2, 9). Seed 2, the PL-M7b pin, no longer reaches the council scene.
+  - Practice saves try new seeds first: `pt-heat` (8, 10, 2, 5; after merging PL-M8b) and `pt-council` (21, 22, 2, 9). Seed 2, the PL-M7b pin, no longer reaches the council scene.
+
+## PL-M8b part A (war and alliance events)
+
+- **War and alliance events** on PL-M8's director, caps and validator, on sim-core v0.5.0, unchanged:
+  - **Data:** a sixth category, `conflict` (`plaza/data/events/conflict.yaml`): `war_on_held_plaza` (critical, the fourth crisis), `war_opened`, `war_plaza_won`, `war_plaza_lost`, `truce_offered`, `war_exhaustion`, `alliance_formed` and `alliance_betrayed`. Every first choice is the cautious one. There are seven new `events.trigger` rows and `events.texts.war_loss_bands`, all placeholders tagged A.
+  - **Triggers:** read from PL-M7b's report lines and the conflict sub-state, for the organisation's own wars only. A rival's war is read from the state, because its December council opens it without a report line.
+  - **Effects:** `accept_truce`, `decline_truce`, `escalate_war` and `calm_war`, valueless and template-only, each one of PL-M7b's own actions on the event's war.
+  - **Storyline and texts:** the `rival_rise` storyline's war ending (`rival_war`). Field reports carry each war's fronts and the organisation's losses as a band.
+  - **Front end:** answering an event refreshes the war screens.
+- **Golden snapshots (seeds 1-2) and the state cache re-recorded** because war events now fire. The equivalence check passed first: with `events.enabled: false`, seeds 1-3 at months 0, 11, 59 and 119 give the same sub-states and balances as `main` at `cc47db1`.
+- **`pt-heat` re-pinned from seed 5 to seed 2.** Seed 2 reaches the position with war events; seed 5 no longer does. The CLI's 360-turn test passes `--auto-events`, since a run now meets a critical war event.
 
 ## PL-M8 (events and the LLM)
 

@@ -346,7 +346,8 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             "one informant",
             "smuggler",
             AggressiveGame,
-            (8, 10, 5, 1),  # PL-M7c: 8 and 10 reach it with rivals trading cocaine and heroin
+            (8, 10, 2, 5),  # PL-M7c on PL-M8b: 8 reaches it with cocaine, heroin and war events
+            # (2 is PL-M8b's pin)
             71,  # December 2011
             _heat_before,
             heat_ready,
