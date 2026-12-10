@@ -346,7 +346,7 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             "one informant",
             "smuggler",
             AggressiveGame,
-            (5, 1, 2, 6),
+            (6, 5, 1, 2),  # PL-M7d: 6 reaches it with the cut (5, the PL-M5c pin, no longer does)
             71,  # December 2011
             _heat_before,
             heat_ready,

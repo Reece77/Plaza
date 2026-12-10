@@ -2,6 +2,16 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
+## PL-M7d (cut and quality)
+
+- **Cut levels, brand reputation and the market harm index** on sim-core v0.5.0, unchanged:
+  - **Data:** the `market_quality` balance section (four cut levels, reputation, harm, rivals' levels by personality) and `opioid: true` on fentanyl. Every value is a balance-tuned fiction tagged A; the brief's Decisions made lists the values changed after the readings.
+  - **State and phases:** the `market_quality` sub-state; the cut and reputation enter PL-M3b's sale; `costs.market_quality` (reputation drift and the harm index, after markets and sales) and `decisions.harm_levels` (December: harm's part of the agency's level for each opioid, after answers). Harm adds press and site heat through PL-M5a's `harm` source. No new stream.
+  - **Persistence, API and front end:** schema v15 (`0015_market_quality`, after `0014_events`); the `set_cut` action; `GET .../market-quality` and the reputation and harm Explains; the Markets screen's cut control, reputation and harm bands; CLI `inspect` prints both bands; new e2e spec `m7d.spec.ts`.
+  - **Content guard:** three rules appended to `terms.yaml` (`cutting-agent`, `cut-with`, `purity-figure`), category words only, for Reece's review.
+  - Practice save `pt-heat` is re-pinned to seed 6.
+- **Golden snapshots (seeds 1-3) and the state cache re-recorded** because cuts, reputation and harm now run every month. The equivalence check passed first: with `market_quality.enabled: false`, seeds 1-3 at months 0, 11, 59 and 119 give the same sub-states (all but `market_quality`) and balances as `main` at `cc47db1` (240 digests, no difference).
+
 ## PL-M8 (events and the LLM)
 
 - **Events, storylines, texts and the validator** on sim-core v0.5.0, unchanged:
