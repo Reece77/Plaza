@@ -78,7 +78,7 @@ def test_no_rival_name_part_is_a_real_organisation(data: GameData) -> None:
         ("rivals.yaml", "intensity: all_out", "intensity: total"),
         ("rivals.yaml", "go_quiet: 0.3, launder: 0.5 }", "go_quiet: 0.3, bribe: 0.5 }"),
         ("rivals.yaml", "producer: 50,", "smuggler: 50,"),
-        ("rivals.yaml", "fentanyl: 60 }", "heroin: 60 }"),
+        ("rivals.yaml", "fentanyl: 60 }", "no_such_product: 60 }"),  # PL-M7c: heroin is a product
         ("rivals.yaml", "surname_pool: latin_america", "surname_pool: atlantis"),
         ("rivals.yaml", "toll_factor_bp: 10000", "toll_factor_bp: 9000"),
         ("balance.yaml", "sizes: [large, medium, medium, small, small]", "sizes: [large, huge]"),

@@ -97,3 +97,25 @@ sizes:
     routes: 1  # [A]
     dirty_cents: 15000000  # [A] $150,000
     clean_cents: 0  # [A]
+
+# PL-M7c (brief question 11): each generated rival's product mix, merged onto its size's capacity
+# (a product listed takes this capacity; 0 drops it). Assigned by slot in balance.yaml's
+# rivals.generation.mixes, with no draw. The new products' capacities put rivals' combined
+# sales near 40% of each new market at the start (PL-M7a question 7): cocaine 1,080 of 2,700
+# lots, heroin 480 of 1,200. Existing products keep their sizes' capacities.
+mixes:
+  - key: importer
+    label: Importer
+    capacity: { cocaine: 600, heroin: 160 }  # [A] the large rival trades all five
+  - key: highland
+    label: Highland
+    capacity: { heroin: 200 }  # [A] cannabis and heroin, with its size's methamphetamine
+  - key: wholesale
+    label: Wholesale
+    capacity: { cocaine: 280 }  # [A] buys cocaine beside its synthetic lines
+  - key: highland_small
+    label: Highland (small)
+    capacity: { heroin: 120 }  # [A]
+  - key: wholesale_small
+    label: Wholesale (small)
+    capacity: { cocaine: 200 }  # [A]

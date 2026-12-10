@@ -346,7 +346,8 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             "one informant",
             "smuggler",
             AggressiveGame,
-            (2, 5, 1, 6),  # PL-M8b: 2 reaches it with war events (5, the PL-M8 pin, no longer does)
+            (8, 10, 2, 5),  # PL-M7c on PL-M8b: 8 reaches it with cocaine, heroin and war events
+            # (2 is PL-M8b's pin)
             71,  # December 2011
             _heat_before,
             heat_ready,
@@ -356,7 +357,8 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             "the December 2012 council, confidence near the deposition line",
             "smuggler",
             PureGame,
-            (2, 9, 1, 3),  # PL-M7b: 2 reaches it with conflict (9, the PL-M7a pin, no longer does)
+            (21, 22, 2, 9),  # PL-M7c: richer rivals leave one holder seat by 2012 on 1-20
+            # (2, the PL-M7b pin, no longer reaches it; 21 and 22 do)
             83,  # December 2012
             _council_before,
             lambda state, data, _balances: council_ready(state, data),

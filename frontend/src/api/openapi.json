@@ -4180,6 +4180,173 @@
         }
       }
     },
+    "/api/saves/{slug}/imports": {
+      "get": {
+        "summary": "Get Imports",
+        "description": "The producers with their records and this month's offers, the lanes and their\nplazas, imports in transit, import stock at crossings and recent results.",
+        "operationId": "getImports",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportsOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/imports/offers/{producer_id}/explain/landed-cost": {
+      "get": {
+        "summary": "Explain Landed",
+        "description": "A lot's landed cost from displayed values: the producer's price, the toll and who\ntakes it, the expected loss on the lane as a range, and indicative onward haul.",
+        "operationId": "explainLandedCost",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "producer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Producer Id"
+            }
+          },
+          {
+            "name": "lane",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Lane"
+            }
+          },
+          {
+            "name": "plaza",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Plaza"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandedCostOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/llm": {
       "get": {
         "summary": "Get Llm",
@@ -4666,6 +4833,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/BreakAllianceIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BuyImportIn"
                   }
                 ],
                 "discriminator": {
@@ -4728,7 +4898,8 @@
                     "propose_truce": "#/components/schemas/ProposeTruceIn",
                     "answer_truce": "#/components/schemas/AnswerTruceIn",
                     "propose_alliance": "#/components/schemas/ProposeAllianceIn",
-                    "break_alliance": "#/components/schemas/BreakAllianceIn"
+                    "break_alliance": "#/components/schemas/BreakAllianceIn",
+                    "buy_import": "#/components/schemas/BuyImportIn"
                   }
                 },
                 "title": "Body"
@@ -5597,6 +5768,35 @@
           "plaza_id"
         ],
         "title": "BuyFrontIn"
+      },
+      "BuyImportIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "buy_import",
+            "title": "Kind"
+          },
+          "producer_id": {
+            "type": "integer",
+            "title": "Producer Id"
+          },
+          "lane": {
+            "type": "string",
+            "title": "Lane"
+          },
+          "plaza_id": {
+            "type": "integer",
+            "title": "Plaza Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "producer_id",
+          "lane",
+          "plaza_id"
+        ],
+        "title": "BuyImportIn"
       },
       "CapabilityOut": {
         "properties": {
@@ -7774,6 +7974,256 @@
         ],
         "title": "HottestOut"
       },
+      "ImportOfferOut": {
+        "properties": {
+          "lots": {
+            "type": "integer",
+            "title": "Lots"
+          },
+          "quality_bp": {
+            "type": "integer",
+            "title": "Quality Bp"
+          },
+          "price_cents": {
+            "type": "integer",
+            "title": "Price Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lots",
+          "quality_bp",
+          "price_cents"
+        ],
+        "title": "ImportOfferOut"
+      },
+      "ImportOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "producer": {
+            "type": "string",
+            "title": "Producer"
+          },
+          "lane": {
+            "type": "string",
+            "title": "Lane"
+          },
+          "plaza": {
+            "type": "string",
+            "title": "Plaza"
+          },
+          "lots": {
+            "type": "integer",
+            "title": "Lots"
+          },
+          "named": {
+            "type": "boolean",
+            "title": "Named"
+          },
+          "departed_label": {
+            "type": "string",
+            "title": "Departed Label"
+          },
+          "due_label": {
+            "type": "string",
+            "title": "Due Label"
+          },
+          "delayed": {
+            "type": "boolean",
+            "title": "Delayed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "producer",
+          "lane",
+          "plaza",
+          "lots",
+          "named",
+          "departed_label",
+          "due_label",
+          "delayed"
+        ],
+        "title": "ImportOut"
+      },
+      "ImportResultOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "producer": {
+            "type": "string",
+            "title": "Producer"
+          },
+          "lane": {
+            "type": "string",
+            "title": "Lane"
+          },
+          "plaza": {
+            "type": "string",
+            "title": "Plaza"
+          },
+          "lots": {
+            "type": "integer",
+            "title": "Lots"
+          },
+          "arrived_lots": {
+            "type": "integer",
+            "title": "Arrived Lots"
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          },
+          "named": {
+            "type": "boolean",
+            "title": "Named"
+          },
+          "resolved_label": {
+            "type": "string",
+            "title": "Resolved Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "producer",
+          "lane",
+          "plaza",
+          "lots",
+          "arrived_lots",
+          "outcome",
+          "named",
+          "resolved_label"
+        ],
+        "title": "ImportResultOut"
+      },
+      "ImportStockOut": {
+        "properties": {
+          "plaza_id": {
+            "type": "integer",
+            "title": "Plaza Id"
+          },
+          "plaza": {
+            "type": "string",
+            "title": "Plaza"
+          },
+          "product": {
+            "type": "string",
+            "title": "Product"
+          },
+          "lots": {
+            "type": "integer",
+            "title": "Lots"
+          },
+          "quality_bp": {
+            "type": "integer",
+            "title": "Quality Bp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plaza_id",
+          "plaza",
+          "product",
+          "lots",
+          "quality_bp"
+        ],
+        "title": "ImportStockOut"
+      },
+      "ImportsOut": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "product": {
+            "type": "string",
+            "title": "Product"
+          },
+          "product_name": {
+            "type": "string",
+            "title": "Product Name"
+          },
+          "turn": {
+            "type": "integer",
+            "title": "Turn"
+          },
+          "producers": {
+            "items": {
+              "$ref": "#/components/schemas/ProducerOut"
+            },
+            "type": "array",
+            "title": "Producers"
+          },
+          "lanes": {
+            "items": {
+              "$ref": "#/components/schemas/LaneOut"
+            },
+            "type": "array",
+            "title": "Lanes"
+          },
+          "in_transit": {
+            "items": {
+              "$ref": "#/components/schemas/ImportOut"
+            },
+            "type": "array",
+            "title": "In Transit"
+          },
+          "stock": {
+            "items": {
+              "$ref": "#/components/schemas/ImportStockOut"
+            },
+            "type": "array",
+            "title": "Stock"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ImportResultOut"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "owed_cents": {
+            "type": "integer",
+            "title": "Owed Cents"
+          },
+          "lots_bought": {
+            "type": "integer",
+            "title": "Lots Bought"
+          },
+          "lots_arrived": {
+            "type": "integer",
+            "title": "Lots Arrived"
+          },
+          "paid_cents": {
+            "type": "integer",
+            "title": "Paid Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled",
+          "product",
+          "product_name",
+          "turn",
+          "producers",
+          "lanes",
+          "in_transit",
+          "stock",
+          "results",
+          "owed_cents",
+          "lots_bought",
+          "lots_arrived",
+          "paid_cents"
+        ],
+        "title": "ImportsOut"
+      },
       "InboxOut": {
         "properties": {
           "turn": {
@@ -7824,6 +8274,202 @@
           "lines"
         ],
         "title": "InboxOut"
+      },
+      "LandedCostOut": {
+        "properties": {
+          "producer": {
+            "type": "string",
+            "title": "Producer"
+          },
+          "lane": {
+            "type": "string",
+            "title": "Lane"
+          },
+          "plaza": {
+            "type": "string",
+            "title": "Plaza"
+          },
+          "lots": {
+            "type": "integer",
+            "title": "Lots"
+          },
+          "per_lot_cents": {
+            "type": "integer",
+            "title": "Per Lot Cents"
+          },
+          "total_cents": {
+            "type": "integer",
+            "title": "Total Cents"
+          },
+          "loss_low_bp": {
+            "type": "integer",
+            "title": "Loss Low Bp"
+          },
+          "loss_high_bp": {
+            "type": "integer",
+            "title": "Loss High Bp"
+          },
+          "onward_route": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Onward Route"
+          },
+          "onward_per_lot_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Onward Per Lot Cents"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/LandedLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/LandedLineOut"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "producer",
+          "lane",
+          "plaza",
+          "lots",
+          "per_lot_cents",
+          "total_cents",
+          "loss_low_bp",
+          "loss_high_bp",
+          "onward_route",
+          "onward_per_lot_cents",
+          "lines",
+          "notes"
+        ],
+        "title": "LandedCostOut"
+      },
+      "LandedLineOut": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "integer",
+            "title": "Value"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/plaza__api__imports_routes__Unit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "value",
+          "unit"
+        ],
+        "title": "LandedLineOut"
+      },
+      "LaneOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "method_name": {
+            "type": "string",
+            "title": "Method Name"
+          },
+          "transit_months": {
+            "type": "integer",
+            "title": "Transit Months"
+          },
+          "plazas": {
+            "items": {
+              "$ref": "#/components/schemas/LanePlazaOut"
+            },
+            "type": "array",
+            "title": "Plazas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "method",
+          "method_name",
+          "transit_months",
+          "plazas"
+        ],
+        "title": "LaneOut"
+      },
+      "LanePlazaOut": {
+        "properties": {
+          "plaza_id": {
+            "type": "integer",
+            "title": "Plaza Id"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "toll_bp": {
+            "type": "integer",
+            "title": "Toll Bp"
+          },
+          "toll_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Toll To"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plaza_id",
+          "key",
+          "name",
+          "status",
+          "toll_bp",
+          "toll_to"
+        ],
+        "title": "LanePlazaOut"
       },
       "LeaderOut": {
         "properties": {
@@ -10205,18 +10851,102 @@
             "type": "string",
             "title": "Name"
           },
-          "pct": {
+          "level": {
             "type": "integer",
-            "title": "Pct"
+            "title": "Level"
           }
         },
         "type": "object",
         "required": [
           "product",
           "name",
-          "pct"
+          "level"
         ],
         "title": "PriorityOut"
+      },
+      "ProducerOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "region": {
+            "type": "string",
+            "title": "Region"
+          },
+          "lots_bought": {
+            "type": "integer",
+            "title": "Lots Bought"
+          },
+          "lots_delivered": {
+            "type": "integer",
+            "title": "Lots Delivered"
+          },
+          "lots_lost": {
+            "type": "integer",
+            "title": "Lots Lost"
+          },
+          "months_on_time": {
+            "type": "integer",
+            "title": "Months On Time"
+          },
+          "months_late": {
+            "type": "integer",
+            "title": "Months Late"
+          },
+          "late_run": {
+            "type": "integer",
+            "title": "Late Run"
+          },
+          "late_step_bp": {
+            "type": "integer",
+            "title": "Late Step Bp"
+          },
+          "refuses": {
+            "type": "boolean",
+            "title": "Refuses"
+          },
+          "owed_cents": {
+            "type": "integer",
+            "title": "Owed Cents"
+          },
+          "in_transit": {
+            "type": "boolean",
+            "title": "In Transit"
+          },
+          "offer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImportOfferOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "region",
+          "lots_bought",
+          "lots_delivered",
+          "lots_lost",
+          "months_on_time",
+          "months_late",
+          "late_run",
+          "late_step_bp",
+          "refuses",
+          "owed_cents",
+          "in_transit",
+          "offer"
+        ],
+        "title": "ProducerOut"
       },
       "ProductNodeOut": {
         "properties": {
@@ -10258,6 +10988,10 @@
             },
             "type": "array",
             "title": "Requires"
+          },
+          "supply": {
+            "type": "string",
+            "title": "Supply"
           }
         },
         "type": "object",
@@ -10270,7 +11004,8 @@
           "margin_band",
           "bulk",
           "heat",
-          "requires"
+          "requires",
+          "supply"
         ],
         "title": "ProductNodeOut"
       },
@@ -13066,7 +13801,8 @@
             "type": "string",
             "enum": [
               "precursor",
-              "category"
+              "category",
+              "plant_input"
             ],
             "title": "Node Kind"
           },
@@ -14094,6 +14830,16 @@
         "enum": [
           "bp",
           "cents",
+          "count"
+        ]
+      },
+      "plaza__api__imports_routes__Unit": {
+        "type": "string",
+        "enum": [
+          "cents",
+          "bp",
+          "lots",
+          "months",
           "count"
         ]
       },

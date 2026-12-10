@@ -1,5 +1,5 @@
 // The Agency (spec 13.2 and 17; ADR PL-0006; PL-M5b): the federal agency by band: its budget
-// and pressure, its priorities as shares, its capability levels, the era and the policy shocks
+// and pressure, its priority levels, its capability levels, the era and the policy shocks
 // it has answered, and the year's warnings (what it is watching or targeting) with Explain by
 // band. Nothing here is an exact value; every band comes from the API.
 import { Badge, Button, Card, Group, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core';
@@ -142,7 +142,7 @@ export function AgencyScreen() {
               {a.priorities.map((p) => (
                 <Table.Tr key={p.product}>
                   <Table.Td>{p.name}</Table.Td>
-                  <Table.Td className="tst-num">{p.pct}%</Table.Td>
+                  <Table.Td className="tst-num">level {p.level} of 100</Table.Td>
                 </Table.Tr>
               ))}
             </Table.Tbody>

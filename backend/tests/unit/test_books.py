@@ -83,7 +83,7 @@ from plaza.sim.seizure import seize
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.streams import rng_factory
 from plaza.sim.territory_actions import ReleasePlaza
-from tests.support import Game
+from tests.support import Game, rivals_disabled
 
 HOME = 4  # Sierra Madre (Sinaloa)
 NOT_HELD = 1
@@ -482,6 +482,9 @@ def test_gate_payroll_owes_whom_the_cash_does_not_cover() -> None:
 
 
 def test_missed_pay_is_owed_and_shocks_morale(data: GameData) -> None:
+    # Without rivals: from PL-M7c their cocaine and heroin pay the player tolls in its plazas
+    # that cover a month's pay on their own, so an emptied till would not miss it.
+    data = rivals_disabled(data)
     game = Game(data)
     out = seize(game.state, game.balances, "dirty_cash", 0, bal(game, DIRTY_CASH), data)
     game.state = out.state

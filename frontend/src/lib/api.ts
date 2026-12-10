@@ -321,7 +321,14 @@ export type SupplyActionBody =
   | Schemas['SetSitePlanIn']
   | Schemas['SetSellCapIn'];
 
-const SUPPLY_KEYS = ['supply-chain', 'sites', 'markets', 'supply-explain'] as const;
+const SUPPLY_KEYS = [
+  'supply-chain',
+  'sites',
+  'markets',
+  'supply-explain',
+  'imports', // PL-M7c: a month moves imports in transit, arrivals and offers
+  'landed-cost',
+] as const;
 
 export const useSupplyChain = (slug: string) =>
   useQuery({
@@ -971,6 +978,59 @@ export function useConflictAction(slug: string) {
     onSettled: () => {
       invalidateCouncil(client, slug);
       for (const key of ['wars', 'war', 'war-explain', 'alliances', 'rivals', 'rival', 'map']) {
+        void client.invalidateQueries({ queryKey: [key, slug] });
+      }
+    },
+  });
+}
+
+// PL-M7c: cocaine imports. A producer's reliability and price level are hidden: the panel
+// shows its record, this month's offer and the landed cost's range only.
+export type Imports = Schemas['ImportsOut'];
+export type Producer = Schemas['ProducerOut'];
+export type ImportLane = Schemas['LaneOut'];
+export type ImportStock = Schemas['ImportStockOut'];
+export type ImportInTransit = Schemas['ImportOut'];
+export type ImportResult = Schemas['ImportResultOut'];
+export type LandedCost = Schemas['LandedCostOut'];
+export type ImportsActionBody = Schemas['BuyImportIn'];
+
+export const useImports = (slug: string) =>
+  useQuery({
+    queryKey: ['imports', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/imports', { params: { path: { slug } } })),
+  });
+
+export const useLandedCost = (
+  slug: string,
+  target: { producerId: number; lane: string; plazaId: number } | null,
+) =>
+  useQuery({
+    queryKey: ['landed-cost', slug, target],
+    enabled: target !== null,
+    queryFn: async () => {
+      if (target === null) throw new Error('choose a lane and a delivery plaza');
+      const t = target;
+      return unwrap(
+        await api.GET('/api/saves/{slug}/imports/offers/{producer_id}/explain/landed-cost', {
+          params: {
+            path: { slug, producer_id: t.producerId },
+            query: { lane: t.lane, plaza: t.plazaId },
+          },
+        }),
+      );
+    },
+  });
+
+export function useImportsAction(slug: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: ImportsActionBody) =>
+      unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
+    onSettled: () => {
+      invalidateCouncil(client, slug);
+      for (const key of ['imports', 'landed-cost', 'sites', 'shipments', 'supply-chain']) {
         void client.invalidateQueries({ queryKey: [key, slug] });
       }
     },

@@ -813,7 +813,7 @@ Current state. The mapper (`plaza.db.heat_io`) writes only rows that change. Eve
 
 ## Schema v11 (migration 0011, PL-M5b): the agency and enforcement
 
-Current state. The mapper (`plaza.db.agency_io`) writes only rows that change. Hidden values (SC-0008), stored only to rebuild the state and never served: the budget, pressure, capability points, the target table's utilities and terms, a case's true odds, intel, informants and the members who fed a case. The player sees bands, levels, shares, warnings and each discovered case's shown range. The migration brings a save made at v10 forward without a draw: it writes an `agency_meta` and an `enforcement_meta` row that have not started and no other rows; the first agency phase starts the agency at its data's levels and applies the shocks already dated, once each.
+Current state. The mapper (`plaza.db.agency_io`) writes only rows that change. Hidden values (SC-0008), stored only to rebuild the state and never served: the budget, pressure, capability points, the target table's utilities and terms, a case's true odds, intel, informants and the members who fed a case. The player sees bands, levels, priority levels, warnings and each discovered case's shown range. The migration brings a save made at v10 forward without a draw: it writes an `agency_meta` and an `enforcement_meta` row that have not started and no other rows; the first agency phase starts the agency at its data's levels and applies the shocks already dated, once each.
 
 ### agency_meta
 
@@ -825,7 +825,7 @@ Current state. The mapper (`plaza.db.agency_io`) writes only rows that change. H
 | budget_prev_c | integer | Hidden: last year's, for the trend |
 | pressure_bp | integer | Hidden: political pressure, 0-10,000 |
 | pressure_prev_bp | integer | Hidden: last month's |
-| priorities_json | text | JSON list of [product key, bp] (summing to 10,000), shown as shares in 5% steps |
+| priorities_json | text | JSON list of [product key, level bp], each 0-10,000 and independent (PL-M7c), shown as levels 0-100 in 5-point steps |
 | era | string | `""` or `extradition` (from the extraditions shock) |
 | targets_year | integer | The year of the target table held in `agency_target` |
 | last_turn | integer | The month of the last agency phase, `-1` before the first |
@@ -1002,6 +1002,42 @@ Current state. The mapper (`plaza.db.conflict_io`) writes only rows that change.
 | id | integer, key | The alliance's id |
 | a, b | integer | The two organisations (a < b; the player's is 1) |
 | since_turn | integer | The month it was formed |
+
+## Schema v15 (migration 0015, PL-M7c): imports
+
+Current state. The mapper (`plaza.db.imports_io`) writes only rows that change. Cocaine is imported: producers in the producing countries offer lots each month, the player buys an offer to a port or crossing over an import lane, and pays for the lots that arrive a month after they arrive, from dirty cash at home. Each producer, consignment in transit and resolved consignment is one row holding sim-core's canonical encoding of its record (SC-0003). Hidden values (SC-0008), stored only to rebuild the state and never served: a producer's reliability and price level, and a consignment's drawn outcome until it resolves. The player sees a producer's record (lots bought, delivered and lost, months paid on time and late), its late-payment step on prices, and the landed cost's range. The migration creates the tables empty: a save made at v13 generates its producers when it is next played, from their own stream, with no other draw.
+
+### imports_meta
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Always 1 |
+| started | boolean | True once the producers have been generated |
+| offers_json | text | JSON list of offers: (producer, turn, lots, quality bp, price a lot in cents) |
+| payables_json | text | JSON list of money owed: (producer, consignment, cents, due turn) |
+| stock_json | text | JSON list of import stock waiting at a delivery plaza: (plaza, product, lots, quality bp) |
+| month_json | text | JSON of last month's totals (lots bought, arrived and lost; owed, paid and toll cents) |
+
+### producer
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | The producer's id |
+| record_json | text | The producer's record, sim-core's canonical JSON (includes hidden fields): name, region, late-payment step, lots bought, delivered and lost, months on time and late, the current late run and the month it stopped offering |
+
+### import_consignment
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | The consignment's id (from the shipment counter) |
+| record_json | text | An import in transit, sim-core's canonical JSON (includes the hidden outcome): producer, lane, delivery plaza, product, lots, quality, price, departure and due months, value, toll and its taker |
+
+### import_result
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | The consignment's id |
+| record_json | text | A resolved import, sim-core's canonical JSON: producer, lane, delivery plaza, lots and lots arrived, departure and resolution months, outcome, and whether it was named |
 
 ## alembic_version
 

@@ -661,6 +661,7 @@ rivals:
   enabled: true # false only for the equivalence test and focused tests: no rival is generated
   generation:
     sizes: [large, medium, medium, small, small] # one rival each, by org index (question 2)
+    mixes: [importer, highland, wholesale, highland_small, wholesale_small] # PL-M7c: each rival's product mix by org index (rivals.yaml mixes; question 11)
     first_id: 100 # rival organisation ids are 100-104 (the player is 1, unaligned 0)
     home_min_distance: 2 # a rival's home lies at least two edges from the start plaza
     start_control_bp: 6500 # control in each held plaza at New game
@@ -670,7 +671,7 @@ rivals:
     default_security: 8.0 # mean security skill (1-20) of a role the size template leaves out
   flows: # a rival's month (question 4)
     output_noise_sd_bp: 1000 # sd of each product's output, 10% of capacity
-    cost_bp: { cannabis: 4000, methamphetamine: 3500, fentanyl: 3000 } # supply and haul per lot, of the reference price
+    cost_bp: { cannabis: 4000, methamphetamine: 3500, fentanyl: 3000, heroin: 3500, cocaine: 5500 } # supply and haul per lot, of the reference price; PL-M7c: cocaine's is its wholesale price, bought off the map (A)
     quality_bp: 5000 # its lots sell at mid quality
     pay_cents: 60000 # $600 a member a month, about the player's member rate
     toll_value_bp: 5000 # half its cargo's value passes tolled plazas
@@ -857,3 +858,23 @@ conflict: # wars, truces and alliances (PL-M7b; ADR PL-0010; brief questions 12-
     ally_need: 0.5 # need to ally against a shared enemy
     losing_share_bp: 4000 # under 40% of the strength in a war it escalates
     short_cash_months: 3 # under 3 months of cash it de-escalates
+imports: # an imported product bought from off-map producers (PL-M7c; brief questions 5-7); every number a balance-tuned fiction (ADR PL-0008) and a placeholder until PL-M10 (A)
+  enabled: true
+  product: cocaine # the imported product the producers sell
+  price_ref_bp: 2000 # a lot's price at factor 1, in bp of the product's reference price ($500 a lot at $2,500)
+  producers:
+    count: 3 # producers drawn at the turn before the first month (brief question 5)
+    regions: [Colombia, Peru, Bolivia] # [S] coca cultivation is concentrated in the three (dossier 6.2); one each, by producer id
+    reliability_bp: [7000, 9800] # hidden: the chance a month brings an offer (70-98%)
+    price_bp: [8500, 12500] # hidden: the producer's base price factor (0.85-1.25)
+    name_first: [Andes, Cordillera, Altiplano, Valle Alto, Selva Norte, Ribera, Monteverde, Piedemonte] # fictional name parts (PL-0008 rule 3)
+    name_second: [Trading, Partners, Group, Associates, Holdings, Brothers] # fictional
+  offers:
+    lots: [10, 40] # lots an offer holds (uniform)
+    quality_bp: [4000, 8000] # the offered lots' quality (uniform)
+    price_noise_bp: [9500, 10500] # the month's price against the producer's factor (uniform)
+  payment:
+    due_months: 1 # arrived lots are paid for this many months after they arrive
+    late_price_bp: 500 # each late month adds this to the producer's price factor
+    late_decay_bp: 1000 # the late step loses 10% a month it is not added to
+    refuse_late_months: 3 # this many late months in a row and the producer refuses until paid

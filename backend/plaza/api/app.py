@@ -41,6 +41,7 @@ from plaza.api import (
     council_routes,
     events_routes,
     heat_routes,
+    imports_routes,
     logistics_routes,
     org_routes,
     rivals_routes,
@@ -70,6 +71,7 @@ from plaza.sim.errors import (
     FrontNotFoundError,
     GameOverError,
     HeatNotFoundError,
+    ImportRuleError,
     InvalidLeaderAgeError,
     InvalidSaveNameError,
     LoanNotFoundError,
@@ -77,6 +79,7 @@ from plaza.sim.errors import (
     MotionNotFoundError,
     PersonNotFoundError,
     PlazaNotFoundError,
+    ProducerNotFoundError,
     RivalNotFoundError,
     RouteNotFoundError,
     SaveExistsError,
@@ -146,6 +149,8 @@ _STATUS: dict[type[SimError], int] = {
     BooksRuleError: 400,
     MotionNotFoundError: 404,  # PL-M6
     CouncilRuleError: 400,
+    ProducerNotFoundError: 404,  # PL-M7c
+    ImportRuleError: 400,
     CriticalEventOpenError: 409,  # PL-M8
     UnknownEventError: 404,
     EventActionError: 400,
@@ -853,6 +858,7 @@ def create_app() -> FastAPI:
     app.include_router(rivals_routes.register(errors))  # PL-M7a: rivals, World news, History
     app.include_router(events_routes.register(errors))  # PL-M8: Inbox, texts, storylines
     app.include_router(conflict_routes.register(errors))  # PL-M7b: wars and alliances
+    app.include_router(imports_routes.register(errors))  # PL-M7c: producers and imports
 
     @app.get("/api/settings/llm", response_model=LlmSettingsOut, operation_id="getLlmSettings")
     def get_llm() -> LlmSettingsOut:

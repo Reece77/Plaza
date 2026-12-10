@@ -153,3 +153,23 @@ def test_a_save_from_before_the_council_is_brought_forward(save_dir: Path, data:
     cb = data.balance.council
     assert council.started and council.rate_bp == cb.tribute.start_rate_bp
     assert council.mandate == cb.expansion.start_mandate
+
+
+def test_a_save_from_before_imports_is_brought_forward(save_dir: Path, data: GameData) -> None:
+    """PL-M7c's 0015: a save made at schema v14 loads with no producers and imports not yet
+    started; its next month generates the producers, with their first offers, and plays on."""
+    from plaza.sim.imports_state import Imports
+
+    path = make_save(save_dir, data)
+    saves.run_turn(path, data)
+    MIGRATOR.downgrade(path, "0014_events")
+    MIGRATOR.forget(path)
+    MIGRATOR.ensure_current(path)
+    state, _ = saves.read_state(path)
+    assert state.sub(Imports) == Imports()
+    saves.run_turn(path, data)
+    state, _ = saves.read_state(path)
+    imports = state.sub(Imports)
+    assert imports.started
+    assert len(imports.producers) == data.balance.imports.producers.count
+    assert imports.offers

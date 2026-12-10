@@ -58,3 +58,39 @@ describe('layoutGraph', () => {
     expect(moveInGraph(nodes, 'b', 'Home')).toBe('p1');
   });
 });
+
+describe('layoutGraph: plant inputs and imports (PL-M7c)', () => {
+  const { nodes, edges } = layoutGraph({
+    products: [
+      { key: 'h', name: 'H', supply: 'produced' },
+      { key: 'c', name: 'C', supply: 'imported' },
+    ],
+    families: [{ key: 'fh', name: 'FH' }],
+    nodes: [
+      { key: 'cat', name: 'Cat', node_kind: 'category' },
+      { key: 'plant', name: 'Plant', node_kind: 'plant_input' },
+      { key: 'p1', name: 'P1', node_kind: 'precursor' },
+    ],
+    edges: [
+      { source: 'fh', target: 'h', kind: 'requires' },
+      { source: 'fh', target: 'plant', kind: 'accepts' },
+    ],
+  });
+
+  it('places a plant input between precursors and categories, and an import node mid', () => {
+    expect(nodes.map((n) => [n.key, n.kind, n.column, n.row])).toEqual([
+      ['p1', 'precursor', 0, 0],
+      ['plant', 'plant_input', 0, 1],
+      ['cat', 'category', 0, 2],
+      ['fh', 'family', 1, 0],
+      ['import:c', 'import', 1, 1],
+      ['h', 'product', 2, 0],
+      ['c', 'product', 2, 1],
+    ]);
+  });
+
+  it('joins the import node to its product, and the plant input to its family', () => {
+    expect(edges).toContainEqual({ from: 'import:c', to: 'c', kind: 'requires' });
+    expect(edges).toContainEqual({ from: 'plant', to: 'fh', kind: 'accepts' });
+  });
+});

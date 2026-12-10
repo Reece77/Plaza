@@ -58,3 +58,13 @@ families:
     cost_bp: 10000  # [A]
     quality_ceiling_bp: 9000  # [A]
     heat: 5  # [A]
+  - id: 6
+    key: sierra_opium_era
+    name: Sierra opium era
+    product: heroin
+    era: "Heroin from the producing region's highlands, the leading source of the US market in the 2010s"  # [A] dossier 6.2
+    available_from: [2006, 1]  # [A]
+    accepts: [opium_poppy]  # [A]
+    cost_bp: 10000  # [A]
+    quality_ceiling_bp: 8000  # [A]
+    heat: 4  # [A]
