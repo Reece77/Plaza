@@ -321,7 +321,14 @@ export type SupplyActionBody =
   | Schemas['SetSitePlanIn']
   | Schemas['SetSellCapIn'];
 
-const SUPPLY_KEYS = ['supply-chain', 'sites', 'markets', 'supply-explain'] as const;
+const SUPPLY_KEYS = [
+  'supply-chain',
+  'sites',
+  'markets',
+  'supply-explain',
+  'imports', // PL-M7c: a month moves imports in transit, arrivals and offers
+  'landed-cost',
+] as const;
 
 export const useSupplyChain = (slug: string) =>
   useQuery({

@@ -24,7 +24,7 @@ Golden snapshots and the state cache are regenerated only with a line here sayin
 - **Earlier milestones' tests:**
   - `test_books`' missed-pay test runs without rivals, whose tolls now cover a month's pay.
   - The supply and API tests cover five products.
-  - `test_turn_order` lists `progress.imports`.
+  - `test_turn_order` lists `progress.imports`; `m3b.spec.ts` counts five market rows.
   - Practice saves try new seeds first: `pt-heat` (8, 10, 5, 1) and `pt-council` (21, 22, 2, 9). Seed 2, the PL-M7b pin, no longer reaches the council scene.
 
 ## PL-M8 (events and the LLM)
