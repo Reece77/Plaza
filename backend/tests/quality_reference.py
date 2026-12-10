@@ -1,9 +1,10 @@
 """PL-M7d sub-task 12: the cut calibration (brief question 10).
 
-The reference player (PL-M3c's logistics reference until PL-M7c merges, then PL-M7c's import
-reference) plays each seed twice: once with every cut at none and once with every cut at heavy
-from January 2006. The agency and conflict are disabled, as PL-M7c's reference ran, and events
-are off; rivals are on with their own cuts. Each run's dirty-book sales are summed by year.
+PL-M7c's imports reference player (`tests.imports_reference.ImportsGame`: PL-M3c's logistics
+player with cocaine imports and the heroin and fentanyl labs) plays each seed twice: once with
+every cut at none and once with every cut at heavy from January 2006. The agency and conflict
+are disabled, as PL-M7c's reference ran, and events are off; rivals are on with their own cuts.
+Each run's dirty-book sales are summed by year.
 
 Target: heavy's sales are above none's in year 1, and below none's in year 4 and in every year
 after it, to year 10.
@@ -24,7 +25,7 @@ from plaza.sim.data_models import GameData
 from plaza.sim.quality_data import CutLevel
 from plaza.sim.supply_actions import SetCut
 from plaza.sim.supply_state import Supply
-from tests.logistics_reference import ReferenceGame
+from tests.imports_reference import ImportsGame
 from tests.support import agency_disabled, conflict_disabled, events_disabled
 
 YEARS = 10  # tunable-exempt: the calibration's span
@@ -39,7 +40,7 @@ def calibration_data() -> GameData:
 
 def sales_by_year(data: GameData, seed: int, level: CutLevel, years: int = YEARS) -> list[int]:
     """The player's sales (dollars) in each year, every cut at `level` from the first month."""
-    game = ReferenceGame(data, seed)
+    game = ImportsGame(data, seed)
     out: list[int] = []
     for _year in range(years):
         total = 0
