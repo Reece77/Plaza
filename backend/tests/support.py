@@ -244,3 +244,15 @@ def events_disabled(data: GameData) -> GameData:
     sections = dict(data._set._sections)
     sections["balance"] = balance
     return GameData(DataSet(sections))  # type: ignore[arg-type]
+
+
+def quality_disabled(data: GameData) -> GameData:
+    """The game's data with `market_quality.enabled: false` (PL-M7d's equivalence switch:
+    cuts read as none, and reputation and harm feed nothing)."""
+    from simcore.data import DataSet
+
+    quality = data.balance.market_quality.model_copy(update={"enabled": False})
+    balance = data.balance.model_copy(update={"market_quality": quality})
+    sections = dict(data._set._sections)
+    sections["balance"] = balance
+    return GameData(DataSet(sections))  # type: ignore[arg-type]

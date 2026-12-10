@@ -45,6 +45,7 @@ from plaza.sim.org_data import (
     Seats,
     SeatsBalance,
 )
+from plaza.sim.quality_data import QualityBalance
 from plaza.sim.recruit_data import (
     ChannelDef,
     DesertionBalance,
@@ -309,6 +310,7 @@ class Balance(_Strict):
     events: EventsBalance  # PL-M8: the event director, its caps and the text kinds
     conflict: ConflictBalance  # PL-M7b: wars, truces and alliances (ADR PL-0010)
     imports: ImportsBalance  # PL-M7c: producers, offers, lanes and payment
+    market_quality: QualityBalance  # PL-M7d: cut levels, brand reputation, market harm
 
 
 # --- skills.yaml, personality.yaml, interests.yaml, names.yaml, roles.yaml ---------------
@@ -706,6 +708,7 @@ def check_consistency(data: GameData) -> None:
     problems += _agency_problems(data)  # PL-M5b
     problems += _rivals_problems(data)  # PL-M7a
     problems += _imports_problems(data)  # PL-M7c
+    problems += _quality_problems(data)  # PL-M7d
     if sorted(bal.reveal.strength) != sorted(REVEAL_ACTIONS):  # also checked by sim-core
         problems.append("reveal.strength must define every knowledge action")
     if problems:
@@ -1125,5 +1128,20 @@ def _rivals_problems(data: GameData) -> list[str]:
         f"accounts.yaml: the rivals' account {code} is not declared"
         for code in RIVALS_ACCOUNTS
         if code not in declared
+    ]
+    return problems
+
+
+def _quality_problems(data: GameData) -> list[str]:
+    """PL-M7d's checks across sections: every rival personality has a cut level and every
+    level named is a personality."""
+    levels = data.balance.market_quality.rivals
+    keys = {p.key for p in data.rivals.personalities}
+    problems = [
+        f"market_quality.rivals: unknown personality {k!r}" for k in levels if k not in keys
+    ]
+    problems += [
+        f"market_quality.rivals has no cut level for personality {k!r}"
+        for k in sorted(keys - set(levels))
     ]
     return problems

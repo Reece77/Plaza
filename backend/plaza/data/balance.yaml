@@ -878,3 +878,37 @@ imports: # an imported product bought from off-map producers (PL-M7c; brief ques
     late_price_bp: 500 # each late month adds this to the producer's price factor
     late_decay_bp: 1000 # the late step loses 10% a month it is not added to
     refuse_late_months: 3 # this many late months in a row and the producer refuses until paid
+# PL-M7d: cut levels, brand reputation and the market harm index (spec 6.2, 6.3, 14). A cut is a
+# number with outcomes: extra lots sold from the lots delivered, quality taken off the lots sold
+# (ADR PL-0008: no mixture, ratio or method is meant or shown). Reputation and harm are 0-10,000,
+# shown only as bands. Every value is a balance-tuned fiction and a placeholder (A). Reece
+# accepted the brief's defaults on 2026-12-09.
+market_quality:
+  enabled: true # false only for the equivalence check: cuts read as none, reputation and harm feed nothing
+  cut_levels: # chosen by the player per product and market (question 3)
+    none: { lots_bp: 0, quality_drop_bp: 0 }
+    light: { lots_bp: 1000, quality_drop_bp: 750 } # 10% more lots sold, 7.5 quality points off (10 in the brief)
+    standard: { lots_bp: 2500, quality_drop_bp: 1500 } # 25% more, 15 points off (20 in the brief)
+    heavy: { lots_bp: 5000, quality_drop_bp: 2500 } # 50% more, 25 points off: one tier lower (35 in the brief; calibration)
+  reputation: # per product and market (question 4)
+    start_bp: 5000 # every reputation starts at 50
+    neutral_bp: 5000 # the reputation at which price and demand are unmoved
+    drift_bp: 300 # closes 3% of the gap to the quality sold each month with sales (the brief's value)
+    price_span_bp: 6000 # price x1.6 at reputation 100, x0.4 at 0 (20% in the brief; calibration, Reece 2026-12-10)
+    demand_span_bp: 6000 # the share of demand reached x1.6 at 100, x0.4 at 0 (30% in the brief; calibration, Reece 2026-12-10)
+    bands: [2000, 4000, 6000, 8000] # lower bounds of weak, fair, good and strong
+  harm: # a market index, from heavy cuts of opioids (questions 6-8)
+    from_ym: [2013, 1] # the synthetics era opens (policy_shocks.yaml us_synthetic_opioids_2013)
+    rise_bp: 3000 # up to 30 points a month, at heavy-cut lots equal to the month's opioid demand
+    decay_bp: 500 # 5% of the index lost a month
+    bands: [2000, 4000, 6000, 8000] # lower bounds of raised, high, severe and extreme
+    press_bp: 500 # press attention added a month at harm 100
+    site_heat_bp: 400 # site heat a month at harm 100, for the whole heavy-cut share
+    level_max_bp: 2500 # the agency's level for the product rises up to 25 points at harm 100
+  rivals: # a rival's cut level by its personality, fixed for its life (question 9); it sets the quality the rival sells at, never its lots (Reece, 2026-12-10)
+    cautious: none
+    trader: light
+    expansionist: standard
+    aggrieved: standard
+    hardline: heavy
+    opportunist: heavy

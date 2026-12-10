@@ -157,6 +157,7 @@ class Product(_Strict):
     supply: SupplyKind = "produced"
     site_kinds: tuple[str, ...] = ()
     zones: tuple[Zone, ...] = ()
+    opioid: bool = False  # PL-M7d: heavy cuts raise the market's harm index from harm.from_ym
 
     @model_validator(mode="after")
     def _month(self) -> Self:

@@ -26,10 +26,11 @@ YEARS = 10  # tunable-exempt: the v1 horizon
         (CautiousGame, 2),
         (AggressiveGame, 1),
         (AggressiveGame, 2),
-        (WarlordGame, 1),
+        (WarlordGame, 10),  # PL-M7d: seed 1's campaign ends in 2011 with the cut on; 10 is
+        # PL-M7b's war seed, and brings conflict events
         (PassiveGame, 1),
     ],
-    ids=["cautious-1", "cautious-2", "aggressive-1", "aggressive-2", "warlord-1", "passive-1"],
+    ids=["cautious-1", "cautious-2", "aggressive-1", "aggressive-2", "warlord-10", "passive-1"],
 )
 def test_the_director_stays_within_its_caps(make: type, seed: int) -> None:
     r = play(make, seed, YEARS)

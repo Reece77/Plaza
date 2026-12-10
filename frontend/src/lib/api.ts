@@ -319,7 +319,8 @@ export type SupplyActionBody =
   | Schemas['CloseSiteIn']
   | Schemas['AssignSiteCrewIn']
   | Schemas['SetSitePlanIn']
-  | Schemas['SetSellCapIn'];
+  | Schemas['SetSellCapIn']
+  | Schemas['SetCutIn']; // PL-M7d
 
 const SUPPLY_KEYS = [
   'supply-chain',
@@ -328,6 +329,8 @@ const SUPPLY_KEYS = [
   'supply-explain',
   'imports', // PL-M7c: a month moves imports in transit, arrivals and offers
   'landed-cost',
+  'market-quality', // PL-M7d
+  'quality-explain',
 ] as const;
 
 export const useSupplyChain = (slug: string) =>
@@ -378,6 +381,44 @@ export const useMarginExplain = (slug: string, market: string, product: string, 
       unwrap(
         await api.GET('/api/saves/{slug}/markets/{market}/products/{product}/explain/margin', {
           params: { path: { slug, market, product } },
+        }),
+      ),
+  });
+
+// PL-M7d: cut levels, reputation and harm bands, and their Explain.
+export type MarketQuality = Schemas['MarketQualityOut'];
+export type Reputation = Schemas['ReputationOut'];
+export type ReputationExplain = Schemas['ReputationExplainOut'];
+export type HarmExplain = Schemas['HarmExplainOut'];
+export type CutLevel = Schemas['SetCutIn']['level'];
+
+export const useMarketQuality = (slug: string) =>
+  useQuery({
+    queryKey: ['market-quality', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/market-quality', { params: { path: { slug } } })),
+  });
+
+export const useReputationExplain = (slug: string, market: string, product: string) =>
+  useQuery({
+    queryKey: ['quality-explain', slug, 'reputation', market, product],
+    retry: false,
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/api/saves/{slug}/markets/{market}/products/{product}/explain/reputation', {
+          params: { path: { slug, market, product } },
+        }),
+      ),
+  });
+
+export const useHarmExplain = (slug: string, market: string) =>
+  useQuery({
+    queryKey: ['quality-explain', slug, 'harm', market],
+    retry: false,
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/api/saves/{slug}/markets/{market}/explain/harm', {
+          params: { path: { slug, market } },
         }),
       ),
   });

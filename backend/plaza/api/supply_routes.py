@@ -296,6 +296,13 @@ class SetSellCapIn(BaseModel):
     lots: int | None
 
 
+class SetCutIn(BaseModel):  # PL-M7d
+    kind: Literal["set_cut"]
+    market: str
+    product: str
+    level: Literal["none", "light", "standard", "heavy"]
+
+
 SUPPLY_BODIES: Final = (
     OpenSiteIn,
     UpgradeSiteIn,
@@ -303,6 +310,7 @@ SUPPLY_BODIES: Final = (
     AssignSiteCrewIn,
     SetSitePlanIn,
     SetSellCapIn,
+    SetCutIn,  # PL-M7d
 )
 
 
@@ -324,6 +332,8 @@ def to_action(body: Any) -> acts.SupplyAction:
             return acts.CloseSite(**fields)
         case "assign_site_crew":
             return acts.AssignSiteCrew(**fields)
+        case "set_cut":  # PL-M7d
+            return acts.SetCut(**fields)
         case _:
             return acts.SetSellCap(**fields)
 

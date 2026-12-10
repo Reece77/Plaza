@@ -1142,3 +1142,42 @@ class ImportResultRow(Base):  # PL-M7c
     __tablename__ = "import_result"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     record_json: Mapped[str] = mapped_column(Text)
+
+
+# --- PL-M7d: cut and quality (schema v16) -------------------------------------------------------
+
+
+class QualityMetaRow(Base):  # PL-M7d
+    """The cut levels, the harm parts of the agency's levels and their dated changes."""
+
+    __tablename__ = "quality_meta"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    started: Mapped[bool] = mapped_column(Boolean)
+    record_json: Mapped[str] = mapped_column(Text)
+
+
+class QualityBrandRow(Base):  # PL-M7d
+    """One organisation's reputation for a product in a market (hidden values encoded)."""
+
+    __tablename__ = "quality_brand"
+    owner_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    market_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    product: Mapped[str] = mapped_column(String(40), primary_key=True)
+    record_json: Mapped[str] = mapped_column(Text)
+
+
+class QualitySaleRow(Base):  # PL-M7d
+    """A market-product's last month as the cut saw it."""
+
+    __tablename__ = "quality_sale"
+    market_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    product: Mapped[str] = mapped_column(String(40), primary_key=True)
+    record_json: Mapped[str] = mapped_column(Text)
+
+
+class QualityHarmRow(Base):  # PL-M7d
+    """A market's harm index by source (hidden values encoded)."""
+
+    __tablename__ = "quality_harm"
+    market_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    record_json: Mapped[str] = mapped_column(Text)

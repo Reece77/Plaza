@@ -23,7 +23,7 @@ type Level = Literal["person", "site", "route", "press"]
 LEVELS: Final[tuple[Level, ...]] = ("person", "site", "route", "press")
 
 # Each level's sources, in the order the heat phase adds them (and Explain names them).
-SITE_SOURCES: Final = ("standing", "volume", "supply")
+SITE_SOURCES: Final = ("standing", "volume", "supply", "harm")  # harm: PL-M7d
 ROUTE_SOURCES: Final = ("standing", "volume", "flow_losses", "seizures", "delays")
 PERSON_SOURCES: Final = (
     "site_work",
@@ -46,6 +46,7 @@ PRESS_SOURCES: Final = (
     "splits",
     "cases",  # PL-M5b
     "conflict",  # PL-M7b: a war at all-out
+    "harm",  # PL-M7d: the market harm index
 )
 ENFORCEMENT_SOURCE: Final = "enforcement"  # PL-M5b: heat added by an enforcement action
 RELIEF_SOURCES: Final = ("concealment", "corruption")  # PL-M11, PL-M16 (question 13)

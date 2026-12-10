@@ -13,6 +13,7 @@ from plaza.sim.turn import EXTRA_PHASES, PHASES, REGISTRY
 EXPECTED = (
     "decisions.world_and_policy_shocks",
     "decisions.answers",  # PL-M8: last month's open events resolve
+    "decisions.harm_levels",  # PL-M7d: December, harm's part of the agency's levels
     "actors.agency",
     "progress.rivals",
     "progress.conflict",  # PL-M7b
@@ -20,6 +21,7 @@ EXPECTED = (
     "operations.production",
     "revenue.logistics",
     "costs.markets_and_sales",
+    "costs.market_quality",  # PL-M7d: reputation drift and the harm index
     "financing.laundering",
     "people.heat",
     "world.people",

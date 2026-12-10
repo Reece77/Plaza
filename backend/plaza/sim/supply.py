@@ -46,13 +46,14 @@ from simcore.kernel.rng import RngFactory
 from simcore.org.rules import OrgView
 from simcore.state import CoreState
 
+from plaza.sim import quality as mq
 from plaza.sim.agency_state import Enforcement
 from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.data_models import GameData
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.org_views import shown_bp
-from plaza.sim.rivals_market import first_market, offers, record_sales, share_demand
+from plaza.sim.rivals_market import first_market, offers, record_sales
 from plaza.sim.state import PLAYER_ORG_ID, Organisation
 from plaza.sim.structure import active_units, coordination_bp, overhead_bp
 from plaza.sim.supply_crews import site_of_members
@@ -643,14 +644,38 @@ def sales_month(state: CoreState, rng: RngFactory, data: GameData) -> SupplyMont
             offer = min(stock.lots, stock.lots if cap is None else cap)
             # PL-M7a: demand is shared with rivals' lots, and saturation reads the total sold
             rival_offers = offers(state, product.key) if market.id == first_market(data) else ()
-            sold, rival_sold = share_demand(offer, rival_offers, demand)
+            # PL-M7d: each seller's cut and reputation (plaza.sim.quality); at none and
+            # neutral this is PL-M7a's share and PL-M3b's price exactly
+            sale = mq.share(
+                state, data, market, product, offer, stock.quality_bp, rival_offers, demand
+            )
+            sold, rival_sold = sale.sold, sale.rival_sold
             total = sold + sum(rival_sold.values())
-            terms = price_terms(data, product, market, stock.quality_bp, total, demand)
-            revenue = sold * terms.price_cents
-            if rival_sold:
-                rq = data.balance.rivals.flows.quality_bp
-                rp = price_terms(data, product, market, rq, total, demand).price_cents
-                state = record_sales(state, product.key, rival_sold, rp)
+            terms = price_terms(data, product, market, sale.quality_bp, total, demand)
+            own = mq.brand_value(state, data, PLAYER_ORG_ID, market.id, product.key)
+            factor = mq.price_factor_bp(data, own)
+            price = terms.price_cents * factor // BP
+            revenue = sold * price
+            rq = data.balance.rivals.flows.quality_bp
+            for rid, lots in sorted(rival_sold.items()):
+                rcut = mq.terms_of(data).cut(sale.rival_levels[rid])
+                rp = price_terms(
+                    data, product, market, mq.quality_sold(rq, rcut), total, demand
+                ).price_cents
+                rp = rp * sale.rival_factors[rid][0] // BP
+                state = record_sales(state, product.key, {rid: lots}, rp)
+            state = mq.record_sale(
+                state,
+                data,
+                market,
+                product,
+                sale,
+                stock.quality_bp,
+                terms.price_cents,
+                factor,
+                demand,
+                rq,
+            )
             dims = tuple(sorted({MARKET_DIM: market.key, PRODUCT_DIM: product.key}.items()))
             if revenue > 0:  # paid in the market: cash away from home until it travels (PL-M3c)
                 entries.append(_entry(turn, "Sales", CASH_AWAY, SALES, revenue, dims))
@@ -660,7 +685,7 @@ def sales_month(state: CoreState, rng: RngFactory, data: GameData) -> SupplyMont
                 )
                 supply = supply.put_stock(replace(home, ever_sold=True))
             if sold > 0:
-                logistics = logistics.put_stock(replace(stock, lots=stock.lots - sold))
+                logistics = logistics.put_stock(replace(stock, lots=stock.lots - sale.used))
             supply = supply.put_market(
                 MarketMonth(
                     market_id=market.id,
@@ -670,8 +695,8 @@ def sales_month(state: CoreState, rng: RngFactory, data: GameData) -> SupplyMont
                     demand_lots=demand,
                     demand_noise_bp=noise,
                     sold_lots=sold,
-                    quality_bp=stock.quality_bp if sold else 0,
-                    price_cents=terms.price_cents,
+                    quality_bp=sale.quality_bp if sold else 0,
+                    price_cents=price,
                     revenue_cents=revenue,
                     transit_cents=0,  # PL-M3c: transit is the routes' haul and tolls
                 )

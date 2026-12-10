@@ -140,7 +140,13 @@ def test_no_hidden_agency_value_in_any_response(save_dir: Path, data: GameData) 
     ag = saved.sub(AgencyState)
     hidden = [ag.budget_c, ag.pressure_bp, *(t.utility_bp for t in ag.targets)]
     hidden += [pc.case.true_odds_bp for pc in enf.cases]
-    numbers = set(re.findall(r"-?\d+", "\n".join(served[: 2 + len(agency["warnings"])])))
+    # The dated shocks' titles are fixed data text, the same in every game, so they cannot
+    # carry a hidden value; their years and figures are taken out before the numbers are read
+    # (PL-M7d: an organisation utility of 2016 met "by 2016" in a PL-M7c shock title).
+    text = "\n".join(served[: 2 + len(agency["warnings"])])
+    for shock in data.policy_shocks.shocks:
+        text = text.replace(json.dumps(shock.title)[1:-1], "")
+    numbers = set(re.findall(r"-?\d+", text))
     for v in hidden:
         if 0 <= v <= 100:
             continue

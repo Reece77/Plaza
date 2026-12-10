@@ -36,6 +36,7 @@ from plaza.sim.heat_state import Heat
 from plaza.sim.imports_state import Imports
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
+from plaza.sim.quality_state import MarketQuality
 from plaza.sim.recruitment import Recruitment
 from plaza.sim.rivals_state import Rivals
 from plaza.sim.supply_state import Supply
@@ -107,6 +108,7 @@ SPECS: Final = (
     SubStateSpec("event_notes", EventNotes, EventNotes()),  # PL-M8: text requests, memory
     SubStateSpec("conflict", Conflict, Conflict()),  # PL-M7b: wars, alliances, betrayals
     SubStateSpec("imports", Imports, Imports()),  # PL-M7c: producers, offers, imports
+    SubStateSpec("market_quality", MarketQuality, MarketQuality()),  # PL-M7d: cuts, brands, harm
 )
 
 REGISTRY: Final = SubStateRegistry(SPECS).freeze()

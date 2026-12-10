@@ -19,3 +19,4 @@ One brief per milestone, in roadmap order (`docs/roadmap.md`). The session named
 | [PL-M5b-agency-and-cases.md](PL-M5b-agency-and-cases.md) | PL-M5b, the agency and cases | merged (`pl-m5b-done`) |
 | [PL-M5c-playtest-readiness.md](PL-M5c-playtest-readiness.md) | PL-M5c, playtest readiness | merged (`pl-m5c-done`) |
 | [PL-M8-events-and-llm.md](PL-M8-events-and-llm.md) | PL-M8, events and the LLM | approved, in progress |
+| [PL-M7d-cut-and-quality.md](PL-M7d-cut-and-quality.md) | PL-M7d, cut and quality | merged |

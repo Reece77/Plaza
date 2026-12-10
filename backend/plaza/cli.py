@@ -34,9 +34,11 @@ from plaza.sim.logistics_views import routes_view, shipments_view
 from plaza.sim.member_views import morale_band
 from plaza.sim.members import Members
 from plaza.sim.org_views import organisation_view, seats_view
+from plaza.sim.quality_views import harm_view, reputation_view
 from plaza.sim.recruitment import Recruitment, monthly_payroll_cents
 from plaza.sim.rivals_views import rivals_view
 from plaza.sim.state import PLAYER_ORG_ID, Organisation, SaveInfo, is_active
+from plaza.sim.supply import demand_series, unlocked, ym
 from plaza.sim.supply_views import markets_view, sites_view
 from plaza.sim.territory import pct
 from plaza.sim.territory_views import territory_view
@@ -169,6 +171,7 @@ def inspect(save: str = typer.Option(...)) -> None:
     _council(state)
     _heat(state, balances)  # PL-M5a
     _agency(state)  # PL-M5b
+    _quality(state)  # PL-M7d
     typer.echo(f"Status: {state.meta.status}")
 
 
@@ -186,6 +189,20 @@ def _agency(state: CoreState) -> None:
             )
     if v.custody:
         typer.echo("The leader is in custody")
+
+
+def _quality(state: CoreState) -> None:
+    """Cut and quality by band (PL-M7d): each traded product's cut and reputation, each
+    market's harm."""
+    data = loader.game_data()
+    for market in sorted(data.markets.markets, key=lambda m: m.id):
+        h = harm_view(state, data, market.key)
+        typer.echo(f"Harm in {market.name}: {h.band} ({h.month})")
+        for product in sorted(data.products.products, key=lambda p: p.id):
+            if demand_series(market, product.key) is None or not unlocked(product, ym(state)):
+                continue
+            r = reputation_view(state, data, market.key, product.key)
+            typer.echo(f"  {product.name}: cut {r.cut_level}; reputation {r.band} ({r.month})")
 
 
 def _heat(state: CoreState, balances: LedgerBalances) -> None:
