@@ -36,6 +36,7 @@ class EventTexts(_Strict):
     confidence_bands: tuple[
         float, float
     ]  # council confidence: below the first low, from the second high
+    war_loss_bands: tuple[int, int]  # PL-M8b: war losses, bp of starting members: light, heavy
 
 
 class EventsBalance(_Strict):

@@ -3,7 +3,9 @@
 PL-M5b's two reference players (`tests.events_reference`), neither answering an event: no
 month brings more than `max_slots` drawn events, no two crises fall within
 `critical_gap_turns`, at most `max_storylines` run at once, every event is written (none left
-pending past its month), and the year-end report lands each January.
+pending past its month), and the year-end report lands each January. PL-M8b adds PL-M7b's
+warlord, whose war brings the conflict events, and the passive player, on whom the rivals' wars
+fall (the fourth crisis inside the same gap).
 """
 
 from __future__ import annotations
@@ -12,14 +14,22 @@ import pytest
 
 from tests.agency_reference import AggressiveGame, CautiousGame
 from tests.events_reference import play
+from tests.rivals_reference import PassiveGame, WarlordGame
 
 YEARS = 10  # tunable-exempt: the v1 horizon
 
 
 @pytest.mark.parametrize(
     ("make", "seed"),
-    [(CautiousGame, 1), (CautiousGame, 2), (AggressiveGame, 1), (AggressiveGame, 2)],
-    ids=["cautious-1", "cautious-2", "aggressive-1", "aggressive-2"],
+    [
+        (CautiousGame, 1),
+        (CautiousGame, 2),
+        (AggressiveGame, 1),
+        (AggressiveGame, 2),
+        (WarlordGame, 1),
+        (PassiveGame, 1),
+    ],
+    ids=["cautious-1", "cautious-2", "aggressive-1", "aggressive-2", "warlord-1", "passive-1"],
 )
 def test_the_director_stays_within_its_caps(make: type, seed: int) -> None:
     r = play(make, seed, YEARS)

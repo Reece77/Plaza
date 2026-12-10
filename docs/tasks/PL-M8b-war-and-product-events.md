@@ -1,6 +1,6 @@
 # PL-M8b: War and product events (brief)
 
-Dec 9, 2026 · written by the PL-M8 session as PL-M8's sub-task 14, under Reece's addition 1 of 2026-12-09 ("if PL-M7b or PL-M7c has not merged when sub-tasks 1-13 pass, do not wait: merge PL-M8 with `pl-m8-done` and write sub-task 14 as this brief"). **Not yet approved: show it to Reece before coding.**
+Dec 9, 2026 · written by the PL-M8 session as PL-M8's sub-task 14, under Reece's addition 1 of 2026-12-09 ("if PL-M7b or PL-M7c has not merged when sub-tasks 1-13 pass, do not wait: merge PL-M8 with `pl-m8-done` and write sub-task 14 as this brief"). **Approved by Reece on 2026-12-09, with every default in "Questions for Reece".** PL-M7c had not merged at approval, so part A is built first and merges as `pl-m8b-done`; part B becomes `PL-M8c` if PL-M7c is still open then (question 1).
 
 **Goal:** the events of PL-M8 reach the systems built beside it. **Wars and alliances** (PL-M7b, merged into `main` on 2026-12-09 before PL-M8) and **heroin and cocaine with their imports** (PL-M7c, not merged when PL-M8 merged) gain their own events, with triggers, effects through the `EffectRegistry`, templates, red-team coverage and readings, on the same director, slots, caps and validator as PL-M8. The `rival_rise` storyline gains its war ending; field reports include war reports.
 
@@ -51,3 +51,56 @@ Dec 9, 2026 · written by the PL-M8 session as PL-M8's sub-task 14, under Reece'
 2. **Category.** *Default:* a new `conflict` category with minor, major and critical templates (sim-core needs all three per category). *Alternative:* append to `rivals`.
 3. **Truce by event.** *Default:* a truce offer arrives as an event whose choices call PL-M7b's truce action; the cautious first choice accepts. *Alternative:* the event only reports; the War screen decides.
 4. **Readings.** *Default:* readings and caps only, as PL-M8 question 13; PL-M10 sets a band.
+
+## Decisions made
+
+Reece approved this brief on 2026-12-09 and accepted every default:
+
+1. **Split:** part A merges alone as `pl-m8b-done`. If PL-M7c is still open then, part B becomes `PL-M8c`.
+2. **Category:** a new `conflict` category with minor, major and critical templates.
+3. **Truce:** a truce offer arrives as an event whose choices use PL-M7b's truce action. The cautious first choice accepts.
+4. **Readings:** readings and caps only. PL-M10 sets the bands.
+
+### Part A, as built (2026-12-09)
+
+5. **Two triggers for a plaza changing hands.** The brief's `plaza_changed_hands` is split into `war_plaza_won` and `war_plaza_lost`, so each has words that fit. Both are major, read from the war's `taken` list against the month's start.
+6. **Four war effects, not one.** A truce answer and a cautious first choice both need effects, so there are four: `accept_truce` and `decline_truce` (PL-M7b's `answer_truce`), `escalate_war` (`set_war_intensity` one step up) and `calm_war` (`set_war_intensity` to pressure, then `set_war_spending` to 0). All are valueless and template-only, and they add no hidden value. The first three are major and critical only. They act on the event's war (`area` `war:<id>`). Once the war has ended or the offer has lapsed, they change nothing. The cautious-first test counts `escalate_war` and `decline_truce` as escalation.
+7. **Minor templates.** sim-core asks every drawn trigger for a minor template, so each conflict template lists `[minor, major]`. The fixed strengths (0.5-0.6) make them major; in a minor event sim-core drops the major-only effects.
+8. **A rival's war is read from the state.** PL-M7b's rival AI opens its December war without a report line (`rivals_ai._contest` drops `open_war`'s item). The first readings therefore showed no crisis at all, although the passive player lost plazas on 9 of 10 seeds. The crisis, `war_opened` and the `rival_war` ending now read new wars and new plazas from the conflict sub-state against the month's start. That is a shown value: the war page lists every war. `rivals_ai` is unchanged; follow-up 1.
+9. **Alliances.** `alliance_formed` fires in the month an alliance of the organisation's begins. Under PL-M7b only the player proposes one, so it follows the player's own action. `alliance_betrayed` fires on a `Betrayal` of the organisation. PL-M7b's rivals never break an alliance, so it cannot fire yet. Both are unit-tested on built states.
+10. **A truce offer names the war, not the rival** (`{item}`: "the war with ..."). The rival cooldown therefore never hides an offer the player must answer. Its first choice accepts (question 3). An unanswered offer is accepted at the next Continue, as an unanswered event takes choice A.
+11. **War reports.** A month at war queues a field report. Its offline template gains the line "Wars: {wars}.": for each war, the fronts that moved, held and changed hands, and the organisation's losses as none, light (under `war_loss_bands[0]`, 10%), heavy (under 25%) or severe.
+12. **Readings** (question 4: readings and caps only; seeds 1-10, 10 years, `tests.events_reference`; nobody answers an event):
+
+    | Player | Events a year | Mean | Critical (seeds with one) | Most criticals in a year | Breaches | Conflict events shown |
+    | --- | --- | --- | --- | --- | --- | --- |
+    | cautious | 4.5-7.7 | 5.9 | 8 (7) | 1 | 0 | war_on_held_plaza 8, war_plaza_lost 2, war_exhaustion 1 |
+    | aggressive | 8.3-11.4 | 9.9 | 27 (10) | 1 | 0 | war_on_held_plaza 25, war_exhaustion 1 |
+    | warlord | 8.8-11.3 | 10.1 | 27 (9) | 1 | 0 | war_on_held_plaza 25, war_exhaustion 8, war_plaza_lost 1 |
+    | passive | 4.5-7.2 | 5.6 | 18 (9) | 1 | 0 | war_on_held_plaza 18, war_plaza_lost 9, war_exhaustion 1 |
+
+    The critical gap held with the fourth crisis: no two crises within `critical_gap_turns`. The `rival_war` ending came twice (cautious seed 2, warlord seed 8). `war_opened` (a claim), `war_plaza_won`, `truce_offered`, `alliance_formed` and `alliance_betrayed` did not appear, because no reference player claims under fire, wins a plaza, is offered a truce or allies. Unit tests cover each. The caps test (`test_events_caps.py`) adds warlord seed 1 and passive seed 1.
+13. **Earlier targets unchanged with events off.** Seeds 1-3 at months 0, 11, 59 and 119 give the same sub-states (204 digests, all but `events` and `event_notes`) and balances as `main` at `cc47db1`. Golden snapshots (seeds 1-2) and the state cache were re-recorded after that, with a CHANGELOG line.
+14. **Practice saves and the CLI test.**
+    - `pt-heat` reaches its position on seed 2 with war events, and on seed 5 (the PL-M8 pin) no longer does. It is re-pinned `(2, 5, 1, 6)`, as PL-M7b re-pinned `pt-council`.
+    - The CLI's 360-turn test now meets a critical war event and stops, as PL-M8's `advance` does, so it passes `--auto-events`.
+15. **Timing.** `make check-timing` alone: year 30 reads a mean of 150 ms a month, max 185 ms.
+16. **An inherited property failure (rule 3).** `tests/property/test_rivals.py::test_a_campaign_keeps_the_rivals_invariants` failed in a local `make check`. Hypothesis drew seed 126, with the player sending crew 1 to plaza 1 in January 2008. Rival 100 already claimed plaza 1, so the player's claim met it, and PL-M7b opened a war with both claims standing (its question 14). PL-M7a's invariant says no two organisations claim the same plaza. The failing case was replayed with a standalone script:
+
+    | Code | Events | Result |
+    | --- | --- | --- |
+    | this branch | on | fails, month 24 |
+    | this branch | off | fails, month 24 |
+    | `main` `cc47db1` | on | fails, month 24 |
+    | `main` `cc47db1` | off | fails, month 24 |
+    | `89b30f6` (PL-M7b's merge, before PL-M8) | (no events) | fails, month 24 |
+
+    It came with PL-M7b, and PL-M8b changes nothing in it. Which side is right is a design question about PL-M7b's claim-against-claim war, so it is not fixed here and not marked; follow-up 4. The test runs three random examples a run, so CI meets this case only by chance; it passed on CI before.
+17. **Part B.** PL-M7c had not merged when part A was done, so part B becomes `PL-M8c` (question 1).
+
+### Follow-ups
+
+1. **PL-M7b's rival AI drops its war's report line.** The month's report never says that a rival opened a war on the organisation (`rivals_ai._contest`); only the event and the war page do. A small fix for PL-M7b's owner or PL-M10.
+2. **Alliance events cannot fire under PL-M7b's rules.** Rivals never offer an alliance to the player or break one. If a later milestone adds either, the triggers are ready.
+3. **The crisis is frequent for an aggressive player:** 25 over 10 seeds, up to 6 in one game. PL-M10 may want a cooldown per rival or a strength rule, read against these numbers.
+4. **PL-M7a's invariant against PL-M7b's claim-against-claim war** (decision 16): either the invariant allows two claims on a plaza fought over, or the player's claim waits for the war. That is a decision for Reece, made in PL-M10 or a PL-M7b fix.

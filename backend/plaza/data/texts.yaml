@@ -10,6 +10,7 @@ texts:
       - "Named shipments: {shipments}."
       - "Raids and seizures: {raids}."
       - "Cases known to the organisation: {cases}."
+      - "Wars: {wars}."
       - "Organisation heat is {heat_band}; press attention is {press_band}."
       - "Dirty cash at month end: {dirty_cash}."
   - kind: council_minutes

@@ -779,6 +779,13 @@ events: # the event director, its caps and the text kinds (PL-M8; spec 16; TST f
     poaching_offer: { strength: 0.45 } # a rival poached members this month
     rival_tip_off: { strength: 0.6 } # a rival informed on the organisation this month
     rival_rise: { strength: 0.3 } # a rival's size band rose, or it took a plaza, this month
+    war_opened: { strength: 0.6 } # PL-M8b: a rival's war opened on a plaza the organisation claims (on a held plaza it is the critical war_on_held_plaza)
+    war_plaza_won: { strength: 0.5 } # the organisation took a plaza in one of its wars this month
+    war_plaza_lost: { strength: 0.6 } # a rival took one of the organisation's plazas in a war this month
+    truce_offered: { strength: 0.6 } # a rival offered the organisation a truce this month
+    war_exhaustion: { at_least: 2000, strength: 0.6 } # the organisation's side fell under PL-M7b's exhaustion line this month, or its losses passed 20% (bp) of the members it began the war with
+    alliance_formed: { strength: 0.25 } # an alliance of the organisation's began this month
+    alliance_betrayed: { strength: 0.6 } # an ally broke its alliance with the organisation this month
     quiet_month: { strength: 0.2 } # nothing else holds
   caps: # largest effect per choice by severity [minor, major, critical]
     morale: [3, 8, 15] # morale points
@@ -794,6 +801,7 @@ events: # the event director, its caps and the text kinds (PL-M8; spec 16; TST f
     year_end_month: 1 # the year-end report lands in January, for the year just ended
     minutes_month: 1 # council minutes after the December meeting land in January
     confidence_bands: [40, 65] # confidence points (0-100): below 40 the texts call the council's mood low, from 65 high
+    war_loss_bands: [1000, 2500] # PL-M8b: the organisation's members lost in a war, bp of those it began with: none, under 10% light, under 25% heavy, else severe (field reports)
 
 conflict: # wars, truces and alliances (PL-M7b; ADR PL-0010; brief questions 12-16); every number a balance-tuned fiction and a placeholder until PL-M10 (A)
   enabled: true # false: no war opens (equivalence checks, tests)
