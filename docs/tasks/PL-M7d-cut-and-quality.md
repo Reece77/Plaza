@@ -118,29 +118,44 @@ Every new data file, comment, prompt, test name and screen string is under the g
 
 Reece approved all thirteen defaults as drafted (2026-12-09). Engineering decisions and readings made during the build:
 
-1. **Tuned keys (this milestone's own, decision rule 1), before and after.** A first calibration on seeds 1-3 had methamphetamine's heavy cut losing from month 1, because a 3,500 bp drop took its lots down two tiers. Reputation also moved too slowly to matter, because unsold stock carries over. Changes:
+1. **Tuned keys (this milestone's own, decision rule 1), before and after.** A first calibration on seeds 1-3 had methamphetamine's heavy cut losing from month 1, because a 3,500 bp drop took its lots down two tiers. After PL-M7c's merge, reputation was retuned again under Reece's decisions of 2026-12-10 (decision 13). Values:
 
-   | Key | Brief | Now |
-   |---|---|---|
-   | `cut_levels.light.quality_drop_bp` | 1,000 | 750 |
-   | `cut_levels.standard.quality_drop_bp` | 2,000 | 1,500 |
-   | `cut_levels.heavy.quality_drop_bp` | 3,500 | 2,500 |
-   | `reputation.drift_bp` | 300 | 500 |
-   | `reputation.price_span_bp` | 2,000 | 4,000 |
-   | `reputation.demand_span_bp` | 3,000 | 4,000 |
+   | Key | Brief | First tuning (three products) | Now |
+   |---|---|---|---|
+   | `cut_levels.light.quality_drop_bp` | 1,000 | 750 | 750 |
+   | `cut_levels.standard.quality_drop_bp` | 2,000 | 1,500 | 1,500 |
+   | `cut_levels.heavy.quality_drop_bp` | 3,500 | 2,500 | 2,500 |
+   | `reputation.drift_bp` | 300 | 500 | 300 |
+   | `reputation.price_span_bp` | 2,000 | 4,000 | 6,000 |
+   | `reputation.demand_span_bp` | 3,000 | 4,000 | 6,000 |
 
-   The extra lots are unchanged (0, 10%, 25%, 50%), as are the harm keys.
+   The extra lots are unchanged (0, 10%, 25%, 50%), as are neutral, start and the harm keys. A smaller heavy lots gain (20-30%) was tried; it put heavy below none in year 1 on every setting.
 2. **The cut is posted through the actions endpoint**, as `{"kind": "set_cut", "market", "product", "level"}`, like every other decision since PL-M1b, rather than through a dedicated `POST .../cut`. It is refused with `invalid_action` for an unknown market, product or level, and with `supply_rule` for a product not yet traded in the market.
 3. **No CLI `act set-cut`.** Plaza's CLI has no `act` command, and building one is out of this milestone's scope. `plaza inspect` prints each market's harm band and each traded product's cut level and reputation band. Follow-up below.
 4. **`GET .../market-quality` is its own endpoint** in `quality_routes.py`, rather than new fields on PL-M3b's `/markets`. This keeps PL-M3b's response and its tests untouched (the shared-file rule); the Markets screen reads both.
 5. **The share** stays PL-M7a's `share_demand`, unchanged. The cut's offer and reputation's demand factor weight each seller's offer before the call (`quality.share`), and each seller sells no more than its own offer. `rivals_market.py` is not edited.
 6. **Phase placement.** `costs.market_quality` runs after `markets_and_sales`. `decisions.harm_levels` runs in December, after `answers` and before `actors.agency`, so the agency's month reads the new level. It is skipped when the agency is disabled.
 7. **KPIs are indexes.** sim-core's `KpiValue` is `int | float | None`, so `reputation_band.<p>`, `cut_level.<p>` and `harm_band.<m>` are the band's or level's index (0 = poor, none or low).
-8. **Harm on `main`'s shares, until PL-M7c merges.** `harm_levels` adds harm's part to the product's priority directly, clamped to 0-10,000, and records a `LevelChange`. On `main` the shares no longer sum to 10,000 while harm is above zero. On PL-M7c's independent levels this is the intended mechanism; it is re-checked at the merge.
+8. **Harm on PL-M7c's independent levels.** `harm_levels` adds harm's part to each opioid's level directly, clamped to 0-10,000, and records a `LevelChange`, the same rule as PL-M7c's dated responses. Heroin carries `opioid: true` after the merge, so fentanyl and heroin both take harm's part; no other product's level moves.
 9. **Guard terms are category words only.** The three new `terms.yaml` rules, `cutting-agent`, `cut-with` and `purity-figure`, name no real substance: the term list's own header says it never lists real reagents. Each is tripped by a line in the forbidden fixture. The brief's own wording was rewritten where the new rules caught it; there are no allow markers. They are listed for Reece's review.
-10. **Practice save `pt-heat` re-pinned to seed 6** (seed 5, the PL-M5c pin, no longer reaches the position with rivals cutting), as PL-M7b re-pinned `pt-council`.
-11. **Equivalence.** With `market_quality.enabled: false`, seeds 1-3 at months 0, 11, 59 and 119 give the same sub-states (all but `market_quality`) and balances as `main` at `cc47db1`: 240 digests, no difference. The golden snapshots and the state cache were then re-recorded once.
-12. **Calibration readings** (seeds 1-3, ten years, before PL-M7c, three products): heavy over none is 1.09-1.11 in year 1, and at most 0.96 in each of years 4-10. The 40-seed reading on five products is recorded after PL-M7c merges (sub-task 0).
+10. **Practice save `pt-heat` re-pinned to seed 10** (10, 8, 2, 5): seed 8, PL-M7c's pin, no longer reaches the position with the cut, as PL-M7b and PL-M7c re-pinned theirs.
+11. **Equivalence.** With `market_quality.enabled: false`, seeds 1-3 at months 0, 11, 59 and 119 give the same sub-states (all but `market_quality`) and balances as `main`: at `cc47db1`, 240 digests, and after merging PL-M7c and PL-M8b part A, at `7dfedc2`, 252 digests (with `imports`); no difference either time. The golden snapshots and the state cache were re-recorded after each, and again after decision 13's values.
+12. **Migration renumbered.** PL-M7c's `0015_imports` merged first, so this milestone's revision is `0016_market_quality` (schema v16), after it. It had not been applied anywhere outside this branch.
+13. **Reece's decisions on the calibration (2026-12-10),** after the first 40-seed reading on five products missed (3 of 40 met; years 4-10 swinging round 1.0, and uncut players starved on seeds 8, 26 and 35 by rivals' extra lots):
+    - **A rival's cut sets only the quality it sells at, never its lots** (question 9 amended). Its cut lowers its price and its reputation, and its heavy-cut lots still raise harm; it offers its flow as it is.
+    - **The calibration measure** is heavy above none in year 1, and heavy's total over years 4-10 below none's, on at least 34 of 40 seeds (replacing "below in every year 4-10").
+    - **Reputation's spans may go to ±95%.** The values chosen are ±60%, the gentlest tried that met the target on seeds 1-8.
+14. **Calibration reading** (events, agency and conflict off; PL-M7c's import reference player; seeds 1-40; `uv run python -m tests.quality_reference 10 1 40`): **met on 35 of 40** (target 34). Heavy over none in year 1 / over years 4-10:
+
+    1: 1.22/0.89 · 2: 1.16/0.93 · 3: 1.14/0.87 · 4: 1.34/0.95 · 5: 1.19/0.93 · 6: 1.09/0.90 · 7: 1.25/0.95 · 8: 1.42/0.94 · 9: 1.19/0.99 · 10: 1.13/0.94  
+    11: 1.40/0.92 · 12: 1.06/0.89 · 13: 1.12/0.92 · 14: 1.13/0.94 · 15: 1.05/0.96 · 16: 1.13/0.94 · 17: 1.18/1.19 (miss) · 18: 1.13/0.84 · 19: 1.14/0.98 · 20: 1.14/1.04 (miss)  
+    21: 1.54/5.92 (miss) · 22: 1.39/0.84 · 23: 1.15/1.07 (miss) · 24: 1.14/0.88 · 25: 1.15/0.90 · 26: 1.37/0.81 · 27: 1.13/0.92 · 28: 1.15/0.90 · 29: 1.07/0.95 · 30: 1.22/0.94  
+    31: 1.17/1.11 (miss) · 32: 1.14/0.98 · 33: 1.14/0.99 · 34: 1.15/0.88 · 35: 1.12/0.83 · 36: 1.14/0.79 · 37: 1.13/0.90 · 38: 1.15/0.91 · 39: 1.15/0.92 · 40: 1.15/0.99  
+
+    Seed 21's no-cut run collapses (its organisation shrinks early), so heavy's ratio there measures survival. The other four misses are 1.04-1.19 over years 4-10.
+15. **Earlier guards, seeds 1-40, branch against `main` (`7dfedc2`).** PL-M7c's targets, with its reference player: cocaine is the largest line over 2006-2009 on 36 seeds (35 on `main`), and fentanyl over heroin rises from 2013 to 2014-2016 on 27 seeds (25 on `main`). No worse on either. The nightly suite (`nightly.yml`) was dispatched on the branch.
+16. **The agency's hidden-value test** (`test_api_agency.py`) now removes the fixed shock titles before it reads numbers. On this branch the organisation's utility was 2016, and PL-M7c's shock title "...per 100,000 by 2016" carried the same number. Every number from game state is still checked.
+17. **`m3c.spec.ts`'s fixture-save test fails in this container on a clean `main` as well**: the save's first read takes 5.3 s against the 5 s wait. It is inherited, not this milestone's; CI's `e2e` passes on `main`.
 
 ## Follow-ups
 
