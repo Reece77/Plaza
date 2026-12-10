@@ -185,6 +185,24 @@ def test_share_is_share_demand_at_neutral(data: GameData) -> None:
         assert (sale.sold, dict(sale.rival_sold)) == (sold, rsold)
 
 
+def test_a_rivals_cut_lowers_its_quality_and_adds_no_lots(data: GameData) -> None:
+    """Reece, 2026-12-10: a rival's cut sets only the quality it sells at; it offers its flow
+    as it is, so a cutting rival never squeezes an uncut seller by volume."""
+    heavy = _with_data(data, rivals=dict.fromkeys(terms_of(data).rivals, "heavy"))
+    state = played = play(heavy, 7, 1).state
+    rid = played.sub(Rivals).rivals[0].id
+    assert rival_cut(state, heavy, rid) == "heavy"
+    market = data.markets.markets[0]
+    product = data.products.product("cannabis")
+    assert product is not None
+    state = state.with_sub(MarketQuality())  # every reputation at its neutral start
+    sale = share(state, heavy, market, product, 80, 5000, [(rid, 60)], 100)
+    sold, rsold = share_demand(80, [(rid, 60)], 100)
+    assert (sale.sold, dict(sale.rival_sold)) == (sold, rsold)
+    assert sale.rival_levels[rid] == "heavy"
+    assert quality_sold(5000, terms_of(heavy).cut("heavy")) < 5000
+
+
 def test_a_poor_reputation_loses_buyers_and_price(data: GameData) -> None:
     state = started(data)
     mq = state.sub(MarketQuality).put_brand(Brand(PLAYER, MARKET, "cannabis", 0, 0, 0, 0))

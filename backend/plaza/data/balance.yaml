@@ -893,9 +893,9 @@ market_quality:
   reputation: # per product and market (question 4)
     start_bp: 5000 # every reputation starts at 50
     neutral_bp: 5000 # the reputation at which price and demand are unmoved
-    drift_bp: 500 # closes 5% of the gap to the quality sold each month with sales (3% in the brief; calibration)
-    price_span_bp: 4000 # price x1.4 at reputation 100, x0.6 at 0 (20% in the brief; calibration)
-    demand_span_bp: 4000 # the share of demand reached x1.4 at 100, x0.6 at 0 (30% in the brief; calibration)
+    drift_bp: 300 # closes 3% of the gap to the quality sold each month with sales (the brief's value)
+    price_span_bp: 6000 # price x1.6 at reputation 100, x0.4 at 0 (20% in the brief; calibration, Reece 2026-12-10)
+    demand_span_bp: 6000 # the share of demand reached x1.6 at 100, x0.4 at 0 (30% in the brief; calibration, Reece 2026-12-10)
     bands: [2000, 4000, 6000, 8000] # lower bounds of weak, fair, good and strong
   harm: # a market index, from heavy cuts of opioids (questions 6-8)
     from_ym: [2013, 1] # the synthetics era opens (policy_shocks.yaml us_synthetic_opioids_2013)
@@ -905,7 +905,7 @@ market_quality:
     press_bp: 500 # press attention added a month at harm 100
     site_heat_bp: 400 # site heat a month at harm 100, for the whole heavy-cut share
     level_max_bp: 2500 # the agency's level for the product rises up to 25 points at harm 100
-  rivals: # a rival's cut level by its personality, fixed for its life (question 9)
+  rivals: # a rival's cut level by its personality, fixed for its life (question 9); it sets the quality the rival sells at, never its lots (Reece, 2026-12-10)
     cautious: none
     trader: light
     expansionist: standard

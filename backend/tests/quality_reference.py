@@ -6,8 +6,8 @@ every cut at none and once with every cut at heavy from January 2006. The agency
 are disabled, as PL-M7c's reference ran, and events are off; rivals are on with their own cuts.
 Each run's dirty-book sales are summed by year.
 
-Target: heavy's sales are above none's in year 1, and below none's in year 4 and in every year
-after it, to year 10.
+Target (Reece, 2026-12-10, replacing "below in every year 4-10"): heavy's sales are above
+none's in year 1, and heavy's total over years 4-10 is below none's, on at least 34 of 40 seeds.
 
 Run `uv run python -m tests.quality_reference [years] [first-seed] [last-seed] > file`.
 """
@@ -75,10 +75,14 @@ class Reading:
     @property
     def met(self) -> bool:
         up = self.heavy[0] > self.none[0]
-        down = all(
-            h < n for n, h in zip(self.none[FALL_BY - 1 :], self.heavy[FALL_BY - 1 :], strict=True)
-        )
+        down = sum(self.heavy[FALL_BY - 1 :]) < sum(self.none[FALL_BY - 1 :])
         return up and down
+
+    @property
+    def late_ratio(self) -> float:
+        """Heavy's total over years 4-10 over none's."""
+        n = sum(self.none[FALL_BY - 1 :])
+        return sum(self.heavy[FALL_BY - 1 :]) / n if n else 0.0
 
 
 def reading(data: GameData, seed: int, years: int = YEARS) -> Reading:
@@ -96,6 +100,7 @@ def main(years: int = YEARS, seeds: range = range(1, 41)) -> None:
         ratio = " ".join(f"{h / n:.2f}" if n else "-" for n, h in zip(r.none, r.heavy, strict=True))
         print(
             f"seed {seed:2}: {'met ' if r.met else 'MISS'} first below {r.first_below}"
+            f" years 4-10 {r.late_ratio:.2f}"
             f" heavy/none {ratio}",
             flush=True,
         )

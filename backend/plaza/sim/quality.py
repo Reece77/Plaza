@@ -172,10 +172,11 @@ def share(
     rival_offers: Sequence[tuple[int, int]],
     demand: int,
 ) -> Sale:
-    """Each seller's lots sold. A seller offers its lots at its cut; each offer counts in the
-    share of demand at its reputation's demand factor (PL-M7a's `share_demand` on the weighted
-    offers), and sells at most its own offer. With every cut at none and every reputation at
-    neutral this is `share_demand` exactly."""
+    """Each seller's lots sold. The player offers its lots at its cut; a rival offers its flow
+    as it is, its cut setting only its quality (Reece, 2026-12-10: a rival's cut does not add
+    lots). Each offer counts in the share of demand at its reputation's demand factor (PL-M7a's
+    `share_demand` on the weighted offers), and sells at most its own offer. With every cut at
+    none and every reputation at neutral this is `share_demand` exactly."""
     t = terms_of(data)
     level = player_cut(state, data, market.id, product.key)
     cut = t.cut(level)
@@ -189,7 +190,7 @@ def share(
         lv = rival_cut(state, data, rid)
         value = brand_value(state, data, rid, market.id, product.key)
         pf, df = price_factor_bp(data, value), demand_factor_bp(data, value)
-        r_offers[rid] = cut_lots(n, t.cut(lv))
+        r_offers[rid] = n  # a rival's cut lowers its quality only
         levels[rid], factors[rid] = lv, (pf, df)
         weighted.append((rid, r_offers[rid] * df // BP))
     sold_w, rival_w = share_demand(p_offer * p_demand // BP, weighted, demand)
