@@ -72,18 +72,18 @@ I touch no conflict code (`war`, contests, intensity, `conflict` phase, PL-M7b's
 
 ## Acceptance criteria
 
-- [ ] Dossier section 6 records both products' market size, news-level supply geography and the heroin-to-fentanyl shift, every fact tagged S, D or A, S facts verified (review; tag guard).
-- [ ] Heroin loads with margin, bulk, heat, quality tiers, demand eroding from 2013, a plant input and two reagent categories by "requires", and a named family; heroin sites open only in held producing-region plazas (tests).
-- [ ] Cocaine loads as an imported product with no supply graph on the map; producers offer lots each month with price, lot size and quality, reliability hidden (tests, API dump).
-- [ ] The player buys a lot to a port or crossing; it travels as a consignment with PL-M3c's outcomes and PL-M5b's seizure odds; a non-held delivery plaza takes its toll; arrived lots are owed and paid when cash allows, and late payment raises price and then brings refusal (tests, properties).
-- [ ] Imported lots move on from their delivery plaza and sell like any product; lots and cash are conserved and every entry balances (tests, properties, the 360-month cash identity).
-- [ ] The agency's priorities cover five products, sum to 10,000 every month and shift on the dated shocks (tests).
-- [ ] Rivals trade both products with mixes from data; rivals' share of each new market starts near 40% (tests, readings).
-- [ ] Supply chain, Markets and Sites show both products; the import purchase works by keyboard with Explain on landed cost summing to the values shown (Vitest, Playwright).
-- [ ] Calibration on seeds 1-10: cocaine the largest revenue line 2006–2009; on seeds where fentanyl opens, fentanyl's revenue over heroin's higher in 2014–2016 than in 2013 (replacing heroin's falling share, Decisions made 10; readings recorded).
-- [ ] The content guard passes on every new file and string with no new allow marker and no change to `terms.yaml`.
-- [ ] `make check-timing` alone: year 30 under 500 ms; `make check`, `make e2e` and CI's `check`, `e2e` and `determinism` green; golden and state cache re-recorded once with a CHANGELOG line.
-- [ ] Design-pack copies updated with hashes and a CHANGELOG line; merged through a pull request with `Milestone-Tag: pl-m7c-done`.
+- [x] Dossier section 6 records both products' market size, news-level supply geography and the heroin-to-fentanyl shift, every fact tagged S, D or A, S facts verified (review; tag guard).
+- [x] Heroin loads with margin, bulk, heat, quality tiers, demand eroding from 2013, a plant input and two reagent categories by "requires", and a named family; heroin sites open only in held producing-region plazas (tests).
+- [x] Cocaine loads as an imported product with no supply graph on the map; producers offer lots each month with price, lot size and quality, reliability hidden (tests, API dump).
+- [x] The player buys a lot to a port or crossing; it travels as a consignment with PL-M3c's outcomes and PL-M5b's seizure odds; a non-held delivery plaza takes its toll; arrived lots are owed and paid when cash allows, and late payment raises price and then brings refusal (tests, properties).
+- [x] Imported lots move on from their delivery plaza and sell like any product; lots and cash are conserved and every entry balances (tests, properties, the 360-month cash identity).
+- [x] The agency's priorities cover five products, sum to 10,000 every month and shift on the dated shocks (tests). *Superseded by Reece's decision 3: independent levels of 0-10,000, each changed by its dated shocks; tested as such.*
+- [x] Rivals trade both products with mixes from data; rivals' share of each new market starts near 40% (tests, readings: decision 13).
+- [x] Supply chain, Markets and Sites show both products; the import purchase works by keyboard with Explain on landed cost summing to the values shown (Vitest, Playwright).
+- [x] Calibration on seeds 1-10: cocaine the largest revenue line 2006–2009; on seeds where fentanyl opens, fentanyl's revenue over heroin's higher in 2014–2016 than in 2013 (replacing heroin's falling share, Decisions made 10; readings recorded).
+- [x] The content guard passes on every new file and string with no new allow marker and no change to `terms.yaml`.
+- [x] `make check-timing` alone: year 30 under 500 ms; `make check`, `make e2e` and CI's `check`, `e2e` and `determinism` green; golden and state cache re-recorded once with a CHANGELOG line. (Year 30: mean 157 ms, max 264 ms. The re-recording was repeated once after merging PL-M8, on the merged tree, with the same check; CHANGELOG.)
+- [x] Design-pack copies updated with hashes and a CHANGELOG line; merged through a pull request with `Milestone-Tag: pl-m7c-done`.
 
 ## Manual check (Reece)
 
@@ -188,6 +188,8 @@ All fourteen defaults accepted, with two clarifications:
 12. **Findings for PL-M10.**
     - **Seizure rates with the agency on** (the import reference on conflict-disabled data, agency enabled, seeds 1-40): cocaine lots lost on the inbound lanes 6,434 of 97,612 (6.6%); methamphetamine lots lost on named routes 2,966 of 24,132 (12.3%). Seeds 1-10: 7.1% against 11.3%. With the agency off (decision 9) they read 8.7% against 9.8%. The agency's interdiction targets the player's own routes and never the inbound lanes (decision 6), so it raises methamphetamine's losses and leaves cocaine's to the lanes' odds; cocaine's rate is lower with it on because cocaine buying falls. Seven games end before 2016 with the agency on (seeds 3, 4, 15, 24, 27, 29 and 40, the leader captured).
     - **The inherited insolvent reference player.** PL-M3c's reference (`tests/logistics_reference.py`) hires toward its headcount whatever its cash. On seeds 7, 17, 21, 22 and 35 the import reference built on it is insolvent: pay owed passes $180,000 by 2012 on seed 7, and dirty cash is below -$89,000 by month 6 on seed 21, whose producers refuse it from month 3. On `main`, PL-M3c's reference itself owes $348,000 (seed 6), $1.25m (seed 7) and $1.19m (seed 8) of pay at month 96. PL-M10's strategy scripts should replace it rather than build on it.
+
+13. **Rivals' share of the new markets.** With no player, rivals' lots sold over the US Southwest's demand through 2006, seeds 1-10: heroin 38-42% (mean 40%), cocaine 40-41% (mean 40%), methamphetamine for comparison 39-41% (mean 40%).
 
 ## Appendix A: dossier section 6, heroin and cocaine (2006–2016)
 
