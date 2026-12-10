@@ -28,3 +28,11 @@ routes:
   - { id: 7, key: parcels_phoenix, name: "Parcels to Phoenix", method: mail_and_parcel, path: [culiacan, highway_15_sinaloa, los_mochis, highway_15_sonora, ciudad_obregon, hermosillo, nogales, interstate_19, tucson, phoenix_east], cash: false, direct: false }  # [A]
   - { id: 8, key: air_phoenix, name: "Air to Phoenix", method: air, path: [culiacan, phoenix_west], cash: false, direct: true }  # [A]
   - { id: 9, key: cash_run_tucson, name: "Cash run, Tucson to Culiacán", method: cash_smuggling, path: [culiacan, highway_15_sinaloa, los_mochis, highway_15_sonora, ciudad_obregon, hermosillo, nogales, interstate_19, tucson], cash: true, direct: false }  # [A]
+
+# PL-M7c: import lanes for an imported product (brief question 5). A lane is a method category
+# and the port or crossing plazas it delivers to; its ratings are its method's. Ids start at 101
+# so a lane never shares an id with a route.
+import_lanes:
+  - { id: 101, key: pacific_maritime, name: "Pacific, maritime", method: maritime, plazas: [mazatlan] }  # [A]
+  - { id: 102, key: pacific_semi_submersible, name: "Pacific, semi-submersible", method: semi_submersible, plazas: [mazatlan] }  # [A]
+  - { id: 103, key: overland_south, name: "Overland from the south", method: cross_border_trucking, plazas: [nogales, agua_prieta, san_luis, ciudad_juarez] }  # [A]

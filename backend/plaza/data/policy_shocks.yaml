@@ -128,6 +128,18 @@ shocks:
       checked: "2026-12-01"
       result: not_in_source
       note: The NDIC page refused the request (HTTP 401), so the entry could not be checked; tagged A until it is.
+  - id: us_heroin_deaths_2010
+    ym: [2010, 1]  # [S] the CDC series used rises each year from 2010
+    precision: year  # [S]
+    kind: health  # [A]
+    title: US deaths involving heroin rise each year from 2010, from 1.0 to 4.9 per 100,000 by 2016
+    effect: The agency's priority shifts toward heroin from 2010.  # [A] dossier 6.5 (PL-M7c)
+    source: cdc_db294
+    verification:
+      checked: "2026-12-09"
+      result: confirmed
+      note: The data table for figure 4 of Data Brief 294 gives 1.0, 1.4, 1.9, 2.7, 3.4, 4.1 and 4.9 per 100,000 (age-adjusted) for 2010-2016 (PL-M7c).
+    figures: { 2010: 10, 2011: 14, 2012: 19, 2013: 27, 2014: 34, 2015: 41, 2016: 49 }  # [S] deaths per million, age-adjusted
   - id: mx_fragmentation_2010
     ym: [2010, 1]  # [A] the dossier gives 2010-2011
     precision: year  # [A]

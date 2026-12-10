@@ -83,7 +83,7 @@ def test_data_loads_with_levels_in_order(data: GameData) -> None:
     lots = [t.cut(lv).lots_bp for lv in CUT_LEVELS]
     drops = [t.cut(lv).quality_drop_bp for lv in CUT_LEVELS]
     assert lots == sorted(lots) and drops == sorted(drops)
-    assert [p.key for p in data.products.products if p.opioid] == ["fentanyl"]
+    assert [p.key for p in data.products.products if p.opioid] == ["fentanyl", "heroin"]
 
 
 def test_every_personality_has_a_cut_level(data: GameData) -> None:
@@ -321,24 +321,32 @@ def test_harm_heat_falls_on_the_players_sites_by_their_share(data: GameData) -> 
 
 
 def test_the_agency_level_follows_harm_each_december_up_and_down(data: GameData) -> None:
+    """Each opioid's level (fentanyl and heroin, independent since PL-M7c) carries harm's part,
+    reset each December from the highest market harm."""
     t = terms_of(data).harm
+    opioids = ("fentanyl", "heroin")
     state = _at(play(data, 7, 1).state, 2014, 12)
     assert state.sub(AgencyState).started
-    before = state.sub(AgencyState).priority("fentanyl")
+    before = {p: state.sub(AgencyState).priority(p) for p in opioids}
     up = state.with_sub(
         state.sub(MarketQuality).put_harm(Harm(MARKET, (HarmPart(ORG_SOURCE, 8000),)))
     )
     out = harm_levels(up, data)
     want = t.level_max_bp * 8000 // BP
-    assert out.state.sub(AgencyState).priority("fentanyl") == min(BP, before + want)
-    assert out.state.sub(MarketQuality).agency_part("fentanyl") == want
-    assert [i.template for i in out.log] == ["agency_harm_level"]
+    for p in opioids:
+        assert out.state.sub(AgencyState).priority(p) == min(BP, before[p] + want)
+        assert out.state.sub(MarketQuality).agency_part(p) == want
+    assert out.state.sub(AgencyState).priority("cannabis") == state.sub(AgencyState).priority(
+        "cannabis"
+    )  # independent levels: no other product moves
+    assert [i.template for i in out.log] == ["agency_harm_level"] * len(opioids)
     down = out.state.with_sub(out.state.sub(MarketQuality).put_harm(Harm(MARKET)))
     back = harm_levels(down, data).state
-    assert back.sub(AgencyState).priority("fentanyl") == before
-    assert back.sub(MarketQuality).agency_part("fentanyl") == 0
+    for p in opioids:
+        assert back.sub(AgencyState).priority(p) == before[p]
+        assert back.sub(MarketQuality).agency_part(p) == 0
     changes = back.sub(MarketQuality).level_changes
-    assert [c.by_bp for c in changes] == [want, -want]
+    assert sorted(c.by_bp for c in changes) == sorted([want, want, -want, -want])
     june = _at(up, 2014, 6)
     assert harm_levels(june, data).state == june  # December only
 

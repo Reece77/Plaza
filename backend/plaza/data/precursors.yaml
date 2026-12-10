@@ -63,3 +63,17 @@ precursors:
     tracking: 2  # [A]
     substitutes: [npp]  # [A]
     available_from: [2013, 1]  # [A] with fentanyl (products.yaml)
+  # PL-M7c: heroin's plant input. It is the controlled plant, named as the 1961 Single
+  # Convention names it, grown in the producing region and bought from generated growers like
+  # any node. It is linked only by the heroin family's `accepts`; nothing is made from it here.
+  - id: 6
+    key: opium_poppy
+    kind: plant_input  # [A] heroin's plant input, linked only by `accepts`
+    name: Opium poppy
+    control_list: "UN Single Convention on Narcotic Drugs, 1961"  # [S]
+    source_region: Sierra Madre Occidental  # [A] dossier 6.2: Mexico the leading source of US heroin
+    cost_cents: 25000  # [A]
+    scheduling_risk_bp: 1000  # [A]
+    tracking: 2  # [A]
+    substitutes: []  # [A]
+    available_from: [2006, 1]  # [A]

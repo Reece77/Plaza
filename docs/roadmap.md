@@ -28,17 +28,18 @@ Goal: a breakaway lieutenant starts in January 2006 with a small crew, one plaza
 
 | Milestone | Lane | What | Depends on |
 | --- | --- | --- | --- |
-| **PL-M0, foundation** | A | new repository on `sim-core` (or vendored kernel); content-rules guard test; calendar from 2006; schema v1; phase runner; API and UI shell; CI | PL-D0 |
-| **PL-M1a, members** | A | roles (lieutenant, producer, courier, accountant, fixer, enforcer, lookout), skills, loyalty, ambition, hidden informant risk, growth, reveal | PL-M0 |
-| **PL-M1b, recruitment and morale** | A | recruitment pools, cuts and pay, morale, desertion, members lost to arrest or conflict | PL-M1a |
-| **PL-M2, cells and structure** | B | cells, crews, regions, span of control, compartmentalisation against coordination, delegated recruitment | PL-M1a |
-| **PL-M3a, territory** | A | the corridor's plaza map: control, tax yield, local loyalty, contested status | PL-M1b, PL-M2 |
-| **PL-M3b, products and supply** | B | three products with demand by market; precursors as supply nodes; reagent categories; equipment tiers; sites, capacity and quality tier | PL-M3a's site model |
-| **PL-M3c, logistics** | C | route categories on the corridor, capacity, transit time, seizure risk; shipments as the season's fixtures | PL-M3b |
-| **PL-M4, two books** | A | dirty and clean ledgers on the double-entry kernel, fronts, laundering capacity and leakage, audit risk, asset seizure | PL-M3b |
-| **PL-M5, heat and the state** | A | heat per person, site, route and organisation; one fictional agency with budget and priorities; investigations, raids, informants, indictments, trials and pleas | PL-M3c, PL-M4 |
-| **PL-M6, the council** | B | plaza holders, confidence, tribute and splits, the December council, deposition, defections and crew splits | PL-M4 |
-| **PL-M7, rival organisations** | B | generated organisations, utility AI, poaching, turf contests, abstract conflict resolution in reports | PL-M3a, PL-M5 |
+| **PL-M0, foundation (DONE 2026-11-27, pl-m0-done)** | A | new repository on `sim-core` (or vendored kernel); content-rules guard test; calendar from 2006; schema v1; phase runner; API and UI shell; CI | PL-D0 |
+| **PL-M1a, members (DONE 2026-12-01, pl-m1a-done; PL-M0b seed data and territory map also done, pl-m0b-done)** | A | the ten roles of spec §5.2, ranks, skills, loyalty, ambition, hidden informant risk, growth, reveal | PL-M0 |
+| **PL-M1b, recruitment and morale (DONE 2026-12-01, pl-m1b-done)** | A | recruitment pools, cuts and pay, morale, desertion, members lost to arrest or conflict | PL-M1a |
+| **PL-M2, cells and structure (DONE 2026-12-01, pl-m2-done)** | B | cells, crews, regions, span of control, compartmentalisation against coordination, delegated recruitment | PL-M1a |
+| **PL-M3a, territory (DONE 2026-12-02, pl-m3a-done)** | A | the corridor's plaza map: control, tax yield, local loyalty, contested status | PL-M1b, PL-M2 |
+| **PL-M3b, products and supply (DONE 2026-12-03, pl-m3b-done; PL-M3a.1 turn time also done, pl-m3a1-done)** | B | three products with demand by market; precursors as supply nodes; reagent categories; equipment tiers; sites, capacity and quality tier | PL-M3a's site model |
+| **PL-M3c, logistics (DONE 2026-12-04, pl-m3c-done)** | C | route categories on the corridor, capacity, transit time, seizure risk; shipments as the season's fixtures | PL-M3b |
+| **PL-M4, two books (DONE 2026-12-03, pl-m4-done)** | A | dirty and clean ledgers on the double-entry kernel, fronts, laundering capacity and leakage, audit risk, asset seizure | PL-M3b |
+| **PL-M5, heat and the state (split 2026-12-04: PL-M5a heat DONE 2026-12-05, pl-m5a-done; PL-M5b the agency and cases DONE 2026-12-05, pl-m5b-done)** | A | heat per person, site, route and organisation; one fictional agency with budget and priorities; investigations, raids, informants, indictments, trials and pleas | PL-M3c, PL-M4 |
+| **PL-M6, the council (DONE 2026-12-04, pl-m6-done)** | B | plaza holders, confidence, tribute and splits, the December council, deposition, defections and crew splits | PL-M4 |
+| **PL-M7, rival organisations (split: PL-M7a rivals DONE 2026-12-08, pl-m7a-done; PL-M7b conflict in progress)** | B | generated organisations, utility AI, poaching, turf contests, abstract conflict resolution in reports | PL-M3a, PL-M5 |
+| **PL-M7c, heroin and cocaine** (added 2026-12-08, Reece) | B | heroin as a produced product in the v1 map; cocaine as the first imported product, bought wholesale from off-map producers; dossier, demand, supply links, agency priorities | PL-M3c, PL-M5b; beside PL-M7b |
 | **PL-M8, events and the LLM** | C | templates, context builder, validator carrying the content rules, critical events, storylines, the year-end report | PL-M5 |
 | **PL-M9, screens** | C | Organisation, Member, Territory map, Supply chain, Shipments, Books, Heat, Council | runs beside PL-M3 to PL-M7 |
 | **PL-M10, balance and v1 close** | A | strategy scripts, news-level history 2006–2016, Holiday, History, onboarding, the 10-year run | all of v1 |
@@ -71,6 +72,8 @@ Global routes and markets, more adversary agencies, scenario starts, dynasty mod
 1. **Sequencing.** Design pack now in parallel with PT-M19; code on extracted `sim-core`. *Default: yes.*
 2. **First corridor.** One producing region, one transit corridor (northern Mexico border crossings), one consumer market (US Southwest). *Default: yes.*
 3. **Starting products.** One plant-based, one synthetic, one emerging synthetic that rises in the late 2010s. *Default: yes.*
+
+   *Amended 2026-12-08 (Reece):* v1 carries five products. Heroin and cocaine join in PL-M7c: heroin produced in the v1 map, cocaine imported wholesale from producers off the map.
 4. **Lanes.** Plaza takes one lane while PT v3 runs, rising to three when PT reaches a balance pass. *Default: yes.*
 5. **Design pack order.** Reuse map, then ADRs, then spec, then questions, each shown to you before the next. *Default: yes.*
 

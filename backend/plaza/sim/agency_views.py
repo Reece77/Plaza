@@ -1,12 +1,12 @@
 """The agency's and the cases' views and Explain (PL-M5b sub-task 13; spec 17; SC-0008).
 
-Nothing here carries an exact hidden value. The agency shows its budget and pressure as
-bands, its priorities as shares in 5% steps, its capabilities as levels, the era, past shocks
-as dated lines, and the year's warnings (targets at or above the warn line) with Explain by
-band. A case shows its kind, subject, stage, whether its stage ends soon, its odds as the
-shown range, the responses open now, and its outcome. A member's suspicion is a range of
-steps on a five-step scale. Informant intel is never shown, not even as a band: it would tell
-the player that someone has flipped.
+Nothing here carries an exact hidden value. The agency shows its budget and pressure as bands,
+its priority levels in 5-point steps of 100 (PL-M7c), its capabilities as levels, the era, past
+shocks as dated lines, and the year's warnings (targets at or above the warn line) with Explain
+by band. A case shows its kind, subject, stage, whether its stage ends soon, its odds as the
+shown range, the responses open now, and its outcome. A member's suspicion is a range of steps
+on a five-step scale. Informant intel is never shown, not even as a band: it would tell the
+player that someone has flipped.
 """
 
 from __future__ import annotations
@@ -67,7 +67,7 @@ def _band(value: int, bands: tuple[tuple[int, str], ...]) -> str:
 
 
 def _pct(bp: int) -> int:
-    """A share in 5% steps, rounded."""
+    """A level on the 0-100 scale in 5-point steps, rounded."""
     return STEP * ((bp * 100 // BP + STEP // 2) // STEP)
 
 
@@ -75,7 +75,7 @@ def _pct(bp: int) -> int:
 class PriorityView:
     product: str
     name: str
-    pct: int  # in 5% steps
+    level: int  # 0-100, in 5-point steps (PL-M7c: a level, not a share)
 
 
 @dataclass(frozen=True, slots=True)

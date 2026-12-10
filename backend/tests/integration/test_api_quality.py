@@ -1,6 +1,6 @@
 """PL-M7d: cut and quality through the API and the save. The cut through the actions endpoint
 and its refusals, the market-quality list, both Explains, no exact reputation or harm value in
-any response, and the market-quality mapper (schema v15): it round-trips, writes only rows
+any response, and the market-quality mapper (schema v16): it round-trips, writes only rows
 that change, and a save plays like the pure sim."""
 
 from __future__ import annotations

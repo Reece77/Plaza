@@ -14,8 +14,9 @@ the state and queues by id (`queue_event`), whatever any LLM writes:
   `events.informant_clear_months` (`informant_cleared`);
 - **succession** (the captured leader): the council names a successor (`succession_successor`)
   or the leader returns (`succession_returned`); a game with no successor ends instead;
-- **rival_rise** (a rival): it collapses (`rival_collapsed`), or its size band rises no further
-  for `events.rival_peak_months` (`rival_peaked`).
+- **rival_rise** (a rival): it collapses (`rival_collapsed`), it opens a war on the organisation
+  (`rival_war`, PL-M8b), or its size band rises no further for `events.rival_peak_months`
+  (`rival_peaked`).
 
 Endings read shown values and the month's report only (Reece's decision on question 5).
 """
@@ -32,6 +33,7 @@ from simcore.state import CoreState
 
 from plaza.sim.agency_state import Enforcement
 from plaza.sim.cases import ACTION
+from plaza.sim.conflict_state import Conflict
 from plaza.sim.data_models import GameData
 from plaza.sim.events_state import EventNotes
 from plaza.sim.members import Members
@@ -55,6 +57,7 @@ ENDING_KEY: Final = {
     "succession_returned": "succession",
     "rival_peaked": "rival_rise",
     "rival_collapsed": "rival_rise",
+    "rival_war": "rival_rise",
 }
 CLEARED_OUTCOMES: Final = frozenset({"dropped", "acquitted"})
 
@@ -69,6 +72,15 @@ class Endings:
 
 def _kinds(logs: tuple[LogItem, ...]) -> frozenset[str]:
     return frozenset(i.kind for i in logs)
+
+
+def _went_to_war(state: CoreState, rival_id: int) -> bool:
+    """The rival opened a war on the organisation this month (from the conflict sub-state: a
+    rival's war opens in its December council without a report line)."""
+    return any(
+        w.attacker == rival_id and w.defender == PLAYER_ORG_ID and w.opened_turn == state.turn
+        for w in state.sub(Conflict).wars
+    )
 
 
 def ending_for(
@@ -114,6 +126,8 @@ def ending_for(
         rival = state.sub(Rivals).rival(story.party_id)
         if rival is None or not rival.active:
             return "rival_collapsed"
+        if _went_to_war(state, story.party_id):
+            return "rival_war"
         last = notes.last_rise(story.party_id)
         since = story.started_turn - 1 if last is None else last
         if turn - since >= data.balance.events.rival_peak_months:

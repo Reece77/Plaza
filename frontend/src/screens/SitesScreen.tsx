@@ -18,6 +18,7 @@ import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
+import { ImportStockCard } from '../components/ImportsPanel';
 import { ExplainButton, SiteExplainDrawer } from '../components/SupplyExplain';
 import { LoadError, Loading } from '../core/components/ScreenState';
 import { formatMoney } from '../core/lib/format';
@@ -462,6 +463,9 @@ export function SitesScreen() {
           </Card>
         </Stack>
       </Group>
+      <Card withBorder mt="md">
+        <ImportStockCard slug={slug} />
+      </Card>
     </>
   );
 }

@@ -24,6 +24,7 @@ from plaza.db.conflict_io import load_conflict, write_conflict
 from plaza.db.council_io import load_council, write_council
 from plaza.db.events_io import load_events, write_events
 from plaza.db.heat_io import load_heat, write_heat
+from plaza.db.imports_io import load_imports, write_imports
 from plaza.db.logistics_io import load_logistics, write_logistics
 from plaza.db.members_io import load_members, write_members
 from plaza.db.models import (
@@ -48,6 +49,7 @@ from plaza.sim.conflict_state import Conflict
 from plaza.sim.council_state import Council
 from plaza.sim.events_state import EventNotes
 from plaza.sim.heat_state import Heat
+from plaza.sim.imports_state import Imports
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.quality_state import MarketQuality
@@ -123,6 +125,7 @@ def write_people(session: Session, state: CoreState) -> None:
     write_rivals(session, state.sub(Rivals))  # PL-M7a: changed rows only
     write_events(session, state.sub(EventsState), state.sub(EventNotes))  # PL-M8
     write_conflict(session, state.sub(Conflict))  # PL-M7b: changed rows only
+    write_imports(session, state.sub(Imports))  # PL-M7c: changed rows only
     write_quality(session, state.sub(MarketQuality))  # PL-M7d: changed rows only
 
 
@@ -188,6 +191,7 @@ def load_state(session: Session) -> CoreState:
     state = state.with_sub(load_agency(session)).with_sub(load_enforcement(session))  # PL-M5b
     state = state.with_sub(load_rivals(session))  # PL-M7a
     state = state.with_sub(load_conflict(session))  # PL-M7b
+    state = state.with_sub(load_imports(session))  # PL-M7c
     state = state.with_sub(load_quality(session))  # PL-M7d
     events, notes = load_events(session)  # PL-M8
     return state.with_sub(events).with_sub(notes)

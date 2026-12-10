@@ -16,7 +16,7 @@ test('supply: the chain, a site, Continue, Explain and a sell cap', async ({ pag
   // The Supply chain: products, families and inputs, linked by requires and accepts.
   await page.keyboard.press('6');
   await expect(page.getByRole('heading', { name: 'Supply chain' })).toBeVisible();
-  await expect(page.getByTestId('chain-node')).toHaveCount(17);
+  await expect(page.getByTestId('chain-node')).toHaveCount(22); // PL-M7c: heroin, its family and plant input; cocaine and its import node
   await page.locator('[data-testid="chain-node"][data-key="ephedrine"]').click();
   await expect(page.getByTestId('chain-node-name')).toHaveText('Ephedrine');
   await expect(page.getByTestId('chain-control-list')).toContainText('Table I');
@@ -69,7 +69,7 @@ test('supply: the chain, a site, Continue, Explain and a sell cap', async ({ pag
   // The Markets screen: cannabis sold; its margin explained; a sell cap set.
   await page.keyboard.press('8');
   await expect(page.getByRole('heading', { name: 'Markets' })).toBeVisible();
-  await expect(page.getByTestId('market-row')).toHaveCount(3);
+  await expect(page.getByTestId('market-row')).toHaveCount(5); // PL-M7c: heroin and cocaine join
   await expect(page.getByTestId('market-history-row')).toHaveCount(2); // a row a month
   await page.getByTestId('explain-margin-cannabis').click();
   await expect(page.getByTestId('supply-explain-margin')).toBeVisible();

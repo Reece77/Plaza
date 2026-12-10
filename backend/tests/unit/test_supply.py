@@ -470,7 +470,13 @@ def test_views_carry_no_reliability(data: GameData) -> None:
     sites = sites_view(state, data)
     assert sites.home_plaza_id == HOME and [s.id for s in sites.sites] == [1]
     (market,) = markets_view(state, data)
-    assert [p.product for p in market.products] == ["cannabis", "methamphetamine", "fentanyl"]
+    assert [p.product for p in market.products] == [
+        "cannabis",
+        "methamphetamine",
+        "fentanyl",
+        "heroin",
+        "cocaine",
+    ]  # PL-M7c: heroin and cocaine join
 
 
 def test_production_and_sales_are_seeded(data: GameData) -> None:

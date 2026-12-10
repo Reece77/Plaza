@@ -22,10 +22,14 @@ from simcore.state import CoreState
 from plaza.sim.council import name_of, plaza_name
 from plaza.sim.data_models import GameData
 from plaza.sim.events_catalog import (
+    ACCEPT_TRUCE,
+    CALM_WAR,
     CASH,
     CATALOG,
     CONFIDENCE,
     CONTROL,
+    DECLINE_TRUCE,
+    ESCALATE_WAR,
     HEAT,
     LOYALTY,
     MEMBER_LEAVES,
@@ -97,6 +101,14 @@ def effect_line(state: CoreState, data: GameData, event: GameEvent, effect: Effe
         return f"{_direction(value, 'Improves', 'Worsens')} relations with {who}"
     if t == MEMBER_LEAVES:
         return f"{who} leaves the organisation"
+    if t == ACCEPT_TRUCE:  # PL-M8b: PL-M7b's war actions
+        return "Accepts the truce"
+    if t == DECLINE_TRUCE:
+        return "Declines the truce"
+    if t == ESCALATE_WAR:
+        return "Raises the war's intensity a step"
+    if t == CALM_WAR:
+        return "Keeps the war at pressure, with no extra spending"
     if t == FOLLOW_UP:
         return "More follows next month"
     return t

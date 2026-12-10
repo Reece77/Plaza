@@ -49,3 +49,34 @@ products:
     requires: [bulk_solvents, controlled_reagents]  # [A]
     ref_price_cents: 400000  # [A] a lot's price at the standard tier
     quality_preference_bp: { us_southwest: 4000 }  # [A]
+  # PL-M7c (Reece, 2026-12-08): heroin is produced on the v1 map, the producing region's second
+  # plant-based line; cocaine is v1's first imported product, bought wholesale from producers
+  # off the map (dossier section 6, brief Appendix A). Every number is [A].
+  - id: 4
+    key: heroin
+    name: Heroin
+    kind: plant_based  # [A] spec 6.1 as amended 2026-12-08
+    unlock_ym: [2006, 1]  # [A] traded from the first month
+    role: The producing region's second plant-based line; its market erodes as fentanyl spreads from 2013.
+    margin_band: high  # [A]
+    bulk: 1  # [A]
+    heat: 4  # [A]
+    opioid: true  # [A] PL-M7d: heavy cuts raise the market harm index from 2013
+    requires: [bulk_solvents, controlled_reagents]  # [A] categories only (brief question 3)
+    ref_price_cents: 300000  # [A] a lot's price at the standard tier
+    quality_preference_bp: { us_southwest: 6000 }  # [A]
+    site_kinds: [small_lab, industrial_lab]  # [A] brief question 4: never a field
+    zones: [producing_region]  # [A] brief question 4: held plazas of the producing region only
+  - id: 5
+    key: cocaine
+    name: Cocaine
+    kind: plant_based  # [A] brief question 2
+    supply: imported  # [A] bought from generated producers off the map; no site, no supply graph
+    unlock_ym: [2006, 1]  # [A] traded from the first month; the largest US market in 2006 (dossier 1)
+    role: The first imported product, bought wholesale from producers off the map; the largest market in 2006, shrinking after.
+    margin_band: high  # [A]
+    bulk: 1  # [A]
+    heat: 3  # [A]
+    requires: []  # [A] nothing on the map
+    ref_price_cents: 250000  # [A] a lot's price at the standard tier
+    quality_preference_bp: { us_southwest: 7000 }  # [A]

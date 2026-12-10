@@ -45,6 +45,7 @@ OWN_ROWS: Final[Mapping[str, int]] = MappingProxyType(
         "seat_act": 38,  # (seat_index, entity_id, slot): a seat holder's month (PL-M2; Reece)
         "theft": 39,  # (entity_id,): theft of dirty cash held in quantity (PL-M4; Reece)
         "financier": 40,  # (financier_id,): generated financiers at New game (PL-M4; Reece)
+        "producer": 41,  # (producer_id,): a producer at New game, then its monthly offer (PL-M7c)
     }
 )
 

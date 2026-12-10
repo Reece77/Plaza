@@ -26,6 +26,7 @@ from plaza.sim.errors import (
     UnknownDifficultyError,
     UnknownScenarioError,
 )
+from plaza.sim.imports import start_imports
 from plaza.sim.logistics import start_logistics
 from plaza.sim.members import starting_members
 from plaza.sim.recruitment import start_recruitment
@@ -109,6 +110,8 @@ def new_game(
     state = state.with_sub(start_council(state, data))  # PL-M6: the 20% rule and the mandate
     # PL-M7a: the five rivals, after every other draw (org_gen, keyed by org index)
     state, rival_entries = ensure_rivals(state, rng_factory(meta.master_seed), data)
+    # PL-M7c: the producers and their first offers (stream `producer`, keyed by producer)
+    state = state.with_sub(start_imports(rng_factory(meta.master_seed), data, meta.start_turn))
     stake = LedgerEntry.transfer(
         turn=meta.start_turn,
         entity_id=PLAYER_ORG_ID,

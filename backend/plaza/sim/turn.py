@@ -31,6 +31,7 @@ from plaza.sim.errors import GameOverError
 from plaza.sim.events_month import answers_phase, events_phase
 from plaza.sim.fronts import BooksKpis
 from plaza.sim.heat import BAND_HEAT, HeatKpis, heat_informant_drift, heat_month, mark_sitdowns
+from plaza.sim.imports import imports_month
 from plaza.sim.informants import informants_month
 from plaza.sim.interfaces import CashKpis, CoordinationKpi, MembersKpi, PayrollKpi
 from plaza.sim.logistics import CashAwayKpi, LogisticsKpis, logistics_month
@@ -104,6 +105,16 @@ def production(ctx: TurnContext) -> TurnContext:
     data = ctx.data
     assert isinstance(data, GameData)
     out = production_month(ctx.state, ctx.rng, data, org_view(ctx.state))
+    return ctx.with_state(out.state).post(*out.entries).log(*out.log)
+
+
+def imports(ctx: TurnContext) -> TurnContext:
+    """4b. Imports (PL-M7c; `plaza.sim.imports`): tolls for this month's purchases; imports
+    due arrive at their port or crossing (or resolve) and their price is owed; producers are
+    paid or not; each producer draws next month's offer (stream `producer`)."""
+    data = ctx.data
+    assert isinstance(data, GameData)
+    out = imports_month(ctx.state, ctx.rng, data, ctx.balances)
     return ctx.with_state(out.state).post(*out.entries).log(*out.log)
 
 
@@ -240,6 +251,7 @@ EXTRA_PHASES: Final[tuple[tuple[str, str, Phase, tuple[str, ...]], ...]] = (
     ("world", "territory", territory, ("people",)),  # PL-M3a (Reece's decision 5)
     ("decisions", "answers", answers, ("world_and_policy_shocks",)),  # PL-M8
     ("progress", "conflict", conflict, ("rivals",)),  # PL-M7b
+    ("progress", "imports", imports, ("conflict",)),  # PL-M7c: bills before inputs
     ("costs", "market_quality", market_quality_phase, ("markets_and_sales",)),  # PL-M7d
     ("decisions", "harm_levels", harm_levels_phase, ("answers",)),  # PL-M7d
 )

@@ -12,9 +12,15 @@ agencies:
     fictional: true  # [A] PL-0006 section 6
     budget_index: 100  # [A] January 2006 = 100; dated shocks move it from PL-M5
     priorities:
-      - { product: cannabis, weight_bp: 5500 }  # [A] share of attention in 2006, tune at PL-M5
-      - { product: methamphetamine, weight_bp: 4500 }  # [A] tune at PL-M5
-      - { product: fentanyl, weight_bp: 0 }  # [A] none before the fentanyl era (dossier 3)
+      # PL-M7c (Reece, 2026-12-09): a priority is an independent level per product, 0-10,000
+      # bp, not a share of a whole. It adds to target score and seizure odds as PL-M5b's
+      # shares did. Cannabis and methamphetamine keep PL-M5b's values; no product sits at
+      # zero (a zero level would make it the safest line to run).
+      - { product: cannabis, level_bp: 5500 }  # [A] PL-M5b's value, unchanged
+      - { product: methamphetamine, level_bp: 4500 }  # [A] PL-M5b's value, unchanged
+      - { product: fentanyl, level_bp: 0 }  # [A] as PL-M5b: fentanyl unlocks in 2013-01, when the synthetics era raises it
+      - { product: heroin, level_bp: 2500 }  # [D] cocaine's level x 31/58 (RAND 2006 spend, dossier 6.1), rounded down to 500
+      - { product: cocaine, level_bp: 5000 }  # [D] the largest market in 2006 (dossier 6.1) and a long-standing enforcement focus [A]; between cannabis and methamphetamine
     # PL-M5b (Reece, question 2): four capability levels 0-5 that rise with budget. A level
     # is a name and a number; nothing says how the agency works. weight_bp: the share of the
     # year's research points the capability takes (they sum to 10,000).
@@ -36,6 +42,7 @@ agencies:
       - { shock: mx_extraditions_2007, era: extradition }  # [A] the extradition era
       - { shock: merida_announced_2007, pressure_bp: 1000 }  # [A]
       - { shock: merida_signed_2008, budget_bp: 1500, points: { surveillance: 100, interdiction: 100 } }  # [A]
-      - { shock: us_synthetic_opioids_2013, shifts: [{ from: cannabis, to: fentanyl, weight_bp: 2500 }] }  # [A] the synthetics era
-      - { shock: us_cannabis_votes_2014, shifts: [{ from: cannabis, to: methamphetamine, weight_bp: 500 }] }  # [A]
-      - { shock: us_cannabis_votes_2016, shifts: [{ from: cannabis, to: methamphetamine, weight_bp: 500 }] }  # [A]
+      - { shock: us_synthetic_opioids_2013, levels: [{ product: fentanyl, by_bp: 2500 }, { product: cannabis, by_bp: -2500 }, { product: cocaine, by_bp: -500 }] }  # [A] the synthetics era: fentanyl to 2,500; cannabis as PL-M5b's shift; cocaine eases
+      - { shock: us_cannabis_votes_2014, levels: [{ product: cannabis, by_bp: -500 }, { product: methamphetamine, by_bp: 500 }] }  # [A]
+      - { shock: us_cannabis_votes_2016, levels: [{ product: cannabis, by_bp: -500 }, { product: methamphetamine, by_bp: 500 }] }  # [A]
+      - { shock: us_heroin_deaths_2010, levels: [{ product: heroin, by_bp: 1000 }] }  # [A] PL-M7c: heroin to 3,500 (dossier 6.5)

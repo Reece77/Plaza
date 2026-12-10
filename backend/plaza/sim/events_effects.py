@@ -17,6 +17,10 @@ its target parsed; every change goes through one checked door:
   dirty cash the month holds), gains to `D4300_event_income`;
 - `member_leaves` (person): PL-M5b's expel, so an informant may be revealed on the way out
   (its own stream, `informant`, keyed by the member). Never the player.
+- PL-M8b's war effects (organisation; the war is the event's `area`, `war:<id>`), each one of
+  PL-M7b's own actions: `accept_truce` and `decline_truce` (`answer_truce`), `escalate_war`
+  (`set_war_intensity` one step up) and `calm_war` (`set_war_intensity` to pressure, then
+  `set_war_spending` to 0). If the war has ended or the offer has lapsed, nothing changes.
 
 Every value is in its effect's units (`plaza.sim.events_data`); heat, press, control and
 loyalty in basis points, money in cents.
@@ -40,14 +44,30 @@ from simcore.org.models import OrgState
 from simcore.state import CoreState
 
 from plaza.sim.books import DIRTY, DIRTY_CASH
+from plaza.sim.conflict_actions import (
+    AnswerTruce,
+    ConflictAction,
+    Handler,
+    SetWarIntensity,
+    SetWarSpending,
+    answer_truce,
+    set_war_intensity,
+    set_war_spending,
+)
+from plaza.sim.conflict_state import Conflict
 from plaza.sim.council import clamp_confidence
 from plaza.sim.council_state import Council
 from plaza.sim.data_models import GameData
 from plaza.sim.effects import PLAZA_CONTROL, PLAZA_LOYALTY, heat_effect, heat_effects
+from plaza.sim.errors import ConflictRuleError, WarNotFoundError
 from plaza.sim.events_catalog import (
+    ACCEPT_TRUCE,
+    CALM_WAR,
     CASH,
     CONFIDENCE,
     CONTROL,
+    DECLINE_TRUCE,
+    ESCALATE_WAR,
     HEAT,
     LOYALTY,
     MEMBER_LEAVES,
@@ -58,6 +78,7 @@ from plaza.sim.events_catalog import (
 )
 from plaza.sim.fronts import entry
 from plaza.sim.heat_state import EVENTS_SOURCE, PRESS_ID, Heat
+from plaza.sim.rivals_data import INTENSITIES
 from plaza.sim.rivals_state import Rivals
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.structure import org_view, player_person, staff
@@ -107,6 +128,8 @@ class EventEffects:
         h.register(RELATION, self.relation)
         h.register(CASH, self.cash)
         h.register(MEMBER_LEAVES, self.member_leaves)
+        for name in (ACCEPT_TRUCE, DECLINE_TRUCE, ESCALATE_WAR, CALM_WAR):
+            h.register(name, self.war)
         return h
 
     # --- the handlers -------------------------------------------------------------------------
@@ -200,3 +223,36 @@ class EventEffects:
             return Applied(s)
         state, entries, logs = expel(s, Expel(ids[0]), self.data, self.rng, self.dirty_cash)
         return Applied(state, tuple(entries), tuple(logs))
+
+    def war(
+        self, s: CoreState, e: GameEvent, f: EventEffect, kind: str, ids: tuple[int, ...], v: float
+    ) -> Out:
+        """PL-M8b: one of PL-M7b's war actions on the event's war (no draw: seq 0 is unused)."""
+        area = e.area or ""
+        raw = area.partition(":")[2]
+        if not area.startswith("war:") or not raw.isdigit():
+            return Applied(s)
+        war = s.sub(Conflict).war(int(raw))
+        side = None if war is None else war.side_of(PLAYER_ORG_ID)
+        if war is None or side is None or not war.active:
+            return Applied(s)
+        steps: list[tuple[ConflictAction, Handler]] = []
+        if f.type in (ACCEPT_TRUCE, DECLINE_TRUCE):
+            steps.append((AnswerTruce(war.id, f.type == ACCEPT_TRUCE), answer_truce))
+        elif f.type == ESCALATE_WAR:
+            level = INTENSITIES.index(war.intensity(side))
+            if level + 1 < len(INTENSITIES):
+                steps.append((SetWarIntensity(war.id, INTENSITIES[level + 1]), set_war_intensity))
+        else:  # calm_war
+            if war.intensity(side) != INTENSITIES[0]:
+                steps.append((SetWarIntensity(war.id, INTENSITIES[0]), set_war_intensity))
+            if war.spending(side):
+                steps.append((SetWarSpending(war.id, 0), set_war_spending))
+        logs: list[LogItem] = []
+        for action, handler in steps:
+            try:
+                s, items = handler(s, action, self.data, self.rng, 0)
+            except (ConflictRuleError, WarNotFoundError):  # the offer lapsed or the war ended
+                break
+            logs += items
+        return Applied(s, (), tuple(logs))

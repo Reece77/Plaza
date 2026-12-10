@@ -7,6 +7,7 @@ import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
+import { ImportShipmentsCard } from '../components/ImportsPanel';
 import { LoadError, Loading } from '../core/components/ScreenState';
 import { formatMoney } from '../core/lib/format';
 import {
@@ -260,6 +261,9 @@ export function ShipmentsScreen() {
             Last month&apos;s flow
           </Text>
           <Flow rows={data.flow} />
+        </Card>
+        <Card withBorder>
+          <ImportShipmentsCard slug={slug} />
         </Card>
       </Stack>
     </>

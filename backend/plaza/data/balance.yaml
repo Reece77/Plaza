@@ -661,6 +661,7 @@ rivals:
   enabled: true # false only for the equivalence test and focused tests: no rival is generated
   generation:
     sizes: [large, medium, medium, small, small] # one rival each, by org index (question 2)
+    mixes: [importer, highland, wholesale, highland_small, wholesale_small] # PL-M7c: each rival's product mix by org index (rivals.yaml mixes; question 11)
     first_id: 100 # rival organisation ids are 100-104 (the player is 1, unaligned 0)
     home_min_distance: 2 # a rival's home lies at least two edges from the start plaza
     start_control_bp: 6500 # control in each held plaza at New game
@@ -670,7 +671,7 @@ rivals:
     default_security: 8.0 # mean security skill (1-20) of a role the size template leaves out
   flows: # a rival's month (question 4)
     output_noise_sd_bp: 1000 # sd of each product's output, 10% of capacity
-    cost_bp: { cannabis: 4000, methamphetamine: 3500, fentanyl: 3000 } # supply and haul per lot, of the reference price
+    cost_bp: { cannabis: 4000, methamphetamine: 3500, fentanyl: 3000, heroin: 3500, cocaine: 5500 } # supply and haul per lot, of the reference price; PL-M7c: cocaine's is its wholesale price, bought off the map (A)
     quality_bp: 5000 # its lots sell at mid quality
     pay_cents: 60000 # $600 a member a month, about the player's member rate
     toll_value_bp: 5000 # half its cargo's value passes tolled plazas
@@ -779,6 +780,13 @@ events: # the event director, its caps and the text kinds (PL-M8; spec 16; TST f
     poaching_offer: { strength: 0.45 } # a rival poached members this month
     rival_tip_off: { strength: 0.6 } # a rival informed on the organisation this month
     rival_rise: { strength: 0.3 } # a rival's size band rose, or it took a plaza, this month
+    war_opened: { strength: 0.6 } # PL-M8b: a rival's war opened on a plaza the organisation claims (on a held plaza it is the critical war_on_held_plaza)
+    war_plaza_won: { strength: 0.5 } # the organisation took a plaza in one of its wars this month
+    war_plaza_lost: { strength: 0.6 } # a rival took one of the organisation's plazas in a war this month
+    truce_offered: { strength: 0.6 } # a rival offered the organisation a truce this month
+    war_exhaustion: { at_least: 2000, strength: 0.6 } # the organisation's side fell under PL-M7b's exhaustion line this month, or its losses passed 20% (bp) of the members it began the war with
+    alliance_formed: { strength: 0.25 } # an alliance of the organisation's began this month
+    alliance_betrayed: { strength: 0.6 } # an ally broke its alliance with the organisation this month
     quiet_month: { strength: 0.2 } # nothing else holds
   caps: # largest effect per choice by severity [minor, major, critical]
     morale: [3, 8, 15] # morale points
@@ -794,6 +802,7 @@ events: # the event director, its caps and the text kinds (PL-M8; spec 16; TST f
     year_end_month: 1 # the year-end report lands in January, for the year just ended
     minutes_month: 1 # council minutes after the December meeting land in January
     confidence_bands: [40, 65] # confidence points (0-100): below 40 the texts call the council's mood low, from 65 high
+    war_loss_bands: [1000, 2500] # PL-M8b: the organisation's members lost in a war, bp of those it began with: none, under 10% light, under 25% heavy, else severe (field reports)
 
 conflict: # wars, truces and alliances (PL-M7b; ADR PL-0010; brief questions 12-16); every number a balance-tuned fiction and a placeholder until PL-M10 (A)
   enabled: true # false: no war opens (equivalence checks, tests)
@@ -849,6 +858,26 @@ conflict: # wars, truces and alliances (PL-M7b; ADR PL-0010; brief questions 12-
     ally_need: 0.5 # need to ally against a shared enemy
     losing_share_bp: 4000 # under 40% of the strength in a war it escalates
     short_cash_months: 3 # under 3 months of cash it de-escalates
+imports: # an imported product bought from off-map producers (PL-M7c; brief questions 5-7); every number a balance-tuned fiction (ADR PL-0008) and a placeholder until PL-M10 (A)
+  enabled: true
+  product: cocaine # the imported product the producers sell
+  price_ref_bp: 2000 # a lot's price at factor 1, in bp of the product's reference price ($500 a lot at $2,500)
+  producers:
+    count: 3 # producers drawn at the turn before the first month (brief question 5)
+    regions: [Colombia, Peru, Bolivia] # [S] coca cultivation is concentrated in the three (dossier 6.2); one each, by producer id
+    reliability_bp: [7000, 9800] # hidden: the chance a month brings an offer (70-98%)
+    price_bp: [8500, 12500] # hidden: the producer's base price factor (0.85-1.25)
+    name_first: [Andes, Cordillera, Altiplano, Valle Alto, Selva Norte, Ribera, Monteverde, Piedemonte] # fictional name parts (PL-0008 rule 3)
+    name_second: [Trading, Partners, Group, Associates, Holdings, Brothers] # fictional
+  offers:
+    lots: [10, 40] # lots an offer holds (uniform)
+    quality_bp: [4000, 8000] # the offered lots' quality (uniform)
+    price_noise_bp: [9500, 10500] # the month's price against the producer's factor (uniform)
+  payment:
+    due_months: 1 # arrived lots are paid for this many months after they arrive
+    late_price_bp: 500 # each late month adds this to the producer's price factor
+    late_decay_bp: 1000 # the late step loses 10% a month it is not added to
+    refuse_late_months: 3 # this many late months in a row and the producer refuses until paid
 # PL-M7d: cut levels, brand reputation and the market harm index (spec 6.2, 6.3, 14). A cut is a
 # number with outcomes: extra lots sold from the lots delivered, quality taken off the lots sold
 # (ADR PL-0008: no mixture, ratio or method is meant or shown). Reputation and harm are 0-10,000,

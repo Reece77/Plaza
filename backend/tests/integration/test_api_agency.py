@@ -53,7 +53,7 @@ def test_the_agency_and_cases_through_the_api(save_dir: Path, data: GameData) ->
     agency = client.get(f"/api/saves/{SLUG}/agency").json()
     assert agency["budget"] in {"lean", "steady", "growing", "lavish"}
     assert agency["pressure"] in {"low", "moderate", "high", "intense"}
-    assert all(p["pct"] % 5 == 0 for p in agency["priorities"])
+    assert all(p["level"] % 5 == 0 and 0 <= p["level"] <= 100 for p in agency["priorities"])
     assert {c["key"] for c in agency["capabilities"]} >= {"surveillance", "interdiction"}
     assert agency["death_note"]
     for w in agency["warnings"]:

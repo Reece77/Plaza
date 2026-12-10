@@ -79,6 +79,8 @@ Attributes 1–20 (shown as ranges until revealed), in groups:
 
 Personality and interests come from TST's data as is. **Informant risk** is hidden (TST ADR-0023): it never reaches the API or a prompt until an event reveals it.
 
+*Amended 2026-11-30 (Reece, at PL-M1a's brief):* `stamina` and `judgement of talent` are added because `simcore.people` reads them (keys `stamina` and `judgment_of_talent`); judgement of talent is the eye for recruits a sponsor and a recruiter use in PL-M1b, kept apart from general judgement. Areas of familiarity are the plazas. The leader is a full member: the background adds to the matching skills, and the age (28–45) is chosen at New game.
+
 ### 5.2 Roles and ranks
 
 Roles: lieutenant (plaza holder), cell leader, producer, courier and driver, distributor, accountant, fixer, enforcer, lookout, recruiter. Ranks: associate → member → cell leader → lieutenant → council. Promotion raises pay expectations and exposure.
@@ -110,6 +112,8 @@ Regional pools with a **sponsor** who vouches for the recruit; a sponsor's reput
 | Fentanyl | emerging synthetic | arrives in the late 2010s; high margin, extreme heat |
 
 Each product has margin, bulk, a heat profile and demand by market. Cocaine and heroin enter with v2 corridors.
+
+*Amended 2026-12-08 (Reece):* v1 adds two products in PL-M7c. **Heroin** is produced in the v1 map (the producing region's plant-based line), with demand from the dossier and a market that the fentanyl era erodes from 2013. **Cocaine** is v1's first **imported product**: bought wholesale from generated producers off the map, delivered to a port or crossing plaza, then moved and sold like any other product; it was the largest US market in 2006. v2's corridors later give imported products their own producing regions.
 
 ### 6.2 Markets
 

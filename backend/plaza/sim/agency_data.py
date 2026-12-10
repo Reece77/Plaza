@@ -158,7 +158,7 @@ class SeizureOdds(_Strict):
     risk_max_bp: int = Field(ge=0)  # the risk factor's cap
     heat_factor_bp: tuple[int, ...] = Field(min_length=HEAT_BANDS, max_length=HEAT_BANDS)
     interdiction_step_bp: int = Field(ge=0)  # factor added per interdiction level above 1
-    priority_floor_bp: int = Field(ge=0)  # the priority factor is this plus the product's share
+    priority_floor_bp: int = Field(ge=0)  # the priority factor is this plus the product's level
     cap_bp: int = Field(ge=0, le=BP)  # seized plus partly seized never above this
 
 

@@ -37,11 +37,19 @@ class SeizureFactors:
 
 
 def seizure_factors(
-    state: CoreState, data: GameData, route_id: int, risk_bp: int, product: str | None
+    state: CoreState,
+    data: GameData,
+    route_id: int,
+    risk_bp: int,
+    product: str | None,
+    heat_bp: int | None = None,
 ) -> SeizureFactors:
+    """`heat_bp` (PL-M7c): an import lane has no heat record and no route case; it reads the
+    heat given (the organisation's) and is never interdicted."""
     terms = data.balance.agency.seizure
     risk = min(terms.risk_max_bp, max(terms.risk_min_bp, risk_bp * BP // terms.ref_risk_bp))
-    band = bisect_right(data.balance.heat.bands, state.sub(Heat).value("route", route_id))
+    heat = state.sub(Heat).value("route", route_id) if heat_bp is None else heat_bp
+    band = bisect_right(data.balance.heat.bands, heat)
     ag = state.sub(AgencyState)
     level = ag.level("interdiction")
     priority = BP if product is None else terms.priority_floor_bp + ag.priority(product)
@@ -50,19 +58,25 @@ def seizure_factors(
         heat=terms.heat_factor_bp[band],
         interdiction=BP + terms.interdiction_step_bp * max(0, level - 1),
         priority=priority,
-        interdicted=state.sub(Enforcement).interdicted_route(route_id, state.turn),
+        interdicted=heat_bp is None
+        and state.sub(Enforcement).interdicted_route(route_id, state.turn),
     )
 
 
 def seizure_rates(
-    state: CoreState, data: GameData, route_id: int, risk_bp: int, product: str | None
+    state: CoreState,
+    data: GameData,
+    route_id: int,
+    risk_bp: int,
+    product: str | None,
+    heat_bp: int | None = None,
 ) -> tuple[int, int]:
     """(seized_bp, partly_seized_bp) for a shipment on the route this month."""
     flat = data.balance.logistics.outcomes
     if not data.balance.agency.enabled:
         return flat.seizure_bp, flat.partial_bp
     terms = data.balance.agency
-    f = seizure_factors(state, data, route_id, risk_bp, product)
+    f = seizure_factors(state, data, route_id, risk_bp, product, heat_bp)
     factor = f.total()
     seized = flat.seizure_bp * factor // BP
     if f.interdicted:

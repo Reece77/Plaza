@@ -35,6 +35,7 @@ from plaza.sim.conflict_data import ConflictBalance
 from plaza.sim.council_data import CouncilBalance
 from plaza.sim.events_data import EventsBalance, EventsFile, TextsFile
 from plaza.sim.heat_data import HeatBalance
+from plaza.sim.imports_data import ImportsBalance
 from plaza.sim.logistics_data import LogisticsBalance
 from plaza.sim.org_data import (
     AuthorityBalance,
@@ -62,6 +63,7 @@ from plaza.sim.supply_data import (
     ProcessFamilies,
     ReagentCategories,
     SupplyBalance,
+    product_site_kinds,
 )
 from plaza.sim.territory_data import TerritoryBalance
 from plaza.sim.world_data import (
@@ -307,6 +309,7 @@ class Balance(_Strict):
     rivals: RivalsBalance  # PL-M7a: rival organisations at lower fidelity
     events: EventsBalance  # PL-M8: the event director, its caps and the text kinds
     conflict: ConflictBalance  # PL-M7b: wars, truces and alliances (ADR PL-0010)
+    imports: ImportsBalance  # PL-M7c: producers, offers, lanes and payment
     market_quality: QualityBalance  # PL-M7d: cut levels, brand reputation, market harm
 
 
@@ -704,6 +707,7 @@ def check_consistency(data: GameData) -> None:
     problems += _heat_problems(data)  # PL-M5a
     problems += _agency_problems(data)  # PL-M5b
     problems += _rivals_problems(data)  # PL-M7a
+    problems += _imports_problems(data)  # PL-M7c
     problems += _quality_problems(data)  # PL-M7d
     if sorted(bal.reveal.strength) != sorted(REVEAL_ACTIONS):  # also checked by sim-core
         problems.append("reveal.strength must define every knowledge action")
@@ -814,9 +818,18 @@ def _supply_problems(data: GameData) -> list[str]:
             for k in product.quality_preference_bp
             if k not in markets
         ]
+        if product.imported:  # PL-M7c: bought from off-map producers; no family, no site
+            if data.process_families.of_product(product.key):
+                problems.append(f"product {product.key}: an imported product has no family")
+            continue
         if not data.process_families.of_product(product.key):
             problems.append(f"product {product.key}: no process family")
-        if not any(product.kind in k.products for k in sb.site_kinds.values()):
+        problems += [
+            f"product {product.key}: unknown site kind {k!r}"
+            for k in product.site_kinds
+            if k not in sb.site_kinds
+        ]
+        if not product_site_kinds(product, sb.site_kinds):
             problems.append(f"product {product.key}: no site kind can make it")
     for family in data.process_families.families:
         made = products.get(family.product)
@@ -1019,6 +1032,26 @@ def _agency_problems(data: GameData) -> list[str]:
 RIVALS_ACCOUNTS: Final = ("D4200_tolls_received",)  # PL-M7a
 
 
+def _imports_problems(data: GameData) -> list[str]:
+    """PL-M7c's checks across sections: the imported product exists and is imported; each
+    lane delivers only to known port or crossing plazas."""
+    problems: list[str] = []
+    ib = data.balance.imports
+    product = data.products.product(ib.product)
+    if product is None or not product.imported:
+        problems.append(f"imports.product {ib.product!r} must be an imported product")
+    for lane in data.routes.import_lanes:
+        for key in lane.plazas:
+            plaza = data.plazas.plaza(key)
+            if plaza is None:
+                problems.append(f"import lane {lane.key}: unknown plaza {key!r}")
+            elif plaza.kind not in ("port", "crossing"):
+                problems.append(f"import lane {lane.key}: {key} is not a port or crossing")
+    if ib.enabled and not data.routes.import_lanes:
+        problems.append("imports are enabled but routes.yaml lists no import lane")
+    return problems
+
+
 def _rivals_problems(data: GameData) -> list[str]:
     """PL-M7a's checks across sections: sizes, roles, products, difficulties, the violence
     series and the tolls account all exist, and the map has room for every rival's home."""
@@ -1045,6 +1078,20 @@ def _rivals_problems(data: GameData) -> list[str]:
         ]
         if size.plazas > len(data.plazas.plazas):
             problems.append(f"rivals.sizes.{size.key}: more plazas than the map holds")
+    mixes = {m.key for m in defs.mixes}  # PL-M7c
+    problems += [
+        f"rivals.generation.mixes: unknown mix {k!r}"
+        for k in bal.generation.mixes
+        if k not in mixes
+    ]
+    if len(bal.generation.mixes) > len(bal.generation.sizes):
+        problems.append("rivals.generation.mixes: more mixes than generated rivals")
+    problems += [
+        f"rivals.mixes.{m.key}: unknown product {k!r}"
+        for m in defs.mixes
+        for k in m.capacity
+        if k not in products
+    ]
     problems += [
         f"rivals.flows.cost_bp: unknown product {k!r}"
         for k in bal.flows.cost_bp

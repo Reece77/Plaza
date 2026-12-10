@@ -28,6 +28,7 @@ from plaza.sim.data_models import GameData
 from plaza.sim.events_actions import AnswerEvent
 from plaza.sim.events_describe import choice_lines
 from plaza.sim.heat_views import heat_screen
+from plaza.sim.imports_views import imports_view
 from plaza.sim.logistics import CASH_AWAY
 from plaza.sim.logistics_views import routes_view, shipments_view
 from plaza.sim.member_views import morale_band
@@ -327,6 +328,30 @@ def _logistics(state: CoreState, balances: Any) -> None:
         if res.resolved_turn == state.turn - 1:
             typer.echo(f"Shipment {res.id} on {res.route_name}: {res.outcome.replace('_', ' ')}")
     _inspect_rivals(state, data)  # PL-M7a
+    _inspect_imports(state, data)  # PL-M7c
+
+
+def _inspect_imports(state: CoreState, data: GameData) -> None:
+    """Producers' records and offers, imports in transit and import stock (PL-M7c)."""
+    v = imports_view(state, data)
+    if not v.enabled:
+        return
+    for p in v.producers:
+        offer = (
+            f"offers {p.offer.lots} lots at {format_money(p.offer.price_cents)}"
+            if p.offer
+            else "no offer"
+        )
+        word = "refuses" if p.refuses else offer
+        typer.echo(
+            f"Producer {p.id}: {p.name} ({p.region}); bought {p.lots_bought}, delivered"
+            f" {p.lots_delivered}; late {p.months_late} months; owed"
+            f" {format_money(p.owed_cents)}; {word}"
+        )
+    lots = sum(c.lots for c in v.in_transit)
+    typer.echo(f"Imports in transit: {len(v.in_transit)} ({lots} lots)")
+    for s in v.stock:
+        typer.echo(f"Import stock at {s.plaza}: {s.lots} lots of {v.product_name}")
 
 
 def _inspect_rivals(state: CoreState, data: GameData) -> None:

@@ -1,4 +1,4 @@
-"""The cut-and-quality mapper (PL-M7d, schema v15): Plaza's `MarketQuality` sub-state <-> its
+"""The cut-and-quality mapper (PL-M7d, schema v16): Plaza's `MarketQuality` sub-state <-> its
 tables.
 
 Each brand, sale month and harm record is one row holding sim-core's canonical encoding of the

@@ -120,7 +120,7 @@ def ensure_agency(state: CoreState, data: GameData) -> CoreState:
         agency_id=a.id,
         budget_c=a.budget_index * HUNDREDTHS,
         budget_prev_c=a.budget_index * HUNDREDTHS,
-        priorities=tuple((p.product, p.weight_bp) for p in a.priorities),
+        priorities=tuple((p.product, p.level_bp) for p in a.priorities),
         capabilities=caps,
         started=True,
     )
@@ -151,10 +151,8 @@ def apply_shocks(state: CoreState, data: GameData) -> tuple[CoreState, list[LogI
             pts = c.points + response.points.get(c.key, 0)
             caps.append(replace(c, points=pts, level=max(c.level, level_of(data, pts))))
         prios = dict(ag.priorities)
-        for shift in response.shifts:
-            moved = min(shift.weight_bp, prios.get(shift.from_product, 0))
-            prios[shift.from_product] = prios.get(shift.from_product, 0) - moved
-            prios[shift.to] = prios.get(shift.to, 0) + moved
+        for change in response.levels:  # PL-M7c: each level on its own, clamped to 0-10,000
+            prios[change.product] = max(0, min(BP, prios.get(change.product, 0) + change.by_bp))
         ag = replace(
             ag,
             budget_c=budget,

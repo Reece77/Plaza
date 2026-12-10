@@ -47,6 +47,7 @@ from plaza.sim.supply import (
     unlocked,
     ym,
 )
+from plaza.sim.supply_data import product_site_kinds
 from plaza.sim.supply_state import ROOT_CREW, Site, Supply
 from plaza.sim.territory_actions import AssignUnit, assign_unit
 from plaza.sim.territory_state import Territory
@@ -165,10 +166,13 @@ def open_site(state: CoreState, action: OpenSite, data: GameData, cash: int) -> 
         raise InvalidActionError(f"no product {action.product!r}")
     if not unlocked(product, ym(state)):
         raise SupplyRuleError(f"{product.name} is not traded yet")
-    if product.kind not in kind.products:
+    if action.site_kind not in product_site_kinds(product, sb.site_kinds):
         raise SupplyRuleError(f"a {action.site_kind.replace('_', ' ')} cannot make {product.name}")
     if action.tier not in kind.tiers:
         raise SupplyRuleError(f"a {action.site_kind.replace('_', ' ')} has no {action.tier} tier")
+    plaza = next((p for p in data.plazas.plazas if p.id == action.plaza_id), None)
+    if product.zones and (plaza is None or plaza.zone not in product.zones):  # PL-M7c
+        raise SupplyRuleError(f"{product.name} is made only in the producing region")
     _check_family(state, data, product.key, action.family)
     tier = tier_of(data, action.tier)
     if cash < tier.setup_cents:

@@ -1106,7 +1106,45 @@ class AllianceRow(Base):  # PL-M7b
     since_turn: Mapped[int] = mapped_column(Integer)
 
 
-# --- PL-M7d: cut and quality (schema v15) -------------------------------------------------------
+class ImportsMetaRow(Base):  # PL-M7c
+    """The imports sub-state's small lists: the month's offers, money owed, import stock at
+    crossings and the month's totals."""
+
+    __tablename__ = "imports_meta"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    started: Mapped[bool] = mapped_column(Boolean)
+    offers_json: Mapped[str] = mapped_column(Text)
+    payables_json: Mapped[str] = mapped_column(Text)
+    stock_json: Mapped[str] = mapped_column(Text)
+    month_json: Mapped[str] = mapped_column(Text)
+
+
+class ProducerRow(Base):  # PL-M7c
+    """One producer and its memory, as sim-core's canonical encoding (SC-0003). Its
+    reliability and base price factor are hidden: stored to rebuild the save, never served."""
+
+    __tablename__ = "producer"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    record_json: Mapped[str] = mapped_column(Text)
+
+
+class ImportConsignmentRow(Base):  # PL-M7c
+    """One import in transit (a named one's drawn outcome is never served before it is due)."""
+
+    __tablename__ = "import_consignment"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    record_json: Mapped[str] = mapped_column(Text)
+
+
+class ImportResultRow(Base):  # PL-M7c
+    """One import once it has arrived or been lost."""
+
+    __tablename__ = "import_result"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    record_json: Mapped[str] = mapped_column(Text)
+
+
+# --- PL-M7d: cut and quality (schema v16) -------------------------------------------------------
 
 
 class QualityMetaRow(Base):  # PL-M7d

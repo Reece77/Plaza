@@ -17,6 +17,7 @@ EXPECTED = (
     "actors.agency",
     "progress.rivals",
     "progress.conflict",  # PL-M7b
+    "progress.imports",  # PL-M7c: producers paid before production buys its inputs
     "operations.production",
     "revenue.logistics",
     "costs.markets_and_sales",

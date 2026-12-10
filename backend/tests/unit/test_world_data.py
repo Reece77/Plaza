@@ -82,7 +82,9 @@ def test_the_market_plazas_are_market_districts(data: GameData) -> None:
 
 def test_three_products_and_fentanyl_unlocks_in_2013(data: GameData) -> None:
     products = {p.key: p for p in data.products.products}
-    assert list(products) == ["cannabis", "methamphetamine", "fentanyl"]
+    # PL-M7c: heroin and cocaine join, always traded
+    assert list(products) == ["cannabis", "methamphetamine", "fentanyl", "heroin", "cocaine"]
+    assert products["heroin"].unlock_ym == products["cocaine"].unlock_ym == (2006, 1)
     assert products["cannabis"].unlock_ym == (2006, 1)
     assert products["methamphetamine"].unlock_ym == (2006, 1)
     assert products["fentanyl"].unlock_ym[0] == 2013
@@ -189,7 +191,9 @@ def test_every_shock_carries_its_source_and_verification(data: GameData) -> None
     for shock in data.policy_shocks.shocks:
         assert shock.source in sources
         assert sources[shock.source].url.startswith("https://")
-        assert shock.verification.checked == "2026-12-01"
+        # PL-M0b checked the timeline on 2026-12-01; PL-M7c's heroin shock on 2026-12-09
+        added = "2026-12-09" if shock.id == "us_heroin_deaths_2010" else "2026-12-01"
+        assert shock.verification.checked == added
         assert shock.verification.note
 
 
@@ -274,8 +278,8 @@ def test_the_tag_check_bites(tmp_path: Path) -> None:
         ("routes.yaml", "carries: [cash]", "carries: [people]"),
         # agencies.yaml
         ("agencies.yaml", "fictional: true", "fictional: false"),
-        ("agencies.yaml", "weight_bp: 4500", "weight_bp: 4000"),
-        ("agencies.yaml", "product: fentanyl, weight", "product: heroin, weight"),
+        ("agencies.yaml", "level_bp: 5500 }", "level_bp: 10500 }"),  # PL-M7c: a level above 10,000
+        ("agencies.yaml", "product: fentanyl, level_bp", "product: heroin, level_bp"),  # twice
         # policy_shocks.yaml
         ("policy_shocks.yaml", "source: ndic_2010\n", "source: a_rumour\n"),
         ("policy_shocks.yaml", "ym: [2016, 11]", "ym: [2004, 11]"),  # out of date order

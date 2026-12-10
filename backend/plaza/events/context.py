@@ -35,12 +35,14 @@ from plaza.llm.facts import member_facts
 from plaza.llm.kinds import STORY_TEXT_KINDS, text_kinds
 from plaza.sim.agency_state import Enforcement
 from plaza.sim.agency_views import SUSPICION_LABELS
+from plaza.sim.conflict_state import Conflict
 from plaza.sim.council import mean_confidence, name_of
 from plaza.sim.council_state import Council
 from plaza.sim.data_models import GameData
 from plaza.sim.events_catalog import CATALOG, SCHEME
 from plaza.sim.events_month import director, draft_rules, world_subject
 from plaza.sim.events_state import TextNote
+from plaza.sim.events_texts import war_lines
 from plaza.sim.events_world import PlazaWorld, money_text
 from plaza.sim.heat import band_name
 from plaza.sim.heat_state import PRESS_ID, Heat
@@ -210,6 +212,15 @@ def text_facts(
         )
         facts["raids"] = str(sum(1 for i in logs if i.kind == "site_raided"))
         facts["cases"] = str(len(state.sub(Enforcement).open_cases()))
+        wars = war_lines(state, data, logs)  # PL-M8b
+        if wars:
+            facts["wars"] = "; ".join(wars)
+            conflict, all_rivals = state.sub(Conflict), state.sub(Rivals)
+            for item in logs:
+                war = conflict.war(item.link_id or 0) if item.kind == "war_report" else None
+                rival = None if war is None else all_rivals.rival(war.other(PLAYER_ORG_ID))
+                if rival is not None and war is not None and war.side_of(PLAYER_ORG_ID):
+                    names.append(rival.name)
     elif note.kind == "council_minutes":
         holders = [name_of(state, h.person_id) for h in council.holders if h.seated]
         names += holders

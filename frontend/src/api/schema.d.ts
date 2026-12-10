@@ -1072,6 +1072,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{slug}/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Imports
+         * @description The producers with their records and this month's offers, the lanes and their
+         *     plazas, imports in transit, import stock at crossings and recent results.
+         */
+        get: operations["getImports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/imports/offers/{producer_id}/explain/landed-cost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Explain Landed
+         * @description A lot's landed cost from displayed values: the producer's price, the toll and who
+         *     takes it, the expected loss on the lane as a range, and indicative onward haul.
+         */
+        get: operations["explainLandedCost"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saves/{slug}/market-quality": {
         parameters: {
             query?: never;
@@ -1541,6 +1583,20 @@ export interface components {
             kind: "buy_front";
             /** Front Type */
             front_type: string;
+            /** Plaza Id */
+            plaza_id: number;
+        };
+        /** BuyImportIn */
+        BuyImportIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "buy_import";
+            /** Producer Id */
+            producer_id: number;
+            /** Lane */
+            lane: string;
             /** Plaza Id */
             plaza_id: number;
         };
@@ -2372,6 +2428,99 @@ export interface components {
             name: string;
             band: components["schemas"]["Band"];
         };
+        /** ImportOfferOut */
+        ImportOfferOut: {
+            /** Lots */
+            lots: number;
+            /** Quality Bp */
+            quality_bp: number;
+            /** Price Cents */
+            price_cents: number;
+        };
+        /** ImportOut */
+        ImportOut: {
+            /** Id */
+            id: number;
+            /** Producer */
+            producer: string;
+            /** Lane */
+            lane: string;
+            /** Plaza */
+            plaza: string;
+            /** Lots */
+            lots: number;
+            /** Named */
+            named: boolean;
+            /** Departed Label */
+            departed_label: string;
+            /** Due Label */
+            due_label: string;
+            /** Delayed */
+            delayed: boolean;
+        };
+        /** ImportResultOut */
+        ImportResultOut: {
+            /** Id */
+            id: number;
+            /** Producer */
+            producer: string;
+            /** Lane */
+            lane: string;
+            /** Plaza */
+            plaza: string;
+            /** Lots */
+            lots: number;
+            /** Arrived Lots */
+            arrived_lots: number;
+            /** Outcome */
+            outcome: string;
+            /** Named */
+            named: boolean;
+            /** Resolved Label */
+            resolved_label: string;
+        };
+        /** ImportStockOut */
+        ImportStockOut: {
+            /** Plaza Id */
+            plaza_id: number;
+            /** Plaza */
+            plaza: string;
+            /** Product */
+            product: string;
+            /** Lots */
+            lots: number;
+            /** Quality Bp */
+            quality_bp: number;
+        };
+        /** ImportsOut */
+        ImportsOut: {
+            /** Enabled */
+            enabled: boolean;
+            /** Product */
+            product: string;
+            /** Product Name */
+            product_name: string;
+            /** Turn */
+            turn: number;
+            /** Producers */
+            producers: components["schemas"]["ProducerOut"][];
+            /** Lanes */
+            lanes: components["schemas"]["LaneOut"][];
+            /** In Transit */
+            in_transit: components["schemas"]["ImportOut"][];
+            /** Stock */
+            stock: components["schemas"]["ImportStockOut"][];
+            /** Results */
+            results: components["schemas"]["ImportResultOut"][];
+            /** Owed Cents */
+            owed_cents: number;
+            /** Lots Bought */
+            lots_bought: number;
+            /** Lots Arrived */
+            lots_arrived: number;
+            /** Paid Cents */
+            paid_cents: number;
+        };
         /** InboxOut */
         InboxOut: {
             /** Turn */
@@ -2386,6 +2535,71 @@ export interface components {
             events: components["schemas"]["GameEventOut"][];
             /** Lines */
             lines: components["schemas"]["LogLineOut"][];
+        };
+        /** LandedCostOut */
+        LandedCostOut: {
+            /** Producer */
+            producer: string;
+            /** Lane */
+            lane: string;
+            /** Plaza */
+            plaza: string;
+            /** Lots */
+            lots: number;
+            /** Per Lot Cents */
+            per_lot_cents: number;
+            /** Total Cents */
+            total_cents: number;
+            /** Loss Low Bp */
+            loss_low_bp: number;
+            /** Loss High Bp */
+            loss_high_bp: number;
+            /** Onward Route */
+            onward_route: string | null;
+            /** Onward Per Lot Cents */
+            onward_per_lot_cents: number | null;
+            /** Lines */
+            lines: components["schemas"]["LandedLineOut"][];
+            /** Notes */
+            notes: components["schemas"]["LandedLineOut"][];
+        };
+        /** LandedLineOut */
+        LandedLineOut: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: number;
+            unit: components["schemas"]["plaza__api__imports_routes__Unit"];
+        };
+        /** LaneOut */
+        LaneOut: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Method */
+            method: string;
+            /** Method Name */
+            method_name: string;
+            /** Transit Months */
+            transit_months: number;
+            /** Plazas */
+            plazas: components["schemas"]["LanePlazaOut"][];
+        };
+        /** LanePlazaOut */
+        LanePlazaOut: {
+            /** Plaza Id */
+            plaza_id: number;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Status */
+            status: string;
+            /** Toll Bp */
+            toll_bp: number;
+            /** Toll To */
+            toll_to: string | null;
         };
         /** LeaderOut */
         LeaderOut: {
@@ -3241,8 +3455,38 @@ export interface components {
             product: string;
             /** Name */
             name: string;
-            /** Pct */
-            pct: number;
+            /** Level */
+            level: number;
+        };
+        /** ProducerOut */
+        ProducerOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Region */
+            region: string;
+            /** Lots Bought */
+            lots_bought: number;
+            /** Lots Delivered */
+            lots_delivered: number;
+            /** Lots Lost */
+            lots_lost: number;
+            /** Months On Time */
+            months_on_time: number;
+            /** Months Late */
+            months_late: number;
+            /** Late Run */
+            late_run: number;
+            /** Late Step Bp */
+            late_step_bp: number;
+            /** Refuses */
+            refuses: boolean;
+            /** Owed Cents */
+            owed_cents: number;
+            /** In Transit */
+            in_transit: boolean;
+            offer: components["schemas"]["ImportOfferOut"] | null;
         };
         /** ProductNodeOut */
         ProductNodeOut: {
@@ -3264,6 +3508,8 @@ export interface components {
             heat: number;
             /** Requires */
             requires: string[];
+            /** Supply */
+            supply: string;
         };
         /** PromoteIn */
         PromoteIn: {
@@ -4402,7 +4648,7 @@ export interface components {
              * Node Kind
              * @enum {string}
              */
-            node_kind: "precursor" | "category";
+            node_kind: "precursor" | "category" | "plant_input";
             /** Control List */
             control_list: string | null;
             /** Source Region */
@@ -4753,6 +4999,8 @@ export interface components {
         };
         /** @enum {string} */
         plaza__api__books_routes__Unit: "bp" | "cents" | "count";
+        /** @enum {string} */
+        plaza__api__imports_routes__Unit: "cents" | "bp" | "lots" | "months" | "count";
         /** @enum {string} */
         plaza__api__logistics_routes__Unit: "bp" | "cents" | "lots" | "count" | "months";
         /** OptionOut */
@@ -7952,6 +8200,126 @@ export interface operations {
             };
         };
     };
+    getImports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportsOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explainLandedCost: {
+        parameters: {
+            query: {
+                lane: string;
+                plaza: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+                producer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LandedCostOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     getMarketQuality: {
         parameters: {
             query?: never;
@@ -8371,7 +8739,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"] | components["schemas"]["OpenSiteIn"] | components["schemas"]["UpgradeSiteIn"] | components["schemas"]["CloseSiteIn"] | components["schemas"]["AssignSiteCrewIn"] | components["schemas"]["SetSitePlanIn"] | components["schemas"]["SetSellCapIn"] | components["schemas"]["SetCutIn"] | components["schemas"]["BuyFrontIn"] | components["schemas"]["SellFrontIn"] | components["schemas"]["SetLaunderingIn"] | components["schemas"]["PayLeaderIn"] | components["schemas"]["PayBackIn"] | components["schemas"]["BorrowIn"] | components["schemas"]["RepayIn"] | components["schemas"]["OpenRouteIn"] | components["schemas"]["CloseRouteIn"] | components["schemas"]["AssignRouteCrewIn"] | components["schemas"]["SetRouteLoadIn"] | components["schemas"]["SetRouteCashIn"] | components["schemas"]["AppointHolderIn"] | components["schemas"]["RemoveHolderIn"] | components["schemas"]["ProposeIn"] | components["schemas"]["LobbyIn"] | components["schemas"]["CastVoteIn"] | components["schemas"]["RespondCaseIn"] | components["schemas"]["ReassignSuspectIn"] | components["schemas"]["CutOutIn"] | components["schemas"]["ExpelIn"] | components["schemas"]["SetWarIntensityIn"] | components["schemas"]["SetWarSpendingIn"] | components["schemas"]["ProposeTruceIn"] | components["schemas"]["AnswerTruceIn"] | components["schemas"]["ProposeAllianceIn"] | components["schemas"]["BreakAllianceIn"];
+                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"] | components["schemas"]["OpenSiteIn"] | components["schemas"]["UpgradeSiteIn"] | components["schemas"]["CloseSiteIn"] | components["schemas"]["AssignSiteCrewIn"] | components["schemas"]["SetSitePlanIn"] | components["schemas"]["SetSellCapIn"] | components["schemas"]["SetCutIn"] | components["schemas"]["BuyFrontIn"] | components["schemas"]["SellFrontIn"] | components["schemas"]["SetLaunderingIn"] | components["schemas"]["PayLeaderIn"] | components["schemas"]["PayBackIn"] | components["schemas"]["BorrowIn"] | components["schemas"]["RepayIn"] | components["schemas"]["OpenRouteIn"] | components["schemas"]["CloseRouteIn"] | components["schemas"]["AssignRouteCrewIn"] | components["schemas"]["SetRouteLoadIn"] | components["schemas"]["SetRouteCashIn"] | components["schemas"]["AppointHolderIn"] | components["schemas"]["RemoveHolderIn"] | components["schemas"]["ProposeIn"] | components["schemas"]["LobbyIn"] | components["schemas"]["CastVoteIn"] | components["schemas"]["RespondCaseIn"] | components["schemas"]["ReassignSuspectIn"] | components["schemas"]["CutOutIn"] | components["schemas"]["ExpelIn"] | components["schemas"]["SetWarIntensityIn"] | components["schemas"]["SetWarSpendingIn"] | components["schemas"]["ProposeTruceIn"] | components["schemas"]["AnswerTruceIn"] | components["schemas"]["ProposeAllianceIn"] | components["schemas"]["BreakAllianceIn"] | components["schemas"]["BuyImportIn"];
             };
         };
         responses: {

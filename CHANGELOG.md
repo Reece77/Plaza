@@ -7,10 +7,44 @@ Golden snapshots and the state cache are regenerated only with a line here sayin
 - **Cut levels, brand reputation and the market harm index** on sim-core v0.5.0, unchanged:
   - **Data:** the `market_quality` balance section (four cut levels, reputation, harm, rivals' levels by personality) and `opioid: true` on fentanyl. Every value is a balance-tuned fiction tagged A; the brief's Decisions made lists the values changed after the readings.
   - **State and phases:** the `market_quality` sub-state; the cut and reputation enter PL-M3b's sale; `costs.market_quality` (reputation drift and the harm index, after markets and sales) and `decisions.harm_levels` (December: harm's part of the agency's level for each opioid, after answers). Harm adds press and site heat through PL-M5a's `harm` source. No new stream.
-  - **Persistence, API and front end:** schema v15 (`0015_market_quality`, after `0014_events`); the `set_cut` action; `GET .../market-quality` and the reputation and harm Explains; the Markets screen's cut control, reputation and harm bands; CLI `inspect` prints both bands; new e2e spec `m7d.spec.ts`.
+  - **Persistence, API and front end:** schema v16 (`0016_market_quality`, after `0015_imports`); the `set_cut` action; `GET .../market-quality` and the reputation and harm Explains; the Markets screen's cut control, reputation and harm bands; CLI `inspect` prints both bands; new e2e spec `m7d.spec.ts`.
   - **Content guard:** three rules appended to `terms.yaml` (`cutting-agent`, `cut-with`, `purity-figure`), category words only, for Reece's review.
-  - Practice save `pt-heat` is re-pinned to seed 6.
 - **Golden snapshots (seeds 1-3) and the state cache re-recorded** because cuts, reputation and harm now run every month. The equivalence check passed first: with `market_quality.enabled: false`, seeds 1-3 at months 0, 11, 59 and 119 give the same sub-states (all but `market_quality`) and balances as `main` at `cc47db1` (240 digests, no difference).
+## PL-M7c (heroin and cocaine)
+
+- **Heroin and cocaine (brief `docs/tasks/PL-M7c-heroin-and-cocaine.md`)** on sim-core v0.5.0, unchanged:
+  - **Data:** heroin and cocaine in `products.yaml` and `markets.yaml` (RAND's series, heroin's eroded by fentanyl's rising share from 2013); the `opium_poppy` plant input and the `sierra_opium_era` family; inbound lanes in `routes.yaml`; the `imports` balance section; agency priorities as independent levels (Reece, decision 3); rivals' product mixes; the 2010 heroin shock in `policy_shocks.yaml`.
+  - **Heroin** is made at small and industrial labs in held producing-region plazas, with PL-M3b's machinery unchanged in kind.
+  - **Cocaine imports:**
+    - The `Imports` sub-state and a `progress.imports` phase, run after conflict and before production.
+    - Three generated producers on stream row 41 `producer`, with hidden reliability and price factor.
+    - Monthly offers and `buy_import` on an inbound lane to a port or crossing, with the toll paid to the plaza's holder.
+    - Arrived lots are paid a month later, each bill whole or not at all, oldest first. Lateness raises the producer's price, and three late months stop its offers.
+    - Lots delivered to a crossing wait there as import stock for the next route.
+  - **Persistence and API:** schema v15 (`0015_imports`, after `0014_events`); `GET /imports`, landed-cost Explain, `buy_import`; `/supply-chain` marks cocaine imported.
+  - **Front end:** the import node and producers panel on Supply chain, import stock on Sites, imports on Shipments; e2e `m7c.spec.ts`.
+  - **Calibration:** `tests/imports_reference.py`. Cocaine is the largest line over 2006–2009 on seeds 1-10, 10/10. Fentanyl's revenue over heroin's rises from 2013 to 2014–2016 on 8 of the 9 seeds 1-10 that open fentanyl. Reece replaced the original heroin-share target (Decisions made 9 and 10).
+- **Golden snapshots (seeds 1-3) and the state cache re-recorded.** The new `imports` sub-state joins the state. From month 0, rivals trade cocaine and heroin, and the agency carries five independent priority levels. Every game changes.
+  - **Check before re-recording.** Seeds 1-3 were played for 120 months with no player, on the branch and on `main`, comparing every month's sub-state digests: first at 89b30f6, then again at cc47db1 (PL-M8) and at 44ff454 (PL-M8b part A) after each was merged in, before each re-recording on the merged tree.
+    - With rivals and the agency enabled, `agency`, `rivals` and `supply` differ from month 0, and the rest follow from them.
+    - With rivals and the agency disabled on both sides, only `supply` differs (the new products' markets and suppliers). Every other sub-state is identical in all 120 months, PL-M8's `events` and `event_notes` included.
+- **Design pack:** the roadmap (PL-M7c's row, decision 3's amendment, milestone statuses) and spec section 6.1 copied again from their Claude docs. The spec copy also gains section 5.1's PL-M1a note, which the earlier copy lacked. The dossier gains section 6 from the brief's Appendix A. `test_design_pack.py` and `docs/README.md` carry the new sha256s.
+- **Earlier milestones' tests:**
+  - `test_books`' missed-pay test runs without rivals, whose tolls now cover a month's pay.
+  - The supply and API tests cover five products.
+  - `test_turn_order` lists `progress.imports`; `m3b.spec.ts` counts five market rows.
+  - Practice saves try new seeds first: `pt-heat` (8, 10, 2, 5; after merging PL-M8b) and `pt-council` (21, 22, 2, 9). Seed 2, the PL-M7b pin, no longer reaches the council scene.
+
+## PL-M8b part A (war and alliance events)
+
+- **War and alliance events** on PL-M8's director, caps and validator, on sim-core v0.5.0, unchanged:
+  - **Data:** a sixth category, `conflict` (`plaza/data/events/conflict.yaml`): `war_on_held_plaza` (critical, the fourth crisis), `war_opened`, `war_plaza_won`, `war_plaza_lost`, `truce_offered`, `war_exhaustion`, `alliance_formed` and `alliance_betrayed`. Every first choice is the cautious one. There are seven new `events.trigger` rows and `events.texts.war_loss_bands`, all placeholders tagged A.
+  - **Triggers:** read from PL-M7b's report lines and the conflict sub-state, for the organisation's own wars only. A rival's war is read from the state, because its December council opens it without a report line.
+  - **Effects:** `accept_truce`, `decline_truce`, `escalate_war` and `calm_war`, valueless and template-only, each one of PL-M7b's own actions on the event's war.
+  - **Storyline and texts:** the `rival_rise` storyline's war ending (`rival_war`). Field reports carry each war's fronts and the organisation's losses as a band.
+  - **Front end:** answering an event refreshes the war screens.
+- **Golden snapshots (seeds 1-2) and the state cache re-recorded** because war events now fire. The equivalence check passed first: with `events.enabled: false`, seeds 1-3 at months 0, 11, 59 and 119 give the same sub-states and balances as `main` at `cc47db1`.
+- **`pt-heat` re-pinned from seed 5 to seed 2.** Seed 2 reaches the position with war events; seed 5 no longer does. The CLI's 360-turn test passes `--auto-events`, since a run now meets a critical war event.
 
 ## PL-M8 (events and the LLM)
 

@@ -1,12 +1,12 @@
-"""Schema v15 (PL-M7d): cut and quality (quality_meta, quality_brand, quality_sale,
+"""Schema v16 (PL-M7d): cut and quality (quality_meta, quality_brand, quality_sale,
 quality_harm).
 
 A save made before this revision is brought forward without a draw: it gains no rows, so every
 cut reads as none, every reputation starts at its data's start value when first needed and
 harm reads as 0. The revision reads no data file.
 
-Revision ID: 0015_market_quality
-Revises: 0014_events
+Revision ID: 0016_market_quality
+Revises: 0015_imports
 Create Date: 2026-12-09
 """
 
@@ -15,8 +15,8 @@ from __future__ import annotations
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0015_market_quality"
-down_revision = "0014_events"
+revision = "0016_market_quality"
+down_revision = "0015_imports"
 branch_labels = None
 depends_on = None
 

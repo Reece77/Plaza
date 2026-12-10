@@ -19,6 +19,7 @@ type Zone = Literal["producing_region", "transit_corridor", "consumer_market"]
 type PlazaKind = Literal["district", "crossing", "port", "corridor"]
 type Country = Literal["MX", "US"]
 type ProductKind = Literal["plant_based", "synthetic", "emerging_synthetic"]
+type SupplyKind = Literal["produced", "imported"]  # PL-M7c: imported products have no sites
 type Carries = Literal["product", "cash"]
 type Precision = Literal["day", "month", "year"]
 type ShockKind = Literal["policy", "enforcement", "market", "violence", "health"]
@@ -151,13 +152,24 @@ class Product(_Strict):
     requires: tuple[str, ...]  # reagent category keys (reagent_categories.yaml)
     ref_price_cents: int = Field(gt=0)  # a lot's price at the standard quality tier
     quality_preference_bp: dict[str, int]  # by market key: how far quality moves the price
+    # PL-M7c: an imported product is bought from off-map producers, never made on the map;
+    # `site_kinds` and `zones`, when set, narrow where the product's sites may stand.
+    supply: SupplyKind = "produced"
+    site_kinds: tuple[str, ...] = ()
+    zones: tuple[Zone, ...] = ()
     opioid: bool = False  # PL-M7d: heavy cuts raise the market's harm index from harm.from_ym
 
     @model_validator(mode="after")
     def _month(self) -> Self:
         if not 1 <= self.unlock_ym[1] <= MONTHS:
             raise ValueError(f"product {self.key}: unlock month must be 1..12")
+        if self.supply == "imported" and (self.requires or self.site_kinds or self.zones):
+            raise ValueError(f"product {self.key}: an imported product has no supply graph")
         return self
+
+    @property
+    def imported(self) -> bool:
+        return self.supply == "imported"
 
 
 class Products(_Strict):
@@ -300,9 +312,21 @@ class RouteDef(_Strict):
         return self
 
 
+class ImportLane(_Strict):
+    """PL-M7c: how an imported product reaches the map. A lane is a method category and the
+    port or crossing plazas it delivers to; its ratings are its method's, as a route's are."""
+
+    id: int = Field(gt=0)
+    key: str
+    name: str
+    method: str
+    plazas: tuple[str, ...] = Field(min_length=1)
+
+
 class Routes(_Strict):
     methods: tuple[RouteMethod, ...]
     routes: tuple[RouteDef, ...] = ()  # PL-M3c: the catalogue
+    import_lanes: tuple[ImportLane, ...] = ()  # PL-M7c
 
     @model_validator(mode="after")
     def _ids(self) -> Self:
@@ -324,7 +348,23 @@ class Routes(_Strict):
                 raise ValueError(f"route {route.key}: {method.name} carries only cash")
             if route.direct != (route.method == "air"):
                 raise ValueError(f"route {route.key}: only an air route is direct")
+        _unique("import lane id", [lane.id for lane in self.import_lanes])
+        _unique("import lane key", [lane.key for lane in self.import_lanes])
+        route_ids = {r.id for r in self.routes}
+        for lane in self.import_lanes:
+            if lane.id in route_ids:  # a lane's id names it in seizure odds and dimensions
+                raise ValueError(f"import lane {lane.key}: id {lane.id} is a route's")
+            method = self.method(lane.method)
+            if method is None or "product" not in method.carries:
+                raise ValueError(f"import lane {lane.key}: method must carry product")
+            _unique(f"plaza in import lane {lane.key}", list(lane.plazas))
         return self
+
+    def lane(self, key: str) -> ImportLane | None:
+        return next((lane for lane in self.import_lanes if lane.key == key), None)
+
+    def lane_by_id(self, lane_id: int) -> ImportLane | None:
+        return next((lane for lane in self.import_lanes if lane.id == lane_id), None)
 
     def method(self, key: str) -> RouteMethod | None:
         return next((m for m in self.methods if m.key == key), None)
@@ -337,8 +377,11 @@ class Routes(_Strict):
 
 
 class Priority(_Strict):
+    """The agency's priority level on one product, 0-10,000 bp. PL-M7c (Reece, 2026-12-09):
+    levels are independent per product, not shares of a whole."""
+
     product: str
-    weight_bp: int = Field(ge=0, le=10_000)
+    level_bp: int = Field(ge=0, le=10_000)
 
 
 CAPABILITY_KEYS: Final = (
@@ -363,12 +406,17 @@ class PoliticalCycle(_Strict):
     first_year_budget_bp: int = Field(ge=0)
 
 
-class PriorityShift(_Strict):
-    model_config = ConfigDict(extra="forbid", frozen=True, populate_by_name=True)
+class LevelChange(_Strict):
+    """A dated change to one product's priority level (PL-M7c): nothing is reallocated."""
 
-    from_product: str = Field(alias="from")
-    to: str
-    weight_bp: int = Field(gt=0, le=10_000)
+    product: str
+    by_bp: int = Field(ge=-10_000, le=10_000)
+
+    @model_validator(mode="after")
+    def _nonzero(self) -> Self:
+        if self.by_bp == 0:
+            raise ValueError(f"level change for {self.product}: by_bp must not be 0")
+        return self
 
 
 class ShockResponse(_Strict):
@@ -378,7 +426,7 @@ class ShockResponse(_Strict):
     budget_bp: int = 0  # the budget index moves by this share
     pressure_bp: int = Field(default=0, ge=0, le=10_000)  # pressure added
     points: dict[str, int] = Field(default_factory=dict)  # research points added by capability
-    shifts: tuple[PriorityShift, ...] = ()
+    levels: tuple[LevelChange, ...] = ()
     era: Literal["extradition"] | None = None
 
 
@@ -399,8 +447,6 @@ class Agency(_Strict):
     @model_validator(mode="after")
     def _weights(self) -> Self:
         _unique(f"priority in {self.key}", [p.product for p in self.priorities])
-        if sum(p.weight_bp for p in self.priorities) != 10_000:  # tunable-exempt: a whole
-            raise ValueError(f"agency {self.key}: priority weights must sum to 10,000 bp")
         if tuple(c.key for c in self.capabilities) != CAPABILITY_KEYS:
             raise ValueError(f"agency {self.key}: capabilities must be {list(CAPABILITY_KEYS)}")
         if sum(c.weight_bp for c in self.capabilities) != 10_000:  # tunable-exempt: a whole
@@ -517,7 +563,6 @@ def check_world(
         for response in agency.responses:
             if shocks.shock(response.shock) is None:
                 raise ValueError(f"agency {agency.key}: unknown shock {response.shock!r}")
-            for shift in response.shifts:
-                for key in (shift.from_product, shift.to):
-                    if products.product(key) is None:
-                        raise ValueError(f"agency {agency.key}: unknown product {key!r}")
+            for change in response.levels:
+                if products.product(change.product) is None:
+                    raise ValueError(f"agency {agency.key}: unknown product {change.product!r}")
