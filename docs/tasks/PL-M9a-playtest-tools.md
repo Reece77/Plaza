@@ -1,6 +1,6 @@
 # PL-M9a: Playtest tools (brief)
 
-Dec 10, 2026 · drafted by the PL-M9a session from Reece's instructions of 2026-12-10; **approved by Reece on 2026-12-11: all five defaults accepted**
+Dec 10, 2026 · drafted by the PL-M9a session from Reece's instructions of 2026-12-10; **approved by Reece on 2026-12-11: all five defaults accepted** · merged
 
 **Goal:** Reece can build every practice save on Windows, and has two more positions to play. **(1)** `make practice-saves` fails in PowerShell ("s was unexpected at this time"): the recipe is a POSIX `for` loop, and Windows' GNU make, finding no `sh.exe`, runs it through `cmd.exe`. The loop moves into `tools/practice_save.py --all`; every other Makefile target is checked for shell syntax; a Windows CI job runs `make practice-saves` and the launcher's smoke test under `cmd.exe`, as Reece's machine does. **(2)** Two new scenarios through the real save path (`saves.create_save`, `saves.run_action`, `saves.run_turn`), as PL-M5c's five: `pt-war` and `pt-import`, documented in `docs/playtest.md`.
 
@@ -39,15 +39,15 @@ Dec 10, 2026 · drafted by the PL-M9a session from Reece's instructions of 2026-
 
 ## Acceptance criteria
 
-- [ ] `make practice-saves` builds all seven saves under `cmd.exe` on the Windows job, and its log shows make using `cmd.exe`; a run with the old recipe failed there first.
-- [ ] `tools/practice_save.py --all` builds every scenario, stops at the first failure with exit 1 naming it, and prints each path.
-- [ ] Every Makefile target is free of shell syntax `cmd.exe` does not run, guarded by a unit test, or listed in Decisions made with the reason.
-- [ ] The Windows job runs the launcher's unit tests and a real `--smoke` launch, green on the branch.
-- [ ] `pt-war` and `pt-import` build through the real save path on their pinned seeds, meet their stop conditions, open and play a month through the API, and take under three minutes (nightly, local and CI).
-- [ ] Neither new printout carries a hidden value (tests).
-- [ ] `docs/playtest.md` documents both scenarios and the Windows route.
-- [ ] No `balance.yaml` change; the five existing scenarios' positions unchanged; any re-pinned seed has a CHANGELOG line. Golden and state cache unchanged.
-- [ ] `make check` and `make e2e` pass; CI's `check`, `e2e`, `determinism` and `windows` are green on the branch.
+- [x] `make practice-saves` builds all seven saves under `cmd.exe` on the Windows job, and its log shows make using `cmd.exe`; a run with the old recipe failed there first. *Met: decision 1 (the proof runs in every job).*
+- [x] `tools/practice_save.py --all` builds every scenario, stops at the first failure with exit 1 naming it, and prints each path. *Met: `tests/unit/test_practice_tool.py`; the Windows job's build.*
+- [x] Every Makefile target is free of shell syntax `cmd.exe` does not run, guarded by a unit test, or listed in Decisions made with the reason. *Met: `tests/unit/test_makefile.py`; decision 2.*
+- [x] The Windows job runs the launcher's unit tests and a real `--smoke` launch, green on the branch. *Met: runs 48688338448, 48690255941, 48690810483.*
+- [x] `pt-war` and `pt-import` build through the real save path on their pinned seeds, meet their stop conditions, open and play a month through the API, and take under three minutes (nightly, local and CI). *Met: decision 10; the nightly dispatched on the branch (48690768512) passed all 21 nightly tests.*
+- [x] Neither new printout carries a hidden value (tests). *Met: `test_the_new_printouts_read_no_hidden_value`.*
+- [x] `docs/playtest.md` documents both scenarios and the Windows route.
+- [x] No `balance.yaml` change; the five existing scenarios' positions unchanged; any re-pinned seed has a CHANGELOG line. Golden and state cache unchanged. *Met: no file under `backend/plaza/` changed; no re-pin (decision 8).*
+- [x] `make check` and `make e2e` pass; CI's `check`, `e2e`, `determinism` and `windows` are green on the branch. *Met: locally (year-30 gate mean 142 ms, max 204 ms; e2e 18 of 18) and on PR #26.*
 - [ ] Merged through a pull request with a merge commit ending `Milestone-Tag: pl-m9a-done`.
 
 ## Manual check (Reece)
@@ -102,7 +102,7 @@ Approved as written: all five defaults accepted.
     | `pt-war` | 1 | 6 s (nightly test 5.8 s) | 9 s |
     | `pt-import` | 1 | 3 s (nightly test 2.5 s) | 4 s |
 
-    Windows job (run 48688338448): `make practice-saves` 72 s, the whole job 3 min; the smoke test served the Main menu and listed all 7 saves. Locally, the nightly tests for both new scenarios and the API truce proposal passed.
+    Nightly on the branch (run 48690768512): 21 nightly tests passed, among them the seven pinned-seed builds under 180 s, `pt-war`'s truce proposal through the API and `pt-heat` under the cache check; 360-month turn time mean 107 ms, p95 221 ms, max 296 ms. Windows job (run 48688338448): `make practice-saves` 72 s, the whole job 3 min; the smoke test served the Main menu and listed all 7 saves. Locally, the nightly tests for both new scenarios and the API truce proposal passed.
 11. **Follow-ups.**
     - Run the full `make check` on Windows (question 3's alternative) once someone wants to support development on Windows, not only playing there.
     - `pt-import`'s player buys at the lowest toll, mostly Mazatlán, so a lot in transit is uncommon (7 of 20 seeds). An imports player that prefers a crossing would reach the position on more seeds; a PL-M10 player change, not a tool change.
