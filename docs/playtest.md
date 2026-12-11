@@ -1,27 +1,32 @@
 # Playtesting Plaza: practice saves
 
-PL-M5c. Five prepared positions, each an ordinary save reached by play: a reference player makes its moves through the same save path the game uses (every action, then Continue), and stops at the scenario's position. Nothing is edited by hand. Playing a practice save changes it; rebuild it to start again.
+PL-M5c, with two more from PL-M9a. Seven prepared positions, each an ordinary save reached by play: a reference player makes its moves through the same save path the game uses (every action, then Continue), and stops at the scenario's position. Nothing is edited by hand. Playing a practice save changes it; rebuild it to start again.
 
 | Save | Position | Seed | Reached |
 | --- | --- | --- | --- |
 | `pt-start` | A new game, accountant background: one site, one route, a retail front, nine members. | 1 | January 2006 |
 | `pt-growth` | Stage 2 (24 members), a cell, three sites, four routes, the retail front and named shipments on the road. An investigation is already open on a route. | 1 | January 2009 |
-| `pt-heat` | An aggressive organisation at **raised** heat, an investigation open on a route, and **exactly one member who has turned**. The head of security reads every member, so the Agency screen shows many readings: finding the informant is the exercise. | 5 | November 2011 |
-| `pt-council` | December 2012: two seated holders whose confidence averages about 40, in the band 30-40 just above the deposition line of 30, with November's agenda open. | 9 | December 2012 |
-| `pt-captured` | The leader in custody before conviction (a case on the leader at trial), with a lieutenant who could succeed. | 4 | January 2013 |
+| `pt-heat` | An aggressive organisation at **raised** heat, an investigation open, and **exactly one member who has turned**. The head of security reads every member, so the Agency screen shows many readings: finding the informant is the exercise. | 10 | January 2011 |
+| `pt-council` | December 2012: two seated holders whose confidence averages about 34, in the band 30-40 just above the deposition line of 30, with November's agenda open. | 21 | December 2012 |
+| `pt-captured` | The leader in custody before conviction (a case on the leader at trial), with a lieutenant who could succeed. | 4 | August 2013 |
+| `pt-war` | An **open war**: the organisation sent its war crew into a rival's plaza next to its own in January 2010 and fights at **open conflict**. A month has been fought, so the war report shows a front. A truce sit-down may be proposed. | 1 | February 2010 |
+| `pt-import` | A **cocaine lot bought** from an off-map producer and **in transit** to a crossing plaza (Nogales), due this month, with a **second producer's offer** open beside it. | 1 | October 2007 |
 
 ## Building the saves
 
 From the repository's root folder:
 
 ```bash
-make practice-saves                                                   # all five, replacing older copies
+make practice-saves                                                   # all seven, replacing older copies
+uv run --project backend python tools/practice_save.py --all --replace            # the same, without make
 uv run --project backend python tools/practice_save.py pt-heat pt-heat --replace   # one
 uv run --project backend python tools/practice_save.py pt-council my-council       # under another name
 uv run --project backend python tools/practice_save.py --list                      # the scenarios
 ```
 
-Each build takes a few seconds (under ten on a laptop; the nightly test fails if any takes three minutes). It prints the save's path and its position, using only what the screens show. The saves go to the game's save folder (`saves/`, or `PLAZA_SAVE_DIR`); `--save-dir` writes elsewhere. A name already in use is refused unless you pass `--replace`, so a game in progress is never overwritten by accident.
+Each build takes a few seconds (under ten on a laptop; the nightly test fails if any takes three minutes). It prints the save's path and its position, using only what the screens show. `--all` builds every scenario under its own name and stops at the first one that fails.
+
+**On Windows**, `make practice-saves` works in PowerShell and in cmd (PL-M9a: the Makefile's recipes avoid shell-only syntax, and the `windows` CI job runs them through cmd.exe). Without make, run the `--all` line above from the repository's folder. The saves go to the game's save folder (`saves/`, or `PLAZA_SAVE_DIR`); `--save-dir` writes elsewhere. A name already in use is refused unless you pass `--replace`, so a game in progress is never overwritten by accident.
 
 ## Loading one
 
@@ -41,7 +46,9 @@ From a terminal instead: `make dev`, then open http://localhost:5173 and go to *
 - **`pt-heat`**: the Heat screen and its Explain; Investigations (stage, odds as ranges, responses); the Agency screen's suspicion readings. Reassign, cut out or expel a suspect and watch what is reported. The tool knows who turned but never says.
 - **`pt-council`**: the Council screen before December's meeting: lobby, propose a tribute rate, then Continue and read the minutes. Watch the months below 30 afterwards; six in a row raise a challenger.
 - **`pt-captured`**: Continue until the trial ends. On conviction the council chooses the successor, you play on as them, and the Council screen names them as leader. On an acquittal the leader is released.
+- **`pt-war`**: the war report and its Explain (strength and the month's shift; the rival's side as ranges), the cost against your months of cash, and the Territory and Shipments screens under war. Raise spending, or go all-out and watch the cost and heat; or call a truce sit-down (propose a truce) and read the answer. The rival decides once, at once; a truce freezes the holdings and bars a new war between the two for a year.
+- **`pt-import`**: the Imports panel: the producers' records, the lot on its way (due this month) and the offers open. Buy the second producer's offer or let it lapse, then Continue and read the arrival; pay what is owed on time, or late and watch that producer's price rise.
 
 ## When a build fails
 
-A scenario plays its pinned seed and, if that misses the position, three fallback seeds. If all miss, it exits naming the position it could not reach. Balance work (PL-M10) can move a seed; the nightly test `tests/integration/test_practice_saves.py` then fails and the seed is re-pinned in `backend/tests/practice.py`.
+A scenario plays its pinned seed and, if that misses the position, three fallback seeds. `pt-war` and `pt-import` follow the same rule. Their players never propose a truce or take the second offer: those choices are left to you. If all miss, it exits naming the position it could not reach. Balance work (PL-M10) can move a seed; the nightly test `tests/integration/test_practice_saves.py` then fails and the seed is re-pinned in `backend/tests/practice.py`.

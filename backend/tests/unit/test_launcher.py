@@ -192,3 +192,42 @@ def test_the_cmd_files_run_the_launcher() -> None:
 @pytest.mark.parametrize("name", ["src", "index.html", "pnpm-lock.yaml"])
 def test_front_end_sources_are_watched(name: str) -> None:
     assert name in launcher.FRONTEND_SOURCES
+
+
+# --- PL-M9a: --smoke ------------------------------------------------------------------------
+
+
+def _smoke(tmp_path: Path, listed: object) -> tuple[Any, FakeServer, list[str]]:
+    server = FakeServer()
+    opened: list[str] = []
+    lch = launcher.Launcher(
+        repo=repo(tmp_path, built=True),
+        which=lambda name: {"uv": "/bin/uv", "pnpm": "/bin/pnpm"}.get(name),
+        run=lambda cmd, cwd: 0,
+        start=lambda cmd, cwd, env: server,
+        open_url=opened.append,
+        fetch=lambda url: 200,
+        fetch_json=lambda url: listed if url.endswith("/api/saves") else None,
+        sleep=lambda s: None,
+        port_free=lambda p: True,
+    )
+    return lch, server, opened
+
+
+def test_smoke_checks_the_saves_and_stops_the_server(tmp_path: Path) -> None:
+    lch, server, opened = _smoke(tmp_path, [{"slug": "pt-start"}, {"slug": "pt-war"}])
+    assert lch.smoke(["pt-start", "pt-war"]) == []
+    assert server.stopped and opened == []  # no browser
+
+
+def test_smoke_names_a_missing_save(tmp_path: Path) -> None:
+    lch, server, _opened = _smoke(tmp_path, [{"slug": "pt-start"}])
+    assert lch.smoke(["pt-start", "pt-import"]) == ["the save 'pt-import' is not listed"]
+    assert server.stopped
+
+
+def test_smoke_reports_a_failed_launch(tmp_path: Path) -> None:
+    lch, _server, opened = _smoke(tmp_path, [])
+    lch.which = lambda name: None  # no uv
+    assert lch.smoke([]) == ["the launch failed (see saves/launcher-error.html and the log)"]
+    assert opened == []

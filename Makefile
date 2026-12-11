@@ -1,5 +1,6 @@
 # Root tasks (adapted from Partner Track's Makefile). Recipes avoid shell-specific syntax so
-# they run under sh and cmd.exe.
+# they run under sh and cmd.exe: PL-M9a's guard (backend/tests/unit/test_makefile.py) holds every
+# recipe to that, and the `windows` workflow runs make there with no sh.exe on the PATH.
 
 .PHONY: check check-fast check-backend check-timing check-lint nightly-timing check-api check-ui check-frontend golden golden-twice nightly e2e dev gen-api practice-saves
 
@@ -56,11 +57,10 @@ gen-api:
 e2e:
 	cd frontend && pnpm exec playwright test
 
-# PL-M5c: the five practice saves for playtests (docs/playtest.md), replacing older copies.
+# PL-M5c: every practice save for playtests (docs/playtest.md), replacing older copies. PL-M9a:
+# the loop lives in the tool (`--all`), since Windows' make runs recipes through cmd.exe.
 practice-saves:
-	for s in pt-start pt-growth pt-heat pt-council pt-captured; do \
-		uv run --project backend python tools/practice_save.py $$s $$s --replace || exit 1; \
-	done
+	uv run --project backend python tools/practice_save.py --all --replace
 
 dev:
 	cd backend && uv run python ../tools/dev.py

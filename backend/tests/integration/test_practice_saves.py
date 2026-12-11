@@ -1,4 +1,6 @@
-"""PL-M5c: practice saves (`tools/practice_save.py`, `tests/practice.py`).
+"""PL-M5c: practice saves (`tools/practice_save.py`, `tests/practice.py`). PL-M9a adds `pt-war`
+and `pt-import` (their printouts read no hidden value; a truce may be proposed in `pt-war`'s
+save through the API).
 
 In `check`: `pt-start` builds through the tool, opens and plays a month through the API; a
 name in use is refused unless `--replace`; the printout reads only what the screens show. In
@@ -20,10 +22,13 @@ from fastapi.testclient import TestClient
 from plaza.api.app import create_app
 from plaza.db import saves
 from plaza.sim.agency_state import Enforcement
+from plaza.sim.conflict_state import Conflict
 from plaza.sim.data_models import GameData
+from plaza.sim.imports_state import Imports
 from plaza.sim.members import Members
+from plaza.sim.rivals_state import Rivals
 from tests.integration.test_api_people import HIDDEN_WORDS
-from tests.practice import SCENARIOS, build, describe, play, turned
+from tests.practice import SCENARIOS, build, describe, play, player_wars, turned
 
 TOOL = Path(__file__).resolve().parents[3] / "tools" / "practice_save.py"
 BUDGET_S = 180.0  # tunable-exempt: Reece's "under three minutes" a save
@@ -103,6 +108,89 @@ def test_the_printout_reads_no_hidden_value(
     lowered = "\n".join(lines).lower()
     for word in HIDDEN_WORDS:
         assert word not in lowered, word
+
+
+def _scrambled(obj: object) -> object:
+    """`obj` with every hidden field (SC-0008) changed, through nested dataclasses and tuples."""
+    import dataclasses
+
+    from simcore.kernel.hidden import hidden_names
+
+    if isinstance(obj, tuple):
+        return tuple(_scrambled(x) for x in obj)
+    if not dataclasses.is_dataclass(obj) or isinstance(obj, type):
+        return obj
+    hidden = hidden_names(type(obj))
+    changes: dict[str, object] = {}
+    for f in dataclasses.fields(obj):
+        value = getattr(obj, f.name)
+        if f.name not in hidden:
+            new = _scrambled(value)
+            if new is not value:
+                changes[f.name] = new
+        elif isinstance(value, bool):
+            changes[f.name] = not value
+        elif isinstance(value, int):
+            changes[f.name] = value + 7_777
+        elif isinstance(value, float):
+            changes[f.name] = value + 3.3
+        elif isinstance(value, str):
+            changes[f.name] = value + "?"
+    return dataclasses.replace(obj, **changes) if changes else obj  # type: ignore[type-var]
+
+
+@pytest.mark.parametrize(
+    ("key", "subs"),
+    [("pt-war", (Conflict, Rivals)), ("pt-import", (Imports, Rivals))],
+)
+def test_the_new_printouts_read_no_hidden_value(
+    key: str,
+    subs: tuple[type, ...],
+    save_dir: Path,
+    data: GameData,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """PL-M9a: `pt-war`'s printout carries no rival strength, noise or control, and
+    `pt-import`'s no producer reliability, price factor or drawn outcome: each is the same with
+    every hidden value of those sub-states changed."""
+    monkeypatch.setenv("PLAZA_STATE_CACHE_CHECK", "0")
+    path, _seed = build(key, data, save_dir, key)
+    state, balances = saves.read_state(path)
+    lines = describe(state, data, balances)
+    other = state
+    for sub in subs:
+        changed = _scrambled(state.sub(sub))
+        assert changed != state.sub(sub) or sub is Rivals  # the position has hidden values
+        other = other.with_sub(changed)
+    assert describe(other, data, balances) == lines
+    text = "\n".join(lines).lower()
+    for word in (*HIDDEN_WORDS, "reliability", "strength", "noise", "control", "outcome"):
+        assert word not in text, word
+    assert ("war with" in text) == (key == "pt-war")
+    assert ("in transit:" in text) == (key == "pt-import")
+
+
+def test_seven_scenarios_each_with_a_pin_and_three_fallbacks() -> None:
+    assert list(SCENARIOS) == [
+        "pt-start", "pt-growth", "pt-heat", "pt-council", "pt-captured", "pt-war", "pt-import",
+    ]  # fmt: skip
+    assert all(len(s.seeds) == 4 for s in SCENARIOS.values() if s.key != "pt-start")
+
+
+@pytest.mark.nightly
+def test_a_truce_may_be_proposed_in_pt_war(
+    save_dir: Path, data: GameData, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The truce sit-down is available (question 1): the API accepts `propose_truce` in the
+    save's war, whatever the rival answers."""
+    monkeypatch.setenv("PLAZA_STATE_CACHE_CHECK", "0")
+    path, _seed = build("pt-war", data, save_dir, "war")
+    state, _ = saves.read_state(path)
+    (war, *_rest) = player_wars(state)
+    client = TestClient(create_app())
+    out = client.post("/api/saves/war/actions", json={"kind": "propose_truce", "war_id": war.id})
+    assert out.status_code == 200, out.text
+    assert out.json()["messages"]
 
 
 @pytest.mark.nightly

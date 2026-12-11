@@ -2,6 +2,12 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
+## PL-M9a (playtest tools)
+
+- **Windows:** `tools/practice_save.py --all` builds every practice save and stops at the first failure; `make practice-saves` calls it instead of a POSIX shell loop, which Windows' make ran through cmd.exe ("s was unexpected at this time"). A unit test holds every Makefile recipe to syntax cmd.exe runs. `.gitattributes` (ported from TST) keeps text files LF on Windows checkouts, which `check-ui`'s hashes need, and `.cmd` files CRLF. New CI job `windows` (`windows-latest`, sh.exe off the PATH so make uses cmd.exe, proven by a probe recipe and the old loop failing): `make practice-saves`, `check-ui`, `check-lint`, the launcher's and practice tool's unit tests, and `tools/launcher.py --smoke` (new: a real launch without a browser that checks the Main menu and every practice save, then stops).
+- **Two practice saves:** `pt-war` (seed 1: an open war over a contested plaza in February 2010 at open conflict, a truce sit-down available) and `pt-import` (seed 1: October 2007, a cocaine lot in transit to Nogales crossing, a second producer's offer open), through the real save path. `docs/playtest.md` documents them and corrects the other scenarios' seeds and months.
+- No balance change; the five existing scenarios still reach their positions on their pinned seeds (no re-pin). Golden snapshots and the state cache unchanged (nothing under `backend/plaza/` changed).
+
 ## PL-M7d (cut and quality)
 
 - **Cut levels, brand reputation and the market harm index** on sim-core v0.5.0, unchanged:
