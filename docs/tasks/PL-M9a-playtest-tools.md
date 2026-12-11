@@ -75,4 +75,34 @@ Approved as written: all five defaults accepted.
 
 ## Decisions made
 
-(filled in as the work goes)
+1. **The cmd.exe proof is part of the job, not a one-off run.** Instead of pushing the old recipe once, the `windows` job's step "Make runs recipes through cmd.exe" runs every time: a probe recipe `echo shell=%OS%` must print `shell=Windows_NT` (cmd expands `%OS%`, sh would not), and PL-M5c's loop, written to a temporary makefile, must fail with cmd's message. First run (48688338448): GNU Make 4.4.1 (Chocolatey), `C:\Program Files\Git\bin` and `C:\Program Files\Git\usr\bin` removed from the PATH, `shell=Windows_NT`, and the old loop failed with **"s was unexpected at this time."**, Reece's message.
+2. **The Makefile survey.** Only `practice-saves` used shell-only syntax. Every other recipe is `cd DIR && command` with double-quoted arguments, which cmd.exe runs unchanged; `check-ui` and `check-lint` were run on the Windows job to show it. Not run there (question 3, default): `check-backend`, `check-timing`, `check-api`, `check-frontend`, `golden`, `golden-twice`, `nightly`, `nightly-timing`, `e2e`, `gen-api` and `dev`. They have no syntax the guard rejects, but their Windows behaviour (test fixtures, Playwright, file locking) is untested. `tests/unit/test_makefile.py` holds every recipe to the forms cmd.exe runs.
+3. **`.gitattributes`, ported from TST (found while writing the job).** Plaza had none, so a Windows checkout (autocrlf) converts text files to CRLF, and `make check-ui`, which hashes `frontend/src/core` byte for byte against sim-core's manifest, would fail on the runner and on Reece's machine. TST's file was ported unchanged except for its comment: text files LF, `*.cmd` CRLF, `*.png`/`*.sqlite` binary. Renormalising stored the two `.cmd` files as LF in the index; they are still checked out as CRLF.
+4. **The launcher's `--smoke`** (question 2, default). `Launcher.smoke(expect)` runs the ordinary launch with the browser off, checks the Main menu (`/` is 200) and that `/api/saves` lists every named save, then stops the server. The CLI prints the problems and the launcher log, and exits 1 on any problem. Three unit tests use the existing fakes. The header of the ported file names the change.
+5. **`pt-war`'s player.** PL-M7b's warlord crew (six root members) is reimplemented in `tests/practice.py` (`war_crew`), because `WarlordGame.form_crew` is a method of a player with its own month. The move starts at turn 48. If a rival opens a war on the player first, the player's side of it is set to open conflict too, which counts as the scenario's war. The stop condition does not check the truce record: an active war means none is in force.
+6. **`pt-import`'s "in transit".** The brief said "not yet due". The imports player buys mostly at Mazatlán, where the lots land in the month they leave, so nothing bought there is ever in transit at a month's start. A lot bought at a crossing is due the next month, and at that month's start it is still on the road, due within the month. With "due later than this month", seeds 1-20 never reached the position. With "not yet arrived" (`due_turn >= turn`) seeds 1, 6, 7, 10, 11, 12 and 15 do. The Imports panel shows such a lot as in transit, due this month. The player is unchanged.
+7. **Seeds (seeds 1-20, local probe without the cache check).**
+
+    | Scenario | Seeds that reach it | Pinned, fallbacks | Stops at |
+    | --- | --- | --- | --- |
+    | `pt-war` | 17 of 20 (all but 6, 11, 17) | 1; 2, 3, 4 | turn 49, February 2010: at war with the Río Claro organisation over Durango, attacker at open conflict, one month fought |
+    | `pt-import` | 1, 6, 7, 10, 11, 12, 15 | 1; 6, 7, 10 | turn 21, October 2007: 11 lots from Andes Associates in transit to Nogales crossing, due this month; offers open from Ribera Trading and Ribera Brothers |
+
+8. **The existing five, not re-pinned.** Built from this branch, where nothing under `backend/plaza/` changed: each reached its position on its pinned seed (`pt-start` 1, `pt-growth` 1, `pt-heat` 10, `pt-council` 21, `pt-captured` 4). `docs/playtest.md` still listed PL-M5c's seeds and months, so those were corrected to the current pins and the positions reached.
+9. **The printout.** The war line uses shown fields only: rival, plazas, months, side, intensity, and a pending offer. The import lines use producer name, lots, plaza, due month and the open offers' lots and prices. The import lines appear only while a lot is on the way, so the other scenarios' printouts stay as they were (pt-heat's now also names the defensive war it is in). The test changes every `hidden_field` of `Conflict` (or `Imports`) and `Rivals` and requires the same printout.
+10. **Readings.**
+
+    | Save | Seed | Local build (tool) | Windows job |
+    | --- | --- | --- | --- |
+    | `pt-start` | 1 | 1 s | 1 s |
+    | `pt-growth` | 1 | 7 s | 8 s |
+    | `pt-heat` | 10 | 8 s | 11 s |
+    | `pt-council` | 21 | 11 s | 15 s |
+    | `pt-captured` | 4 | 12 s | 17 s |
+    | `pt-war` | 1 | 6 s (nightly test 5.8 s) | 9 s |
+    | `pt-import` | 1 | 3 s (nightly test 2.5 s) | 4 s |
+
+    Windows job (run 48688338448): `make practice-saves` 72 s, the whole job 3 min; the smoke test served the Main menu and listed all 7 saves. Locally, the nightly tests for both new scenarios and the API truce proposal passed.
+11. **Follow-ups.**
+    - Run the full `make check` on Windows (question 3's alternative) once someone wants to support development on Windows, not only playing there.
+    - `pt-import`'s player buys at the lowest toll, mostly Mazatlán, so a lot in transit is uncommon (7 of 20 seeds). An imports player that prefers a crossing would reach the position on more seeds; a PL-M10 player change, not a tool change.
