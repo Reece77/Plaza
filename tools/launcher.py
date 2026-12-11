@@ -17,12 +17,18 @@ saying what failed and what to do, and opens that instead.
 
 `--make-shortcut` puts a "Plaza" shortcut on the Windows desktop. Tests replace
 the commands, the browser and the clock through `Launcher`'s arguments.
+
+PL-M9a (Plaza's change, not upstream): `--smoke [SAVE ...]` launches for real without a
+browser, checks that the Main menu is served and that `/api/saves` lists every named save,
+stops the server and exits (0, or 1 naming what failed). The Windows CI job runs it after
+`make practice-saves`.
 """
 
 from __future__ import annotations
 
 import argparse
 import html
+import json
 import logging
 import os
 import shutil
@@ -105,6 +111,7 @@ class Launcher:
     start: Start | None = None
     open_url: Callable[[str], object] = webbrowser.open
     fetch: Callable[[str], int] | None = None  # url -> HTTP status (0: no answer)
+    fetch_json: Callable[[str], object] | None = None  # url -> the parsed body (PL-M9a)
     sleep: Callable[[float], None] = time.sleep
     clock: Callable[[], float] = time.monotonic
     port_free: Callable[[int], bool] | None = None
@@ -163,6 +170,15 @@ class Launcher:
             return int(e.code)
         except (urllib.error.URLError, OSError):
             return 0
+
+    def _fetch_json(self, url: str) -> object:
+        if self.fetch_json is not None:
+            return self.fetch_json(url)
+        try:
+            with urllib.request.urlopen(url, timeout=10) as res:
+                return json.loads(res.read().decode("utf-8"))
+        except (urllib.error.URLError, OSError, ValueError):
+            return None
 
     def _port_free(self, port: int) -> bool:
         if self.port_free is not None:
@@ -294,6 +310,32 @@ class Launcher:
                 self.open_url(page.as_uri())
             return 1, None
 
+    def smoke(self, expect: Sequence[str]) -> list[str]:
+        """PL-M9a: launch, check the Main menu and that `/api/saves` lists every save in
+        `expect`, then stop the server. The problems found; empty when all is well."""
+        self.open_browser = False
+        code, proc = self.launch()
+        if code != 0:
+            return ["the launch failed (see saves/launcher-error.html and the log)"]
+        problems: list[str] = []
+        try:
+            if self._fetch(self.url) != 200:
+                problems.append("the Main menu was not served")
+            listed = self._fetch_json(self.url + "api/saves")
+            slugs = (
+                {s.get("slug") for s in listed if isinstance(s, dict)}
+                if isinstance(listed, list)
+                else set()
+            )
+            if not isinstance(listed, list):
+                problems.append("/api/saves did not answer with a list")
+            problems += [f"the save {name!r} is not listed" for name in expect if name not in slugs]
+        finally:
+            if proc is not None:
+                proc.terminate()
+                proc.wait()
+        return problems
+
     def error_page(self, e: LaunchError) -> Path:
         self.saves.mkdir(parents=True, exist_ok=True)
         page = self.saves / "launcher-error.html"
@@ -342,6 +384,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--skip-install", action="store_true", help="assume dependencies are installed"
     )
     parser.add_argument("--make-shortcut", action="store_true", help="add a desktop shortcut")
+    parser.add_argument(
+        "--smoke",
+        nargs="*",
+        metavar="SAVE",
+        default=None,
+        help="launch without a browser, check the Main menu and these saves, stop (PL-M9a)",
+    )
     args = parser.parse_args(argv)
     if args.make_shortcut:
         code = make_shortcut()
@@ -355,6 +404,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         open_browser=not args.no_browser,
         log_file=log_file,
     )
+    if args.smoke is not None:
+        problems = launcher.smoke(args.smoke)
+        for problem in problems:
+            print(f"smoke test: {problem}")
+        if problems:
+            print(log_file.read_text(encoding="utf-8", errors="replace"))
+            return 1
+        print(f"smoke test: the game served its Main menu and {len(args.smoke)} saves")
+        return 0
     code, proc = launcher.launch()
     if code != 0:
         return code

@@ -1,0 +1,100 @@
+# PL-M9a: the Makefile and the launcher on Windows, as Reece runs them. GNU make on Windows uses
+# sh.exe when it finds one on the PATH and cmd.exe otherwise; the runner's PATH carries Git's
+# sh.exe, Reece's PowerShell does not. So every step here runs with each PATH entry holding an
+# sh.exe removed, and the job first proves that make runs recipes through cmd.exe (a probe
+# recipe, and PL-M5c's old shell loop, which must fail with cmd.exe's message). Then: the
+# practice saves (`make practice-saves`), two cheap targets that exercise `cd DIR && command`,
+# the launcher's and the practice tool's unit tests, and a real launch (`--smoke`) that serves
+# the Main menu and lists every practice save.
+name: windows
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: windows-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Install GNU make
+        run: choco install make --no-progress -y
+      - name: Install backend dependencies
+        run: uv sync --project backend --locked
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Take sh.exe off the PATH (make then uses cmd.exe, as on Reece's machine)
+        run: |
+          $dirs = $env:PATH -split ';' | Where-Object { $_ }
+          $gone = $dirs | Where-Object { Test-Path (Join-Path $_ 'sh.exe') }
+          $kept = $dirs | Where-Object { -not (Test-Path (Join-Path $_ 'sh.exe')) }
+          "Removed from PATH: $($gone -join '; ')"
+          "PATH=$($kept -join ';')" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Make runs recipes through cmd.exe
+        run: |
+          make --version
+          if (Get-Command sh.exe -ErrorAction SilentlyContinue) { throw "sh.exe is still on the PATH" }
+          Set-Content -Path probe.mk -Value "probe:`n`techo shell=%OS%" -Encoding ascii
+          $out = make -f probe.mk probe 2>&1 | Out-String
+          $out
+          if ($out -notmatch 'shell=Windows_NT') { throw "make did not run the recipe through cmd.exe" }
+          # PL-M5c's recipe, which Reece saw fail: it must fail here too, or this job proves nothing.
+          Set-Content -Path old.mk -Encoding ascii -Value ("old:`n`tfor s in a b; do \`n" + "`t`techo `$`$s || exit 1; \`n`tdone")
+          $old = make -f old.mk old 2>&1 | Out-String
+          $code = $LASTEXITCODE
+          $old
+          if ($code -eq 0 -or $old -notmatch 'was unexpected at this time') { throw "the old loop did not fail as under cmd.exe" }
+          Remove-Item probe.mk, old.mk
+          $global:LASTEXITCODE = 0
+
+      - name: make practice-saves
+        run: make practice-saves
+
+      - name: make check-ui
+        run: make check-ui
+
+      - name: make check-lint
+        run: make check-lint
+
+      - name: The launcher's and the practice tool's unit tests
+        working-directory: backend
+        run: uv run pytest -q -n 0 tests/unit/test_launcher.py tests/unit/test_practice_tool.py tests/unit/test_makefile.py
+
+      - name: The launcher's smoke test (a real launch, no browser)
+        run: uv run --project backend python tools/launcher.py --smoke pt-start pt-growth pt-heat pt-council pt-captured pt-war pt-import
+
+      - name: The launcher's log
+        if: always()
+        run: if (Test-Path saves/launcher.log) { Get-Content saves/launcher.log -Tail 200 }

@@ -28,11 +28,14 @@ from plaza.sim.actions import Action, Promote
 from plaza.sim.agency_state import Enforcement
 from plaza.sim.agency_views import discovered_cases
 from plaza.sim.books_state import Books
+from plaza.sim.conflict_actions import SetWarIntensity
+from plaza.sim.conflict_state import Conflict, War
 from plaza.sim.council import mean_confidence, month_of, plaza_name, rank_at_least, year_of
 from plaza.sim.council_actions import AppointHolder
 from plaza.sim.council_state import LEADER, Council
 from plaza.sim.data_models import GameData
 from plaza.sim.heat_views import organisation_view
+from plaza.sim.imports_state import ImportConsignment, Imports
 from plaza.sim.logistics import stage
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
@@ -40,8 +43,10 @@ from plaza.sim.org_actions import AppointSeat, CreateUnit, MoveMember
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.structure import HEAD_OF_SECURITY, player_person, seat_score
 from plaza.sim.supply_state import Supply
+from plaza.sim.territory_actions import AssignUnit
 from plaza.sim.territory_state import Territory
 from tests.agency_reference import AggressiveGame
+from tests.imports_reference import ImportsGame
 from tests.load import PureGame, month_actions
 from tests.logistics_reference import ReferenceGame
 
@@ -57,6 +62,9 @@ COUNCIL_HOLDERS: Final = 2  # tunable-exempt: seated holders pt-council needs
 # six months under 30 depose the leader: the council player appoints in February 2012, so
 # December's council meets with confidence near the line, not past it.
 COUNCIL_APPOINT_TURN: Final = 73  # tunable-exempt: February 2012
+WAR_OPEN_TURN: Final = 48  # tunable-exempt: pt-war's player moves from January 2010 (PL-M9a)
+WAR_LEVEL: Final = "open_conflict"  # tunable-exempt: pt-war's intensity (Reece, PL-M9a)
+IMPORT_KINDS: Final = ("port", "crossing")  # tunable-exempt: pt-import's delivery plazas
 SUSPECT_ABOVE: Final = 1  # tunable-exempt: a reading's lower step above "none" (shown only)
 
 
@@ -197,6 +205,56 @@ def appoint_holders(game: PureGame) -> None:
         _try(game, AppointHolder(hold.plaza_id, pid))
 
 
+def player_wars(state: CoreState) -> tuple[War, ...]:
+    """The active wars the player is part of, by id."""
+    return state.sub(Conflict).wars_of(PLAYER_ORG_ID)
+
+
+def war_crew(game: PureGame) -> tuple[int, int] | None:
+    """PL-M7b's warlord crew (`tests.rivals_reference.WarlordGame.form_crew`): `WAR_CREW` root
+    members formed into a crew, and the rival's plaza next to one the player holds that it is
+    sent to: (unit id, plaza id). None while no rival holds a neighbour or too few are free."""
+    from plaza.sim.rivals_state import Rivals
+    from plaza.sim.territory import neighbour_ids
+    from tests.rivals_reference import WAR_CREW
+
+    state, data = game.state, game.data
+    terr, rivals = state.sub(Territory), state.sub(Rivals)
+    near = sorted({n for p in terr.held_ids() for n in neighbour_ids(data, p)})
+    target = next((p for p in near if rivals.holder_of(p) is not None), None)
+    if target is None:
+        return None
+    org = state.sub(OrgState)
+    in_unit = {m.person_id for m in org.members}
+    root = [p for p in _others(state) if p not in in_unit]
+    if len(root) < WAR_CREW:
+        return None
+    unit_id = org.next_unit_id
+    if not _try(game, CreateUnit("crew", "War crew")):
+        return None
+    for pid in sorted(root, reverse=True)[:WAR_CREW]:
+        _try(game, MoveMember(pid, unit_id))
+    return unit_id, target
+
+
+def go_to_war(game: PureGame) -> None:
+    """PL-M9a, `pt-war`: PL-M7b's warlord move from January 2010, at open conflict. With no
+    war, the war crew (six root members) is formed and sent to a rival's plaza next to one
+    the player holds, which opens a war; every war the player is in is set to open conflict.
+    It never proposes a truce: that is left to the playtester."""
+    if game.state.turn < WAR_OPEN_TURN:
+        return
+    if not player_wars(game.state):
+        ready = war_crew(game)
+        if ready is not None:
+            _try(game, AssignUnit(*ready))
+    for war in player_wars(game.state):
+        side = war.side_of(PLAYER_ORG_ID)
+        assert side is not None
+        if war.intensity(side) != WAR_LEVEL:
+            _try(game, SetWarIntensity(war.id, WAR_LEVEL))
+
+
 # --- the positions -------------------------------------------------------------------------------
 
 
@@ -260,6 +318,54 @@ def council_ready(state: CoreState, data: GameData) -> bool:
     )
 
 
+def war_ready(state: CoreState, data: GameData) -> bool:
+    """A war the player is in, fought at least a month, its side at open conflict; a truce
+    may be proposed (the war active, conflict on: `propose_truce` is legal; question 1)."""
+    if not turn_in_year(state, 2010) or not data.balance.conflict.enabled:
+        return False
+    for war in player_wars(state):
+        side = war.side_of(PLAYER_ORG_ID)
+        assert side is not None
+        if war.plazas and war.months >= 1 and war.intensity(side) == WAR_LEVEL:
+            return True
+    return False
+
+
+def plaza_kind(data: GameData, plaza_id: int) -> str:
+    return next(p.kind for p in data.plazas.plazas if p.id == plaza_id)
+
+
+def lots_on_the_way(state: CoreState, data: GameData) -> list[ImportConsignment]:
+    """Cocaine the player bought, in transit to a port or crossing plaza: not yet arrived (one
+    due this month lands in this month's imports phase)."""
+    product = data.balance.imports.product
+    return [
+        c
+        for c in state.sub(Imports).in_transit
+        if c.product == product
+        and c.due_turn >= state.turn
+        and plaza_kind(data, c.plaza_id) in IMPORT_KINDS
+    ]
+
+
+def second_offers(state: CoreState, data: GameData) -> list[int]:
+    """Producers with an offer open this month and nothing in transit to the player."""
+    imp = state.sub(Imports)
+    return [
+        o.producer_id
+        for o in imp.offers
+        if o.turn == state.turn and imp.in_transit_from(o.producer_id) is None
+    ]
+
+
+def import_ready(state: CoreState, data: GameData) -> bool:
+    return (
+        turn_in_year(state, 2007)
+        and bool(lots_on_the_way(state, data))
+        and bool(second_offers(state, data))
+    )
+
+
 def successor_candidates(state: CoreState, data: GameData) -> list[int]:
     """Who could succeed: seated holders, else members of holder rank (PL-M6's pool)."""
     council = state.sub(Council)
@@ -317,6 +423,10 @@ def _captured_before(game: PureGame) -> None:
     lieutenant(game)  # a successor candidate; no holders, whose confidence would depose
 
 
+def _war_before(game: PureGame) -> None:
+    go_to_war(game)
+
+
 SCENARIOS: Final[dict[str, Scenario]] = {
     s.key: s
     for s in (
@@ -372,6 +482,27 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             132,  # December 2016
             _captured_before,
             lambda state, data, _balances: captured_ready(state, data),
+        ),
+        Scenario(
+            "pt-war",
+            "an open war over a contested plaza in 2010, at open conflict, a truce possible",
+            "smuggler",
+            AggressiveGame,
+            (1, 2, 3, 4),  # PL-M9a: 17 of seeds 1-20 reach it; the first four are kept
+            59,  # December 2010
+            _war_before,
+            lambda state, data, _balances: war_ready(state, data),
+        ),
+        Scenario(
+            "pt-import",
+            "2007: a cocaine lot bought and in transit to a port or crossing, a second "
+            "producer's offer open",
+            "accountant",
+            ImportsGame,
+            (1, 6, 7, 10),  # PL-M9a: seeds 1, 6, 7, 10, 11, 12, 15 of 1-20 reach it
+            23,  # December 2007
+            _none,
+            lambda state, data, _balances: import_ready(state, data),
         ),
     )
 }
@@ -454,4 +585,54 @@ def describe(state: CoreState, data: GameData, balances: LedgerBalances) -> list
         )
     if state.sub(Enforcement).custody_case is not None:
         lines.append("the leader is in custody, not yet convicted")
+    lines += _war_lines(state, data) + _import_lines(state, data)
+    return lines
+
+
+def _war_lines(state: CoreState, data: GameData) -> list[str]:
+    """PL-M9a: the player's wars as the war report shows them (no strength, noise or control)."""
+    from plaza.sim.conflict import org_name
+
+    offers = {o.war_id for o in state.sub(Conflict).offers}
+    lines = []
+    for war in player_wars(state):
+        side = war.side_of(PLAYER_ORG_ID)
+        assert side is not None
+        lines.append(
+            f"war with {org_name(state, war.other(PLAYER_ORG_ID))} over "
+            + ", ".join(plaza_name(data, p) for p in war.plazas)
+            + f": {war.months} month{'s' if war.months != 1 else ''} fought, you are the {side}"
+            + f" at {war.intensity(side).replace('_', ' ')}"
+            + (", a truce offer is pending" if war.id in offers else "")
+        )
+    return lines
+
+
+def _import_lines(state: CoreState, data: GameData) -> list[str]:
+    """PL-M9a: imports on the way and the month's offers, as the Imports panel shows them (no
+    producer reliability, price factor or drawn outcome). Nothing while nothing is on the way."""
+    from simcore.kernel.calendar import turn_to_ym
+
+    imp = state.sub(Imports)
+    names = {p.id: p.name for p in imp.producers}
+    lines = []
+    for c in imp.in_transit:
+        year, month = turn_to_ym(c.due_turn, state.meta.start_ym)
+        lines.append(
+            f"in transit: {c.lots} lots of {c.product} from {names.get(c.producer_id, '?')} "
+            f"to {plaza_name(data, c.plaza_id)}, due {year}-{month:02d}"
+        )
+    open_offers = [o for o in imp.offers if o.turn == state.turn]
+    if imp.in_transit:  # the offers matter beside lots on the way (pt-import), not alone
+        lines.append(
+            "offers open: "
+            + (
+                ", ".join(
+                    f"{names.get(o.producer_id, '?')} ({o.lots} lots at "
+                    f"${o.price_cents // 100:,} a lot)"
+                    for o in open_offers
+                )
+                or "none"
+            )
+        )
     return lines

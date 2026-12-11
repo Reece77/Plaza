@@ -1,0 +1,8 @@
+# PL-M9a, ported from Tech Startup Tycoon's .gitattributes (M29): check out text files with LF
+# everywhere. The UI shell's hash check (tools/check_ui.py), the golden snapshots, Prettier and
+# the generated API client all expect LF, and Windows' autocrlf would otherwise convert them.
+* text=auto eol=lf
+*.png binary
+*.sqlite binary
+# Windows batch files need CRLF: cmd.exe misreads some LF-only scripts.
+*.cmd text eol=crlf
