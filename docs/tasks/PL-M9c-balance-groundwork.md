@@ -1,6 +1,6 @@
 # PL-M9c: Balance groundwork for PL-M10 (brief)
 
-Dec 11, 2026 · drafted by the PL-M9c session from Reece's instructions of 2026-12-11; **awaiting Reece's approval**
+Dec 11, 2026 · drafted by the PL-M9c session from Reece's instructions of 2026-12-11; **approved by Reece on 2026-12-11: all nine defaults accepted**
 
 **Goal:** PL-M10 starts from players it can trust, a list of every target it inherits, and one command that reads them all. **(1)** Every reference player spends through one small **budget planner**: pay first, then bills and debts, then reserves for planned sites, then growth. It replaces the ad-hoc rules (PL-M7c's hiring holds and lab reserve) and ends the inherited insolvency: PL-M7c's import player on seeds 7, 17, 21, 22 and 35, and PL-M3c's logistics player, which owes pay from year 2 (PL-M5b decision 17, PL-M7c decision 12). Five strategies for PL-M10 are added: **cautious, aggressive, launderer, warlord, importer**. **(2)** `docs/balance-targets.md`: every calibration target from PL-M3b to PL-M8b in one table, with its owner, its current 40-seed reading and its status, plus the drift of the agency's targets on `main` since PL-M5b and spec §18's targets. **(3)** A calibration runner: one command plays every strategy over seeds 1-40 for 10 years, events off and on, writes the table to a file, and runs in the nightly workflow.
 
