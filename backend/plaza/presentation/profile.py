@@ -153,7 +153,7 @@ def record_save(
             "handover_turn": handover_turn,
             "checked_turn": handover_turn - 1,
         }
-        p.guide[token] = {"on": guide, "step": 0, "done": [], "skipped": False}
+        p.guide[token] = {"on": guide, "done": [], "skips": [], "skipped": False}
         p.games_started += 1
 
     return update(save_dir, _record, name)

@@ -44,6 +44,7 @@ from plaza.api import (
     imports_routes,
     logistics_routes,
     org_routes,
+    presentation_routes,
     quality_routes,
     rivals_routes,
     supply_routes,
@@ -55,6 +56,7 @@ from plaza.db import saves
 from plaza.events.service import Meter, write_month
 from plaza.llm.kinds import adapter as llm_adapter
 from plaza.llm.kinds import llm_settings
+from plaza.presentation.errors import JobNotFoundError, NotGameOverError, UnknownStartError
 from plaza.sim.agency_views import cases_summary, suspicion_view
 from plaza.sim.books import CLEAN_CASH, DIRTY_CASH, cash
 from plaza.sim.books_state import Books
@@ -156,6 +158,9 @@ _STATUS: dict[type[SimError], int] = {
     UnknownEventError: 404,
     EventActionError: 400,
     TextNotFoundError: 404,
+    NotGameOverError: 409,  # PL-M9d
+    UnknownStartError: 400,
+    JobNotFoundError: 404,
 }
 _KPI_ACCOUNTS = {DIRTY_CASH_KPI: DIRTY_CASH, CLEAN_CASH_KPI: CLEAN_CASH}
 
@@ -203,6 +208,7 @@ class NewGameIn(BaseModel):
     ironman: bool = False
     seed: int | None = Field(default=None, ge=0, le=2**64 - 1)
     leader_age: int | None = None  # years; the balance file's range (28-45) is checked by the sim
+    guide: bool | None = None  # PL-M9d: the guided first year; None: the profile's default
 
 
 class StateOut(BaseModel):
@@ -246,6 +252,7 @@ class StateOut(BaseModel):
     status: Literal["active", "campaign_complete", "game_over"]
     critical_event_id: int | None = None  # PL-M8: Continue is refused while it waits
     inbox_unread: int = 0  # PL-M8: events still to answer
+    achievements_earned: list[presentation_routes.EarnedOut] = []  # PL-M9d: for a toast
 
 
 class AttrRangeOut(BaseModel):
@@ -667,6 +674,7 @@ def _llm() -> LlmSettingsOut:
 
 def create_app() -> FastAPI:
     app = FastAPI(title="Plaza", version="0.1.0")
+    presentation_routes.startup_check()  # PL-M9d: a broken presentation file stops the start
 
     @app.exception_handler(SimError)
     async def _sim_error(_request: Request, exc: SimError) -> JSONResponse:
@@ -733,6 +741,9 @@ def create_app() -> FastAPI:
             seed=body.seed,
             leader_age=body.leader_age,
         )
+        presentation_routes.record_new_game(  # PL-M9d: the profile's achievements and guide
+            saves.open_save(get_settings().resolved_save_dir(), body.slug), body.slug, body.guide
+        )
         return _state(body.slug)
 
     @app.get(
@@ -758,7 +769,9 @@ def create_app() -> FastAPI:
         data = loader.game_data()
         saves.run_turn(path, data)
         write_month(path, data, llm_adapter(), Meter(llm_settings(folder), folder))  # PL-M8
-        return _state(slug)
+        out = _state(slug)
+        out.achievements_earned = presentation_routes.earned_now(path, slug)  # PL-M9d
+        return out
 
     @app.get(
         "/api/saves/{slug}/map",
@@ -861,6 +874,7 @@ def create_app() -> FastAPI:
     app.include_router(conflict_routes.register(errors))  # PL-M7b: wars and alliances
     app.include_router(imports_routes.register(errors))  # PL-M7c: producers and imports
     app.include_router(quality_routes.register(errors))  # PL-M7d: cut and quality
+    app.include_router(presentation_routes.register(errors))  # PL-M9d: presentation
 
     @app.get("/api/settings/llm", response_model=LlmSettingsOut, operation_id="getLlmSettings")
     def get_llm() -> LlmSettingsOut:

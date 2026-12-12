@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from pathlib import Path
 from typing import Any
 
 import typer
@@ -14,12 +15,15 @@ from simcore.kernel.money import format_money
 from simcore.state import CoreState
 
 from plaza import loader
+from plaza.api import presentation_routes
 from plaza.api.events_routes import inbox_events
 from plaza.config import get_settings
 from plaza.db import saves
 from plaza.events.service import Meter, write_month
 from plaza.llm.kinds import adapter as llm_adapter
 from plaza.llm.kinds import llm_settings
+from plaza.presentation import starts
+from plaza.presentation.data import presentation
 from plaza.sim.agency_views import agency_view, discovered_cases
 from plaza.sim.books import cash
 from plaza.sim.books_views import books_view
@@ -46,6 +50,12 @@ from plaza.sim.territory_views import territory_view
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 
 
+@app.callback()
+def _start() -> None:
+    """Plaza's command line."""
+    presentation_routes.startup_check()  # PL-M9d: a broken presentation file stops the start
+
+
 @app.command("new-game")
 def new_game_cmd(
     name: str = typer.Option(..., help="Save name (lower-case letters, digits, hyphens)"),
@@ -56,20 +66,56 @@ def new_game_cmd(
     ironman: bool = typer.Option(False, help="One save; capture or death is final"),
     seed: int | None = typer.Option(None, help="Master seed; random if omitted"),
     leader_age: int | None = typer.Option(None, help="The leader's age, 28-45; 35 if omitted"),
+    start: str | None = typer.Option(
+        None, help="A scenario start (network_2010, organisation_2013); standard if omitted"
+    ),
+    guide: bool | None = typer.Option(
+        None, "--guide/--no-guide", help="The guided first year; on for a profile's first game"
+    ),
 ) -> None:
-    state = saves.create_save(
-        get_settings().resolved_save_dir(),
-        name,
-        org_name=org,
-        leader_name=leader,
-        background=background,
-        difficulty=difficulty,
-        ironman=ironman,
-        data=loader.game_data(),
-        seed=seed,
-        leader_age=leader_age,
-    )
+    folder = get_settings().resolved_save_dir()
+    if start is None:
+        saves.create_save(
+            folder,
+            name,
+            org_name=org,
+            leader_name=leader,
+            background=background,
+            difficulty=difficulty,
+            ironman=ironman,
+            data=loader.game_data(),
+            seed=seed,
+            leader_age=leader_age,
+        )
+    else:
+        _build_start(
+            folder,
+            name,
+            start,
+            starts.NewGameArgs(org, leader, background, difficulty, ironman, leader_age),
+            seed,
+        )
+    path = saves.open_save(folder, name)
+    presentation_routes.record_new_game(path, name, guide)  # PL-M9d
+    state, _ = saves.read_state(path)
     typer.echo(f"Created {name}: {org}, {format_turn(state.turn, state.meta.start_ym)}")
+
+
+def _build_start(
+    folder: Path, name: str, start_id: str, args: starts.NewGameArgs, seed: int | None
+) -> None:
+    """PL-M9d: build a scenario start through the save path, printing each year."""
+    start = presentation().start(start_id)
+    if start is None:
+        raise typer.BadParameter(f"unknown start {start_id!r}")
+
+    def progress(month: int, months: int, used: int) -> None:
+        if month % 12 == 0 or month == months:
+            typer.echo(f"  seed {used}: month {month} of {months}")
+
+    built = starts.build(folder, name, start, args, loader.game_data(), seed, progress)
+    tried = ", ".join(map(str, built.seeds_tried))
+    typer.echo(f"Built {start.name} on seed {built.seed_used} (tried {tried})")
 
 
 @app.command()
@@ -99,6 +145,8 @@ def advance(
         saves.run_turn(path, data)
         write_month(path, data, llm_adapter(), Meter(llm_settings(folder), folder))  # PL-M8
         played += 1
+    for got in presentation_routes.earned_now(path, save):  # PL-M9d
+        typer.echo(f"Achievement: {got.title}")
     state, _ = saves.read_state(path)
     shown = state.turn - 1 if not is_active(state) else state.turn
     typer.echo(
@@ -136,6 +184,8 @@ def answer(
     done = out.state.sub(EventsState).event(event)
     label = "" if done is None or done.chosen is None else done.choice(done.chosen)
     typer.echo(f"Answered event {event}: {getattr(label, 'label', choice)}")
+    for got in presentation_routes.earned_now(path, save):  # PL-M9d
+        typer.echo(f"Achievement: {got.title}")
 
 
 @app.command()

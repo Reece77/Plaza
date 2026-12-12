@@ -72,7 +72,7 @@ def test_the_profile_records_a_save_and_its_eligibility(tmp_path: Path) -> None:
     assert p.eligible("g", "abc") is not None
     assert p.eligible("g", "other") is None and p.eligible("h", "abc") is None
     assert p.eligible("g", "") is None
-    assert p.guide["abc"] == {"on": True, "step": 0, "done": [], "skipped": False}
+    assert p.guide["abc"] == {"on": True, "done": [], "skips": [], "skipped": False}
     assert p.saves["g"]["checked_turn"] == -1
 
 

@@ -316,21 +316,36 @@ def check_presentation(
     for a in p.achievements:
         cond = a.condition
         if isinstance(cond, LogSeen):
-            problems += [f"achievement {a.key}: unknown template {t}" for t in cond.templates
-                         if t not in templates]  # fmt: skip
+            problems += [
+                f"achievement {a.key}: unknown template {t}"
+                for t in cond.templates
+                if t not in templates
+            ]
         if isinstance(cond, (KpiAtLeast, KpiHeld)) and not kpi_known(cond.kpi):
             problems.append(f"achievement {a.key}: unknown KPI {cond.kpi}")
         if isinstance(cond, KpiPrefixCount) and kpis is not None and cond.prefix not in kpis:
             problems.append(f"achievement {a.key}: unknown KPI prefix {cond.prefix}")
-        if isinstance(cond, ActiveAt) and cond.start not in (None, "standard", *(
-                s.id for s in p.starts.starts)):  # fmt: skip
+        if isinstance(cond, ActiveAt) and cond.start not in (
+            None,
+            "standard",
+            *(s.id for s in p.starts.starts),
+        ):
             problems.append(f"achievement {a.key}: unknown start {cond.start}")
-    problems += [f"chronicle: unknown template {s.template}" for s in p.chronicle.sources
-                 if s.template not in templates]  # fmt: skip
-    problems += [f"chronicle: unknown loss template {t}" for t in p.chronicle.loss_templates
-                 if t not in templates]  # fmt: skip
-    problems += [f"chronicle: unknown reason template {t}" for t in p.chronicle.text.reasons
-                 if t not in templates]  # fmt: skip
+    problems += [
+        f"chronicle: unknown template {s.template}"
+        for s in p.chronicle.sources
+        if s.template not in templates
+    ]
+    problems += [
+        f"chronicle: unknown loss template {t}"
+        for t in p.chronicle.loss_templates
+        if t not in templates
+    ]
+    problems += [
+        f"chronicle: unknown reason template {t}"
+        for t in p.chronicle.text.reasons
+        if t not in templates
+    ]
     return problems
 
 
