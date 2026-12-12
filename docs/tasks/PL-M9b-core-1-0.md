@@ -1,6 +1,6 @@
 # PL-M9b: sim-core 1.0.0 and platform-exact draws (brief)
 
-Dec 12, 2026 · drafted by the PL-M9b session from Reece's instructions of 2026-12-12; **draft for Reece's approval**
+Dec 12, 2026 · drafted by the PL-M9b session from Reece's instructions of 2026-12-12; **approved by Reece on 2026-12-12: all six defaults accepted**
 
 **Goal:** Plaza runs on sim-core **v1.0.0** (the interface freeze, SC-0022) and draws with **`RngFactory(..., exact=True)`** (SC-0020), so one seed gives the same game on Linux and Windows. **(1)** The pin moves from v0.5.0 to v1.0.0 and the factory opts in to exact draws. **(2)** sim-core's draw guard (`simcore_testing.draw_guard.check_draws`) runs over Plaza's package in `make check`, and any call it flags is fixed. **(3)** Golden snapshots, the state cache and the practice saves' seeds are re-recorded **once**, with v1.0.0 and exact draws as the reason. **(4)** A Windows determinism job proves Linux and Windows give the same game. **(5)** PL-M9c's calibration runner is re-run and every target in `docs/balance-targets.md` is recorded before and after.
 
