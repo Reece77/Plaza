@@ -29,4 +29,5 @@ export const SCREENS: readonly Screen[] = [
   { label: 'World news', path: 'news' },
   { label: 'History', path: 'history' },
   { label: 'Inbox', path: 'inbox' }, // PL-M8: appended
+  { label: 'Statistics', path: 'statistics' }, // PL-M9d: appended
 ];
