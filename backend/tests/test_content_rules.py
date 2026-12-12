@@ -18,6 +18,7 @@ sys.path.insert(0, str(REPO / "tools"))
 from content_rules.lint import (  # noqa: E402
     FIXTURES,
     js_comments,
+    js_strings,
     lint_file,
     lint_lines,
     lint_repo,
@@ -95,3 +96,21 @@ def test_an_allow_marker_names_one_rule() -> None:
     text = "the film was gory  content-rules-allow: graphic-violence quoting a review"
     assert lint_text(text, "x", RULES) == []
     assert lint_text("the film was gory  content-rules-allow: torture", "x", RULES) != []
+
+
+def test_front_end_strings_and_jsx_text_are_read() -> None:
+    """PL-M9d (question 10): the screens' words are linted, not only their comments."""
+    kinds = {(p.relative_to(REPO).as_posix(), k) for p, k in targets()}
+    assert ("frontend/src/App.tsx", "ui") in kinds
+    assert ("frontend/e2e/m9d.spec.ts", "js") in kinds
+    source = (
+        "// don't open a string here\n"
+        "const a = 'gory';\n"
+        'const b = "fine";\n'
+        "const c = `gory ${a}`;\n"
+        "const d = <Text>the film was gory</Text>;\n"
+    )
+    read = dict(js_strings(source))
+    assert set(read) == {2, 3, 4, 5}
+    found = lint_lines(js_strings(source), "x.tsx", RULES)
+    assert {f.line for f in found} == {2, 4, 5}

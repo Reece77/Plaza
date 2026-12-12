@@ -70,6 +70,7 @@ test('rivals: the table, a page, the map, World news and History', async ({ page
   await expect(page.getByTestId('news-row').filter({ hasText: 'Dec 2006' }).first()).toBeVisible();
   await page.getByRole('link', { name: 'History', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'History' })).toBeVisible();
+  await page.getByRole('tab', { name: 'December' }).click(); // PL-M9d: the Chronicle opens first
   await expect(page.getByTestId('history-row').filter({ hasText: name }).first()).toContainText(
     '2006',
   );

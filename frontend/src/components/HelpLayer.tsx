@@ -42,12 +42,23 @@ function Toasts() {
   }, [first]);
   if (toasts.length === 0) return null;
   return (
-    <Stack gap="xs" style={{ position: 'fixed', bottom: 16, right: 16, zIndex: 400, width: 320 }}>
+    <Stack
+      gap="xs"
+      style={{
+        position: 'fixed',
+        bottom: 16,
+        right: 16,
+        zIndex: 400,
+        width: 320,
+        pointerEvents: 'none', // never in the way of a click; only the close button takes one
+      }}
+    >
       {toasts.map((t) => (
         <Notification
           key={t.key}
           title="Achievement earned"
           onClose={() => dismissToast(t.key)}
+          styles={{ closeButton: { pointerEvents: 'auto' } }}
           data-testid="achievement-toast"
         >
           {t.title}
@@ -116,7 +127,7 @@ export function HelpLayer() {
         data-testid="help-drawer"
       >
         {entry ? (
-          <Stack gap="md" data-testid={`help-${entry.key}`}>
+          <Stack gap="md" data-testid={`help-entry-${entry.key}`}>
             <Stack gap={2}>
               <Text fw={600} size="sm">
                 What it shows
