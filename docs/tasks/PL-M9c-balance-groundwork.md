@@ -186,5 +186,5 @@ Run `make calibrate --seeds 1-4 --years 3` (a few minutes) and read `calibration
    - Each target has a fixed run: player, switches, horizon and seeds. A run with its own horizon or seeds keeps it only for a full run (`--years` 10 or more), so `--years 1` stays short.
    - JSON keys are strings.
    - An unbalanced book, a stopped game or an exception is an error (exit 1); a miss is not.
-   - Locally the full run took 1,030 games in 1,357 s on 4 jobs (about 53 core-minutes). The nightly `calibration` job has 45 minutes.
+   - Locally the full run took 1,030 games in 1,357 s on 4 jobs (about 53 core-minutes). On GitHub, the `calibration` job of a dispatched nightly run on the branch (run 49015769944, commit `1774b15`) passed in 18 min 9 s, inside its 45-minute limit; the `nightly` job beside it passed in 21 min 23 s.
 10. **No game change.** `git diff main --stat` touches only `backend/plaza/balance/`, `backend/tests/unit/test_balance.py`, `backend/tests/integration/test_calibrate.py`, docs, the Makefile, `.gitignore` and `nightly.yml`. Golden snapshots and the state cache are unchanged and were not re-recorded.
