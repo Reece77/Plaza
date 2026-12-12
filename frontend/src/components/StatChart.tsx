@@ -37,6 +37,7 @@ export interface Series {
   key: string;
   label: string;
   slot: number; // the series' fixed colour slot
+  dashed?: boolean; // a second line of one entity (its colour), told apart by the dash
 }
 
 interface Props {
@@ -144,6 +145,7 @@ export function StatChart({
                     type={kind === 'step' ? 'stepAfter' : 'monotone'}
                     stroke={SERIES_COLOURS[s.slot % SERIES_COLOURS.length]}
                     strokeWidth={2}
+                    strokeDasharray={s.dashed ? '6 4' : undefined}
                     dot={false}
                     connectNulls={false}
                     isAnimationActive={false}

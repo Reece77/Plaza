@@ -2,13 +2,16 @@
 // product, the heat and press bands, rivals' strength ranges and plazas) and a December
 // comparison with each rival, on shown values only (bands and ranges). Every chart has a table
 // view. From the API; nothing computed here but chart rows.
-import { Stack, Table, Tabs, Text, Title } from '@mantine/core';
+import { Group, SegmentedControl, Stack, Table, Tabs, Text, Title } from '@mantine/core';
+import { useState } from 'react';
 import { useParams } from 'react-router';
 import { StatChart, type Series } from '../components/StatChart';
 import { LoadError, Loading } from '../core/components/ScreenState';
 import { formatMoneyShort } from '../core/lib/format';
 import {
+  lastMonths,
   monthRows,
+  STAT_RANGES,
   rivalRows,
   soldProducts,
   useStatistics,
@@ -78,6 +81,7 @@ function Rivals({ s }: { s: Statistics }) {
         series={plazas}
         testId="chart-rival-plazas"
       />
+      {/* Colour follows the rival (its slot in the plazas chart); the upper band is dashed. */}
       {s.rivals.map((r, i) => (
         <StatChart
           key={r.rival_id}
@@ -85,7 +89,7 @@ function Rivals({ s }: { s: Statistics }) {
           rows={rows}
           series={[
             { key: `low.${r.rival_id}`, label: 'Lower band', slot: i },
-            { key: `high.${r.rival_id}`, label: 'Upper band', slot: (i + 1) % 8 },
+            { key: `high.${r.rival_id}`, label: 'Upper band', slot: i, dashed: true },
           ]}
           kind="step"
           ticks={s.strength_bands}
@@ -99,9 +103,11 @@ function Rivals({ s }: { s: Statistics }) {
 export function StatisticsScreen() {
   const { slug = '' } = useParams();
   const stats = useStatistics(slug);
+  const [range, setRange] = useState<string>('all');
   if (stats.isPending) return <Loading />;
   if (!stats.data) return <LoadError title="Statistics" error={stats.error} />;
-  const s = stats.data;
+  const months = STAT_RANGES.find((r) => r.value === range)?.months ?? null;
+  const s = lastMonths(stats.data, months);
   const rows = monthRows(s.months);
   const handover = s.months.find((m) => !m.before_handover);
   const products = soldProducts(s).map((p) => ({
@@ -111,7 +117,17 @@ export function StatisticsScreen() {
   }));
   return (
     <Stack gap="md" data-testid="statistics-screen">
-      <Title order={2}>Statistics</Title>
+      <Group justify="space-between">
+        <Title order={2}>Statistics</Title>
+        <SegmentedControl
+          size="xs"
+          value={range}
+          onChange={setRange}
+          data={STAT_RANGES.map((r) => ({ value: r.value, label: r.label }))}
+          aria-label="Months shown"
+          data-testid="stats-range"
+        />
+      </Group>
       {s.handover_turn > 0 && handover && (
         <Text size="xs" c="dimmed">
           The months before {handover.date_label} were played before you took charge.

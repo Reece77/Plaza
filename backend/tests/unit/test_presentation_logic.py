@@ -95,6 +95,29 @@ def test_the_chronicle(rec: SaveRecord, pres: Presentation, data: GameData) -> N
     assert all(e.before_handover == (e.turn < 12) for e in marked)
 
 
+def test_lines_of_one_kind_in_a_month_are_one_entry(
+    rec: SaveRecord, pres: Presentation, data: GameData
+) -> None:
+    """The agency's December warnings name each watched member on a line of its own; the
+    Chronicle shows the month's first and counts the rest."""
+    turn = MONTHS - 1
+    lines = [
+        LogLine(90_000 + i, turn, "agency_attention", {"subject": f"Member {i}"}, None, None)
+        for i in range(4)
+    ]
+    other = LogLine(90_100, turn, "heat_org_band", {"band": "high"}, None, None)
+    more = dataclasses.replace(rec, logs=(*rec.logs, *reversed(lines), other))
+    warned = [e for e in history.chronicle(more, pres, data) if e.source == "agency_attention"]
+    last = [e for e in warned if e.turn == turn]
+    assert len(last) == 1
+    assert last[0].headline == pres.chronicle.text.more_like_it.format(
+        headline=lines[0].text(), count=3
+    )
+    assert any(
+        e.source == "heat_org_band" and e.turn == turn for e in history.chronicle(more, pres, data)
+    )
+
+
 def test_statistics(rec: SaveRecord, data: GameData) -> None:
     s = history.statistics(rec, data)
     assert [m.turn for m in s.months] == list(range(MONTHS))

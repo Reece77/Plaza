@@ -297,3 +297,24 @@ export function rivalRows(s: Statistics): ChartRow[] {
     return row;
   });
 }
+
+/** Statistics' range selector: all months, or the last 10, 3 or 1 years. */
+export const STAT_RANGES = [
+  { value: 'all', label: 'All', months: null },
+  { value: '120', label: '10 years', months: 120 },
+  { value: '36', label: '3 years', months: 36 },
+  { value: '12', label: '1 year', months: 12 },
+] as const;
+
+/** `s` cut to its last `months` months (rivals' points from the same first month); the
+ *  December comparison is kept whole. */
+export function lastMonths(s: Statistics, months: number | null): Statistics {
+  if (months === null || s.months.length <= months) return s;
+  const kept = s.months.slice(-months);
+  const first = kept[0]?.turn ?? 0;
+  return {
+    ...s,
+    months: kept,
+    rivals: s.rivals.map((r) => ({ ...r, points: r.points.filter((p) => p.turn >= first) })),
+  };
+}

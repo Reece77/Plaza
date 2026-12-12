@@ -7,6 +7,7 @@ import {
   gameSlug,
   helpFor,
   jobLabel,
+  lastMonths,
   monthRows,
   rivalRows,
   searchTerms,
@@ -233,6 +234,13 @@ describe('chart rows', () => {
       'revenue.cannabis': 100,
     });
     expect(rows[1]?.['revenue.cocaine']).toBe(0);
+  });
+  it('cuts to the last months, rivals included, and keeps everything when shorter', () => {
+    const cut = lastMonths(STATS, 1);
+    expect(cut.months.map((m) => m.turn)).toEqual([1]);
+    expect(cut.rivals[0]?.points.map((p) => p.turn)).toEqual([1]);
+    expect(lastMonths(STATS, 12)).toBe(STATS);
+    expect(lastMonths(STATS, null)).toBe(STATS);
   });
   it('charts only products that sold', () => {
     expect(soldProducts(STATS).map((p) => p.key)).toEqual(['cannabis']);

@@ -87,6 +87,7 @@ text:
   stage_reached: "The organisation became {label}: stage {stage}, with {members} members."
   storyline_ended: "{title} (a storyline opened in {started})."
   critical_event: "{title}"
+  more_like_it: "{headline} (and {count} more like it that month)"
   before_handover: Before you took charge
   downfall_title: What brought us down
   downfall_end: "The organisation's story ended in {date}: {reason}"

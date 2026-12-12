@@ -1,10 +1,11 @@
+import { execFileSync } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
 
 // PL-M9d: presentation. A new game with the guide: mark a step done, skip one, turn it off.
 // Help opens with `?` on every screen in the navigation; the glossary finds "mandate". Play to
 // the first sale and see its achievement toast, then the Achievements screen; read the
 // Chronicle and Statistics' Rivals and Comparison tabs. Build the 2010 start from New game and
-// land in January 2010 at stage 2.
+// land in January 2010 at stage 2. On a game-over fixture save, read "what brought us down".
 
 async function next(page: Page): Promise<void> {
   const date = (await page.getByTestId('date').textContent()) ?? '';
@@ -104,6 +105,8 @@ test('the guide, help, the glossary, an achievement, the Chronicle and Statistic
   await page.getByRole('tab', { name: 'Organisation' }).click();
   await page.getByTestId('chart-members').getByText('Table').click();
   await expect(page.getByTestId('chart-members-table')).toContainText('Jan 2006');
+  await page.getByTestId('stats-range').getByText('1 year').click();
+  await expect(page.getByTestId('chart-members-table')).not.toContainText('Jan 2006');
 });
 
 test('the 2010 start is built from New game', async ({ page }) => {
@@ -117,4 +120,22 @@ test('the 2010 start is built from New game', async ({ page }) => {
   expect(state.members).toBeLessThan(60);
   await page.goto(`/game/${slug}/history`);
   await expect(page.getByText('before you took charge').first()).toBeVisible();
+});
+
+test('what brought us down, on a game-over fixture save', async ({ page }) => {
+  test.setTimeout(420_000);
+  const saveDir = process.env.PLAZA_E2E_SAVE_DIR ?? '';
+  expect(saveDir).not.toBe(''); // playwright.config.ts sets it for the API it starts
+  // tests/presentation_fixture.py: seed 3, the builder's moves with heavy tax; ends Aug 2017.
+  execFileSync('uv', ['run', 'python', '-m', 'tests.presentation_fixture', saveDir, 'ended'], {
+    cwd: '../backend',
+    stdio: 'ignore',
+  });
+  await page.goto('/game/ended');
+  await page.getByTestId('game-over-banner').getByRole('link').click();
+  await expect(page.getByTestId('downfall-end')).toContainText('Aug 2017');
+  await expect(page.getByTestId('downfall-end')).toContainText('no successor');
+  await expect(page.getByText('The road to the end')).toBeVisible();
+  await expect(page.getByText('more like it that month').first()).toBeVisible();
+  await expect(page.getByTestId('downfall-members')).toBeVisible();
 });

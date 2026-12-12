@@ -188,6 +188,7 @@ class ChronicleText(_Strict):
     stage_reached: str  # {stage}, {label}, {members}
     storyline_ended: str  # {title}, {started}
     critical_event: str  # {title}
+    more_like_it: str  # {headline}, {count}: lines of one kind in one month, as one entry
     before_handover: str
     downfall_title: str
     downfall_end: str  # {date}, {reason}

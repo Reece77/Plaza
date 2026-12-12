@@ -21,3 +21,4 @@ One brief per milestone, in roadmap order (`docs/roadmap.md`). The session named
 | [PL-M8-events-and-llm.md](PL-M8-events-and-llm.md) | PL-M8, events and the LLM | approved, in progress |
 | [PL-M7d-cut-and-quality.md](PL-M7d-cut-and-quality.md) | PL-M7d, cut and quality | merged |
 | [PL-M9a-playtest-tools.md](PL-M9a-playtest-tools.md) | PL-M9a, playtest tools | merged (`pl-m9a-done`) |
+| [PL-M9d-presentation.md](PL-M9d-presentation.md) | PL-M9d, presentation | merged (`pl-m9d-done`) |

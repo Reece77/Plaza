@@ -186,4 +186,72 @@ Approved as written: all twelve defaults accepted, and Appendix A's achievements
 
 ## Decisions made
 
-(Filled in by the session.)
+Engineering decisions the brief and ADRs left open, with the numbers behind them.
+
+1. **Starts build as a job on their own endpoint.** `POST /api/saves/start` (202, a job id) and `GET /api/jobs/{id}` (month n of N, then the slug, or the failure's code), rather than a `start` field on `POST /api/saves`: the existing endpoint keeps its 201 response and its generated client type. A failed build removes its half-made save; a start no seed reaches reports `start_not_reached` with the seeds tried. The CLI's `new-game --start` builds in the foreground with a progress line.
+2. **The builder keeps three searches open (one per sponsor, the lowest-id active members), not one.** With one search the 2013 start missed stage 3 on every seed tried (about 44 members by January 2013). Every other move is the faithful copy of `tests/load.py`, `tests/logistics_reference.py` and `tests/practice.py` at `dd9abc6`. Two other changes were tried and reverted: a cash-reserve guard on recruiting, and letting every route carry cash home. Both left the organisation at 11-14 members by 2013, because the copied economy cannot carry a payroll above 60.
+3. **Pay owed at the handover is reported, not fixed.** The builder recruits to a headcount and does not manage money, so on many seeds the player inherits members who are owed pay. The game is unchanged and the start descriptions say so ("Money is often tight, and some members may be owed pay"; "Its pay bill often outruns its dirty cash"). Follow-up: PL-M9c's rebuilt reference players or PL-M10's balance work can give the builder better money management. The seed readings (`uv run python` over `plaza.presentation.starts.build`, seeds 1-20, templates adapter):
+
+**network_2010 (A network, January 2010)**, seeds 1-20, each reached on the seed asked for (one try):
+
+| Seed | Build (s) | Members | Plazas | Heat | Dirty cash | Clean cash | Pay owed |
+| ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: |
+| 1 | 20 | 30 | 3 | raised | $2,768 | $144,757 | $97,780 |
+| 2 | 22 | 29 | 3 | raised | $2,656 | $82,299 | $27,260 |
+| 3 | 23 | 29 | 3 | raised | $1,348,289 | $145,089 | $0 |
+| 4 | 25 | 30 | 3 | low | $2,889 | $145,001 | $103,110 |
+| 5 | 29 | 30 | 3 | raised | $19,251 | $144,272 | $0 |
+| 6 | 28 | 30 | 3 | raised | $418,741 | $85,419 | $0 |
+| 7 | 26 | 29 | 2 | raised | $2,087 | $145,389 | $226,820 |
+| 8 | 34 | 30 | 3 | low | $3,008 | $142,764 | $411,500 |
+| 9 | 28 | 29 | 3 | low | $2,816 | $141,905 | $506,880 |
+| 10 | 27 | 30 | 3 | raised | $728,883 | $145,793 | $0 |
+| 11 | 24 | 29 | 3 | low | $244,001 | $144,633 | $0 |
+| 12 | 27 | 30 | 3 | low | $549,117 | $139,951 | $0 |
+| 13 | 23 | 30 | 3 | raised | $1,337,436 | $145,572 | $0 |
+| 14 | 22 | 30 | 3 | raised | $635,292 | $146,348 | $0 |
+| 15 | 24 | 27 | 3 | raised | $1,104,071 | $146,100 | $0 |
+| 16 | 27 | 29 | 4 | raised | $594,284 | $144,195 | $0 |
+| 17 | 26 | 30 | 3 | low | $2,258 | $89,382 | $442,550 |
+| 18 | 27 | 30 | 3 | low | $562,101 | $143,931 | $0 |
+| 19 | 28 | 29 | 3 | low | $3,222 | $143,979 | $184,040 |
+| 20 | 26 | 29 | 3 | low | $1,161,743 | $144,333 | $0 |
+
+**organisation_2013 (An organisation, January 2013)**, seeds 1-20, each reached on the seed asked for (one try):
+
+| Seed | Build (s) | Members | Plazas | Heat | Dirty cash | Clean cash | Pay owed |
+| ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: |
+| 1 | 63 | 72 | 3 | raised | $3,157 | $254,613 | $508,470 |
+| 2 | 77 | 74 | 3 | raised | $3,052 | $191,034 | $663,670 |
+| 3 | 79 | 72 | 3 | high | $1,482,261 | $251,210 | $0 |
+| 4 | 77 | 72 | 3 | raised | $2,647 | $189,043 | $537,650 |
+| 5 | 70 | 73 | 2 | raised | $2,058 | $250,939 | $296,160 |
+| 6 | 73 | 71 | 3 | raised | $324,937 | $193,795 | $0 |
+| 7 | 71 | 73 | 2 | raised | $2,374 | $254,267 | $1,210,010 |
+| 8 | 73 | 73 | 3 | raised | $3,315 | $182,700 | $1,137,960 |
+| 9 | 76 | 74 | 3 | raised | $3,255 | $249,537 | $1,653,750 |
+| 10 | 74 | 73 | 3 | raised | $704,580 | $252,216 | $0 |
+| 11 | 76 | 75 | 3 | low | $2,881 | $252,666 | $213,590 |
+| 12 | 71 | 75 | 3 | low | $545,122 | $247,049 | $0 |
+| 13 | 81 | 70 | 3 | raised | $1,807,125 | $118,311 | $0 |
+| 14 | 72 | 74 | 5 | high | $2,090,548 | $254,779 | $0 |
+| 15 | 72 | 74 | 3 | high | $1,225,449 | $252,817 | $0 |
+| 16 | 74 | 73 | 4 | high | $2,425,565 | $251,723 | $0 |
+| 17 | 78 | 75 | 3 | low | $2,581 | $197,217 | $1,445,700 |
+| 18 | 76 | 73 | 3 | raised | $361,309 | $251,247 | $0 |
+| 19 | 81 | 75 | 3 | raised | $2,573 | $251,707 | $816,160 |
+| 20 | 74 | 74 | 3 | raised | $1,719,489 | $250,453 | $0 |
+
+   Both starts are reached on the seed asked for on all 20 seeds, so the derived seeds (`seed + 1000 k`) were never needed. 2010 takes 20-34 s; 2013 takes 63-81 s, above the brief's 20-40 s estimate, because the builder plays 84 months at 70 members.
+4. **The game-over save (question 12): seed 3**, built by `tests/presentation_fixture.py` through the save path. It uses the builder's moves, plus heavy tax in every held plaza each January (PL-M5b's aggressive player, copied), no successor named, a headcount of 90 and the smuggler background. The agency's cases take the leader into custody in March 2017, and no successor can be found in August 2017 (month 139), which ends the game. The build takes about two minutes. Seeds 1 and 4 were still active at month 240, and seed 5 also ends (month 187). `e2e/m9d.spec.ts` builds it and reads the page from the game-over banner. For Reece's manual check: `cd backend && uv run python -m tests.presentation_fixture <save dir> ended` writes the save `ended`.
+5. **Lines of one kind in one month are one Chronicle entry.** The fixture showed that the agency's December warning (`agency_attention`) logs one line per watched member, about 90 each December, so the downfall chain held 308 rows. The Chronicle now shows the month's first line with "(and N more like it that month)" (`chronicle.yaml`'s `more_like_it`). The same save's chain is 26 rows. The December target choices stay visible.
+6. **Rivals' own wars and alliances are filtered out of the Chronicle.** Those lines reach the turn log for World news. The Chronicle keeps a war the organisation is in, and an alliance it is party to.
+7. **The achievements' locked-and-unseen flag is `secret` in the API, not `hidden`.** `hidden` is a word the forbidden-key guard rejects in any response. The guard checks JSON keys.
+8. **Vitest covers the front end's helpers (`src/lib/presentation.ts`), in Node; components are covered by Playwright.** The front end has no DOM test environment, and adding jsdom would be a new dependency. This replaces the brief's "Vitest for each new component".
+9. **History opens on the Chronicle.** `e2e/m7a.spec.ts` gains one line that opens the December tab it reads.
+10. **Help entries are keyed by route path.** `tests/unit/test_help_routes.py` checks that every route in `App.tsx` has an entry and every entry is a route. In-game screens show a Help button in the header; the Main menu, New game, Saves, Glossary and Achievements show a fixed Help button. The `?` key works everywhere outside text fields.
+11. **The content guard reads the front end's strings (question 10).** For `frontend/src`, `tools/content_rules/lint.py` reads string literals and JSX text as well as comments; e2e specs and scripts keep the comment-only reading. Nothing was found in the existing front end, and no term was added. The validator's real-name rule required "Claude" (the Settings screen's adapter name) in the UI word list of `test_presentation_data.py`, and it rejected a capitalised "And" mid-template.
+12. **The modules are `history.py` (Chronicle, downfall, statistics), `achievements.py`, `guide.py`, `starts.py`, `profile.py`, `record.py` and `data.py`** under `plaza/presentation/`, rather than one module each for the Chronicle, downfall and statistics: the three share the record reader and the KPI keys.
+13. **The 360-month timing fixture is synthetic.** `tests/timing/test_presentation_time.py` writes 360 months of snapshots, logs and `rival_shown` rows directly, because playing 360 months is a nightly-length run. Statistics on it took 80 ms (fastest of three; the bound is 200 ms).
+14. **Statistics' range selector cuts the one response in the browser** (`lastMonths`: the last 120, 36 or 12 months, rivals' points from the same month). It does not refetch with `from_turn`, which the API still accepts. The December comparison is kept whole.
+15. **Rivals' strength charts:** each rival's chart uses that rival's colour from the plazas chart. The upper band is dashed, so colour follows the rival, not its position in the list.

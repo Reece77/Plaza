@@ -2,6 +2,26 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
+## PL-M9d (presentation)
+
+- **Presentation, with no game change** (brief `docs/tasks/PL-M9d-presentation.md`), on sim-core v0.5.0, unchanged. Nothing under `backend/plaza/sim/`, `events/`, `llm/`, `loader.py` or the existing data files changed. The new code is the `backend/plaza/presentation/` package, read-only views over what a save already stores.
+  - **Chronicle:** a tab on History, and History's default. It shows turning points from logged lines: stages reached, storyline endings, the agency's December choices, wars and alliances, council votes, captures and successions. It filters by year, by kind and by turning points only. A start's months before the handover are marked "before you took charge". Lines of one kind in one month form one entry.
+  - **"What brought us down":** a page after game over, linked from the game-over banner. It shows the end, the chain of the last three years, the peaks, the members lost by cause, and the whole game's curves.
+  - **Statistics:** a new screen with Organisation, Money, Revenue (by product), Heat (the heat and press bands), Rivals (plazas held and shown strength ranges) and Comparison (each December, on shown values only). Each chart has a table view, and a range selector shows all months or the last 10, 3 or 1 years.
+  - **Onboarding and help:**
+    - A skippable guided first year from New game: twelve steps, checked from shown values or marked done.
+    - A glossary of 78 terms.
+    - A help entry for every route, opened by the `?` key or the Help button.
+  - **Achievements and scenario starts:**
+    - 26 achievements, stored per profile in `<save dir>/profiles/<profile>.json` and never in a save. They are earned once, from play after the handover, in saves started from New game.
+    - Two scenario starts, "A network, January 2010" (stage 2) and "An organisation, January 2013" (stage 3). Each is built through the real save path by a builder with copied reference moves, as a job with progress (`POST /api/saves/start`, `GET /api/jobs/{id}`, CLI `new-game --start`).
+  - **Persistence:** schema v17 (`0017_presentation`, after `0016_market_quality`) adds two tables. `rival_shown` holds what the Rivals screen showed each month and is written in the turn's transaction, outside `CoreState`. `save_start` records a save's start and seeds.
+  - **API:** chronicle, downfall, statistics, profile, achievements, glossary, help, guide, starts and jobs routes. The advance and answer responses gain `achievements_earned`.
+  - **Front end:** `recharts` is added (Reece, question 7), with the dataviz reference palette validated against the dark surface. New e2e spec `m9d.spec.ts`. `m7a.spec.ts` gains one line, because History now opens on the Chronicle.
+  - **Content guard:** `tools/content_rules/lint.py` now reads string literals and JSX text in `frontend/src`, as well as comments. It found nothing in the existing front end, and no term was added.
+  - **Tests:** `tests/presentation_fixture.py` builds a game-over save (seed 3, ending August 2017) for the downfall e2e.
+- **Golden snapshots and the state cache unchanged**, and not re-recorded: no game rule, balance key, data value or random draw changed.
+
 ## PL-M9a (playtest tools)
 
 - **Windows:** `tools/practice_save.py --all` builds every practice save and stops at the first failure; `make practice-saves` calls it instead of a POSIX shell loop, which Windows' make ran through cmd.exe ("s was unexpected at this time"). A unit test holds every Makefile recipe to syntax cmd.exe runs. `.gitattributes` (ported from TST) keeps text files LF on Windows checkouts, which `check-ui`'s hashes need, and `.cmd` files CRLF. New CI job `windows` (`windows-latest`, sh.exe off the PATH so make uses cmd.exe, proven by a probe recipe and the old loop failing): `make practice-saves`, `check-ui`, `check-lint`, the launcher's and practice tool's unit tests, and `tools/launcher.py --smoke` (new: a real launch without a browser that checks the Main menu and every practice save, then stops).

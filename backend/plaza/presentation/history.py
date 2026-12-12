@@ -9,7 +9,7 @@ reads a hidden value, draws, or writes.
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Final
 
 from plaza.presentation.data import Presentation
@@ -120,6 +120,9 @@ def chronicle(rec: SaveRecord, pres: Presentation, data: GameData) -> list[Entry
     sources = {s.template: s for s in ch.sources}
     keyed: list[tuple[int, int, int, Entry]] = []
     ours = {w.id for w in rec.wars}
+    # One entry per template a month: the first line, and how many more like it (the agency's
+    # December warnings name every member it watches, one line each).
+    groups: dict[tuple[int, str], list[tuple[int, Entry]]] = {}
     for line in rec.logs:
         src = sources.get(line.template)
         if src is None or not _about_us(
@@ -139,7 +142,13 @@ def chronicle(rec: SaveRecord, pres: Presentation, data: GameData) -> list[Entry
             line.link_id,
             line.template,
         )
-        keyed.append((line.turn, 1, line.id, entry))
+        groups.setdefault((line.turn, line.template), []).append((line.id, entry))
+    for (turn, _), lines in groups.items():
+        first_id, entry = min(lines, key=lambda le: le[0])
+        if len(lines) > 1:
+            headline = ch.text.more_like_it.format(headline=entry.headline, count=len(lines) - 1)
+            entry = replace(entry, headline=headline)
+        keyed.append((turn, 1, first_id, entry))
     for e in stage_entries(rec, pres, data):
         keyed.append((e.turn, 0, 0, e))
     stories = {s.id: s for s in rec.storylines}
