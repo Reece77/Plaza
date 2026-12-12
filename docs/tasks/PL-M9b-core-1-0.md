@@ -88,4 +88,56 @@ Open the `determinism` run on the merge commit: `compare` reports every month eq
 
 ## Decisions made
 
-(Filled in by the session.)
+Reece approved the brief on 2026-12-12 with all six defaults.
+
+1. **The pin (sub-task 1).** `simcore[db,llm] @ ...@v1.0.0`; the lock records the tag's commit, `895cf681`. On v1.0.0 with `exact=False`:
+   - `make check-lint` is clean (mypy: 153 files);
+   - the backend suite passes, with the golden snapshots and the state cache unchanged;
+   - the UI shell's files and `MANIFEST.json` (sha256 `36ef6ccc...`) are byte-identical to v0.5.0's, so only `tools/check_ui.py`'s tag name changed.
+2. **Exact draws (sub-task 2).** `rng_factory` gives `RngFactory(seed, TABLE, exact=True)`, the only change under `backend/plaza/sim/`. Two new tests in `test_streams.py`:
+   - every stream, own rows, aliases and the core names Plaza passes, is an `ExactGenerator`, and its `integers` and `random` equal numpy's on the same words;
+   - seeded: 24 months of `normal`, `random` and `integers` draws repeat for one seed and differ for another.
+   The derivation test now derives with `exact=True`.
+3. **The draw guard (sub-task 3; question 2's default).** `tests/unit/test_draw_guard.py` scans all of `plaza`, with nothing allowed. It found no problem, so no call was changed. A seeded file (`gamma`, `exponential`, `default_rng`) fails it at exactly those three lines, and `allowed` clears the lines it names.
+4. **Re-recorded once, unchanged (sub-task 4; question 3's default).** `--update-golden` and `--update-state-cache` each ran once with exact draws, and `git diff` on `tests/golden/` and `tests/fixtures/` was empty. No seed moved, so there is no first moved turn to report.
+   - Measured why: over the 12 games of `tools/platform_digests.py`, every `ExactGenerator.normal` call was checked against numpy's own `Generator.normal` on a copy of the same bit generator state (a scratch probe, not committed).
+
+     | Game | Seeds | Months | Normal draws | Exact ≠ numpy |
+     | --- | --- | --- | ---: | ---: |
+     | empty | 1, 2, 3 | 360 each | 22,289 / 25,307 / 25,782 | 0 |
+     | agency_aggressive | 1, 2, 3 | 120 / 120 / 102 (captured) | 27,788 / 28,163 / 20,886 | 0 |
+     | warlord_7b | 1, 2, 3 | 66 (captured) / 120 / 120 | 12,703 / 28,258 / 24,858 | 0 |
+     | imports | 1, 2, 3 | 120 each | 28,810 / 27,832 / 25,922 | 0 |
+     | **total** |  | 2,088 | **298,598** | **0** |
+
+     At about 2.6 tail draws per 10,000 normals, these games make roughly 80 tail draws. glibc misrounds `log1p` on about 7% of tail inputs (SC-0020), and these games happened to hit none.
+5. **Practice saves and fixture seeds (sub-task 5).** `practice_save.py --all` with exact draws (41 s): every scenario reaches its position on its first pinned seed:
+
+   | Scenario | Seed |
+   | --- | --- |
+   | `pt-start` | 1 |
+   | `pt-growth` | 1 |
+   | `pt-heat` | 10 |
+   | `pt-council` | 21 |
+   | `pt-captured` | 4 |
+   | `pt-war` | 1 |
+   | `pt-import` | 1 |
+
+   No seed is re-pinned. The e2e fixtures (seed 1; the war fixture's seed 10) play the same games, because no draw differs.
+6. **The Windows job (sub-task 7; question 6's default).** `determinism` gains `golden (windows-latest)`, `digests (ubuntu-latest)`, `digests (windows-latest)` and `compare`. The existing job `golden` keeps its name, so `main`'s required check is unchanged.
+   - `golden (windows-latest)` runs `make golden-twice`'s two pytest calls directly, so the runner does not have to install make.
+   - `digests` records three digests for each month: the state digest, a digest of the books' balances, and every sub-state's digest.
+   - Dispatched run 49018419493 on `f9a94e1` was green:
+     - `golden (windows-latest)` took 7 min 30 s;
+     - `digests (windows-latest)` took 4 min 48 s, and `digests (ubuntu-latest)` 3 min 38 s;
+     - `compare` reported "every month of 12 games agrees (2088 months)".
+   - Reece adds `golden (windows-latest)` and `compare` to `main`'s required checks.
+7. **Timing (sub-task 10).** `make check-timing` alone, year 30 of the load (fastest of three runs, each month):
+
+   | Run | Mean | Max |
+   | --- | ---: | ---: |
+   | v0.5.0 | 129 ms | 172 ms |
+   | v1.0.0 with exact draws | 131 ms | 170 ms |
+   | Inside `make check` | 127 ms | 163 ms |
+
+   The limit is 500 ms.
