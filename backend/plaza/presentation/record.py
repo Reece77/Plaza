@@ -13,6 +13,7 @@ from typing import Any
 
 from simcore.events.models import EventsState, GameEvent, Storyline
 from simcore.kernel.calendar import MONTHS_PER_YEAR, format_turn
+from simcore.state import CoreState
 from sqlalchemy import select
 
 from plaza.db import saves
@@ -80,8 +81,10 @@ class SaveRecord:
         return (year - self.start_ym[0]) * MONTHS_PER_YEAR + month - self.start_ym[1]
 
 
-def read_record(path: Path, slug: str) -> SaveRecord:
-    state, _balances = saves.read_state(path)
+def read_record(path: Path, slug: str, state: CoreState | None = None) -> SaveRecord:
+    """The save's record; `state` stands in for the save's state (the hidden-value test)."""
+    if state is None:
+        state, _balances = saves.read_state(path)
     info = state.sub(SaveInfo)
     es = state.sub(EventsState)
     with saves.session_for(path) as session:
