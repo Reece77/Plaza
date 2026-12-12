@@ -146,3 +146,10 @@ Reece approved the brief on 2026-12-12 with all six defaults.
    - The evidence is SC-0020's: TST's `full_integrator/2` changed after turn 97 on Windows, and sim-core's exact corpus is checked on Windows on every release.
    - The opt-in is what keeps the job green as Plaza's games grow. Their tail draws grow with them: 40 seeds × five strategies in PL-M9c's runner make several thousand.
 9. **e2e:** `make e2e` passed locally, 18 of 18 (2.3 min), with `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium`.
+10. **Calibration (sub-task 9; question 1's default).** PL-M9c merged to `main` as `a16f718` while this branch was open. `main` was merged in (`1ba1f31`; the CHANGELOG conflict was resolved by keeping both sections), and the draw guard passed over PL-M9c's new `plaza/balance/`.
+    - The runner ran with `--jobs 4` on the same machine: on `main` in its own worktree (v0.5.0; 1,030 games in 800 s) and on the branch (v1.0.0 with exact draws; 845 s).
+    - **0 of 1,030 games moved.** The `calibration.json` files are equal apart from `commit` and `timing`, and the `calibration.md` files differ only in those two lines. No target's reading or verdict, no strategy table and no game changed.
+    - Question 4's stop did not arise: no target changed status.
+    - `docs/reports/PL-M9b-calibration.md` is the branch's output. `docs/balance-targets.md` gains "Moved at PL-M9b", one row per target id, before and after. Its "Now" column needed no change.
+    - The nightly `calibration` job was also dispatched on the branch, as a CI copy of the same run.
+11. **The roadmap is not edited.** `docs/roadmap.md` is a hashed design-pack copy (`test_design_pack.py`; CLAUDE.md §5: never edit a copied file). PL-M9b is therefore listed in `docs/tasks/README.md` only. Adding it to the roadmap's Claude doc, and copying the doc again, is a follow-up for Reece.

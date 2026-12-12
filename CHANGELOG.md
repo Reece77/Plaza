@@ -18,6 +18,7 @@ Golden snapshots and the state cache are regenerated only with a line here sayin
 
   The tool has unit tests and a `--quick` run in `check`.
 - **Turn time** (`make check-timing`, year 30 of the load): before, mean 129 ms and max 172 ms; after, mean 131 ms and max 170 ms. The limit is 500 ms.
+- **Calibration:** PL-M9c's runner was run on `main` (v0.5.0) and on this branch (v1.0.0 with exact draws), over seeds 1-40, 10 years, events off and on. **0 of 1,030 games moved**, so no target's reading or verdict changed; the run took 800 s before and 845 s after. The branch's output is `docs/reports/PL-M9b-calibration.md`, and `docs/balance-targets.md` gains the section "Moved at PL-M9b".
 
 ## PL-M9c (balance groundwork for PL-M10)
 
