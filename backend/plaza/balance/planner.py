@@ -140,8 +140,9 @@ def pay_bill(state: CoreState) -> int:
 
 
 def bills_due(state: CoreState) -> int:
-    """Loan instalments due this month (Books screen) and every producer's bill owed (Imports
-    panel): a bill is paid whole or not at all, so a player keeps all of it in hand."""
+    """Loan instalments due this month (Books screen) and each producer's bill due this month or
+    next (Imports panel): a bill is paid whole or not at all, so a player keeps all of it in
+    hand a month ahead."""
     books = state.sub(Books)
     rates = {f.id: f.rate_bp for f in books.financiers}
     loans = sum(

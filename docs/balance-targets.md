@@ -10,22 +10,70 @@ PL-M9c (brief `docs/tasks/PL-M9c-balance-groundwork.md`, sub-tasks 7-9). Every c
 - **reading**: no band was set (PL-M10 sets it);
 - **guard**: an invariant checked by a test, listed for completeness; the runner does not read it.
 
-**Measured** names the player, seeds, horizon and switches (A agency, R rivals, C conflict, E events; "off" lists those turned off, everything else is on). The players are `plaza/balance/`'s: PL-M9c rebuilt every earlier reference player on the budget planner, except PL-M3c's (row T-M3c-1). **Now** is PL-M9c's reading on its merge commit, from `docs/reports/PL-M9c-calibration.md`, seeds 1-40 unless the row names seeds 1-10 (then 1-10 first, all 40 beside it).
+**Measured** names the player, seeds, horizon and switches (A agency, R rivals, C conflict, E events; "off" lists those turned off, everything else is on). The players are `plaza/balance/`'s: the earlier guards' frozen players and the five strategies. **Now** is PL-M9c's reading on its merge commit, from `docs/reports/PL-M9c-calibration.md`, seeds 1-40 unless the row names seeds 1-10 (then 1-10 first, all 40 beside it).
 
-{TABLE}
+| Id | Target and band | Owner | Measured | At merge | Now (seeds 1-40) | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-M3c-1 | named shipments a month at stage 2: 1 to 2 | PL-M3c (sub-task 10; ADR PL-0011) | frozen logistics player; seeds 1-10; 20 years; off A R E | 1.04 (after PL-M4) | 1.03 over 1,364 months (events on 1.03, rivals on 0.54) | met |
+| T-M3c-2 | named shipments a month at stage 3: 3 to 5 | PL-M3c (sub-task 10; ADR PL-0011) | as T-M3c-1 | 3.29 (after PL-M4) | 3.19 over 831 months (events on 3.17, rivals on 2.01) | met |
+| T-M3c-3 | nothing named at stage 1 | PL-M3c | as T-M3c-1 | 0 | 0.00 a month | met |
+| T-M3c-4 | the named threshold rises with stage | PL-M3c (brief goal) | - | - | - | replaced: it falls for now, because late production is small (Reece, 2026-12-05, PL-M3c decision 6); PL-M10 restores it |
+| T-M5a-1 | heat bites by year 3: the aggressive organisation raised (20 points) by December 2008, every seed | PL-M5a (decision 8; spec §18) | frozen aggressive player; 10 years; off E | 3/3 (seeds 1-3, 30 years) | 2/10; 11/40 | miss, also on `main` (11/40): reported to Reece for PL-M10 |
+| T-M5a-2 | the cautious player stays low (under 20 every December) | PL-M5a (decision 8) | frozen idle player; 10 years; off E | 3/3 (seeds 1-3, at most 18) | 15/40 (peak 30) | miss, also on `main` (15/40): reported to Reece for PL-M10 |
+| T-M5a-3 | a crewed small lab reaches high in about two years; the start field stays low to raised | PL-M5a (decision 7) | a figure worked from the decay curve | about month 20; 16-20 at month 36 | not read | reading (no player) |
+| T-M5b-1 | aggressive: an investigation by December of year 5 on at least 6 of 10 | PL-M5b (question 14) | frozen aggressive player; seeds 1-10; 10 years; off E | 10/10 | 5/10; 19/40 | miss, drift on `main` since PL-M7a (drift section): reported to Reece for PL-M10 |
+| T-M5b-2 | aggressive: a site or a leader-level member lost by December of year 8 on at least 6 of 10 | PL-M5b (question 14) | as T-M5b-1 | 6/10 | 4/10; 14/40 | known miss, owned by PL-M10 (PL-M7b decision 25; PL-M7c decision 3) |
+| T-M5b-3 | cautious: at most 2 cases a seed in 10 years, none past investigation | PL-M5b (question 14) | frozen idle player; 10 years; off E | 10/10 (0 cases) | 10/10; 40/40 | met |
+| T-M7b-1 | passive: a plaza lost to a rival by December of year 6 on at least 6 of 10 | PL-M7 (sub-task 25; decision 21) | frozen passive player; seeds 1-10; 10 years; off E | 9/10; 37/40 | 4/10; 12/40 | miss, drift on `main` since PL-M7d (drift section): reported to Reece for PL-M10 |
+| T-M7b-2 | warlord: its all-out war ended within 24 months by its own rule on at least 6 of 10 | PL-M7 (sub-task 25; decision 21) | frozen warlord player; seeds 1-10; 10 years; off E | 10/10 | 9/10; 34/40 (median 2 war months, longest 10) | met (every war ends in its first months: PL-M7 decision 21) |
+| T-M7b-3 | the nightly campaign: seeds 1-10 reach December 2035 | PL-M7 (decision 28) | the nightly test, passive through the save | seed 6 fails | not read | guard; seed 6 a known miss, owned by PL-M10 (PL-M7 decision 28) |
+| T-M7c-1 | cocaine the largest revenue line over 2006-2009, on each of seeds 1-10 | PL-M7c (decision 9) | frozen imports player; 11 years; off A C E | 10/10; 35/40 | 10/10; 36/40 | met |
+| T-M7c-2 | heroin's share lower in 2014-2016 than in 2010-2012 | PL-M7c | - | 7/10 | - | replaced by T-M7c-3 (Reece, 2026-12-09, PL-M7c decision 10) |
+| T-M7c-3 | fentanyl over heroin higher in 2014-2016 than in 2013, at most 3 misses on seeds 1-10 | PL-M7c (decision 10) | as T-M7c-1 | 1 miss of 9 scored | 2 misses of 10 scored; 27 of 37 on all | met |
+| T-M7d-1 | heavy cut above none in year 1 and below over years 4-10, on at least 34 of 40 | PL-M7d (decision 13) | frozen imports player, every cut at one level; off A C E | 35/40 | 35/40 | met |
+| T-M7d-2 | heavy cut below none in every year 4-10 | PL-M7d | - | 3/40 | - | replaced by T-M7d-1 (Reece, 2026-12-10, PL-M7d decision 13) |
+| T-M8-1 | the director within its caps (slots, critical gap, storylines) | PL-M8 | every player with events on | 0 breaches | 0 breaches over 360 games | met (guard) |
+| T-M8-2 | events a year and criticals, by player | PL-M8, PL-M8b | every player with events on | readings | idle 5.5/yr; aggressive (PL-M5b) 8.9; warlord (PL-M7b) 9.0; passive 5.6; cautious 6.7; aggressive 9.3; launderer 6.7; warlord 9.3; importer 9.6 | reading (PL-M10 sets the band) |
+| T-M9c-1 | solvency: at most 2 seeds a strategy with three insolvent months after the planner's own growth | PL-M9c (Reece, 2026-12-12, decision 3) | the five strategies; 10 years; events off and on | - | worst 2 (aggressive and warlord: seeds 23, 29) | met; running-loss seeds a known miss, owned by PL-M10 (decision 3) |
+| T-M9c-2 | the earlier players rebuilt on the planner: insolvency by cause | PL-M9c (decision 4) | rebuilt logistics, aggressive, warlord, imports; off E (imports A C E) | - | growth seeds: logistics 3, aggressive 1, warlord 3, imports 1 | reading |
+| T-S18-1 | a competent cautious strategy survives in most seeds (24 of 40) | spec §18 | cautious strategy; 10 years; everything on | - | 39/40 to December 2015 | reading (PL-M10 sets the band; met on brief question 7's convention) |
+| T-S18-2 | an aggressive strategy grows faster but is captured or deposed more often | spec §18 | cautious and aggressive strategies | - | members 45 against 21; revenue $311,545 against $34,308; captured or deposed 4 against 1 | reading (met on question 7's convention) |
+| T-S18-3 | heat bites by the third year | spec §18 | aggressive strategy | - | raised by December 2008 on 11/40 | reading (misses on question 7's convention; PL-M10) |
+| T-G-1 | turn-time budgets: year-30 months under 500 ms, 360-month mean under 250 ms | PL-M3a.1 | `make check-timing`, nightly | met | not read | guard |
 
 ## Notes on the rows
 
 - **PL-M3b** set no target (placeholders only). Its follow-up, "read production against headcount" (decision 18), is PL-M10's.
-- **T-M3c-1 to T-M3c-3** keep PL-M3c's player, frozen (`plaza.balance.players.FrozenLogistics`, the same game as `tests/logistics_reference.py`'s, a unit test shows): Reece, 2026-12-12 (PL-M9c decision 2). Rebuilt on the planner, the logistics player hires only what it can pay, and with agency, rivals and events off its economy loses money on every seed: it never passes stage 1 in 20 years on seeds 1-10, so the guard could not be read. The frozen player reaches stage 3 by hiring while it owes pay (PL-M5b decision 17, PL-M7c decision 12), a known defect it keeps as an instrument. The readings with events on and with rivals on are PL-M10's inputs (PL-M8 decision 18, PL-M7a decision 18).
-- **T-M5a-1 to T-M5a-3** were read over 30 years on seeds 1-3 at PL-M5a; the runner reads T-M5a-1 and T-M5a-2 over 10 years on seeds 1-40 with the rebuilt players. T-M5a-3 is a figure worked from the decay curve (PL-M5a decision 7: a crewed small lab reaches high at about month 20; the start field stays low, about 16-20 at month 36), not a player's reading.
+- **Frozen players.** Every earlier guard keeps the player it was calibrated on, frozen in `plaza/balance/frozen.py` (Reece, 2026-12-12: PL-M9c decisions 2 and 4). A unit test shows each plays the same game as its original in `tests/`, so these rows read exactly as on `main`. The same players rebuilt on the planner are readings only (T-M9c-2); on them T-M5a-1, T-M5b-1, T-M7c-1 and T-M7d-1 left their bands (brief, Decisions made 4).
+- **T-M3c-1 to T-M3c-3.** Rebuilt on the planner, the logistics player hires only what it can pay, and with agency, rivals and events off its economy loses money on every seed: it never passes stage 1 in 20 years on seeds 1-10, so the guard could not be read. The frozen player reaches stage 3 by hiring while it owes pay (PL-M5b decision 17, PL-M7c decision 12), a known defect it keeps as an instrument. The readings with events on and with rivals on are PL-M10's inputs (PL-M8 decision 18, PL-M7a decision 18).
+- **T-M5a-1 to T-M5a-3** were read over 30 years on seeds 1-3 at PL-M5a; the runner reads T-M5a-1 and T-M5a-2 over 10 years on seeds 1-40, where both miss on `main` as on this branch. T-M5a-3 is a figure worked from the decay curve (PL-M5a decision 7: a crewed small lab reaches high at about month 20; the start field stays low, about 16-20 at month 36), not a player's reading.
 - **T-M5b-1 to T-M5b-3** were set with no events, rivals or conflict in the game; since PL-M8 every earlier target is measured with events off (Reece, 2026-12-09, PL-M8 question 7). The drift section reads them at each merge since PL-M5b.
 - **T-M7b-2** is met as written at PL-M7b, but every war ended in its first or second month (PL-M7b decision 21): "a richer warlord script is for PL-M10". PL-M9c's `warlord` strategy is that script.
-- **T-M7c-1 and T-M7c-3** use PL-M7c's import player, rebuilt on the planner: it buys a lot only when the toll and the producer's whole bill fit in its budget, where PL-M7c's bought when its cash covered the toll and the bills already owed.
-- **T-M7d-1** plays the same import player twice a seed, every cut at none and at heavy.
-- **T-M9c-1** is this milestone's solvency target, as Reece decided on 2026-12-12 (PL-M9c decision 3).
+- **T-M7d-1** plays PL-M7c's import player twice a seed, every cut at none and at heavy.
+- **T-M9c-1** is this milestone's solvency target, as Reece decided on 2026-12-12 (PL-M9c decision 3): a run of three insolvent months is classed by its cause (growth the planner granted in the three months before; a loss it could not see, such as a raid, a seizure or a war's taken plaza; otherwise a running loss).
+- **Events on and off** give the same outcome for every player and strategy except PL-M3c's frozen player over 20 years: events left to the answers phase's default change no balance in 60 months (seeds 3; cautious, aggressive, frozen logistics). An input for PL-M10's event bands.
 - **Spec §18** ("v1 targets to December 2016") is read at December 2015, 10 years (brief question 7), on the five strategies with every system on. "Most seeds" is PL-M5b's convention, at least 6 in 10 (24 of 40); "grows faster" is the aggressive strategy's median members and revenue in year 10 above the cautious strategy's; "captured or deposed more often" counts games.
 
 ## Drift: PL-M5b's targets on `main`
 
-{DRIFT}
+PL-M5b's three targets on seeds 1-40, 10 years, events off where the commit has them, each read with the reference players of that commit (`tests/agency_reference.py`). PL-M7b's passive target (T-M7b-1) on the merges since it was set. Script and output: brief, Decisions made 6.
+
+| Commit | Merge | Investigation by year 5 (T-M5b-1) | Site or leader by year 8 (T-M5b-2) | Cautious violations (T-M5b-3) | Passive loses a plaza by year 6 (T-M7b-1) |
+| --- | --- | --- | --- | --- | --- |
+| `f0dc64c` | PL-M5b | 10/10; 33/40 | 6/10; 19/40 | 0/40 | - |
+| `c22e8cf` | after PL-M5b | 10/10; 33/40 | 6/10; 19/40 | 0/40 | - |
+| `55dcc77` | after PL-M5b | 10/10; 33/40 | 6/10; 19/40 | 0/40 | - |
+| `51d3e0a` | PL-M5c | 10/10; 33/40 | 6/10; 19/40 | 0/40 | - |
+| `75e9fab` | PL-M7a (rivals) | 6/10; 23/40 | 6/10; 13/40 | 0/40 | - |
+| `89b30f6` | PL-M7 (conflict) | 7/10; 22/40 | 4/10; 14/40 | 0/40 | 9/10; 37/40 |
+| `cc47db1` | PL-M8 | 7/10; 22/40 | 4/10; 14/40 | 0/40 | 9/10; 37/40 |
+| `44ff454` | PL-M8b | 7/10; 22/40 | 4/10; 14/40 | 0/40 | 9/10; 37/40 |
+| `7dfedc2` | PL-M7c | 6/10; 21/40 | 4/10; 11/40 | 0/40 | 9/10; 34/40 |
+| `090b2cd` | PL-M7d | 5/10; 19/40 | 4/10; 14/40 | 0/40 | 4/10; 12/40 |
+| `dd9abc6` | PL-M9a (`main`) | 5/10; 19/40 | 4/10; 14/40 | 0/40 | 4/10; 12/40 |
+
+- **PL-M7a's rivals** moved the investigation target first (10/10 to 6/10): rival cases share the agency's capacity (PL-M7 decision 9).
+- **PL-M7 (conflict)** moved the site-or-leader target to 4/10, which PL-M7b decision 25 made a known miss.
+- **PL-M7c** (7/10 to 6/10) and **PL-M7d** (6/10 to 5/10) took the investigation target below its band.
+- **PL-M7d** took the passive target out of its band (9/10 to 4/10): after it, rivals' wars take no plaza from the passive player by year 6 on 6 of seeds 1-10. PL-M7d changed rivals' sales (cuts and reputation); this run does not isolate which rule moved it.
+- The frozen players on this branch read each target exactly as `main` does (T-M5b-1 19/40, T-M5b-2 14/40, T-M7b-1 12/40).

@@ -134,4 +134,57 @@ Run `make calibrate --seeds 1-4 --years 3` (a few minutes) and read `calibration
 
 ## Decisions made
 
-(Filled in by the session.)
+1. **Approval (Reece, 2026-12-12).** The brief was approved with every proposed default (questions 1-9).
+2. **PL-M3c's guard keeps its player (Reece, 2026-12-12).** On the planner the logistics player hires only what it can pay. With agency, rivals and events off its economy loses money on every seed, and it never passes stage 1 in 20 years on seeds 1-10. So PL-M3c's named-shipment guard could not be read on it. The old player is kept unchanged as that guard's instrument (`FrozenLogistics`).
+3. **Solvency (Reece, 2026-12-12).** Sub-task 5's target was "no three insolvent months in a row for any planner player". On seeds 1-40 most such runs come in operations that lose money every month whatever the planner does (the start economy of the import and logistics players on seeds 8, 9, 17, 21, 22, 23, 26, 29, 35). Reece's decision:
+   - each run of three or more insolvent months is classed by its cause:
+     - **growth**: a want the planner granted in the three months before it;
+     - **shock**: a loss it could not see (raid, seizure, theft, a war's taken plaza, an audit) in the three months up to its start;
+     - **running loss**: otherwise;
+   - the target (T-M9c-1) is at most 2 growth seeds a strategy;
+   - running-loss seeds are known misses, owned by PL-M10.
+
+   Reading: worst 2 (aggressive and warlord, seeds 23 and 29): **met**.
+4. **The earlier guards keep their players (Reece, 2026-12-12, question 3's stop).** Rebuilt on the planner, the players grow more slowly and draw less heat. These guards left their bands against `main`'s readings (40 seeds, 10 years):
+
+   | Guard | `main` | Rebuilt |
+   | --- | --- | --- |
+   | T-M5a-1 | 11/40 | 0/40 |
+   | T-M5b-1 | 5/10; 19/40 | 2/10; 3/40 |
+   | T-M7c-1 | 10/10; 36/40 | 7/10; 28/40 |
+   | T-M7d-1 | 35/40 | 26/40 |
+
+   Played by the planner players, the practice saves reached their positions only on a few seeds: `pt-heat` on 1 of 40, `pt-council` on 2, `pt-import` on 8 and not on its pinned seed.
+
+   Reece chose option (a):
+   - every earlier guard and the practice saves keep the pre-planner player, frozen and unchanged, in `plaza/balance/frozen.py` (idle, passive, logistics, aggressive, warlord, imports, the two cut players);
+   - a parametrised unit test plays each port beside its original in `tests/` (36-90 months) and asserts identical state and balances;
+   - `tests/*_reference.py` and `tests/practice.py` are `main`'s, unchanged, so no practice save or pinned seed moved (no re-pin);
+   - the planner is used by the five strategies (spec §18 and T-M9c-1) and by the rebuilt players, which are readings only (T-M9c-2).
+5. **The planner's design.**
+   - Tiers: pay, then bills (the month's loan instalments and producers' bills due this month or next, kept whole), then reserves (wants the strategy plans within `reserve_months`), then a buffer of `buffer_months − 1` months of pay and running costs.
+   - Growth is granted in the player's order while each want's one-off cost plus `buffer_months` of its monthly cost fits.
+   - When dirty cash at home is below pay plus bills, nothing is granted, and the planner sheds, in order: war spending, plaza spending, laundering, pending offers.
+   - Shedding stops at withdrawing offers. Letting members go is not a move a reference player makes: dismissing would lose crews and sites, and missed pay already costs morale and desertion through the game's own rules.
+   - Planner players also re-plan production by their three-month margin (±25 a month), switch supplier below a record of 8,000 bp, and take one loan at a time when shedding. All of these are screen actions a player has.
+6. **Drift** (sub-task 8), seeds 1-40, events off where present, each commit's own players (`docs/balance-targets.md`, Drift):
+   - investigation 10/10 at PL-M5b, 6/10 at PL-M7a, 5/10 on `main`;
+   - site-or-leader 6/10 at PL-M5b, 4/10 from PL-M7;
+   - the cautious target never moved;
+   - passive (T-M7b-1) 9/10 from PL-M7 to PL-M7c, then 4/10 at PL-M7d's merge.
+
+   T-M5a-1, T-M5a-2, T-M5b-1 and T-M7b-1 miss on `main` exactly as on this branch. They are recorded as misses on `main` and reported to Reece for PL-M10, not given a status by this session (sub-task 9). The scripts were run in detached worktrees, outside the repository.
+7. **The strategies.**
+   - Every strategy crews each site it holds (`staff_sites`, two members a site). Without that, cautious sites lost their crews and the start field closed.
+   - Cautious reopens its start field and greenhouse if lost.
+   - The launderer buys a front of each type in held plazas, cheapest first, launders at plausible, and pays the leader in December the clean cash above the next front's price.
+   - The warlord's war is a want of all-out cost × crew × `war_months`. It fights all-out while six months remain, open conflict while three remain, and otherwise proposes a truce.
+   - The importer's import want is the toll plus the producer's whole bill (paid a month later, whole or not at all).
+   - Successors: from 2007, the longest-serving member is promoted to holder rank when the pay rise is granted.
+8. **Events on and off.** For every strategy the outcomes are identical; only event counts differ. A 60-month check (seed 3; cautious, aggressive, frozen logistics) shows events left to the answers phase's default change only the events, notes and recruitment sub-states, never a balance. This is how the game already behaves (it holds for the frozen player too), recorded as an input for PL-M10.
+9. **Runner.**
+   - Each target has a fixed run: player, switches, horizon and seeds. A run with its own horizon or seeds keeps it only for a full run (`--years` 10 or more), so `--years 1` stays short.
+   - JSON keys are strings.
+   - An unbalanced book, a stopped game or an exception is an error (exit 1); a miss is not.
+   - Locally the full run took 1,030 games in 1,357 s on 4 jobs (about 53 core-minutes). The nightly `calibration` job has 45 minutes.
+10. **No game change.** `git diff main --stat` touches only `backend/plaza/balance/`, `backend/tests/unit/test_balance.py`, `backend/tests/integration/test_calibrate.py`, docs, the Makefile, `.gitignore` and `nightly.yml`. Golden snapshots and the state cache are unchanged and were not re-recorded.
