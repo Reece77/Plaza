@@ -1,6 +1,6 @@
 # Adapted from Partner Track's nightly.yml: the long runs, every night and on demand from the
 # Actions tab (`workflow_dispatch` on a branch). At PL-M0 the only nightly test is the
-# 360-turn headless campaign for seeds 1-10; balance runs join at PL-M10.
+# 360-turn headless campaign for seeds 1-10; PL-M9c adds the calibration runner.
 name: nightly
 
 on:
@@ -45,3 +45,28 @@ jobs:
           cache-dependency-glob: backend/uv.lock
       - run: uv sync --project backend --locked
       - run: make nightly
+
+  # PL-M9c: the calibration runner (`make calibrate`): every reference player over seeds 1-40,
+  # ten years, events off and on. It fails only on an error; the readings are the artifact.
+  calibration:
+    needs: changed
+    if: needs.changed.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --project backend --locked
+      - run: make calibrate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: calibration
+          path: calibration/
+          if-no-files-found: warn

@@ -10,3 +10,4 @@ dist/
 .hypothesis/
 frontend/test-results/
 frontend/playwright-report/
+calibration/

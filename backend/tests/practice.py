@@ -18,15 +18,18 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
-from simcore.kernel.ledger import LedgerBalances
+from simcore.kernel.ledger import LedgerBalances, apply_entries
 from simcore.org.models import OrgState
 from simcore.state import CoreState
 from simcore.turn import TurnResult
 
+from plaza.balance.game import Game
+from plaza.balance.players import AgencyAggressive, Growth, ImportsPlayer, LogisticsPlayer
 from plaza.db import saves
 from plaza.sim.actions import Action, Promote
 from plaza.sim.agency_state import Enforcement
 from plaza.sim.agency_views import discovered_cases
+from plaza.sim.books import chart
 from plaza.sim.books_state import Books
 from plaza.sim.conflict_actions import SetWarIntensity
 from plaza.sim.conflict_state import Conflict, War
@@ -45,10 +48,6 @@ from plaza.sim.structure import HEAD_OF_SECURITY, player_person, seat_score
 from plaza.sim.supply_state import Supply
 from plaza.sim.territory_actions import AssignUnit
 from plaza.sim.territory_state import Territory
-from tests.agency_reference import AggressiveGame
-from tests.imports_reference import ImportsGame
-from tests.load import PureGame, month_actions
-from tests.logistics_reference import ReferenceGame
 
 ORG_NAME: Final = "Practice"  # tunable-exempt: a practice save's organisation
 LEADER_NAME: Final = "The Leader"  # tunable-exempt: as the reference players' games
@@ -71,16 +70,16 @@ SUSPECT_ABOVE: Final = 1  # tunable-exempt: a reading's lower step above "none" 
 # --- a player through a save -------------------------------------------------------------------
 
 
-class SaveDriven(PureGame):
+class SaveDriven(Game):
     """A reference player through a save. Subclasses set `save_dir`, `slug` and `background`
-    (see `driven`). The state is the save's after each action and turn."""
+    (see `driven`). The state is the save's after each action and turn. PL-M9c: the players
+    are `plaza.balance`'s, so they spend through the budget planner as in the pure game."""
 
     save_dir: Path
     slug: str
-    background: str
 
     def __init__(self, data: GameData, seed: int = 1) -> None:
-        self.data = data
+        self.data, self.seed = data, seed
         self.path = saves.save_path(self.save_dir, self.slug)
         saves.create_save(
             self.save_dir,
@@ -92,35 +91,35 @@ class SaveDriven(PureGame):
             seed=seed,
         )
         self.state, self.balances = saves.read_state(self.path)
-        self.entries = []
         self.log = []
-        self.actions: list[tuple[int, int, Action]] = []
+        self.actions = []
+        self.setup()
 
     def _act(self, state: CoreState, action: Action) -> CoreState:
         out = saves.run_action(self.path, self.data, action)
         self.actions.append((state.turn, len(self.actions) + 1, action))
         self.log.extend(out.log)
+        self.balances = apply_entries(self.balances, out.entries, chart(self.data))
         return out.state
 
-    def month(self) -> TurnResult:
-        self.state = month_actions(self.state, self.data, self._act, self.target)
+    def advance(self) -> TurnResult:
         result = saves.run_turn(self.path, self.data)
         self.state, self.balances = result.new_state, dict(result.balances)
         self.log.extend(result.log_items)
         return result
 
 
-def driven(player: type[PureGame], save_dir: Path, slug: str, background: str) -> type[PureGame]:
+def driven(player: type[Game], save_dir: Path, slug: str, background: str) -> type[Game]:
     """`player` played through the save `slug` in `save_dir`, with `background`."""
     attrs = {"save_dir": save_dir, "slug": slug, "background": background}
-    bases = (SaveDriven,) if player is PureGame else (player, SaveDriven)
+    bases = (SaveDriven,) if player is Game else (player, SaveDriven)
     return type(f"Saved{player.__name__}", bases, attrs)
 
 
 # --- what the scenarios add ----------------------------------------------------------------------
 
 
-def _try(game: PureGame, action: Action) -> bool:
+def _try(game: Game, action: Action) -> bool:
     """Apply `action` if the game allows it; True when it changed the state."""
     from simcore.kernel.errors import SimError
 
@@ -138,7 +137,7 @@ def _others(state: CoreState) -> list[int]:
     return [p for p in state.sub(Members).active_ids(PLAYER_ORG_ID) if p != me]
 
 
-def seat_security(game: PureGame) -> None:
+def seat_security(game: Game) -> None:
     """A head of security, as `tests/e2e_fixture.py`'s `cases` (suspicions need one)."""
     if seat_score(game.state, game.data, HEAD_OF_SECURITY) is not None:
         return
@@ -147,7 +146,7 @@ def seat_security(game: PureGame) -> None:
             return
 
 
-def open_cell(game: PureGame) -> None:
+def open_cell(game: Game) -> None:
     """Once cells unlock: one cell, with a few members who are in no unit."""
     org = game.state.sub(OrgState)
     if any(u.kind == "cell" for u in org.units):
@@ -161,7 +160,7 @@ def open_cell(game: PureGame) -> None:
         _try(game, MoveMember(pid, unit_id))
 
 
-def lieutenant(game: PureGame) -> int | None:
+def lieutenant(game: Game) -> int | None:
     """An active member of holder rank who holds no plaza, promoting the longest-serving
     member if none is."""
     data, members = game.data, game.state.sub(Members)
@@ -187,7 +186,7 @@ def lieutenant(game: PureGame) -> int | None:
     return None
 
 
-def appoint_holders(game: PureGame) -> None:
+def appoint_holders(game: Game) -> None:
     """A holder in every held plaza that may have one (not home, none yet), each a member
     promoted to lieutenant if need be."""
     council = game.state.sub(Council)
@@ -210,7 +209,7 @@ def player_wars(state: CoreState) -> tuple[War, ...]:
     return state.sub(Conflict).wars_of(PLAYER_ORG_ID)
 
 
-def war_crew(game: PureGame) -> tuple[int, int] | None:
+def war_crew(game: Game) -> tuple[int, int] | None:
     """PL-M7b's warlord crew (`tests.rivals_reference.WarlordGame.form_crew`): `WAR_CREW` root
     members formed into a crew, and the rival's plaza next to one the player holds that it is
     sent to: (unit id, plaza id). None while no rival holds a neighbour or too few are free."""
@@ -237,7 +236,7 @@ def war_crew(game: PureGame) -> tuple[int, int] | None:
     return unit_id, target
 
 
-def go_to_war(game: PureGame) -> None:
+def go_to_war(game: Game) -> None:
     """PL-M9a, `pt-war`: PL-M7b's warlord move from January 2010, at open conflict. With no
     war, the war crew (six root members) is formed and sent to a rival's plaza next to one
     the player holds, which opens a war; every war the player is in is set to open conflict.
@@ -395,35 +394,35 @@ class Scenario:
     key: str
     summary: str
     background: str
-    player: type[PureGame]
+    player: type[Game]
     seeds: tuple[int, ...]  # the pinned seed, then the fallbacks
     limit: int  # the last turn to look at
-    before: Callable[[PureGame], None]  # the scenario's own actions, before each month
+    before: Callable[[Game], None]  # the scenario's own actions, before each month
     ready: Callable[[CoreState, GameData, LedgerBalances], bool]  # the position, each month
 
 
-def _none(_game: PureGame) -> None:
+def _none(_game: Game) -> None:
     return None
 
 
-def _growth_before(game: PureGame) -> None:
+def _growth_before(game: Game) -> None:
     open_cell(game)
 
 
-def _heat_before(game: PureGame) -> None:
+def _heat_before(game: Game) -> None:
     seat_security(game)
 
 
-def _council_before(game: PureGame) -> None:
+def _council_before(game: Game) -> None:
     if game.state.turn >= COUNCIL_APPOINT_TURN:
         appoint_holders(game)
 
 
-def _captured_before(game: PureGame) -> None:
+def _captured_before(game: Game) -> None:
     lieutenant(game)  # a successor candidate; no holders, whose confidence would depose
 
 
-def _war_before(game: PureGame) -> None:
+def _war_before(game: Game) -> None:
     go_to_war(game)
 
 
@@ -434,7 +433,7 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             "pt-start",
             "a new game, January 2006, accountant background",
             "accountant",
-            PureGame,
+            Game,
             (1,),
             0,
             _none,
@@ -444,7 +443,7 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             "pt-growth",
             "stage 2 in 2009: cells, two sites, a route, a front and named shipments running",
             "accountant",
-            ReferenceGame,
+            LogisticsPlayer,
             (1, 2, 3, 4),
             47,  # December 2009
             _growth_before,
@@ -455,7 +454,7 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             "an aggressive organisation in 2011 at raised heat, an investigation open, "
             "one informant",
             "smuggler",
-            AggressiveGame,
+            AgencyAggressive,
             (10, 8, 2, 5),  # PL-M7d: 10 reaches it with the cut (8, PL-M7c's pin, no longer does;
             # 2 is PL-M8b's)
             71,  # December 2011
@@ -466,7 +465,7 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             "pt-council",
             "the December 2012 council, confidence near the deposition line",
             "smuggler",
-            PureGame,
+            Growth,
             (21, 22, 2, 9),  # PL-M7c: richer rivals leave one holder seat by 2012 on 1-20
             # (2, the PL-M7b pin, no longer reaches it; 21 and 22 do)
             83,  # December 2012
@@ -477,7 +476,7 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             "pt-captured",
             "the leader in custody before conviction, with a successor candidate",
             "smuggler",
-            AggressiveGame,
+            AgencyAggressive,
             (4, 3, 5, 1),  # PL-M7a: 4 and 3 reach it with rivals (5, the pin before, does not)
             132,  # December 2016
             _captured_before,
@@ -487,7 +486,7 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             "pt-war",
             "an open war over a contested plaza in 2010, at open conflict, a truce possible",
             "smuggler",
-            AggressiveGame,
+            AgencyAggressive,
             (1, 2, 3, 4),  # PL-M9a: 17 of seeds 1-20 reach it; the first four are kept
             59,  # December 2010
             _war_before,
@@ -498,7 +497,7 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             "2007: a cocaine lot bought and in transit to a port or crossing, a second "
             "producer's offer open",
             "accountant",
-            ImportsGame,
+            ImportsPlayer,
             (1, 6, 7, 10),  # PL-M9a: seeds 1, 6, 7, 10, 11, 12, 15 of 1-20 reach it
             23,  # December 2007
             _none,
@@ -512,7 +511,7 @@ class PositionNotReachedError(RuntimeError):
     """A scenario's position was not reached on any of its seeds."""
 
 
-def play(scenario: Scenario, game: PureGame) -> bool:
+def play(scenario: Scenario, game: Game) -> bool:
     """Play `game` until `scenario`'s position, or its limit; True when reached."""
 
     def ready() -> bool:

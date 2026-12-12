@@ -15,6 +15,8 @@ Targets: the passive player loses at least one plaza to a rival by December of y
 least 6 of 10 seeds; the warlord's all-out war ends within 24 months, by its own cost rule (a
 truce it proposed under the rule, or its own exhaustion), on at least 6 of 10.
 
+PL-M9c: both are `plaza.balance.players`' (`Passive`, `Warlord7b`), on the budget planner.
+
 Run `uv run python -m tests.rivals_reference [years] [seeds] > file` (CLAUDE.md rule 7: write
 long runs to a file).
 """
@@ -24,27 +26,15 @@ from __future__ import annotations
 import sys
 from dataclasses import dataclass, field
 
-from simcore.kernel.errors import SimError
-from simcore.org.models import OrgState
 from simcore.state import CoreState
 
+from plaza.balance.players import Passive, Warlord7b
 from plaza.loader import game_data
-from plaza.sim.books import cash
-from plaza.sim.conflict_actions import ProposeTruce, SetWarIntensity
-from plaza.sim.conflict_state import EXHAUSTION, TRUCE, Conflict, War
-from plaza.sim.conflict_views import player_cost
+from plaza.sim.conflict_state import EXHAUSTION, TRUCE, Conflict
 from plaza.sim.data_models import GameData
-from plaza.sim.heat import band_of
-from plaza.sim.heat_state import Heat
-from plaza.sim.members import LEADER_ID, Members
-from plaza.sim.org_actions import CreateUnit, MoveMember
 from plaza.sim.rivals_state import Rivals
 from plaza.sim.state import PLAYER_ORG_ID
-from plaza.sim.territory import neighbour_ids
-from plaza.sim.territory_actions import AssignUnit
 from plaza.sim.territory_state import Territory
-from tests.agency_reference import AggressiveGame
-from tests.load import PureGame
 
 YEARS = 10  # tunable-exempt: the readings' horizon (2006-2015)
 MONTHS_PER_YEAR = 12  # tunable-exempt: the calendar
@@ -57,114 +47,10 @@ LOSS_YEAR = 6  # tunable-exempt: the passive target's year
 WAR_MONTHS = 24  # tunable-exempt: the warlord target's months
 
 
-def _try(game: PureGame, action: object) -> bool:
-    try:
-        game.state = game._act(game.state, action)  # type: ignore[arg-type]
-    except SimError:
-        return False
-    return True
-
-
-class PassiveGame(PureGame):
-    def __init__(self, data: GameData, seed: int) -> None:
-        super().__init__(data, seed)
-        state = self.state
-        terr = state.sub(Territory)
-        rivals = state.sub(Rivals)
-        rival_plazas = {h.plaza_id for r in rivals.active() for h in r.holdings}
-        free = [
-            p
-            for p in sorted(neighbour_ids(data, terr.home_plaza_id))
-            if terr.hold(p) is None and p not in rival_plazas
-        ]
-        crew = [p for p in state.sub(Members).active_ids(PLAYER_ORG_ID) if p != LEADER_ID]
-        for plaza in free:
-            if len(crew) < PASSIVE_CREW:
-                break
-            unit_id = self.state.sub(OrgState).next_unit_id
-            if not _try(self, CreateUnit("crew", f"Crew {unit_id}")):
-                break
-            for pid in crew[:PASSIVE_CREW]:
-                _try(self, MoveMember(pid, unit_id))
-            crew = crew[PASSIVE_CREW:]
-            _try(self, AssignUnit(unit_id, plaza))
-
-    def month(self):  # type: ignore[no-untyped-def]
-        from plaza.sim.decisions import Decisions
-        from plaza.sim.turn import advance_turn
-
-        result = advance_turn(self.state, Decisions(), self.rng, self.data, self.balances)
-        self.state, self.balances = result.new_state, dict(result.balances)
-        self.log.extend(result.log_items)
-        return result
-
-
-class WarlordGame(AggressiveGame):
-    war_id: int | None = None
-    proposals: int = 0
-    rule_fired_turn: int | None = None
-
-    def month(self):  # type: ignore[no-untyped-def]
-        if self.war_id is None and self.state.turn >= WAR_TURN:
-            self._open_war()
-        war = self._war()
-        if war is not None and war.active and war.months > 0 and self._rule(war):
-            if self.rule_fired_turn is None:
-                self.rule_fired_turn = self.state.turn
-            self.proposals += 1
-            _try(self, ProposeTruce(war.id))
-        return super().month()
-
-    def _war(self) -> War | None:
-        return None if self.war_id is None else self.state.sub(Conflict).war(self.war_id)
-
-    def _target(self) -> int | None:
-        terr = self.state.sub(Territory)
-        rivals = self.state.sub(Rivals)
-        near = sorted({n for p in terr.held_ids() for n in neighbour_ids(self.data, p)})
-        return next((p for p in near if rivals.holder_of(p) is not None), None)
-
-    def _open_war(self) -> None:
-        ready = self.form_crew()
-        if ready is None:
-            return
-        unit_id, target = ready
-        before = {w.id for w in self.state.sub(Conflict).wars}
-        if not _try(self, AssignUnit(unit_id, target)):
-            return
-        new = [w for w in self.state.sub(Conflict).wars if w.id not in before]
-        if new:
-            self.war_id = new[0].id
-            _try(self, SetWarIntensity(new[0].id, "all_out"))
-
-    def form_crew(self) -> tuple[int, int] | None:
-        """The war crew of `WAR_CREW` root members, formed but not yet sent, and its target:
-        (unit id, plaza id); None while no rival holds a plaza next to one it holds."""
-        target = self._target()
-        if target is None:
-            return None
-        org = self.state.sub(OrgState)
-        in_unit = {m.person_id for m in org.members}
-        root = [
-            p
-            for p in self.state.sub(Members).active_ids(PLAYER_ORG_ID)
-            if p != LEADER_ID and p not in in_unit
-        ]
-        if len(root) < WAR_CREW:
-            return None
-        unit_id = org.next_unit_id
-        if not _try(self, CreateUnit("crew", "War crew")):
-            return None
-        for pid in sorted(root, reverse=True)[:WAR_CREW]:
-            _try(self, MoveMember(pid, unit_id))
-        return unit_id, target
-
-    def _rule(self, war: War) -> bool:
-        dirty, _clean = cash(self.balances, PLAYER_ORG_ID)
-        cost = player_cost(self.state, self.data, war)
-        short = cost > 0 and dirty < CASH_MONTHS * cost
-        heat = band_of(self.data.balance.heat, self.state.sub(Heat).org_bp) >= SEVERE
-        return short or heat
+# PL-M9c: the two players are rebuilt on the budget planner (`plaza.balance.players`); their
+# moves, crews, war and truce rule are as before.
+PassiveGame = Passive
+WarlordGame = Warlord7b
 
 
 @dataclass
@@ -229,10 +115,10 @@ def warlord(data: GameData, seed: int, years: int = YEARS) -> WarlordReading:
         if game.state.meta.status != "active":
             break
         game.month()
-        war = game._war()
+        war = game.war()
         if war is not None and not war.active:
             break
-    war = game._war()
+    war = game.war()
     if war is None:
         return out
     side = war.side_of(PLAYER_ORG_ID)

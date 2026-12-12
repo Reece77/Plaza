@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from itertools import pairwise
 from typing import Final
 
 from simcore.events.models import EventsState
@@ -17,11 +18,14 @@ from simcore.kernel.errors import SimError
 
 from plaza.balance.game import Game
 from plaza.sim.agency_state import Enforcement
-from plaza.sim.books import cash
+from plaza.sim.books import cash, totals_by_type
 from plaza.sim.books_state import Books
 from plaza.sim.conflict_state import Conflict
 from plaza.sim.council_state import Council
 from plaza.sim.data_models import GameData
+from plaza.sim.events_catalog import CRISES, ENGINE_QUEUED
+from plaza.sim.events_state import EventNotes
+from plaza.sim.events_story import PROGRESS
 from plaza.sim.events_world import SHIPMENT_LOST
 from plaza.sim.heat_state import Heat
 from plaza.sim.imports_state import Imports
@@ -34,6 +38,7 @@ from plaza.sim.territory_state import Territory
 MONTHS_PER_YEAR: Final = 12  # tunable-exempt: the calendar
 LEADER_LEVELS: Final = ("lieutenant", "council", "leader")  # tunable-exempt: leader-level ranks
 INSOLVENT_RUN: Final = 3  # tunable-exempt: the solvency target's run of months (brief Q6)
+LOOKBACK: Final = 3  # tunable-exempt: months before a run read for its cause (decisions)
 
 
 def year_of(turn: int) -> int:
@@ -73,9 +78,17 @@ class GameReading:
     stage_months: Counter[int] = field(default_factory=Counter)
     events: int = 0
     criticals: int = 0
+    over_cap: int = 0  # months whose drawn events passed `max_slots` (PL-M8's caps)
+    gap_breaches: int = 0  # crises closer than `critical_gap_turns`
+    storyline_breaches: int = 0  # months with more than `max_storylines` running
+    year_end_reports: int = 0
     wars: int = 0
     war_months: int = 0
+    first_war: tuple[int, int, str] | None = None  # (opened turn, months, end reason or "")
+    truce_proposals: int = 0  # by the player's own rule (PL-M7b's warlord)
     stopped: bool = False  # the game raised (a refused month)
+    unbalanced: int = 0  # months that ended with a book out of balance (must be 0)
+    granted: list[tuple[int, str]] = field(default_factory=list)  # (turn, want): growth spent
 
     @property
     def survived(self) -> bool:
@@ -90,6 +103,28 @@ class GameReading:
             best, last = max(best, run), t
         return best
 
+    def failures(self) -> list[tuple[int, int, str]]:
+        """Each run of at least `INSOLVENT_RUN` insolvent months, with its cause (PL-M9c
+        decisions, from Reece's answer of 2026-12-12): `shock` when a loss the planner could not
+        see (a raid, a seizure, theft, an audit, a lost shipment, a taken plaza) fell in the
+        `LOOKBACK` months before it or its first month; else `growth` when the planner granted
+        growth in the `LOOKBACK` months before it (the planner's own failure); else
+        `running loss` (the operation it already had lost money: a known miss owned by
+        PL-M10)."""
+        out = []
+        for start, length in self.insolvent_runs():
+            if length < INSOLVENT_RUN:
+                continue
+            window = range(start - LOOKBACK, start + 1)
+            if any(t in window for t, _kind in self.losses):
+                cause = "shock"
+            elif any(start - LOOKBACK <= t < start for t, _key in self.granted):
+                cause = "growth"
+            else:
+                cause = "running loss"
+            out.append((start, length, cause))
+        return out
+
     def insolvent_runs(self) -> list[tuple[int, int]]:
         """(first turn, length) of each run of insolvent months."""
         out: list[tuple[int, int]] = []
@@ -100,6 +135,8 @@ class GameReading:
                 out.append((t, 1))
         return out
 
+
+NOT_DRAWN: Final = frozenset(ENGINE_QUEUED) | frozenset(PROGRESS.values())  # PL-M8's caps
 
 SHOCKS: Final = {
     "site_raided": "raid",
@@ -119,6 +156,7 @@ def play(
     r = GameReading(label or type(game).__name__, seed, years)
     year_rev: Counter[str] = Counter()
     held_before = set(game.state.sub(Territory).held_ids())
+    caps = data.balance.events
     for _ in range(years * MONTHS_PER_YEAR):
         if game.state.meta.status != "active":
             break
@@ -128,6 +166,12 @@ def play(
             r.stopped = True
             break
         state = game.state
+        r.unbalanced += any(
+            sum(totals_by_type(game.balances, PLAYER_ORG_ID, data.accounts, book).values())
+            for book in ("dirty", "clean")
+        )
+        running = sum(1 for s in state.sub(EventsState).storylines if s.status == "active")
+        r.storyline_breaches += running > caps.max_storylines
         turn = state.turn - 1
         year = year_of(turn)
         r.months += 1
@@ -207,6 +251,7 @@ def play(
             r.heat.append(state.sub(Heat).org_bp // 100)
             r.plazas.append(len(held_now))
     state = game.state
+    r.granted = list(getattr(game, "granted", []))
     r.status = state.meta.status
     enf = state.sub(Enforcement)
     for c in enf.cases:
@@ -218,8 +263,18 @@ def play(
         if w.side_of(PLAYER_ORG_ID) is not None:
             r.wars += 1
             r.war_months += w.months
+            if r.first_war is None:
+                r.first_war = (w.opened_turn, w.months, "" if w.active else w.end_reason)
+    r.truce_proposals = getattr(game, "proposals", 0)
     es = state.sub(EventsState)
-    shown = [e for e in es.events if e.status != "pending"]
+    shown = [e for e in es.events if e.turn <= state.turn and e.status != "pending"]
     r.events = len(shown)
     r.criticals = sum(1 for e in shown if e.severity == "critical")
+    drawn = Counter(
+        e.turn for e in shown if e.template_id not in NOT_DRAWN and e.storyline_id is None
+    )
+    r.over_cap = sum(1 for n in drawn.values() if n > caps.max_slots)
+    crises = sorted(e.turn for e in shown if e.severity == "critical" and e.template_id in CRISES)
+    r.gap_breaches = sum(1 for a, b in pairwise(crises) if b - a < caps.critical_gap_turns)
+    r.year_end_reports = sum(1 for n in state.sub(EventNotes).texts if n.kind == "year_end_report")
     return r

@@ -27,13 +27,13 @@ from typing import Final
 from simcore.events.models import EventsState
 from simcore.kernel.errors import SimError
 
+from plaza.balance.game import Game
 from plaza.loader import game_data
 from plaza.sim.data_models import GameData
 from plaza.sim.events_catalog import CRISES, ENGINE_QUEUED
 from plaza.sim.events_state import EventNotes
 from plaza.sim.events_story import PROGRESS
 from tests.agency_reference import AggressiveGame, CautiousGame
-from tests.load import PureGame
 from tests.rivals_reference import PassiveGame, WarlordGame
 
 YEARS = 10  # tunable-exempt: the v1 horizon (2006-2015)
@@ -66,7 +66,7 @@ def _drawn(template_id: str, storyline_id: int | None) -> bool:
     return template_id not in NOT_DRAWN and storyline_id is None
 
 
-def play(make: Callable[[GameData, int], PureGame], seed: int, years: int) -> EventsReading:
+def play(make: Callable[[GameData, int], Game], seed: int, years: int) -> EventsReading:
     data = game_data()
     bal = data.balance.events
     game = make(data, seed)

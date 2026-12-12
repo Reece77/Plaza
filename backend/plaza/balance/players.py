@@ -3,17 +3,21 @@
 Each keeps the moves its milestone gave it; the planner decides only whether it can afford a
 move that costs money. With unlimited cash every player here makes the moves it made before.
 
-| Player | From | Its moves |
-| --- | --- | --- |
-| `Idle` | PL-M5b's cautious | none |
-| `Passive` | PL-M7b's passive | crews of two hold the free plazas next to home |
-| `Growth` | PL-M3a.1's load | recruits couriers to its headcount; a crew of six claims a plaza each January |
-| `LogisticsPlayer` | PL-M3c's reference | `Growth` to 90, three sites, four routes, cargo spread |
-| `AgencyAggressive` | PL-M5b's aggressive | `Logistics` with heavy tax in every held plaza each January |
-| `Warlord7b` | PL-M7b's warlord | `AgencyAggressive` with an all-out war from 2007 and its truce rule |
-| `ImportsPlayer` | PL-M7c's imports player | `Logistics` with cash runs on every route, heroin and fentanyl labs and cocaine imports |
+- `Idle` (PL-M5b's cautious): no action.
+- `Passive` (PL-M7b's passive): crews of two hold the free plazas next to home.
+- `Growth` (PL-M3a.1's load): recruits couriers to its headcount; a crew of six claims a plaza
+  each January.
+- `LogisticsPlayer` (PL-M3c's reference): `Growth` to 90, three sites, four routes, cargo
+  spread.
+- `AgencyAggressive` (PL-M5b's aggressive): `LogisticsPlayer` with heavy tax in every held
+  plaza each January.
+- `Warlord7b` (PL-M7b's warlord): `AgencyAggressive` with an all-out war from 2007 and its
+  truce rule.
+- `Labs` (shared): `LogisticsPlayer` with PL-M7c's heroin and fentanyl labs.
+- `ImportsPlayer` (PL-M7c's imports player): `Labs` with cash runs on every route and cocaine
+  imports.
 
-`Imports` lost its own spending rules (no hiring while pay is owed, a bill is overdue or a
+`ImportsPlayer` lost its own spending rules (no hiring while pay is owed, a bill is overdue or a
 lab is due; a due lab's setup kept back from buying): the planner's tiers do that work.
 """
 
@@ -28,13 +32,14 @@ from simcore.org.models import OrgState
 from plaza.balance.game import Game
 from plaza.balance.planner import Budget, Policy, Shed, Want, plan, position_of
 from plaza.sim.actions import Action, MakeOffer, Meet, OpenSearch, WithdrawOffer
+from plaza.sim.books import cash
 from plaza.sim.books_actions import Borrow, SetLaundering
 from plaza.sim.books_state import Books
 from plaza.sim.conflict_actions import ProposeTruce, SetWarIntensity, SetWarSpending
 from plaza.sim.conflict_state import Conflict, War
 from plaza.sim.conflict_views import player_cost
-from plaza.sim.heat import band_of
-from plaza.sim.heat_state import Heat
+from plaza.sim.heat import BAND_NAMES
+from plaza.sim.heat_views import organisation_view
 from plaza.sim.imports import lane_terms
 from plaza.sim.imports_actions import BuyImport
 from plaza.sim.imports_state import Imports as ImportsState
@@ -43,12 +48,13 @@ from plaza.sim.logistics_actions import OpenRouteAction, SetRouteCash, SetRouteL
 from plaza.sim.logistics_state import Logistics as LogisticsState
 from plaza.sim.members import LEADER_ID, Members
 from plaza.sim.org_actions import CreateUnit, MoveMember
+from plaza.sim.quality_data import CutLevel
 from plaza.sim.recruitment import Recruitment
 from plaza.sim.rivals_state import Rivals
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.structure import active_units
 from plaza.sim.supply import available, slot_accepts, tier_of
-from plaza.sim.supply_actions import AssignSiteCrew, OpenSite, SetSitePlan
+from plaza.sim.supply_actions import AssignSiteCrew, OpenSite, SetCut, SetSitePlan
 from plaza.sim.supply_state import Supplier, Supply
 from plaza.sim.supply_views import explain_margin
 from plaza.sim.territory import neighbour_ids
@@ -71,6 +77,11 @@ class Planned(Game):
     borrows: ClassVar[bool] = True
     PLAN_STEP: ClassVar[int] = 25  # tunable-exempt: points of a site's plan moved a month
     budget: Budget | None = None
+
+    def setup(self) -> None:
+        super().setup()
+        self.margin_history: dict[str, list[int]] = {}
+        self.granted: list[tuple[int, str]] = []  # (turn, want key): the growth it spent on
 
     def prepare(self) -> None:
         """Free moves before the month's spending (a search opened, a tax level set)."""
@@ -99,6 +110,7 @@ class Planned(Game):
             self.production(budget)
         for want, run in wants:
             if budget.grants(want.key):
+                self.granted.append((self.state.turn, want.key))
                 run()
         self.moves()
 
@@ -123,7 +135,7 @@ class Planned(Game):
         costs averaged below zero over the last `MARGIN_MONTHS` months it sold has its sites'
         plan lowered a step; one that averaged above zero has it raised a step."""
         del budget
-        history = self.__dict__.setdefault("_margins", {})
+        history = self.margin_history
         for product, margin in self.margins().items():
             history[product] = [*history.get(product, [])[-(self.MARGIN_MONTHS - 1) :], margin]
         for site in sorted(self.state.sub(Supply).sites, key=lambda x: x.id):
@@ -182,15 +194,17 @@ class Planned(Game):
         books = self.state.sub(Books)
         if any(loan.status == "open" for loan in books.loans):
             return  # one loan at a time
-        from plaza.sim.books import cash
-
         dirty, _clean = cash(self.balances, PLAYER_ORG_ID)
         need = budget.pay + budget.bills + budget.buffer - dirty
         if need <= 0:
             return
         need = -(-need // 100_000) * 100_000  # whole thousands of dollars
         for f in sorted(books.financiers, key=lambda x: (x.rate_bp, x.id)):
-            owed = sum(ln.outstanding_cents for ln in books.loans if ln.financier_id == f.id and ln.status == "open")
+            owed = sum(
+                ln.outstanding_cents
+                for ln in books.loans
+                if ln.financier_id == f.id and ln.status == "open"
+            )
             room = f.limit_cents - owed
             if room <= 0:
                 continue
@@ -235,6 +249,7 @@ class Passive(Planned):
     borrows = False
 
     def setup(self) -> None:
+        super().setup()
         state, data = self.state, self.data
         terr = state.sub(Territory)
         rivals = state.sub(Rivals)
@@ -381,16 +396,42 @@ class LogisticsPlayer(Growth):
             self.state = self._try(self.state, action)
 
 
+def set_tax(game: Game, level: str) -> None:
+    """`level` in every plaza the player holds."""
+    for hold in game.state.sub(Territory).holds:
+        if hold.held:
+            game.attempt(SetTaxLevel(hold.plaza_id, level))
+
+
 class AgencyAggressive(LogisticsPlayer):
     """PL-M5b's aggressive player: `Logistics`, with heavy tax in every held plaza each
     January."""
 
     def prepare(self) -> None:
         if self.state.turn % MONTHS_PER_YEAR == 0:
-            for hold in self.state.sub(Territory).holds:
-                if hold.held:
-                    self.attempt(SetTaxLevel(hold.plaza_id, "heavy"))
+            set_tax(self, "heavy")
         super().prepare()
+
+
+def war_crew(game: Growth, size: int) -> tuple[int, int] | None:
+    """PL-M7b's war crew: `size` root members formed into a crew but not yet sent, and its
+    target, the lowest-id plaza a rival holds next to one the player holds: (unit id, plaza
+    id); None while there is no such plaza or too few root members."""
+    terr = game.state.sub(Territory)
+    rivals = game.state.sub(Rivals)
+    near = sorted({n for p in terr.held_ids() for n in neighbour_ids(game.data, p)})
+    target = next((p for p in near if rivals.holder_of(p) is not None), None)
+    if target is None:
+        return None
+    root = game.root_free()
+    if len(root) < size:
+        return None
+    unit_id = game.state.sub(OrgState).next_unit_id
+    if not game.attempt(CreateUnit("crew", "War crew")):
+        return None
+    for pid in sorted(root, reverse=True)[:size]:
+        game.attempt(MoveMember(pid, unit_id))
+    return unit_id, target
 
 
 class Warlord7b(AgencyAggressive):
@@ -423,12 +464,6 @@ class Warlord7b(AgencyAggressive):
     def war(self) -> War | None:
         return None if self.war_id is None else self.state.sub(Conflict).war(self.war_id)
 
-    def war_target(self) -> int | None:
-        terr = self.state.sub(Territory)
-        rivals = self.state.sub(Rivals)
-        near = sorted({n for p in terr.held_ids() for n in neighbour_ids(self.data, p)})
-        return next((p for p in near if rivals.holder_of(p) is not None), None)
-
     def open_war(self) -> None:
         ready = self.form_crew()
         if ready is None:
@@ -443,52 +478,26 @@ class Warlord7b(AgencyAggressive):
             self.attempt(SetWarIntensity(new[0].id, self.INTENSITY))
 
     def form_crew(self) -> tuple[int, int] | None:
-        """The war crew of `WAR_CREW` root members, formed but not yet sent, and its target:
-        (unit id, plaza id); None while no rival holds a plaza next to one it holds."""
-        target = self.war_target()
-        if target is None:
-            return None
-        root = self.root_free()
-        if len(root) < self.WAR_CREW:
-            return None
-        unit_id = self.state.sub(OrgState).next_unit_id
-        if not self.attempt(CreateUnit("crew", "War crew")):
-            return None
-        for pid in sorted(root, reverse=True)[: self.WAR_CREW]:
-            self.attempt(MoveMember(pid, unit_id))
-        return unit_id, target
+        return war_crew(self, self.WAR_CREW)
 
     def truce_rule(self, war: War) -> bool:
-        from plaza.sim.books import cash
-
         dirty, _clean = cash(self.balances, PLAYER_ORG_ID)
         cost = player_cost(self.state, self.data, war)
         short = cost > 0 and dirty < self.CASH_MONTHS * cost
-        heat = band_of(self.data.balance.heat, self.state.sub(Heat).org_bp) >= self.SEVERE
+        band = organisation_view(self.state, self.data, self.balances).band
+        heat = BAND_NAMES.index(band) >= self.SEVERE
         return short or heat
 
 
-class ImportsPlayer(LogisticsPlayer):
-    """PL-M7c's imports player: `Logistics` with cash runs on every open route, a heroin small
-    lab from January 2007 and a fentanyl one from January 2013 (each crewed by the two newest
-    members), and each month the cheapest cocaine offer bought to the delivery plaza with the
-    lowest toll where its lots can move on (a producing-region plaza, or a plaza an open route
-    passes). At most one purchase a month."""
+class Labs(LogisticsPlayer):
+    """`Logistics` with PL-M7c's labs: a heroin small lab from January 2007 and a fentanyl
+    one from January 2013, each crewed by the two newest members. A lab is a want (its setup
+    and running cost); one due within `reserve_months` is held back as a reserve."""
 
-    _bought: bool = False
-    HEROIN_TURN: ClassVar[int] = 12  # tunable-exempt: January 2007
-    FENTANYL_TURN: ClassVar[int] = 84  # tunable-exempt: January 2013
     LABS: ClassVar[tuple[tuple[str, str, str, int], ...]] = (
         ("heroin", "sierra_opium_era", "Heroin lab", 12),
         ("fentanyl", "synthetic_opioid_era", "Fentanyl lab", 84),
-    )  # tunable-exempt: (product, family, crew name, from turn)
-
-    def setup(self) -> None:
-        super().setup()
-        for route in self.state.sub(LogisticsState).routes:  # cash runs on every open route
-            self.state = self._try(self.state, SetRouteCash(route.route_id, True))
-
-    # --- labs -----------------------------------------------------------------------------
+    )  # tunable-exempt: (product, family, crew name, from turn): January 2007 and 2013
 
     def _made(self) -> set[str]:
         return {s.product for s in self.state.sub(Supply).sites}
@@ -532,6 +541,27 @@ class ImportsPlayer(LogisticsPlayer):
 
         return run
 
+    def after_labs(self) -> list[Move]:
+        """Wants that come after the labs and before hiring."""
+        return []
+
+    def wants(self) -> list[Move]:
+        return [*self.lab_moves(), *self.after_labs(), *super().wants()]
+
+
+class ImportsPlayer(Labs):
+    """PL-M7c's imports player: `Labs` with cash runs on every open route, and each month the
+    cheapest cocaine offer bought to the delivery plaza with the lowest toll where its lots can
+    move on (a producing-region plaza, or a plaza an open route passes). At most one purchase a
+    month."""
+
+    _bought: bool = False
+
+    def setup(self) -> None:
+        super().setup()
+        for route in self.state.sub(LogisticsState).routes:  # cash runs on every open route
+            self.state = self._try(self.state, SetRouteCash(route.route_id, True))
+
     # --- imports --------------------------------------------------------------------------
 
     def _choices(self) -> list[tuple[int, int, str, int]]:
@@ -551,7 +581,14 @@ class ImportsPlayer(LogisticsPlayer):
                 if plaza.zone != "producing_region" and key not in passed:
                     continue
                 terms = lane_terms(state, data, lane, key)
-                choices.append((self.lane_rank(terms.toll_bp, plaza.kind), terms.transit_months, lane.key, plaza.id))
+                choices.append(
+                    (
+                        self.lane_rank(terms.toll_bp, plaza.kind),
+                        terms.transit_months,
+                        lane.key,
+                        plaza.id,
+                    )
+                )
         return sorted(choices)
 
     def lane_rank(self, toll_bp: int, plaza_kind: str) -> int:
@@ -561,7 +598,9 @@ class ImportsPlayer(LogisticsPlayer):
 
     def import_moves(self) -> list[Move]:
         imp = self.state.sub(ImportsState)
-        offers = sorted((o for o in imp.offers if o.turn == self.state.turn), key=lambda o: o.price_cents)
+        offers = sorted(
+            (o for o in imp.offers if o.turn == self.state.turn), key=lambda o: o.price_cents
+        )
         product = self.data.products.product(self.data.balance.imports.product)
         assert product is not None
         choices = self._choices()
@@ -594,6 +633,94 @@ class ImportsPlayer(LogisticsPlayer):
 
         return run
 
-    def wants(self) -> list[Move]:
-        return [*self.lab_moves(), *self.import_moves(), *super().wants()]
+    def after_labs(self) -> list[Move]:
+        return self.import_moves()
 
+
+class FrozenLogistics(Game):
+    """PL-M3c's logistics reference player as it was, kept unchanged as the instrument of
+    PL-M3c's named-shipment guard (Reece, 2026-12-12: PL-M9c decision 2). It is PL-M3a.1's
+    load recruiting to 90 with no budget (it hires while it owes pay, the PL-M5b defect this
+    milestone fixes for every other player), each January's crew claim, and
+    `LOGISTICS_START`. It does not spend through the planner. `tests.logistics_reference`
+    keeps the original; `tests/unit/test_balance.py` shows the two play the same game."""
+
+    TARGET: ClassVar[int] = 90  # tunable-exempt: PL-M3c's headcount
+    CREW: ClassVar[int] = 6  # tunable-exempt: PL-M3a.1's crew
+    FIRST_CREW_TURN: ClassVar[int] = 12  # tunable-exempt: January of the second year
+
+    def setup(self) -> None:
+        super().setup()
+        for action in LOGISTICS_START:
+            self.state = self._try(self.state, action)
+
+    def before_turn(self) -> None:
+        super().before_turn()
+        self._recruit()
+        if self.state.turn >= self.FIRST_CREW_TURN and self.state.turn % MONTHS_PER_YEAR == 0:
+            self._crew()
+
+    def _recruit(self) -> None:
+        state = self.state
+        count = len(state.sub(Members).active_ids(PLAYER_ORG_ID))
+        if not any(s.status == "open" for s in state.sub(Recruitment).searches):
+            home = state.sub(Territory).home_plaza_id
+            zone = next(p.zone for p in self.data.plazas.plazas if p.id == home)
+            self.attempt(OpenSearch(LEADER_ID, zone, "courier", "vouched"))
+        rec = self.state.sub(Recruitment)
+        pending = {o.candidate_id for o in rec.offers if o.status == "pending"}
+        for c in rec.candidates:
+            if c.status != "open" or c.person_id in pending:
+                continue
+            if count + len(pending) >= self.TARGET:
+                break
+            if c.interviewed_turn is None:
+                self.attempt(Meet(c.person_id))
+            before = len(self.state.sub(Recruitment).offers)
+            self.attempt(MakeOffer(c.person_id, math.ceil(c.ask_cents / MONTHS_PER_YEAR)))
+            if len(self.state.sub(Recruitment).offers) > before:
+                pending.add(c.person_id)
+
+    def _crew(self) -> None:
+        org = self.state.sub(OrgState)
+        in_unit = {m.person_id for m in org.members}
+        root = [
+            pid
+            for pid in self.state.sub(Members).active_ids(PLAYER_ORG_ID)
+            if pid != LEADER_ID and pid not in in_unit
+        ]
+        if len(root) < self.CREW:
+            return
+        terr = self.state.sub(Territory)
+        taken = {h.plaza_id for h in terr.holds}
+        taken |= {h.plaza_id for r in self.state.sub(Rivals).active() for h in r.holdings}
+        near = {n for p in terr.held_ids() for n in neighbour_ids(self.data, p)}
+        free = sorted(near - taken)
+        if not free:
+            return
+        unit_id = org.next_unit_id
+        self.attempt(CreateUnit("crew", f"Crew {unit_id}"))
+        for pid in sorted(root, reverse=True)[: self.CREW]:
+            self.attempt(MoveMember(pid, unit_id))
+        self.attempt(AssignUnit(unit_id, free[0]))
+
+
+class Cut(ImportsPlayer):
+    """PL-M7d's quality reading: `ImportsPlayer` with every cut it trades at `CUT`, set each
+    month before it plays (`tests/quality_reference.py`)."""
+
+    CUT: ClassVar[CutLevel] = "none"  # tunable-exempt
+
+    def before_turn(self) -> None:
+        for p in self.data.products.products:
+            for m in self.data.markets.markets:
+                self.attempt(SetCut(m.key, p.key, self.CUT))  # a product not yet traded refuses
+        super().before_turn()
+
+
+class NoCut(Cut):
+    CUT = "none"
+
+
+class HeavyCut(Cut):
+    CUT = "heavy"
