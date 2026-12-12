@@ -10,10 +10,14 @@ twice).
 from __future__ import annotations
 
 import ast
+import contextlib
 import dataclasses
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import pytest
+from simcore.kernel.errors import SimError
 from simcore_testing.purity import find_violations
 
 from plaza.balance.game import Game
@@ -22,6 +26,7 @@ from plaza.balance.players import AgencyAggressive, ImportsPlayer
 from plaza.balance.readings import GameReading
 from plaza.balance.strategies import STRATEGIES
 from plaza.sim.data_models import GameData
+from plaza.sim.supply_actions import SetCut
 
 PLAZA = Path(__file__).resolve().parents[2] / "plaza"
 BALANCE = PLAZA / "balance"
@@ -138,7 +143,14 @@ def test_the_players_are_pure() -> None:
     """The players and readings are as pure as the sim (no clock, files, network or unseeded
     draws); only the runner (`calibrate.py`) writes files and reads the clock."""
     banned = ("plaza.db", "plaza.api", "plaza.llm", "plaza.config", "simcore_db", "simcore_llm")
-    for name in ("game.py", "planner.py", "players.py", "strategies.py", "readings.py"):
+    for name in (
+        "game.py",
+        "planner.py",
+        "players.py",
+        "frozen.py",
+        "strategies.py",
+        "readings.py",
+    ):
         assert find_violations(BALANCE / name, BALANCE, banned) == [], name
 
 
@@ -163,17 +175,56 @@ def test_a_run_of_insolvent_months_is_classed_by_its_cause() -> None:
     assert r.longest_insolvent_run == 4
 
 
-def test_the_frozen_logistics_player_plays_pl_m3c_s_game(data: GameData) -> None:
-    """Decision 2: PL-M3c's guard keeps its player; `plaza.balance`'s copy plays the same game
-    as `tests.logistics_reference.ReferenceGame` under the guard's switches."""
-    from plaza.balance.players import FrozenLogistics
-    from tests.logistics_reference import ReferenceGame
-    from tests.support import agency_disabled, events_disabled, rivals_disabled
+def _cuts(level: str) -> Callable[[Any], None]:
+    """`tests.quality_reference.sales_by_year`'s move before each month."""
 
-    d = events_disabled(rivals_disabled(agency_disabled(data)))
-    old, new = ReferenceGame(d, 2), FrozenLogistics(d, 2)
-    for _ in range(36):
+    def move(game: Any) -> None:
+        for p in game.data.products.products:
+            for m in game.data.markets.markets:
+                with contextlib.suppress(SimError):
+                    game.state = game._act(game.state, SetCut(m.key, p.key, level))
+
+    return move
+
+
+def _frozen_pairs() -> list[tuple[str, str, str, tuple[str, ...], int, str | None]]:
+    """(original in tests/, port in plaza.balance.frozen, switches off, months, cut)."""
+    a_r_e = ("agency", "rivals", "events")
+    a_c_e = ("agency", "conflict", "events")
+    return [
+        ("logistics_reference.ReferenceGame", "FrozenLogistics", a_r_e, 36, None),
+        ("agency_reference.CautiousGame", "FrozenIdle", ("events",), 36, None),
+        ("agency_reference.AggressiveGame", "FrozenAggressive", ("events",), 36, None),
+        ("rivals_reference.PassiveGame", "FrozenPassive", ("events",), 36, None),
+        ("rivals_reference.WarlordGame", "FrozenWarlord", ("events",), 36, None),
+        ("rivals_reference.WarlordGame", "FrozenWarlord", (), 36, None),
+        ("imports_reference.ImportsGame", "FrozenImports", a_c_e, 90, None),
+        ("imports_reference.ImportsGame", "FrozenHeavyCut", a_c_e, 48, "heavy"),
+    ]
+
+
+@pytest.mark.parametrize(("original", "port", "off", "months", "cut"), _frozen_pairs())
+def test_each_frozen_player_plays_its_original_s_game(
+    data: GameData, original: str, port: str, off: tuple[str, ...], months: int, cut: str | None
+) -> None:
+    """Decisions 2 and 4: the earlier guards keep their players; each port in
+    `plaza.balance.frozen` plays the same game as its original in `tests/`."""
+    import importlib
+
+    from plaza.balance import frozen
+    from plaza.balance.switches import switched_off
+
+    module, name = original.split(".")
+    old_cls = getattr(importlib.import_module(f"tests.{module}"), name)
+    new_cls = getattr(frozen, port)
+    d = switched_off(data, off)
+    old, new = old_cls(d, 2), new_cls(d, 2)
+    before = _cuts(cut) if cut else (lambda _game: None)
+    for _ in range(months):
+        before(old)
         old.month()
         new.month()
     assert new.state.with_meta(name="x") == old.state.with_meta(name="x")  # the name differs
     assert new.balances == old.balances
+    if port == "FrozenWarlord":
+        assert (new.war_id, new.proposals) == (old.war_id, old.proposals)

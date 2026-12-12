@@ -25,9 +25,10 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable
-from typing import ClassVar, Final
+from typing import ClassVar, Final, Protocol
 
 from simcore.org.models import OrgState
+from simcore.state import CoreState
 
 from plaza.balance.game import Game
 from plaza.balance.planner import Budget, Policy, Shed, Want, plan, position_of
@@ -38,6 +39,7 @@ from plaza.sim.books_state import Books
 from plaza.sim.conflict_actions import ProposeTruce, SetWarIntensity, SetWarSpending
 from plaza.sim.conflict_state import Conflict, War
 from plaza.sim.conflict_views import player_cost
+from plaza.sim.data_models import GameData
 from plaza.sim.heat import BAND_NAMES
 from plaza.sim.heat_views import organisation_view
 from plaza.sim.imports import lane_terms
@@ -48,13 +50,12 @@ from plaza.sim.logistics_actions import OpenRouteAction, SetRouteCash, SetRouteL
 from plaza.sim.logistics_state import Logistics as LogisticsState
 from plaza.sim.members import LEADER_ID, Members
 from plaza.sim.org_actions import CreateUnit, MoveMember
-from plaza.sim.quality_data import CutLevel
 from plaza.sim.recruitment import Recruitment
 from plaza.sim.rivals_state import Rivals
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.structure import active_units
 from plaza.sim.supply import available, slot_accepts, tier_of
-from plaza.sim.supply_actions import AssignSiteCrew, OpenSite, SetCut, SetSitePlan
+from plaza.sim.supply_actions import AssignSiteCrew, OpenSite, SetSitePlan
 from plaza.sim.supply_state import Supplier, Supply
 from plaza.sim.supply_views import explain_margin
 from plaza.sim.territory import neighbour_ids
@@ -65,6 +66,17 @@ MONTHS_PER_YEAR: Final = 12  # tunable-exempt: the calendar
 INSTRUMENT_POLICY: Final = Policy(buffer_months=2, reserve_months=3)  # tunable-exempt (brief Q2)
 
 type Move = tuple[Want, Callable[[], None]]
+
+
+class Crewing(Protocol):
+    """A player that can form a crew from its members outside every unit."""
+
+    data: GameData
+    state: CoreState
+
+    def root_free(self) -> list[int]: ...
+
+    def attempt(self, action: Action) -> bool: ...
 
 
 class Planned(Game):
@@ -413,7 +425,7 @@ class AgencyAggressive(LogisticsPlayer):
         super().prepare()
 
 
-def war_crew(game: Growth, size: int) -> tuple[int, int] | None:
+def war_crew(game: Crewing, size: int) -> tuple[int, int] | None:
     """PL-M7b's war crew: `size` root members formed into a crew but not yet sent, and its
     target, the lowest-id plaza a rival holds next to one the player holds: (unit id, plaza
     id); None while there is no such plaza or too few root members."""
@@ -635,92 +647,3 @@ class ImportsPlayer(Labs):
 
     def after_labs(self) -> list[Move]:
         return self.import_moves()
-
-
-class FrozenLogistics(Game):
-    """PL-M3c's logistics reference player as it was, kept unchanged as the instrument of
-    PL-M3c's named-shipment guard (Reece, 2026-12-12: PL-M9c decision 2). It is PL-M3a.1's
-    load recruiting to 90 with no budget (it hires while it owes pay, the PL-M5b defect this
-    milestone fixes for every other player), each January's crew claim, and
-    `LOGISTICS_START`. It does not spend through the planner. `tests.logistics_reference`
-    keeps the original; `tests/unit/test_balance.py` shows the two play the same game."""
-
-    TARGET: ClassVar[int] = 90  # tunable-exempt: PL-M3c's headcount
-    CREW: ClassVar[int] = 6  # tunable-exempt: PL-M3a.1's crew
-    FIRST_CREW_TURN: ClassVar[int] = 12  # tunable-exempt: January of the second year
-
-    def setup(self) -> None:
-        super().setup()
-        for action in LOGISTICS_START:
-            self.state = self._try(self.state, action)
-
-    def before_turn(self) -> None:
-        super().before_turn()
-        self._recruit()
-        if self.state.turn >= self.FIRST_CREW_TURN and self.state.turn % MONTHS_PER_YEAR == 0:
-            self._crew()
-
-    def _recruit(self) -> None:
-        state = self.state
-        count = len(state.sub(Members).active_ids(PLAYER_ORG_ID))
-        if not any(s.status == "open" for s in state.sub(Recruitment).searches):
-            home = state.sub(Territory).home_plaza_id
-            zone = next(p.zone for p in self.data.plazas.plazas if p.id == home)
-            self.attempt(OpenSearch(LEADER_ID, zone, "courier", "vouched"))
-        rec = self.state.sub(Recruitment)
-        pending = {o.candidate_id for o in rec.offers if o.status == "pending"}
-        for c in rec.candidates:
-            if c.status != "open" or c.person_id in pending:
-                continue
-            if count + len(pending) >= self.TARGET:
-                break
-            if c.interviewed_turn is None:
-                self.attempt(Meet(c.person_id))
-            before = len(self.state.sub(Recruitment).offers)
-            self.attempt(MakeOffer(c.person_id, math.ceil(c.ask_cents / MONTHS_PER_YEAR)))
-            if len(self.state.sub(Recruitment).offers) > before:
-                pending.add(c.person_id)
-
-    def _crew(self) -> None:
-        org = self.state.sub(OrgState)
-        in_unit = {m.person_id for m in org.members}
-        root = [
-            pid
-            for pid in self.state.sub(Members).active_ids(PLAYER_ORG_ID)
-            if pid != LEADER_ID and pid not in in_unit
-        ]
-        if len(root) < self.CREW:
-            return
-        terr = self.state.sub(Territory)
-        taken = {h.plaza_id for h in terr.holds}
-        taken |= {h.plaza_id for r in self.state.sub(Rivals).active() for h in r.holdings}
-        near = {n for p in terr.held_ids() for n in neighbour_ids(self.data, p)}
-        free = sorted(near - taken)
-        if not free:
-            return
-        unit_id = org.next_unit_id
-        self.attempt(CreateUnit("crew", f"Crew {unit_id}"))
-        for pid in sorted(root, reverse=True)[: self.CREW]:
-            self.attempt(MoveMember(pid, unit_id))
-        self.attempt(AssignUnit(unit_id, free[0]))
-
-
-class Cut(ImportsPlayer):
-    """PL-M7d's quality reading: `ImportsPlayer` with every cut it trades at `CUT`, set each
-    month before it plays (`tests/quality_reference.py`)."""
-
-    CUT: ClassVar[CutLevel] = "none"  # tunable-exempt
-
-    def before_turn(self) -> None:
-        for p in self.data.products.products:
-            for m in self.data.markets.markets:
-                self.attempt(SetCut(m.key, p.key, self.CUT))  # a product not yet traded refuses
-        super().before_turn()
-
-
-class NoCut(Cut):
-    CUT = "none"
-
-
-class HeavyCut(Cut):
-    CUT = "heavy"

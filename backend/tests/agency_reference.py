@@ -3,9 +3,8 @@
 Two reference players, as PL-M5a's 30-year heat reading used:
 
 - *cautious*: no action (the start field and the start route only);
-- *aggressive*: PL-M3c's logistics player, setting heavy tax in every held plaza each January.
-
-PL-M9c: both are `plaza.balance.players`' (`Idle`, `AgencyAggressive`), on the budget planner.
+- *aggressive*: PL-M3c's logistics reference player (`tests.logistics_reference`), setting
+  heavy tax in every held plaza each January.
 
 For each seed it records the year (1 = 2006) of the first case opened, the first
 investigation reached, the first site lost to a raid, the first leader-level member arrested (rank
@@ -26,8 +25,6 @@ from dataclasses import dataclass, field
 from simcore.kernel.errors import SimError
 from simcore.state import CoreState
 
-from plaza.balance.game import Game
-from plaza.balance.players import AgencyAggressive, Idle
 from plaza.loader import game_data
 from plaza.sim.agency_data import STAGES
 from plaza.sim.agency_state import Enforcement
@@ -35,17 +32,42 @@ from plaza.sim.data_models import GameData
 from plaza.sim.heat_state import Heat
 from plaza.sim.members import Members
 from plaza.sim.state import PLAYER_ORG_ID
+from plaza.sim.territory_actions import SetTaxLevel
+from plaza.sim.territory_state import Territory
+from tests.load import PureGame
+from tests.logistics_reference import ReferenceGame
 
 YEARS = 10  # tunable-exempt: the v1 horizon (2006-2015)
 MONTHS_PER_YEAR = 12  # tunable-exempt: the calendar
 LEADER_LEVELS = ("lieutenant", "council", "leader")  # tunable-exempt: leader-level ranks
 
 
-# PL-M9c: the two players are rebuilt on the budget planner (`plaza.balance.players`): the
-# cautious player still takes no action, and the aggressive player spends through the planner
-# (no hire it cannot pay, no growth before pay and bills).
-CautiousGame = Idle
-AggressiveGame = AgencyAggressive
+class CautiousGame(PureGame):
+    """No action: the start field and the start route only."""
+
+    target = 0
+
+    def month(self):  # type: ignore[no-untyped-def]
+        from simcore.kernel.ledger import apply_entries  # noqa: F401
+
+        from plaza.sim.decisions import Decisions
+        from plaza.sim.turn import advance_turn
+
+        result = advance_turn(self.state, Decisions(), self.rng, self.data, self.balances)
+        self.state, self.balances = result.new_state, dict(result.balances)
+        self.log.extend(result.log_items)
+        return result
+
+
+class AggressiveGame(ReferenceGame):
+    """The logistics reference player, with heavy tax in every held plaza each January."""
+
+    def month(self):  # type: ignore[no-untyped-def]
+        if self.state.turn % MONTHS_PER_YEAR == 0:
+            for hold in self.state.sub(Territory).holds:
+                if hold.held:
+                    self.state = self._try(self.state, SetTaxLevel(hold.plaza_id, "heavy"))
+        return super().month()
 
 
 @dataclass
@@ -67,7 +89,7 @@ def _year(turn: int) -> int:
     return turn // MONTHS_PER_YEAR + 1
 
 
-def play(make: Callable[[GameData, int], Game], seed: int, years: int) -> Reading:
+def play(make: Callable[[GameData, int], PureGame], seed: int, years: int) -> Reading:
     data = game_data()
     game = make(data, seed)
     r = Reading()
@@ -134,7 +156,7 @@ def main(years: int = 30, seeds: range = range(1, 11)) -> None:
         w("| " + " | ".join(cols) + " |\n")
         w("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n")
         for seed in seeds:
-            r = play(make, seed, years)
+            r = play(make, seed, years)  # type: ignore[arg-type]
             far = "-" if r.furthest_10y < 0 else STAGES[r.furthest_10y]
             stages = ", ".join(f"{k} {v}" for k, v in sorted(r.furthest.items()))
             w(

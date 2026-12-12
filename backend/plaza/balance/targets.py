@@ -13,18 +13,18 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Final
 
-from plaza.balance.game import Game
-from plaza.balance.players import (
-    AgencyAggressive,
+from plaza.balance.frozen import (
+    FrozenAggressive,
+    FrozenHeavyCut,
+    FrozenIdle,
+    FrozenImports,
     FrozenLogistics,
-    HeavyCut,
-    Idle,
-    ImportsPlayer,
-    LogisticsPlayer,
-    NoCut,
-    Passive,
-    Warlord7b,
+    FrozenNoCut,
+    FrozenPassive,
+    FrozenWarlord,
 )
+from plaza.balance.game import Game
+from plaza.balance.players import AgencyAggressive, ImportsPlayer, LogisticsPlayer, Warlord7b
 from plaza.balance.readings import GameReading
 from plaza.balance.strategies import STRATEGIES
 from plaza.sim.data_models import GameData
@@ -69,23 +69,27 @@ RUNS: Final[dict[str, Run]] = {
     "m3c": Run(FrozenLogistics, ("agency", "rivals", "events"), 20, TEN),
     "m3c/events-on": Run(FrozenLogistics, ("agency", "rivals"), 20, TEN),
     "m3c/rivals-on": Run(FrozenLogistics, ("agency", "events"), 20, TEN),
-    # PL-M5a and PL-M5b: events off (PL-M8 question 7), and on for PL-M10
-    "idle": Run(Idle, EV),
-    "idle/events-on": Run(Idle),
-    "agency_aggressive": Run(AgencyAggressive, EV),
-    "agency_aggressive/events-on": Run(AgencyAggressive),
+    # The earlier guards keep the players they were calibrated on, frozen (Reece, 2026-12-12:
+    # PL-M9c decision 4). PL-M5a and PL-M5b: events off (PL-M8 question 7); on for PL-M8's caps
+    "idle": Run(FrozenIdle, EV),
+    "idle/events-on": Run(FrozenIdle),
+    "agency_aggressive": Run(FrozenAggressive, EV),
+    "agency_aggressive/events-on": Run(FrozenAggressive),
     # PL-M7b
-    "passive": Run(Passive, EV),
-    "passive/events-on": Run(Passive),
-    "warlord_7b": Run(Warlord7b, EV),
-    "warlord_7b/events-on": Run(Warlord7b),
+    "passive": Run(FrozenPassive, EV),
+    "passive/events-on": Run(FrozenPassive),
+    "warlord_7b": Run(FrozenWarlord, EV),
+    "warlord_7b/events-on": Run(FrozenWarlord),
     # PL-M7c: agency and conflict off, 11 years (2006-2016)
-    "imports": Run(ImportsPlayer, ("agency", "conflict", "events"), 11),
+    "imports": Run(FrozenImports, ("agency", "conflict", "events"), 11),
     # PL-M7d: agency, conflict and events off
-    "cut_none": Run(NoCut, ("agency", "conflict", "events")),
-    "cut_heavy": Run(HeavyCut, ("agency", "conflict", "events")),
-    # the rebuilt logistics player's solvency, every system on
-    "logistics": Run(LogisticsPlayer, EV),
+    "cut_none": Run(FrozenNoCut, ("agency", "conflict", "events")),
+    "cut_heavy": Run(FrozenHeavyCut, ("agency", "conflict", "events")),
+    # the same players rebuilt on the planner, as readings (T-M9c-2), events off
+    "rebuilt/logistics": Run(LogisticsPlayer, EV),
+    "rebuilt/agency_aggressive": Run(AgencyAggressive, EV),
+    "rebuilt/warlord_7b": Run(Warlord7b, EV),
+    "rebuilt/imports": Run(ImportsPlayer, ("agency", "conflict", "events"), 11),
 }
 STRATEGY_RUNS: Final[tuple[str, ...]] = tuple(
     f"{name}{suffix}" for name in STRATEGIES for suffix in ("", "/events-on")
@@ -293,23 +297,20 @@ def _events_a_year(rs: Readings) -> tuple[str, str]:
     return "; ".join(parts), "reading"
 
 
-PLANNED: Final = (
-    "logistics",
-    "agency_aggressive",
-    "warlord_7b",
-    "imports",
-    *STRATEGIES,
+REBUILT: Final = (
+    "rebuilt/logistics",
+    "rebuilt/agency_aggressive",
+    "rebuilt/warlord_7b",
+    "rebuilt/imports",
 )
 
 
-def _solvency(rs: Readings) -> tuple[str, str]:
-    """PL-M9c sub-task 5 as Reece decided on 2026-12-12: a run of three insolvent months
-    that follows the planner's own growth is a miss (at most two seeds a player); one that
-    follows a loss it could not see is recorded; one in an operation already losing money is
-    a known miss owned by PL-M10."""
+def _failures(rs: Readings, keys: Sequence[str]) -> tuple[str, int]:
+    """Each player's seeds by the cause of their runs of insolvent months, and the most
+    seeds any one player has whose insolvency follows the planner's own growth."""
     parts = []
     worst = 0
-    for key in PLANNED:
+    for key in keys:
         causes: dict[str, set[int]] = {}
         for k in (key, f"{key}/events-on"):
             for r in _of(rs, k):
@@ -317,8 +318,23 @@ def _solvency(rs: Readings) -> tuple[str, str]:
                     causes.setdefault(cause, set()).add(r.seed)
         worst = max(worst, len(causes.get("growth", ())))
         listed = ", ".join(f"{c} {sorted(s)}" for c, s in sorted(causes.items()))
-        parts.append(f"{key}: {listed or 'none'}")
-    return "; ".join(parts), "met" if worst <= 2 else "miss"
+        parts.append(f"{key.removeprefix('rebuilt/')}: {listed or 'none'}")
+    return "; ".join(parts), worst
+
+
+def _solvency(rs: Readings) -> tuple[str, str]:
+    """PL-M9c sub-task 5 as Reece decided on 2026-12-12: for the five strategies, a run of
+    three insolvent months that follows the planner's own growth is a miss (at most two seeds a
+    player); one that follows a loss it could not see is recorded; one in an operation already
+    losing money is a known miss owned by PL-M10."""
+    text, worst = _failures(rs, tuple(STRATEGIES))
+    return text, "met" if worst <= 2 else "miss"
+
+
+def _rebuilt(rs: Readings) -> tuple[str, str]:
+    """The earlier players rebuilt on the planner: their insolvency, as a reading (their
+    guards are read on the frozen players)."""
+    return _failures(rs, REBUILT)[0], "reading"
 
 
 def _s18_survive(rs: Readings) -> tuple[str, str]:
@@ -370,6 +386,12 @@ TARGETS: Final[tuple[Target, ...]] = (
     Target("T-M3c-2", "named shipments a month at stage 3: 3 to 5", ("m3c",), _m3c(3, 3.0, 5.0)),
     Target("T-M3c-3", "nothing named at stage 1", ("m3c",), _stage1_none),
     Target(
+        "T-M3c-4",
+        "the named threshold rises with stage",
+        (),
+        _not_read("replaced (Reece, 2026-12-05, PL-M3c decision 6): it falls for now"),
+    ),
+    Target(
         "T-M5a-1",
         "heat bites by year 3: the aggressive organisation raised by December 2008",
         ("agency_aggressive",),
@@ -418,10 +440,22 @@ TARGETS: Final[tuple[Target, ...]] = (
         ),
     ),
     Target(
+        "T-M7b-3",
+        "the nightly campaign: seeds 1-10 reach December 2035",
+        (),
+        _not_read("a nightly guard (tests/integration/test_campaign_nightly.py); seed 6 xfail"),
+    ),
+    Target(
         "T-M7c-1",
         "cocaine the largest revenue line over 2006-2009, on each of seeds 1-10",
         ("imports",),
         _share_target("imports", _cocaine_first, 1.0),
+    ),
+    Target(
+        "T-M7c-2",
+        "heroin's share of revenue lower in 2014-2016 than in 2010-2012, on each seed",
+        (),
+        _not_read("replaced by T-M7c-3 (Reece, 2026-12-09, PL-M7c decision 10)"),
     ),
     Target(
         "T-M7c-3",
@@ -435,13 +469,25 @@ TARGETS: Final[tuple[Target, ...]] = (
         ("cut_none", "cut_heavy"),
         _cut_target,
     ),
+    Target(
+        "T-M7d-2",
+        "heavy cut below none in every year 4-10",
+        (),
+        _not_read("replaced by T-M7d-1's total (Reece, 2026-12-10, PL-M7d decision 13)"),
+    ),
     Target("T-M8-1", "the director within its caps", EVENT_RUNS, _caps),
     Target("T-M8-2", "events a year and criticals, by player", EVENT_RUNS, _events_a_year),
     Target(
         "T-M9c-1",
-        "solvency: at most 2 seeds a player whose insolvency follows the planner's own growth",
-        tuple(PLANNED),
+        "solvency: at most 2 seeds a strategy whose insolvency follows the planner's own growth",
+        STRATEGY_RUNS,
         _solvency,
+    ),
+    Target(
+        "T-M9c-2",
+        "the earlier players rebuilt on the planner: insolvency by cause",
+        REBUILT,
+        _rebuilt,
     ),
     Target(
         "T-S18-1",
@@ -456,6 +502,12 @@ TARGETS: Final[tuple[Target, ...]] = (
         _s18_grows,
     ),
     Target("T-S18-3", "heat bites by the third year", ("aggressive",), _s18_heat),
+    Target(
+        "T-G-1",
+        "turn-time budgets: year-30 months under 500 ms, 360-month mean under 250 ms",
+        (),
+        _not_read("a timing guard (make check-timing, nightly-timing)"),
+    ),
 )
 
 
