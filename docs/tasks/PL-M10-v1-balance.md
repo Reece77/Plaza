@@ -1,6 +1,6 @@
 # PL-M10: v1 balance (brief)
 
-Dec 12, 2026 · drafted by the PL-M10 session from Reece's instructions of 2026-12-12; **draft for Reece's approval**
+Dec 12, 2026 · drafted by the PL-M10 session from Reece's instructions of 2026-12-12; **approved by Reece on 2026-12-12: all twelve defaults accepted**
 
 **Goal:** Plaza's first balance pass. Every v1 system is tuned against one table of targets, read on seeds 1-40 with events off and on and with every reference strategy, on sim-core v1.0.0 with exact draws, by PL-M9c's calibration runner. The work runs in four phases, in a fixed order, and each phase closes with a full 40-seed reading before the next starts: **(1) the agency**: the December target choice weights a target's own heat over the level of the products it touches, so enforcement pressure tracks the organisation's noise rather than its product mix, and the agency targets that drifted since PL-M5b are restored; **(2) the economy**: five products, the cut, imports and laundering; **(3) the council, rivals and wars**; **(4) events' frequency band**. Spec §18's three targets get bands and are met: a competent cautious strategy survives most seeds to December 2016; an aggressive one grows faster but is captured or deposed more often; heat bites by year three. Every known miss is met, or re-owned with a reason. The milestone merges as `pl-m10-done` and is tagged Plaza **v1.0.0**.
 
