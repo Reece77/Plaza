@@ -56,15 +56,15 @@ Dec 12, 2026 · drafted by the PL-M9b session from Reece's instructions of 2026-
 
 ## Acceptance criteria
 
-- [ ] Pinned to `v1.0.0` by tag (pin test); with `exact=False`, golden snapshots and the state cache byte-identical on 1.0.0 (sub-task 1).
-- [ ] `rng_factory` builds an exact factory; every stream is an `ExactGenerator`; seeded repeat test.
-- [ ] The draw guard runs over `plaza` in `make check`, clean or with every allowed line reviewed; a seeded break fails it.
-- [ ] Golden snapshots, the state cache and practice and fixture seeds re-recorded once, each move (or no move) recorded with its first turn; CHANGELOG entry with v1.0.0 and exact draws as the reason.
-- [ ] Windows determinism: `compare` and `golden (windows-latest)` green on the branch; Linux and Windows give identical digests for every month of every game in sub-task 7.
-- [ ] Calibration on seeds 1-40 read on `main` and on the branch; every target in `docs/balance-targets.md` has a before and after row; the report is committed.
-- [ ] No balance change: `git diff main --stat` on `backend/plaza/data/` is empty, and on `backend/plaza/sim/` shows only `streams.py` (and any guard fix, recorded).
-- [ ] Year-30 months under 500 ms (`make check-timing`), before and after recorded.
-- [ ] `make check`, `make e2e`, CI `check`, `e2e`, `determinism`, `windows` green; merged with `Milestone-Tag: pl-m9b-done`.
+- [x] Pinned to `v1.0.0` by tag (pin test); with `exact=False`, golden snapshots and the state cache byte-identical on 1.0.0 (sub-task 1). *Met: Decisions made 1.*
+- [x] `rng_factory` builds an exact factory; every stream is an `ExactGenerator`; seeded repeat test. *Met: `test_streams.py`, Decisions made 2.*
+- [x] The draw guard runs over `plaza` in `make check`, clean or with every allowed line reviewed; a seeded break fails it. *Met: clean with nothing allowed, `plaza/balance` included after the merge (Decisions made 3, 10).*
+- [x] Golden snapshots, the state cache and practice and fixture seeds re-recorded once, each move (or no move) recorded with its first turn; CHANGELOG entry with v1.0.0 and exact draws as the reason. *Met: no file and no seed moved (Decisions made 4, 5).*
+- [x] Windows determinism: `compare` and `golden (windows-latest)` green on the branch; Linux and Windows give identical digests for every month of every game in sub-task 7. *Met: runs 49018419493 and 49020319771 (Decisions made 6, 8), and again on the pull request.*
+- [x] Calibration on seeds 1-40 read on `main` and on the branch; every target in `docs/balance-targets.md` has a before and after row; the report is committed. *Met: 0 of 1,030 games moved (Decisions made 10).*
+- [x] No balance change: `git diff main --stat` on `backend/plaza/data/` is empty, and on `backend/plaza/sim/` shows only `streams.py` (and any guard fix, recorded). *Met: only `streams.py`; no guard fix was needed.*
+- [x] Year-30 months under 500 ms (`make check-timing`), before and after recorded. *Met: max 172 ms before, 170 ms after (Decisions made 7).*
+- [x] `make check`, `make e2e`, CI `check`, `e2e`, `determinism`, `windows` green; merged with `Milestone-Tag: pl-m9b-done`. *Met locally (Decisions made 7, 9); CI on the pull request.*
 
 ## Manual check (Reece)
 
