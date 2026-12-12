@@ -222,6 +222,7 @@ class StateOut(BaseModel):
     date_label: str
     last_turn: int
     last_date_label: str
+    ended_date_label: str | None = None  # PL-M9d: the month a finished game ended
     dirty_cash_cents: int
     clean_cash_cents: int
     members: int
@@ -472,6 +473,7 @@ def _state(slug: str) -> StateOut:
         date_label=format_turn(state.turn, start),
         last_turn=last_turn(state),
         last_date_label=format_turn(last_turn(state), start),
+        ended_date_label=(None if info.ended_turn is None else format_turn(info.ended_turn, start)),
         dirty_cash_cents=dirty,
         clean_cash_cents=clean,
         members=len(state.sub(Members).active_ids(org.id)),

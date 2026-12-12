@@ -132,6 +132,8 @@ test('what brought us down, on a game-over fixture save', async ({ page }) => {
     stdio: 'ignore',
   });
   await page.goto('/game/ended');
+  await expect(page.getByTestId('date')).toHaveText('Aug 2017');
+  await expect(page.getByTestId('continue')).toHaveText('Game over');
   await page.getByTestId('game-over-banner').getByRole('link').click();
   await expect(page.getByTestId('downfall-end')).toContainText('Aug 2017');
   await expect(page.getByTestId('downfall-end')).toContainText('no successor');

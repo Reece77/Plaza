@@ -205,7 +205,7 @@ export function StatisticsScreen() {
               rows={rows}
               series={[
                 { key: 'heat_band', label: 'Heat', slot: 7 },
-                { key: 'press_band', label: 'Press', slot: 6 },
+                { key: 'press_band', label: 'Press', slot: 6, dashed: true },
               ]}
               kind="step"
               ticks={s.heat_bands}

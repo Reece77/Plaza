@@ -16,10 +16,10 @@ Golden snapshots and the state cache are regenerated only with a line here sayin
     - 26 achievements, stored per profile in `<save dir>/profiles/<profile>.json` and never in a save. They are earned once, from play after the handover, in saves started from New game.
     - Two scenario starts, "A network, January 2010" (stage 2) and "An organisation, January 2013" (stage 3). Each is built through the real save path by a builder with copied reference moves, as a job with progress (`POST /api/saves/start`, `GET /api/jobs/{id}`, CLI `new-game --start`).
   - **Persistence:** schema v17 (`0017_presentation`, after `0016_market_quality`) adds two tables. `rival_shown` holds what the Rivals screen showed each month and is written in the turn's transaction, outside `CoreState`. `save_start` records a save's start and seeds.
-  - **API:** chronicle, downfall, statistics, profile, achievements, glossary, help, guide, starts and jobs routes. The advance and answer responses gain `achievements_earned`.
+  - **API:** chronicle, downfall, statistics, profile, achievements, glossary, help, guide, starts and jobs routes. The advance and answer responses gain `achievements_earned`. `GET /state` gains `ended_date_label`, so a game-over save's header shows the month it ended and "Game over" (since PL-M0 it showed December 2035 and "Campaign complete").
   - **Front end:** `recharts` is added (Reece, question 7), with the dataviz reference palette validated against the dark surface. New e2e spec `m9d.spec.ts`. `m7a.spec.ts` gains one line, because History now opens on the Chronicle.
   - **Content guard:** `tools/content_rules/lint.py` now reads string literals and JSX text in `frontend/src`, as well as comments. It found nothing in the existing front end, and no term was added.
-  - **Tests:** `tests/presentation_fixture.py` builds a game-over save (seed 3, ending August 2017) for the downfall e2e.
+  - **Tests:** `tests/presentation_fixture.py` builds a game-over save (seed 3, ending August 2017) for the downfall e2e. PL-M3a.1's `tests/reference.py` writes `rival_shown` in its reference turn, and its `dump` leaves out `save_start`'s random token (brief, decision 16).
 - **Golden snapshots and the state cache unchanged**, and not re-recorded: no game rule, balance key, data value or random draw changed.
 ## PL-M9c (balance groundwork for PL-M10)
 

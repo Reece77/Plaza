@@ -47,7 +47,9 @@ export function GameLayout() {
               Help
             </Button>
             <Text data-testid="date">
-              {ended ? game.data?.last_date_label : (game.data?.date_label ?? '')}
+              {ended
+                ? (game.data?.ended_date_label ?? game.data?.last_date_label)
+                : (game.data?.date_label ?? '')}
             </Text>
             <Button
               onClick={onContinue}
@@ -56,7 +58,11 @@ export function GameLayout() {
               title={critical !== null ? 'Answer the critical event first' : undefined}
               data-testid="continue"
             >
-              {ended ? 'Campaign complete' : 'Continue'}
+              {game.data?.status === 'game_over'
+                ? 'Game over'
+                : ended
+                  ? 'Campaign complete'
+                  : 'Continue'}
             </Button>
           </Group>
         </Group>

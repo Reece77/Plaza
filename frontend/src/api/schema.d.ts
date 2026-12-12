@@ -5100,6 +5100,8 @@ export interface components {
             last_turn: number;
             /** Last Date Label */
             last_date_label: string;
+            /** Ended Date Label */
+            ended_date_label?: string | null;
             /** Dirty Cash Cents */
             dirty_cash_cents: number;
             /** Clean Cash Cents */

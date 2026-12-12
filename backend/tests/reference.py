@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from plaza.db import saves
 from plaza.db.models import Base
+from plaza.db.presentation_io import write_rival_shown
 from plaza.db.recruitment_io import append_action, next_seq
 from plaza.db.state_io import (
     ledger_balances,
@@ -42,6 +43,7 @@ def reference_turn(path: Path, data: GameData) -> TurnResult:
         write_turn_full(
             session, result.new_state, result.ledger_entries, result.log_items, result.snapshot
         )
+        write_rival_shown(session, result.new_state, data)  # PL-M9d: as `saves.run_turn`
         return result
 
     return run_in_transaction(saves._sessions(path), persist)
@@ -74,11 +76,14 @@ def reference_action(path: Path, data: GameData, action: Action) -> ActionResult
 
 def dump(path: Path) -> dict[str, list[tuple[Any, ...]]]:
     """Every table of the save, rows sorted (row order on disk is not part of the content).
-    The save's own name (its slug) is left out, so two saves can be compared."""
+    The save's own name (its slug) and its file's token (PL-M9d's `save_start.token`, a random
+    identity for the profile) are left out, so two saves can be compared."""
     with saves.session_for(path) as session:
         out = {
             t.name: sorted((tuple(r) for r in session.execute(select(t))), key=repr)
             for t in Base.metadata.sorted_tables
         }
     out["save_meta"] = [(r[0], None, *r[2:]) for r in out["save_meta"]]
+    token = [c.name for c in Base.metadata.tables["save_start"].columns].index("token")
+    out["save_start"] = [(*r[:token], None, *r[token + 1 :]) for r in out["save_start"]]
     return out

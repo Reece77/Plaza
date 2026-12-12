@@ -75,7 +75,7 @@ export function StatChart({
   const y = ticks ? (
     <YAxis
       {...axisProps}
-      domain={[0, ticks.length - 1]}
+      domain={[-0.3, ticks.length - 0.7]} // padded, so a line on the lowest band clears the axis
       ticks={ticks.map((_t, i) => i)}
       tickFormatter={tick}
       width={70}

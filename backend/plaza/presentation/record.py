@@ -14,9 +14,10 @@ from typing import Any
 from simcore.events.models import EventsState, GameEvent, Storyline
 from simcore.kernel.calendar import MONTHS_PER_YEAR, format_turn
 from simcore.state import CoreState
+from simcore_db.turns import SaveBusyError
 from sqlalchemy import select
 
-from plaza.db import saves
+from plaza.db import live, saves
 from plaza.db.models import RivalHistoryRow, TurnLogRow
 from plaza.db.presentation_io import RivalShown, SaveStart, read_rival_shown
 from plaza.sim.conflict_state import Conflict, War
@@ -81,10 +82,22 @@ class SaveRecord:
         return (year - self.start_ym[0]) * MONTHS_PER_YEAR + month - self.start_ym[1]
 
 
+def current_state(path: Path) -> CoreState:
+    """The save's current state: what this process kept at its last commit (`plaza.db.live`,
+    checked against the file's stamp), else a read of the save. A large save's cold read
+    takes about a second, and the achievement check runs after every month."""
+    try:
+        with saves.LOCKS.exclusive(path):
+            kept = live.recall(path)
+    except SaveBusyError:
+        kept = None
+    return kept.state if kept is not None else saves.read_state(path)[0]
+
+
 def read_record(path: Path, slug: str, state: CoreState | None = None) -> SaveRecord:
     """The save's record; `state` stands in for the save's state (the hidden-value test)."""
     if state is None:
-        state, _balances = saves.read_state(path)
+        state = current_state(path)
     info = state.sub(SaveInfo)
     es = state.sub(EventsState)
     with saves.session_for(path) as session:

@@ -15766,6 +15766,17 @@
             "type": "string",
             "title": "Last Date Label"
           },
+          "ended_date_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended Date Label"
+          },
           "dirty_cash_cents": {
             "type": "integer",
             "title": "Dirty Cash Cents"
