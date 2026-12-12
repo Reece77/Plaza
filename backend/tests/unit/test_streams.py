@@ -7,6 +7,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 from simcore.kernel.errors import StreamRegistrationError
+from simcore.kernel.exact import ExactGenerator
 from simcore.kernel.rng import CORE_RESERVED, CORE_STREAMS, RngFactory, StreamTable, derive
 
 from plaza.sim.streams import ALIASES, OWN_ROWS, TABLE, rng_factory
@@ -64,8 +65,37 @@ def test_draws_are_seeded_derived_and_independent() -> None:
     assert isinstance(a, RngFactory) and a.table is TABLE
     first = a.stream(5, "plaza", 3).integers(0, 1_000_000, 8)
     assert np.array_equal(first, b.stream(5, "plaza", 3).integers(0, 1_000_000, 8))
-    assert np.array_equal(first, derive(42, 5, 23, 3).integers(0, 1_000_000, 8))
+    assert np.array_equal(first, derive(42, 5, 23, 3, exact=True).integers(0, 1_000_000, 8))
     assert not np.array_equal(first, a.stream(5, "plaza", 4).integers(0, 1_000_000, 8))
     assert not np.array_equal(
         first, rng_factory(43).stream(5, "plaza", 3).integers(0, 1_000_000, 8)
     )
+
+
+def test_the_factory_draws_platform_exact() -> None:
+    """PL-M9b (SC-0020): every stream is an ExactGenerator on the unchanged derivation."""
+    rng = rng_factory(42)
+    assert rng.exact and rng.generator_type is ExactGenerator
+    for name in (*OWN_ROWS, *ALIASES, "hiring", "morale", "actions", "delegate"):
+        assert type(rng.stream(5, name, 1)) is ExactGenerator, name
+    # Same words as numpy's own generator on the same stream: integers and random never call
+    # the C library, so they match numpy's draws to the bit.
+    plain = derive(42, 5, 23, 3)
+    exact = rng.stream(5, "plaza", 3)
+    assert np.array_equal(plain.integers(0, 1_000_000, 8), exact.integers(0, 1_000_000, 8))
+    assert plain.random() == exact.random()
+
+
+def test_exact_draws_repeat_for_a_seed() -> None:
+    """Seeded: the draws Plaza makes (normal, random, integers) are identical on two factories
+    built from one seed, and differ for another seed."""
+
+    def draws(seed: int) -> list[float]:
+        out: list[float] = []
+        for turn in range(24):
+            gen = rng_factory(seed).stream(turn, "production", 7)
+            out += [float(gen.normal(0.0, 250.0)), float(gen.random()), float(gen.integers(9))]
+        return out
+
+    assert draws(1) == draws(1)
+    assert draws(1) != draws(2)

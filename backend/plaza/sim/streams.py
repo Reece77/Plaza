@@ -58,8 +58,12 @@ TABLE: Final = StreamTable.build(OWN_ROWS, aliases=ALIASES)
 
 
 def rng_factory(master_seed: int) -> RngFactory:
-    """The only way Plaza builds an RNG factory: the save's seed over Plaza's table."""
-    return RngFactory(master_seed, TABLE)
+    """The only way Plaza builds an RNG factory: the save's seed over Plaza's table, with
+    platform-exact draws (SC-0020; PL-M9b): `normal`, `standard_normal` and `poisson` are
+    replayed without the platform's C maths library, so a seed gives the same game on Linux and
+    Windows. The derivation and every stream id are unchanged (SC-0002). The draw guard
+    (tests/unit/test_draw_guard.py) keeps every other draw to methods exact everywhere."""
+    return RngFactory(master_seed, TABLE, exact=True)
 
 
 STRAIN_STREAM: Final = "strain"  # passed to simcore.people.strain.initial_strain
