@@ -63,7 +63,7 @@ def rng_factory(master_seed: int) -> RngFactory:
     replayed without the platform's C maths library, so a seed gives the same game on Linux and
     Windows. The derivation and every stream id are unchanged (SC-0002). The draw guard
     (tests/unit/test_draw_guard.py) keeps every other draw to methods exact everywhere."""
-    return RngFactory(master_seed, TABLE, exact=True)
+    return RngFactory(master_seed, TABLE, exact=False)
 
 
 STRAIN_STREAM: Final = "strain"  # passed to simcore.people.strain.initial_strain
