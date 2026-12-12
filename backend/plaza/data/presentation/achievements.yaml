@@ -1,0 +1,115 @@
+# Achievements (PL-M9d sub-task 8; Appendix A of the brief, approved by Reece 2026-12-12).
+# Earned once per profile, from play after the handover, in saves started from New game; kept
+# in the profile file, never in a save. Every condition reads shown values only (KPI snapshots,
+# the turn log, the save's status). They reward management outcomes: growth, survival, clean
+# money, low heat, the council's trust, a truce. None rewards violence, force, a seizure or
+# harm (ADR PL-0008). Thresholds are presentation numbers; the game never reads them.
+achievements:
+  - key: first_sale
+    title: First sale
+    description: The first product is sold.
+    condition: { kind: log_seen, templates: [first_sale] }
+  - key: money_home
+    title: Money home
+    description: The first cash comes home.
+    condition: { kind: log_seen, templates: [first_cash_home] }
+  - key: network
+    title: A network
+    description: Reach stage 2, with 20 members.
+    condition: { kind: stage_at_least, stage: 2 }
+  - key: organisation
+    title: An organisation
+    description: Reach stage 3, with 60 members.
+    condition: { kind: stage_at_least, stage: 3 }
+  - key: cartel_stage
+    title: Stage four
+    description: Reach stage 4, with 200 members.
+    hidden: true
+    condition: { kind: stage_at_least, stage: 4 }
+  - key: five_plazas
+    title: Five plazas
+    description: Hold five plazas.
+    condition: { kind: kpi_at_least, kpi: plazas_held, value: 5 } # plazas
+  - key: ten_plazas
+    title: Ten plazas
+    description: Hold ten plazas.
+    condition: { kind: kpi_at_least, kpi: plazas_held, value: 10 } # plazas
+  - key: clean_million
+    title: Clean million
+    description: Hold $1,000,000 in clean cash.
+    condition: { kind: kpi_at_least, kpi: clean_cash_cents, value: 100000000 } # cents
+  - key: clean_ten_million
+    title: Clean ten million
+    description: Hold $10,000,000 in clean cash.
+    condition: { kind: kpi_at_least, kpi: clean_cash_cents, value: 1000000000 } # cents
+  - key: first_front
+    title: Open for business
+    description: A front launders money in a month.
+    condition: { kind: kpi_at_least, kpi: laundered_cents, value: 1 } # cents
+  - key: two_years
+    title: Through the escalation
+    description: Still active in January 2008, from a standard start.
+    condition: { kind: active_at, ym: [2008, 1], start: standard }
+  - key: five_years
+    title: Five years
+    description: Play 60 months as the active leader.
+    condition: { kind: active_months, months: 60 } # months
+  - key: a_decade
+    title: A decade
+    description: Play 120 months as the active leader.
+    condition: { kind: active_months, months: 120 } # months
+  - key: full_term
+    title: Full term
+    description: Complete the campaign in December 2035.
+    hidden: true
+    condition: { kind: status, status: campaign_complete }
+  - key: quiet_years
+    title: Quiet years
+    description: Keep the organisation's heat at low for 36 months in a row at stage 2 or above.
+    # org_heat_band is the shown band's index: 0 is low
+    condition: { kind: kpi_held, kpi: org_heat_band, at_most: 0, months: 36, min_stage: 2 }
+  - key: case_dropped
+    title: Nothing to show
+    description: A case on the organisation is dropped without action.
+    condition: { kind: log_seen, templates: [case_dropped], subject_is_org: true }
+  - key: council_trust
+    title: The council's trust
+    description: The council's mean confidence stands at 70 or above after a December meeting.
+    # mean_confidence_tenths is shown in tenths: 700 is 70
+    condition: { kind: kpi_at_least, kpi: mean_confidence_tenths, value: 700, calendar_month: 12 }
+  - key: challenge_survived
+    title: Still in charge
+    description: A challenge to the leader fails.
+    condition: { kind: log_seen, templates: [leader_survived, council_remove_leader_failed] }
+  - key: back_in_charge
+    title: Back in charge
+    description: The leader is released from custody, or the council restores you.
+    condition: { kind: log_seen, templates: [leader_released, player_restored] }
+  - key: succession
+    title: The line holds
+    description: A successor is chosen, and the game goes on.
+    condition: { kind: succession_on }
+  - key: truce
+    title: A truce
+    description: A war ends in a truce.
+    condition: { kind: war_ended, reason_contains: truce }
+  - key: held_the_line
+    title: Held the line
+    description: A war ends with no plaza of yours lost.
+    condition: { kind: war_ended, no_plaza_lost: true }
+  - key: first_import
+    title: First import
+    description: A bought lot is delivered.
+    condition: { kind: log_seen, templates: [import_result], param_at_least: { arrived: 1 } }
+  - key: five_lines
+    title: Five lines
+    description: Sell all five products in one month.
+    condition: { kind: kpi_prefix_count, prefix: "sales_cents.", at_least: 5 } # products
+  - key: start_2010
+    title: Network to 2016
+    description: Take charge of the 2010 network and stay active to December 2016.
+    condition: { kind: active_at, ym: [2016, 12], start: network_2010 }
+  - key: start_2013
+    title: Organisation to 2018
+    description: Take charge of the 2013 organisation and stay active to December 2018.
+    condition: { kind: active_at, ym: [2018, 12], start: organisation_2013 }

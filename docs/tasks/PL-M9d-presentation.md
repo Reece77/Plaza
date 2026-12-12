@@ -1,6 +1,6 @@
 # PL-M9d: Presentation (brief)
 
-Dec 12, 2026 · drafted by the PL-M9d session from Reece's instructions of 2026-12-12; **draft for Reece's approval**
+Dec 12, 2026 · drafted by the PL-M9d session from Reece's instructions of 2026-12-12; **approved by Reece on 2026-12-12: all twelve defaults accepted**
 
 **Goal:** the game tells its own story and teaches itself, without changing a single result. **(1) Chronicle:** History gains a view of the organisation's turning points, read from what is already logged (storyline endings, the agency's December target choices, wars, council votes, captures and successions), and a **"what brought us down"** page after game over. **(2) Statistics:** history graphs over time (revenue by product, dirty and clean cash, plazas held, the organisation's heat band, members, rivals' strength bands) with comparisons to rivals on shown values only. **(3) Onboarding and help:** a skippable guided first year from New game, a glossary, and help text for every screen. **(4) Achievements**, stored in a per-player profile outside every save, and **two scenario starts** (January 2010 at stage 2, January 2013 at stage 3), each built by playing from January 2006 through the real save path.
 
@@ -179,6 +179,10 @@ Start a new game with the guide on: follow two steps, skip one, then turn it off
 | `five_lines` | Five lines | sales in all five products in one month |
 | `start_2010` | Network to 2016 | the 2010 start played to December 2016 as active |
 | `start_2013` | Organisation to 2018 | the 2013 start played to December 2018 as active |
+
+## Reece's decisions (2026-12-12)
+
+Approved as written: all twelve defaults accepted, and Appendix A's achievements as listed.
 
 ## Decisions made
 
