@@ -141,3 +141,8 @@ Reece approved the brief on 2026-12-12 with all six defaults.
    | Inside `make check` | 127 ms | 163 ms |
 
    The limit is 500 ms.
+8. **The proof run (sub-task 8): the job passes without exact draws too.** A throwaway commit `1d218b5` set `exact=False`. Run 49020319771 dispatched on it was green, with `compare` reporting "every month of 12 games agrees (2088 months)". The commit was then reverted (`e5a3cfe`).
+   - So, as the brief foresaw, Plaza's own games are not yet evidence that exact draws matter on Windows: at about 80 tail draws, they never reach an input where MSVC and glibc round `log1p` differently.
+   - The evidence is SC-0020's: TST's `full_integrator/2` changed after turn 97 on Windows, and sim-core's exact corpus is checked on Windows on every release.
+   - The opt-in is what keeps the job green as Plaza's games grow. Their tail draws grow with them: 40 seeds × five strategies in PL-M9c's runner make several thousand.
+9. **e2e:** `make e2e` passed locally, 18 of 18 (2.3 min), with `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium`.
