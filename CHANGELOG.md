@@ -2,6 +2,14 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
+## PL-M9c (balance groundwork for PL-M10)
+
+- **Budget planner and reference players** (`backend/plaza/balance/`): one planner (pay, then bills and debts, then reserves, then growth; shedding war spending, plaza spending, laundering and offers in that order) shared by the five strategies PL-M10 calibrates against: cautious, aggressive, launderer, warlord and importer. The earlier players are rebuilt on it as readings (T-M9c-2).
+- **Frozen instruments** (Reece, 2026-12-12): every earlier guard and the practice saves keep the player they were calibrated on, frozen in `plaza/balance/frozen.py`; a unit test plays each beside its original in `tests/`. Every guard reads as on `main`; no practice save or pinned seed moved.
+- **`docs/balance-targets.md`**: every target from PL-M3b to PL-M8b with its owner, 40-seed reading and status, spec §18's targets, the solvency target, and the drift of PL-M5b's and PL-M7b's targets on `main` since they merged. Full readings in `docs/reports/PL-M9c-calibration.md`.
+- **`make calibrate`** (`python -m plaza.balance.calibrate`): every target and strategy over seeds 1-40, 10 years, events off and on, in parallel, identical for any `--jobs`; writes `calibration/calibration.md` and `.json`. New nightly job `calibration`.
+- No game rule, balance key or data value changed. Golden snapshots and the state cache unchanged (nothing under `backend/plaza/` outside `balance/` changed).
+
 ## PL-M9a (playtest tools)
 
 - **Windows:** `tools/practice_save.py --all` builds every practice save and stops at the first failure; `make practice-saves` calls it instead of a POSIX shell loop, which Windows' make ran through cmd.exe ("s was unexpected at this time"). A unit test holds every Makefile recipe to syntax cmd.exe runs. `.gitattributes` (ported from TST) keeps text files LF on Windows checkouts, which `check-ui`'s hashes need, and `.cmd` files CRLF. New CI job `windows` (`windows-latest`, sh.exe off the PATH so make uses cmd.exe, proven by a probe recipe and the old loop failing): `make practice-saves`, `check-ui`, `check-lint`, the launcher's and practice tool's unit tests, and `tools/launcher.py --smoke` (new: a real launch without a browser that checks the Main menu and every practice save, then stops).
