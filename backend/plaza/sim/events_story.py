@@ -18,6 +18,12 @@ the state and queues by id (`queue_event`), whatever any LLM writes:
   (`rival_war`, PL-M8b), or its size band rises no further for `events.rival_peak_months`
   (`rival_peaked`).
 
+A crisis's storyline (the leader's capture opens **succession**) starts even when
+`events.max_storylines` are running: sim-core's director caps drawn storylines only. When it
+leaves more than the cap running, the oldest running rival's rise ends that month as peaked
+(`make_room`; Reece's decision at PL-M10, phase 4), the one thread that can end without a
+state change.
+
 Endings read shown values and the month's report only (Reece's decision on question 5).
 """
 
@@ -165,6 +171,38 @@ def queue_endings(
         )
         ended.append((story.id, template_id))
     return Endings(es, tuple(ended))
+
+
+QUIET_ENDINGS: Final = {"rival_rise": "rival_peaked"}  # storylines a crisis may close early
+
+
+def make_room(es: EventsState, turn: int, data: GameData) -> EventsState:
+    """After the director: while more than `events.max_storylines` of the organisation's
+    storylines run (a crisis opened one past the cap), end the oldest that can end quietly this
+    month and queue its ending for next month, as a standalone event."""
+    cap = data.balance.events.max_storylines
+    while True:
+        active = [s for s in es.storylines if s.entity_id == PLAYER_ORG_ID and s.status == "active"]
+        quiet = sorted(
+            (s for s in active if s.key in QUIET_ENDINGS), key=lambda s: (s.started_turn, s.id)
+        )
+        if len(active) <= cap or not quiet:
+            return es
+        story = quiet[0]
+        es = with_storyline(
+            es, replace(story, next_template=None, next_turn=None, status="ended", ended_turn=turn)
+        )
+        es = queue_event(
+            es,
+            PLAYER_ORG_ID,
+            QUIET_ENDINGS[story.key],
+            turn + 1,
+            person_ids=story.person_ids,
+            unit_id=story.unit_id,
+            party_id=story.party_id,
+            project_id=story.project_id,
+            area=story.area,
+        )
 
 
 def after_director(

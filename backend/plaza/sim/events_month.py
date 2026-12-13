@@ -39,7 +39,7 @@ from plaza.sim.data_models import GameData
 from plaza.sim.events_catalog import CATALOG, MEMBER_LEAVES, SCHEME, STREAM
 from plaza.sim.events_effects import EventEffects
 from plaza.sim.events_state import EventNotes
-from plaza.sim.events_story import after_director, queue_endings, update_notes
+from plaza.sim.events_story import after_director, make_room, queue_endings, update_notes
 from plaza.sim.events_texts import queue_texts
 from plaza.sim.events_world import PlazaWorld, money_text, rival_bands
 from plaza.sim.state import PLAYER_ORG_ID
@@ -222,6 +222,7 @@ def events_phase(ctx: TurnContext) -> TurnContext:
         content=content,
     )
     es = after_director(es, first, endings.ended, ctx.turn, bal.progress_months)
+    es = make_room(es, ctx.turn, data)
     es = write_words(es, state, data, world, first, content)
     notes = update_notes(notes, es, state, data, rival_bands(state, data))
     notes = queue_texts(notes, state, data, ctx.log_items, ctx.start)

@@ -37,7 +37,7 @@ from plaza.sim.events_catalog import (
 from plaza.sim.events_effects import EventEffects
 from plaza.sim.events_month import CONTENT, events_phase, resolver
 from plaza.sim.events_state import EventNotes
-from plaza.sim.events_story import queue_endings
+from plaza.sim.events_story import make_room, queue_endings
 from plaza.sim.events_texts import loss_band, queue_texts, war_lines
 from plaza.sim.events_world import PlazaWorld
 from plaza.sim.rivals_state import Rivals
@@ -278,6 +278,47 @@ def test_a_rising_rival_that_goes_to_war_ends_its_storyline(data: GameData) -> N
     )  # fmt: skip
     quiet = queue_endings(with_storyline(EventsState(), other), after, data, EventNotes(), logs)
     assert quiet.ended == ()
+
+
+def test_a_crisis_past_the_cap_ends_the_oldest_rivals_rise(data: GameData) -> None:
+    """PL-M10 phase 4 (Reece's decision): the leader's capture opens succession past
+    `max_storylines`; the oldest running rival's rise ends that month and its ending is queued."""
+    state = started(data)
+    turn = state.turn
+    assert data.balance.events.max_storylines == 2
+
+    def story(sid: int, key: str, started_turn: int, **kw: object) -> Storyline:
+        return Storyline(
+            id=sid, entity_id=PLAYER_ORG_ID, key=key, title="t", step=2,
+            started_turn=started_turn, summary="s", next_template="x", next_turn=turn + 4,
+            **kw,  # type: ignore[arg-type]
+        )  # fmt: skip
+
+    es = EventsState()
+    for s in (
+        story(1, "rival_rise", turn - 9, party_id=_rival_id(state)),
+        story(2, "investigation", turn - 2, area="case:1"),
+        story(3, "rival_rise", turn - 5, party_id=_rival_id(state, 1)),
+        story(4, "succession", turn, person_ids=(1,)),
+    ):
+        es = with_storyline(es, s)
+    out = make_room(es, turn, data)
+    running = [s.id for s in out.storylines if s.status == "active"]
+    assert running == [2, 4]  # both rises end, oldest first, until the cap holds
+    first = out.storyline(1)
+    assert first is not None and first.ended_turn == turn and first.next_template is None
+    assert [(q.template_id, q.due_turn, q.party_id) for q in out.queued] == [
+        ("rival_peaked", turn + 1, _rival_id(state)),
+        ("rival_peaked", turn + 1, _rival_id(state, 1)),
+    ]
+    within = with_storyline(EventsState(), story(1, "rival_rise", turn - 9))
+    assert make_room(within, turn, data) == within  # at or under the cap: nothing ends
+    # nothing that can end quietly: the cap is left to the reading (T-M8-1)
+    crowded = EventsState()
+    for s in (story(1, "investigation", turn - 2), story(2, "informant", turn - 1),
+              story(3, "succession", turn)):  # fmt: skip
+        crowded = with_storyline(crowded, s)
+    assert make_room(crowded, turn, data) == crowded
 
 
 def test_field_reports_carry_the_war_lines(data: GameData) -> None:
