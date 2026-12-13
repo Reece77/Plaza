@@ -365,6 +365,28 @@ def test_a_rival_contests_a_weaker_neighbour(data: GameData) -> None:
     assert w is not None and w.attacker == r.id and w.defender == holder
 
 
+def test_a_rivals_war_on_the_organisation_reaches_the_report(
+    data: GameData, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """PL-M10 (PL-M8b follow-up 1): the war a rival opens on the organisation keeps its
+    `war_opened` report line; a war between rivals is World news only."""
+    state = started(data)
+    r = _rival(state)
+    home = state.sub(Territory).home_plaza_id
+    monkeypatch.setattr(rivals_ai, "contest_target", lambda *_a: (home, PLAYER_ORG_ID))
+    after, item = rivals_ai.contest(state, data, r.id)
+    w = after.sub(Conflict).war_over(home)
+    assert w is not None and w.attacker == r.id and w.defender == PLAYER_ORG_ID
+    assert item is not None and item.template == "war_opened"
+    other = next(x for x in state.sub(Rivals).active() if x.id != r.id)
+    theirs = other.held_ids()[0]
+    monkeypatch.setattr(rivals_ai, "contest_target", lambda *_a: (theirs, other.id))
+    after, item = rivals_ai.contest(state, data, r.id)
+    assert after.sub(Conflict).war_over(theirs) is not None and item is None
+    monkeypatch.setattr(rivals_ai, "contest_target", lambda *_a: None)
+    assert rivals_ai.contest(state, data, r.id) == (state, None)
+
+
 def test_the_agency_reads_wars(data: GameData) -> None:
     state, war = at_war(data)
     terms = data.balance.conflict.agency
