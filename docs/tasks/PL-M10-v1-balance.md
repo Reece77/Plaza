@@ -180,4 +180,31 @@ Read `docs/reports/PL-M10-calibration.md`: the targets table's verdicts, then th
 
 ## Decisions made
 
-(Filled in by the session.)
+1. **Approval (Reece, 2026-12-12).** The brief was approved as drafted, with all twelve defaults.
+2. **Start (2026-12-13).** PL-M9c merged at `a16f718` and PL-M9b at `895b2df`; `main` was merged into this branch then (`617cbad`). Under exact draws, PL-M9b moved none of PL-M9c's 1,030 games, so PL-M9c's readings are this milestone's starting point.
+3. **Ids (sub-task 1).** This brief's row names map onto `docs/balance-targets.md`'s ids, which the runner uses:
+
+    | Brief | Id | Brief | Id |
+    | --- | --- | --- | --- |
+    | S-1 | T-S18-1 | T-M7a-1 (passive) | T-M7b-1 |
+    | S-2 | T-S18-2 | T-M7b-1 (warlord) | T-M7b-2 |
+    | S-3 | T-S18-4 (new) | T-M7b-3 (nightly) | T-M7b-3 |
+    | S-4 | T-S18-3 | T-M7c-2 (fentanyl) | T-M7c-3 |
+    | T-M3c-1 | T-M3c-1 (stage 2), T-M3c-2 (stage 3), T-M3c-3 (stage 1) | L-1, L-2, L-3 | T-M10-1, T-M10-2, T-M10-3 |
+    | T-M3c-2 (threshold) | T-M3c-4 | P-1 | T-M10-4 |
+    | EV-1, EV-2 | T-M10-7, T-M10-8 | W-1 | T-M10-5 |
+    | EV-3 | T-M8-1 | C-1 | T-M10-6 |
+    | Solvency | T-M9c-1 | Timing | T-G-1 |
+
+    One row is added: **T-M10-9**, sub-task 3's first reading (heat terms carry at least twice the product-level term's utility over the rows at the open line), so the runner reads it every time. The ids must end in a number (`tests/integration/test_calibrate.py`).
+4. **Rows PL-M9c added that this brief did not list.**
+    - **T-M7b-1 drifted.** The passive player now loses a plaza by year 6 on 12/40 (37/40 at PL-M7b), since PL-M7d's merge. It is phase 3's, with band 24/40.
+    - **T-M9c-1's running-loss seeds** are known misses owned by PL-M10 (PL-M9c decision 3). They are phase 2's, since planner players lose money in the start economy (PL-M9c decision 2).
+    - **T-M9c-2** (rebuilt players' insolvency) stays a reading.
+5. **What the runner reads (sub-task 1).**
+    - **Horizon:** 11 years by default (`--years 11`, to December 2016). Rows with a horizon of their own keep it: `m3c` 20 years, and T-M5b-3 counts the cases of the first 10 years. Every other earlier row reads by year, so the longer run does not change it.
+    - **Spec §18 and the new rows** are judged on the strategies with events on, with events off shown beside (question 7).
+    - **"Convicted"** is the reading's `captured` (a successor chosen, or none). **"Deposed"** is the first month the player stands as a holder.
+    - **Clean wealth** is the reading's clean cash plus the leader's pay.
+    - **A line's margin a lot** is its revenue less site supply and running costs, haul and tolls, and, for an import, its toll and the producer's bill for the lots that arrived, over the lots sold.
+    - **T-M10-3's probe** (`launderer_over`) is the launderer laundering 150% of plausible, events on. It is not a strategy.

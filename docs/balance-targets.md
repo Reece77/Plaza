@@ -39,7 +39,40 @@ PL-M9c (brief `docs/tasks/PL-M9c-balance-groundwork.md`, sub-tasks 7-9). Every c
 | T-S18-1 | a competent cautious strategy survives in most seeds (24 of 40) | spec §18 | cautious strategy; 10 years; everything on | - | 39/40 to December 2015 | reading (PL-M10 sets the band; met on brief question 7's convention) |
 | T-S18-2 | an aggressive strategy grows faster but is captured or deposed more often | spec §18 | cautious and aggressive strategies | - | members 45 against 21; revenue $311,545 against $34,308; captured or deposed 4 against 1 | reading (met on question 7's convention) |
 | T-S18-3 | heat bites by the third year | spec §18 | aggressive strategy | - | raised by December 2008 on 11/40 | reading (misses on question 7's convention; PL-M10) |
+| T-S18-4 | an aggressive strategy is captured or deposed more often: 12-28 of 40 by December 2016, at least 8 more than cautious | PL-M10 (brief question 5; spec §18) | cautious and aggressive strategies; 11 years; events on (off beside) | - | PL-M10's baseline | new (PL-M10) |
+| T-M10-1 | laundering pays: the launderer's clean wealth above cautious's at December 2016 on 28 of 40 paired seeds | PL-M10 (question 6) | launderer and cautious strategies; 11 years; events on | - | PL-M10's baseline | new (PL-M10) |
+| T-M10-2 | laundering at plausible is safe: no front case reaches action by December 2016 on 36 of 40 | PL-M10 (question 6) | launderer strategy; 11 years; events on | - | PL-M10's baseline | new (PL-M10) |
+| T-M10-3 | laundering above it is not: at 150% of plausible, a front case or audit by December 2011 on 24 of 40 | PL-M10 (question 6) | `launderer_over` probe; 11 years; events on | - | PL-M10's baseline | new (PL-M10) |
+| T-M10-4 | no product line is a trap: every line a strategy sells has a positive margin a lot over 2006-2016, 36 of 40 for each strategy | PL-M10 (question 6) | the five strategies; 11 years; events on | - | PL-M10's baseline | new (PL-M10) |
+| T-M10-5 | a war lasts: the warlord strategy's first war runs at least 3 months on 24 of 40 | PL-M10 (question 6; PL-M7 decision 21) | warlord strategy; 11 years; events on | - | PL-M10's baseline | new (PL-M10) |
+| T-M10-6 | the council keeps a competent leader: cautious deposed by December 2016 on at most 4 of 40 | PL-M10 (question 6) | cautious strategy; 11 years; events on | - | PL-M10's baseline | new (PL-M10) |
+| T-M10-7 | events a year: a game's mean 4-9 for cautious and launderer, 7-14 for aggressive, warlord and importer, on 36 of 40 each | PL-M10 (question 6; T-M8-2's band) | the five strategies; 11 years; events on | - | PL-M10's baseline | new (PL-M10) |
+| T-M10-8 | critical events: at most 2 in any year and 5 in a game, on 38 of 40 for each strategy | PL-M10 (question 6; PL-M8b follow-up 3) | the five strategies; 11 years; events on | - | PL-M10's baseline | new (PL-M10) |
+| T-M10-9 | the December choice weights own heat over product level: over the rows at the open line, heat terms carry at least twice the product-level term's utility | PL-M10 (sub-task 3) | frozen aggressive and idle players; 11 years; off E | - | PL-M10's baseline | new (PL-M10) |
 | T-G-1 | turn-time budgets: year-30 months under 500 ms, 360-month mean under 250 ms | PL-M3a.1 | `make check-timing`, nightly | met | not read | guard |
+
+## PL-M10's bands (Reece, 2026-12-12)
+
+PL-M10 (brief `docs/tasks/PL-M10-v1-balance.md`, approved with every default) judges every row on seeds 1-40, with its band written as a share of 40 (PT CLAUDE.md §12 rule 1, by analogy); seeds 1-10 are shown beside for history. The runner (`plaza/balance/targets.py`) reads these bands:
+
+| Id | Band from PL-M10 |
+| --- | --- |
+| T-M3c-1 to T-M3c-3 | as written (pooled named shipments a month, seeds 1-10, 20 years) |
+| T-M3c-4 | restored: each stage's named threshold at or above the one before, with T-M3c-2 still met |
+| T-M5a-1 | 34 of 40 |
+| T-M5a-2 | 36 of 40, every December to 2016 |
+| T-M5b-1, T-M5b-2 | 24 of 40 |
+| T-M5b-3 | 40 of 40 (cases opened in the first 10 years) |
+| T-M7b-1, T-M7b-2 | 24 of 40 |
+| T-M7c-1 | 38 of 40 (question 3: "each of seeds 1-10" widened by Reece's decision) |
+| T-M7c-3 | 70% of the seeds that open fentanyl |
+| T-M7d-1 | 34 of 40, as written |
+| T-S18-1 | 32 of 40, to December 2016, neither convicted nor deposed |
+| T-S18-2 | 32 of 40 paired seeds: more members and revenue to date than cautious at December 2008 |
+| T-S18-3 | 34 of 40 |
+| T-S18-4 and T-M10-1 to T-M10-9 | as their rows say |
+
+Spec §18's rows and T-M10-1 to T-M10-8 are judged on the strategies with events on, and read with events off beside them (question 7).
 
 ## Notes on the rows
 
