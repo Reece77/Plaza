@@ -2,6 +2,7 @@ import {
   Alert,
   Button,
   NumberInput,
+  Progress,
   Select,
   Stack,
   Switch,
@@ -9,10 +10,13 @@ import {
   TextInput,
   Title,
 } from '@mantine/core';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { toSaveSlug } from '../core/lib/slug';
 import { useMeta, useNewGame } from '../lib/api';
+import { jobLabel, useJob, useStartGame, useStarts } from '../lib/presentation';
+
+const STANDARD = 'standard'; // PL-M9d: the start picker's January 2006 campaign
 
 export function NewGameScreen() {
   const meta = useMeta();
@@ -28,21 +32,38 @@ export function NewGameScreen() {
   const chosenDifficulty = difficulty ?? meta.data?.default_difficulty ?? null;
   const chosenBackground = background ?? meta.data?.backgrounds[0]?.id ?? null;
   const lean = meta.data?.backgrounds.find((b) => b.id === chosenBackground)?.description;
-  const ready = orgName.trim() !== '' && leaderName.trim() !== '' && chosenBackground !== null;
+  const starts = useStarts(); // PL-M9d: scenario starts and the guide's default
+  const build = useStartGame();
+  const [scenario, setScenario] = useState(STANDARD);
+  const [guide, setGuide] = useState<boolean | null>(null);
+  const [jobId, setJobId] = useState<number | null>(null);
+  const job = useJob(jobId);
+  const guideOn = guide ?? starts.data?.guide_default ?? false;
+  const picked = starts.data?.starts.find((s) => s.id === scenario);
+  const building = jobId !== null && job.data?.status !== 'failed';
+  const ready =
+    orgName.trim() !== '' && leaderName.trim() !== '' && chosenBackground !== null && !building;
+  useEffect(() => {
+    if (job.data?.status === 'done') void navigate(`/game/${job.data.slug}`);
+  }, [job.data, navigate]);
 
-  const start = () =>
-    create.mutate(
-      {
-        slug: toSaveSlug(orgName) || 'organisation',
-        org_name: orgName.trim(),
-        leader_name: leaderName.trim(),
-        background: chosenBackground ?? '',
-        difficulty: chosenDifficulty ?? undefined,
-        ironman,
-        leader_age: chosenAge ?? undefined,
-      },
-      { onSuccess: (state) => navigate(`/game/${state.slug}`) },
-    );
+  const start = () => {
+    const body = {
+      slug: toSaveSlug(orgName) || 'organisation',
+      org_name: orgName.trim(),
+      leader_name: leaderName.trim(),
+      background: chosenBackground ?? '',
+      difficulty: chosenDifficulty ?? undefined,
+      ironman,
+      leader_age: chosenAge ?? undefined,
+      guide: guideOn,
+    };
+    if (scenario === STANDARD) {
+      create.mutate(body, { onSuccess: (state) => navigate(`/game/${state.slug}`) });
+    } else {
+      build.mutate({ ...body, start: scenario }, { onSuccess: (j) => setJobId(j.id) });
+    }
+  };
 
   return (
     <Stack maw={480} mx="auto" mt={80} gap="md">
@@ -84,13 +105,49 @@ export function NewGameScreen() {
         onChange={setDifficulty}
         allowDeselect={false}
       />
+      <Select
+        label="Start"
+        data={[
+          { value: STANDARD, label: starts.data?.standard ?? 'Standard campaign' },
+          ...(starts.data?.starts ?? []).map((s) => ({ value: s.id, label: s.name })),
+        ]}
+        value={scenario}
+        onChange={(v) => v && setScenario(v)}
+        allowDeselect={false}
+        data-testid="start-picker"
+      />
+      {picked && (
+        <Text size="sm" c="dimmed" data-testid="start-description">
+          {picked.description} The years before {picked.date_label} are played for you when the game
+          is built, which takes a minute or two.
+        </Text>
+      )}
+      <Switch
+        label="Guide me through the first year"
+        checked={guideOn}
+        onChange={(e) => setGuide(e.currentTarget.checked)}
+        data-testid="guide-switch"
+      />
       <Switch
         label="Ironman (one save; capture or death is final)"
         checked={ironman}
         onChange={(e) => setIronman(e.currentTarget.checked)}
       />
       {create.error && <Alert color="warn">{create.error.message}</Alert>}
-      <Button onClick={start} loading={create.isPending} disabled={!ready}>
+      {build.error && <Alert color="warn">{build.error.message}</Alert>}
+      {job.data && (
+        <Stack gap={4} data-testid="build-progress">
+          <Text size="sm">{jobLabel(job.data)}</Text>
+          {job.data.status === 'running' && (
+            <Progress value={(job.data.month / Math.max(job.data.months, 1)) * 100} />
+          )}
+        </Stack>
+      )}
+      <Button
+        onClick={start}
+        loading={create.isPending || build.isPending || building}
+        disabled={!ready}
+      >
         Break away
       </Button>
     </Stack>

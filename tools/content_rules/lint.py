@@ -2,8 +2,9 @@
 
 What it reads (`targets`): every YAML file under backend/plaza/data/ and backend/plaza/llm/
 (seed data and prompt templates), every Markdown file under docs/ and at the repository
-root, and the comments and docstrings of every Python, TypeScript and JavaScript source file
-(backend/, tools/, frontend/src, frontend/e2e, frontend/scripts). Its own term list and the
+root, the comments and docstrings of every Python, TypeScript and JavaScript source file
+(backend/, tools/, frontend/src, frontend/e2e, frontend/scripts), and, from PL-M9d, the string
+literals and JSX text of frontend/src (the words the screens show). Its own term list and the
 guard's fixtures are excluded: the fixtures are linted by their own tests.
 """
 
@@ -111,6 +112,22 @@ def js_comments(source: str) -> Iterator[tuple[int, str]]:
             yield first + offset, line
 
 
+_JS_STRING = re.compile(r"'(?:\\.|[^'\\\n])*'|\"(?:\\.|[^\"\\\n])*\"|`(?:\\.|[^`\\])*`")
+_JSX_TEXT = re.compile(r">([^<>{}]*[A-Za-z][^<>{}]*)<")
+
+
+def js_strings(source: str) -> Iterator[tuple[int, str]]:
+    """PL-M9d: the string literals and JSX text of a front-end file, by line, with its
+    comments blanked first (an apostrophe in a comment opens no string). An apostrophe in JSX
+    text may read a stretch of code as a string: harmless, it only widens the scan."""
+    blank = _JS_COMMENT.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), source)
+    for pattern in (_JS_STRING, _JSX_TEXT):
+        for match in pattern.finditer(blank):
+            first = blank.count("\n", 0, match.start()) + 1
+            for offset, line in enumerate(match.group(0).splitlines()):
+                yield first + offset, line
+
+
 def _walk(root: Path, suffixes: tuple[str, ...]) -> Iterator[Path]:
     if not root.exists():
         return
@@ -123,7 +140,8 @@ def _walk(root: Path, suffixes: tuple[str, ...]) -> Iterator[Path]:
 
 
 def targets(repo: Path = REPO) -> Iterator[tuple[Path, str]]:
-    """(path, kind) for every file the guard lints: kind is "text", "python" or "js"."""
+    """(path, kind) for every file the guard lints: kind is "text", "python", "js" (comments)
+    or "ui" (the front end's source: comments, string literals and JSX text)."""
     for folder in (repo / "backend" / "plaza" / "data", repo / "backend" / "plaza" / "llm"):
         for path in _walk(folder, (".yaml", ".yml")):
             yield path, "text"
@@ -134,7 +152,9 @@ def targets(repo: Path = REPO) -> Iterator[tuple[Path, str]]:
     for folder in (repo / "backend", repo / "tools"):
         for path in _walk(folder, (".py",)):
             yield path, "python"
-    for name in ("src", "e2e", "scripts"):
+    for path in _walk(repo / "frontend" / "src", CODE_SUFFIXES):
+        yield path, "ui"  # PL-M9d: comments, string literals and JSX text
+    for name in ("e2e", "scripts"):
         for path in _walk(repo / "frontend" / name, CODE_SUFFIXES):
             yield path, "js"
 
@@ -146,6 +166,8 @@ def lint_file(path: Path, kind: str, rules: tuple[Rule, ...], repo: Path = REPO)
         return lint_lines(python_comments(text), where, rules)
     if kind == "js":
         return lint_lines(js_comments(text), where, rules)
+    if kind == "ui":
+        return lint_lines([*js_comments(text), *js_strings(text)], where, rules)
     return lint_text(text, where, rules)
 
 

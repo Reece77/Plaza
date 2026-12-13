@@ -1,0 +1,240 @@
+# Help for every screen (PL-M9d sub-task 11). A test fails if a route in App.tsx has no entry
+# here. `shows`: what the screen shows; `decide`: what can be decided there; `terms`: glossary
+# keys. Presentation only: the game never reads this file. Outcomes and decisions in the
+# game's terms; nothing says how anything is made, moved, hidden or laundered (ADR PL-0008).
+screens:
+  # --- outside a game ---
+  - key: menu
+    title: Main menu
+    path: /
+    shows: The way into the game, your profile's achievements and the glossary.
+    decide: Start a new game, load a save, change the settings, or read the glossary.
+    terms: [save, stage]
+  - key: new
+    title: New game
+    path: /new
+    shows: >-
+      The organisation's name, the leader's name and background, the difficulty, and the
+      start: a standard campaign from January 2006, or a scenario start in 2010 or 2013,
+      built by playing the earlier years for you.
+    decide: >-
+      Choose the start, the background and the difficulty, whether to play ironman, and
+      whether the guide walks you through the first year.
+    terms: [background, difficulty, scenario_start, ironman, stage]
+  - key: saves
+    title: Saves
+    path: /saves
+    shows: Every save in the save folder, with its organisation, month and status.
+    decide: Open a save to continue it.
+    terms: [save, ironman]
+  - key: settings
+    title: Settings
+    path: /settings
+    shows: >-
+      Which writer composes the story text (the offline templates, or Claude within a
+      monthly budget) and this month's spend.
+    decide: Switch the story text's writer and set its budget.
+    terms: [story_text]
+  - key: glossary
+    title: Glossary
+    path: /glossary
+    shows: Every term the screens use, with a short definition and where it appears.
+    decide: Search for a term and follow its related terms.
+    terms: []
+  - key: achievements
+    title: Achievements
+    path: /achievements
+    shows: >-
+      The achievements earned across all your games, with the save and month each came in,
+      and those still locked. Hidden ones show as question marks until earned.
+    decide: Nothing to decide; they follow from play after you take charge.
+    terms: [profile, achievement]
+  # --- in a game ---
+  - key: overview
+    title: Overview
+    path: /game/:slug
+    shows: >-
+      The month at a glance: members, plazas held, both books' cash, the organisation's
+      heat and press bands, and what waits in the Inbox.
+    decide: Read the month, then press Continue to play it.
+    terms: [stage, dirty_book, clean_book, heat_band, press]
+  - key: inbox
+    title: Inbox
+    path: /game/:slug/inbox
+    shows: >-
+      The month's events with their responses, each response's effects, and the month's
+      log lines. A critical event holds Continue until it is answered.
+    decide: Answer each event with one of its responses (keys A, B, C).
+    terms: [event, critical_event, storyline]
+  - key: people
+    title: People
+    path: /game/:slug/people
+    shows: >-
+      Every member: role, rank, the ranges learned of their skills, morale band, pay and
+      where they work.
+    decide: Open a member to promote, move or pay them; sort and filter the list.
+    terms: [member, rank, morale, attribute_range]
+  - key: person
+    title: Member
+    path: /game/:slug/people/:personId
+    shows: >-
+      One member: ranges for their skills, potential as a phrase, interests and work style
+      once learned, morale, loyalty reading, heat band and history.
+    decide: Promote, change role, move to a unit, or set pay.
+    terms: [member, rank, morale, attribute_range, heat_band]
+  - key: recruitment
+    title: Recruitment
+    path: /game/:slug/recruitment
+    shows: Open searches, the recruits who came forward, and offers made.
+    decide: Open a search, meet a recruit, make or withdraw an offer.
+    terms: [search, channel, member]
+  - key: organisation
+    title: Organisation
+    path: /game/:slug/organisation
+    shows: >-
+      The structure: the leader, cells and crews, the seats of the leadership, span of
+      control and the coordination reading.
+    decide: Create cells and crews, move members, and appoint seats.
+    terms: [cell, crew, seat, span_of_control, compartmentalisation]
+  - key: territory
+    title: Territory map
+    path: /game/:slug/territory
+    shows: >-
+      The corridor's plazas: who holds each, control, local loyalty, contested plazas,
+      claims under way and rivals' holdings.
+    decide: Send a crew to claim a plaza, release one, and set plaza spending.
+    terms: [plaza, control, local_loyalty, claim, contested, plaza_tax]
+  - key: supply
+    title: Supply chain
+    path: /game/:slug/supply
+    shows: >-
+      How supply reaches the sites and product reaches the markets, by product, with each
+      supplier's record.
+    decide: Choose suppliers and order supply for each site.
+    terms: [precursor, supplier, site, product]
+  - key: sites
+    title: Sites
+    path: /game/:slug/sites
+    shows: Each site's product, tier, crew, output and heat band.
+    decide: Open, upgrade, crew or close a site.
+    terms: [site, equipment_tier, quality_tier, heat_band]
+  - key: markets
+    title: Markets
+    path: /game/:slug/markets
+    shows: >-
+      Each market's demand, street price, the organisation's sales, its reputation for each
+      product and the harm band.
+    decide: Set the cut level for each product.
+    terms: [market, cut_level, reputation, harm_band]
+  - key: books
+    title: Books
+    path: /game/:slug/books
+    shows: >-
+      The dirty and clean books: cash, income and costs by line, fronts and their laundering,
+      loans and pay owed, with an Explain for every balance.
+    decide: Buy or sell a front, set how much each front launders, take or repay a loan.
+    terms: [dirty_book, clean_book, front, laundering_capacity, leakage, audit, financier]
+  - key: shipments
+    title: Shipments
+    path: /game/:slug/shipments
+    shows: >-
+      Open routes with their category, capacity, transit time and risk reading; what each
+      carries; consignments on the road; named shipments and their results.
+    decide: Open or close a route, set its loads, and whether it carries cash home.
+    terms: [route, route_category, named_shipment, cash_home, import]
+  - key: council
+    title: Council
+    path: /game/:slug/council
+    shows: >-
+      The plaza holders, their confidence and tribute, the mandate, motions and the agenda
+      before the December meeting.
+    decide: Appoint or remove holders, lobby them, and propose on the agenda's motions.
+    terms: [council, plaza_holder, confidence, tribute, mandate, december_council, deposition]
+  - key: heat
+    title: Heat
+    path: /game/:slug/heat
+    shows: The heat bands of people, sites, routes, plazas and the organisation, and the press band.
+    decide: Read where heat builds; act on its causes on the other screens.
+    terms: [heat_band, press, attention]
+  - key: investigations
+    title: Investigations
+    path: /game/:slug/investigations
+    shows: >-
+      The cases the organisation has discovered: their subject, stage, whether a stage ends
+      soon, and the odds as a range.
+    decide: Choose a response to a case where one is offered.
+    terms: [case, case_stage, attention]
+  - key: agency
+    title: Agency
+    path: /game/:slug/agency
+    shows: >-
+      The agency: its priorities, capabilities, the policy shocks it has answered, the
+      year's warnings, and the suspicion readings on members.
+    decide: Reassign, cut out or expel a suspected member.
+    terms: [agency, attention, informant_suspicion, policy_shock]
+  - key: rivals
+    title: Rivals
+    path: /game/:slug/rivals
+    shows: >-
+      Every rival organisation with its size band, strength range, plazas and last moves;
+      the wars and alliances.
+    decide: Open a rival or a war.
+    terms: [rival, size_band, strength_range, war, alliance]
+  - key: rival
+    title: Rival organisation
+    path: /game/:slug/rivals/:rivalId
+    shows: >-
+      One rival: its figures, territory, the routes it runs through your plazas, its
+      relation with you and its history by year.
+    decide: Nothing on this page; wars and alliances are proposed from the war page and the council.
+    terms: [rival, size_band, strength_range, relation]
+  - key: war
+    title: War
+    path: /game/:slug/wars/:warId
+    shows: >-
+      A war: its sides, the contested plazas, each front's control and shift, the war report
+      and losses as bands.
+    decide: Set the war's intensity and spending, or propose a truce.
+    terms: [war, war_intensity, truce, front_line]
+  - key: news
+    title: World news
+    path: /game/:slug/news
+    shows: Rivals' moves and the world's dated events, newest first.
+    decide: Nothing to decide; read what changed around you.
+    terms: [rival, policy_shock]
+  - key: history
+    title: History
+    path: /game/:slug/history
+    shows: >-
+      The Chronicle of turning points, rivals' December rows, the storylines, events and
+      answers, and the year-end reports and council minutes.
+    decide: Filter the Chronicle by year and category, or keep turning points only.
+    terms: [chronicle, storyline, year_end_report]
+  - key: statistics
+    title: Statistics
+    path: /game/:slug/statistics
+    shows: >-
+      Graphs over the years: revenue by product, both books' cash, plazas held, members,
+      heat and press bands, and rivals' size and strength, each with its table.
+    decide: Choose the range and the tab; every chart has a table view.
+    terms: [stage, heat_band, size_band, strength_range, dirty_book, clean_book]
+  - key: downfall
+    title: What brought us down
+    path: /game/:slug/downfall
+    shows: >-
+      After the game ends: how it ended, the turning points of the last three years, the
+      organisation at its height, members lost and the whole game's curves.
+    decide: Nothing to decide; start a new game from the Main menu.
+    terms: [chronicle, succession]
+  - key: game_glossary
+    title: Glossary
+    path: /game/:slug/glossary
+    shows: Every term the screens use, with a short definition and where it appears.
+    decide: Search for a term and follow its related terms.
+    terms: []
+  - key: game_achievements
+    title: Achievements
+    path: /game/:slug/achievements
+    shows: The achievements earned across all your games, and those still locked.
+    decide: Nothing to decide; they follow from play after you take charge.
+    terms: [achievement, profile]

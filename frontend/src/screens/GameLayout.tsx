@@ -2,12 +2,14 @@ import { Alert, AppShell, Button, Group, NavLink, Text } from '@mantine/core';
 import { useCallback, useState } from 'react';
 import { Link, Outlet, useNavigate, useParams } from 'react-router';
 import { CommandPalette } from '../components/CommandPalette';
+import { GuidePanel } from '../components/GuidePanel';
 import { ScreenErrorBoundary } from '../core/components/ScreenErrorBoundary';
 import { useGameHotkeys } from '../hooks/useGameHotkeys';
 import { useAdvance, useGameState } from '../lib/api';
 import { inboxLabel } from '../lib/events';
 import { SCREENS } from '../lib/nav';
 import { usePaletteHotkey } from '../lib/palette';
+import { openHelp, useGuide } from '../lib/presentation';
 
 export function GameLayout() {
   const { slug = '' } = useParams();
@@ -18,6 +20,8 @@ export function GameLayout() {
   const ended = game.data !== undefined && game.data.status !== 'active';
   const critical = game.data?.critical_event_id ?? null; // PL-M8: Continue waits on it
   const canContinue = !!game.data && !ended && !advance.isPending && critical === null;
+  const guide = useGuide(slug); // PL-M9d: docked on the right while it is on
+  const guideOn = !!guide.data?.eligible && !!guide.data?.on;
 
   const onContinue = useCallback(() => {
     if (canContinue) advance.mutate();
@@ -29,13 +33,23 @@ export function GameLayout() {
   usePaletteHotkey(useCallback(() => setPalette(true), []));
 
   return (
-    <AppShell header={{ height: 52 }} navbar={{ width: 200, breakpoint: 'sm' }} padding="md">
+    <AppShell
+      header={{ height: 52 }}
+      navbar={{ width: 200, breakpoint: 'sm' }}
+      aside={{ width: 300, breakpoint: 'md', collapsed: { desktop: !guideOn, mobile: true } }}
+      padding="md"
+    >
       <AppShell.Header>
         <Group h="100%" px="md" justify="space-between">
           <Text fw={600}>{game.data?.org_name ?? 'Plaza'}</Text>
           <Group>
+            <Button variant="subtle" size="xs" onClick={openHelp} data-testid="help-button">
+              Help
+            </Button>
             <Text data-testid="date">
-              {ended ? game.data?.last_date_label : (game.data?.date_label ?? '')}
+              {ended
+                ? (game.data?.ended_date_label ?? game.data?.last_date_label)
+                : (game.data?.date_label ?? '')}
             </Text>
             <Button
               onClick={onContinue}
@@ -44,7 +58,11 @@ export function GameLayout() {
               title={critical !== null ? 'Answer the critical event first' : undefined}
               data-testid="continue"
             >
-              {ended ? 'Campaign complete' : 'Continue'}
+              {game.data?.status === 'game_over'
+                ? 'Game over'
+                : ended
+                  ? 'Campaign complete'
+                  : 'Continue'}
             </Button>
           </Group>
         </Group>
@@ -68,6 +86,11 @@ export function GameLayout() {
             units and your own recruiting, and you vote on the council. Other actions are refused.
           </Alert>
         )}
+        {game.data?.status === 'game_over' && (
+          <Alert color="red" mb="md" data-testid="game-over-banner">
+            The game is over. <Link to={`/game/${slug}/downfall`}>What brought us down</Link>
+          </Alert>
+        )}
         {critical !== null && (
           <Alert color="red" mb="md" data-testid="critical-banner">
             A critical event waits for your answer: Continue is refused until it is answered.{' '}
@@ -83,6 +106,7 @@ export function GameLayout() {
           <Outlet />
         </ScreenErrorBoundary>
       </AppShell.Main>
+      <AppShell.Aside p="xs">{guideOn && <GuidePanel slug={slug} />}</AppShell.Aside>
       <CommandPalette saveId={slug} opened={palette} onClose={() => setPalette(false)} />
     </AppShell>
   );

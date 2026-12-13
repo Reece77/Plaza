@@ -1142,3 +1142,35 @@ A save made before v16 has no rows here: every cut reads as none, every reputati
 | --- | --- | --- |
 | market_id | integer, key | The market |
 | record_json | text | sim-core's canonical `Harm`: the index 0-10,000 by source (`organisation`, `rivals`) with this month's rise, last month's value and the year's mean (hidden), the last turn |
+
+## Presentation (schema v17, PL-M9d)
+
+Neither table is part of the game's state: no state digest, golden record or state cache reads them. A save made before v17 has no rows here: its statistics read `rival_history`'s December rows for earlier years, and it reads as a standard start with no token, so it earns no achievements.
+
+### rival_shown (PL-M9d)
+
+One row a month per rival, written in the turn's own transaction (and at a new save's turn 0) from the Rivals screen's own views (`plaza.sim.rivals_views`): shown values only.
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| turn, rival_id | integer, integer; key | The month's end and the rival (100+) |
+| name | string | The rival's name |
+| status | string | `active` or `collapsed`, as the screen shows it |
+| size_band | string | The size band (handful, crew, network, organisation, empire) |
+| strength_low, strength_high | string, string | The shown strength range's bands (weak, fair, strong, dominant) |
+| plazas | integer | Plazas the rival held |
+
+### save_start (PL-M9d)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Always 1 (one row) |
+| start_id | string | `standard`, or a scenario start's id (`network_2010`, `organisation_2013`) |
+| handover_turn | integer | The first month the player plays (0 for a standard start) |
+| seed_asked | big integer, nullable | The seed asked for (stored as `seed - 2**63`, as `save_meta.master_seed`); null when none was given |
+| seed_used | big integer | The save's master seed (the same encoding); a start may use a derived seed |
+| token | string | A random token naming this save file; the profile records it, so a reused save name is a new save |
+
+### The profile file (PL-M9d; not in a save)
+
+`<save_dir>/profiles/<PLAZA_PROFILE or default>.json`, written atomically. `version` (1); `profile` (its name); `earned` (achievement key: save, token, turn, date label, real date, start, difficulty, seen); `saves` (save slug: token, start, handover turn, last month checked) for saves started from New game; `guide` (save token: on, step, done steps, skipped); `help_seen` (help keys opened); `games_started`. An unreadable file is moved aside as `<name>.bad-<date>.json`.

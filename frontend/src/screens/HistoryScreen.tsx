@@ -1,10 +1,12 @@
 // History (spec 17; PL-M7a): every organisation's December, the player's included: plazas held,
 // size band and products, by year. PL-M8 adds two tabs: Events (each year's events with the
 // response taken, and the storylines) and Reports (year-end reports and council minutes).
+// PL-M9d puts the Chronicle (the organisation's turning points) first.
 // From the API; nothing computed.
 import { Card, Select, Stack, Tabs, Text, Title } from '@mantine/core';
 import { useState } from 'react';
 import { useParams } from 'react-router';
+import { ChronicleTab } from '../components/ChronicleTab';
 import { EventCard } from '../components/EventCard';
 import { HistoryTable } from '../components/HistoryTable';
 import { LoadError, Loading } from '../core/components/ScreenState';
@@ -123,12 +125,16 @@ export function HistoryScreen() {
   return (
     <Stack gap="md" data-testid="history-screen">
       <Title order={2}>History</Title>
-      <Tabs defaultValue="december" keepMounted={false}>
+      <Tabs defaultValue="chronicle" keepMounted={false}>
         <Tabs.List>
+          <Tabs.Tab value="chronicle">Chronicle</Tabs.Tab>
           <Tabs.Tab value="december">December</Tabs.Tab>
           <Tabs.Tab value="events">Events</Tabs.Tab>
           <Tabs.Tab value="reports">Reports</Tabs.Tab>
         </Tabs.List>
+        <Tabs.Panel value="chronicle" pt="md">
+          <ChronicleTab slug={slug} />
+        </Tabs.Panel>
         <Tabs.Panel value="december" pt="md">
           <December slug={slug} />
         </Tabs.Panel>

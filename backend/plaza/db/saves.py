@@ -43,6 +43,14 @@ from plaza.db.models import (
     SaveMetaRow,
     TurnSnapshotRow,
 )
+from plaza.db.presentation_io import (
+    STANDARD,
+    SaveStart,
+    new_token,
+    read_start,
+    write_rival_shown,
+    write_start,
+)
 from plaza.db.recruitment_io import append_action, next_seq
 from plaza.db.rows import sync
 from plaza.db.state_io import (
@@ -51,6 +59,7 @@ from plaza.db.state_io import (
     insert_new,
     ledger_balances,
     load_state,
+    seed_from_db,
     write_entries,
     write_log,
     write_turn,
@@ -144,19 +153,25 @@ def create_save(
 
     def persist(session: Session) -> None:
         insert_new(session, game.state, game.ledger_entries)
+        # PL-M9d: how the save began, and the first month's rivals as the screen shows them
+        write_start(session, SaveStart(STANDARD, 0, seed, master_seed, new_token()))
+        write_rival_shown(session, game.state, data)
 
     run_in_transaction(_sessions(path), persist)
     live.forget(path)  # a new file at this path: nothing kept from an earlier one applies
     return game.state
 
 
-def open_save(save_dir: Path, slug: str) -> Path:
+def open_save(save_dir: Path, slug: str, keep: bool = True) -> Path:
+    """The save's path, migrated to the current schema and (unless `keep` is False, for a read
+    of a few rows: PL-M9d's guide on every screen) read into memory once."""
     path = save_path(save_dir, slug)
     if not path.is_file():
         raise SaveNotFoundError(f"no save named {slug!r}")
     backup.wait(path)
     MIGRATOR.ensure_current(path)
-    _keep_open(path)
+    if keep:
+        _keep_open(path)
     return path
 
 
@@ -216,6 +231,7 @@ def run_turn(path: Path, data: GameData, decisions: Decisions | None = None) -> 
             result.snapshot,
             start.rows,
         )
+        write_rival_shown(session, result.new_state, data)  # PL-M9d: Statistics' rival record
         return result, live.Live(
             result.new_state, live.normal_balances(result.balances), rows, stats
         )
@@ -273,6 +289,20 @@ def run_action(path: Path, data: GameData, action: Action) -> ActionResult:
             raise
         live.remember(path, after)
     return out
+
+
+def save_start(path: Path) -> SaveStart:
+    """How the save began (PL-M9d): its start, handover month, seeds and token."""
+    with _sessions(path)() as session:
+        meta = session.get(SaveMetaRow, META_ID)
+        assert meta is not None
+        return read_start(session, seed_from_db(meta.master_seed))
+
+
+def set_start(path: Path, start: SaveStart) -> None:
+    """Record a scenario start's handover (PL-M9d), in its own transaction under the lock."""
+    with LOCKS.exclusive(path):
+        run_in_transaction(_sessions(path), lambda session: write_start(session, start))
 
 
 def list_saves(save_dir: Path) -> list[SaveSummary]:
