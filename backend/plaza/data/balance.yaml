@@ -555,7 +555,7 @@ agency:
     intel_bp: 400 # weight of informants' intel on the candidate; 1000 before PL-M10
     open_case_bp: 10000 # subtracted while a case is open on the same target
     size_ref_members: 50 # the size term is full at 50 members (100 before PL-M10)
-    rival_size_ref_members: 50 # a rival's size term is full at this many of its members (new in PL-M10; size_ref_members before)
+    rival_size_ref_members: 200 # a rival's size term is full at 200 of its members (new in PL-M10; size_ref_members, 50, before: every rival of 45-150 members read full size, so the agency targeted nearly every rival and stood the warlord's all-out wars down in their first month)
     open_line_bp: 2500 # a case opens at or above this utility (3000 before PL-M10)
     warn_line_bp: 1700 # a warning shows at or above this utility (2000 before PL-M10)
     noise_bp: 500 # each candidate's December noise, uniform within +/-500
@@ -835,7 +835,7 @@ conflict: # wars, truces and alliances (PL-M7b; ADR PL-0010; brief questions 12-
   endurance: # question 15
     exhaust_months: 2 # a side with under 2 months of cash at its current cost
     exhaust_morale: 30.0 # or morale under 30
-    streak: 2 # for two months stops fighting
+    streak: 3 # for three months stops fighting (2 before PL-M10: wars ended by exhaustion in their second month)
     collapse_members: 5 # a rival under 5 members collapses (also with no plaza and no cash)
   truce: # question 15: a rival's answer is its truce_bp plus these, with one draw
     months: 12 # holdings frozen and no war between the two for a year
@@ -852,12 +852,12 @@ conflict: # wars, truces and alliances (PL-M7b; ADR PL-0010; brief questions 12-
     betrayal_years: 5 # and it refuses to ally again for 5 years
     break_threshold_bp: 5000 # the council's yes weight of the weight cast to break an alliance
   agency: # sub-tasks 20 and 22
-    stand_down_stage: action # a case at action or later on either side stands both down
-    war_utility_bp: 250 # +2.5 points on each side's target utility while at war (500 before: rival cases took the case capacity, PL-M5b's loss reading 3/10)
-    all_out_utility_bp: 750 # +7.5 points while all-out (1500 before, as above)
+    stand_down_stage: trial # a case at trial on either side stands both down (action before PL-M10: the warlord's route and member cases reached action within a month of its war opening)
+    war_utility_bp: 0 # points on each side's target utility while at war (250 before PL-M10, 500 before PL-M7b's calibration: with the agency's PL-M10 weights a war needs no extra pull to draw cases)
+    all_out_utility_bp: 0 # points added while all-out (750 before PL-M10, 1500 before PL-M7b's calibration; as above)
   ai: # a rival's war by rule (sub-task 16)
     contest_need: 1.0 # need to take a weaker neighbour's plaza (0.6 before calibration: 2/10 passive losses by year 6; 1.0: 7/10)
-    contest_cash_months: 4 # months of costs in cash before it contests
+    contest_cash_months: 2 # months of costs in cash before it contests (4 before PL-M10: too few rivals could afford to contest the passive player)
     ally_need: 0.5 # need to ally against a shared enemy
     losing_share_bp: 4000 # under 40% of the strength in a war it escalates
     short_cash_months: 3 # under 3 months of cash it de-escalates

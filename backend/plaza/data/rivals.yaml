@@ -21,7 +21,7 @@ personalities:
     toll_factor_bp: 12500  # [A]
     intensity: open_conflict  # [A]
     truce_bp: 4000  # [A]
-    toward_player_bp: 10000  # [A]
+    toward_player_bp: 15000  # [A] 10000 before PL-M10 (x1.5: rivals contested the passive player too seldom)
   - key: trader
     label: Trader
     summary: Prefers business to conflict.
@@ -29,7 +29,7 @@ personalities:
     toll_factor_bp: 15000  # [A]
     intensity: pressure  # [A]
     truce_bp: 8000  # [A]
-    toward_player_bp: 8000  # [A]
+    toward_player_bp: 12000  # [A] 8000 before PL-M10 (x1.5: rivals contested the passive player too seldom)
   - key: hardline
     label: Hardline
     summary: Answers every challenge and seldom backs down.
@@ -37,7 +37,7 @@ personalities:
     toll_factor_bp: 13000  # [A]
     intensity: all_out  # [A]
     truce_bp: 2500  # [A]
-    toward_player_bp: 11000  # [A]
+    toward_player_bp: 16500  # [A] 11000 before PL-M10 (x1.5: rivals contested the passive player too seldom)
   - key: cautious
     label: Cautious
     summary: Keeps a low profile and settles early.
@@ -45,7 +45,7 @@ personalities:
     toll_factor_bp: 10000  # [A]
     intensity: pressure  # [A]
     truce_bp: 9000  # [A]
-    toward_player_bp: 7000  # [A]
+    toward_player_bp: 10500  # [A] 7000 before PL-M10 (x1.5: rivals contested the passive player too seldom)
   - key: opportunist
     label: Opportunist
     summary: Moves on whoever looks weakest.
@@ -53,7 +53,7 @@ personalities:
     toll_factor_bp: 12000  # [A]
     intensity: open_conflict  # [A]
     truce_bp: 6000  # [A]
-    toward_player_bp: 10000  # [A]
+    toward_player_bp: 15000  # [A] 10000 before PL-M10 (x1.5: rivals contested the passive player too seldom)
   - key: aggrieved
     label: Aggrieved
     summary: A crew that split away and holds it against its old organisation.
@@ -61,7 +61,7 @@ personalities:
     toll_factor_bp: 15000  # [A]
     intensity: open_conflict  # [A]
     truce_bp: 3000  # [A]
-    toward_player_bp: 16000  # [A]
+    toward_player_bp: 24000  # [A] 16000 before PL-M10 (x1.5: rivals contested the passive player too seldom)
 splinter_personality: aggrieved  # [A] PL-M6's splinters (brief sub-task 10)
 
 # Size templates (question 2). pools: members by role; security: a role's mean security skill
