@@ -27,6 +27,7 @@ tunable-exempt: they describe a player, not the game.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 from dataclasses import replace
 from typing import ClassVar, Final
@@ -42,7 +43,7 @@ from plaza.balance.players import (
     set_tax,
     war_crew,
 )
-from plaza.sim.actions import Promote
+from plaza.sim.actions import ChangeRole, Promote
 from plaza.sim.books import cash
 from plaza.sim.books_actions import BuyFront, PayLeader, SetLaundering
 from plaza.sim.books_state import Books
@@ -53,6 +54,8 @@ from plaza.sim.conflict_state import Conflict, War
 from plaza.sim.council import rank_at_least
 from plaza.sim.fronts import dirty_for_clean, plausible_cents
 from plaza.sim.heat_views import organisation_view
+from plaza.sim.logistics_actions import SetRouteCash
+from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.org_actions import CreateUnit, MoveMember
 from plaza.sim.recruitment import Recruitment, policy_pay
@@ -87,17 +90,31 @@ class Strategy(Growth):
         for offer in self.state.sub(Conflict).offers:
             self.attempt(AnswerTruce(offer.war_id, accept))
 
-    SITE_CREW: ClassVar[int] = 2  # tunable-exempt: as the logistics player's sites
+    SITE_CREW: ClassVar[int] = 2  # tunable-exempt: the members a new site waits for
+
+    PRODUCER: ClassVar[str] = "producer"  # tunable-exempt: the role a site crew works in
+
+    def _weight(self, pid: int) -> float:
+        person = self.state.sub(Members).person(pid)
+        return 0.0 if person is None else self.data.balance.supply.role_weight.of(person.role)
 
     def staff_sites(self) -> None:
         """Keep each site crewed: an uncrewed site takes the root crew if no site has it, else
-        a new crew; a crew under `SITE_CREW` is topped up from members directly under the
-        leader (the oldest first). The Sites screen shows each crew's members."""
+        a new crew of members directly under the leader; each crew is then topped up from them,
+        producers first and then the oldest, to the crew its tier needs, and its members work
+        as producers (PL-M10: a sensible player crews a lab to its need, TST rule 2; PL-M9c
+        kept two couriers). Members directly under the leader work the root's site, so as many
+        as that site's need stay there, the lightest. The Sites screen shows each crew's
+        members and factor."""
         from simcore.org.models import OrgState
 
         from plaza.sim.supply_state import ROOT_CREW
 
-        root = sorted(self.root_free())
+        free = self.root_free()
+        root = sorted(free, key=lambda pid: (-self._weight(pid), free.index(pid)))
+        home = self.state.sub(Supply).site_of_unit(ROOT_CREW)  # the root's own site keeps
+        keep = 0 if home is None else math.ceil(tier_of(self.data, home.tier).crew_needed)
+        root = root[: max(0, len(root) - keep)]  # its need in members, the lightest
         for site in sorted(self.state.sub(Supply).sites, key=lambda x: x.id):
             supply = self.state.sub(Supply)
             unit = site.crew_unit_id
@@ -111,14 +128,30 @@ class Strategy(Growth):
                 self.attempt(AssignSiteCrew(site.id, unit))
             if unit == ROOT_CREW:
                 continue
-            have = sum(1 for m in self.state.sub(OrgState).members if m.unit_id == unit)
-            while have < self.SITE_CREW and root:
-                if self.attempt(MoveMember(root.pop(0), unit)):
-                    have += 1
+            need = tier_of(self.data, site.tier).crew_needed
+            crew = [m.person_id for m in self.state.sub(OrgState).members if m.unit_id == unit]
+            while root and (len(crew) < self.SITE_CREW or len(crew) < need):
+                pid = root.pop(0)
+                if self.attempt(MoveMember(pid, unit)):
+                    crew.append(pid)
+            for pid in crew:  # a site's crew works as producers (the Member screen's role)
+                members = self.state.sub(Members)
+                person = members.person(pid)
+                if person is not None and person.role != self.PRODUCER:
+                    self.attempt(ChangeRole(pid, self.PRODUCER))
+
+    def cash_home(self) -> None:
+        """Cash runs on every open route (PL-M10: a sensible player brings its sales home on
+        each route it runs, as PL-M7c's imports player does, rather than borrowing against cash
+        stranded in the markets, TST rule 2). The Shipments screen shows the cash away."""
+        for route in self.state.sub(Logistics).routes:
+            if not route.cash:
+                self.attempt(SetRouteCash(route.route_id, True))
 
     def moves(self) -> None:
         super().moves()
         self.staff_sites()
+        self.cash_home()
 
     def successor_moves(self) -> list[Move]:
         """From `SUCCESSOR_TURN`, while no member holds the council's holder rank, the
