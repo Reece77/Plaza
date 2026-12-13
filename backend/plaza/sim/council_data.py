@@ -1,9 +1,9 @@
 """The `council` section of balance.yaml (PL-M6; ADR PL-0007; ADR PL-0011 questions 12-13;
 PT ADR PT-0007; TST ADR-0008).
 
-Every number is a balance-tuned fiction and a placeholder until PL-M10. Rates are basis
-points; confidence is 0-100; utilities are in the units of sim-core's ballot (a member votes
-yes when utility plus noise is above zero).
+Every number is a balance-tuned fiction, calibrated at PL-M10 (balance.yaml gives each tuned key's
+value before). Rates are basis points; confidence is 0-100; utilities are in the units of sim-core's
+ballot (a member votes yes when utility plus noise is above zero).
 """
 
 from __future__ import annotations

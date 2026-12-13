@@ -1,9 +1,9 @@
 """The `heat` section of balance.yaml (PL-M5a; ADR PL-0005; spec 13.1 and 14; TST ADR-0008).
 
-Heat is held in basis points 0-10,000 and shown only as bands. Every number is a
-balance-tuned fiction and a placeholder until PL-M10. A source's `*_bp` value is the heat it
-adds a month at the reference the comment names; points are basis points of the 0-10,000
-scale unless a comment says otherwise.
+Heat is held in basis points 0-10,000 and shown only as bands. Every number is a balance-tuned
+fiction, calibrated at PL-M10 (balance.yaml gives each tuned key's value before). A source's `*_bp`
+value is the heat it adds a month at the reference the comment names; points are basis points of the
+0-10,000 scale unless a comment says otherwise.
 """
 
 from __future__ import annotations

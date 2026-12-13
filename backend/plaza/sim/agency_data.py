@@ -1,10 +1,10 @@
 """The `agency` section of balance.yaml (PL-M5b; ADR PL-0006; spec 13.2-13.4; TST ADR-0008).
 
-The agency's budget, pressure and research; the December target table; the cases' stages,
-odds and outcomes; seizure odds for named shipments; informants and suspicions; the leader's
-custody; heat's feeds into people; and the difficulty multipliers (PL-0011 question 6).
-Every number is a balance-tuned fiction and a placeholder until PL-M10 (A). Basis points are
-of 10,000 unless a comment says otherwise.
+The agency's budget, pressure and research; the December target table; the cases' stages, odds and
+outcomes; seizure odds for named shipments; informants and suspicions; the leader's custody; heat's
+feeds into people; and the difficulty multipliers (PL-0011 question 6). Every number is a
+balance-tuned fiction, calibrated at PL-M10 (balance.yaml gives each tuned key's value before) (A).
+Basis points are of 10,000 unless a comment says otherwise.
 """
 
 from __future__ import annotations

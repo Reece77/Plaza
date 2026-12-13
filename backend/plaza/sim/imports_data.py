@@ -1,8 +1,8 @@
 """The imports' balance terms (PL-M7c sub-tasks 2 and 4-5; brief questions 5-7).
 
 An imported product is bought from generated, off-map producers and delivered along an import
-lane to a port or crossing. Every number is a balance-tuned fiction (ADR PL-0008) and A until
-PL-M10 calibrates it.
+lane to a port or crossing. Every number is a balance-tuned fiction (ADR PL-0008) and A,
+calibrated at PL-M10 (balance.yaml gives each tuned key's value before).
 """
 
 from __future__ import annotations

@@ -3,8 +3,8 @@ desertion (spec 5.3-5.6; PL-M1b brief, sub-task 2).
 
 Each satisfies the `simcore.hiring` protocol its section feeds (`RecruitingTerms`,
 `ChannelTerms`, `MoraleSettings`, `ResignTerms`), checked statically by `_protocols_hold`.
-Money is integer cents; rates and indexes are basis points. Every number is a placeholder
-until PL-M10.
+Money is integer cents; rates and indexes are basis points. Every number is unchanged at
+PL-M10: no v1 target reads it.
 """
 
 from __future__ import annotations

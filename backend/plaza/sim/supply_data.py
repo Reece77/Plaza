@@ -8,8 +8,8 @@ lists name them), `reagent_categories.yaml` (generic categories only), `process_
 precursors; a precursor names other precursors only as `substitutes`. No node says how
 anything is made, and no figure ties a supply to an output (ADR PL-0008 section 2).
 
-Every number is a balance-tuned fiction in abstract lots and supply units, and a placeholder
-until PL-M10. Money is integer cents; rates are basis points.
+Every number is a balance-tuned fiction in abstract lots and supply units, calibrated at PL-M10
+(balance.yaml gives each tuned key's value before). Money is integer cents; rates are basis points.
 """
 
 from __future__ import annotations

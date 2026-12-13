@@ -1,7 +1,7 @@
 # Front types (spec 10.2; ADR PL-0003; PL-M4). A front is a lawful business in the clean book.
 # A type is a category with abstract stats; nothing here says how value moves through a front
-# (ADR PL-0008 section 2). Every number is a balance-tuned fiction and a placeholder until
-# PL-M10, so every one is [A]:
+# (ADR PL-0008 section 2). Every number is a balance-tuned fiction,
+# calibrated at PL-M10 (none tuned there), so every one is [A]:
 #   price_cents         the price of buying one (clean book, C1100_fronts)
 #   revenue_cents       a month's lawful revenue at standard (C4000_front_revenue)
 #   cost_bp             its lawful costs, share of revenue (C5000_front_costs)

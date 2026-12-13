@@ -1,9 +1,9 @@
 """Conflict's data (PL-M7b; ADR PL-0010; brief questions 12-16): the `conflict` section of
 balance.yaml. Wars between organisations over contested plazas, fought at an intensity each side
-chooses, resolved monthly from strength, intelligence and money; truces, exhaustion, collapse
-and the agency's pressure end them; alliances commit a share of strength. Every number is a
-balance-tuned fiction and a placeholder until PL-M10 [A]. Rates are basis points; money is
-integer cents; strength is a plain number of weighted members.
+chooses, resolved monthly from strength, intelligence and money; truces, exhaustion, collapse and
+the agency's pressure end them; alliances commit a share of strength. Every number is a
+balance-tuned fiction, calibrated at PL-M10 (balance.yaml gives each tuned key's value before) [A].
+Rates are basis points; money is integer cents; strength is a plain number of weighted members.
 """
 
 from __future__ import annotations

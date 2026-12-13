@@ -1,7 +1,8 @@
 """Schemas for the `territory` section of balance.yaml (PL-M3a; ADR PL-0004; TST ADR-0008).
 
-Every number is a balance-tuned fiction (ADR PL-0008 section 2) and a placeholder until PL-M10.
-Control and loyalty are integer basis points (0-10,000, shown as 0-100); money is integer cents.
+Every number is a balance-tuned fiction (ADR PL-0008 section 2), calibrated at PL-M10 (balance.yaml
+gives each tuned key's value before). Control and loyalty are integer basis points (0-10,000, shown
+as 0-100); money is integer cents.
 """
 
 from __future__ import annotations
