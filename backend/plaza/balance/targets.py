@@ -866,6 +866,21 @@ TARGETS: Final[tuple[Target, ...]] = (
 )
 
 
+# PL-M10 sub-task 18: the rows met at PL-M10's merge. The nightly `calibration` job runs the
+# runner with `--guard`, which fails when one of these misses; known misses stay readings.
+GUARDED: Final[frozenset[str]] = frozenset()
+
+
+def guard_failures(verdicts: dict[str, dict[str, object]]) -> list[str]:
+    """Each guarded row whose verdict is not `met`, as a line for the job's log."""
+    out = []
+    for tid in sorted(GUARDED):
+        row = verdicts.get(tid, {"reading": "not in the run", "verdict": "not read"})
+        if row.get("verdict") != "met":
+            out.append(f"{tid}: {row.get('reading')} ({row.get('verdict')}; met at PL-M10's merge)")
+    return out
+
+
 def strategy_table(rows: list[GameReading]) -> tuple[str, list[str], dict[str, object]]:
     """One strategy's table: a row a seed, and a summary."""
     head = (

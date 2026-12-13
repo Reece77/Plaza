@@ -228,3 +228,22 @@ def test_each_frozen_player_plays_its_original_s_game(
     assert new.balances == old.balances
     if port == "FrozenWarlord":
         assert (new.war_id, new.proposals) == (old.war_id, old.proposals)
+
+
+def test_the_nightly_guard_names_each_guarded_row_that_misses(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """PL-M10 sub-task 18: `--guard` fails on a guarded row that misses, not on a known miss."""
+    from plaza.balance import targets
+
+    ids = {t.id for t in targets.TARGETS}
+    assert ids >= targets.GUARDED
+    monkeypatch.setattr(targets, "GUARDED", frozenset({"T-M10-1", "T-M10-2"}))
+    verdicts: dict[str, dict[str, object]] = {
+        "T-M10-1": {"reading": "40/40", "verdict": "met"},
+        "T-M10-2": {"reading": "30/40", "verdict": "miss"},
+        "T-M8-1": {"reading": "1 breach", "verdict": "miss"},  # not guarded: a reading
+    }
+    assert targets.guard_failures(verdicts) == ["T-M10-2: 30/40 (miss; met at PL-M10's merge)"]
+    del verdicts["T-M10-2"]  # a guarded row the run did not read fails too
+    assert len(targets.guard_failures(verdicts)) == 1

@@ -1,6 +1,7 @@
 """PL-M9c: the calibration runner (brief sub-tasks 10-12).
 
     uv run python -m plaza.balance.calibrate [--seeds 1-40] [--years 11] [--jobs N] [--out DIR]
+        [--guard]
 
 Plays every run in `targets.RUNS` (each strategy, events off and on, and each instrument
 player its targets need, on the switches its row names) over the seeds, in parallel
@@ -10,7 +11,8 @@ verdict, then a table per strategy) and `calibration.json` (the same by target i
 Both carry the commit, the seeds and the years; only the `timing` line varies by machine.
 
 Exits 0 when every game ran, whatever the verdicts (a miss is a reading, brief question 9);
-exits 1 when a game raised.
+exits 1 when a game raised. With `--guard` (the nightly job, PL-M10 sub-task 18) it also exits 1
+when a row in `targets.GUARDED`, met at PL-M10's merge, misses.
 """
 
 from __future__ import annotations
@@ -27,7 +29,14 @@ from dataclasses import asdict
 from pathlib import Path
 
 from plaza.balance.readings import GameReading, play
-from plaza.balance.targets import RUNS, STRATEGY_RUNS, TARGETS, Run, strategy_table
+from plaza.balance.targets import (
+    RUNS,
+    STRATEGY_RUNS,
+    TARGETS,
+    Run,
+    guard_failures,
+    strategy_table,
+)
 
 
 def _seeds(text: str) -> tuple[int, ...]:
@@ -138,6 +147,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--years", type=int, default=11)  # PL-M10: to December 2016 (spec §18)
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
     ap.add_argument("--out", default="calibration")
+    # PL-M10 sub-task 18: fail when a row met at PL-M10's merge misses (the nightly job)
+    ap.add_argument("--guard", action="store_true")
     args = ap.parse_args(argv)
     seeds, years = _seeds(args.seeds), args.years
     start = time.perf_counter()
@@ -154,7 +165,10 @@ def main(argv: list[str] | None = None) -> int:
     sys.stdout.write(timing + "\n")
     for e in errors:
         sys.stderr.write(e + "\n")
-    return 1 if errors else 0
+    failed = guard_failures(js["targets"]) if args.guard else []  # type: ignore[arg-type]
+    for line in failed:
+        sys.stderr.write(f"guard: {line}\n")
+    return 1 if errors or failed else 0
 
 
 __all__ = ["Run", "main", "render", "run_all"]

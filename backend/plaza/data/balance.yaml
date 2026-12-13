@@ -763,7 +763,7 @@ events: # the event director, its caps and the text kinds (PL-M8; spec 16; TST f
   body_words: 140 # words in an event body
   summary_words: 50 # words in a storyline summary
   recent_summaries: 8 # past event summaries passed to the LLM
-  cash_revenue_months: 3 # months of dirty income in the cash cap base
+  cash_revenue_months: 12 # months of dirty income in the cash cap base (3 before PL-M10: a growing organisation's major cash effect was about 5% of a month's revenue against the cautious player's 29%; 12 gives it about 18%, and the cautious player's base, its cash, is unchanged)
   cash_gain_share: 0.5 # money gains reach at most this share of the cost cap
   effect_size_bounds: [0.34, 0.67] # share of the cap: up to the first "a little", above the second "considerably"
   trigger: # when each trigger holds and how strong it is; strengths are clamped to 0..1
