@@ -99,16 +99,27 @@ class Strategy(Growth):
         person = self.state.sub(Members).person(pid)
         return 0.0 if person is None else self.data.balance.supply.role_weight.of(person.role)
 
-    def _spare(self, weight: Callable[[int], float]) -> list[int]:
-        """Members directly under the leader, heaviest by `weight` first, less as many as the
-        root's own site needs (they work it), the lightest kept."""
+    def _kept(self) -> list[int]:
+        """The oldest members directly under the leader, as many as the root's own site needs:
+        they work it."""
         from plaza.sim.supply_state import ROOT_CREW
 
-        free = self.root_free()
-        root = sorted(free, key=lambda pid: (-weight(pid), free.index(pid)))
         home = self.state.sub(Supply).site_of_unit(ROOT_CREW)
         keep = 0 if home is None else math.ceil(tier_of(self.data, home.tier).crew_needed)
-        return root[: max(0, len(root) - keep)]
+        return self.root_free()[:keep]
+
+    def _spare(self, weight: Callable[[int], float]) -> list[int]:
+        """The other members directly under the leader, heaviest by `weight` first."""
+        kept = set(self._kept())
+        free = [pid for pid in self.root_free() if pid not in kept]
+        return sorted(free, key=lambda pid: (-weight(pid), free.index(pid)))
+
+    def _produce(self, pids: list[int]) -> None:
+        """The members work as producers (the Member screen's role)."""
+        for pid in pids:
+            person = self.state.sub(Members).person(pid)
+            if person is not None and person.role != self.PRODUCER:
+                self.attempt(ChangeRole(pid, self.PRODUCER))
 
     def _route_weight(self, pid: int) -> float:
         person = self.state.sub(Members).person(pid)
@@ -145,8 +156,8 @@ class Strategy(Growth):
         producers first and then the oldest, to the crew its tier needs, and its members work
         as producers (PL-M10: a sensible player crews a lab to its need, TST rule 2; PL-M9c
         kept two couriers). Members directly under the leader work the root's site, so as many
-        as that site's need stay there, the lightest. The Sites screen shows each crew's
-        members and factor."""
+        as that site's need stay there, the oldest, and work as producers too. The Sites
+        screen shows each crew's members and factor."""
         from simcore.org.models import OrgState
 
         from plaza.sim.supply_state import ROOT_CREW
@@ -171,11 +182,8 @@ class Strategy(Growth):
                 pid = root.pop(0)
                 if self.attempt(MoveMember(pid, unit)):
                     crew.append(pid)
-            for pid in crew:  # a site's crew works as producers (the Member screen's role)
-                members = self.state.sub(Members)
-                person = members.person(pid)
-                if person is not None and person.role != self.PRODUCER:
-                    self.attempt(ChangeRole(pid, self.PRODUCER))
+            self._produce(crew)
+        self._produce(self._kept())  # and so do the members working the root's own site
 
     def cash_home(self) -> None:
         """Cash runs on every open route (PL-M10: a sensible player brings its sales home on
@@ -454,9 +462,12 @@ class Aggressive(Strategy, Labs):
     HIRES_A_MONTH: ClassVar[int] = 4  # tunable-exempt: offers it makes in a month at most
 
     def hires(self) -> list[Move]:
-        """`Growth`'s hires, at most `HIRES_A_MONTH` offers a month (PL-M10: with several
-        searches open a sensible player still hires in batches its sales can carry, TST rule
-        2)."""
+        """`Growth`'s hires, at most `HIRES_A_MONTH` offers a month and none while a lab is due
+        and not yet open, as PL-M7c's imports player holds (PL-M10: with several searches open
+        a sensible player still hires in batches its sales can carry, and saves for the lab it
+        plans, TST rule 2)."""
+        if self.lab_moves():
+            return []
         return super().hires()[: self.HIRES_A_MONTH]
     SEARCH_ROLES: ClassVar[tuple[str, ...]] = ("producer", "courier")  # tunable-exempt
 
