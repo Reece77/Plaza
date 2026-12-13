@@ -77,3 +77,45 @@ PL-M5b's three targets on seeds 1-40, 10 years, events off where the commit has 
 - **PL-M7c** (7/10 to 6/10) and **PL-M7d** (6/10 to 5/10) took the investigation target below its band.
 - **PL-M7d** took the passive target out of its band (9/10 to 4/10): after it, rivals' wars take no plaza from the passive player by year 6 on 6 of seeds 1-10. PL-M7d changed rivals' sales (cuts and reputation); this run does not isolate which rule moved it.
 - The frozen players on this branch read each target exactly as `main` does (T-M5b-1 19/40, T-M5b-2 14/40, T-M7b-1 12/40).
+
+## Moved at PL-M9b: sim-core v1.0.0 and exact draws
+
+PL-M9b (brief `docs/tasks/PL-M9b-core-1-0.md`, sub-task 9) moved Plaza from sim-core v0.5.0 to v1.0.0 and turned on platform-exact draws (`RngFactory(..., exact=True)`, SC-0020). The calibration runner ran with `--jobs 4` on both sides, on the same machine:
+
+- **before:** `main` at `a16f718`, v0.5.0, numpy's own generator;
+- **after:** the PL-M9b branch at `1ba1f31`, v1.0.0, exact draws.
+
+Each run covered seeds 1-40, 10 years, events off and on: 1030 games. Full output: `docs/reports/PL-M9b-calibration.md`.
+
+**Nothing moved.** No target's reading or verdict changed, no strategy table changed, and none of the 1030 games' readings changed. Apart from the commit line and the timing line, the two `calibration.md` files are byte-identical, and so are the two `calibration.json` files. The "Now" column above therefore stands for v1.0.0 with exact draws, unchanged. The only cost is time: the run took 800 s before and 845 s after (+6%).
+
+Why: exact draws differ from numpy's only where the platform's C library misrounds, at rare tail draws of a normal. On Linux no draw in these games reached one; the 12 games PL-M9b checked draw by draw made 298,598 normals, with 0 differences (brief, Decisions made 4).
+
+| Id | Verdict before | Verdict after | Reading (before and after) | Before against after | Seeds moved |
+| --- | --- | --- | --- | --- | --- |
+| T-M3c-1 | met | met | 1.03 a month over 1364 months (events-on 1.03, rivals-on 0.54) | identical | none |
+| T-M3c-2 | met | met | 3.19 a month over 831 months (events-on 3.17, rivals-on 2.01) | identical | none |
+| T-M3c-3 | met | met | 0.00 named a month at stage 1 | identical | none |
+| T-M3c-4 | not read | not read | replaced (Reece, 2026-12-05, PL-M3c decision 6): it falls for now | identical | none |
+| T-M5a-1 | miss | miss | 2/10 (seeds 1-10); 11/40 (all) | identical | none |
+| T-M5a-2 | miss | miss | 15/40 stay under 20 every December (peak 30) | identical | none |
+| T-M5a-3 | not read | not read | a worked figure from the decay curve (PL-M5a decision 7), no player | identical | none |
+| T-M5b-1 | miss | miss | 5/10 (seeds 1-10); 19/40 (all) | identical | none |
+| T-M5b-2 | miss | miss | 4/10 (seeds 1-10); 14/40 (all) | identical | none |
+| T-M5b-3 | met | met | 10/10 (seeds 1-10); 40/40 (all) | identical | none |
+| T-M7b-1 | miss | miss | 4/10 (seeds 1-10); 12/40 (all) | identical | none |
+| T-M7b-2 | met | met | 9/10 (seeds 1-10); 34/40 (all); war months median 2, longest 10 | identical | none |
+| T-M7b-3 | not read | not read | a nightly guard (tests/integration/test_campaign_nightly.py); seed 6 xfail | identical | none |
+| T-M7c-1 | met | met | 10/10 (seeds 1-10); 36/40 (all) | identical | none |
+| T-M7c-2 | not read | not read | replaced by T-M7c-3 (Reece, 2026-12-09, PL-M7c decision 10) | identical | none |
+| T-M7c-3 | met | met | seeds 1-10: rises on 8 of 10 scored (2 misses); all: 27 of 37 | identical | none |
+| T-M7d-1 | met | met | 35/40 | identical | none |
+| T-M7d-2 | not read | not read | replaced by T-M7d-1's total (Reece, 2026-12-10, PL-M7d decision 13) | identical | none |
+| T-M8-1 | met | met | 0 breaches over 360 games | identical | none |
+| T-M8-2 | reading | reading | idle 5.5/yr, 4 critical; agency_aggressive 8.9/yr, 22 critical; warlord_7b 9.0/yr, 22 c... | identical | none |
+| T-M9c-1 | met | met | cautious: running loss [4, 21, 22, 23, 28, 29, 35]; aggressive: growth [23, 29], runnin... | identical | none |
+| T-M9c-2 | reading | reading | logistics: growth [9, 29, 34], running loss [8, 9, 17, 19, 21, 22, 23, 26, 29, 34, 35],... | identical | none |
+| T-S18-1 | met | met | 39/40 survive to December 2015 | identical | none |
+| T-S18-2 | met | met | median members 45 against 21; median revenue $311,545 against $34,308; captured or depo... | identical | none |
+| T-S18-3 | miss | miss | aggressive raised by December 2008 on 11/40 | identical | none |
+| T-G-1 | not read | not read | a timing guard: year 30 mean 129 ms, max 172 ms before; 131 ms, 170 ms after (`make check-timing`) | identical verdict | none |
