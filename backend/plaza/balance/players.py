@@ -157,23 +157,40 @@ class Planned(Game):
             k.product for k in supply.stock if k.lots > self.STOCK_MONTHS * sold.get(k.product, 0)
         }
 
+    STRANDED_MONTHS: ClassVar[int] = 2  # tunable-exempt: months of cash runs held away at most
+
+    def stranded(self) -> bool:
+        """Cash away from home over `STRANDED_MONTHS` of what its cash runs carried home last
+        month at most (the Shipments screen's cash away and each route's cash capacity)."""
+        from simcore.kernel.ledger import account_balance
+
+        from plaza.sim.logistics import CASH_AWAY
+
+        routes = self.state.sub(LogisticsState).routes
+        carried = sum(r.last_cash_capacity_cents for r in routes if r.cash)
+        away = account_balance(self.balances, PLAYER_ORG_ID, CASH_AWAY)
+        return away > self.STRANDED_MONTHS * carried
+
     def production(self, budget: Budget) -> None:
         """Run each site at the plan its product earns: a product whose margin before running
         costs averaged below zero over the last `MARGIN_MONTHS` months it sold has its sites'
         plan lowered a step; one that averaged above zero has it raised a step. PL-M10: a
         product piling up unsold (`piling_up`) has its plan lowered a step whatever its margin,
-        as a sensible player would (TST rule 2)."""
+        as a sensible player would (TST rule 2), and while its cash is stranded away from home
+        (`stranded`) every site's plan is lowered a step: it makes no more than it can bring
+        home."""
         del budget
         history = self.margin_history
         for product, margin in self.margins().items():
             history[product] = [*history.get(product, [])[-(self.MARGIN_MONTHS - 1) :], margin]
         piling = self.piling_up()
+        stranded = self.stranded()
         for site in sorted(self.state.sub(Supply).sites, key=lambda x: x.id):
             seen = history.get(site.product, [])
             if len(seen) < self.MARGIN_MONTHS:
                 continue
             mean = sum(seen) // len(seen)
-            if mean < 0 or site.product in piling:
+            if mean < 0 or stranded or site.product in piling:
                 plan = max(self.PLAN_STEP, site.plan_pct - self.PLAN_STEP)
             elif mean > 0:
                 plan = min(100, site.plan_pct + self.PLAN_STEP)

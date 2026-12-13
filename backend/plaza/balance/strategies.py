@@ -43,7 +43,7 @@ from plaza.balance.players import (
     set_tax,
     war_crew,
 )
-from plaza.sim.actions import ChangeRole, Promote
+from plaza.sim.actions import ChangeRole, OpenSearch, Promote
 from plaza.sim.books import cash
 from plaza.sim.books_actions import BuyFront, PayLeader, SetLaundering
 from plaza.sim.books_state import Books
@@ -54,7 +54,8 @@ from plaza.sim.conflict_state import Conflict, War
 from plaza.sim.council import rank_at_least
 from plaza.sim.fronts import dirty_for_clean, plausible_cents
 from plaza.sim.heat_views import organisation_view
-from plaza.sim.logistics_actions import SetRouteCash
+from plaza.sim.logistics import route_def
+from plaza.sim.logistics_actions import AssignRouteCrew, SetRouteCash
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.org_actions import CreateUnit, MoveMember
@@ -98,6 +99,46 @@ class Strategy(Growth):
         person = self.state.sub(Members).person(pid)
         return 0.0 if person is None else self.data.balance.supply.role_weight.of(person.role)
 
+    def _spare(self, weight: Callable[[int], float]) -> list[int]:
+        """Members directly under the leader, heaviest by `weight` first, less as many as the
+        root's own site needs (they work it), the lightest kept."""
+        from plaza.sim.supply_state import ROOT_CREW
+
+        free = self.root_free()
+        root = sorted(free, key=lambda pid: (-weight(pid), free.index(pid)))
+        home = self.state.sub(Supply).site_of_unit(ROOT_CREW)
+        keep = 0 if home is None else math.ceil(tier_of(self.data, home.tier).crew_needed)
+        return root[: max(0, len(root) - keep)]
+
+    def _route_weight(self, pid: int) -> float:
+        person = self.state.sub(Members).person(pid)
+        return 0.0 if person is None else self.data.balance.logistics.role_weight.of(person.role)
+
+    def crew_routes(self) -> None:
+        """Each open route gets a crew of members directly under the leader, couriers first,
+        once they can fill its need, and each crew is topped up to it (PL-M10: a sensible
+        player crews the routes that carry its cargo and cash home, TST rule 2; PL-M9c ran
+        them uncrewed at half capacity). The Routes screen shows each crew and its factor."""
+        from simcore.org.models import OrgState
+
+        need_of = self.data.balance.logistics.crew_needed
+        spare = self._spare(self._route_weight)
+        for route in sorted(self.state.sub(Logistics).routes, key=lambda r: r.route_id):
+            need = need_of[route_def(self.data, route.route_id).method]
+            unit = route.crew_unit_id
+            if unit is None:
+                if len(spare) < need or not self.attempt(CreateUnit("crew", "Route")):
+                    continue
+                unit = max(u.id for u in active_units(self.state))
+                if not self.attempt(AssignRouteCrew(route.route_id, unit)):
+                    continue
+            crew = [m.person_id for m in self.state.sub(OrgState).members if m.unit_id == unit]
+            weight = sum(self._route_weight(pid) for pid in crew)
+            while spare and weight < need:
+                pid = spare.pop(0)
+                if self.attempt(MoveMember(pid, unit)):
+                    weight += self._route_weight(pid)
+
     def staff_sites(self) -> None:
         """Keep each site crewed: an uncrewed site takes the root crew if no site has it, else
         a new crew of members directly under the leader; each crew is then topped up from them,
@@ -110,11 +151,7 @@ class Strategy(Growth):
 
         from plaza.sim.supply_state import ROOT_CREW
 
-        free = self.root_free()
-        root = sorted(free, key=lambda pid: (-self._weight(pid), free.index(pid)))
-        home = self.state.sub(Supply).site_of_unit(ROOT_CREW)  # the root's own site keeps
-        keep = 0 if home is None else math.ceil(tier_of(self.data, home.tier).crew_needed)
-        root = root[: max(0, len(root) - keep)]  # its need in members, the lightest
+        root = self._spare(self._weight)
         for site in sorted(self.state.sub(Supply).sites, key=lambda x: x.id):
             supply = self.state.sub(Supply)
             unit = site.crew_unit_id
@@ -151,6 +188,7 @@ class Strategy(Growth):
     def moves(self) -> None:
         super().moves()
         self.staff_sites()
+        self.crew_routes()
         self.cash_home()
 
     def successor_moves(self) -> list[Move]:
@@ -395,10 +433,32 @@ class Aggressive(Strategy, Labs):
 
     policy = AGGRESSIVE
 
+    SEARCHES: ClassVar[int] = 3  # tunable-exempt: vouched searches it keeps open at once
+    SEARCH_ROLES: ClassVar[tuple[str, ...]] = ("producer", "courier")  # tunable-exempt
+
     def prepare(self) -> None:
         if self.state.turn % MONTHS_PER_YEAR == 0:
             set_tax(self, "heavy")
         super().prepare()
+        self.more_searches()
+
+    def more_searches(self) -> None:
+        """Up to `SEARCHES` vouched searches open while it is under its headcount, each
+        sponsored by a different member, producers before couriers (PL-M10: a sensible
+        aggressive player recruits through more than one member, TST rule 2; PL-M9c's kept the
+        one search every strategy keeps). The Recruitment screen shows the open searches."""
+        rec = self.state.sub(Recruitment)
+        members = self.state.sub(Members).active_ids(PLAYER_ORG_ID)
+        if len(members) >= self.target:
+            return
+        open_ = [s for s in rec.searches if s.status == "open"]
+        sponsors = {s.actor_id for s in open_}
+        free = [pid for pid in sorted(members) if pid not in sponsors]
+        for n in range(len(open_), self.SEARCHES):
+            if not free:
+                return
+            role = self.SEARCH_ROLES[n % len(self.SEARCH_ROLES)]
+            self.attempt(OpenSearch(free.pop(0), self._home_zone(), role, "vouched"))
 
     def wants(self) -> list[Move]:
         return [*self.successor_moves(), *super().wants()]
