@@ -151,5 +151,5 @@ Reece approved the brief on 2026-12-12 with all six defaults.
     - **0 of 1,030 games moved.** The `calibration.json` files are equal apart from `commit` and `timing`, and the `calibration.md` files differ only in those two lines. No target's reading or verdict, no strategy table and no game changed.
     - Question 4's stop did not arise: no target changed status.
     - `docs/reports/PL-M9b-calibration.md` is the branch's output. `docs/balance-targets.md` gains "Moved at PL-M9b", one row per target id, before and after. Its "Now" column needed no change.
-    - The nightly `calibration` job was also dispatched on the branch, as a CI copy of the same run.
+    - The nightly `calibration` job, dispatched on `1ba1f31` (run 49039744096), passed in 35 min against its 45-minute limit. Its artifact equals the local branch run, apart from the timing line (CI: 2,097 s on four jobs). The `nightly` job in the same run passed too: the 360-month campaign and its turn time.
 11. **The roadmap is not edited.** `docs/roadmap.md` is a hashed design-pack copy (`test_design_pack.py`; CLAUDE.md §5: never edit a copied file). PL-M9b is therefore listed in `docs/tasks/README.md` only. Adding it to the roadmap's Claude doc, and copying the doc again, is a follow-up for Reece.
