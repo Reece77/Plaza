@@ -234,3 +234,32 @@ Read `docs/reports/PL-M10-calibration.md`: the targets table's verdicts, then th
     - **Cash effects (PL-M8 follow-up).** `events.cash_revenue_months` 3 → 12. A growing organisation's major cash effect rises from about 5% to about 18% of a month's revenue. The cautious player's base is its cash and does not change. The `caps.cash` shares are unchanged.
     - **Reading.** T-M8-1 0 breaches; T-M10-7 37-40 in band for each strategy; T-M10-8 40/40 for each (at most 4 critical in a game, which settles PL-M8b follow-up 3); every earlier row as at phase 3. T-M7c-3 reads 26 of 40, two seeds short (item 12).
     - **`main` merged** after the reading: PL-M9d (presentation) and research dossier v2. Neither touches `plaza/sim`, the balance data or the runner, so the reading stands. The final reading (sub-task 17) is taken on the merge candidate.
+15. **Handed-over follow-ups (sub-task 13).**
+
+    | From | Follow-up | Disposition |
+    | --- | --- | --- |
+    | PL-M5b (d)-(g); PL-M5a (e), (f) | no-action producer captured; site-or-leader at threshold; insolvent reference; the agency's and heat's placeholders | settled in phase 1: T-M5a-1/2 and T-M5b-1/2/3 met on seeds 1-40, seed 6's xfail removed, informants read (item 6). The reference's insolvency is T-M9c-1, met |
+    | PL-M7b decisions 21, 25, 28; PL-M7c decisions 3, 4, 5, 12 | richer warlord; site-or-leader miss; nightly seed 6; drift; shared case capacity; insolvent imports player | phases 1-3: T-M7b-1/2, T-M10-5, T-M5b-2 met; `rival_size_ref_members` separates rivals' size from the player's (item 13); seizure rates read in phase 2 |
+    | PL-M3c (Reece, 2026-12-05) | the threshold rises with stage | retired (item 8); follow-up for PL-M10b below |
+    | PL-M8 decision 13, `caps.cash`; PL-M8b readings and follow-up 3 | event bands; cash effects; crisis frequency | phase 4 (item 14): T-M10-7, T-M10-8 and T-M8-1 met; at most 4 criticals in a game |
+    | PL-M8b follow-up 1 | a rival war's report line | made in phase 2 (`rivals_ai.contest`) |
+    | PL-M5c findings; PL-M6 decision 13; PL-M7 decision 18 | holder confidence; council placeholders; confidence with rivals | read in phase 3 (`docs/reports/PL-M10-phase-3.md`); council keys unchanged; T-M10-6 carried to PL-M10b (below) |
+    | PL-M3b follow-up; PL-M7c decision 12; PL-M9a follow-up | production against headcount; seizure rates; imports at a crossing | read in phase 2 (`docs/reports/PL-M10-phase-2.md`) |
+    | PL-M1a, PL-M1b, PL-M2, PL-M3a placeholders | people, pay, hiring, morale, desertion, compartments, territory | unchanged, and their comments say "unchanged at PL-M10: no v1 target reads it", except `territory.start_tax_bp` (item 11) |
+    | PL-M8b follow-up 4 | PL-M7a's invariant against a claim-against-claim war | question 8's default: the invariant stands; the player's claim waits for the war, fixed in PL-M10c |
+    | PL-M4 (a), (b); PL-M5b question 8, (b), (c); PL-M8 question 9 | rule changes | re-owned to PL-M10c, v1 rule fixes (question 8) |
+    | PL-M7d follow-up | harm in more markets | PL-M14 |
+    | PL-M3b decision 2 | crews counted by skill | PL-M11 |
+    | PL-M6 follow-up (d) | holders in the load | not balance: unchanged |
+
+16. **Rows carried to the close (Reece's decision 5).** T-M10-4 reads 37-40 (met). T-M10-2 reads 37/40 (met). T-M7c-3 reads 26 of 40 scored against 70% (28): two seeds short, so **met within noise**. It is left out of `targets.GUARDED`: the nightly reports it without failing on it.
+
+## Follow-ups
+
+- **PL-M10b (playtest balance):**
+  - name each month's largest consignments by a count or percentile rule instead of a value threshold (T-M3c-4's retirement, item 8);
+  - read T-M10-6 with holders: no reference strategy appoints one, so the council is empty. With PL-M5c's appointment rule the aggressive strategy is deposed on 19 of 40 seeds by 2016 (item 13);
+  - T-M7c-3, met within noise at 26 of 40 (item 16);
+  - a new holder's confidence falls about 20 points in a year with no action (phase 3's reading).
+- **sim-core:** the director starts a crisis's storyline past `max_storylines`. Plaza's `make_room` handles this on the game's side; a core option to cap crisis storylines would let other games share the rule.
+- **PL-M10c:** the rule follow-ups of item 15.
