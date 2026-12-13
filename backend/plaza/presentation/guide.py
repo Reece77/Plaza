@@ -60,6 +60,14 @@ def _entry(prof: profile.Profile, token: str) -> dict[str, Any] | None:
     return entry if isinstance(entry, dict) else None
 
 
+def status(prof: profile.Profile, slug: str, token: str) -> tuple[bool, bool, bool]:
+    """(eligible, on, skipped for good) from the profile alone, as `view` reads them."""
+    entry = _entry(prof, token)
+    eligible = entry is not None and prof.eligible(slug, token) is not None
+    on = bool(entry and entry.get("on")) and eligible
+    return eligible, on, bool(entry and entry.get("skipped"))
+
+
 def view(
     rec: SaveRecord, pres: Presentation, prof: profile.Profile, searches_open: bool
 ) -> GuideView:

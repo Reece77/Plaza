@@ -162,13 +162,16 @@ def create_save(
     return game.state
 
 
-def open_save(save_dir: Path, slug: str) -> Path:
+def open_save(save_dir: Path, slug: str, keep: bool = True) -> Path:
+    """The save's path, migrated to the current schema and (unless `keep` is False, for a read
+    of a few rows: PL-M9d's guide on every screen) read into memory once."""
     path = save_path(save_dir, slug)
     if not path.is_file():
         raise SaveNotFoundError(f"no save named {slug!r}")
     backup.wait(path)
     MIGRATOR.ensure_current(path)
-    _keep_open(path)
+    if keep:
+        _keep_open(path)
     return path
 
 

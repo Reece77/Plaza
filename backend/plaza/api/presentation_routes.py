@@ -26,7 +26,7 @@ from plaza.presentation import guide as guide_mod
 from plaza.presentation import history, profile, starts
 from plaza.presentation.data import check_presentation, presentation
 from plaza.presentation.errors import JobNotFoundError, NotGameOverError, UnknownStartError
-from plaza.presentation.record import read_record
+from plaza.presentation.record import current_state, read_record
 from plaza.sim.errors import SaveExistsError
 from plaza.sim.recruitment import Recruitment
 from plaza.sim.rivals import MEMBERS_BANDS
@@ -737,11 +737,16 @@ def achievements_out(p: profile.Profile) -> AchievementsOut:
 
 
 def _guide(slug: str) -> GuideOut:
-    path = saves.open_save(_folder(), slug)
-    rec = read_record(path, slug)
-    state, _ = saves.read_state(path)
+    path = saves.open_save(_folder(), slug, keep=False)
+    prof = profile.load(_folder())
+    eligible, on, skipped = guide_mod.status(prof, slug, saves.save_start(path).token)
+    if not (eligible and on):  # no panel: answered from the profile alone, every screen asks
+        return GuideOut(eligible=eligible, on=on, skipped=skipped, current=None, steps=[])
+    saves.open_save(_folder(), slug)  # the panel shows: read the save in once, as other screens
+    state = current_state(path)
+    rec = read_record(path, slug, state)
     searches_open = any(s.status == "open" for s in state.sub(Recruitment).searches)
-    v = guide_mod.view(rec, presentation(), profile.load(_folder()), searches_open)
+    v = guide_mod.view(rec, presentation(), prof, searches_open)
     return GuideOut(
         eligible=v.eligible,
         on=v.on,

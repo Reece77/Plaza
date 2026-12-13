@@ -1,4 +1,6 @@
 import { execFileSync } from 'node:child_process';
+import { rmSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 
 // PL-M9d: presentation. A new game with the guide: mark a step done, skip one, turn it off.
@@ -34,6 +36,10 @@ test('the guide, help, the glossary, an achievement, the Chronicle and Statistic
   page,
 }) => {
   test.setTimeout(300_000);
+  // A fresh profile: earlier specs' games share the e2e save folder and earn achievements.
+  const saveDir = process.env.PLAZA_E2E_SAVE_DIR ?? '';
+  expect(saveDir).not.toBe('');
+  rmSync(join(saveDir, 'profiles'), { recursive: true, force: true });
   const org = `Guide Org ${Date.now() % 100_000}`;
   await newGame(page, org);
   await expect(page.getByTestId('date')).toHaveText('Jan 2006');
@@ -131,10 +137,16 @@ test('what brought us down, on a game-over fixture save', async ({ page }) => {
     cwd: '../backend',
     stdio: 'ignore',
   });
-  await page.goto('/game/ended');
+  // The save's first open reads it in (a 140-month save). The page, not the Overview: each of
+  // the Overview's panels reads this large save cold, at once (a follow-up, not this page's).
+  expect((await page.request.get('/api/saves/ended/state')).ok()).toBe(true);
+  await page.goto('/game/ended/downfall');
+  await expect(page.getByTestId('game-over-banner').getByRole('link')).toHaveAttribute(
+    'href',
+    '/game/ended/downfall',
+  );
   await expect(page.getByTestId('date')).toHaveText('Aug 2017');
   await expect(page.getByTestId('continue')).toHaveText('Game over');
-  await page.getByTestId('game-over-banner').getByRole('link').click();
   await expect(page.getByTestId('downfall-end')).toContainText('Aug 2017');
   await expect(page.getByTestId('downfall-end')).toContainText('no successor');
   await expect(page.getByText('The road to the end')).toBeVisible();

@@ -155,6 +155,7 @@ def test_guide_help_and_glossary(save_dir: Path, data: GameData) -> None:
     assert g["current"] == 2
     g = client.put(url, json={"off_for_good": True}).json()
     assert not g["on"] and g["skipped"]
+    assert g["steps"] == []  # no panel: answered from the profile, without reading the save
     g = client.put(url, json={"restart": True}).json()
     assert g["on"] and all(s["state"] in ("open", "later", "checked") for s in g["steps"])
 
@@ -173,7 +174,7 @@ def test_a_save_not_started_from_new_game_earns_nothing(save_dir: Path, data: Ga
         assert r.json()["achievements_earned"] == []
     assert client.get("/api/profile").json()["earned"] == 0
     g = client.get("/api/saves/practice/guide").json()
-    assert not g["eligible"] and not g["on"]
+    assert not g["eligible"] and not g["on"] and g["steps"] == []
     # The guide's switches do nothing for it.
     assert not client.put("/api/saves/practice/guide", json={"on": True}).json()["on"]
 

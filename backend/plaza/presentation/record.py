@@ -14,7 +14,6 @@ from typing import Any
 from simcore.events.models import EventsState, GameEvent, Storyline
 from simcore.kernel.calendar import MONTHS_PER_YEAR, format_turn
 from simcore.state import CoreState
-from simcore_db.turns import SaveBusyError
 from sqlalchemy import select
 
 from plaza.db import live, saves
@@ -86,11 +85,7 @@ def current_state(path: Path) -> CoreState:
     """The save's current state: what this process kept at its last commit (`plaza.db.live`,
     checked against the file's stamp), else a read of the save. A large save's cold read
     takes about a second, and the achievement check runs after every month."""
-    try:
-        with saves.LOCKS.exclusive(path):
-            kept = live.recall(path)
-    except SaveBusyError:
-        kept = None
+    kept = live.recall(path)  # without the save's lock: an action arriving now must not be busy
     return kept.state if kept is not None else saves.read_state(path)[0]
 
 
