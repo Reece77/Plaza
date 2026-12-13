@@ -396,6 +396,23 @@ class Launderer(Cautious):
     policy = LAUNDERER
     FRONT_TYPES = ("retail", "hospitality", "transport", "construction", "property")
 
+    FILL_MONTHS: ClassVar[int] = 12  # tunable-exempt: months of laundering its dirty cash fills
+
+    def front_moves(self) -> list[Move]:
+        """The next front only while its dirty cash at home is more than its fronts launder
+        in `FILL_MONTHS` at plausible (PL-M10: a sensible launderer buys laundering it can
+        fill, TST rule 2; PL-M9c's bought every type in every held plaza). The Books screen
+        shows the cash and each front's plausible amount."""
+        dirty, _clean = cash(self.balances, PLAYER_ORG_ID)
+        capacity = 0
+        for front in self.state.sub(Books).fronts:
+            ftype = self.data.front_types.by_key(front.type)
+            if ftype is not None:
+                capacity += plausible_cents(ftype, ftype.revenue_cents)
+        if dirty <= self.FILL_MONTHS * capacity:
+            return []
+        return super().front_moves()
+
     def moves(self) -> None:
         super().moves()
         if self.state.turn % MONTHS_PER_YEAR != MONTHS_PER_YEAR - 1:
@@ -434,6 +451,13 @@ class Aggressive(Strategy, Labs):
     policy = AGGRESSIVE
 
     SEARCHES: ClassVar[int] = 3  # tunable-exempt: vouched searches it keeps open at once
+    HIRES_A_MONTH: ClassVar[int] = 4  # tunable-exempt: offers it makes in a month at most
+
+    def hires(self) -> list[Move]:
+        """`Growth`'s hires, at most `HIRES_A_MONTH` offers a month (PL-M10: with several
+        searches open a sensible player still hires in batches its sales can carry, TST rule
+        2)."""
+        return super().hires()[: self.HIRES_A_MONTH]
     SEARCH_ROLES: ClassVar[tuple[str, ...]] = ("producer", "courier")  # tunable-exempt
 
     def prepare(self) -> None:

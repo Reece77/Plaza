@@ -35,7 +35,7 @@ families:
     era: "The era named for the precursors it accepts, squeezed by controls from 2005"  # [A] dossier 3
     available_from: [2006, 1]  # [A]
     accepts: [ephedrine, pseudoephedrine]  # [A]
-    cost_bp: 10000  # [A]
+    cost_bp: 7000  # [A] PL-M10: 10000 before, so a crewed lab clears its supply (phase 2)
     quality_ceiling_bp: 9000  # [A]
     heat: 3  # [A]
   - id: 4
@@ -45,7 +45,7 @@ families:
     era: "The era that followed the 2007-2008 Mexican controls, named for the precursor it accepts"  # [A] dossier 3: producers adapt late 2008-2009
     available_from: [2009, 1]  # [A] dossier 3: production rebounds in 2009
     accepts: [p2p]  # [A]
-    cost_bp: 8000  # [A]
+    cost_bp: 5600  # [A] PL-M10: 8000 before (the same 30% cut as the ephedrine era)
     quality_ceiling_bp: 7500  # [A]
     heat: 3  # [A]
   - id: 5
