@@ -387,9 +387,25 @@ def test_a_rivals_war_on_the_organisation_reaches_the_report(
     assert rivals_ai.contest(state, data, r.id) == (state, None)
 
 
+def _with_war_utility(data: GameData, war_bp: int, all_out_bp: int) -> GameData:
+    """The same data with the agency's war terms set (PL-M10 sets both to 0 in balance.yaml)."""
+    from simcore.data import DataSet
+
+    agency = data.balance.conflict.agency.model_copy(
+        update={"war_utility_bp": war_bp, "all_out_utility_bp": all_out_bp}
+    )
+    conflict = data.balance.conflict.model_copy(update={"agency": agency})
+    sections = dict(data._set._sections)
+    sections["balance"] = data.balance.model_copy(update={"conflict": conflict})
+    return GameData(DataSet(sections))  # type: ignore[arg-type]
+
+
 def test_the_agency_reads_wars(data: GameData) -> None:
+    # PL-M10 turns the war terms off in balance.yaml; the rule is read with them on.
+    data = _with_war_utility(data, 1200, 800)
     state, war = at_war(data)
     terms = data.balance.conflict.agency
+    assert terms.war_utility_bp > 0 and terms.all_out_utility_bp > 0
     calm = state.with_sub(state.sub(Conflict).put_war(replace(war, defender_intensity="pressure")))
     assert war_term_bp(calm, data, "organisation", PLAYER_ORG_ID) == terms.war_utility_bp
     assert war_term_bp(calm, data, "organisation", 999) == 0
@@ -399,6 +415,14 @@ def test_the_agency_reads_wars(data: GameData) -> None:
     )
     row = next(c for c in candidates(hot, data) if c.kind == "organisation")
     assert dict(row.terms)["war"] > 0
+
+
+def test_the_shipped_war_terms_add_nothing(data: GameData) -> None:
+    state, war = at_war(data)
+    terms = data.balance.conflict.agency
+    hot = act(state, data, SetWarIntensity(war.id, "all_out"))
+    expected = terms.war_utility_bp + terms.all_out_utility_bp
+    assert war_term_bp(hot, data, "rival", war.defender) == expected
 
 
 # --- views and Explain (sub-task 23) -----------------------------------------------------------
