@@ -115,6 +115,14 @@ def test_the_agency_section_loads(data: GameData) -> None:
     assert a.cases.min_odds_bp < a.cases.max_odds_bp
 
 
+def test_own_heat_outweighs_product_level(data: GameData) -> None:
+    """PL-M10 sub-task 3: the product-level term's whole range is worth less than one heat
+    band of the candidate's own heat, so the December choice tracks noise, not product mix."""
+    t = data.balance.agency.targets
+    band = data.balance.heat.bands[1] - data.balance.heat.bands[0]
+    assert t.priority_bp * BP < t.own_heat_bp * band
+
+
 @pytest.mark.parametrize(
     ("path", "value"),
     [

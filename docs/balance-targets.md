@@ -48,7 +48,7 @@ PL-M9c (brief `docs/tasks/PL-M9c-balance-groundwork.md`, sub-tasks 7-9). Every c
 | T-M10-6 | the council keeps a competent leader: cautious deposed by December 2016 on at most 4 of 40 | PL-M10 (question 6) | cautious strategy; 11 years; events on | - | PL-M10's baseline | new (PL-M10) |
 | T-M10-7 | events a year: a game's mean 4-9 for cautious and launderer, 7-14 for aggressive, warlord and importer, on 36 of 40 each | PL-M10 (question 6; T-M8-2's band) | the five strategies; 11 years; events on | - | PL-M10's baseline | new (PL-M10) |
 | T-M10-8 | critical events: at most 2 in any year and 5 in a game, on 38 of 40 for each strategy | PL-M10 (question 6; PL-M8b follow-up 3) | the five strategies; 11 years; events on | - | PL-M10's baseline | new (PL-M10) |
-| T-M10-9 | the December choice weights own heat over product level: over the rows at the open line, heat terms carry at least twice the product-level term's utility | PL-M10 (sub-task 3) | frozen aggressive and idle players; 11 years; off E | - | PL-M10's baseline | new (PL-M10) |
+| T-M10-9 | the December choice weights own heat over product level: over the rows at the open line, heat terms carry at least twice the product-level term's utility; and the frozen aggressive player making only methamphetamine or only cannabis gives T-M5b-1 within 4 seeds of each other | PL-M10 (sub-task 3) | frozen aggressive and idle players, and the aggressive one making one product (`CannabisOnly`, `MethOnly`); 11 years; off E | - | PL-M10's baseline | new (PL-M10) |
 | T-G-1 | turn-time budgets: year-30 months under 500 ms, 360-month mean under 250 ms | PL-M3a.1 | `make check-timing`, nightly | met | not read | guard |
 
 ## PL-M10's bands (Reece, 2026-12-12)

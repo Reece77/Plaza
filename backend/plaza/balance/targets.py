@@ -15,6 +15,7 @@ from itertools import pairwise
 from typing import Final
 
 from plaza.balance.frozen import (
+    CannabisOnly,
     FrozenAggressive,
     FrozenHeavyCut,
     FrozenIdle,
@@ -23,6 +24,7 @@ from plaza.balance.frozen import (
     FrozenNoCut,
     FrozenPassive,
     FrozenWarlord,
+    MethOnly,
 )
 from plaza.balance.game import Game
 from plaza.balance.players import AgencyAggressive, ImportsPlayer, LogisticsPlayer, Warlord7b
@@ -61,6 +63,7 @@ class Run:
         return tuple(s for s in self.seeds if s in seeds) or seeds[:1]
 
 
+MIX_SEEDS: Final = 4  # tunable-exempt: sub-task 3's product-mix band (brief, Reece 2026-12-12)
 FULL_YEARS: Final = 10  # tunable-exempt: the v1 horizon (brief question 7)
 TEN: Final = tuple(range(1, 11))  # tunable-exempt: the seeds a target names
 EV: Final = ("events",)
@@ -76,6 +79,9 @@ RUNS: Final[dict[str, Run]] = {
     "idle/events-on": Run(FrozenIdle),
     "agency_aggressive": Run(FrozenAggressive, EV),
     "agency_aggressive/events-on": Run(FrozenAggressive),
+    # PL-M10 sub-task 3: the same instrument making one product (T-M10-9's second reading)
+    "agency_aggressive/cannabis": Run(CannabisOnly, EV),
+    "agency_aggressive/methamphetamine": Run(MethOnly, EV),
     # PL-M7b
     "passive": Run(FrozenPassive, EV),
     "passive/events-on": Run(FrozenPassive),
@@ -588,7 +594,8 @@ def _criticals_band(rs: Readings) -> tuple[str, str]:
 
 def _weighting(rs: Readings) -> tuple[str, str]:
     """Sub-task 3: over the December rows at or above the open line, the heat terms carry at
-    least twice the product-level term's utility."""
+    least twice the product-level term's utility; and the aggressive instrument making only
+    methamphetamine or only cannabis gives T-M5b-1 within `MIX_SEEDS` seeds of each other."""
     heat = prio = 0
     for key in ("agency_aggressive", "idle"):
         for r in _of(rs, key):
@@ -597,9 +604,13 @@ def _weighting(rs: Readings) -> tuple[str, str]:
     if not heat and not prio:
         return "no rows over the line", "reading"
     ratio = heat / prio if prio else float("inf")
-    return f"heat {heat:,} against product level {prio:,} ({ratio:.2f}x; band 2x)", (
-        "met" if ratio >= 2 else "miss"
-    )
+    meth = sum(_inv5(r) for r in _of(rs, "agency_aggressive/methamphetamine"))
+    weed = sum(_inv5(r) for r in _of(rs, "agency_aggressive/cannabis"))
+    ok = ratio >= 2 and abs(meth - weed) <= MIX_SEEDS
+    return (
+        f"heat {heat:,} against product level {prio:,} ({ratio:.2f}x; band 2x); T-M5b-1 making"
+        f" only methamphetamine {meth}, only cannabis {weed} (band: within {MIX_SEEDS})"
+    ), ("met" if ok else "miss")
 
 
 def _not_read(why: str) -> Callable[[Readings], tuple[str, str]]:
@@ -806,8 +817,14 @@ TARGETS: Final[tuple[Target, ...]] = (
     Target(
         "T-M10-9",
         "the December choice weights own heat over product level: over rows at the open line,"
-        " heat terms carry at least twice the product-level term's utility",
-        ("agency_aggressive", "idle"),
+        " heat terms carry at least twice the product-level term's utility; making only"
+        " methamphetamine or only cannabis moves T-M5b-1 by at most 4 seeds",
+        (
+            "agency_aggressive",
+            "idle",
+            "agency_aggressive/methamphetamine",
+            "agency_aggressive/cannabis",
+        ),
         _weighting,
     ),
     Target(

@@ -94,6 +94,7 @@ class GameReading:
     # PL-M10's readings
     case_log: list[tuple[str, int, int]] = field(default_factory=list)  # (kind, year, stage)
     first_audit: int | None = None  # year a front was first audited
+    first_informant: int | None = None  # year a member first turned informant (hidden; scored)
     critical_turns: list[int] = field(default_factory=list)  # each shown critical event
     line_revenue: Counter[str] = field(default_factory=Counter)  # cents by product
     line_cost: Counter[str] = field(default_factory=Counter)  # supply, running, transit, buying
@@ -208,6 +209,8 @@ def play(
             r.first_case = year
         if r.first_investigation is None and any(c.case.stage_index >= 1 for c in mine):
             r.first_investigation = year
+        if r.first_informant is None and enf.informants:  # PL-M10 sub-task 4's reading
+            r.first_informant = year
         for item in game.log[-300:]:
             if item.turn != turn:
                 continue

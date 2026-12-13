@@ -482,10 +482,10 @@ heat: # heat at person, site and route level, the organisation a roll-up (PL-M5a
     flow_loss_bp: 20 # per 1% of the month's flow lots or cash lost
   plaza: # on the members working a plaza (Reece's decision 1, question 4)
     held_bp: { district: 20, corridor: 20, port: 40, crossing: 60 } # a month by plaza kind
-    claim_bp: 40 # a claim
+    claim_bp: 600 # a claim (40 before PL-M10: claiming is the organisation's own noise)
     contested_bp: 60 # a contested plaza, held or claimed
     heavy_tax_level: heavy # the territory tax level that counts as heavy
-    heavy_tax_bp: 60 # a held plaza at the heavy tax level
+    heavy_tax_bp: 1800 # a held plaza at the heavy tax level (60 before PL-M10: squeezing a plaza is the loudest noise, so pressure tracks it)
     low_loyalty_line_bp: 4000 # local loyalty below 40 adds heat
     low_loyalty_per_point_bp: 4 # per point of loyalty below the line
     holder_extra_bp: 30 # the plaza's holder carries this more
@@ -499,15 +499,15 @@ heat: # heat at person, site and route level, the organisation a roll-up (PL-M5a
     gain_background: enforcer # the background whose leader draws more heat (spec 2.1)
     enforcer_gain_bp: 12500 # the Enforcer's additions to their own heat x1.25 (spec 2.1)
   organisation: # the roll-up, computed and never stored (question 3)
-    leader_bp: 1500 # weight of the leader's heat (2500 before the 30-year reading)
-    people_bp: 1500 # weight of the mean of the hottest other members (was 2500)
-    sites_bp: 3500 # weight of (hottest site + site mean) / 2 (was 2500)
-    routes_bp: 3500 # weight of (hottest route + route mean) / 2 (was 2500)
+    leader_bp: 1500 # weight of the leader's heat (2500 before the 30-year reading; unchanged at PL-M10)
+    people_bp: 5000 # weight of the mean of the hottest other members (1500 before PL-M10: the members' own noise now carries the roll-up)
+    sites_bp: 1000 # weight of (hottest site + site mean) / 2 (3500 before PL-M10: a lone start field weighed as much as a lab)
+    routes_bp: 2500 # weight of (hottest route + route mean) / 2 (3500 before PL-M10)
     top_people: 5 # the hottest other members counted
     front_max_bp: 1500 # the fronts' term at full exposure (15 points)
-    cash_floor_cents: 25000000 # dirty cash above $250,000 adds heat (ADR PL-0003 section 5)
+    cash_floor_cents: 100000000 # dirty cash above $1,000,000 adds heat (ADR PL-0003 section 5; $250,000 before PL-M10)
     cash_bp_per_100k: 100 # 1 point per $100,000 above the floor
-    cash_max_bp: 1000 # at most 10 points
+    cash_max_bp: 500 # at most 5 points (10 before PL-M10: a hoard alone no longer raises a quiet organisation)
     press_max_bp: 1500 # the press term at press 100 (15 points)
   plaza_heat: # a plaza's displayed heat, derived (question 4)
     site_bp: 4000 # weight of its hottest site
@@ -545,19 +545,19 @@ agency:
   research:
     thresholds: [0, 100, 250, 450, 700, 1000] # research points at which levels 0-5 begin
   targets:
-    own_heat_bp: 3000 # weight of the candidate's own heat (a front's exposure)
-    org_heat_bp: 1500 # weight of the organisation's heat
-    press_bp: 1000 # weight of press attention
-    size_bp: 1500 # weight of the organisation's size
-    priority_bp: 1500 # weight of the agency's priority on the products the candidate touches
-    political_bp: 500 # weight of political value (pressure x prominence)
-    intel_bp: 1000 # weight of informants' intel on the candidate
+    own_heat_bp: 4000 # weight of the candidate's own heat (a front's exposure); 3000 before PL-M10
+    org_heat_bp: 2800 # weight of the organisation's heat; 1500 before PL-M10
+    press_bp: 500 # weight of press attention; 1000 before PL-M10
+    size_bp: 1500 # weight of the organisation's size (unchanged at PL-M10)
+    priority_bp: 500 # weight of the agency's priority on the products the candidate touches; 1500 before PL-M10. Its whole range stays under one heat band of own heat (PL-M10 sub-task 3; test_own_heat_outweighs_product_level)
+    political_bp: 300 # weight of political value (pressure x prominence); 500 before PL-M10
+    intel_bp: 400 # weight of informants' intel on the candidate; 1000 before PL-M10
     open_case_bp: 10000 # subtracted while a case is open on the same target
-    size_ref_members: 100 # the size term is full at 100 members
-    open_line_bp: 3000 # a case opens at or above this utility
-    warn_line_bp: 2000 # a warning shows at or above this utility
+    size_ref_members: 50 # the size term is full at 50 members (100 before PL-M10)
+    open_line_bp: 2500 # a case opens at or above this utility (3000 before PL-M10)
+    warn_line_bp: 1700 # a warning shows at or above this utility (2000 before PL-M10)
     noise_bp: 500 # each candidate's December noise, uniform within +/-500
-    cases_per_100_budget: 3 # open cases the agency carries per 100 budget points
+    cases_per_100_budget: 6 # open cases the agency carries per 100 budget points (3 before PL-M10)
     prominence:
       organisation_bp: 10000
       leader_bp: 10000
@@ -573,8 +573,8 @@ agency:
       action: { min_months: 1, max_months: 1, progress_shift_bp: 0, discovery_bp: 10000 }
       indictment: { min_months: 2, max_months: 6, progress_shift_bp: 1000, discovery_bp: 10000 }
       trial: { min_months: 3, max_months: 12, progress_shift_bp: 0, discovery_bp: 10000 }
-    base_bp: { organisation: 2500, person: 3000, site: 4500, route: 3000, front: 3000, rival: 3000 } # odds before terms (rival: PL-M7a)
-    heat_weight_bp: 4000 # odds added at target heat 100
+    base_bp: { organisation: 1500, person: 1500, site: 6500, route: 3000, front: 3000, rival: 3000 } # odds before terms (rival: PL-M7a); PL-M10: organisation 2500, person 3000 and site 4500 before, so a hot crew is arrested more often than its leader is captured, and a lab is raided
+    heat_weight_bp: 2500 # odds added at target heat 100 (4000 before PL-M10: the target's heat now chooses it in December, so it weighs less again in the odds)
     capability_bp: 400 # odds added per matching capability level above 1
     counter_max_bp: 1500 # odds removed by a head of security at full effect
     discovery_security_bp: 1500 # discovery a month added by a head of security at full effect
@@ -586,7 +586,7 @@ agency:
     counsel_cents: 2500000 # retain counsel: $25,000 of dirty cash
     counsel_shift_bp: 1500 # retain counsel lowers the odds by 15 points
   outcomes:
-    equipment_bp: 7000 # a raid seizes the site's equipment (the site closes) 70% of the time
+    equipment_bp: 8500 # a raid seizes the site's equipment (the site closes) 85% of the time (70% before PL-M10)
     paused_months: 2 # otherwise the site makes nothing this month and next
     product_share_bp: 5000 # half the site's product held at home is seized
     crew_arrests: 2 # a site raid arrests up to two of its crew, hottest first
@@ -634,7 +634,7 @@ agency:
     clean_centre: 1 # a clean member's on "slight"
     risk_step_line: 14 # a clean member above this hidden risk centres one step higher
   custody: # the leader in custody (question 11)
-    leader_arrest_bp: 3000 # an action reaches the leader 30% of the time, plus intel on them
+    leader_arrest_bp: 2000 # an action reaches the leader 20% of the time, plus intel on them (30% before PL-M10)
     influence_bp: 5000 # the leader's lobbying and sit-downs count half from custody
     extradition_influence_bp: 2500 # a quarter in the extradition era
     confidence_points: -5 # added to every holder's confidence target while it lasts
