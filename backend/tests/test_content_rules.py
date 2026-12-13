@@ -44,6 +44,7 @@ def test_the_design_pack_as_copied_is_linted_and_passes() -> None:
         "docs/game-design-spec.md",
         "docs/questions.md",
         "docs/research/dossier-v1.md",
+        "docs/research/dossier-v2.md",
         "docs/adr/PL-0008-content-rules.md",
         "docs/tasks/PL-M0-foundation.md",
     ):
