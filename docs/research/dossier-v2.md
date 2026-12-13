@@ -2,9 +2,9 @@
 
 Dec 13, 2026 · @Reece DeHaan
 
-**Status: ACCEPTED by Reece (2026-12-13); A-tagged items still to verify.** Planned in section 5 of the Claude doc "Plaza v2 Design Pack v0.1"; filed as `docs/research/dossier-v2.md` beside `dossier-v1.md`. Reece's decisions of 2026-12-13: the encrypted-platform and operation names stay in this dossier and game data uses generic labels (section 9); the death-rate rows of sections 1.6 and 7 are accepted as ceilings, tuned at PL-M20; the gaps in section 8 stay open. It continues `dossier-v1.md` (2006–2016) and feeds PL-M13 (history to 2025), PL-M14 (corridors and markets), PL-M12 (precursor eras) and PL-M16 (influence).
+**Status: ACCEPTED by Reece (2026-12-13); A-tagged items still to verify.** Planned in section 5 of the Claude doc "Plaza v2 Design Pack v0.1"; filed as `docs/research/dossier-v2.md` beside `dossier-v1.md`. Reece's decisions of 2026-12-13: the encrypted-platform and operation names stay in this dossier and game data uses generic labels (section 9); the death-rate rows of sections 1.6 and 7 are accepted as ceilings, tuned at PL-M20; the gaps in section 8 stay open. Amended 2026-12-13 with Reece's browser research: CBP seizures FY2021–FY2025 (4.1), NSDUH 2016–2024 (1.5), the DEA's 2019, 2024 and 2025 assessments (1.3, 1.4) and the EUDA's own cocaine figures (2.2). It continues `dossier-v1.md` (2006–2016) and feeds PL-M13 (history to 2025), PL-M14 (corridors and markets), PL-M12 (precursor eras) and PL-M16 (influence).
 
-Public macro sources only, per PL-0008 section 5: market sizes, death and use statistics, cultivation and seizure trends, and dated policy and enforcement events. Every fact is tagged **S** (sourced: the opened source states it), **D** (derived by arithmetic from S figures; the arithmetic is shown or obvious) or **A** (assumed or inferred: to verify or tune). "Checked" says how each S fact was confirmed between 2026-12-11 and 2026-12-12. "Opened" means the page, table or PDF was read; "snippet" means it was seen only in search results and is **not** verified.
+Public macro sources only, per PL-0008 section 5: market sizes, death and use statistics, cultivation and seizure trends, and dated policy and enforcement events. Every fact is tagged **S** (sourced: the opened source states it), **D** (derived by arithmetic from S figures; the arithmetic is shown or obvious) or **A** (assumed or inferred: to verify or tune). "Checked" says how each S fact was confirmed between 2026-12-11 and 2026-12-12. "Opened" means the page, table or PDF was read; "snippet" means it was seen only in search results and is **not** verified. "Browser" means the figure comes from Reece's browser research of 2026-12-13, a workbook giving each figure's page, address, date and whether it was read or derived; those sites refused this session (HTTP 403), so it checked them only by arithmetic and against other sources in this dossier.
 
 Content rules (PL-0008) applied throughout: no method detail of any kind; no real criminal, official or politician named (offices are given by title); no real criminal organisation named (designations are given by count and region); real governments appear only as sources of dated policy. Sources whose web address carries a person's name were replaced or dropped. Every number is a real-world statistic recorded for calibration; game numbers are balance-tuned fictions derived from them.
 
@@ -53,7 +53,9 @@ Deaths involving synthetic opioids per death involving heroin: 1.25 in 2016, 18.
 | --- | --- | --- | --- |
 | The DEA expected fentanyl to "augment, and in some cases supplant" heroin in domestic markets, and reported that in select areas (its Northeast and Midwest field divisions) fentanyl "is either supplanting or has surpassed a significant portion of the pre-established heroin market". | S | DEA, *2020 National Drug Threat Assessment* (Mar 2021), official copy on justice.gov | PDF text read |
 | The DEA described "the shift from plant-based drugs, like heroin and cocaine, to synthetic, chemical-based drugs, like fentanyl and methamphetamine". | S | DEA press release on the 2024 National Drug Threat Assessment, 9 May 2024 | page opened |
-| In January 2020 the DEA saw no large-scale displacement of heroin by fentanyl; by 2024 it described heroin as replaced by fentanyl in many markets; in 2025 it described a "steady shift away from heroin". | S (snippet) | DEA NDTAs 2019, 2024, 2025 | snippet only: dea.gov refused automated access |
+| In January 2020 the DEA reported that heroin-involved deaths "remained stable" between 2016 (15,469) and 2017 (15,482) and "may be leveling off", and that "Fentanyl availability was high and increasing across the majority of the United States in 2018". | S | DEA, *2019 National Drug Threat Assessment* (released 30 Jan 2020), pp. 9, 21, 25 | browser; the death counts match CDC's (above) |
+| "Heroin seizures decreased by almost 70 percent between 2019 and 2023"; heroin "has been replaced by fentanyl" (fragment). | S | DEA, *National Drug Threat Assessment 2024* (May 2024), p. 29 | browser |
+| "The steady displacement of heroin by fentanyl is illustrated by the persistent decline"; heroin-related deaths were 2,847 in the 12 months to October 2024, about 37% lower. DEA laboratories reported "a downward trend in fentanyl purity". | S | DEA, *2025 National Drug Threat Assessment* (May 2025), p. 32; DEA press release, 15 May 2025 | browser |
 
 Reading (A): the displacement the v1 dossier inferred from 2014 is stated by the DEA from 2021 at the latest, and by the death series it is near complete by 2022–2023.
 
@@ -63,11 +65,28 @@ Reading (A): the displacement the v1 dossier inferred from 2014 is stated by the
 | --- | --- | --- | --- |
 | The psychostimulant death rate rose from 2.4 (2016) to 10.6 (2023) per 100,000, 4.4 times: the steepest rise of any category (synthetic opioids rose 3.6 times). | D | CDC NCHS tables (1.2) | arithmetic |
 | Methamphetamine "continues to be readily available throughout the United States" and "prices remain relatively low", with increases during the pandemic. DEA seizures were 53,079 kg in 2019, up 55% from 2018. | S | DEA, *2020 National Drug Threat Assessment* | PDF text read |
-| CBP methamphetamine seizures rose from about 46,000 lb (FY2016) to 177,696 lb (FY2020), and stood at over 173,000 lb in FY2024 (section 4.1). | S, D | CBP enforcement statistics; CBP monthly update, Oct 2024 | tables read; page opened |
+| CBP methamphetamine seizures rose from about 46,000 lb (FY2016) to 177,696 lb (FY2020), peaked at about 191,800 lb in FY2021, and stood at about 174,200 lb in FY2024 and 170,100 lb in FY2025 (section 4.1). | S, D | CBP enforcement statistics; CBP data files | tables read; browser, sums checked |
+| In 2019 the DEA wrote that "the stimulant threat (methamphetamine and cocaine) is worsening and becoming more widespread". | S | DEA, *2019 National Drug Threat Assessment*, p. 4 | browser |
+| Psychostimulant deaths, mostly methamphetamine, were "on track to exceed a record-high 34,265 fatalities in 2022". | S | DEA, *National Drug Threat Assessment 2024*, p. 31 | browser |
+| "The supply of methamphetamine remains high"; psychostimulant deaths were 30,023 in the 12 months to October 2024, about 21% lower than a year earlier. | S | DEA, *2025 National Drug Threat Assessment*, pp. 36, 39 | browser |
 
-### 1.5 Use surveys (gap)
+### 1.5 Use surveys: NSDUH (S, D)
 
-NSDUH past-year use by product could not be verified: samhsa.gov refused automated access. Search snippets give 2024 past-year use among people aged 12 and over as cannabis 64.2 million (22.3%), cocaine 4.3 million (1.5%), methamphetamine 2.4 million (0.8%) and heroin 556,000 (0.2%) (snippet, **not verified**). NSDUH changed its method in 2020, and SAMHSA advises against comparing 2020 onward with earlier years (A, from memory). To verify in a browser before pinning.
+Past-year use, people aged 12 or older, percent (S, SAMHSA's annual national reports and detailed tables; browser). SAMHSA began collecting the survey by web as well as in person in late 2020 and moved to 2020-census weights in 2021. It states that estimates from 2021 onward "are not comparable with estimates from 2020 or prior years", and that comparing 2020 with earlier years "can be misleading" (S). The groups below are kept apart: never draw one trend across them.
+
+| Year | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Survey group | in person | in person | in person | in person | transition | multimode | multimode | multimode | multimode |
+| Cocaine | gap | 2.2 | 2.0 | 2.0 | 1.9 | 1.7 | 1.9 | 1.8 | 1.5 |
+| Heroin | 0.4 | 0.3 | 0.3 | 0.3 | 0.3 | 0.4 | 0.4 | 0.2 | 0.2 |
+| Methamphetamine | gap | 0.6 | 0.7 | 0.7 | 0.9 | 0.9 | 1.0 | 0.9 | 0.8 |
+| Prescription pain reliever misuse | 4.3 | 4.1 | 3.6 | 3.5 | 3.3 | 3.2 | 3.0 | 3.0 | 2.8 |
+
+- People in 2024: cocaine 4.3 million, heroin 556,000, methamphetamine 2.4 million, pain reliever misuse 8.0 million (S). In 2019: 5.5 million, 745,000, 2.0 million and 9.7 million (S).
+- 2017 cocaine and methamphetamine, and every 2021 value, come from the next year's detailed tables; 2016 cocaine and methamphetamine are a gap (section 8) (S).
+- Within each group (D): heroin falls (0.4 to 0.3 in 2016–2019; 0.4 to 0.2 in 2021–2024), and so does pain reliever misuse (4.3 to 3.5; 3.2 to 2.8); methamphetamine edges up to 2019 and holds near 1% from 2021; cocaine eases in both.
+- The 2024 figures match earlier search snippets (D). Cannabis in 2024, 64.2 million (22.3%), is still a snippet, **not verified**.
+- Reading (A): the surveys show heroin's decline and methamphetamine's plateau but have no fentanyl row here; the death series (1.2, 1.3) carries the fentanyl shift. Use NSDUH for levels within a group, not for trends across 2020.
 
 ### 1.6 Proposed game indexes, 2016–2024 (D unless tagged)
 
@@ -108,12 +127,13 @@ EU cocaine seizures, tonnes, as first published (S):
 | Data year | 2015 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | EU cocaine seized (t) | 69.4 | 70.9 | 140.4 | 181 | 213 | 213 | 303 | 323 | 419 | 330 |
-| Source | EDR 2017 | EDR 2018 | EDR 2019 | EDR 2020 | EDR 2021 | EDR 2022 | HRB brief (EDR 2023) | HRB brief (EDR 2024) | HRB brief (EDR 2025) | HRB brief (EDR 2026) |
+| Source | EDR 2017 | EDR 2018 | EDR 2019 | EDR 2020 | EDR 2021 | EDR 2022 | EDR 2023 | EDR 2024 | EDR 2025 | EDR 2026 |
 
 - 2017 doubled 2016 and passed the previous high (2006) (S). Each year from 2017 to 2023 was a record (S); 2023 was about three times 2017 (D).
 - Later editions revise: 2018 to 177 t (EU-27), 2019 to 202 t, 2020 to 211 t (S). Do not mix vintages in one curve (A).
 - 2024 fell to 330 t, which the EUDA ties to fewer seizures in the large Belgian and Dutch ports as routes adapted (S, HRB brief on the EDR 2026).
-- Past-year cocaine use, adults 15–64: 3.5 million (EDR 2017), 3.9 million (EDR 2019), 4.3 million (EDR 2020, EU-28) (S, PDFs read). Young adults 15–34: about 2.2 million (EDR 2021), 2.5 million (EDR 2024), 2.7 million (EDR 2025), 2.6 million (EDR 2026) (S; the last three are HRB briefs). The EU-28 to EU-27 change explains most of the drop after 2020 (A).
+- 2021–2024 from the EUDA's own pages (S, browser; the same tonnages the HRB briefs gave): 303 t in 68,000 seizures, 323 t in 84,000, 419 t in 95,000 (a record) and 330 t in 97,000. The number of seizures still rose in 2024 while the tonnage fell (D).
+- Past-year cocaine use, adults 15–64: 3.5 million (EDR 2017), 3.9 million (EDR 2019), 4.3 million (EDR 2020, EU-28) (S, PDFs read); then, EU-27, 3.7 million or 1.3% (EDR 2023), 4.0 million or 1.4% (EDR 2024), 4.5 million or 1.6% (EDR 2025) and 4.3 million or 1.5% (EDR 2026) (S, browser). Young adults 15–34: about 2.2 million (EDR 2021), 2.3 million (EDR 2023), 2.5 million (EDR 2024) and 2.7 million (EDR 2025) (S; 2023–2025 browser), and 2.6 million (EDR 2026; S, HRB brief). Each estimate pools national surveys of several years (S). The EU-28 to EU-27 change explains most of the drop after 2020 (A).
 - The EUDA linked the rise in cocaine reaching Europe to political events in Colombia, Brazil and Ecuador (S, HRB brief on the EDR 2024).
 
 ### 2.3 Cannabis, heroin and synthetics (S)
@@ -215,7 +235,22 @@ Seizures in pounds, nationwide, CBP Office of Field Operations (ports of entry) 
 - Border Patrol marijuana seizures fell about 89% from FY2012 to FY2020 (D), continuing v1's calibration target for imported cannabis.
 - Fentanyl, FY2021–FY2024, ports of entry plus Border Patrol: about 9,740, 12,900, 27,400 and 20,700 lb (D, from GAO-25-107667, 2 Sep 2025, Table 1, rounded; read). Of all DHS fentanyl seized in those years, about 63% was taken at ports of entry and about 80% in the southwest border region (S, same report). CBP reported "more than 27,000 pounds" for FY2023, up more than 860% on FY2019 (S, CBP release, 22 Dec 2023; opened), and "nearly 22,000 pounds" for FY2024 (S, CBP release, 22 Oct 2024; opened).
 - FY2025, southwest border only: fentanyl 11,486 lb, down 46% on FY2024 and 57% on FY2023; cocaine up 35%; ports of entry took 85–88% of each hard drug, and 88% of marijuana was seized between ports (S, WOLA analysis of CBP data, 7 Nov 2025; opened; secondary).
-- Gap: CBP's nationwide totals by drug for FY2021–FY2025 are published only as large data files and were not totalled (section 8).
+
+FY2021–FY2025, nationwide, from CBP's *Nationwide Drug Seizures* data files (the FY2021–FY2024 file, dated 17 Oct 2024, and the FY2024–FY2027 file, to October 2026), summed by fiscal year, drug and component in Reece's browser research (D, browser; the two files agree on FY2024; each component and total re-added here). Pounds, with the share taken at ports of entry in brackets (D):
+
+| Fiscal year | 2021 | 2022 | 2023 | 2024 | 2025 |
+| --- | --- | --- | --- | --- | --- |
+| Fentanyl | 11,201 (91%) | 14,700 (85%) | 27,023 (89%) | 21,889 (86%) | 12,027 (86%) |
+| Methamphetamine | 191,834 (94%) | 175,410 (90%) | 140,408 (88%) | 174,197 (94%) | 170,119 (89%) |
+| Cocaine | 97,638 (79%) | 70,293 (82%) | 81,085 (86%) | 68,215 (81%) | 70,080 (77%) |
+| Heroin | 5,400 (89%) | 1,871 (82%) | 1,511 (92%) | 1,161 (88%) | 1,258 (87%) |
+| Marijuana | 319,447 (54%) | 154,797 (50%) | 149,582 (72%) | 174,991 (72%) | 185,004 (78%) |
+
+- The totals agree with CBP's own statements above: "more than 27,000 pounds" of fentanyl in FY2023 and "nearly 22,000" in FY2024 (D).
+- GAO-25-107667's fentanyl figures are lower for FY2021 and FY2022 (about 9,740 and 12,900 lb, against 11,201 and 14,700) and close for FY2023 and FY2024. The game follows CBP's files (A: GAO's table may count differently).
+- Fentanyl peaks in FY2023; FY2025 is 45% below FY2024 (D). Heroin falls 79% from FY2021 to FY2024 (D). Methamphetamine peaks in FY2021; cocaine runs at 68,000–98,000 lb a year; marijuana halves from FY2021 to FY2022, then recovers to 185,000 lb in FY2025 (D).
+- Joining the series (A): FY2016–FY2020 come from CBP's enforcement-statistics pages and FY2021 onward from its data files; the two are assumed to count alike.
+- Nationwide, ports of entry took 78% of marijuana by weight in FY2025, while WOLA's southwest-border analysis put 88% between ports; most marijuana seized at ports was therefore taken away from the southwest border (A, inferred from the two scopes).
 
 ### 4.2 Maritime: Eastern Pacific and Caribbean (S, D)
 
@@ -386,7 +421,7 @@ Game reading (A): three laundering eras for PL-M19 and the books. **2006–2015*
 - **Heroin:** follows 1.6's game row and bottoms near 45 from 2023 (D from v1's rule).
 - **Fentanyl:** growth slows from v1's 80–90% a year to 45% in 2017 and 10–15% a year in 2018–2019, jumps in 2020–2021, is flat 2022–2023 and falls in 2024 (D from the death index; A as a demand path). Its heat ceiling rises with the 2025 designation and strike events.
 - **Methamphetamine and cocaine:** rise to 2023 by about half the death index's logarithmic rise, then ease in 2024 (A, tune at PL-M20).
-- **Imported cannabis:** v1's falling demand continues; CBP marijuana seizures fall by about two thirds from FY2016 to FY2019 and keep falling (D); the 2018–2024 legalisation waves (5.2) set its steps (A).
+- **Imported cannabis:** v1's falling demand continues; CBP marijuana seizures fall by about two thirds from FY2016 to FY2019, keep falling to about 155,000 lb in FY2022, then hold at about 150,000–185,000 lb to FY2025 (D); the 2018–2024 legalisation waves (5.2) set its steps (A).
 - **Europe:** a cocaine market growing about 27% in value from 2017 to 2021 (D), with seizure records each year to 2023 and a 2024 port shift; heroin declining; synthetic opioids emerging after 2023 (S, D).
 - **Andean region:** coca area grows about 80% from 2016 to 2024 (D, global series); Peru falls after 2022; cocaine production roughly triples (D).
 - **Maritime corridors:** the Eastern Pacific carries about two thirds of US-bound flow (S); the 2025 strike campaign makes 2025 the riskiest maritime year (A).
@@ -394,9 +429,8 @@ Game reading (A): three laundering eras for PL-M19 and the books. **2006–2015*
 
 ## 8. Gaps and next research
 
-- **CBP nationwide totals by drug for FY2021–FY2025** are only in large CSV files on cbp.gov, which refuses automated download (checked again 2026-12-13). Sum them by year, drug and component, from a browser download, before PL-M14 pins 4.1.
-- **NSDUH 2016–2024** (1.5) and the **DEA's 2019, 2024 and 2025 assessments** (1.3): read in a browser; both sites refused automated access.
-- **EUDA pages**: confirm the 2021–2024 EU seizure tonnages and adult cocaine users in the agency's own pages rather than the HRB briefs.
+- **NSDUH 2016 past-year cocaine and methamphetamine** (1.5): the 2016 report gives past-month use only, and its detailed tables would not load.
+- **Browser figures** (1.3, 1.4, 1.5, 2.2, 4.1) were checked here only by arithmetic and against other sources in this dossier: cbp.gov, samhsa.gov, dea.gov and euda.europa.eu refused this session (HTTP 403, 2026-12-13).
 - **Bolivia 2023–2025 surveys**, **Mexico's 2019–2020 and 2020–2021 poppy seasons**, and the **2022–23 and 2023–24 Mexico survey** (press only).
 - **Antwerp 2019 and 2023** (one source; two values).
 - **Air routes** (4.4).
@@ -423,6 +457,13 @@ US markets and deaths:
 - CDC VSRR provisional overdose counts: https://www.cdc.gov/nchs/nvss/vsrr/drug-overdose-data.htm
 - DEA, *2020 National Drug Threat Assessment* (copy on justice.gov): https://www.justice.gov/usao-mdpa/page/file/1425276/dl
 - DEA release on the 2024 NDTA, 9 May 2024: https://content.govdelivery.com/accounts/USDOJDEA/bulletins/39b8018
+- SAMHSA, NSDUH national reports 2016–2019 and 2022–2024: https://www.samhsa.gov/data/sites/default/files/NSDUH-FFR1-2016/NSDUH-FFR1-2016.htm, https://www.samhsa.gov/data/sites/default/files/cbhsq-reports/NSDUHFFR2017/NSDUHFFR2017.htm, https://www.samhsa.gov/data/sites/default/files/cbhsq-reports/NSDUHNationalFindingsReport2018/NSDUHNationalFindingsReport2018.htm, https://samhsa.gov/data/sites/default/files/reports/rpt29393/2019NSDUHFFRPDFWHTML/2019NSDUHFFR090120.htm, https://www.samhsa.gov/data/sites/default/files/reports/rpt42731/2022-nsduh-annual-national-web-110923/2022-nsduh-nnr.htm, https://www.samhsa.gov/data/sites/default/files/reports/rpt47095/National%20Report/National%20Report/2023-nsduh-annual-national.htm, https://www.samhsa.gov/data/sites/default/files/reports/rpt56287/2024-nsduh-annual-national/2024-nsduh-annual-national-html-071425-edited/2024-nsduh-annual-national.htm
+- SAMHSA, 2020 NSDUH key indicators report (copy on campusdrugprevention.gov): https://www.campusdrugprevention.gov/sites/default/files/2021-11/2020%20NSDUH.pdf
+- SAMHSA, NSDUH detailed tables 2018 (R2) and 2022, section 1: https://samhsa.gov/data/sites/default/files/cbhsq-reports/NSDUHDetailedTabs2018R2/NSDUHDetTabsSect1pe2018.htm, https://www.samhsa.gov/data/sites/default/files/reports/rpt42728/NSDUHDetailedTabs2022/NSDUHDetailedTabs2022/NSDUHDetTabsSect1pe2022.htm
+- SAMHSA, *2021 NSDUH Methodological Summary and Definitions* (Oct 2022): https://www.samhsa.gov/data/sites/default/files/reports/rpt39442/2021NSDUHMethodSummDefs100422/2021NSDUHMethodSummDefs100422.htm
+- DEA, *2019 National Drug Threat Assessment* and its release of 30 Jan 2020: https://www.dea.gov/sites/default/files/2020-01/2019-NDTA-final-01-14-2020_Low_Web-DIR-007-20_2019_1.pdf, https://www.dea.gov/press-releases/2020/01/30/dea-releases-2019-national-drug-threat-assessment
+- DEA, *National Drug Threat Assessment 2024* and its release of 9 May 2024: https://www.dea.gov/sites/default/files/2024-05/NDTA_2024.pdf, https://www.dea.gov/press-releases/2024/05/09/dea-releases-2024-national-drug-threat-assessment
+- DEA, *2025 National Drug Threat Assessment* and its release of 15 May 2025: https://www.dea.gov/sites/default/files/2025-05/2025%20National%20Drug%20Threat%20Assessment_Web%205-12-2025.pdf, https://www.dea.gov/press-releases/2025/05/15/dea-releases-2025-national-drug-threat-assessment
 
 Europe:
 
@@ -431,6 +472,7 @@ Europe:
 - *EU Drug Markets Analysis 2024*: https://www.europol.europa.eu/cms/sites/default/files/documents/EU%20Drug%20Markets%20Analysis%202024.pdf
 - European Drug Reports 2017–2022: https://www.drugsandalcohol.ie/27401/1/European_Drug_Report_2017_FINAL.pdf, https://www.drugsandalcohol.ie/29135/7/emcdda.pdf, https://www.drugsandalcohol.ie/30619/1/EMCDDA_2019.pdf, https://www.drugsandalcohol.ie/33049/1/EMCDDA_EDR_2020.pdf, https://www.drugsandalcohol.ie/34349/1/EMCDDA_2021_report.pdf, https://www.drugsandalcohol.ie/36441/1/EDR_2022_18-ONLINE.pdf
 - HRB briefs on the European Drug Reports 2023–2026: https://www.drugsandalcohol.ie/39001/, https://www.drugsandalcohol.ie/41196/, https://www.drugsandalcohol.ie/43337/, https://www.drugsandalcohol.ie/45824/
+- EUDA, European Drug Reports 2023–2026 (cocaine chapters and estimates of use): https://www.euda.europa.eu/system/files/documents/2024-02/edr-23-english-single-pdf-27-feb-2024_0.pdf, https://www.euda.europa.eu/media-library/european-drug-report-2023-at-a-glance-estimates-drug-use-european-union_en, https://www.euda.europa.eu/publications/european-drug-report/2024/cocaine_en, https://www.euda.europa.eu/system/files/documents/2024-06/edr-2024-compiled-pdf-14.06.2024v2.pdf, https://www.euda.europa.eu/publications/european-drug-report/2025/cocaine_en, https://www.euda.europa.eu/system/files/documents/2025-06/edr-2025-full-book-5.06.2025-en-v3_1.pdf, https://www.euda.europa.eu/system/files/documents/2026-06/edr2026-09.06.2026-full-pdf-web-optimised_en.pdf
 - EUDA Consolidated Annual Activity Report 2024: https://www.drugsandalcohol.ie/43289/1/euda_caar-2024_mainreport_final.pdf
 - Antwerp: https://www.vrt.be/vrtnws/nl/2022/01/07/douane-cijfers/, https://www.vrt.be/vrtnws/nl/2021/01/05/recordhoeveelheid-van-65-ton-cocaine-in-beslag-genomen-in-antwer/, https://www.vrt.be/vrtnws/nl/2025/01/09/jaarcijfers-drugs-2024-haven-antwerpen/, https://www.vrt.be/vrtnws/en/2026/01/21/55-tonnes-of-cocaine-seized-at-the-port-of-antwerp-in-2025.consumer/, https://www.omroepbrabant.nl/nieuws/2915925/Drugsrecord-Antwerpen-50-ton-cocaine-onderschept-in-2018-groot-deel-ging-naar-Brabant, https://www.insightcrime.org/news/analysis/port-antwerp-belgium-cocaine-europe/, https://www.brusselstimes.com/belgium/880668/new-record-116-tonnes-of-cocaine-seized-in-antwerp-port-last-year, https://www.euronews.com/2023/01/10/antwerp-takes-over-from-rotterdam-as-europes-leading-port-for-cocaine-seizures
 - Rotterdam (Openbaar Ministerie): https://www.om.nl/actueel/nieuws/2018/02/01/minder-cocaine-en-meer-vangsten-in-rotterdamse-haven, https://www.om.nl/actueel/nieuws/2019/02/06/2018-recordhoeveelheid-cocaine-onderschept-in-haven-rotterdam, https://www.om.nl/actueel/nieuws/2020/02/21/2019-ruim-34.000-kilo-drugs-onderschept-in-rotterdamse-haven, https://www.om.nl/actueel/nieuws/2021/01/13/harc-team-onderschept-ruim-40.000-kilo-cocaine-in-2020, https://www.om.nl/actueel/nieuws/2022/01/10/harc-team-onderschept-72.808-kilo-cocaine-in-2021, https://www.om.nl/actueel/nieuws/2023/01/10/harc-team-onderschept-bijna-47000-kilo-cocaine-in-2022, https://www.om.nl/actueel/nieuws/2024/01/15/2023-harc-team-onderschept-ruim-45.000-kilo-cocaine, https://www.om.nl/actueel/nieuws/2025/01/21/2024-minder-drugs-onderschept-in-haven-rotterdam-aantal-aangetroffen-kilos-in-havens-zeeland-west-brabant-nam-iets-toe
@@ -460,6 +502,7 @@ Producing regions:
 Corridors:
 
 - CBP Enforcement Statistics FY2018 and FY2020: https://www.cbp.gov/newsroom/stats/cbp-enforcement-statistics-fy2018, https://www.cbp.gov/newsroom/stats/cbp-enforcement-statistics-fy2020
+- CBP, *Nationwide Drug Seizures* data files (FY2021–FY2024 and FY2024–FY2027): https://www.cbp.gov/document/stats/nationwide-drug-seizures
 - GAO-25-107667, *Illicit Fentanyl* (2025): https://files.gao.gov/reports/GAO-25-107667/index.html
 - CBP monthly updates, Dec 2023 and Oct 2024: https://www.cbp.gov/newsroom/national-media-release/cbp-releases-november-2023-monthly-update, https://www.cbp.gov/newsroom/national-media-release/cbp-releases-september-2024-monthly-update
 - WOLA border update, 7 Nov 2025 (secondary analysis of CBP data): https://www.wola.org/2025/11/

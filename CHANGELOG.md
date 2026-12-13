@@ -2,6 +2,10 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
+## Research dossier v2 amended (2026-12-13)
+
+- **Design pack:** `docs/research/dossier-v2.md` copied again from its Claude doc after Reece's browser research filled four gaps of section 8: CBP nationwide seizures FY2021–FY2025 by drug and component (4.1), NSDUH past-year use 2016–2024 with SAMHSA's comparability break (1.5), the DEA's 2019, 2024 and 2025 assessments (1.3, 1.4; the 2025 heroin quotation is corrected to the assessment's own words) and the EUDA's own 2021–2024 cocaine seizures and use estimates (2.2). These figures are tagged "browser": the sites refused this session, which checked them by arithmetic and against the dossier's other sources. `test_design_pack.py` and `docs/README.md` carry the new sha256. No code or game change.
+
 ## Research dossier v2 (2026-12-13)
 
 - **Design pack:** `docs/research/dossier-v2.md` (2016–2025: US and European markets, coca and opium, corridors, the policy timeline 2017–2025, laundering eras as categories), accepted by Reece on 2026-12-13 and copied from its Claude doc "Plaza Research Dossier v2 (2016–2025)". It joins the pack beside dossier v1: `test_design_pack.py` and `docs/README.md` carry its sha256, and `test_content_rules.py` lints it with the rest of the pack. Reece's decisions: the encrypted-platform and operation names stay in the dossier, with generic labels in game data; the death-rate rows of sections 1.6 and 7 are ceilings, tuned at PL-M20; the gaps in section 8 stay open. No code or game change.
