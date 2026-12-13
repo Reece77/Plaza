@@ -55,7 +55,7 @@ families:
     era: "The emerging synthetic of the 2010s"  # [A] dossier 2
     available_from: [2013, 1]  # [A] with fentanyl (products.yaml)
     accepts: [npp, anpp]  # [A]
-    cost_bp: 10000  # [A]
+    cost_bp: 8000  # [A] PL-M10: 10000 before, so a fentanyl lab opened in 2013 clears its supply
     quality_ceiling_bp: 9000  # [A]
     heat: 5  # [A]
   - id: 6

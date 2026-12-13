@@ -22,7 +22,7 @@ products:
     bulk: 4  # [A] the bulkiest line
     heat: 2  # [A]
     requires: [cultivation_inputs]  # [A]
-    ref_price_cents: 20000  # [A] a lot's price at the standard tier
+    ref_price_cents: 26000  # [A] a lot's price at the standard tier; PL-M10: 20000 before, so the start field pays without tolls received
     quality_preference_bp: { us_southwest: 6000 }  # [A]
   - id: 2
     key: methamphetamine
