@@ -1,6 +1,6 @@
 """PL-M9c: the calibration runner (brief sub-tasks 10-12).
 
-    uv run python -m plaza.balance.calibrate [--seeds 1-40] [--years 10] [--jobs N] [--out DIR]
+    uv run python -m plaza.balance.calibrate [--seeds 1-40] [--years 11] [--jobs N] [--out DIR]
 
 Plays every run in `targets.RUNS` (each strategy, events off and on, and each instrument
 player its targets need, on the switches its row names) over the seeds, in parallel
@@ -102,7 +102,7 @@ def render(
     readings: dict[str, list[GameReading]], seeds: tuple[int, ...], years: int, commit: str
 ) -> tuple[str, dict[str, object]]:
     lines = [
-        "# PL-M9c calibration readings",
+        "# Calibration readings",
         "",
         f"commit {commit}; seeds {seeds[0]}-{seeds[-1]}; {years} years (a run that names its own"
         " horizon or seeds says so)",
@@ -135,7 +135,7 @@ def render(
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--seeds", default="1-40")
-    ap.add_argument("--years", type=int, default=10)
+    ap.add_argument("--years", type=int, default=11)  # PL-M10: to December 2016 (spec §18)
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
     ap.add_argument("--out", default="calibration")
     args = ap.parse_args(argv)

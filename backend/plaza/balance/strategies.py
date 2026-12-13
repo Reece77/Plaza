@@ -336,6 +336,23 @@ class Launderer(Cautious):
             self.attempt(PayLeader(clean - keep))
 
 
+class LaundererOver(Launderer):
+    """PL-M10's probe (T-M10-3), not a strategy: the launderer laundering `OVER_BP` of each
+    front's plausible amount, to read whether laundering above it draws the agency."""
+
+    OVER_BP: ClassVar[int] = 15_000  # tunable-exempt: 150% of plausible (brief, T-M10-3)
+
+    def laundering_moves(self) -> list[Move]:
+        out: list[Move] = []
+        for front in self.state.sub(Books).fronts:
+            ftype = self.data.front_types.by_key(front.type)
+            if ftype is None:
+                continue
+            amount = plausible_cents(ftype, ftype.revenue_cents) * self.OVER_BP // BP
+            out.append((Want(f"launder:{front.id}", 0, amount), self._launder(front.id, amount)))
+        return out
+
+
 # --- aggressive, warlord and importer ------------------------------------------------------------
 
 
