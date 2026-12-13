@@ -555,6 +555,7 @@ agency:
     intel_bp: 400 # weight of informants' intel on the candidate; 1000 before PL-M10
     open_case_bp: 10000 # subtracted while a case is open on the same target
     size_ref_members: 50 # the size term is full at 50 members (100 before PL-M10)
+    rival_size_ref_members: 50 # a rival's size term is full at this many of its members (new in PL-M10; size_ref_members before)
     open_line_bp: 2500 # a case opens at or above this utility (3000 before PL-M10)
     warn_line_bp: 1700 # a warning shows at or above this utility (2000 before PL-M10)
     noise_bp: 500 # each candidate's December noise, uniform within +/-500

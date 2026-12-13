@@ -73,6 +73,7 @@ class TargetTerms(_Strict):
     intel_bp: int = Field(ge=0, le=BP)
     open_case_bp: int = Field(ge=0)  # subtracted when a case is open on the same target
     size_ref_members: int = Field(gt=0)  # the size term is 10,000 at this many members
+    rival_size_ref_members: int = Field(gt=0)  # a rival's size term is 10,000 at this many (PL-M10)
     open_line_bp: int = Field(ge=0, le=BP)  # a case opens at or above this utility
     warn_line_bp: int = Field(ge=0, le=BP)  # a warning shows at or above this utility
     noise_bp: int = Field(ge=0)  # each candidate's noise, uniform within +/- this
