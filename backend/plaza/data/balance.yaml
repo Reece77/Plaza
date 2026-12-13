@@ -575,7 +575,7 @@ agency:
       action: { min_months: 1, max_months: 1, progress_shift_bp: 0, discovery_bp: 10000 }
       indictment: { min_months: 2, max_months: 6, progress_shift_bp: 1000, discovery_bp: 10000 }
       trial: { min_months: 3, max_months: 12, progress_shift_bp: 0, discovery_bp: 10000 }
-    base_bp: { organisation: 1500, person: 1500, site: 6500, route: 3000, front: 3000, rival: 3000 } # odds before terms (rival: PL-M7a); PL-M10: organisation 2500, person 3000 and site 4500 before, so a hot crew is arrested more often than its leader is captured, and a lab is raided
+    base_bp: { organisation: 1500, person: 2200, site: 6500, route: 3000, front: 3000, rival: 3000 } # odds before terms (rival: PL-M7a); PL-M10: organisation 2500, person 3000 and site 4500 before, so a hot crew is arrested more often than its leader is captured, and a lab is raided (person 1500 in phase 1; 2200 from phase 3, so the aggressive player still loses a leader-level member once rivals' wars no longer pull the agency)
     heat_weight_bp: 2500 # odds added at target heat 100 (4000 before PL-M10: the target's heat now chooses it in December, so it weighs less again in the odds)
     capability_bp: 400 # odds added per matching capability level above 1
     counter_max_bp: 1500 # odds removed by a head of security at full effect
