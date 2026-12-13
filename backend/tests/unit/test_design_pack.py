@@ -16,7 +16,7 @@ PACK = {
     "game-design-spec.md": "e19f2b6e28f340c2ab2b7fb3c95069b52bec0c69aa3bbcc8f761349ec1ca2c5c",
     "questions.md": "8ec2130f5ab270bddf42aaf0965afebf564d8041066e70f65d3e38a484b4a651",
     "research/dossier-v1.md": "3e377005f4ffe13300ca36c10e54fd9e65196b500a9ad45295de1314cec0767b",
-    "research/dossier-v2.md": "3333b6cdc8b3839cda82bd292b3103bca6f6b7082cf331d6e75fd2b21bfca288",
+    "research/dossier-v2.md": "ee51178f11d8af11fdffad831f59ade4bf09a163d4c95f9e34d761a5f738b0b1",
 }
 ADR_PACK = "96bf1899a3e1e5486f59597ae325f96313e83aa001bcc46fb08b44c9f5b2e21a"
 ADR_ORDER = ("0001", "0002", "0003", "0004", "0005", "0006", "0007", "0008", "0011", "0009", "0010")
