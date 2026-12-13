@@ -1,5 +1,6 @@
 """Turn time (PL-M3a.1; Partner Track's T12 pattern): decision 18's load (tests/load.py) on
-seed 1, through the save, at the player's fsync setting and without the suite's state check.
+seed 2 (seed 1 before PL-M10), through the save, at the player's fsync setting and without the
+suite's state check.
 
 - `make check-timing` (alone, after the parallel suite): the campaign is played in the pure
   sim to December 2034 and written into a save; year 30 (turns 348-359) is then played through
@@ -29,6 +30,9 @@ YEAR_30_BUDGET_S = 0.5  # tunable-exempt: the gate, no year-30 month at or over 
 CAMPAIGN_MEAN_BUDGET_S = 0.25  # tunable-exempt: the nightly, the 360-month mean under 250 ms
 RUNS = 3  # tunable-exempt: replays of year 30; each month reads its fastest (question 1)
 YEAR_30 = 348  # tunable-exempt: January 2035, the campaign's 30th year
+# PL-M10: seed 2, which plays all 360 months under the load; seed 1's campaign ends on turn 202
+# after phase 1's agency (the leader convicted with no successor), as do seeds 3, 6 and 7.
+SEED = 2  # tunable-exempt
 TEMPLATES = Meter(LLMSettings(adapter="templates"))  # PL-M8: the default adapter, no meter file
 
 
@@ -49,7 +53,7 @@ def _copy(source: Path, slug: str) -> Path:
 def test_year_30_turns_stay_under_500_ms(
     save_dir: Path, data: GameData, player_save_settings: None
 ) -> None:
-    source = written_save(save_dir, data, "year29", YEAR_30)
+    source = written_save(save_dir, data, "year29", YEAR_30, seed=SEED)
     runs: list[list[float]] = []
     for run in range(RUNS):
         _copy(source, f"run{run}")
@@ -78,7 +82,7 @@ def test_the_campaign_averages_under_250_ms(
 ) -> None:
     from tests.support import make_save
 
-    path = make_save(save_dir, data, slug="campaign", seed=1)
+    path = make_save(save_dir, data, slug="campaign", seed=SEED)
     times = campaign_reading(path, data)
     print("\n" + reading_table(times))
     assert statistics.mean(times) < CAMPAIGN_MEAN_BUDGET_S
