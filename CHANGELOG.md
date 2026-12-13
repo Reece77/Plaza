@@ -24,7 +24,7 @@ Plaza v1.0.0: the game calibrated on sim-core v1.0.0 with exact draws, against s
 - **Tests and fixtures:**
   - `test_the_agency_reads_wars` reads the war terms with nonzero keys, since the shipped values are 0;
   - `test_the_2010_start_is_built_as_a_job` answers a crisis waiting at the handover before it plays on;
-  - the downfall fixture (`tests/presentation_fixture.py`) is re-pinned, because seed 3 no longer ends;
+  - the downfall fixture (`tests/presentation_fixture.py`) is re-pinned from seed 3 to seed 9 (it ends in October 2013, no successor), because seed 3 no longer ends within 240 months; `e2e/m9d.spec.ts` reads the new date;
   - `test_logistics` reads cannabis's price from data;
   - the timing test and nightly play seed 2.
 - **The nightly `calibration` job** runs the runner with `--guard`: it fails when a row met at this merge misses (`targets.GUARDED`).
