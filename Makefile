@@ -2,7 +2,7 @@
 # they run under sh and cmd.exe: PL-M9a's guard (backend/tests/unit/test_makefile.py) holds every
 # recipe to that, and the `windows` workflow runs make there with no sh.exe on the PATH.
 
-.PHONY: check check-fast check-backend check-timing check-lint nightly-timing check-api check-ui check-frontend golden golden-twice nightly e2e dev gen-api practice-saves
+.PHONY: calibrate check check-fast check-backend check-timing check-lint nightly-timing check-api check-ui check-frontend golden golden-twice nightly e2e dev gen-api practice-saves
 
 check: check-backend check-timing check-api check-ui check-frontend
 
@@ -50,6 +50,12 @@ nightly: nightly-timing
 # The 360-month turn-time reading (PL-M3a.1), alone so no other test shares its cores.
 nightly-timing:
 	cd backend && uv run pytest -q -n 0 -m "nightly and timing" -s
+
+# PL-M9c: every reference strategy and instrument player over seeds 1-40, ten years, events off
+# and on; writes calibration/calibration.md and .json (git-ignored). Other seeds or years:
+# uv run --project backend python -m plaza.balance.calibrate --help
+calibrate:
+	cd backend && uv run python -m plaza.balance.calibrate --out ../calibration
 
 gen-api:
 	cd frontend && pnpm gen:api

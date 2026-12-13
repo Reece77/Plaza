@@ -1,5 +1,9 @@
 # Same seed, same results on two processes (TST ADR-0002): the golden seeds run in two separate
 # Python processes, each compared with the recorded snapshots, on every pull request and on main.
+# PL-M9b (SC-0020, exact draws): the same game on Linux and Windows. `golden (windows-latest)`
+# runs the golden seeds and the state cache on Windows against the files recorded on Linux;
+# `digests` plays every game of tools/platform_digests.py on both and `compare` fails at the
+# first month that differs, naming the game, the turn and the sub-states.
 name: determinism
 
 on:
@@ -26,3 +30,68 @@ jobs:
           cache-dependency-glob: backend/uv.lock
       - run: uv sync --project backend --locked
       - run: make golden-twice
+
+  golden-windows:
+    name: golden (windows-latest)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --project backend --locked
+      # make golden-twice's two runs, without installing make on the runner.
+      - name: Golden seeds and state cache (first process)
+        working-directory: backend
+        run: uv run pytest tests/golden tests/unit/test_state_cache.py -q
+      - name: Golden seeds and state cache (second process)
+        working-directory: backend
+        run: uv run pytest tests/golden tests/unit/test_state_cache.py -q
+
+  digests:
+    name: digests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --project backend --locked
+      - name: Play every game and digest each month
+        run: uv run --project backend python tools/platform_digests.py run "digests-${{ runner.os }}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: digests-${{ runner.os }}
+          path: digests-${{ runner.os }}.json
+          retention-days: 7
+
+  compare:
+    name: compare
+    needs: digests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: digests-*
+          merge-multiple: true
+      - name: Linux and Windows give the same game
+        run: python tools/platform_digests.py compare digests-Linux.json digests-Windows.json

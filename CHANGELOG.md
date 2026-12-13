@@ -2,6 +2,32 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
+## PL-M9b (sim-core v1.0.0 and exact draws)
+
+- **sim-core v0.5.0 → v1.0.0** (SC-0020, SC-0021, SC-0022; tag commit `895cf68`). Nothing in Plaza needed to change: with the default generator, all tests passed and the golden snapshots and the state cache did not move. The UI shell at v1.0.0 is byte-identical to v0.5.0's; `tools/check_ui.py` now names the new tag. None of 1.0's optional changes are adopted yet (`with_source`, `require_param`, `check`, a frozen `RivalHolding`): they are follow-ups.
+- **Exact draws:** `plaza.sim.streams.rng_factory` builds `RngFactory(seed, TABLE, exact=True)`, so every `normal` draw goes through sim-core's `ExactGenerator` and never through the platform's C maths library. The derivation and stream ids are unchanged. Tests: every stream is an `ExactGenerator`; the same seed gives the same draws twice.
+- **The draw guard:** `tests/unit/test_draw_guard.py` runs `simcore_testing.draw_guard.check_draws` over the whole `plaza` package, with nothing allowed. It flags nothing on Plaza, which calls only `normal`, `random` and `integers` and builds generators only through the factory. A seeded break shows the guard catches a bad call.
+- **Golden snapshots (seeds 1-3) and the state cache re-recorded once with v1.0.0 and exact draws as the reason: no file changed.** Each recorder ran once on the exact factory and wrote byte-identical files.
+  - Why nothing moved: in the 12 games of `tools/platform_digests.py` (seeds 1-3, 360 empty months, plus 120 months of the aggressive, warlord and imports players), 298,598 normal draws were made. Every exact draw equals numpy's own on the same words: exact draws differ from glibc's only at rare tail draws where its `log1p` is misrounded, and none of these games reached one.
+  - The difference exact draws make is on other platforms. Windows' C library rounds differently, and the new determinism jobs check it.
+- **Practice saves:** all seven reach their positions on their first pinned seeds with exact draws (`pt-start` 1, `pt-growth` 1, `pt-heat` 10, `pt-council` 21, `pt-captured` 4, `pt-war` 1, `pt-import` 1). None is re-pinned. The e2e fixtures' seeds (1, and 10 for the war) are unchanged.
+- **CI `determinism`** gains three jobs:
+  - `golden (windows-latest)`: the golden seeds and the state cache, twice, on Windows against the files recorded on Linux;
+  - `digests (ubuntu-latest | windows-latest)`: `tools/platform_digests.py run` writes every month's state, books and sub-state digests for the 12 games;
+  - `compare`: fails at the first month that differs, naming the game, the turn and the sub-states.
+
+  The tool has unit tests and a `--quick` run in `check`.
+- **Turn time** (`make check-timing`, year 30 of the load): before, mean 129 ms and max 172 ms; after, mean 131 ms and max 170 ms. The limit is 500 ms.
+- **Calibration:** PL-M9c's runner was run on `main` (v0.5.0) and on this branch (v1.0.0 with exact draws), over seeds 1-40, 10 years, events off and on. **0 of 1,030 games moved**, so no target's reading or verdict changed; the run took 800 s before and 845 s after. The branch's output is `docs/reports/PL-M9b-calibration.md`, and `docs/balance-targets.md` gains the section "Moved at PL-M9b".
+
+## PL-M9c (balance groundwork for PL-M10)
+
+- **Budget planner and reference players** (`backend/plaza/balance/`): one planner (pay, then bills and debts, then reserves, then growth; shedding war spending, plaza spending, laundering and offers in that order) shared by the five strategies PL-M10 calibrates against: cautious, aggressive, launderer, warlord and importer. The earlier players are rebuilt on it as readings (T-M9c-2).
+- **Frozen instruments** (Reece, 2026-12-12): every earlier guard and the practice saves keep the player they were calibrated on, frozen in `plaza/balance/frozen.py`; a unit test plays each beside its original in `tests/`. Every guard reads as on `main`; no practice save or pinned seed moved.
+- **`docs/balance-targets.md`**: every target from PL-M3b to PL-M8b with its owner, 40-seed reading and status, spec §18's targets, the solvency target, and the drift of PL-M5b's and PL-M7b's targets on `main` since they merged. Full readings in `docs/reports/PL-M9c-calibration.md`.
+- **`make calibrate`** (`python -m plaza.balance.calibrate`): every target and strategy over seeds 1-40, 10 years, events off and on, in parallel, identical for any `--jobs`; writes `calibration/calibration.md` and `.json`. New nightly job `calibration`.
+- No game rule, balance key or data value changed. Golden snapshots and the state cache unchanged (nothing under `backend/plaza/` outside `balance/` changed).
+
 ## PL-M9a (playtest tools)
 
 - **Windows:** `tools/practice_save.py --all` builds every practice save and stops at the first failure; `make practice-saves` calls it instead of a POSIX shell loop, which Windows' make ran through cmd.exe ("s was unexpected at this time"). A unit test holds every Makefile recipe to syntax cmd.exe runs. `.gitattributes` (ported from TST) keeps text files LF on Windows checkouts, which `check-ui`'s hashes need, and `.cmd` files CRLF. New CI job `windows` (`windows-latest`, sh.exe off the PATH so make uses cmd.exe, proven by a probe recipe and the old loop failing): `make practice-saves`, `check-ui`, `check-lint`, the launcher's and practice tool's unit tests, and `tools/launcher.py --smoke` (new: a real launch without a browser that checks the Main menu and every practice save, then stops).
