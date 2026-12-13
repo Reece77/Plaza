@@ -240,7 +240,11 @@ def test_the_2010_start_is_built_as_a_job(save_dir: Path, data: GameData) -> Non
     assert client.get("/api/saves/net/guide").json()["eligible"]
     # The builder's years earn nothing; the first month played from the handover can.
     assert client.get("/api/profile").json()["earned"] == 0
+    waiting = state["critical_event_id"]  # PL-M10: a rival's war may wait at the handover
+    if waiting is not None:
+        answered = client.post(f"/api/saves/net/events/{waiting}/answer", json={"choice": "A"})
+        assert answered.status_code == 200, answered.text
     r = client.post("/api/saves/net/advance")
-    assert r.status_code == 200
+    assert r.status_code == 200, r.text
     stamped = {a["key"]: a for a in client.get("/api/profile/achievements").json()["achievements"]}
     assert all(a["start"] == "network_2010" for a in stamped.values() if a["earned"])

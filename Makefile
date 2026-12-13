@@ -55,7 +55,7 @@ nightly-timing:
 # and on; writes calibration/calibration.md and .json (git-ignored). Other seeds or years:
 # uv run --project backend python -m plaza.balance.calibrate --help
 calibrate:
-	cd backend && uv run python -m plaza.balance.calibrate --out ../calibration $(CALIBRATE_ARGS)
+	cd backend && uv run python -m plaza.balance.calibrate --out ../calibration
 
 gen-api:
 	cd frontend && pnpm gen:api
