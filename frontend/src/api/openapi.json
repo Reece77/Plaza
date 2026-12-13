@@ -4588,6 +4588,702 @@
         }
       }
     },
+    "/api/saves/{slug}/history/chronicle": {
+      "get": {
+        "summary": "Get Chronicle",
+        "description": "The organisation's turning points, oldest first, from what is already logged.",
+        "operationId": "getChronicle",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "name": "major",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Major"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChronicleOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/downfall": {
+      "get": {
+        "summary": "Get Downfall",
+        "description": "What brought us down: only once the game is over (409 `not_game_over` before).",
+        "operationId": "getDownfall",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownfallOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/statistics": {
+      "get": {
+        "summary": "Get Statistics",
+        "description": "Every series over time, and a December comparison with each rival (shown values).",
+        "operationId": "getStatistics",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "from_turn",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From Turn"
+            }
+          },
+          {
+            "name": "to_turn",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To Turn"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatisticsOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profile": {
+      "get": {
+        "summary": "Get Profile",
+        "operationId": "getProfile",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profile/achievements": {
+      "get": {
+        "summary": "Get Achievements",
+        "operationId": "getAchievements",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AchievementsOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profile/achievements/seen": {
+      "post": {
+        "summary": "Mark Seen",
+        "operationId": "markAchievementsSeen",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AchievementsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/glossary": {
+      "get": {
+        "summary": "Get Glossary",
+        "operationId": "getGlossary",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlossaryOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/help": {
+      "get": {
+        "summary": "Get Help",
+        "operationId": "getHelp",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpListOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/guide": {
+      "get": {
+        "summary": "Get Guide",
+        "operationId": "getGuide",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuideOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Put Guide",
+        "operationId": "putGuide",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuideIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuideOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/starts": {
+      "get": {
+        "summary": "Get Starts",
+        "operationId": "getStarts",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartsOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/start": {
+      "post": {
+        "summary": "Start Game",
+        "description": "Build a scenario start as a job: the builder plays from January 2006 to the\nhandover month; poll `GET /api/jobs/{id}` for the month and then the save's slug.",
+        "operationId": "startGame",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartGameIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/jobs/{job_id}": {
+      "get": {
+        "summary": "Get Job",
+        "operationId": "getJob",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/llm": {
       "get": {
         "summary": "Get Llm",
@@ -5301,6 +5997,125 @@
         ],
         "title": "AccountOut"
       },
+      "AchievementOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "secret": {
+            "type": "boolean",
+            "title": "Secret"
+          },
+          "earned": {
+            "type": "boolean",
+            "title": "Earned"
+          },
+          "save": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Save"
+          },
+          "date_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Label"
+          },
+          "real_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Real Date"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          },
+          "difficulty": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difficulty"
+          },
+          "seen": {
+            "type": "boolean",
+            "title": "Seen"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "description",
+          "secret",
+          "earned",
+          "save",
+          "date_label",
+          "real_date",
+          "start",
+          "difficulty",
+          "seen"
+        ],
+        "title": "AchievementOut"
+      },
+      "AchievementsOut": {
+        "properties": {
+          "profile": {
+            "type": "string",
+            "title": "Profile"
+          },
+          "achievements": {
+            "items": {
+              "$ref": "#/components/schemas/AchievementOut"
+            },
+            "type": "array",
+            "title": "Achievements"
+          }
+        },
+        "type": "object",
+        "required": [
+          "profile",
+          "achievements"
+        ],
+        "title": "AchievementsOut"
+      },
       "ActionOut": {
         "properties": {
           "messages": {
@@ -5485,6 +6300,14 @@
             },
             "type": "array",
             "title": "Messages"
+          },
+          "achievements_earned": {
+            "items": {
+              "$ref": "#/components/schemas/EarnedOut"
+            },
+            "type": "array",
+            "title": "Achievements Earned",
+            "default": []
           }
         },
         "type": "object",
@@ -6268,6 +7091,24 @@
         ],
         "title": "CastVoteIn"
       },
+      "CategoryOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "CategoryOut"
+      },
       "ChallengeOut": {
         "properties": {
           "id": {
@@ -6390,6 +7231,115 @@
         ],
         "title": "ChoiceOut"
       },
+      "ChronicleEntryOut": {
+        "properties": {
+          "turn": {
+            "type": "integer",
+            "title": "Turn"
+          },
+          "date_label": {
+            "type": "string",
+            "title": "Date Label"
+          },
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "headline": {
+            "type": "string",
+            "title": "Headline"
+          },
+          "major": {
+            "type": "boolean",
+            "title": "Major"
+          },
+          "link_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Kind"
+          },
+          "link_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Id"
+          },
+          "before_handover": {
+            "type": "boolean",
+            "title": "Before Handover"
+          }
+        },
+        "type": "object",
+        "required": [
+          "turn",
+          "date_label",
+          "year",
+          "category",
+          "headline",
+          "major",
+          "link_kind",
+          "link_id",
+          "before_handover"
+        ],
+        "title": "ChronicleEntryOut"
+      },
+      "ChronicleOut": {
+        "properties": {
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryOut"
+            },
+            "type": "array",
+            "title": "Categories"
+          },
+          "years": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Years"
+          },
+          "handover_turn": {
+            "type": "integer",
+            "title": "Handover Turn"
+          },
+          "before_handover_label": {
+            "type": "string",
+            "title": "Before Handover Label"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/ChronicleEntryOut"
+            },
+            "type": "array",
+            "title": "Entries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "categories",
+          "years",
+          "handover_turn",
+          "before_handover_label",
+          "entries"
+        ],
+        "title": "ChronicleOut"
+      },
       "ClosePlanIn": {
         "properties": {
           "kind": {
@@ -6465,6 +7415,104 @@
           "site_id"
         ],
         "title": "CloseSiteIn"
+      },
+      "CompareRivalOut": {
+        "properties": {
+          "rival_id": {
+            "type": "integer",
+            "title": "Rival Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "plazas": {
+            "type": "integer",
+            "title": "Plazas"
+          },
+          "size_band": {
+            "type": "string",
+            "title": "Size Band"
+          },
+          "strength_low": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strength Low"
+          },
+          "strength_high": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strength High"
+          },
+          "wars_with_us": {
+            "type": "integer",
+            "title": "Wars With Us"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rival_id",
+          "name",
+          "plazas",
+          "size_band",
+          "strength_low",
+          "strength_high",
+          "wars_with_us"
+        ],
+        "title": "CompareRivalOut"
+      },
+      "CompareYearOut": {
+        "properties": {
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "turn": {
+            "type": "integer",
+            "title": "Turn"
+          },
+          "date_label": {
+            "type": "string",
+            "title": "Date Label"
+          },
+          "plazas": {
+            "type": "integer",
+            "title": "Plazas"
+          },
+          "size_band": {
+            "type": "string",
+            "title": "Size Band"
+          },
+          "rivals": {
+            "items": {
+              "$ref": "#/components/schemas/CompareRivalOut"
+            },
+            "type": "array",
+            "title": "Rivals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "year",
+          "turn",
+          "date_label",
+          "plazas",
+          "size_band",
+          "rivals"
+        ],
+        "title": "CompareYearOut"
       },
       "ConsignmentOut": {
         "properties": {
@@ -7089,6 +8137,49 @@
         ],
         "title": "CreateUnitIn"
       },
+      "CurvePointOut": {
+        "properties": {
+          "turn": {
+            "type": "integer",
+            "title": "Turn"
+          },
+          "date_label": {
+            "type": "string",
+            "title": "Date Label"
+          },
+          "members": {
+            "type": "integer",
+            "title": "Members"
+          },
+          "plazas": {
+            "type": "integer",
+            "title": "Plazas"
+          },
+          "heat_band": {
+            "type": "string",
+            "title": "Heat Band"
+          },
+          "dirty_cash_cents": {
+            "type": "integer",
+            "title": "Dirty Cash Cents"
+          },
+          "clean_cash_cents": {
+            "type": "integer",
+            "title": "Clean Cash Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "turn",
+          "date_label",
+          "members",
+          "plazas",
+          "heat_band",
+          "dirty_cash_cents",
+          "clean_cash_cents"
+        ],
+        "title": "CurvePointOut"
+      },
       "CutOutIn": {
         "properties": {
           "kind": {
@@ -7126,6 +8217,104 @@
           "unit_id"
         ],
         "title": "DissolveUnitIn"
+      },
+      "DownfallOut": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "end_turn": {
+            "type": "integer",
+            "title": "End Turn"
+          },
+          "end_label": {
+            "type": "string",
+            "title": "End Label"
+          },
+          "end_line": {
+            "type": "string",
+            "title": "End Line"
+          },
+          "chain_heading": {
+            "type": "string",
+            "title": "Chain Heading"
+          },
+          "chain": {
+            "items": {
+              "$ref": "#/components/schemas/ChronicleEntryOut"
+            },
+            "type": "array",
+            "title": "Chain"
+          },
+          "peak_heading": {
+            "type": "string",
+            "title": "Peak Heading"
+          },
+          "peaks": {
+            "items": {
+              "$ref": "#/components/schemas/PeakOut"
+            },
+            "type": "array",
+            "title": "Peaks"
+          },
+          "losses_heading": {
+            "type": "string",
+            "title": "Losses Heading"
+          },
+          "losses": {
+            "items": {
+              "$ref": "#/components/schemas/LossOut"
+            },
+            "type": "array",
+            "title": "Losses"
+          },
+          "curves_heading": {
+            "type": "string",
+            "title": "Curves Heading"
+          },
+          "curves": {
+            "items": {
+              "$ref": "#/components/schemas/CurvePointOut"
+            },
+            "type": "array",
+            "title": "Curves"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "end_turn",
+          "end_label",
+          "end_line",
+          "chain_heading",
+          "chain",
+          "peak_heading",
+          "peaks",
+          "losses_heading",
+          "losses",
+          "curves_heading",
+          "curves"
+        ],
+        "title": "DownfallOut"
+      },
+      "EarnedOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "title"
+        ],
+        "title": "EarnedOut"
       },
       "ErrorBody": {
         "properties": {
@@ -7860,6 +9049,22 @@
         ],
         "title": "GameEventOut"
       },
+      "GlossaryOut": {
+        "properties": {
+          "terms": {
+            "items": {
+              "$ref": "#/components/schemas/TermOut"
+            },
+            "type": "array",
+            "title": "Terms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "terms"
+        ],
+        "title": "GlossaryOut"
+      },
       "GraphEdgeOut": {
         "properties": {
           "source": {
@@ -7942,6 +9147,158 @@
           "max"
         ],
         "title": "GuardrailOut"
+      },
+      "GuideIn": {
+        "properties": {
+          "on": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On"
+          },
+          "done": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done"
+          },
+          "skip": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skip"
+          },
+          "off_for_good": {
+            "type": "boolean",
+            "title": "Off For Good",
+            "default": false
+          },
+          "restart": {
+            "type": "boolean",
+            "title": "Restart",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "GuideIn"
+      },
+      "GuideOut": {
+        "properties": {
+          "eligible": {
+            "type": "boolean",
+            "title": "Eligible"
+          },
+          "on": {
+            "type": "boolean",
+            "title": "On"
+          },
+          "skipped": {
+            "type": "boolean",
+            "title": "Skipped"
+          },
+          "current": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/GuideStepOut"
+            },
+            "type": "array",
+            "title": "Steps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "eligible",
+          "on",
+          "skipped",
+          "current",
+          "steps"
+        ],
+        "title": "GuideOut"
+      },
+      "GuideStepOut": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "month": {
+            "type": "integer",
+            "title": "Month"
+          },
+          "date_label": {
+            "type": "string",
+            "title": "Date Label"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "screen": {
+            "type": "string",
+            "title": "Screen"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "done",
+              "checked",
+              "skipped",
+              "open",
+              "later"
+            ],
+            "title": "State"
+          },
+          "checkable": {
+            "type": "boolean",
+            "title": "Checkable"
+          }
+        },
+        "type": "object",
+        "required": [
+          "index",
+          "month",
+          "date_label",
+          "title",
+          "text",
+          "screen",
+          "path",
+          "state",
+          "checkable"
+        ],
+        "title": "GuideStepOut"
       },
       "HTTPValidationError": {
         "properties": {
@@ -8119,6 +9476,63 @@
           "pct"
         ],
         "title": "HeatShareOut"
+      },
+      "HelpListOut": {
+        "properties": {
+          "screens": {
+            "items": {
+              "$ref": "#/components/schemas/HelpOut"
+            },
+            "type": "array",
+            "title": "Screens"
+          }
+        },
+        "type": "object",
+        "required": [
+          "screens"
+        ],
+        "title": "HelpListOut"
+      },
+      "HelpOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "shows": {
+            "type": "string",
+            "title": "Shows"
+          },
+          "decide": {
+            "type": "string",
+            "title": "Decide"
+          },
+          "terms": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Terms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "path",
+          "shows",
+          "decide",
+          "terms"
+        ],
+        "title": "HelpOut"
       },
       "HistoryEventsOut": {
         "properties": {
@@ -8569,6 +9983,86 @@
           "lines"
         ],
         "title": "InboxOut"
+      },
+      "JobOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "start",
+            "title": "Kind"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "done",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "month": {
+            "type": "integer",
+            "title": "Month"
+          },
+          "months": {
+            "type": "integer",
+            "title": "Months"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "month",
+          "months",
+          "seed",
+          "slug",
+          "code",
+          "message"
+        ],
+        "title": "JobOut"
       },
       "LandedCostOut": {
         "properties": {
@@ -9021,6 +10515,29 @@
           "text"
         ],
         "title": "LogLineOut"
+      },
+      "LossOut": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "line": {
+            "type": "string",
+            "title": "Line"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason",
+          "count",
+          "line"
+        ],
+        "title": "LossOut"
       },
       "MakeOfferIn": {
         "properties": {
@@ -10072,6 +11589,92 @@
         ],
         "title": "MetaOut"
       },
+      "MonthOut": {
+        "properties": {
+          "turn": {
+            "type": "integer",
+            "title": "Turn"
+          },
+          "date_label": {
+            "type": "string",
+            "title": "Date Label"
+          },
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "before_handover": {
+            "type": "boolean",
+            "title": "Before Handover"
+          },
+          "members": {
+            "type": "integer",
+            "title": "Members"
+          },
+          "stage": {
+            "type": "integer",
+            "title": "Stage"
+          },
+          "size_band": {
+            "type": "string",
+            "title": "Size Band"
+          },
+          "plazas_held": {
+            "type": "integer",
+            "title": "Plazas Held"
+          },
+          "plazas_contested": {
+            "type": "integer",
+            "title": "Plazas Contested"
+          },
+          "heat_band": {
+            "type": "integer",
+            "title": "Heat Band"
+          },
+          "press_band": {
+            "type": "integer",
+            "title": "Press Band"
+          },
+          "dirty_cash_cents": {
+            "type": "integer",
+            "title": "Dirty Cash Cents"
+          },
+          "clean_cash_cents": {
+            "type": "integer",
+            "title": "Clean Cash Cents"
+          },
+          "plaza_tax_cents": {
+            "type": "integer",
+            "title": "Plaza Tax Cents"
+          },
+          "revenue": {
+            "items": {
+              "$ref": "#/components/schemas/RevenueOut"
+            },
+            "type": "array",
+            "title": "Revenue"
+          }
+        },
+        "type": "object",
+        "required": [
+          "turn",
+          "date_label",
+          "year",
+          "before_handover",
+          "members",
+          "stage",
+          "size_band",
+          "plazas_held",
+          "plazas_contested",
+          "heat_band",
+          "press_band",
+          "dirty_cash_cents",
+          "clean_cash_cents",
+          "plaza_tax_cents",
+          "revenue"
+        ],
+        "title": "MonthOut"
+      },
       "MotionOut": {
         "properties": {
           "id": {
@@ -10334,6 +11937,17 @@
               }
             ],
             "title": "Leader Age"
+          },
+          "guide": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guide"
           }
         },
         "type": "object",
@@ -10829,6 +12443,39 @@
           "months_owed"
         ],
         "title": "PayOwedOut"
+      },
+      "PeakOut": {
+        "properties": {
+          "what": {
+            "type": "string",
+            "title": "What"
+          },
+          "value": {
+            "type": "integer",
+            "title": "Value"
+          },
+          "turn": {
+            "type": "integer",
+            "title": "Turn"
+          },
+          "date_label": {
+            "type": "string",
+            "title": "Date Label"
+          },
+          "line": {
+            "type": "string",
+            "title": "Line"
+          }
+        },
+        "type": "object",
+        "required": [
+          "what",
+          "value",
+          "turn",
+          "date_label",
+          "line"
+        ],
+        "title": "PeakOut"
       },
       "PlacementOut": {
         "properties": {
@@ -11355,6 +13002,57 @@
           "supply"
         ],
         "title": "ProductNodeOut"
+      },
+      "ProductOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name"
+        ],
+        "title": "ProductOut"
+      },
+      "ProfileOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "earned": {
+            "type": "integer",
+            "title": "Earned"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "unseen": {
+            "type": "integer",
+            "title": "Unseen"
+          },
+          "games_started": {
+            "type": "integer",
+            "title": "Games Started"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "earned",
+          "total",
+          "unseen",
+          "games_started"
+        ],
+        "title": "ProfileOut"
       },
       "PromoteIn": {
         "properties": {
@@ -12077,6 +13775,24 @@
         ],
         "title": "ResultOut"
       },
+      "RevenueOut": {
+        "properties": {
+          "product": {
+            "type": "string",
+            "title": "Product"
+          },
+          "cents": {
+            "type": "integer",
+            "title": "Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "product",
+          "cents"
+        ],
+        "title": "RevenueOut"
+      },
       "RivalOut": {
         "properties": {
           "id": {
@@ -12214,6 +13930,89 @@
           "history"
         ],
         "title": "RivalPageOut"
+      },
+      "RivalPointOut": {
+        "properties": {
+          "turn": {
+            "type": "integer",
+            "title": "Turn"
+          },
+          "date_label": {
+            "type": "string",
+            "title": "Date Label"
+          },
+          "size_band": {
+            "type": "string",
+            "title": "Size Band"
+          },
+          "strength_low": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strength Low"
+          },
+          "strength_high": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strength High"
+          },
+          "plazas": {
+            "type": "integer",
+            "title": "Plazas"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "turn",
+          "date_label",
+          "size_band",
+          "strength_low",
+          "strength_high",
+          "plazas",
+          "status"
+        ],
+        "title": "RivalPointOut"
+      },
+      "RivalSeriesOut": {
+        "properties": {
+          "rival_id": {
+            "type": "integer",
+            "title": "Rival Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/RivalPointOut"
+            },
+            "type": "array",
+            "title": "Points"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rival_id",
+          "name",
+          "points"
+        ],
+        "title": "RivalSeriesOut"
       },
       "RivalsOut": {
         "properties": {
@@ -12729,6 +14528,22 @@
           "candidates"
         ],
         "title": "SeatOut"
+      },
+      "SeenIn": {
+        "properties": {
+          "keys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Keys"
+          }
+        },
+        "type": "object",
+        "required": [
+          "keys"
+        ],
+        "title": "SeenIn"
       },
       "SellFrontIn": {
         "properties": {
@@ -13760,6 +15575,155 @@
         ],
         "title": "SplinterOut"
       },
+      "StartGameIn": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "title": "Start"
+          },
+          "slug": {
+            "type": "string",
+            "maxLength": 63,
+            "minLength": 1,
+            "title": "Slug"
+          },
+          "org_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Org Name"
+          },
+          "leader_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Leader Name"
+          },
+          "background": {
+            "type": "string",
+            "title": "Background"
+          },
+          "difficulty": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difficulty"
+          },
+          "ironman": {
+            "type": "boolean",
+            "title": "Ironman",
+            "default": false
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1.8446744073709552e+19,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          },
+          "leader_age": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leader Age"
+          },
+          "guide": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guide"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "slug",
+          "org_name",
+          "leader_name",
+          "background"
+        ],
+        "title": "StartGameIn"
+      },
+      "StartOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "date_label": {
+            "type": "string",
+            "title": "Date Label"
+          },
+          "stage": {
+            "type": "integer",
+            "title": "Stage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "date_label",
+          "stage"
+        ],
+        "title": "StartOut"
+      },
+      "StartsOut": {
+        "properties": {
+          "standard": {
+            "type": "string",
+            "title": "Standard"
+          },
+          "starts": {
+            "items": {
+              "$ref": "#/components/schemas/StartOut"
+            },
+            "type": "array",
+            "title": "Starts"
+          },
+          "guide_default": {
+            "type": "boolean",
+            "title": "Guide Default"
+          }
+        },
+        "type": "object",
+        "required": [
+          "standard",
+          "starts",
+          "guide_default"
+        ],
+        "title": "StartsOut"
+      },
       "StateOut": {
         "properties": {
           "slug": {
@@ -13801,6 +15765,17 @@
           "last_date_label": {
             "type": "string",
             "title": "Last Date Label"
+          },
+          "ended_date_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended Date Label"
           },
           "dirty_cash_cents": {
             "type": "integer",
@@ -13960,6 +15935,14 @@
             "type": "integer",
             "title": "Inbox Unread",
             "default": 0
+          },
+          "achievements_earned": {
+            "items": {
+              "$ref": "#/components/schemas/EarnedOut"
+            },
+            "type": "array",
+            "title": "Achievements Earned",
+            "default": []
           }
         },
         "type": "object",
@@ -14000,6 +15983,75 @@
           "status"
         ],
         "title": "StateOut"
+      },
+      "StatisticsOut": {
+        "properties": {
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/ProductOut"
+            },
+            "type": "array",
+            "title": "Products"
+          },
+          "heat_bands": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Heat Bands"
+          },
+          "strength_bands": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Strength Bands"
+          },
+          "size_bands": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Size Bands"
+          },
+          "handover_turn": {
+            "type": "integer",
+            "title": "Handover Turn"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/MonthOut"
+            },
+            "type": "array",
+            "title": "Months"
+          },
+          "rivals": {
+            "items": {
+              "$ref": "#/components/schemas/RivalSeriesOut"
+            },
+            "type": "array",
+            "title": "Rivals"
+          },
+          "comparison": {
+            "items": {
+              "$ref": "#/components/schemas/CompareYearOut"
+            },
+            "type": "array",
+            "title": "Comparison"
+          }
+        },
+        "type": "object",
+        "required": [
+          "products",
+          "heat_bands",
+          "strength_bands",
+          "size_bands",
+          "handover_turn",
+          "months",
+          "rivals",
+          "comparison"
+        ],
+        "title": "StatisticsOut"
       },
       "StorylineOut": {
         "properties": {
@@ -14446,6 +16498,45 @@
           "band"
         ],
         "title": "TermBandOut"
+      },
+      "TermOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "term": {
+            "type": "string",
+            "title": "Term"
+          },
+          "definition": {
+            "type": "string",
+            "title": "Definition"
+          },
+          "screens": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Screens"
+          },
+          "related": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Related"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "term",
+          "definition",
+          "screens",
+          "related"
+        ],
+        "title": "TermOut"
       },
       "TextOut": {
         "properties": {

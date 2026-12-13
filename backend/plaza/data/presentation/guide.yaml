@@ -1,0 +1,100 @@
+# The guided first year (PL-M9d sub-task 10; TST M29's pattern). Twelve monthly steps from the
+# month the player takes charge. Each says what to look at and the decision the month asks for;
+# a check marks it done where a shown value can tell (`none`: the player marks it done). The
+# guide can be skipped at any step or for good, and replayed from Help. Its state lives in the
+# player's profile, never in the save. Presentation only.
+steps:
+  - month: 0
+    title: Read the organisation
+    screen: overview
+    text: >-
+      The Overview shows the month at a glance: members, plazas held, both books' cash and
+      the organisation's heat band. Open the Inbox for anything that needs an answer, then
+      press Continue to play the month.
+    check: { kind: none }
+  - month: 1
+    title: Find recruits
+    screen: recruitment
+    text: >-
+      A crew of under ten cannot grow. Open a recruitment search: choose a role, a region and
+      a channel. Recruits who come forward can be met, then offered pay; vouched channels
+      bring fewer recruits and fewer surprises.
+    check: { kind: search_open }
+  - month: 2
+    title: Know your people
+    screen: people
+    text: >-
+      Each member shows ranges for what the organisation has learned of them, a morale band
+      and a loyalty reading. Pay at the match policy keeps morale steady; members who are
+      unhappy for long may walk away.
+    check: { kind: none }
+  - month: 3
+    title: The first site
+    screen: sites
+    text: >-
+      The start site in the home plaza produces each month. Its output depends on the crew
+      working it and its tier. Sites can be opened, upgraded and crewed from here and from
+      the Supply chain.
+    check: { kind: kpi_positive, kpi: output_lots }
+  - month: 4
+    title: Move the product
+    screen: shipments
+    text: >-
+      Product reaches the market along routes. Each route has a category, a capacity and a
+      risk reading. Set what each route carries; consignments above a stage's threshold
+      travel as named shipments with their own results.
+    check: { kind: kpi_positive, kpi: lots_shipped }
+  - month: 5
+    title: The market
+    screen: markets
+    text: >-
+      Markets show demand, the street price and the organisation's reputation for each
+      product. The cut level trades margin against reputation and harm in the market.
+    check: { kind: log_seen, template: first_sale }
+  - month: 6
+    title: Two books
+    screen: books
+    text: >-
+      Money earned on the street lands in the dirty book. Pay and supply come out of it.
+      Fronts move money into the clean book, up to their laundering capacity, at a cost
+      and with audit risk.
+    check: { kind: log_seen, template: first_cash_home }
+  - month: 7
+    title: Territory
+    screen: territory
+    text: >-
+      Each plaza has a holder, a control reading and local loyalty. A crew sent to an
+      unaligned plaza next to one you hold starts a claim; control above the threshold
+      makes it yours, and plaza tax follows.
+    check: { kind: log_seen, template: claim_started }
+  - month: 8
+    title: Heat
+    screen: heat
+    text: >-
+      Activity draws heat on people, sites, routes and the organisation, shown in bands
+      from low to extreme. Heat feeds the agency's attention; lower loads and quieter routes
+      let it fall.
+    check: { kind: none }
+  - month: 9
+    title: Rivals
+    screen: rivals
+    text: >-
+      Rival organisations hold their own plazas and make their own moves. Their strength is
+      shown as a range of bands and their size as a band; World news reports what they do.
+    check: { kind: none }
+  - month: 10
+    title: The council
+    screen: council
+    text: >-
+      Plaza holders sit on the council. Their confidence in the leader follows earnings,
+      heat and tribute. In November the agenda opens; in December the council meets and
+      votes.
+    check: { kind: log_seen, template: council_agenda }
+  - month: 11
+    title: The year in review
+    screen: history
+    text: >-
+      History keeps the Chronicle of turning points, the events and the reports; Statistics
+      shows the years as graphs. The year-end report lands in January. The guide ends here:
+      Help (the ? key) and the Glossary stay on every screen.
+    check: { kind: none }

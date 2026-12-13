@@ -52,3 +52,9 @@ From a terminal instead: `make dev`, then open http://localhost:5173 and go to *
 ## When a build fails
 
 A scenario plays its pinned seed and, if that misses the position, three fallback seeds. `pt-war` and `pt-import` follow the same rule. Their players never propose a truce or take the second offer: those choices are left to you. If all miss, it exits naming the position it could not reach. Balance work (PL-M10) can move a seed; the nightly test `tests/integration/test_practice_saves.py` then fails and the seed is re-pinned in `backend/tests/practice.py`.
+
+## Scenario starts and a game-over save (PL-M9d)
+
+The two scenario starts, **A network, January 2010** and **An organisation, January 2013**, are in New game's start picker. They are not practice saves: each is a new game of your own (your names, background and difficulty), built through the real save path from January 2006 to its handover month while New game shows the progress (about half a minute for 2010, and a minute or more for 2013). It earns achievements from the handover on. The Chronicle and Statistics show the earlier months as "before you took charge". From a terminal: `uv run plaza new-game --name net --start network_2010` (or `organisation_2013`).
+
+For "what brought us down", build the game-over save: `cd backend && uv run python -m tests.presentation_fixture <save dir> ended` (seed 3, about two minutes; the game ends in August 2017 when no successor can be found). Then load `ended` from Saves and follow the game-over banner's link.

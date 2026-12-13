@@ -61,6 +61,7 @@ describe('nav', () => {
       'news',
       'history',
       'inbox', // PL-M8, appended after History
+      'statistics', // PL-M9d, appended after the Inbox
     ]);
   });
 });

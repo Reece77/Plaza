@@ -1,0 +1,103 @@
+# The Chronicle and "what brought us down" (PL-M9d sub-tasks 4 and 5). Presentation only: the
+# game never reads this file. Each entry reuses a line the game already wrote (the turn log in
+# the Inbox's words, an event's stored title); the text below adds only headings and joining
+# sentences. Outcomes, never scenes (ADR PL-0008 section 4).
+categories:
+  - { key: growth, label: Growth }
+  - { key: storylines, label: Storylines }
+  - { key: agency, label: The agency }
+  - { key: wars, label: Wars and alliances }
+  - { key: council, label: The council }
+  - { key: leadership, label: Leadership }
+
+# Turn-log templates the Chronicle reads. `major` marks a turning point (the "turning points
+# only" switch keeps these, the stages, storyline endings and critical events).
+sources:
+  - { template: first_sale, category: growth, major: true }
+  - { template: first_cash_home, category: growth, major: true }
+  - { template: claim_won, category: growth }
+  - { template: plaza_released, category: growth }
+  - { template: site_opened, category: growth }
+  - { template: route_opened, category: growth }
+  - { template: front_bought, category: growth }
+  - { template: agency_attention, category: agency }  # the December target choices, as warned
+  - { template: case_discovered, category: agency }
+  - { template: case_dropped, category: agency }
+  - { template: case_closed, category: agency, major: true }
+  - { template: informant_revealed, category: agency, major: true }
+  - { template: site_raided, category: agency }
+  - { template: heat_org_band, category: agency }
+  - { template: war_opened, category: wars, major: true }
+  - { template: war_plaza_taken, category: wars, major: true }
+  - { template: war_truce_offered, category: wars }
+  - { template: war_truce_refused, category: wars }
+  - { template: war_truce_declined, category: wars }
+  - { template: war_ended, category: wars, major: true }
+  - { template: alliance_formed, category: wars }
+  - { template: alliance_broken, category: wars, major: true }
+  - { template: council_tribute_passed, category: council }
+  - { template: council_tribute_failed, category: council }
+  - { template: council_expansion_passed, category: council }
+  - { template: council_expansion_failed, category: council }
+  - { template: council_remove_leader_passed, category: council, major: true }
+  - { template: council_remove_leader_failed, category: council, major: true }
+  - { template: council_break_alliance_passed, category: council }
+  - { template: council_break_alliance_failed, category: council }
+  - { template: challenger_rises, category: council, major: true }
+  - { template: leader_survived, category: council }
+  - { template: crew_split, category: council, major: true }
+  - { template: holder_appointed, category: council }
+  - { template: leader_custody, category: leadership, major: true }
+  - { template: leader_released, category: leadership, major: true }
+  - { template: leader_deposed, category: leadership, major: true }
+  - { template: player_restored, category: leadership, major: true }
+  - { template: successor_chosen, category: leadership, major: true }
+  - { template: no_successor, category: leadership, major: true }
+  - { template: player_captured, category: leadership, major: true }
+
+storyline_category: storylines
+critical_category: leadership
+stage_category: growth
+stages:
+  - { stage: 1, label: a crew }
+  - { stage: 2, label: a network }
+  - { stage: 3, label: an organisation }
+  - { stage: 4, label: a cartel }
+
+# Event templates that end a storyline (PL-M8 sub-task 6; `events/storylines.yaml`).
+storyline_endings:
+  - investigation_dropped
+  - investigation_action
+  - investigation_verdict
+  - informant_revealed
+  - informant_cleared
+  - informant_gone
+  - succession_successor
+  - succession_returned
+  - rival_peaked
+  - rival_collapsed
+  - rival_war
+
+# "What brought us down": the chain reads these categories over the last `downfall_months`.
+downfall_categories: [agency, wars, council, leadership, storylines]
+downfall_months: 36 # months before the end the chain reaches back (presentation only)
+loss_templates: [member_deserted, member_left, member_lost]
+
+text:
+  stage_reached: "The organisation became {label}: stage {stage}, with {members} members."
+  storyline_ended: "{title} (a storyline opened in {started})."
+  critical_event: "{title}"
+  more_like_it: "{headline} (and {count} more like it that month)"
+  before_handover: Before you took charge
+  downfall_title: What brought us down
+  downfall_end: "The organisation's story ended in {date}: {reason}"
+  downfall_chain: The road to the end
+  downfall_peak: At its height
+  downfall_losses: Members lost along the way
+  downfall_curves: The whole game
+  peak_line: "{what}: {value}, in {date}."
+  loss_line: "{reason}: {count}"
+  reasons:
+    no_successor: no successor could be found, and the organisation had no leader.
+    player_captured: you were convicted while a plaza holder, and your part in the organisation was over.
+  unknown_reason: the organisation could not go on.
