@@ -23,3 +23,4 @@ One brief per milestone, in roadmap order (`docs/roadmap.md`). The session named
 | [PL-M9a-playtest-tools.md](PL-M9a-playtest-tools.md) | PL-M9a, playtest tools | merged (`pl-m9a-done`) |
 | [PL-M9d-presentation.md](PL-M9d-presentation.md) | PL-M9d, presentation | merged (`pl-m9d-done`) |
 | [PL-M9b-core-1-0.md](PL-M9b-core-1-0.md) | PL-M9b, sim-core 1.0.0 and exact draws | merged (`pl-m9b-done`) |
+| [PL-M10-v1-balance.md](PL-M10-v1-balance.md) | PL-M10, v1 balance (Plaza v1.0.0) | merged (`pl-m10-done`, `v1.0.0`) |
