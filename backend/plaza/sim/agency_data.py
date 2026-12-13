@@ -175,7 +175,8 @@ class InformantTerms(_Strict):
     approach_max_bp: int = Field(ge=0, le=BP)
     flip_scale: float = Field(ge=0, le=1)  # flips when u < informant risk / 20 x this
     intel_bp: int = Field(ge=0)  # intel a month at exposure 10,000
-    intel_max_bp: int = Field(ge=0, le=BP)  # a case's intel never passes this
+    intel_max_bp: int = Field(ge=0, le=BP)  # intel on a target never passes this, any source
+    intel_decay_bp: int = Field(ge=0, le=BP)  # share of each target's intel lost a month
     reveal_on_expel_bp: int = Field(ge=0, le=BP)  # chance expelling an informant reveals it
     cut_out_overhead_bp: int = Field(ge=0, le=BP)  # coordination overhead of a cut-out member
     cut_out_morale: float = Field(ge=0)  # morale points lost when cut out

@@ -68,8 +68,12 @@ def neighbour_ids(data: GameData, plaza_id: int) -> tuple[int, ...]:
 
 
 def tax_base_cents(terms: TerritoryBalance, plaza: Plaza) -> int:
-    """A month's tax at full control and the standard level: the kind's norm times trade."""
-    return terms.kinds[plaza.kind].tax_cents * plaza.trade_bp // BP
+    """A month's tax at full control and the standard level: the kind's norm times trade, and
+    the start plaza's `start_tax_bp` (PL-M10)."""
+    base = terms.kinds[plaza.kind].tax_cents * plaza.trade_bp // BP
+    if plaza.key == terms.start_plaza:
+        base = base * terms.start_tax_bp // BP
+    return base
 
 
 def garrison(terms: TerritoryBalance, plaza: Plaza) -> float:

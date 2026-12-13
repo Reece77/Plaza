@@ -57,6 +57,7 @@ from plaza.sim.heat_state import PRESS_ID, Heat, HeatPart, HeatRecord
 from plaza.sim.informants import (
     band_above_raised,
     cut_out_overhead,
+    decay_intel,
     flip_line,
     informants_month,
     people_feeds,
@@ -370,6 +371,40 @@ def test_the_informant_month_is_seeded(cased: CoreState, data: GameData) -> None
     assert all(0 <= i.bp <= cap for i in enf.intel)
     active = set(a.state.sub(Members).active_ids(PLAYER_ORG_ID))
     assert {s.person_id for s in enf.suspicions} <= active
+
+
+def _with_decay(data: GameData, rate: int) -> GameData:
+    from simcore.data import DataSet
+
+    terms = data.balance.agency.informants.model_copy(update={"intel_decay_bp": rate})
+    agency = data.balance.agency.model_copy(update={"informants": terms})
+    sections = dict(data._set._sections)
+    sections["balance"] = data.balance.model_copy(update={"agency": agency})
+    return GameData(DataSet(sections))  # type: ignore[arg-type]
+
+
+def test_intel_fades_each_month_and_spent_intel_goes(data: GameData) -> None:
+    rate = data.balance.agency.informants.intel_decay_bp
+    assert rate > 0
+    enf = Enforcement().put_intel("organisation", PLAYER_ORG_ID, 3000).put_intel("site", 4, 1)
+    once = decay_intel(enf, data)
+    assert once.intel_on("organisation", PLAYER_ORG_ID) == 3000 - -(-3000 * rate // BP)
+    assert once.intel_on("site", 4) == 0 and len(once.intel) == 1  # rounded up: it goes
+    for _ in range(400):
+        once = decay_intel(once, data)
+    assert once.intel == ()  # stale intel fades to nothing
+    assert decay_intel(enf, _with_decay(data, 0)) == enf
+
+
+def test_the_informant_month_decays_intel_before_adding(fresh: CoreState, data: GameData) -> None:
+    from plaza.sim.agency import ensure_agency
+
+    state = ensure_agency(fresh, data)
+    enf = state.sub(Enforcement).put_intel("rival", 99, 2000)
+    out = informants_month(state.with_sub(enf), rng_factory(3), data)
+    assert out.state.sub(Enforcement).intel_on("rival", 99) == decay_intel(enf, data).intel_on(
+        "rival", 99
+    )
 
 
 def test_people_feeds(fresh: CoreState, data: GameData) -> None:

@@ -266,6 +266,7 @@ territory: # the plazas as live state (PL-M3a; ADR PL-0004; spec 9); every numbe
     crossing: { tax_cents: 800000, garrison: 6.0, pressure_bp: 1500 } # crossings pay most and are pressed hardest
     corridor: { tax_cents: 300000, garrison: 3.0, pressure_bp: 800 } # a highway segment needs few members
   start_plaza: sierra_sinaloa # the plaza the breakaway crew holds at New game (Reece, 2026-12-02)
+  start_tax_bp: 25000 # bp of its kind-and-trade tax base the start plaza pays, whoever holds it: the crew's home ground, so the starting position covers its payroll from tax and sales without tolls (T-M10-10; new in PL-M10, 10,000 in effect before)
   start_control_bp: 6000 # 0-10,000: the start plaza's control at New game (60)
   start_loyalty_bp: 5500 # 0-10,000: the start plaza's local loyalty at New game (55)
   claim_control_bp: 1500 # 0-10,000: a claim's control when it starts (15; Reece's amendment)
@@ -621,7 +622,8 @@ agency:
     approach_max_bp: 500 # at most 5% a month
     flip_scale: 0.6 # approached, a member flips when u < informant risk / 20 x 0.6
     intel_bp: 300 # intel a month on each case a flipped member can name, at exposure 100
-    intel_max_bp: 3000 # a case's intel never passes 30 points of odds
+    intel_max_bp: 3000 # intel on a target never passes 30 points of odds, from informants or informing rivals (PL-M10: rivals' informing passed it before)
+    intel_decay_bp: 500 # each target's intel loses 5% a month, rounded up, before the month's intel is added: a lone report halves in about 14 months (new in PL-M10; intel never fell before)
     reveal_on_expel_bp: 3000 # expelling an informant reveals it 30% of the time
     cut_out_overhead_bp: 1500 # a cut-out member loses 15% of their month to coordination
     cut_out_morale: 5 # and 5 morale points once
@@ -728,13 +730,13 @@ rivals:
     per_year: 2 # approaches one poach action makes
     base_bp: 1500 # the answer's base chance before loyalty, pay and morale
     cap_bp: 4000 # never above 40%
-    contacts_intel_bp: 500 # agency intel on the player a defector carries, times exposure / 100
+    contacts_intel_bp: 500 # the rival's own intel on the player (its war strength, not the agency's) a defector carries, times exposure / 100
     market_pull_bp: 300 # the lateral market's pull rises 3% per rival recruiting
   quiet:
     months: 6
     output_bp: 6000 # keeps 60% of output while quiet
   inform:
-    intel_bp: 500 # agency intel an informing rival adds on its target, 5 points (15 before PL-M10: with no decay it carried organisation cases to the odds cap)
+    intel_bp: 1500 # agency intel an informing rival adds on its target, 15 points, up to agency.informants.intel_max_bp
     min_band: 3 # informs only on an organisation at severe heat (60) or above (heat.bands: 1 raised .. 4 extreme; 2 before: four rivals informing on a passive player in one December ended nightly seeds 1 and 6)
   launder:
     months: 12

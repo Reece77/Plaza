@@ -469,6 +469,7 @@ class Aggressive(Strategy, Labs):
         if self.lab_moves():
             return []
         return super().hires()[: self.HIRES_A_MONTH]
+
     SEARCH_ROLES: ClassVar[tuple[str, ...]] = ("producer", "courier")  # tunable-exempt
 
     def prepare(self) -> None:

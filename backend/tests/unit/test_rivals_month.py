@@ -120,6 +120,20 @@ def test_close_posts_one_summary_entry_and_resets_pending(data: GameData) -> Non
 # --- the AI's actions (sub-tasks 5 and 9) ------------------------------------------------------
 
 
+def test_informing_keeps_the_intel_cap(data: GameData) -> None:
+    """PL-M10: an informing rival's intel stops at `informants.intel_max_bp`, like every source,
+    and intel already above the cap is not lowered."""
+    cap = data.balance.agency.informants.intel_max_bp
+    state = replace(started(data), turn=11)
+    rival = _first(state)
+    other = state.sub(Rivals).active()[1]
+    state = _put(state, replace(other, heat_bp=7000))
+    for start, want in ((cap - 1, cap), (cap, cap), (cap + 500, cap + 500)):
+        enf = state.sub(Enforcement).put_intel("rival", other.id, start)
+        out = _run(state.with_sub(enf), rng_factory(7), data, rival.id, "inform")
+        assert out.sub(Enforcement).intel_on("rival", other.id) == want
+
+
 @pytest.mark.parametrize("action", ["expand", "go_quiet", "launder", "inform"])
 def test_each_action_runs_sets_its_cooldown_and_writes_news(data: GameData, action: str) -> None:
     state = replace(started(data), turn=11)

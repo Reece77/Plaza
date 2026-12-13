@@ -17,7 +17,7 @@ PL-M9c (brief `docs/tasks/PL-M9c-balance-groundwork.md`, sub-tasks 7-9). Every c
 | T-M3c-1 | named shipments a month at stage 2: 1 to 2 | PL-M3c (sub-task 10; ADR PL-0011) | frozen logistics player; seeds 1-10; 20 years; off A R E | 1.04 (after PL-M4) | 1.03 over 1,364 months (events on 1.03, rivals on 0.54) | met |
 | T-M3c-2 | named shipments a month at stage 3: 3 to 5 | PL-M3c (sub-task 10; ADR PL-0011) | as T-M3c-1 | 3.29 (after PL-M4) | 3.19 over 831 months (events on 3.17, rivals on 2.01) | met |
 | T-M3c-3 | nothing named at stage 1 | PL-M3c | as T-M3c-1 | 0 | 0.00 a month | met |
-| T-M3c-4 | the named threshold rises with stage | PL-M3c (brief goal) | - | - | - | replaced: it falls for now, because late production is small (Reece, 2026-12-05, PL-M3c decision 6); PL-M10 restores it |
+| T-M3c-4 | the named threshold rises with stage | PL-M3c (brief goal) | - | - | - | retired (Reece, 2026-12-13, PL-M10 decision 8): a means, not an end; the reference player's consignments do not grow with stage, so a rising value threshold cannot hold T-M3c-2, which stays the target. PL-M10b names each month's largest consignments by a count or percentile rule instead |
 | T-M5a-1 | heat bites by year 3: the aggressive organisation raised (20 points) by December 2008, every seed | PL-M5a (decision 8; spec §18) | frozen aggressive player; 10 years; off E | 3/3 (seeds 1-3, 30 years) | 2/10; 11/40 | miss, also on `main` (11/40): reported to Reece for PL-M10 |
 | T-M5a-2 | the cautious player stays low (under 20 every December) | PL-M5a (decision 8) | frozen idle player; 10 years; off E | 3/3 (seeds 1-3, at most 18) | 15/40 (peak 30) | miss, also on `main` (15/40): reported to Reece for PL-M10 |
 | T-M5a-3 | a crewed small lab reaches high in about two years; the start field stays low to raised | PL-M5a (decision 7) | a figure worked from the decay curve | about month 20; 16-20 at month 36 | not read | reading (no player) |
@@ -40,7 +40,7 @@ PL-M9c (brief `docs/tasks/PL-M9c-balance-groundwork.md`, sub-tasks 7-9). Every c
 | T-S18-2 | an aggressive strategy grows faster but is captured or deposed more often | spec §18 | cautious and aggressive strategies | - | members 45 against 21; revenue $311,545 against $34,308; captured or deposed 4 against 1 | reading (met on question 7's convention) |
 | T-S18-3 | heat bites by the third year | spec §18 | aggressive strategy | - | raised by December 2008 on 11/40 | reading (misses on question 7's convention; PL-M10) |
 | T-S18-4 | an aggressive strategy is captured or deposed more often: 12-28 of 40 by December 2016, at least 8 more than cautious | PL-M10 (brief question 5; spec §18) | cautious and aggressive strategies; 11 years; events on (off beside) | - | PL-M10's baseline | new (PL-M10) |
-| T-M10-1 | laundering pays: the launderer's clean wealth above cautious's at December 2016 on 28 of 40 paired seeds | PL-M10 (question 6) | launderer and cautious strategies; 11 years; events on | - | PL-M10's baseline | new (PL-M10) |
+| T-M10-1 | laundering pays: the launderer's clean wealth (clean cash and the leader's account) above cautious's at December 2016 on 28 of 40 paired seeds | PL-M10 (question 6) | launderer and cautious strategies; 11 years; events on | - | PL-M10's baseline | new (PL-M10); the reading counts the leader's account from PL-M10 decision 9 (it read clean cash alone before) |
 | T-M10-2 | laundering at plausible is safe: no front case reaches action by December 2016 on 36 of 40 | PL-M10 (question 6) | launderer strategy; 11 years; events on | - | PL-M10's baseline | new (PL-M10) |
 | T-M10-3 | laundering above it is not: at 150% of plausible, a front case or audit by December 2011 on 24 of 40 | PL-M10 (question 6) | `launderer_over` probe; 11 years; events on | - | PL-M10's baseline | new (PL-M10) |
 | T-M10-4 | no product line is a trap: every line a strategy sells has a positive margin a lot over 2006-2016, 36 of 40 for each strategy | PL-M10 (question 6) | the five strategies; 11 years; events on | - | PL-M10's baseline | new (PL-M10) |
@@ -49,6 +49,7 @@ PL-M9c (brief `docs/tasks/PL-M9c-balance-groundwork.md`, sub-tasks 7-9). Every c
 | T-M10-7 | events a year: a game's mean 4-9 for cautious and launderer, 7-14 for aggressive, warlord and importer, on 36 of 40 each | PL-M10 (question 6; T-M8-2's band) | the five strategies; 11 years; events on | - | PL-M10's baseline | new (PL-M10) |
 | T-M10-8 | critical events: at most 2 in any year and 5 in a game, on 38 of 40 for each strategy | PL-M10 (question 6; PL-M8b follow-up 3) | the five strategies; 11 years; events on | - | PL-M10's baseline | new (PL-M10) |
 | T-M10-9 | the December choice weights own heat over product level: over the rows at the open line, heat terms carry at least twice the product-level term's utility; and the frozen aggressive player making only methamphetamine or only cannabis gives T-M5b-1 within 4 seeds of each other | PL-M10 (sub-task 3) | frozen aggressive and idle players, and the aggressive one making one product (`CannabisOnly`, `MethOnly`); 11 years; off E | - | PL-M10's baseline | new (PL-M10) |
+| T-M10-10 | the start pays its way: on every seed 1-40, the starting position covers its first year's payroll from home-plaza tax and sales, less supply, site running, logistics and plaza upkeep, with tolls received left out | PL-M10 (Reece, 2026-12-13, decision 11) | the idle instrument (`FrozenIdle`, no action); first year; off E | - | before `territory.start_tax_bp` (phase 2's other keys): short on 40 of 40, least margin -$18,443 (seed 29) | new (PL-M10) |
 | T-G-1 | turn-time budgets: year-30 months under 500 ms, 360-month mean under 250 ms | PL-M3a.1 | `make check-timing`, nightly | met | not read | guard |
 
 ## PL-M10's bands (Reece, 2026-12-12)
@@ -58,7 +59,7 @@ PL-M10 (brief `docs/tasks/PL-M10-v1-balance.md`, approved with every default) ju
 | Id | Band from PL-M10 |
 | --- | --- |
 | T-M3c-1 to T-M3c-3 | as written (pooled named shipments a month, seeds 1-10, 20 years) |
-| T-M3c-4 | restored: each stage's named threshold at or above the one before, with T-M3c-2 still met |
+| T-M3c-4 | retired (PL-M10 decision 8); T-M3c-2 stays the target |
 | T-M5a-1 | 34 of 40 |
 | T-M5a-2 | 36 of 40, every December to 2016 |
 | T-M5b-1, T-M5b-2 | 24 of 40 |
@@ -70,7 +71,7 @@ PL-M10 (brief `docs/tasks/PL-M10-v1-balance.md`, approved with every default) ju
 | T-S18-1 | 32 of 40, to December 2016, neither convicted nor deposed |
 | T-S18-2 | 32 of 40 paired seeds: more members and revenue to date than cautious at December 2008 |
 | T-S18-3 | 34 of 40 |
-| T-S18-4 and T-M10-1 to T-M10-9 | as their rows say |
+| T-S18-4 and T-M10-1 to T-M10-10 | as their rows say |
 
 Spec §18's rows and T-M10-1 to T-M10-8 are judged on the strategies with events on, and read with events off beside them (question 7).
 

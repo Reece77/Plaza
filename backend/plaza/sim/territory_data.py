@@ -78,6 +78,9 @@ class RoleWeights(_Strict):
 class TerritoryBalance(_Strict):
     kinds: dict[str, KindTerms]
     start_plaza: str
+    start_tax_bp: int = Field(
+        gt=0
+    )  # PL-M10: bp of its kind-and-trade tax base the start plaza pays
     start_control_bp: int = Field(ge=0, le=BP)
     start_loyalty_bp: int = Field(ge=0, le=BP)
     claim_control_bp: int = Field(ge=0, le=BP)

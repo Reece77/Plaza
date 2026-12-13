@@ -15,6 +15,7 @@ from typing import Final
 
 from simcore.events.models import EventsState
 from simcore.kernel.errors import SimError
+from simcore.kernel.ledger import account_balance
 from simcore.state import CoreState
 
 from plaza.balance.game import Game
@@ -28,6 +29,7 @@ from plaza.sim.events_catalog import CRISES, ENGINE_QUEUED
 from plaza.sim.events_state import EventNotes
 from plaza.sim.events_story import PROGRESS
 from plaza.sim.events_world import SHIPMENT_LOST
+from plaza.sim.fronts import LEADER_ACCOUNT
 from plaza.sim.heat_state import Heat
 from plaza.sim.imports_state import Imports
 from plaza.sim.logistics_state import Logistics
@@ -101,6 +103,7 @@ class GameReading:
     line_lots: Counter[str] = field(default_factory=Counter)  # lots sold by product
     utility_heat: int = 0  # December rows at or over the open line: heat terms' utility
     utility_priority: int = 0  # and the product-level term's
+    first_year: dict[str, int] = field(default_factory=dict)  # dirty-book lines, cents, year 1
 
     @property
     def survived(self) -> bool:
@@ -294,10 +297,19 @@ def play(
             r.revenue_by_product.append(dict(year_rev))
             year_rev = Counter()
             r.dirty.append(dirty)
+            # Clean cash plus the leader's clean wealth, as the field says (Reece, PL-M10
+            # decision 9; PL-M9c read the cash alone).
             _d, clean = cash(game.balances, PLAYER_ORG_ID)
-            r.clean.append(clean)
+            leader = account_balance(game.balances, PLAYER_ORG_ID, LEADER_ACCOUNT)
+            r.clean.append(clean + leader)
             r.heat.append(state.sub(Heat).org_bp // 100)
             r.plazas.append(len(held_now))
+            if not r.first_year:  # T-M10-10: the first year's lines, each a positive amount
+                r.first_year = {
+                    code: abs(amount)
+                    for (eid, code, _cur), amount in game.balances.items()
+                    if eid == PLAYER_ORG_ID and code[:2] in ("D4", "D5")
+                }
             heat_u, priority_u = december_utility(state, data)
             r.utility_heat += heat_u
             r.utility_priority += priority_u

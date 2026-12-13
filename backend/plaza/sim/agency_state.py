@@ -122,7 +122,8 @@ class PlazaCase:
 
 @dataclass(frozen=True, slots=True)
 class Intel:
-    """What informants have given the agency on one target (hidden; it never falls)."""
+    """What informants and informing rivals have given the agency on one target (hidden; capped
+    at `intel_max_bp` and fading by `intel_decay_bp` a month, PL-M10)."""
 
     kind: str
     target_id: int

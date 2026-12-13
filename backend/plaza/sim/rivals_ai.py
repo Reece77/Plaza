@@ -393,7 +393,9 @@ def _ally(state: CoreState, data: GameData, rival_id: int) -> CoreState:
 
 
 def _inform(state: CoreState, data: GameData, rival_id: int) -> CoreState:
-    """The agency's intel on the hottest other organisation rises (sub-task 11)."""
+    """The agency's intel on the hottest other organisation rises (sub-task 11), up to
+    `agency.informants.intel_max_bp` like every intel source (PL-M10); intel already above the
+    cap is not lowered."""
     from plaza.sim.agency_state import Enforcement
 
     rival = state.sub(Rivals).rival(rival_id)
@@ -403,7 +405,9 @@ def _inform(state: CoreState, data: GameData, rival_id: int) -> CoreState:
         return state
     kind = "organisation" if target == PLAYER_ORG_ID else "rival"
     enf = state.sub(Enforcement)
-    bp = min(enf.intel_on(kind, target) + data.balance.rivals.inform.intel_bp, BP)
+    now = enf.intel_on(kind, target)
+    cap = data.balance.agency.informants.intel_max_bp
+    bp = max(now, min(now + data.balance.rivals.inform.intel_bp, cap))
     state = state.with_sub(enf.put_intel(kind, target, bp))
     if target == PLAYER_ORG_ID:  # the player learns the outcome, not who
         return _news(

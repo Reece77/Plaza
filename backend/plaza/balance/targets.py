@@ -11,7 +11,6 @@ from __future__ import annotations
 import statistics
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from itertools import pairwise
 from typing import Final
 
 from plaza.balance.frozen import (
@@ -413,6 +412,40 @@ def _of40(
     return read
 
 
+START_LINES: Final = (  # T-M10-10: what the starting position earns and spends making and moving
+    ("D4000_sales", "D4100_plaza_tax"),
+    ("D5100_supply", "D5800_site_running", "D5200_logistics", "D5600_plaza_upkeep"),
+)
+
+
+def start_margin(r: GameReading) -> int | None:
+    """T-M10-10: the first year's home-plaza tax and sales, less the cost of making and moving
+    the sales (supply, site running, logistics, plaza upkeep) and the payroll; tolls received
+    are left out. None when the game did not reach its first December."""
+    if not r.first_year:
+        return None
+    gain, cost = START_LINES
+    lines = r.first_year
+    return (
+        sum(lines.get(k, 0) for k in gain)
+        - sum(lines.get(k, 0) for k in cost)
+        - lines.get("D5000_payroll", 0)
+    )
+
+
+def _start_covers_payroll(rs: Readings) -> tuple[str, str]:
+    rows = _of(rs, "idle")
+    if not rows:
+        return "no games", "reading"
+    margins = {r.seed: start_margin(r) for r in rows}
+    short = sorted(s for s, m in margins.items() if m is None or m < 0)
+    low = min((m for m in margins.values() if m is not None), default=0)
+    text = f"{len(rows) - len(short)}/{len(rows)} (band 40/40); least margin ${low // 100:,}"
+    if short:
+        text += f"; short on {short}"
+    return text, "met" if not short else "miss"
+
+
 def _cautious_low_v1(r: GameReading) -> bool:
     return bool(r.heat) and max(r.heat) < RAISED
 
@@ -421,21 +454,6 @@ def _cautious_cases_10(r: GameReading) -> bool:
     """At most 2 cases opened in the first 10 years, none past investigation."""
     ten = [stage for _kind, year, stage in r.case_log if year <= FULL_YEARS]
     return len(ten) <= 2 and max(ten, default=-1) <= INVESTIGATION
-
-
-def _threshold_rises(_rs: Readings) -> tuple[str, str]:
-    """T-M3c-4: each stage's named threshold at or above the one before (cargo and cash)."""
-    from plaza.loader import game_data
-
-    t = game_data().balance.logistics.named_threshold
-    ok = True
-    parts = []
-    for name, values in (("cargo", t.cargo_cents), ("cash", t.cash_cents)):
-        named = [v for v in values if v is not None]
-        ok = ok and all(a <= b for a, b in pairwise(named))
-        shown = " / ".join("-" if v is None else f"${v // 100:,}" for v in values)
-        parts.append(f"{name} {shown}")
-    return "; ".join(parts), "met" if ok else "miss"
 
 
 def _fentanyl_v1(rs: Readings) -> tuple[str, str]:
@@ -631,7 +649,11 @@ TARGETS: Final[tuple[Target, ...]] = (
         "T-M3c-4",
         "the named threshold rises with stage (PL-M10 restores it; T-M3c-2 still met)",
         (),
-        _threshold_rises,
+        _not_read(
+            "retired (Reece, 2026-12-13, PL-M10 decision 8): a means, not an end; the reference"
+            " player's consignments do not grow with stage, so a rising value threshold cannot"
+            " hold T-M3c-2, which stays the target"
+        ),
     ),
     Target(
         "T-M5a-1",
@@ -826,6 +848,14 @@ TARGETS: Final[tuple[Target, ...]] = (
             "agency_aggressive/cannabis",
         ),
         _weighting,
+    ),
+    Target(
+        "T-M10-10",
+        "on every seed 1-40 the starting position (the idle instrument, events off) covers its"
+        " first year's payroll from home-plaza tax and sales, less the cost of making and moving"
+        " them, with tolls received left out (Reece, 2026-12-13, PL-M10 decision 11)",
+        ("idle",),
+        _start_covers_payroll,
     ),
     Target(
         "T-G-1",
