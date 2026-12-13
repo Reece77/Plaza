@@ -1,8 +1,8 @@
-# Plaza Research Dossier v2 (2016–2025): DRAFT
+# Plaza Research Dossier v2 (2016–2025)
 
-Drafted 2026-12-12 by a research session · for Reece's review
+Dec 13, 2026 · @Reece DeHaan
 
-**Status: DRAFT for Reece's review. Not accepted; nothing here is pinned.** Planned in section 5 of the Claude doc "Plaza v2 Design Pack v0.1"; filed as `docs/research/dossier-v2.md` once Reece accepts it. It continues `dossier-v1.md` (2006–2016) and feeds PL-M13 (history to 2025), PL-M14 (corridors and markets), PL-M12 (precursor eras) and PL-M16 (influence).
+**Status: ACCEPTED by Reece (2026-12-13); A-tagged items still to verify.** Planned in section 5 of the Claude doc "Plaza v2 Design Pack v0.1"; filed as `docs/research/dossier-v2.md` beside `dossier-v1.md`. Reece's decisions of 2026-12-13: the encrypted-platform and operation names stay in this dossier and game data uses generic labels (section 9); the death-rate rows of sections 1.6 and 7 are accepted as ceilings, tuned at PL-M20; the gaps in section 8 stay open. It continues `dossier-v1.md` (2006–2016) and feeds PL-M13 (history to 2025), PL-M14 (corridors and markets), PL-M12 (precursor eras) and PL-M16 (influence).
 
 Public macro sources only, per PL-0008 section 5: market sizes, death and use statistics, cultivation and seizure trends, and dated policy and enforcement events. Every fact is tagged **S** (sourced: the opened source states it), **D** (derived by arithmetic from S figures; the arithmetic is shown or obvious) or **A** (assumed or inferred: to verify or tune). "Checked" says how each S fact was confirmed between 2026-12-11 and 2026-12-12. "Opened" means the page, table or PDF was read; "snippet" means it was seen only in search results and is **not** verified.
 
@@ -71,7 +71,7 @@ NSDUH past-year use by product could not be verified: samhsa.gov refused automat
 
 ### 1.6 Proposed game indexes, 2016–2024 (D unless tagged)
 
-Dossier v1 holds both its indexes at their 2016 values "until PL-M13". These proposals extend them. With no spending series after 2016, they rest on the death series, which is an imperfect proxy for demand (A): deaths also rise with potency and with several drugs taken together, so they overstate demand growth for methamphetamine and cocaine in particular.
+Dossier v1 holds both its indexes at their 2016 values "until PL-M13". These proposals extend them (accepted by Reece as ceilings, 2026-12-13; tuned at PL-M20). With no spending series after 2016, they rest on the death series, which is an imperfect proxy for demand (A): deaths also rise with potency and with several drugs taken together, so they overstate demand growth for methamphetamine and cocaine in particular.
 
 | Year | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -394,7 +394,7 @@ Game reading (A): three laundering eras for PL-M19 and the books. **2006–2015*
 
 ## 8. Gaps and next research
 
-- **CBP nationwide totals by drug for FY2021–FY2025** are only in large CSV files that were not downloaded in this session. Sum them by year, drug and component before pinning 4.1.
+- **CBP nationwide totals by drug for FY2021–FY2025** are only in large CSV files on cbp.gov, which refuses automated download (checked again 2026-12-13). Sum them by year, drug and component, from a browser download, before PL-M14 pins 4.1.
 - **NSDUH 2016–2024** (1.5) and the **DEA's 2019, 2024 and 2025 assessments** (1.3): read in a browser; both sites refused automated access.
 - **EUDA pages**: confirm the 2021–2024 EU seizure tonnages and adult cocaine users in the agency's own pages rather than the HRB briefs.
 - **Bolivia 2023–2025 surveys**, **Mexico's 2019–2020 and 2020–2021 poppy seasons**, and the **2022–23 and 2023–24 Mexico survey** (press only).
@@ -407,7 +407,7 @@ Game reading (A): three laundering eras for PL-M19 and the books. **2006–2015*
 ## 9. Content-rules notes for review
 
 - Excluded on purpose: per-hectare yields, processing or production detail, smuggling or concealment methods and vessel types, purity, anything that explains a laundering category, and every real person's and real criminal organisation's name. Designations appear as counts with regions tagged A.
-- Kept, for Reece's decision: the names of encrypted platforms and operations as the authorities announced them (EncroChat, Sky ECC, Trojan Shield, Ghost, MATRIX, Southern Spear). They are news-level policy events, not organisations in the game. Proposed default: keep them in the dossier and use generic labels in game data.
+- Kept by Reece's decision (2026-12-13): the names of encrypted platforms and operations as the authorities announced them (EncroChat, Sky ECC, Trojan Shield, Ghost, MATRIX, Southern Spear). They are news-level policy events, not organisations in the game; game data uses generic labels.
 - Sources whose web address contains a person's name were not used. Where an official's testimony is cited, it is by office only.
 
 ## Sources
@@ -522,4 +522,3 @@ Laundering:
 - FinCEN: https://www.fincen.gov/news/news-releases/fincen-takes-aim-real-estate-secrecy-manhattan-and-miami, https://www.fincen.gov/news/news-releases/fincen-expands-reach-real-estate-geographic-targeting-orders-beyond-manhattan, https://www.fincen.gov/resources/statutes-and-regulations/anti-money-laundering-act-2020, https://www.fincen.gov/news/news-releases/fincen-issues-final-rule-beneficial-ownership-reporting-support-law-enforcement, https://www.fincen.gov/rre-newsroom, https://www.fincen.gov/news/news-releases/fincen-announces-postponement-residential-real-estate-reporting-until-march-1, https://www.fincen.gov/news/news-releases/fincen-removes-beneficial-ownership-reporting-requirements-us-companies-and-us
 - US Treasury, FinCEN advisory, 28 Aug 2025: https://home.treasury.gov/news/press-releases/sb0231
 - EY Tax News, 4 Jan 2021: https://taxnews.ey.com/news/2021-0005-senate-votes-81-13-to-override-presidents-veto-of-defense-authorization-bill-carrying-money-laundering-provisions
-

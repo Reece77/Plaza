@@ -2,6 +2,10 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
+## Research dossier v2 (2026-12-13)
+
+- **Design pack:** `docs/research/dossier-v2.md` (2016–2025: US and European markets, coca and opium, corridors, the policy timeline 2017–2025, laundering eras as categories), accepted by Reece on 2026-12-13 and copied from its Claude doc "Plaza Research Dossier v2 (2016–2025)". It joins the pack beside dossier v1: `test_design_pack.py` and `docs/README.md` carry its sha256, and `test_content_rules.py` lints it with the rest of the pack. Reece's decisions: the encrypted-platform and operation names stay in the dossier, with generic labels in game data; the death-rate rows of sections 1.6 and 7 are ceilings, tuned at PL-M20; the gaps in section 8 stay open. No code or game change.
+
 ## PL-M9d (presentation)
 
 - **Presentation, with no game change** (brief `docs/tasks/PL-M9d-presentation.md`). Built on sim-core v0.5.0, then merged with PL-M9b and green on v1.0.0 with exact draws: the game-over fixture (seed 3) still ends in August 2017, and the start readings stand (PL-M9b moved none of its 1,030 calibration games). Nothing under `backend/plaza/sim/`, `events/`, `llm/`, `loader.py` or the existing data files changed. The new code is the `backend/plaza/presentation/` package, read-only views over what a save already stores.
