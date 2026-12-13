@@ -263,7 +263,8 @@ def _cut_target(rs: Readings) -> tuple[str, str]:
     seeds = sorted(set(none) & set(heavy))
     for s in seeds:
         n, h = none[s], heavy[s]
-        if len(n) >= 4 and len(h) >= 4 and h[0] > n[0] and sum(h[3:]) < sum(n[3:]):
+        # years 4-10 (PL-M7d decision 13), whatever the run's horizon
+        if len(n) >= 4 and len(h) >= 4 and h[0] > n[0] and sum(h[3:10]) < sum(n[3:10]):
             met += 1
     need = -(-34 * len(seeds) // 40)  # 34 of 40, scaled to a shorter run
     return f"{met}/{len(seeds)}", "met" if seeds and met >= need else "miss"
