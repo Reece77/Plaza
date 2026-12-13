@@ -1,0 +1,30 @@
+# Scenario starts (PL-M9d sub-task 9). Each is a standard new game (January 2006) played by the
+# builder (`plaza/presentation/starts.py`) through the ordinary save path to its handover month,
+# where the player takes over. Presentation only: the game never reads this file, and a start
+# changes no rule, value or draw. Numbers describe the builder, not the game.
+standard: Standard campaign, January 2006
+starts:
+  - id: network_2010
+    name: A network, January 2010
+    description: >-
+      Four years in. The breakaway crew has become a network of about 30 members holding two
+      to four plazas, with a cell, three sites, four routes and a lieutenant ready to
+      succeed you. Money is often tight, and some members may be owed pay. You take charge
+      in January 2010.
+    handover_ym: [2010, 1]
+    stage: 2
+    recruit_to: 30 # members the builder recruits to (stage 2 is 20-59; presentation only)
+    seed_tries: 5 # the seed asked for, then four derived seeds (Reece, question 2)
+    seed_step: 1000 # derived seed k is seed + 1000 x k
+  - id: organisation_2013
+    name: An organisation, January 2013
+    description: >-
+      Seven years in. The organisation has about 70 members holding two or three plazas,
+      with a cell, three sites, four routes and a lieutenant ready to succeed you. Its pay
+      bill often outruns its dirty cash, and members may be owed pay. You take charge in
+      January 2013.
+    handover_ym: [2013, 1]
+    stage: 3
+    recruit_to: 75 # members the builder recruits to (stage 3 is 60-199; presentation only)
+    seed_tries: 5
+    seed_step: 1000

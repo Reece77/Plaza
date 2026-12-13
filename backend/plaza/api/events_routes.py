@@ -22,6 +22,7 @@ from simcore.state import CoreState
 from sqlalchemy import select
 
 from plaza import loader
+from plaza.api.presentation_routes import EarnedOut, earned_now
 from plaza.config import get_settings
 from plaza.db import saves
 from plaza.db.models import EventTextRow, TurnLogRow
@@ -84,6 +85,7 @@ class AnswerIn(BaseModel):
 class AnswerOut(BaseModel):
     event: GameEventOut
     messages: list[str]
+    achievements_earned: list[EarnedOut] = []  # PL-M9d: for a toast
 
 
 class TextOut(BaseModel):
@@ -266,6 +268,7 @@ def register(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
         return AnswerOut(
             event=event_out(out.state, data, event),
             messages=[m for m in messages if m is not None],
+            achievements_earned=earned_now(path, slug),  # PL-M9d
         )
 
     @router.get(

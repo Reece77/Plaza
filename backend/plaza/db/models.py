@@ -1181,3 +1181,35 @@ class QualityHarmRow(Base):  # PL-M7d
     __tablename__ = "quality_harm"
     market_id: Mapped[int] = mapped_column(Integer, primary_key=True)
     record_json: Mapped[str] = mapped_column(Text)
+
+
+# --- Presentation (schema v17, PL-M9d): outside `CoreState`, so no state digest reads them.
+
+
+class RivalShownRow(Base):  # PL-M9d
+    """A rival as the Rivals screen showed it at a month's end: size band, strength range and
+    plazas held (`plaza.sim.rivals_views`), written in the turn's own transaction."""
+
+    __tablename__ = "rival_shown"
+    turn: Mapped[int] = mapped_column(Integer, primary_key=True)
+    rival_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(80))
+    status: Mapped[str] = mapped_column(String(20))
+    size_band: Mapped[str] = mapped_column(String(20))
+    strength_low: Mapped[str] = mapped_column(String(20))
+    strength_high: Mapped[str] = mapped_column(String(20))
+    plazas: Mapped[int] = mapped_column(Integer)
+
+
+class SaveStartRow(Base):  # PL-M9d
+    """How the save began: `standard`, or a scenario start played by the builder to its
+    handover month; the seed asked for and the seed used; a token naming this save file (the
+    profile records it, so a reused name is a new save)."""
+
+    __tablename__ = "save_start"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    start_id: Mapped[str] = mapped_column(String(40))
+    handover_turn: Mapped[int] = mapped_column(Integer)
+    seed_asked: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    seed_used: Mapped[int] = mapped_column(BigInteger)
+    token: Mapped[str] = mapped_column(String(40))

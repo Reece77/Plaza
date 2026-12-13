@@ -2,6 +2,51 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
+## PL-M9d (presentation)
+
+- **Presentation, with no game change** (brief `docs/tasks/PL-M9d-presentation.md`). Built on sim-core v0.5.0, then merged with PL-M9b and green on v1.0.0 with exact draws: the game-over fixture (seed 3) still ends in August 2017, and the start readings stand (PL-M9b moved none of its 1,030 calibration games). Nothing under `backend/plaza/sim/`, `events/`, `llm/`, `loader.py` or the existing data files changed. The new code is the `backend/plaza/presentation/` package, read-only views over what a save already stores.
+  - **Chronicle:** a tab on History, and History's default. It shows turning points from logged lines: stages reached, storyline endings, the agency's December choices, wars and alliances, council votes, captures and successions. It filters by year, by kind and by turning points only. A start's months before the handover are marked "before you took charge". Lines of one kind in one month form one entry.
+  - **"What brought us down":** a page after game over, linked from the game-over banner. It shows the end, the chain of the last three years, the peaks, the members lost by cause, and the whole game's curves.
+  - **Statistics:** a new screen with Organisation, Money, Revenue (by product), Heat (the heat and press bands), Rivals (plazas held and shown strength ranges) and Comparison (each December, on shown values only). Each chart has a table view, and a range selector shows all months or the last 10, 3 or 1 years.
+  - **Onboarding and help:**
+    - A skippable guided first year from New game: twelve steps, checked from shown values or marked done.
+    - A glossary of 78 terms.
+    - A help entry for every route, opened by the `?` key or the Help button.
+  - **Achievements and scenario starts:**
+    - 26 achievements, stored per profile in `<save dir>/profiles/<profile>.json` and never in a save. They are earned once, from play after the handover, in saves started from New game.
+    - Two scenario starts, "A network, January 2010" (stage 2) and "An organisation, January 2013" (stage 3). Each is built through the real save path by a builder with copied reference moves, as a job with progress (`POST /api/saves/start`, `GET /api/jobs/{id}`, CLI `new-game --start`).
+  - **Persistence:** schema v17 (`0017_presentation`, after `0016_market_quality`) adds two tables. `rival_shown` holds what the Rivals screen showed each month and is written in the turn's transaction, outside `CoreState`. `save_start` records a save's start and seeds.
+  - **API:** chronicle, downfall, statistics, profile, achievements, glossary, help, guide, starts and jobs routes. The advance and answer responses gain `achievements_earned`. `GET /state` gains `ended_date_label`, so a game-over save's header shows the month it ended and "Game over" (since PL-M0 it showed December 2035 and "Campaign complete").
+  - **Front end:** `recharts` is added (Reece, question 7), with the dataviz reference palette validated against the dark surface. New e2e spec `m9d.spec.ts`. `m7a.spec.ts` gains one line, because History now opens on the Chronicle.
+  - **Content guard:** `tools/content_rules/lint.py` now reads string literals and JSX text in `frontend/src`, as well as comments. It found nothing in the existing front end, and no term was added.
+  - **Tests:** `tests/presentation_fixture.py` builds a game-over save (seed 3, ending August 2017) for the downfall e2e. PL-M3a.1's `tests/reference.py` writes `rival_shown` in its reference turn, and its `dump` leaves out `save_start`'s random token (brief, decision 16).
+- **Golden snapshots and the state cache unchanged**, and not re-recorded: no game rule, balance key, data value or random draw changed.
+## PL-M9b (sim-core v1.0.0 and exact draws)
+
+- **sim-core v0.5.0 → v1.0.0** (SC-0020, SC-0021, SC-0022; tag commit `895cf68`). Nothing in Plaza needed to change: with the default generator, all tests passed and the golden snapshots and the state cache did not move. The UI shell at v1.0.0 is byte-identical to v0.5.0's; `tools/check_ui.py` now names the new tag. None of 1.0's optional changes are adopted yet (`with_source`, `require_param`, `check`, a frozen `RivalHolding`): they are follow-ups.
+- **Exact draws:** `plaza.sim.streams.rng_factory` builds `RngFactory(seed, TABLE, exact=True)`, so every `normal` draw goes through sim-core's `ExactGenerator` and never through the platform's C maths library. The derivation and stream ids are unchanged. Tests: every stream is an `ExactGenerator`; the same seed gives the same draws twice.
+- **The draw guard:** `tests/unit/test_draw_guard.py` runs `simcore_testing.draw_guard.check_draws` over the whole `plaza` package, with nothing allowed. It flags nothing on Plaza, which calls only `normal`, `random` and `integers` and builds generators only through the factory. A seeded break shows the guard catches a bad call.
+- **Golden snapshots (seeds 1-3) and the state cache re-recorded once with v1.0.0 and exact draws as the reason: no file changed.** Each recorder ran once on the exact factory and wrote byte-identical files.
+  - Why nothing moved: in the 12 games of `tools/platform_digests.py` (seeds 1-3, 360 empty months, plus 120 months of the aggressive, warlord and imports players), 298,598 normal draws were made. Every exact draw equals numpy's own on the same words: exact draws differ from glibc's only at rare tail draws where its `log1p` is misrounded, and none of these games reached one.
+  - The difference exact draws make is on other platforms. Windows' C library rounds differently, and the new determinism jobs check it.
+- **Practice saves:** all seven reach their positions on their first pinned seeds with exact draws (`pt-start` 1, `pt-growth` 1, `pt-heat` 10, `pt-council` 21, `pt-captured` 4, `pt-war` 1, `pt-import` 1). None is re-pinned. The e2e fixtures' seeds (1, and 10 for the war) are unchanged.
+- **CI `determinism`** gains three jobs:
+  - `golden (windows-latest)`: the golden seeds and the state cache, twice, on Windows against the files recorded on Linux;
+  - `digests (ubuntu-latest | windows-latest)`: `tools/platform_digests.py run` writes every month's state, books and sub-state digests for the 12 games;
+  - `compare`: fails at the first month that differs, naming the game, the turn and the sub-states.
+
+  The tool has unit tests and a `--quick` run in `check`.
+- **Turn time** (`make check-timing`, year 30 of the load): before, mean 129 ms and max 172 ms; after, mean 131 ms and max 170 ms. The limit is 500 ms.
+- **Calibration:** PL-M9c's runner was run on `main` (v0.5.0) and on this branch (v1.0.0 with exact draws), over seeds 1-40, 10 years, events off and on. **0 of 1,030 games moved**, so no target's reading or verdict changed; the run took 800 s before and 845 s after. The branch's output is `docs/reports/PL-M9b-calibration.md`, and `docs/balance-targets.md` gains the section "Moved at PL-M9b".
+
+## PL-M9c (balance groundwork for PL-M10)
+
+- **Budget planner and reference players** (`backend/plaza/balance/`): one planner (pay, then bills and debts, then reserves, then growth; shedding war spending, plaza spending, laundering and offers in that order) shared by the five strategies PL-M10 calibrates against: cautious, aggressive, launderer, warlord and importer. The earlier players are rebuilt on it as readings (T-M9c-2).
+- **Frozen instruments** (Reece, 2026-12-12): every earlier guard and the practice saves keep the player they were calibrated on, frozen in `plaza/balance/frozen.py`; a unit test plays each beside its original in `tests/`. Every guard reads as on `main`; no practice save or pinned seed moved.
+- **`docs/balance-targets.md`**: every target from PL-M3b to PL-M8b with its owner, 40-seed reading and status, spec §18's targets, the solvency target, and the drift of PL-M5b's and PL-M7b's targets on `main` since they merged. Full readings in `docs/reports/PL-M9c-calibration.md`.
+- **`make calibrate`** (`python -m plaza.balance.calibrate`): every target and strategy over seeds 1-40, 10 years, events off and on, in parallel, identical for any `--jobs`; writes `calibration/calibration.md` and `.json`. New nightly job `calibration`.
+- No game rule, balance key or data value changed. Golden snapshots and the state cache unchanged (nothing under `backend/plaza/` outside `balance/` changed).
+
 ## PL-M9a (playtest tools)
 
 - **Windows:** `tools/practice_save.py --all` builds every practice save and stops at the first failure; `make practice-saves` calls it instead of a POSIX shell loop, which Windows' make ran through cmd.exe ("s was unexpected at this time"). A unit test holds every Makefile recipe to syntax cmd.exe runs. `.gitattributes` (ported from TST) keeps text files LF on Windows checkouts, which `check-ui`'s hashes need, and `.cmd` files CRLF. New CI job `windows` (`windows-latest`, sh.exe off the PATH so make uses cmd.exe, proven by a probe recipe and the old loop failing): `make practice-saves`, `check-ui`, `check-lint`, the launcher's and practice tool's unit tests, and `tools/launcher.py --smoke` (new: a real launch without a browser that checks the Main menu and every practice save, then stops).

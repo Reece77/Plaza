@@ -2,6 +2,7 @@
 // number comes from the API; the front end only formats it.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, type Schemas } from '../api/client';
+import { announce, invalidatePresentation } from './presentation'; // PL-M9d
 
 export type GameState = Schemas['StateOut'];
 export type SaveSummary = Schemas['SaveOut'];
@@ -56,6 +57,8 @@ export function useAdvance(slug: string) {
       unwrap(await api.POST('/api/saves/{slug}/advance', { params: { path: { slug } } })),
     onSuccess: (state) => {
       client.setQueryData(['state', slug], state);
+      announce(state.achievements_earned); // PL-M9d: the toast
+      invalidatePresentation(client, slug);
       void client.invalidateQueries({ queryKey: ['explain', slug] });
       void client.invalidateQueries({ queryKey: ['people', slug] });
       void client.invalidateQueries({ queryKey: ['recruitment', slug] });
@@ -926,7 +929,9 @@ export function useAnswerEvent(slug: string) {
           body: { choice },
         }),
       ),
+    onSuccess: (out) => announce(out.achievements_earned), // PL-M9d: the toast
     onSettled: () => {
+      invalidatePresentation(client, slug); // PL-M9d
       invalidateEvents(client, slug);
       invalidateCouncil(client, slug);
       invalidateBooks(client, slug);

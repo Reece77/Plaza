@@ -1,0 +1,549 @@
+# The glossary (PL-M9d sub-task 11; TST M25's glossary.yaml pattern). Each term says what a
+# thing is in the game and what the player can decide about it, never how anything is made,
+# moved, hidden or laundered in the world (ADR PL-0008). `screens` are help keys; `related`
+# are other terms. Presentation only: the game never reads this file.
+terms:
+  - key: achievement
+    term: Achievement
+    definition: >-
+      A milestone earned in play after you take charge, kept in your profile across all
+      games. Each is earned once.
+    screens: [achievements, menu]
+    related: [profile]
+  - key: agency
+    term: The agency
+    definition: >-
+      The fictional state agency that works against the organisation. It has a budget,
+      priorities by product and capabilities that grow, and each December it chooses whom to
+      watch and target.
+    screens: [agency, investigations]
+    related: [attention, case, policy_shock]
+  - key: alliance
+    term: Alliance
+    definition: >-
+      An agreement between two organisations not to fight. Breaking one needs the council's
+      vote and costs relations.
+    screens: [rivals, council]
+    related: [rival, war, relation]
+  - key: attention
+    term: Attention
+    definition: >-
+      Where the agency is looking. Each December subjects can be named as watched or
+      targeted; a warning says so. A case can follow.
+    screens: [agency, heat]
+    related: [agency, case, heat_band]
+  - key: attribute_range
+    term: Skill range
+    definition: >-
+      What the organisation has learned of a member's skill, shown as a range that narrows
+      the longer they work with you. The true value is never shown.
+    screens: [people, person]
+    related: [member]
+  - key: audit
+    term: Audit
+    definition: >-
+      An inspection of a front. An audited front pays a penalty and stops laundering for a
+      while. The chance rises when a front launders more than its business would explain.
+    screens: [books]
+    related: [front, laundering_capacity]
+  - key: background
+    term: Background
+    definition: >-
+      The leader's past (smuggler, producer, enforcer, accountant or fixer), which gives a
+      starting lean: skills, a contact, a better first site or a first front.
+    screens: [new]
+    related: [scenario_start]
+  - key: case
+    term: Case
+    definition: >-
+      The agency's investigation of a member, a site, a route, the leader or the organisation.
+      It moves through stages; a case is shown once the organisation discovers it.
+    screens: [investigations]
+    related: [case_stage, agency, attention]
+  - key: case_stage
+    term: Case stage
+    definition: >-
+      Surveillance, investigation, action, indictment and trial (or a plea). A warning comes
+      before a stage ends; the odds are shown as a range.
+    screens: [investigations]
+    related: [case]
+  - key: cash_home
+    term: Cash home
+    definition: >-
+      Money earned in the consumer market travels back along a route before it can be spent.
+      Cash away from home is at risk on the road.
+    screens: [shipments, books]
+    related: [route, dirty_book]
+  - key: cell
+    term: Cell
+    definition: >-
+      A unit of members with its own head, unlocked at stage 2. Cells keep the organisation
+      compartmentalised at a cost in coordination.
+    screens: [organisation]
+    related: [crew, compartmentalisation, span_of_control]
+  - key: channel
+    term: Channel
+    definition: >-
+      How a recruitment search reaches people: vouched channels bring fewer recruits and
+      fewer surprises; open channels bring more.
+    screens: [recruitment]
+    related: [search]
+  - key: chronicle
+    term: Chronicle
+    definition: >-
+      History's list of the organisation's turning points: stages reached, storyline endings,
+      the agency's December choices, wars, council votes, captures and successions.
+    screens: [history, downfall]
+    related: [storyline, succession]
+  - key: claim
+    term: Claim
+    definition: >-
+      A crew sent to an unaligned plaza next to one you hold builds control month by month;
+      past the threshold the plaza is yours. A claim beyond the council's mandate costs
+      confidence.
+    screens: [territory]
+    related: [plaza, control, mandate]
+  - key: clean_book
+    term: Clean book
+    definition: >-
+      The ledger of money that has passed through fronts. It pays the leader and lawful costs
+      and can be seized only by court order.
+    screens: [books, overview, statistics]
+    related: [dirty_book, front]
+  - key: compartmentalisation
+    term: Compartmentalisation
+    definition: >-
+      How little each part of the organisation knows of the rest. More of it limits what one
+      arrest exposes; less of it helps coordination.
+    screens: [organisation]
+    related: [cell, span_of_control]
+  - key: confidence
+    term: Confidence
+    definition: >-
+      A plaza holder's confidence in the leader (0 to 100), drifting toward a target set by
+      earnings, heat and tribute. Long low confidence can depose the leader.
+    screens: [council]
+    related: [plaza_holder, deposition, tribute]
+  - key: contested
+    term: Contested
+    definition: >-
+      A held plaza whose control has fallen below the threshold. It yields less and can be
+      lost.
+    screens: [territory]
+    related: [control, plaza]
+  - key: control
+    term: Control
+    definition: >-
+      How firmly a plaza is held, as a percentage. Crews, spending and local loyalty raise it;
+      rivals, raids and neglect lower it.
+    screens: [territory, war]
+    related: [plaza, contested, local_loyalty]
+  - key: council
+    term: The council
+    definition: >-
+      The plaza holders sitting together. It sets the tribute rule and the year's mandate,
+      and can remove the leader.
+    screens: [council]
+    related: [plaza_holder, december_council, mandate, confidence]
+  - key: crew
+    term: Crew
+    definition: >-
+      A small unit of members sent to work a site, a route or a plaza.
+    screens: [organisation, territory, sites]
+    related: [cell, claim]
+  - key: critical_event
+    term: Critical event
+    definition: >-
+      An event that holds Continue until it is answered: the leader's capture, a crew split,
+      a removal vote, a war on a held plaza.
+    screens: [inbox]
+    related: [event]
+  - key: cut_level
+    term: Cut level
+    definition: >-
+      A number from none to heavy set for each product. A heavier cut raises the margin and
+      lowers the organisation's reputation in the market, and raises the harm band.
+    screens: [markets]
+    related: [reputation, harm_band]
+  - key: december_council
+    term: The December council
+    definition: >-
+      The council's yearly meeting. The agenda opens in November; in December the holders
+      vote on the tribute rule, next year's claims and any motion to remove the leader.
+    screens: [council]
+    related: [council, mandate, tribute]
+  - key: deposition
+    term: Deposition
+    definition: >-
+      The council removing the leader, after a removal vote or months of low confidence. You
+      keep your home plaza and may be restored.
+    screens: [council]
+    related: [confidence, council, succession]
+  - key: difficulty
+    term: Difficulty
+    definition: >-
+      Lieutenant, Boss or Kingpin: how hard the state and rivals push. Boss is the intended
+      balance.
+    screens: [new]
+    related: [background]
+  - key: dirty_book
+    term: Dirty book
+    definition: >-
+      The ledger of money earned outside the law. Pay, supply, upkeep and tolls come out of
+      it; it can be lost to seizure or theft.
+    screens: [books, overview, statistics]
+    related: [clean_book, front, cash_home]
+  - key: equipment_tier
+    term: Equipment tier
+    definition: >-
+      A site's level, from makeshift upward. A higher tier raises capacity and quality and
+      costs more to open and run.
+    screens: [sites]
+    related: [site, quality_tier]
+  - key: event
+    term: Event
+    definition: >-
+      Something that happened this month and asks for an answer, with two or three
+      responses, each with its effects. An unanswered event that is not critical takes its
+      first, most cautious response at Continue.
+    screens: [inbox]
+    related: [critical_event, storyline]
+  - key: financier
+    term: Financier
+    definition: >-
+      A lender who advances money against instalments. A missed instalment costs standing;
+      a default ends the relationship.
+    screens: [books]
+    related: [dirty_book]
+  - key: front
+    term: Front
+    definition: >-
+      A business bought in a held plaza that moves money from the dirty book to the clean
+      one, up to its laundering capacity, with leakage and audit risk.
+    screens: [books]
+    related: [laundering_capacity, leakage, audit, clean_book]
+  - key: front_line
+    term: Front
+    definition: >-
+      In a war, a contested plaza: each month its control shifts toward one side, and it
+      changes hands when control passes the line.
+    screens: [war]
+    related: [war, control]
+  - key: harm_band
+    term: Harm band
+    definition: >-
+      The harm the market reports, as a band. It rises with heavier cuts and draws the
+      agency's attention to a product.
+    screens: [markets]
+    related: [cut_level, agency]
+  - key: heat_band
+    term: Heat band
+    definition: >-
+      Heat on a person, site, route, plaza or the organisation, shown as low, raised, high,
+      severe or extreme. The number behind it is never shown.
+    screens: [heat, overview, statistics, person, sites]
+    related: [press, attention]
+  - key: import
+    term: Import
+    definition: >-
+      Lots bought from producers off the map and delivered to a port or crossing plaza. A
+      lot can arrive late or be lost; producers expect to be paid on time.
+    screens: [shipments]
+    related: [route, product]
+  - key: informant_suspicion
+    term: Suspicion reading
+    definition: >-
+      The head of security's reading on whether a member talks to the agency, as a range of
+      words from none to grave. A reading is never proof.
+    screens: [agency]
+    related: [agency, member]
+  - key: ironman
+    term: Ironman
+    definition: A game with one save that cannot be reloaded to an earlier month.
+    screens: [new, saves]
+    related: [save]
+  - key: laundering_capacity
+    term: Laundering capacity
+    definition: >-
+      How much a front can plausibly move into the clean book in a month. Above it, audit
+      risk climbs.
+    screens: [books]
+    related: [front, audit, leakage]
+  - key: leakage
+    term: Leakage
+    definition: The share of money moved through a front that is lost on the way, as fees and losses.
+    screens: [books]
+    related: [front, laundering_capacity]
+  - key: local_loyalty
+    term: Local loyalty
+    definition: >-
+      How a plaza's people regard the organisation. It steadies control and falls with heat,
+      raids and neglect.
+    screens: [territory]
+    related: [control, plaza]
+  - key: mandate
+    term: Mandate
+    definition: >-
+      The number of new claims the December council approves for the year. Claims beyond it
+      cost confidence.
+    screens: [council, territory]
+    related: [council, claim]
+  - key: market
+    term: Market
+    definition: >-
+      A consumer market with demand for each product and a street price. The first is the US
+      Southwest.
+    screens: [markets]
+    related: [product, reputation]
+  - key: member
+    term: Member
+    definition: >-
+      A person in the organisation, with a role, a rank, skills shown as ranges, morale and
+      pay.
+    screens: [people, person]
+    related: [rank, morale, attribute_range]
+  - key: morale
+    term: Morale
+    definition: >-
+      A member's mood as a band (very low, low, steady, high). Fair pay, success and steady
+      work keep it up; missed pay and losses bring it down, and a member low for long may
+      walk away.
+    screens: [people, person]
+    related: [member]
+  - key: named_shipment
+    term: Named shipment
+    definition: >-
+      A consignment worth more than the stage's threshold, followed by name with its own
+      result: delivered, delayed or seized.
+    screens: [shipments]
+    related: [route, stage]
+  - key: plaza
+    term: Plaza
+    definition: >-
+      A town or district on the corridor that the organisation can hold. A held plaza pays
+      plaza tax, hosts sites and fronts, and can have a holder on the council.
+    screens: [territory]
+    related: [control, local_loyalty, plaza_tax, plaza_holder]
+  - key: plaza_holder
+    term: Plaza holder
+    definition: >-
+      A member of lieutenant rank who holds a plaza and sits on the council, paying tribute
+      and keeping a share.
+    screens: [council]
+    related: [council, confidence, tribute]
+  - key: plaza_tax
+    term: Plaza tax
+    definition: >-
+      Income the organisation draws from a held plaza each month, by the tax level set on the
+      Territory map.
+    screens: [territory]
+    related: [plaza]
+  - key: policy_shock
+    term: Policy shock
+    definition: >-
+      A dated change in the world (a new law, a control list, an enforcement push) that the
+      agency answers.
+    screens: [agency, news]
+    related: [agency]
+  - key: precursor
+    term: Precursor
+    definition: >-
+      A controlled chemical, named as in public control lists, that a synthetic product
+      requires. In the game it is a supply line with a supplier and a price.
+    screens: [supply]
+    related: [supplier, product]
+  - key: press
+    term: Press
+    definition: >-
+      Public attention to the organisation, shown as a band. It raises the organisation's
+      heat and the political pressure on the agency.
+    screens: [heat, overview, statistics]
+    related: [heat_band]
+  - key: product
+    term: Product
+    definition: >-
+      One of the five lines the game models: cannabis, methamphetamine, fentanyl, heroin and
+      cocaine. Each has its own demand, sites or imports, and agency priority.
+    screens: [supply, markets]
+    related: [market, site, import]
+  - key: profile
+    term: Profile
+    definition: >-
+      Your player profile, kept in the save folder beside the saves. It holds your
+      achievements and the guide's progress, and outlives any save.
+    screens: [achievements]
+    related: [achievement]
+  - key: quality_tier
+    term: Quality tier
+    definition: A site's product quality, set by its equipment tier and crew; it moves reputation.
+    screens: [sites]
+    related: [equipment_tier, reputation]
+  - key: rank
+    term: Rank
+    definition: >-
+      A member's standing: associate, member, cell leader, lieutenant, council. From
+      lieutenant up a member can hold a plaza and succeed the leader.
+    screens: [people, person]
+    related: [member, plaza_holder, succession]
+  - key: relation
+    term: Relation
+    definition: >-
+      How a rival regards the organisation, from hostile to friendly. Wars, poaching and tips
+      lower it; truces and time raise it.
+    screens: [rival]
+    related: [rival, alliance]
+  - key: reputation
+    term: Reputation
+    definition: >-
+      The organisation's name for a product in a market, as a band. It moves demand and
+      price, and falls with heavier cuts.
+    screens: [markets]
+    related: [cut_level, quality_tier]
+  - key: rival
+    term: Rival organisation
+    definition: >-
+      A generated organisation on the same corridor, with its own plazas, products, leaders
+      and moves. Only its bands, ranges and moves are shown.
+    screens: [rivals, rival, statistics]
+    related: [size_band, strength_range, war, relation]
+  - key: route
+    term: Route
+    definition: >-
+      A way from home to a market or a crossing, with a category, a capacity, a transit time
+      and a risk reading. Each carries product out and can carry cash home.
+    screens: [shipments]
+    related: [route_category, named_shipment, cash_home]
+  - key: route_category
+    term: Route category
+    definition: >-
+      The route's method category (cross-border trucking, air, parcels and the others the
+      game names), each with abstract ratings for capacity, speed and risk.
+    screens: [shipments]
+    related: [route]
+  - key: save
+    term: Save
+    definition: >-
+      One game in one file in the save folder. Every month is written in one step, so a
+      save is never left half-played.
+    screens: [saves, menu]
+    related: [ironman]
+  - key: scenario_start
+    term: Scenario start
+    definition: >-
+      A game that begins later than January 2006: the earlier years are played for you
+      through the ordinary game, and you take charge in January 2010 or January 2013. Those
+      years show in History as before you took charge.
+    screens: [new]
+    related: [stage, chronicle]
+  - key: search
+    term: Search
+    definition: >-
+      A recruitment search for a role in a region through a channel. Recruits come forward
+      over the following months.
+    screens: [recruitment]
+    related: [channel, member]
+  - key: seat
+    term: Seat
+    definition: >-
+      A leadership post (such as head of security or head of logistics) whose holder's skills
+      help that part of the organisation.
+    screens: [organisation]
+    related: [cell, informant_suspicion]
+  - key: site
+    term: Site
+    definition: >-
+      A place in a held plaza that produces one product, with an equipment tier, a crew,
+      capacity and a heat band.
+    screens: [sites, supply]
+    related: [equipment_tier, quality_tier, product]
+  - key: size_band
+    term: Size band
+    definition: >-
+      An organisation's size as a word, from its member count. Rivals' exact numbers are
+      never shown; yours are, and Statistics shows your band by the same rule.
+    screens: [rivals, rival, statistics]
+    related: [rival, strength_range]
+  - key: span_of_control
+    term: Span of control
+    definition: >-
+      How many members report to one head. Past a sensible span, coordination suffers.
+    screens: [organisation]
+    related: [cell, compartmentalisation]
+  - key: stage
+    term: Stage
+    definition: >-
+      The organisation's size class: a crew (under 20 members), a network (20 to 59), an
+      organisation (60 to 199) and a cartel (200 or more). Each stage unlocks more of the
+      game.
+    screens: [overview, statistics, new, menu]
+    related: [member, named_shipment]
+  - key: story_text
+    term: Story text
+    definition: >-
+      The words of events and reports. Offline templates write them by default; Claude can
+      rewrite the words within a monthly budget, never the numbers.
+    screens: [settings]
+    related: [event, year_end_report]
+  - key: storyline
+    term: Storyline
+    definition: >-
+      Events that run across months: an investigation closing in, a suspicion about a member,
+      a succession, a rival's rise. Each ends in one of several outcomes.
+    screens: [inbox, history]
+    related: [event, chronicle]
+  - key: strength_range
+    term: Strength range
+    definition: >-
+      A rival's strength as a range of bands (weak, fair, strong, dominant). The true value
+      is never shown.
+    screens: [rivals, rival, statistics]
+    related: [rival, size_band]
+  - key: succession
+    term: Succession
+    definition: >-
+      When the leader is captured or deposed, the council chooses a successor from members of
+      lieutenant rank. With nobody eligible, the game ends.
+    screens: [council, downfall]
+    related: [rank, deposition, chronicle]
+  - key: supplier
+    term: Supplier
+    definition: >-
+      A source of supply for sites, with a price and a delivery record. A short delivery
+      means less output.
+    screens: [supply]
+    related: [precursor, site]
+  - key: tribute
+    term: Tribute
+    definition: >-
+      The share of a plaza's take its holder passes to the organisation, at the rate the
+      council sets.
+    screens: [council]
+    related: [plaza_holder, december_council]
+  - key: truce
+    term: Truce
+    definition: >-
+      An agreement that ends a war as it stands and bars a new war between the two for a
+      while. Either side can propose one; the other may refuse.
+    screens: [war]
+    related: [war, alliance]
+  - key: war
+    term: War
+    definition: >-
+      A fight between two organisations over contested plazas, told in a monthly war report:
+      fronts, plazas changing hands and losses as bands.
+    screens: [rivals, war]
+    related: [war_intensity, truce, front_line, rival]
+  - key: war_intensity
+    term: War intensity
+    definition: >-
+      How hard a side fights: pressure, open conflict or all-out. Higher intensity moves the
+      fronts faster and costs more in cash, heat and members.
+    screens: [war]
+    related: [war]
+  - key: year_end_report
+    term: Year-end report
+    definition: >-
+      The report each January on the year just ended: revenue, plazas, both books, heat and
+      press, members joined and lost, the council's mood and rivals by size.
+    screens: [history, inbox]
+    related: [chronicle, story_text]

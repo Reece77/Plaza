@@ -25,6 +25,11 @@ import { RivalScreen } from './screens/RivalScreen';
 import { NewsScreen } from './screens/NewsScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 import { InboxScreen } from './screens/InboxScreen'; // PL-M8
+import { HelpLayer } from './components/HelpLayer'; // PL-M9d
+import { StatisticsScreen } from './screens/StatisticsScreen';
+import { DownfallScreen } from './screens/DownfallScreen';
+import { GlossaryScreen } from './screens/GlossaryScreen';
+import { AchievementsScreen } from './screens/AchievementsScreen';
 
 export default function App() {
   return (
@@ -34,6 +39,8 @@ export default function App() {
         <Route path="/new" element={<NewGameScreen />} />
         <Route path="/saves" element={<SavesScreen />} />
         <Route path="/settings" element={<SettingsScreen />} />
+        <Route path="/glossary" element={<GlossaryScreen />} /> {/* PL-M9d */}
+        <Route path="/achievements" element={<AchievementsScreen />} />
         <Route path="/game/:slug" element={<GameLayout />}>
           <Route index element={<OverviewScreen />} />
           <Route path="people" element={<PeopleScreen />} />
@@ -56,8 +63,13 @@ export default function App() {
           <Route path="history" element={<HistoryScreen />} />
           <Route path="inbox" element={<InboxScreen />} />
           <Route path="wars/:warId" element={<WarScreen />} />
+          <Route path="statistics" element={<StatisticsScreen />} /> {/* PL-M9d */}
+          <Route path="downfall" element={<DownfallScreen />} />
+          <Route path="glossary" element={<GlossaryScreen />} />
+          <Route path="achievements" element={<AchievementsScreen />} />
         </Route>
       </Routes>
+      <HelpLayer /> {/* PL-M9d: help on every screen, and the achievement toast */}
     </BrowserRouter>
   );
 }
