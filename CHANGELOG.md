@@ -26,7 +26,7 @@ Plaza v1.0.0: the game calibrated on sim-core v1.0.0 with exact draws, against s
   - `test_the_2010_start_is_built_as_a_job` answers a crisis waiting at the handover before it plays on;
   - the downfall fixture (`tests/presentation_fixture.py`) is re-pinned from seed 3 to seed 9 (it ends in October 2013, no successor), because seed 3 no longer ends within 240 months; `e2e/m9d.spec.ts` reads the new date;
   - `test_logistics` reads cannabis's price from data;
-  - the timing test and nightly play seed 2.
+  - the timing test plays seed 9, which plays all 360 months under the load (seed 2, phase 2's choice, ends on turn 107 after phase 3).
 - **Practice saves re-pinned** (`backend/tests/practice.py`, `docs/playtest.md`'s rule):
   - `pt-heat` (2, 4, 21, 23), was (10, 8, 2, 5). Heat bites harder, so most seeds' aggressive organisation is past raised in 2011; of seeds 1-36, 2, 4, 21, 23, 25 and 34 reach the position.
   - `pt-captured` (1, 7, 8, 10), was (4, 3, 5, 1). Of seeds 1-12, 1, 7, 8, 10, 11 and 12 reach it.
