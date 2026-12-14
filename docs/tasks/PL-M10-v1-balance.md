@@ -263,3 +263,5 @@ Read `docs/reports/PL-M10-calibration.md`: the targets table's verdicts, then th
   - a new holder's confidence falls about 20 points in a year with no action (phase 3's reading).
 - **sim-core:** the director starts a crisis's storyline past `max_storylines`. Plaza's `make_room` handles this on the game's side; a core option to cap crisis storylines would let other games share the rule.
 - **PL-M10c:** the rule follow-ups of item 15.
+- **Reece (design pack):** `docs/roadmap.md` is a copied design-pack file (`test_design_pack.py`), so its PL-M10 row, and rows for PL-M10b and PL-M10c, are for the Claude doc and a fresh copy.
+- **Practice saves:** when a pinned seed misses, its periodic backup can race the miss's cleanup ("disk I/O error"), and the next seed's build then finds the save in place (`SaveExistsError`). It happens only on a miss.

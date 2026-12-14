@@ -42,9 +42,7 @@ Goal: a breakaway lieutenant starts in January 2006 with a small crew, one plaza
 | **PL-M7c, heroin and cocaine** (added 2026-12-08, Reece) | B | heroin as a produced product in the v1 map; cocaine as the first imported product, bought wholesale from off-map producers; dossier, demand, supply links, agency priorities | PL-M3c, PL-M5b; beside PL-M7b |
 | **PL-M8, events and the LLM** | C | templates, context builder, validator carrying the content rules, critical events, storylines, the year-end report | PL-M5 |
 | **PL-M9, screens** | C | Organisation, Member, Territory map, Supply chain, Shipments, Books, Heat, Council | runs beside PL-M3 to PL-M7 |
-| **PL-M10, balance and v1 close (balance DONE 2026-12-13, pl-m10-done, Plaza v1.0.0; History and onboarding came in PL-M9d; news-level history 2006–2016 and Holiday are not built, question 2's default)** | A | strategy scripts, news-level history 2006–2016, Holiday, History, onboarding, the 10-year run | all of v1 |
-| **PL-M10b, playtest balance** (named at PL-M10) | A | playtest verdicts as balance input; the known misses and readings PL-M10 hands on (its brief's Follow-ups) | PL-M10 |
-| **PL-M10c, v1 rule fixes** (named at PL-M10, question 8) | A | the rule follow-ups PL-M10 re-owned (its brief's item 15) | PL-M10b |
+| **PL-M10, balance and v1 close** | A | strategy scripts, news-level history 2006–2016, Holiday, History, onboarding, the 10-year run | all of v1 |
 
 **Lanes.** A carries the spine (people → territory → books → heat → balance). B joins at PL-M2 on systems touching few shared files. C does logistics, events and screens. PL-M3b and PL-M5 are the riskiest and start as early as their dependencies allow.
 
