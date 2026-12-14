@@ -868,7 +868,14 @@ TARGETS: Final[tuple[Target, ...]] = (
 
 # PL-M10 sub-task 18: the rows met at PL-M10's merge. The nightly `calibration` job runs the
 # runner with `--guard`, which fails when one of these misses; known misses stay readings.
-GUARDED: Final[frozenset[str]] = frozenset()
+GUARDED: Final[frozenset[str]] = frozenset(
+    {
+        *("T-M3c-1", "T-M3c-2", "T-M3c-3", "T-M5a-1", "T-M5a-2", "T-M5b-1", "T-M5b-2", "T-M5b-3"),
+        *("T-M7b-1", "T-M7b-2", "T-M7c-1", "T-M7d-1", "T-M8-1", "T-M9c-1"),
+        *("T-S18-1", "T-S18-2", "T-S18-3", "T-S18-4"),
+        *(f"T-M10-{n}" for n in range(1, 11)),
+    }
+)  # T-M7c-3 is met within noise (two seeds short), so it stays a reading (brief item 16)
 
 
 def guard_failures(verdicts: dict[str, dict[str, object]]) -> list[str]:
