@@ -18,7 +18,7 @@ from plaza.sim.agency_data import BP, SUSPICION_STEPS
 from plaza.sim.agency_state import Enforcement
 from plaza.sim.cases import clamp_odds, with_odds
 from plaza.sim.data_models import GameData
-from plaza.sim.informants import reading
+from plaza.sim.informants import decay_intel, reading
 from plaza.sim.members import Members
 from plaza.sim.state import PLAYER_ORG_ID
 from tests.conftest import DATA_DIR
@@ -114,3 +114,28 @@ def test_ten_years_of_the_aggressive_player_hold_the_invariants() -> None:
                 assert s.person_id in active
                 assert 0 <= s.low < s.high < SUSPICION_STEPS
             assert set(enf.cut_out) <= active
+
+
+def _with_decay(data: GameData, rate: int) -> GameData:
+    from simcore.data import DataSet
+
+    terms = data.balance.agency.informants.model_copy(update={"intel_decay_bp": rate})
+    agency = data.balance.agency.model_copy(update={"informants": terms})
+    sections = dict(data._set._sections)
+    sections["balance"] = data.balance.model_copy(update={"agency": agency})
+    return GameData(DataSet(sections))  # type: ignore[arg-type]
+
+
+@given(st.lists(st.integers(0, BP), max_size=8), st.integers(0, BP))
+@settings(max_examples=200, deadline=None)
+def test_decay_never_raises_intel_and_always_reaches_zero(values: list[int], rate: int) -> None:
+    data = _with_decay(DATA, rate)
+    enf = Enforcement()
+    for n, v in enumerate(values):
+        enf = enf.put_intel("site", n, v)
+    out = decay_intel(enf, data)
+    for n, v in enumerate(values):
+        got = out.intel_on("site", n)
+        assert 0 <= got <= v
+        if rate and v:
+            assert got < v  # rounded up: never stuck above zero

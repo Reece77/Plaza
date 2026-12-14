@@ -2,6 +2,38 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
+## [1.0.0] — PL-M10, v1 balance (2026-12-13)
+
+Plaza v1.0.0: the game calibrated on sim-core v1.0.0 with exact draws, against seeds 1-40, events off and on, every reference strategy (brief `docs/tasks/PL-M10-v1-balance.md`; reports `docs/reports/PL-M10-phase-1.md` to `-phase-4.md` and `PL-M10-calibration.md`). Every row of `docs/balance-targets.md` is met, met within noise or retired, with its reason.
+
+- **Keys tuned** (each comment in `balance.yaml` and the data files gives its value before PL-M10):
+  - **The agency:** the target table's weights (own heat 4,000, organisation heat 2,800, press 500, priority 500, political 300, intel 400), `size_ref_members` 50, the new `rival_size_ref_members` 200, `open_line_bp` 2,500, `warn_line_bp` 1,700, `cases_per_100_budget` 6, case base odds (organisation 1,500, person 2,200, site 6,500), `heat_weight_bp` 2,500, `equipment_bp` 8,500, `leader_arrest_bp` 2,000, and the new `informants.intel_decay_bp` 400.
+  - **Heat:** the roll-up (`people_bp` 5,000, `sites_bp` 1,000, `routes_bp` 2,500), `claim_bp` 600, `heavy_tax_bp` 1,800, `cash_floor_cents` $1,000,000, `cash_max_bp` 500.
+  - **The economy:** three process eras' `cost_bp` (7,000, 5,600, 8,000), cannabis `ref_price_cents` 26,000, `books.exposure_decay_bp` 1,000, the new `territory.start_tax_bp` 25,000.
+  - **Rivals and wars:** `rivals.inform.intel_bp` 1,500 (capped), every personality's `toward_player_bp` x1.5, `conflict.endurance.streak` 3, `conflict.agency.stand_down_stage` trial, `war_utility_bp` and `all_out_utility_bp` 0, `conflict.ai.contest_cash_months` 2.
+  - **Events:** `cash_revenue_months` 12.
+- **Rules (Reece's decisions):**
+  - every source of the agency's intel stops at `intel_max_bp`, informing rivals included, and intel decays each month;
+  - the start plaza pays `start_tax_bp` of its tax base;
+  - a rival's war on the organisation reaches the month's report (brief sub-task 9);
+  - a crisis storyline past `events.max_storylines` ends the oldest running rival's rise (`events_story.make_room`);
+  - `GameReading.clean` reads clean cash plus the leader's account, as documented;
+  - T-M3c-4 is retired.
+- **Strategies** (TST rule 2, phase 2): sites crewed to their tier, cash run on every route, plans lowered while stock piles up.
+- **Golden snapshots** (`tests/golden/snapshots/seed_1-3.json`) and **the state cache** (`tests/fixtures/state_cache.json`) are re-recorded once, because every key and rule above changes the games they pin.
+- **Tests and fixtures:**
+  - `test_the_agency_reads_wars` reads the war terms with nonzero keys, since the shipped values are 0;
+  - `test_the_2010_start_is_built_as_a_job` answers a crisis waiting at the handover before it plays on;
+  - the downfall fixture (`tests/presentation_fixture.py`) is re-pinned from seed 3 to seed 9 (it ends in October 2013, no successor), because seed 3 no longer ends within 240 months; `e2e/m9d.spec.ts` reads the new date;
+  - `test_logistics` reads cannabis's price from data;
+  - the timing test plays seed 9, which plays all 360 months under the load (seed 2, phase 2's choice, ends on turn 107 after phase 3).
+- **Practice saves re-pinned** (`backend/tests/practice.py`, `docs/playtest.md`'s rule):
+  - `pt-heat` (2, 4, 21, 23), was (10, 8, 2, 5). Heat bites harder, so most seeds' aggressive organisation is past raised in 2011; of seeds 1-36, 2, 4, 21, 23, 25 and 34 reach the position.
+  - `pt-captured` (1, 7, 8, 10), was (4, 3, 5, 1). Of seeds 1-12, 1, 7, 8, 10, 11 and 12 reach it.
+  - The other five reach their positions on their pins.
+- **The nightly `calibration` job** runs the runner with `--guard`: it fails when a row met at this merge misses (`targets.GUARDED`).
+- **Release:** `backend/pyproject.toml` and `frontend/package.json` are 1.0.0. `tag-milestone.yml` also reads a `Release-Tag: vX.Y.Z` trailer, checks it against both versions, and tags.
+
 ## Research dossier v2 amended (2026-12-13)
 
 - **Design pack:** `docs/research/dossier-v2.md` copied again from its Claude doc after Reece's browser research filled four gaps of section 8: CBP nationwide seizures FY2021–FY2025 by drug and component (4.1), NSDUH past-year use 2016–2024 with SAMHSA's comparability break (1.5), the DEA's 2019, 2024 and 2025 assessments (1.3, 1.4; the 2025 heroin quotation is corrected to the assessment's own words) and the EUDA's own 2021–2024 cocaine seizures and use estimates (2.2). These figures are tagged "browser": the sites refused this session, which checked them by arithmetic and against the dossier's other sources. `test_design_pack.py` and `docs/README.md` carry the new sha256. No code or game change.

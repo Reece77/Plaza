@@ -132,12 +132,12 @@ test('what brought us down, on a game-over fixture save', async ({ page }) => {
   test.setTimeout(420_000);
   const saveDir = process.env.PLAZA_E2E_SAVE_DIR ?? '';
   expect(saveDir).not.toBe(''); // playwright.config.ts sets it for the API it starts
-  // tests/presentation_fixture.py: seed 3, the builder's moves with heavy tax; ends Aug 2017.
+  // tests/presentation_fixture.py: seed 9, the builder's moves with heavy tax; ends Oct 2013.
   execFileSync('uv', ['run', 'python', '-m', 'tests.presentation_fixture', saveDir, 'ended'], {
     cwd: '../backend',
     stdio: 'ignore',
   });
-  // The save's first open reads it in (a 140-month save). The page, not the Overview: each of
+  // The save's first open reads it in (a 94-month save). The page, not the Overview: each of
   // the Overview's panels reads this large save cold, at once (a follow-up, not this page's).
   expect((await page.request.get('/api/saves/ended/state')).ok()).toBe(true);
   await page.goto('/game/ended/downfall');
@@ -145,9 +145,9 @@ test('what brought us down, on a game-over fixture save', async ({ page }) => {
     'href',
     '/game/ended/downfall',
   );
-  await expect(page.getByTestId('date')).toHaveText('Aug 2017');
+  await expect(page.getByTestId('date')).toHaveText('Oct 2013');
   await expect(page.getByTestId('continue')).toHaveText('Game over');
-  await expect(page.getByTestId('downfall-end')).toContainText('Aug 2017');
+  await expect(page.getByTestId('downfall-end')).toContainText('Oct 2013');
   await expect(page.getByTestId('downfall-end')).toContainText('no successor');
   await expect(page.getByText('The road to the end')).toBeVisible();
   await expect(page.getByText('more like it that month').first()).toBeVisible();

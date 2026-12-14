@@ -249,9 +249,12 @@ def explain_yield(state: CoreState, data: GameData, plaza_id: int) -> PlazaExpla
     plaza, hold = _hold(state, data, plaza_id)
     yb = yield_breakdown(data, plaza, hold)
     terms = data.balance.territory
+    home = f", home ground {terms.start_tax_bp // 100}%" if plaza.key == terms.start_plaza else ""
     lines = [
         ExplainLine(
-            f"Tax base ({plaza.kind}, trade {plaza.trade_bp // 100}%)", yb.tax_base_cents, "cents"
+            f"Tax base ({plaza.kind}, trade {plaza.trade_bp // 100}%{home})",
+            yb.tax_base_cents,
+            "cents",
         ),
         ExplainLine(f"Tax level: {hold.tax_level}", yb.level_bp, "bp"),
         ExplainLine("Control", yb.control_bp, "bp"),

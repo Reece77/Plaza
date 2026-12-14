@@ -172,7 +172,7 @@ templates:
     severities: [major, critical]
     weight: 1.0
     title: "{rival} has stopped growing"
-    body: "A year on, {rival} has grown no further. Its rise appears to be over."
+    body: "{rival} has grown no further for some months. Its rise appears to be over."
     choices:
       - { key: A, label: "Note it", do_nothing: true }
       - { key: B, label: "Keep the channel to {rival} open", effects: [{ type: relation, target: rival, share: 0.4 }] }

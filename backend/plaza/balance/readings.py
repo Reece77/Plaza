@@ -15,9 +15,11 @@ from typing import Final
 
 from simcore.events.models import EventsState
 from simcore.kernel.errors import SimError
+from simcore.kernel.ledger import account_balance
+from simcore.state import CoreState
 
 from plaza.balance.game import Game
-from plaza.sim.agency_state import Enforcement
+from plaza.sim.agency_state import AgencyState, Enforcement
 from plaza.sim.books import cash, totals_by_type
 from plaza.sim.books_state import Books
 from plaza.sim.conflict_state import Conflict
@@ -27,6 +29,7 @@ from plaza.sim.events_catalog import CRISES, ENGINE_QUEUED
 from plaza.sim.events_state import EventNotes
 from plaza.sim.events_story import PROGRESS
 from plaza.sim.events_world import SHIPMENT_LOST
+from plaza.sim.fronts import LEADER_ACCOUNT
 from plaza.sim.heat_state import Heat
 from plaza.sim.imports_state import Imports
 from plaza.sim.logistics_state import Logistics
@@ -36,6 +39,7 @@ from plaza.sim.supply_state import Supply
 from plaza.sim.territory_state import Territory
 
 MONTHS_PER_YEAR: Final = 12  # tunable-exempt: the calendar
+BP: Final = 10_000  # tunable-exempt: basis points in one
 LEADER_LEVELS: Final = ("lieutenant", "council", "leader")  # tunable-exempt: leader-level ranks
 INSOLVENT_RUN: Final = 3  # tunable-exempt: the solvency target's run of months (brief Q6)
 LOOKBACK: Final = 3  # tunable-exempt: months before a run read for its cause (decisions)
@@ -89,10 +93,33 @@ class GameReading:
     stopped: bool = False  # the game raised (a refused month)
     unbalanced: int = 0  # months that ended with a book out of balance (must be 0)
     granted: list[tuple[int, str]] = field(default_factory=list)  # (turn, want): growth spent
+    # PL-M10's readings
+    case_log: list[tuple[str, int, int]] = field(default_factory=list)  # (kind, year, stage)
+    first_audit: int | None = None  # year a front was first audited
+    first_informant: int | None = None  # year a member first turned informant (hidden; scored)
+    critical_turns: list[int] = field(default_factory=list)  # each shown critical event
+    line_revenue: Counter[str] = field(default_factory=Counter)  # cents by product
+    line_cost: Counter[str] = field(default_factory=Counter)  # supply, running, transit, buying
+    line_lots: Counter[str] = field(default_factory=Counter)  # lots sold by product
+    utility_heat: int = 0  # December rows at or over the open line: heat terms' utility
+    utility_priority: int = 0  # and the product-level term's
+    first_year: dict[str, int] = field(default_factory=dict)  # dirty-book lines, cents, year 1
 
     @property
     def survived(self) -> bool:
         return self.months >= self.years * MONTHS_PER_YEAR and self.captured is None
+
+    def lost_by(self, year: int) -> bool:
+        """The leader convicted or the player deposed by December of `year` (spec §18)."""
+        return any(y is not None and y <= year for y in (self.captured, self.deposed))
+
+    def margin_a_lot(self, product: str) -> int | None:
+        """A line's margin a lot over the game: its revenue less supply, running cost, haul and
+        tolls (and, for an import, what its lots cost), over the lots sold."""
+        lots = self.line_lots[product]
+        if not lots:
+            return None
+        return (self.line_revenue[product] - self.line_cost[product]) // lots
 
     @property
     def longest_insolvent_run(self) -> int:
@@ -157,6 +184,9 @@ def play(
     year_rev: Counter[str] = Counter()
     held_before = set(game.state.sub(Territory).held_ids())
     caps = data.balance.events
+    bought: set[int] = set()  # import consignments whose toll is counted
+    billed: set[int] = set()  # and whose producer's bill is
+    product_of: dict[int, str] = {}
     for _ in range(years * MONTHS_PER_YEAR):
         if game.state.meta.status != "active":
             break
@@ -182,6 +212,8 @@ def play(
             r.first_case = year
         if r.first_investigation is None and any(c.case.stage_index >= 1 for c in mine):
             r.first_investigation = year
+        if r.first_informant is None and enf.informants:  # PL-M10 sub-task 4's reading
+            r.first_informant = year
         for item in game.log[-300:]:
             if item.turn != turn:
                 continue
@@ -195,6 +227,8 @@ def play(
                 r.captured = year
             if item.template in SHOCKS:
                 r.losses.append((turn, SHOCKS[item.template]))
+            if item.template == "front_audited":
+                r.first_audit = r.first_audit or year
             if item.template == "shipment_result" and params.get("outcome") in SHIPMENT_LOST:
                 r.losses.append((turn, "shipment"))
         members = state.sub(Members)
@@ -236,7 +270,24 @@ def play(
         for m in state.sub(Supply).markets:
             if m.turn == turn:
                 year_rev[m.product] += m.revenue_cents
+                r.line_revenue[m.product] += m.revenue_cents
+                r.line_lots[m.product] += m.sold_lots
+        for site in state.sub(Supply).sites:  # PL-M10: each line's costs (the books' lines)
+            if site.last_turn == turn:
+                r.line_cost[site.product] += site.last_supply_cents + site.last_running_cents
         lg = state.sub(Logistics).month
+        for product, _lots, carried in lg.by_product:
+            r.line_cost[product] += carried
+        imp = state.sub(Imports)
+        for lot in imp.in_transit:  # an import's toll at departure, and its bill on arrival
+            if lot.id not in bought:
+                bought.add(lot.id)
+                product_of[lot.id] = lot.product
+                r.line_cost[lot.product] += lot.toll_cents
+        for bill in imp.payables:
+            if bill.consignment_id not in billed and bill.consignment_id in product_of:
+                billed.add(bill.consignment_id)
+                r.line_cost[product_of[bill.consignment_id]] += bill.cents
         r.named[lg.stage] += lg.named
         r.stage_months[lg.stage] += 1
         # each December
@@ -246,16 +297,31 @@ def play(
             r.revenue_by_product.append(dict(year_rev))
             year_rev = Counter()
             r.dirty.append(dirty)
+            # Clean cash plus the leader's clean wealth, as the field says (Reece, PL-M10
+            # decision 9; PL-M9c read the cash alone).
             _d, clean = cash(game.balances, PLAYER_ORG_ID)
-            r.clean.append(clean)
+            leader = account_balance(game.balances, PLAYER_ORG_ID, LEADER_ACCOUNT)
+            r.clean.append(clean + leader)
             r.heat.append(state.sub(Heat).org_bp // 100)
             r.plazas.append(len(held_now))
+            if not r.first_year:  # T-M10-10: the first year's lines, each a positive amount
+                r.first_year = {
+                    code: abs(amount)
+                    for (eid, code, _cur), amount in game.balances.items()
+                    if eid == PLAYER_ORG_ID and code[:2] in ("D4", "D5")
+                }
+            heat_u, priority_u = december_utility(state, data)
+            r.utility_heat += heat_u
+            r.utility_priority += priority_u
     state = game.state
     r.granted = list(getattr(game, "granted", []))
     r.status = state.meta.status
     enf = state.sub(Enforcement)
     for c in enf.cases:
-        if c.kind == "rival" or year_of(c.case.opened_turn) > years:
+        if c.kind == "rival":
+            continue
+        r.case_log.append((c.kind, year_of(c.case.opened_turn), c.case.stage_index))
+        if year_of(c.case.opened_turn) > years:
             continue
         r.cases += 1
         r.furthest_case = max(r.furthest_case, c.case.stage_index)
@@ -270,6 +336,7 @@ def play(
     shown = [e for e in es.events if e.turn <= state.turn and e.status != "pending"]
     r.events = len(shown)
     r.criticals = sum(1 for e in shown if e.severity == "critical")
+    r.critical_turns = sorted(e.turn for e in shown if e.severity == "critical")
     drawn = Counter(
         e.turn for e in shown if e.template_id not in NOT_DRAWN and e.storyline_id is None
     )
@@ -278,3 +345,25 @@ def play(
     r.gap_breaches = sum(1 for a, b in pairwise(crises) if b - a < caps.critical_gap_turns)
     r.year_end_reports = sum(1 for n in state.sub(EventNotes).texts if n.kind == "year_end_report")
     return r
+
+
+HEAT_TERMS: Final = ("own_heat", "org_heat")  # tunable-exempt: the table's heat terms
+
+
+def december_utility(state: CoreState, data: GameData) -> tuple[int, int]:
+    """PL-M10 sub-task 3: over the player's rows of December's target table at or above the
+    open line, the utility its heat terms carry and the utility its product-level term
+    carries (a measurement: the terms are hidden values, read only here)."""
+    from plaza.sim.agency import weights
+
+    ag = state.sub(AgencyState)  # read each December, right after the table is drawn
+    w = weights(data)
+    line = data.balance.agency.targets.open_line_bp
+    heat = priority = 0
+    for row in ag.targets:
+        if row.kind == "rival" or row.utility_bp < line:
+            continue
+        terms = dict(row.terms)
+        heat += sum(w[t] * terms.get(t, 0) for t in HEAT_TERMS) // BP
+        priority += w["priority"] * terms.get("priority", 0) // BP
+    return heat, priority

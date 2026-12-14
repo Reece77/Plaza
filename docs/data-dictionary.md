@@ -899,7 +899,7 @@ Current state. The mapper (`plaza.db.agency_io`) writes only rows that change. H
 | --- | --- | --- |
 | kind | string, key | The target's kind |
 | target_id | integer, key | The target's id |
-| bp | integer | Hidden: informants' intel on it (never falls; capped) |
+| bp | integer | Hidden: the agency's intel on it, from informants and informing rivals (capped at `intel_max_bp`; loses `intel_decay_bp` a month, and the row goes at zero, from PL-M10) |
 
 ### enforcement_informant
 

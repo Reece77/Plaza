@@ -61,7 +61,11 @@ from plaza.sim.territory_state import PlazaHold, Territory
 from tests.support import play, started, with_extra_members
 
 LOS_MOCHIS, CULIACAN = 3, 1
-CANNABIS_LOT = 20_000  # cannabis's reference price a lot, in cents (products.yaml)
+
+
+def cannabis_lot(data: GameData) -> int:
+    """Cannabis's reference price a lot, in cents (products.yaml; a constant before PL-M10)."""
+    return next(p.ref_price_cents for p in data.products.products if p.key == "cannabis")
 
 
 def month(
@@ -239,7 +243,7 @@ def test_flow_ships_loses_its_seizure_share_and_arrives_after_transit(data: Game
     terms = route_terms(state, data, 1)
     bulk = next(p.bulk for p in data.products.products if p.key == "cannabis")
     haul = 100 * haul_per_lot_cents(data, terms, bulk)
-    toll = toll_cents(data, terms, 100 * CANNABIS_LOT)
+    toll = toll_cents(data, terms, 100 * cannabis_lot(data))
     assert amount(entries, LOGISTICS, "Haul") == haul and amount(entries, LOGISTICS, "Toll") == toll
     assert lg.month.cost_cents == haul + toll == lg.month.shipped("cannabis")[1]
     assert lg.routes[0].last_lots == 100 and lg.routes[0].last_lost_lots == lost
@@ -321,10 +325,12 @@ def test_stage_and_threshold_name_a_shipment(data: GameData) -> None:
     after, _, _ = month(big, data)
     (c,) = after.sub(Logistics).in_transit
     shipped = after.sub(Logistics).routes[0].last_lots
-    assert c.named and c.lots == shipped and c.value_cents == shipped * CANNABIS_LOT  # none lost
-    assert c.value_cents >= (data.balance.logistics.named_threshold.cargo_cents[1] or 0)
+    lot = cannabis_lot(data)
+    assert c.named and c.lots == shipped and c.value_cents == shipped * lot  # none lost
+    threshold = data.balance.logistics.named_threshold.cargo_cents[1] or 0
+    assert c.value_cents >= threshold
     assert after.sub(Logistics).month.named == 1
-    small = with_stock(big, 40)  # below the stage-2 threshold: flow
+    small = with_stock(big, (threshold - 1) // lot)  # below the stage-2 threshold: flow
     (c,) = month(small, data)[0].sub(Logistics).in_transit
     assert not c.named
 

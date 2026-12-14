@@ -134,7 +134,7 @@ regions: # recruitment and pay regions (PL-M1b brief, question 2): the zones of 
     - { id: 1, zone: producing_region, pay_index_bp: 10000 } # bp of the base pay rates (100%)
     - { id: 2, zone: transit_corridor, pay_index_bp: 13000 } # bp: border towns pay more
     - { id: 3, zone: consumer_market, pay_index_bp: 25000 } # bp: US wages
-pay: # monthly pay in dirty cash (spec 5.4; brief sub-task 6); all placeholders until PL-M10
+pay: # monthly pay in dirty cash (spec 5.4; brief sub-task 6); unchanged at PL-M10: no v1 target reads it
   rank_rate_cents: # cents a month at index 100 and role factor 100%, by rank (the leader is never paid)
     associate: 30000
     member: 45000
@@ -152,7 +152,7 @@ pay: # monthly pay in dirty cash (spec 5.4; brief sub-task 6); all placeholders 
   policy_limits_bp: [7000, 15000] # lag pays at least this bp of the market; lead at most this
   informant_floor_bp: 9000 # bp of the market rate: paid below it, a member's hidden informant risk rises
   informant_drift: 0.5 # attribute points a month per unit of shortfall below the floor (80% pay: 0.05 a month)
-hiring: # recruits and offers (TST formulas.md 7; spec 5.6); Partner Track's numbers as placeholders
+hiring: # recruits and offers (TST formulas.md 7; spec 5.6); Partner Track's numbers, unchanged at PL-M10: no v1 target reads it
   candidate_shelf_turns: 3 # months a recruit stays in the pool unless hired
   retire_after_months: 12 # months after leaving the pool that a never-hired recruit's record is dropped (sim-core 0.5 retire_unhired; placeholder, PL-M4)
   lowball_ratio: 0.85 # offers below this share of the ask are always declined
@@ -172,7 +172,7 @@ hiring: # recruits and offers (TST formulas.md 7; spec 5.6); Partner Track's num
 channels: # how a pool is worked (brief question 5); size: recruits a month [min, max]
   vouched: { size: [1, 2], knowledge: [reference_check] } # any member vouches for the recruits
   recruiter: { size: [2, 4], knowledge: [interview], role: recruiter } # a recruiter works the pool
-morale: # morale 0-100 (TST formulas.md 9; spec 5.3); Partner Track's numbers as placeholders
+morale: # morale 0-100 (TST formulas.md 9; spec 5.3); Partner Track's numbers, unchanged at PL-M10: no v1 target reads it
   new_hire: 65 # a recruit's morale on joining
   start: 65 # the starting crew's morale
   target_base: 56 # the target before terms
@@ -238,7 +238,7 @@ org: # the organisation's structure (PL-M2; TST formulas.md 13 via sim-core simc
   delegate_costs: { open_search: 10, interview: 5, scout: 5, offer: 5, close_search: 0 } # energy points per request
   plan_target_max: 20 # recruits one plan may ask for
   plan_ratio_bp: [8000, 13000] # bp of the recruit's ask a plan may offer (PL-M1b's lowball floor still applies)
-compartments: # each cell level's coordination overhead (ADR PL-0013); placeholders until PL-M10
+compartments: # each cell level's coordination overhead (ADR PL-0013); unchanged at PL-M10: no v1 target reads it
   open: { overhead_bp: 200 } # bp of each cell member's month spent on coordination
   standard: { overhead_bp: 500 }
   tight: { overhead_bp: 1000 }
@@ -256,7 +256,7 @@ authority: # seat holders with authority act each month in the people phase (TST
   energy_per_month: 40 # energy points a holder has for its seat's acts (Plaza tracks no energy yet; passed to sim-core)
   quality: { base: 0.55, per_score: 0.03, min: 0.6, max: 0.98 } # P(the right rule) = clamp(base + per_score x s), s the TRUE seat score (TST 24.2)
   keep_decision_turns: 12 # months of seat decisions kept for the Leadership panel
-territory: # the plazas as live state (PL-M3a; ADR PL-0004; spec 9); every number a placeholder until PL-M10
+territory: # the plazas as live state (PL-M3a; ADR PL-0004; spec 9); every number calibrated at PL-M10 (each key tuned there gives its value before PL-M10; the rest are unchanged at PL-M10: no v1 target reads them)
   # By plaza kind, at trade_bp 10,000 (plazas.yaml scales each plaza by its trade_bp):
   # tax_cents: a month's tax at full control and the standard level; garrison: the weighted
   # members working a plaza for full presence; pressure_bp: the standing pressure on control.
@@ -266,6 +266,7 @@ territory: # the plazas as live state (PL-M3a; ADR PL-0004; spec 9); every numbe
     crossing: { tax_cents: 800000, garrison: 6.0, pressure_bp: 1500 } # crossings pay most and are pressed hardest
     corridor: { tax_cents: 300000, garrison: 3.0, pressure_bp: 800 } # a highway segment needs few members
   start_plaza: sierra_sinaloa # the plaza the breakaway crew holds at New game (Reece, 2026-12-02)
+  start_tax_bp: 25000 # bp of its kind-and-trade tax base the start plaza pays, whoever holds it: the crew's home ground, so the starting position covers its payroll from tax and sales without tolls (T-M10-10; new in PL-M10, 10,000 in effect before)
   start_control_bp: 6000 # 0-10,000: the start plaza's control at New game (60)
   start_loyalty_bp: 5500 # 0-10,000: the start plaza's local loyalty at New game (55)
   claim_control_bp: 1500 # 0-10,000: a claim's control when it starts (15; Reece's amendment)
@@ -301,7 +302,7 @@ territory: # the plazas as live state (PL-M3a; ADR PL-0004; spec 9); every numbe
   max_upkeep_cents: 2000000 # the most upkeep a month the player may set on one plaza ($20,000)
   max_patronage_cents: 2000000 # the most patronage a month on one plaza ($20,000)
   estimate_months: 120 # months a claim's months-to-held estimate looks ahead before saying "not at this target"
-supply: # products, sites, suppliers and the market (PL-M3b; spec 6-7); every number a balance-tuned fiction (ADR PL-0008) and a placeholder until PL-M10
+supply: # products, sites, suppliers and the market (PL-M3b; spec 6-7); every number a balance-tuned fiction (ADR PL-0008) calibrated at PL-M10 (each key tuned there gives its value before PL-M10; the rest are unchanged at PL-M10: no v1 target reads them)
   site_kinds: # what each site kind may make, and at which equipment tiers (lowest first)
     field: { products: [plant_based], tiers: [makeshift, small_lab, industrial] } # growing ground for the plant-based line
     small_lab: { products: [synthetic, emerging_synthetic], tiers: [makeshift, small_lab] }
@@ -336,9 +337,9 @@ supply: # products, sites, suppliers and the market (PL-M3b; spec 6-7); every nu
     family: field_cultivation
     background_tier: { producer: small_lab } # a background's "better first site" (spec 2.1)
   max_sell_cap_lots: 1000000 # the largest sell cap the player may set on one product
-books: # the two books (PL-M4; ADR PL-0003; spec 10): fronts, laundering, theft, financiers, missed pay; every number a balance-tuned fiction and a placeholder until PL-M10
+books: # the two books (PL-M4; ADR PL-0003; spec 10): fronts, laundering, theft, financiers, missed pay; every number a balance-tuned fiction calibrated at PL-M10 (each key tuned there gives its value before PL-M10; the rest are unchanged at PL-M10: no v1 target reads them)
   exposure_gain_bp: 5000 # a front's exposure (0-10,000) added per plausible's worth laundered above plausible in a month
-  exposure_decay_bp: 300 # exposure lost in a month at or below plausible
+  exposure_decay_bp: 1000 # exposure lost in a month at or below plausible; PL-M10: 300 before, so laundering at plausible against noisy revenue does not drift up
   audit_penalty_bp: 30000 # an audit's penalty, bp of the month's lawful revenue (three months)
   audit_frozen_months: 3 # months an audited front takes nothing
   cash_purchase_premium_bp: 2000 # extra lost when a front is bought with dirty cash through its bridge (Reece's decision 1)
@@ -361,7 +362,7 @@ books: # the two books (PL-M4; ADR PL-0003; spec 10): fronts, laundering, theft,
     rate_step_bp: 200 # the rate's rise for this organisation after each default
     name_first: [Abasto, Banco Viejo, Casa Ortega, Don Lupe, El Prestamista, Fondo Sur, Grupo Arce, Hermanos Vela] # fictional names (ADR PL-0008 section 3)
     name_second: [Capital, Credit, Finance, Holdings]
-logistics: # routes, shipments and cash home (PL-M3c; spec 8); every number a balance-tuned fiction (ADR PL-0008) and a placeholder until PL-M10
+logistics: # routes, shipments and cash home (PL-M3c; spec 8); every number a balance-tuned fiction (ADR PL-0008) calibrated at PL-M10 (each key tuned there gives its value before PL-M10; the rest are unchanged at PL-M10: no v1 target reads them)
   capacity_lots: [20, 60, 150, 300, 600] # lots a month a route carries at full crew, by its method's capacity rating 1-5
   cash_capacity_cents: [500000, 1500000, 4000000, 10000000, 25000000] # cash a month a cash route brings home at full crew, by capacity rating ($5,000-$250,000)
   cost_cents_per_lot_hop: [100, 180, 280, 400, 550] # a lot's haul cost per hop at bulk 4, by the method's cost rating ($1.00-$5.50)
@@ -401,14 +402,14 @@ logistics: # routes, shipments and cash home (PL-M3c; spec 8); every number a ba
     # Calibrated by tests/logistics_reference.py over seeds 1-10 (PL-M3c sub-task 10): stage 2
     # averages 1.47 named a month, stage 3 3.76 (PL-0011: about 4). Stage 3's is lower than
     # stage 2's because late-game production is small (PL-M3b's scale; for PL-M10). Stage 4 is
-    # not reached by any reference: it repeats stage 3 until PL-M10 calibrates it.
+    # not reached by any reference: it repeats stage 3 (unchanged at PL-M10; T-M3c-4 retired).
     cargo_cents: [null, 1000000, 200000, 200000] # value at the reference price ($10,000 / $2,000 / $2,000)
     cash_cents: [null, 2000000, 500000, 500000] # cash in one run ($20,000 / $5,000 / $5,000)
   start_route: 1 # the route a New game opens, uncrewed, carrying cash (Reece's decision 7)
   smuggler_risk_bp: 300 # the Smuggler's cut to the start route's stored risk (spec 2.1)
   smuggler_cost_bp: 2000 # bp cut from the start route's haul cost for the Smuggler
   max_load_lots: 1000000 # the largest load a month the player may set on one route and product
-council: # the council (PL-M6; ADR PL-0007; ADR PL-0011 questions 12-13; PT ADR PT-0007); every number a balance-tuned fiction and a placeholder until PL-M10 (A)
+council: # the council (PL-M6; ADR PL-0007; ADR PL-0011 questions 12-13; PT ADR PT-0007); every number a balance-tuned fiction calibrated at PL-M10 (each key tuned there gives its value before PL-M10; the rest are unchanged at PL-M10: no v1 target reads them) (A)
   max_seats: 9 # seats at most (ADR PL-0011 question 12)
   holder_min_rank: lieutenant # the lowest rank that may hold a plaza (Reece's decision 1)
   leader_direct_max: 2 # plazas the leader holds directly, the home plaza included (Reece's decision 2)
@@ -461,7 +462,7 @@ council: # the council (PL-M6; ADR PL-0007; ADR PL-0011 questions 12-13; PT ADR 
     split_bp: 5000 # chance a failed challenger splits away, at confidence 0 (scaled by (30 - C) / 30)
     failed_challenge_shock: 15.0 # points a failed challenger who stays loses
   succession_confidence_weight: 0.1 # a successor's rating: leadership (revealed midpoint) + confidence x this (Reece's decision 15)
-heat: # heat at person, site and route level, the organisation a roll-up (PL-M5a; ADR PL-0005; spec 13.1, 14); 0-10,000 shown only as bands; every number a balance-tuned fiction and a placeholder until PL-M10 (A)
+heat: # heat at person, site and route level, the organisation a roll-up (PL-M5a; ADR PL-0005; spec 13.1, 14); 0-10,000 shown only as bands; every number a balance-tuned fiction calibrated at PL-M10 (each key tuned there gives its value before PL-M10; the rest are unchanged at PL-M10: no v1 target reads them) (A)
   bands: [2000, 4000, 6000, 8000] # lower bounds of raised, high, severe and extreme (Reece, question 1)
   steady_bp: 100 # a change within 1 point reads "steady"
   trend_months: 12 # the year's trend compares with a moving mean over 12 months
@@ -482,10 +483,10 @@ heat: # heat at person, site and route level, the organisation a roll-up (PL-M5a
     flow_loss_bp: 20 # per 1% of the month's flow lots or cash lost
   plaza: # on the members working a plaza (Reece's decision 1, question 4)
     held_bp: { district: 20, corridor: 20, port: 40, crossing: 60 } # a month by plaza kind
-    claim_bp: 40 # a claim
+    claim_bp: 600 # a claim (40 before PL-M10: claiming is the organisation's own noise)
     contested_bp: 60 # a contested plaza, held or claimed
     heavy_tax_level: heavy # the territory tax level that counts as heavy
-    heavy_tax_bp: 60 # a held plaza at the heavy tax level
+    heavy_tax_bp: 1800 # a held plaza at the heavy tax level (60 before PL-M10: squeezing a plaza is the loudest noise, so pressure tracks it)
     low_loyalty_line_bp: 4000 # local loyalty below 40 adds heat
     low_loyalty_per_point_bp: 4 # per point of loyalty below the line
     holder_extra_bp: 30 # the plaza's holder carries this more
@@ -499,15 +500,15 @@ heat: # heat at person, site and route level, the organisation a roll-up (PL-M5a
     gain_background: enforcer # the background whose leader draws more heat (spec 2.1)
     enforcer_gain_bp: 12500 # the Enforcer's additions to their own heat x1.25 (spec 2.1)
   organisation: # the roll-up, computed and never stored (question 3)
-    leader_bp: 1500 # weight of the leader's heat (2500 before the 30-year reading)
-    people_bp: 1500 # weight of the mean of the hottest other members (was 2500)
-    sites_bp: 3500 # weight of (hottest site + site mean) / 2 (was 2500)
-    routes_bp: 3500 # weight of (hottest route + route mean) / 2 (was 2500)
+    leader_bp: 1500 # weight of the leader's heat (2500 before the 30-year reading; unchanged at PL-M10)
+    people_bp: 5000 # weight of the mean of the hottest other members (1500 before PL-M10: the members' own noise now carries the roll-up)
+    sites_bp: 1000 # weight of (hottest site + site mean) / 2 (3500 before PL-M10: a lone start field weighed as much as a lab)
+    routes_bp: 2500 # weight of (hottest route + route mean) / 2 (3500 before PL-M10)
     top_people: 5 # the hottest other members counted
     front_max_bp: 1500 # the fronts' term at full exposure (15 points)
-    cash_floor_cents: 25000000 # dirty cash above $250,000 adds heat (ADR PL-0003 section 5)
+    cash_floor_cents: 100000000 # dirty cash above $1,000,000 adds heat (ADR PL-0003 section 5; $250,000 before PL-M10)
     cash_bp_per_100k: 100 # 1 point per $100,000 above the floor
-    cash_max_bp: 1000 # at most 10 points
+    cash_max_bp: 500 # at most 5 points (10 before PL-M10: a hoard alone no longer raises a quiet organisation)
     press_max_bp: 1500 # the press term at press 100 (15 points)
   plaza_heat: # a plaza's displayed heat, derived (question 4)
     site_bp: 4000 # weight of its hottest site
@@ -530,7 +531,7 @@ heat: # heat at person, site and route level, the organisation a roll-up (PL-M5a
     seizure_loyalty_bp: 300 # local loyalty lost the same way
 
 # --- PL-M5b: the agency and cases (ADR PL-0006; spec 13.2-13.4) -----------------------------
-# Every value is a balance-tuned fiction and a placeholder until PL-M10 [A]. Basis points are
+# Every value is a balance-tuned fiction calibrated at PL-M10 (each key tuned there gives its value before PL-M10; the rest are unchanged at PL-M10: no v1 target reads them) [A]. Basis points are
 # of 10,000. Reece accepted the brief's fifteen defaults on 2026-12-05.
 agency:
   enabled: true # false only for the equivalence test: no agency, PL-M3c's flat seizure rates
@@ -545,19 +546,20 @@ agency:
   research:
     thresholds: [0, 100, 250, 450, 700, 1000] # research points at which levels 0-5 begin
   targets:
-    own_heat_bp: 3000 # weight of the candidate's own heat (a front's exposure)
-    org_heat_bp: 1500 # weight of the organisation's heat
-    press_bp: 1000 # weight of press attention
-    size_bp: 1500 # weight of the organisation's size
-    priority_bp: 1500 # weight of the agency's priority on the products the candidate touches
-    political_bp: 500 # weight of political value (pressure x prominence)
-    intel_bp: 1000 # weight of informants' intel on the candidate
+    own_heat_bp: 4000 # weight of the candidate's own heat (a front's exposure); 3000 before PL-M10
+    org_heat_bp: 2800 # weight of the organisation's heat; 1500 before PL-M10
+    press_bp: 500 # weight of press attention; 1000 before PL-M10
+    size_bp: 1500 # weight of the organisation's size (unchanged at PL-M10)
+    priority_bp: 500 # weight of the agency's priority on the products the candidate touches; 1500 before PL-M10. Its whole range stays under one heat band of own heat (PL-M10 sub-task 3; test_own_heat_outweighs_product_level)
+    political_bp: 300 # weight of political value (pressure x prominence); 500 before PL-M10
+    intel_bp: 400 # weight of informants' intel on the candidate; 1000 before PL-M10
     open_case_bp: 10000 # subtracted while a case is open on the same target
-    size_ref_members: 100 # the size term is full at 100 members
-    open_line_bp: 3000 # a case opens at or above this utility
-    warn_line_bp: 2000 # a warning shows at or above this utility
+    size_ref_members: 50 # the size term is full at 50 members (100 before PL-M10)
+    rival_size_ref_members: 200 # a rival's size term is full at 200 of its members (new in PL-M10; size_ref_members, 50, before: every rival of 45-150 members read full size, so the agency targeted nearly every rival and stood the warlord's all-out wars down in their first month)
+    open_line_bp: 2500 # a case opens at or above this utility (3000 before PL-M10)
+    warn_line_bp: 1700 # a warning shows at or above this utility (2000 before PL-M10)
     noise_bp: 500 # each candidate's December noise, uniform within +/-500
-    cases_per_100_budget: 3 # open cases the agency carries per 100 budget points
+    cases_per_100_budget: 6 # open cases the agency carries per 100 budget points (3 before PL-M10)
     prominence:
       organisation_bp: 10000
       leader_bp: 10000
@@ -573,8 +575,8 @@ agency:
       action: { min_months: 1, max_months: 1, progress_shift_bp: 0, discovery_bp: 10000 }
       indictment: { min_months: 2, max_months: 6, progress_shift_bp: 1000, discovery_bp: 10000 }
       trial: { min_months: 3, max_months: 12, progress_shift_bp: 0, discovery_bp: 10000 }
-    base_bp: { organisation: 2500, person: 3000, site: 4500, route: 3000, front: 3000, rival: 3000 } # odds before terms (rival: PL-M7a)
-    heat_weight_bp: 4000 # odds added at target heat 100
+    base_bp: { organisation: 1500, person: 2200, site: 6500, route: 3000, front: 3000, rival: 3000 } # odds before terms (rival: PL-M7a); PL-M10: organisation 2500, person 3000 and site 4500 before, so a hot crew is arrested more often than its leader is captured, and a lab is raided (person 1500 in phase 1; 2200 from phase 3, so the aggressive player still loses a leader-level member once rivals' wars no longer pull the agency)
+    heat_weight_bp: 2500 # odds added at target heat 100 (4000 before PL-M10: the target's heat now chooses it in December, so it weighs less again in the odds)
     capability_bp: 400 # odds added per matching capability level above 1
     counter_max_bp: 1500 # odds removed by a head of security at full effect
     discovery_security_bp: 1500 # discovery a month added by a head of security at full effect
@@ -586,7 +588,7 @@ agency:
     counsel_cents: 2500000 # retain counsel: $25,000 of dirty cash
     counsel_shift_bp: 1500 # retain counsel lowers the odds by 15 points
   outcomes:
-    equipment_bp: 7000 # a raid seizes the site's equipment (the site closes) 70% of the time
+    equipment_bp: 8500 # a raid seizes the site's equipment (the site closes) 85% of the time (70% before PL-M10)
     paused_months: 2 # otherwise the site makes nothing this month and next
     product_share_bp: 5000 # half the site's product held at home is seized
     crew_arrests: 2 # a site raid arrests up to two of its crew, hottest first
@@ -621,7 +623,8 @@ agency:
     approach_max_bp: 500 # at most 5% a month
     flip_scale: 0.6 # approached, a member flips when u < informant risk / 20 x 0.6
     intel_bp: 300 # intel a month on each case a flipped member can name, at exposure 100
-    intel_max_bp: 3000 # a case's intel never passes 30 points of odds
+    intel_max_bp: 3000 # intel on a target never passes 30 points of odds, from informants or informing rivals (PL-M10: rivals' informing passed it before)
+    intel_decay_bp: 400 # each target's intel loses 4% a month, rounded up, before the month's intel is added: a lone report halves in about 17 months (new in PL-M10; intel never fell before; 500 left T-S18-4 at 11, 300 took T-M10-2 to 34)
     reveal_on_expel_bp: 3000 # expelling an informant reveals it 30% of the time
     cut_out_overhead_bp: 1500 # a cut-out member loses 15% of their month to coordination
     cut_out_morale: 5 # and 5 morale points once
@@ -634,7 +637,7 @@ agency:
     clean_centre: 1 # a clean member's on "slight"
     risk_step_line: 14 # a clean member above this hidden risk centres one step higher
   custody: # the leader in custody (question 11)
-    leader_arrest_bp: 3000 # an action reaches the leader 30% of the time, plus intel on them
+    leader_arrest_bp: 2000 # an action reaches the leader 20% of the time, plus intel on them (30% before PL-M10)
     influence_bp: 5000 # the leader's lobbying and sit-downs count half from custody
     extradition_influence_bp: 2500 # a quarter in the extradition era
     confidence_points: -5 # added to every holder's confidence target while it lasts
@@ -654,8 +657,8 @@ agency:
 
 # --- PL-M7a: rival organisations (spec 12.1-12.2; ADR PL-0011 question 2; brief questions 2-12) --
 # Five rivals at lower fidelity: pools, holdings, flows and a December utility AI. Definitions
-# (names, personalities, sizes) live in rivals.yaml. Every value is a balance-tuned fiction and
-# a placeholder until PL-M10 (A). Basis points are of 10,000. Reece accepted the brief's
+# (names, personalities, sizes) live in rivals.yaml. Every value is a balance-tuned fiction (A),
+# calibrated at PL-M10 (each key tuned there gives its value before PL-M10; the rest are unchanged at PL-M10: no v1 target reads them). Basis points are of 10,000. Reece accepted the brief's
 # defaults on 2026-12-08.
 rivals:
   enabled: true # false only for the equivalence test and focused tests: no rival is generated
@@ -728,20 +731,20 @@ rivals:
     per_year: 2 # approaches one poach action makes
     base_bp: 1500 # the answer's base chance before loyalty, pay and morale
     cap_bp: 4000 # never above 40%
-    contacts_intel_bp: 500 # agency intel on the player a defector carries, times exposure / 100
+    contacts_intel_bp: 500 # the rival's own intel on the player (its war strength, not the agency's) a defector carries, times exposure / 100
     market_pull_bp: 300 # the lateral market's pull rises 3% per rival recruiting
   quiet:
     months: 6
     output_bp: 6000 # keeps 60% of output while quiet
   inform:
-    intel_bp: 1500 # agency intel an informing rival adds on its target, 15 points
+    intel_bp: 1500 # agency intel an informing rival adds on its target, 15 points, up to agency.informants.intel_max_bp
     min_band: 3 # informs only on an organisation at severe heat (60) or above (heat.bands: 1 raised .. 4 extreme; 2 before: four rivals informing on a passive player in one December ended nightly seeds 1 and 6)
   launder:
     months: 12
     share_bp: 2500 # launders 25% of the dirty cash above the floor a month while it lasts
   strength_bands: [30, 80, 150] # members at which a rival reads fair, strong, dominant
   news_kept: 60 # World news items kept
-events: # the event director, its caps and the text kinds (PL-M8; spec 16; TST formulas.md 16); every number a balance-tuned fiction and a placeholder until PL-M10 (A)
+events: # the event director, its caps and the text kinds (PL-M8; spec 16; TST formulas.md 16); every number a balance-tuned fiction calibrated at PL-M10 (each key tuned there gives its value before PL-M10; the rest are unchanged at PL-M10: no v1 target reads them) (A)
   enabled: true # false skips the events phase (the equivalence check with main)
   count_weights: [0.30, 0.45, 0.20, 0.05] # probability of 0, 1, 2, 3 drawn events a month, when that many triggers hold (read: about 5 a year for a passive player, 9 for an active one)
   max_slots: 3 # drawn events a month at most
@@ -760,7 +763,7 @@ events: # the event director, its caps and the text kinds (PL-M8; spec 16; TST f
   body_words: 140 # words in an event body
   summary_words: 50 # words in a storyline summary
   recent_summaries: 8 # past event summaries passed to the LLM
-  cash_revenue_months: 3 # months of dirty income in the cash cap base
+  cash_revenue_months: 12 # months of dirty income in the cash cap base (3 before PL-M10: a growing organisation's major cash effect was about 5% of a month's revenue against the cautious player's 29%; 12 gives it about 18%, and the cautious player's base, its cash, is unchanged)
   cash_gain_share: 0.5 # money gains reach at most this share of the cost cap
   effect_size_bounds: [0.34, 0.67] # share of the cap: up to the first "a little", above the second "considerably"
   trigger: # when each trigger holds and how strong it is; strengths are clamped to 0..1
@@ -804,7 +807,7 @@ events: # the event director, its caps and the text kinds (PL-M8; spec 16; TST f
     confidence_bands: [40, 65] # confidence points (0-100): below 40 the texts call the council's mood low, from 65 high
     war_loss_bands: [1000, 2500] # PL-M8b: the organisation's members lost in a war, bp of those it began with: none, under 10% light, under 25% heavy, else severe (field reports)
 
-conflict: # wars, truces and alliances (PL-M7b; ADR PL-0010; brief questions 12-16); every number a balance-tuned fiction and a placeholder until PL-M10 (A)
+conflict: # wars, truces and alliances (PL-M7b; ADR PL-0010; brief questions 12-16); every number a balance-tuned fiction calibrated at PL-M10 (each key tuned there gives its value before PL-M10; the rest are unchanged at PL-M10: no v1 target reads them) (A)
   enabled: true # false: no war opens (equivalence checks, tests)
   intensities: # question 13: the shift's multiplier and a month's cost, losses, heat and press at each intensity
     pressure: { factor: 1, cost_cents: 200000, loss_bp: 50, heat_bp: 100, leader_heat_bp: 30, press_bp: 0, loyalty_bp: 0 } # $2,000 a committed member a month; 0.5% of committed members lost at the other side's full share
@@ -832,7 +835,7 @@ conflict: # wars, truces and alliances (PL-M7b; ADR PL-0010; brief questions 12-
   endurance: # question 15
     exhaust_months: 2 # a side with under 2 months of cash at its current cost
     exhaust_morale: 30.0 # or morale under 30
-    streak: 2 # for two months stops fighting
+    streak: 3 # for three months stops fighting (2 before PL-M10: wars ended by exhaustion in their second month)
     collapse_members: 5 # a rival under 5 members collapses (also with no plaza and no cash)
   truce: # question 15: a rival's answer is its truce_bp plus these, with one draw
     months: 12 # holdings frozen and no war between the two for a year
@@ -849,16 +852,16 @@ conflict: # wars, truces and alliances (PL-M7b; ADR PL-0010; brief questions 12-
     betrayal_years: 5 # and it refuses to ally again for 5 years
     break_threshold_bp: 5000 # the council's yes weight of the weight cast to break an alliance
   agency: # sub-tasks 20 and 22
-    stand_down_stage: action # a case at action or later on either side stands both down
-    war_utility_bp: 250 # +2.5 points on each side's target utility while at war (500 before: rival cases took the case capacity, PL-M5b's loss reading 3/10)
-    all_out_utility_bp: 750 # +7.5 points while all-out (1500 before, as above)
+    stand_down_stage: trial # a case at trial on either side stands both down (action before PL-M10: the warlord's route and member cases reached action within a month of its war opening)
+    war_utility_bp: 0 # points on each side's target utility while at war (250 before PL-M10, 500 before PL-M7b's calibration: with the agency's PL-M10 weights a war needs no extra pull to draw cases)
+    all_out_utility_bp: 0 # points added while all-out (750 before PL-M10, 1500 before PL-M7b's calibration; as above)
   ai: # a rival's war by rule (sub-task 16)
     contest_need: 1.0 # need to take a weaker neighbour's plaza (0.6 before calibration: 2/10 passive losses by year 6; 1.0: 7/10)
-    contest_cash_months: 4 # months of costs in cash before it contests
+    contest_cash_months: 2 # months of costs in cash before it contests (4 before PL-M10: too few rivals could afford to contest the passive player)
     ally_need: 0.5 # need to ally against a shared enemy
     losing_share_bp: 4000 # under 40% of the strength in a war it escalates
     short_cash_months: 3 # under 3 months of cash it de-escalates
-imports: # an imported product bought from off-map producers (PL-M7c; brief questions 5-7); every number a balance-tuned fiction (ADR PL-0008) and a placeholder until PL-M10 (A)
+imports: # an imported product bought from off-map producers (PL-M7c; brief questions 5-7); every number a balance-tuned fiction (ADR PL-0008) calibrated at PL-M10 (each key tuned there gives its value before PL-M10; the rest are unchanged at PL-M10: no v1 target reads them) (A)
   enabled: true
   product: cocaine # the imported product the producers sell
   price_ref_bp: 2000 # a lot's price at factor 1, in bp of the product's reference price ($500 a lot at $2,500)
@@ -881,7 +884,7 @@ imports: # an imported product bought from off-map producers (PL-M7c; brief ques
 # PL-M7d: cut levels, brand reputation and the market harm index (spec 6.2, 6.3, 14). A cut is a
 # number with outcomes: extra lots sold from the lots delivered, quality taken off the lots sold
 # (ADR PL-0008: no mixture, ratio or method is meant or shown). Reputation and harm are 0-10,000,
-# shown only as bands. Every value is a balance-tuned fiction and a placeholder (A). Reece
+# shown only as bands. Every value is a balance-tuned fiction (A), unchanged at PL-M10. Reece
 # accepted the brief's defaults on 2026-12-09.
 market_quality:
   enabled: true # false only for the equivalence check: cuts read as none, reputation and harm feed nothing

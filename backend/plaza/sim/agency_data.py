@@ -1,10 +1,10 @@
 """The `agency` section of balance.yaml (PL-M5b; ADR PL-0006; spec 13.2-13.4; TST ADR-0008).
 
-The agency's budget, pressure and research; the December target table; the cases' stages,
-odds and outcomes; seizure odds for named shipments; informants and suspicions; the leader's
-custody; heat's feeds into people; and the difficulty multipliers (PL-0011 question 6).
-Every number is a balance-tuned fiction and a placeholder until PL-M10 (A). Basis points are
-of 10,000 unless a comment says otherwise.
+The agency's budget, pressure and research; the December target table; the cases' stages, odds and
+outcomes; seizure odds for named shipments; informants and suspicions; the leader's custody; heat's
+feeds into people; and the difficulty multipliers (PL-0011 question 6). Every number is a
+balance-tuned fiction, calibrated at PL-M10 (balance.yaml gives each tuned key's value before) (A).
+Basis points are of 10,000 unless a comment says otherwise.
 """
 
 from __future__ import annotations
@@ -73,6 +73,7 @@ class TargetTerms(_Strict):
     intel_bp: int = Field(ge=0, le=BP)
     open_case_bp: int = Field(ge=0)  # subtracted when a case is open on the same target
     size_ref_members: int = Field(gt=0)  # the size term is 10,000 at this many members
+    rival_size_ref_members: int = Field(gt=0)  # a rival's size term is 10,000 at this many (PL-M10)
     open_line_bp: int = Field(ge=0, le=BP)  # a case opens at or above this utility
     warn_line_bp: int = Field(ge=0, le=BP)  # a warning shows at or above this utility
     noise_bp: int = Field(ge=0)  # each candidate's noise, uniform within +/- this
@@ -175,7 +176,8 @@ class InformantTerms(_Strict):
     approach_max_bp: int = Field(ge=0, le=BP)
     flip_scale: float = Field(ge=0, le=1)  # flips when u < informant risk / 20 x this
     intel_bp: int = Field(ge=0)  # intel a month at exposure 10,000
-    intel_max_bp: int = Field(ge=0, le=BP)  # a case's intel never passes this
+    intel_max_bp: int = Field(ge=0, le=BP)  # intel on a target never passes this, any source
+    intel_decay_bp: int = Field(ge=0, le=BP)  # share of each target's intel lost a month
     reveal_on_expel_bp: int = Field(ge=0, le=BP)  # chance expelling an informant reveals it
     cut_out_overhead_bp: int = Field(ge=0, le=BP)  # coordination overhead of a cut-out member
     cut_out_morale: float = Field(ge=0)  # morale points lost when cut out

@@ -47,7 +47,7 @@ from plaza.sim.rivals_state import Rivals
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.structure import active_units
 from plaza.sim.supply import tier_of
-from plaza.sim.supply_actions import AssignSiteCrew, OpenSite, SetCut
+from plaza.sim.supply_actions import AssignSiteCrew, CloseSite, OpenSite, SetCut
 from plaza.sim.supply_state import Supply
 from plaza.sim.territory import neighbour_ids
 from plaza.sim.territory_actions import AssignUnit
@@ -163,6 +163,36 @@ class FrozenAggressive(FrozenLogistics):
         if self.state.turn % MONTHS_PER_YEAR == 0:
             set_tax(self, "heavy")
         super().before_turn()
+
+
+class ProductOnly(FrozenAggressive):
+    """PL-M10 sub-task 3's reading, not a guard's instrument: `FrozenAggressive` with its two
+    new sites making one product. `methamphetamine`: the greenhouse becomes a second small lab
+    and the start field closes; `cannabis`: the small lab becomes a second field. Site and
+    unit ids are as in `LOGISTICS_START`, so the crews go where they always went."""
+
+    product: ClassVar[str]
+
+    def setup(self) -> None:
+        Game.setup(self)
+        lab = OpenSite(HOME, "small_lab", "small_lab", "methamphetamine", "ephedrine_era")
+        field = OpenSite(HOME, "field", "makeshift", "cannabis", "field_cultivation")
+        for action in LOGISTICS_START:
+            if isinstance(action, OpenSite) and self.product == "methamphetamine":
+                action = lab
+            elif isinstance(action, OpenSite):
+                action = action if action.product == "cannabis" else field
+            self.state = self._try(self.state, action)
+        if self.product == "methamphetamine":
+            self.state = self._try(self.state, CloseSite(1))
+
+
+class CannabisOnly(ProductOnly):
+    product: ClassVar[str] = "cannabis"
+
+
+class MethOnly(ProductOnly):
+    product: ClassVar[str] = "methamphetamine"
 
 
 class FrozenWarlord(FrozenAggressive):

@@ -347,7 +347,7 @@ def candidates(state: CoreState, data: GameData) -> list[Candidate]:
     rival_size: dict[int, int] = {}
     for r in state.sub(Rivals).active():  # PL-M7a: each active rival, appended
         rows.append(("rival", r.id, best(tuple(p for p, _ in r.capacity))))
-        rival_size[r.id] = min(BP, r.members * BP // terms.size_ref_members)
+        rival_size[r.id] = min(BP, r.members * BP // terms.rival_size_ref_members)  # PL-M10
     out = []
     for kind, tid, priority in rows:
         intel = enf.intel_on(kind, tid)

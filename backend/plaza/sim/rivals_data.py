@@ -1,10 +1,10 @@
 """Rival organisations' data (PL-M7a; spec 12.1-12.2; ADR PL-0011 question 2).
 
-Two parts: `rivals.yaml` (fictional name parts, the personalities and the size templates) and
-the `rivals` section of balance.yaml (generation, the monthly flows at lower fidelity, the
-December utility AI, poaching, informing and the rival councils). Every number is a
-balance-tuned fiction and a placeholder until PL-M10 [A]. Rates are basis points; money is
-integer cents; lots are the game's abstract unit.
+Two parts: `rivals.yaml` (fictional name parts, the personalities and the size templates) and the
+`rivals` section of balance.yaml (generation, the monthly flows at lower fidelity, the December
+utility AI, poaching, informing and the rival councils). Every number is a balance-tuned fiction,
+calibrated at PL-M10 (balance.yaml gives each tuned key's value before) [A]. Rates are basis points;
+money is integer cents; lots are the game's abstract unit.
 """
 
 from __future__ import annotations

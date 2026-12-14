@@ -1,6 +1,8 @@
 # Tags a milestone merge (CLAUDE.md section 6): when `check` succeeds on main and the head
 # commit carries a "Milestone-Tag: pl-mX-done" trailer whose tag does not exist yet, create that
-# annotated tag on the commit and push it. Cloud agent sessions cannot push tags themselves.
+# annotated tag on the commit and push it. From PL-M10 a "Release-Tag: vX.Y.Z" trailer on the same
+# commit is tagged too, once it matches backend/pyproject.toml's and frontend/package.json's
+# version (as sim-core's release job does). Cloud agent sessions cannot push tags themselves.
 name: tag-milestone
 
 on:
@@ -49,5 +51,37 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           subject="$(git log -1 --format=%s "$SHA")"
           git tag -a "$tag" "$SHA" -m "$subject"
+          git push origin "refs/tags/$tag"
+          echo "Tagged $SHA as $tag."
+
+      - name: Tag the commit named by its Release-Tag trailer
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          tag="$(git log -1 --format='%(trailers:key=Release-Tag,valueonly,separator=%x20)' "$SHA" | tr -d '[:space:]')"
+          if [ -z "$tag" ]; then
+            tag="$(git log -1 --format=%B "$SHA" | sed -n 's/^Release-Tag:[[:space:]]*\(v[0-9][0-9.]*\)[[:space:]]*$/\1/p' | tail -n 1)"
+          fi
+          if [ -z "$tag" ]; then
+            echo "No Release-Tag trailer on $SHA; nothing to release."
+            exit 0
+          fi
+          if ! printf '%s' "$tag" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::Release-Tag '$tag' is not of the form vX.Y.Z"
+            exit 1
+          fi
+          backend="$(sed -n 's/^version = "\(.*\)"$/\1/p' backend/pyproject.toml | head -n 1)"
+          frontend="$(sed -n 's/^  "version": "\(.*\)",$/\1/p' frontend/package.json | head -n 1)"
+          if [ "v$backend" != "$tag" ] || [ "v$frontend" != "$tag" ]; then
+            echo "::error::Release-Tag $tag does not match backend ($backend) and frontend ($frontend)"
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+            echo "Tag $tag already exists; leaving it alone."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$tag" "$SHA" -m "Plaza $tag"
           git push origin "refs/tags/$tag"
           echo "Tagged $SHA as $tag."

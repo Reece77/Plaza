@@ -4,8 +4,9 @@ The scenario builder's moves (`plaza.presentation.starts.Builder`, through the o
 path) with heavy tax in every held plaza each January (PL-M5b's aggressive player,
 `tests/agency_reference.py` at `dd9abc6`, copied rather than imported: PL-M9c is rebuilding the
 reference players), no successor named, and a headcount of 90. On seed `SEED` the agency's cases
-take the leader into custody in March 2017 and no successor can be found in August 2017 (month
-139): the game ends. About two minutes. Run
+take the leader into custody in February 2013 and no successor can be found in October 2013
+(month 93): the game ends. About a minute and a half. PL-M10 re-pinned the seed from 3 (which
+ended in August 2017 before PL-M10's balance and no longer ends within `LIMIT`). Run
 `uv run python -m tests.presentation_fixture <save dir> <slug>`.
 """
 
@@ -24,7 +25,7 @@ from plaza.sim.state import is_active
 from plaza.sim.territory_actions import SetTaxLevel
 from plaza.sim.territory_state import Territory
 
-SEED = 3  # tunable-exempt: the fixture's seed (its game ends in month 139)
+SEED = 9  # tunable-exempt: the fixture's seed (its game ends in month 93; 3 before PL-M10)
 LIMIT = 240  # tunable-exempt: months to play before giving up
 HEADCOUNT = 90  # tunable-exempt: the builder's recruiting target
 TAX_MONTH = 12  # tunable-exempt: heavy tax each January (tests/agency_reference.py)

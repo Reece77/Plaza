@@ -122,9 +122,10 @@ def rivals_month(
         state, paid = _route_tolls(state, data, rival.id)
         out += paid
         if month == DECEMBER:
-            state, _ = decide(
+            state, decided = decide(
                 state, rng, data, rival.id, gen, cash, monthly_costs(data, rival), difficulty
             )
+            logs += decided
             state = _maybe_split(state, rng, data, rival.id, float(gen.random()), year)
         bridge = _launder(data, rival, cash, state.turn)
         out += bridge

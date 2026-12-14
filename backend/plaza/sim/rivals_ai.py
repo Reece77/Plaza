@@ -262,6 +262,7 @@ def decide(
         if rival.cooldown(s.action) <= turn
     ]
     scored.sort(key=lambda s: (-s.utility, ACTIONS.index(s.action)))
+    logs: list[LogItem] = []
     chosen = [s for s in scored[:1] if s.utility > 0]
     if len(scored) > 1 and scored[1].utility >= ai.second_action_min and chosen:
         chosen.append(scored[1])
@@ -272,8 +273,13 @@ def decide(
                 line = f"{{name}}'s council declined to {s.action}."
                 state = _news(state, rival_id, s.action, "", 0, line)
                 continue
+        if s.action == "contest":  # PL-M10 (PL-M8b follow-up 1): the war's report line
+            state, item = contest(state, data, rival_id)
+            if item is not None:
+                logs.append(item)
+            continue
         state = _run(state, rng, data, rival_id, s.action)
-    return state, ()
+    return state, tuple(logs)
 
 
 def council_agrees(
@@ -369,15 +375,22 @@ def _run(
 
 
 def _contest(state: CoreState, data: GameData, rival_id: int) -> CoreState:
+    return contest(state, data, rival_id)[0]
+
+
+def contest(state: CoreState, data: GameData, rival_id: int) -> tuple[CoreState, LogItem | None]:
+    """The rival opens its war on `contest_target`. The war's report line (`war_opened`) is
+    kept when the war is on the organisation, so the month's report says so (PL-M10; PL-M8b
+    follow-up 1); a war between rivals is World news only."""
     from plaza.sim.conflict import open_war
 
     rival = state.sub(Rivals).rival(rival_id)
     assert rival is not None
     target = contest_target(state, data, rival)
     if target is None:
-        return state
-    state, _war, _item = open_war(state, data, rival_id, target[1], target[0])
-    return state
+        return state, None
+    state, _war, item = open_war(state, data, rival_id, target[1], target[0])
+    return state, item if target[1] == PLAYER_ORG_ID else None
 
 
 def _ally(state: CoreState, data: GameData, rival_id: int) -> CoreState:
@@ -393,7 +406,9 @@ def _ally(state: CoreState, data: GameData, rival_id: int) -> CoreState:
 
 
 def _inform(state: CoreState, data: GameData, rival_id: int) -> CoreState:
-    """The agency's intel on the hottest other organisation rises (sub-task 11)."""
+    """The agency's intel on the hottest other organisation rises (sub-task 11), up to
+    `agency.informants.intel_max_bp` like every intel source (PL-M10); intel already above the
+    cap is not lowered."""
     from plaza.sim.agency_state import Enforcement
 
     rival = state.sub(Rivals).rival(rival_id)
@@ -403,7 +418,9 @@ def _inform(state: CoreState, data: GameData, rival_id: int) -> CoreState:
         return state
     kind = "organisation" if target == PLAYER_ORG_ID else "rival"
     enf = state.sub(Enforcement)
-    bp = min(enf.intel_on(kind, target) + data.balance.rivals.inform.intel_bp, BP)
+    now = enf.intel_on(kind, target)
+    cap = data.balance.agency.informants.intel_max_bp
+    bp = max(now, min(now + data.balance.rivals.inform.intel_bp, cap))
     state = state.with_sub(enf.put_intel(kind, target, bp))
     if target == PLAYER_ORG_ID:  # the player learns the outcome, not who
         return _news(

@@ -14,8 +14,10 @@ member is a hidden fact: `Enforcement.informants` is a `hidden_field()`.
 **Intel.** Each month a flipped member who is active and not cut out adds `intel_bp x
 exposure` to every target they can name that has an open case or is in the year's target
 table (members by PL-0013's `known_by`; sites, routes and fronts in the plazas they can name,
-or crewed by members they can name; the organisation always), up to `intel_max_bp` a target.
-Intel never falls. Each case on a target they fed records them (hidden) as a witness.
+or crewed by members they can name; the organisation always), up to `intel_max_bp` a target,
+the cap every intel source keeps (an informing rival's too). Before the month's intel, each
+target's intel loses `intel_decay_bp` of itself, rounded up, so stale intel fades to nothing
+(PL-M10). Each case on a target they fed records them (hidden) as a witness.
 
 **Suspicion.** With a head of security seated, in each suspicion month every active member
 but the leader gets a reading: a range of steps on a five-step scale, never one step wide, its
@@ -268,13 +270,22 @@ def _add_intel(
     return enf
 
 
+def decay_intel(enf: Enforcement, data: GameData) -> Enforcement:
+    """Each target's intel loses `intel_decay_bp` of itself, rounded up; spent intel goes."""
+    rate = data.balance.agency.informants.intel_decay_bp
+    if rate <= 0 or not enf.intel:
+        return enf
+    kept = tuple(replace(i, bp=i.bp - (-(-i.bp * rate // BP))) for i in enf.intel)
+    return replace(enf, intel=tuple(i for i in kept if i.bp > 0))
+
+
 def informants_month(state: CoreState, rng: RngFactory, data: GameData) -> InformantMonth:
     """Approaches, flips, intel and suspicion readings (the module docstring's order)."""
     from plaza.sim.structure import exposure_bp, org_view, root_leader
 
     if not data.balance.agency.enabled:
         return InformantMonth(state, ())
-    enf = state.sub(Enforcement)
+    enf = decay_intel(state.sub(Enforcement), data)
     members = state.sub(Members)
     leader = root_leader(state)
     active = [pid for pid in members.active_ids(PLAYER_ORG_ID) if pid != leader]

@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from typing import Final
 
 from plaza.balance.frozen import (
+    CannabisOnly,
     FrozenAggressive,
     FrozenHeavyCut,
     FrozenIdle,
@@ -22,11 +23,12 @@ from plaza.balance.frozen import (
     FrozenNoCut,
     FrozenPassive,
     FrozenWarlord,
+    MethOnly,
 )
 from plaza.balance.game import Game
 from plaza.balance.players import AgencyAggressive, ImportsPlayer, LogisticsPlayer, Warlord7b
 from plaza.balance.readings import GameReading
-from plaza.balance.strategies import STRATEGIES
+from plaza.balance.strategies import STRATEGIES, LaundererOver
 from plaza.sim.data_models import GameData
 
 MONTHS_PER_YEAR: Final = 12  # tunable-exempt: the calendar
@@ -60,6 +62,7 @@ class Run:
         return tuple(s for s in self.seeds if s in seeds) or seeds[:1]
 
 
+MIX_SEEDS: Final = 4  # tunable-exempt: sub-task 3's product-mix band (brief, Reece 2026-12-12)
 FULL_YEARS: Final = 10  # tunable-exempt: the v1 horizon (brief question 7)
 TEN: Final = tuple(range(1, 11))  # tunable-exempt: the seeds a target names
 EV: Final = ("events",)
@@ -75,6 +78,9 @@ RUNS: Final[dict[str, Run]] = {
     "idle/events-on": Run(FrozenIdle),
     "agency_aggressive": Run(FrozenAggressive, EV),
     "agency_aggressive/events-on": Run(FrozenAggressive),
+    # PL-M10 sub-task 3: the same instrument making one product (T-M10-9's second reading)
+    "agency_aggressive/cannabis": Run(CannabisOnly, EV),
+    "agency_aggressive/methamphetamine": Run(MethOnly, EV),
     # PL-M7b
     "passive": Run(FrozenPassive, EV),
     "passive/events-on": Run(FrozenPassive),
@@ -97,6 +103,8 @@ STRATEGY_RUNS: Final[tuple[str, ...]] = tuple(
 for _name, _cls in STRATEGIES.items():
     RUNS[_name] = Run(_cls, EV)
     RUNS[f"{_name}/events-on"] = Run(_cls)
+# PL-M10: the over-plausible launderer, a probe for T-M10-3 (events on, as played)
+RUNS["launderer_over/events-on"] = Run(LaundererOver)
 
 type Readings = dict[str, list[GameReading]]
 
@@ -260,7 +268,8 @@ def _cut_target(rs: Readings) -> tuple[str, str]:
     seeds = sorted(set(none) & set(heavy))
     for s in seeds:
         n, h = none[s], heavy[s]
-        if len(n) >= 4 and len(h) >= 4 and h[0] > n[0] and sum(h[3:]) < sum(n[3:]):
+        # years 4-10 (PL-M7d decision 13), whatever the run's horizon
+        if len(n) >= 4 and len(h) >= 4 and h[0] > n[0] and sum(h[3:10]) < sum(n[3:10]):
             met += 1
     need = -(-34 * len(seeds) // 40)  # 34 of 40, scaled to a shorter run
     return f"{met}/{len(seeds)}", "met" if seeds and met >= need else "miss"
@@ -372,11 +381,262 @@ def _s18_heat(rs: Readings) -> tuple[str, str]:
     )
 
 
+# --- PL-M10: every band a share of seeds 1-40 (PT CLAUDE.md §12 rule 1 by analogy) ----------
+
+SEEDS: Final = 40  # tunable-exempt: the seeds a band is written on
+V1_YEAR: Final = 11  # tunable-exempt: December 2016, spec §18's horizon (brief question 5)
+
+
+def _need(of40: int, n: int) -> int:
+    """`of40` of 40 seeds, scaled to a shorter run (rounded up)."""
+    return -(-of40 * n // SEEDS)
+
+
+def _of40(
+    key: str, ok: Callable[[GameReading], bool], of40: int, beside: str | None = None
+) -> Callable[[Readings], tuple[str, str]]:
+    """At least `of40` of seeds 1-40 on run `key` (seeds 1-10 shown beside, for history; and
+    the same count on run `beside`, when given, for information)."""
+
+    def read(rs: Readings) -> tuple[str, str]:
+        rows = _of(rs, key)
+        hit, n = _count(rows, ok)
+        hit10, n10 = _count(_of(rs, key, TEN), ok)
+        text = f"{hit}/{n} (band {of40}/40); seeds 1-10 {hit10}/{n10}"
+        if beside is not None and (other := _of(rs, beside)):
+            text += f"; {beside} {_count(other, ok)[0]}/{len(other)}"
+        if not n:
+            return "no games", "reading"
+        return text, "met" if hit >= _need(of40, n) else "miss"
+
+    return read
+
+
+START_LINES: Final = (  # T-M10-10: what the starting position earns and spends making and moving
+    ("D4000_sales", "D4100_plaza_tax"),
+    ("D5100_supply", "D5800_site_running", "D5200_logistics", "D5600_plaza_upkeep"),
+)
+
+
+def start_margin(r: GameReading) -> int | None:
+    """T-M10-10: the first year's home-plaza tax and sales, less the cost of making and moving
+    the sales (supply, site running, logistics, plaza upkeep) and the payroll; tolls received
+    are left out. None when the game did not reach its first December."""
+    if not r.first_year:
+        return None
+    gain, cost = START_LINES
+    lines = r.first_year
+    return (
+        sum(lines.get(k, 0) for k in gain)
+        - sum(lines.get(k, 0) for k in cost)
+        - lines.get("D5000_payroll", 0)
+    )
+
+
+def _start_covers_payroll(rs: Readings) -> tuple[str, str]:
+    rows = _of(rs, "idle")
+    if not rows:
+        return "no games", "reading"
+    margins = {r.seed: start_margin(r) for r in rows}
+    short = sorted(s for s, m in margins.items() if m is None or m < 0)
+    low = min((m for m in margins.values() if m is not None), default=0)
+    text = f"{len(rows) - len(short)}/{len(rows)} (band 40/40); least margin ${low // 100:,}"
+    if short:
+        text += f"; short on {short}"
+    return text, "met" if not short else "miss"
+
+
+def _cautious_low_v1(r: GameReading) -> bool:
+    return bool(r.heat) and max(r.heat) < RAISED
+
+
+def _cautious_cases_10(r: GameReading) -> bool:
+    """At most 2 cases opened in the first 10 years, none past investigation."""
+    ten = [stage for _kind, year, stage in r.case_log if year <= FULL_YEARS]
+    return len(ten) <= 2 and max(ten, default=-1) <= INVESTIGATION
+
+
+def _fentanyl_v1(rs: Readings) -> tuple[str, str]:
+    every = [_fentanyl(r) for r in _of(rs, "imports")]
+    scored = len(every) - every.count("unscored")
+    rises = every.count("rises")
+    text = f"rises on {rises} of {scored} scored (band 70%)"
+    return text, "met" if scored and rises * 10 >= 7 * scored else "miss"
+
+
+def _paired(
+    rs: Readings, a: str, b: str, ok: Callable[[GameReading, GameReading], bool]
+) -> tuple[int, int]:
+    """Seeds where `ok(a's game, b's game)` holds, of the seeds both runs played."""
+    left = {r.seed: r for r in _of(rs, a)}
+    right = {r.seed: r for r in _of(rs, b)}
+    seeds = sorted(set(left) & set(right))
+    return sum(1 for s in seeds if ok(left[s], right[s])), len(seeds)
+
+
+CAUTIOUS_ON: Final = "cautious/events-on"
+AGGRESSIVE_ON: Final = "aggressive/events-on"
+
+
+def _survives(r: GameReading) -> bool:
+    return r.months >= min(r.years, V1_YEAR) * MONTHS_PER_YEAR and not r.lost_by(V1_YEAR)
+
+
+def _year3(xs: list[int]) -> int:
+    return xs[2] if len(xs) >= 3 else (xs[-1] if xs else 0)
+
+
+def _grows(a: GameReading, c: GameReading) -> bool:
+    """By December 2008: more members and more revenue to date than the cautious game."""
+    return _year3(a.members) > _year3(c.members) and sum(a.revenue[:3]) > sum(c.revenue[:3])
+
+
+def _s18_grows_v1(rs: Readings) -> tuple[str, str]:
+    hit, n = _paired(rs, AGGRESSIVE_ON, CAUTIOUS_ON, _grows)
+    off, n_off = _paired(rs, "aggressive", "cautious", _grows)
+    text = f"{hit}/{n} paired seeds (band 32/40); events off {off}/{n_off}"
+    return text, "met" if n and hit >= _need(32, n) else "miss"
+
+
+def _s18_lost(rs: Readings) -> tuple[str, str]:
+    """Aggressive convicted or deposed by December 2016 on 12-28 of 40, and on at least 8 more
+    seeds than cautious."""
+    a = sum(1 for r in _of(rs, AGGRESSIVE_ON) if r.lost_by(V1_YEAR))
+    c = sum(1 for r in _of(rs, CAUTIOUS_ON) if r.lost_by(V1_YEAR))
+    n = len(_of(rs, AGGRESSIVE_ON))
+    if not n:
+        return "no games", "reading"
+    ok = _need(12, n) <= a <= 28 * n // SEEDS and a - c >= _need(8, n)
+    off_a = sum(1 for r in _of(rs, "aggressive") if r.lost_by(V1_YEAR))
+    off_c = sum(1 for r in _of(rs, "cautious") if r.lost_by(V1_YEAR))
+    text = (
+        f"aggressive {a}/{n} against cautious {c}/{n} (band 12-28, at least 8 more); "
+        f"events off {off_a} against {off_c}"
+    )
+    return text, "met" if ok else "miss"
+
+
+def _clean_end(r: GameReading) -> int:
+    return r.clean[-1] if r.clean else 0
+
+
+def _laundering_pays(rs: Readings) -> tuple[str, str]:
+    def ok(lr: GameReading, cr: GameReading) -> bool:
+        return _clean_end(lr) > _clean_end(cr)
+
+    hit, n = _paired(rs, "launderer/events-on", CAUTIOUS_ON, ok)
+    return f"{hit}/{n} paired seeds (band 28/40)", ("met" if n and hit >= _need(28, n) else "miss")
+
+
+ACTION: Final = 2  # tunable-exempt: the case stage index of the action
+
+
+def _no_front_action(r: GameReading) -> bool:
+    return not any(k == "front" and stage >= ACTION for k, _y, stage in r.case_log)
+
+
+def _front_drawn_by_2011(r: GameReading) -> bool:
+    case = any(k == "front" and year <= 6 for k, year, _s in r.case_log)
+    return case or (r.first_audit is not None and r.first_audit <= 6)
+
+
+MARGIN_LINES: Final = ("cannabis", "methamphetamine", "heroin", "fentanyl", "cocaine")
+
+
+def _no_trap(r: GameReading) -> bool:
+    """Every line the game sold has a positive margin a lot over the game."""
+    margins = [r.margin_a_lot(p) for p in MARGIN_LINES]
+    return all(m > 0 for m in margins if m is not None)
+
+
+def _no_trap_all(rs: Readings) -> tuple[str, str]:
+    parts = []
+    ok_all = True
+    for name in STRATEGIES:
+        rows = _of(rs, f"{name}/events-on")
+        hit, n = _count(rows, _no_trap)
+        worst: dict[str, int] = {}
+        for r in rows:
+            for p in MARGIN_LINES:
+                m = r.margin_a_lot(p)
+                if m is not None and m <= 0:
+                    worst[p] = worst.get(p, 0) + 1
+        bad = ", ".join(f"{p} {k}" for p, k in sorted(worst.items()))
+        parts.append(f"{name} {hit}/{n}" + (f" (losing: {bad})" if bad else ""))
+        ok_all = ok_all and bool(n) and hit >= _need(36, n)
+    return "; ".join(parts) + " (band 36/40 each)", "met" if ok_all else "miss"
+
+
+def _war_lasts(r: GameReading) -> bool:
+    return r.first_war is not None and r.first_war[1] >= 3
+
+
+def _events_band(rs: Readings) -> tuple[str, str]:
+    bands = {
+        "cautious": (4.0, 9.0),
+        "launderer": (4.0, 9.0),
+        "aggressive": (7.0, 14.0),
+        "warlord": (7.0, 14.0),
+        "importer": (7.0, 14.0),
+    }
+    parts = []
+    ok_all = True
+    for name, (lo, hi) in bands.items():
+        rows = [r for r in _of(rs, f"{name}/events-on") if r.months]
+        hit = sum(1 for r in rows if lo <= r.events * MONTHS_PER_YEAR / r.months <= hi)
+        per = [r.events * MONTHS_PER_YEAR / r.months for r in rows]
+        mean = statistics.fmean(per) if per else 0.0
+        parts.append(f"{name} {hit}/{len(rows)} in {lo:g}-{hi:g} (mean {mean:.1f})")
+        ok_all = ok_all and bool(rows) and hit >= _need(36, len(rows))
+    return "; ".join(parts), "met" if ok_all else "miss"
+
+
+def _criticals_ok(r: GameReading) -> bool:
+    by_year: dict[int, int] = {}
+    for t in r.critical_turns:
+        by_year[t // MONTHS_PER_YEAR] = by_year.get(t // MONTHS_PER_YEAR, 0) + 1
+    return len(r.critical_turns) <= 5 and max(by_year.values(), default=0) <= 2
+
+
+def _criticals_band(rs: Readings) -> tuple[str, str]:
+    parts = []
+    ok_all = True
+    for name in STRATEGIES:
+        rows = _of(rs, f"{name}/events-on")
+        hit, n = _count(rows, _criticals_ok)
+        most = max((len(r.critical_turns) for r in rows), default=0)
+        parts.append(f"{name} {hit}/{n} (most {most})")
+        ok_all = ok_all and bool(n) and hit >= _need(38, n)
+    return "; ".join(parts) + " (band 38/40 each)", "met" if ok_all else "miss"
+
+
+def _weighting(rs: Readings) -> tuple[str, str]:
+    """Sub-task 3: over the December rows at or above the open line, the heat terms carry at
+    least twice the product-level term's utility; and the aggressive instrument making only
+    methamphetamine or only cannabis gives T-M5b-1 within `MIX_SEEDS` seeds of each other."""
+    heat = prio = 0
+    for key in ("agency_aggressive", "idle"):
+        for r in _of(rs, key):
+            heat += r.utility_heat
+            prio += r.utility_priority
+    if not heat and not prio:
+        return "no rows over the line", "reading"
+    ratio = heat / prio if prio else float("inf")
+    meth = sum(_inv5(r) for r in _of(rs, "agency_aggressive/methamphetamine"))
+    weed = sum(_inv5(r) for r in _of(rs, "agency_aggressive/cannabis"))
+    ok = ratio >= 2 and abs(meth - weed) <= MIX_SEEDS
+    return (
+        f"heat {heat:,} against product level {prio:,} ({ratio:.2f}x; band 2x); T-M5b-1 making"
+        f" only methamphetamine {meth}, only cannabis {weed} (band: within {MIX_SEEDS})"
+    ), ("met" if ok else "miss")
+
+
 def _not_read(why: str) -> Callable[[Readings], tuple[str, str]]:
     return lambda _rs: (why, "not read")
 
 
 TARGETS: Final[tuple[Target, ...]] = (
+    # Bands as Reece approved them for PL-M10 (2026-12-12; brief docs/tasks/PL-M10-v1-balance.md)
     Target(
         "T-M3c-1",
         "named shipments a month at stage 2: 1 to 2",
@@ -387,17 +647,26 @@ TARGETS: Final[tuple[Target, ...]] = (
     Target("T-M3c-3", "nothing named at stage 1", ("m3c",), _stage1_none),
     Target(
         "T-M3c-4",
-        "the named threshold rises with stage",
+        "the named threshold rises with stage (PL-M10 restores it; T-M3c-2 still met)",
         (),
-        _not_read("replaced (Reece, 2026-12-05, PL-M3c decision 6): it falls for now"),
+        _not_read(
+            "retired (Reece, 2026-12-13, PL-M10 decision 8): a means, not an end; the reference"
+            " player's consignments do not grow with stage, so a rising value threshold cannot"
+            " hold T-M3c-2, which stays the target"
+        ),
     ),
     Target(
         "T-M5a-1",
-        "heat bites by year 3: the aggressive organisation raised by December 2008",
+        "heat bites by year 3: the aggressive organisation raised by December 2008, 34 of 40",
         ("agency_aggressive",),
-        _share_target("agency_aggressive", _heat_year3, 1.0, ten=False),
+        _of40("agency_aggressive", _heat_year3, 34),
     ),
-    Target("T-M5a-2", "the cautious player stays low", ("idle",), _cautious_low),
+    Target(
+        "T-M5a-2",
+        "the cautious player stays low every December to 2016, 36 of 40",
+        ("idle",),
+        _of40("idle", _cautious_low_v1, 36),
+    ),
     Target(
         "T-M5a-3",
         "a crewed small lab reaches high in about two years; the start field stays low to raised",
@@ -406,50 +675,48 @@ TARGETS: Final[tuple[Target, ...]] = (
     ),
     Target(
         "T-M5b-1",
-        "aggressive: an investigation by December of year 5 on at least 6 of 10",
+        "aggressive: an investigation by December of year 5, 24 of 40",
         ("agency_aggressive",),
-        _share_target("agency_aggressive", _inv5, 0.6),
+        _of40("agency_aggressive", _inv5, 24),
     ),
     Target(
         "T-M5b-2",
-        "aggressive: a site or a leader-level member lost by December of year 8 on at least 6"
-        " of 10",
+        "aggressive: a site or a leader-level member lost by December of year 8, 24 of 40",
         ("agency_aggressive",),
-        _share_target("agency_aggressive", _loss8, 0.6),
+        _of40("agency_aggressive", _loss8, 24),
     ),
     Target(
         "T-M5b-3",
-        "cautious: at most 2 cases a seed in 10 years, none past investigation",
+        "cautious: at most 2 cases a seed in 10 years, none past investigation, 40 of 40",
         ("idle",),
-        _share_target("idle", _cautious_cases, 1.0, ten=False),
+        _of40("idle", _cautious_cases_10, 40),
     ),
     Target(
         "T-M7b-1",
-        "passive: a plaza lost to a rival by December of year 6 on at least 6 of 10",
+        "passive: a plaza lost to a rival by December of year 6, 24 of 40",
         ("passive",),
-        _share_target("passive", _passive_loss, 0.6),
+        _of40("passive", _passive_loss, 24),
     ),
     Target(
         "T-M7b-2",
-        "warlord: its all-out war ended within 24 months by its own rule on at least 6 of 10",
+        "warlord: its all-out war ended within 24 months by its own rule, 24 of 40",
         ("warlord_7b",),
         lambda rs: (
-            _share_target("warlord_7b", _warlord_rule, 0.6)(rs)[0]
-            + f"; {_war_lengths(rs, 'warlord_7b')}",
-            _share_target("warlord_7b", _warlord_rule, 0.6)(rs)[1],
+            _of40("warlord_7b", _warlord_rule, 24)(rs)[0] + f"; {_war_lengths(rs, 'warlord_7b')}",
+            _of40("warlord_7b", _warlord_rule, 24)(rs)[1],
         ),
     ),
     Target(
         "T-M7b-3",
         "the nightly campaign: seeds 1-10 reach December 2035",
         (),
-        _not_read("a nightly guard (tests/integration/test_campaign_nightly.py); seed 6 xfail"),
+        _not_read("a nightly guard (tests/integration/test_campaign_nightly.py)"),
     ),
     Target(
         "T-M7c-1",
-        "cocaine the largest revenue line over 2006-2009, on each of seeds 1-10",
+        "cocaine the largest revenue line over 2006-2009, 38 of 40",
         ("imports",),
-        _share_target("imports", _cocaine_first, 1.0),
+        _of40("imports", _cocaine_first, 38),
     ),
     Target(
         "T-M7c-2",
@@ -459,9 +726,9 @@ TARGETS: Final[tuple[Target, ...]] = (
     ),
     Target(
         "T-M7c-3",
-        "fentanyl over heroin higher in 2014-2016 than in 2013, at most 3 misses on seeds 1-10",
+        "fentanyl over heroin higher in 2014-2016 than in 2013, on 70% of the seeds scored",
         ("imports",),
-        _fentanyl_target,
+        _fentanyl_v1,
     ),
     Target(
         "T-M7d-1",
@@ -491,17 +758,105 @@ TARGETS: Final[tuple[Target, ...]] = (
     ),
     Target(
         "T-S18-1",
-        "a competent cautious strategy survives in most seeds",
-        ("cautious",),
-        _s18_survive,
+        "a competent cautious strategy survives to December 2016 (neither convicted nor"
+        " deposed), 32 of 40",
+        (CAUTIOUS_ON, "cautious"),
+        _of40(CAUTIOUS_ON, _survives, 32, beside="cautious"),
     ),
     Target(
         "T-S18-2",
-        "an aggressive strategy grows faster but is captured or deposed more often",
-        ("cautious", "aggressive"),
-        _s18_grows,
+        "an aggressive strategy grows faster: more members and revenue to date than cautious at"
+        " December 2008, 32 of 40 paired seeds",
+        (AGGRESSIVE_ON, CAUTIOUS_ON),
+        _s18_grows_v1,
     ),
-    Target("T-S18-3", "heat bites by the third year", ("aggressive",), _s18_heat),
+    Target(
+        "T-S18-3",
+        "heat bites by the third year: the aggressive strategy raised by December 2008, 34 of 40",
+        (AGGRESSIVE_ON, "aggressive"),
+        _of40(AGGRESSIVE_ON, _heat_year3, 34, beside="aggressive"),
+    ),
+    Target(
+        "T-S18-4",
+        "an aggressive strategy is captured or deposed more often: 12-28 of 40 by December"
+        " 2016, at least 8 more than cautious",
+        (AGGRESSIVE_ON, CAUTIOUS_ON),
+        _s18_lost,
+    ),
+    Target(
+        "T-M10-1",
+        "laundering pays: the launderer's clean wealth above cautious's at December 2016, 28 of"
+        " 40 paired seeds",
+        ("launderer/events-on", CAUTIOUS_ON),
+        _laundering_pays,
+    ),
+    Target(
+        "T-M10-2",
+        "laundering at plausible is safe: no front case reaches action by December 2016, 36 of 40",
+        ("launderer/events-on",),
+        _of40("launderer/events-on", _no_front_action, 36),
+    ),
+    Target(
+        "T-M10-3",
+        "laundering above it is not: at 150% of plausible, a front case or audit by December"
+        " 2011, 24 of 40",
+        ("launderer_over/events-on",),
+        _of40("launderer_over/events-on", _front_drawn_by_2011, 24),
+    ),
+    Target(
+        "T-M10-4",
+        "no product line is a trap: every line a strategy sells has a positive margin a lot"
+        " over 2006-2016, 36 of 40 for each strategy",
+        tuple(f"{n}/events-on" for n in STRATEGIES),
+        _no_trap_all,
+    ),
+    Target(
+        "T-M10-5",
+        "a war lasts: the warlord strategy's first war runs at least 3 months, 24 of 40",
+        ("warlord/events-on",),
+        _of40("warlord/events-on", _war_lasts, 24),
+    ),
+    Target(
+        "T-M10-6",
+        "the council keeps a competent leader: cautious deposed by December 2016 on at most 4"
+        " of 40",
+        (CAUTIOUS_ON,),
+        _of40(CAUTIOUS_ON, lambda r: r.deposed is None or r.deposed > V1_YEAR, 36),
+    ),
+    Target(
+        "T-M10-7",
+        "events a year: 4-9 for cautious and launderer, 7-14 for aggressive, warlord and"
+        " importer, 36 of 40 each",
+        tuple(f"{n}/events-on" for n in STRATEGIES),
+        _events_band,
+    ),
+    Target(
+        "T-M10-8",
+        "critical events: at most 2 in a year and 5 in a game, 38 of 40 for each strategy",
+        tuple(f"{n}/events-on" for n in STRATEGIES),
+        _criticals_band,
+    ),
+    Target(
+        "T-M10-9",
+        "the December choice weights own heat over product level: over rows at the open line,"
+        " heat terms carry at least twice the product-level term's utility; making only"
+        " methamphetamine or only cannabis moves T-M5b-1 by at most 4 seeds",
+        (
+            "agency_aggressive",
+            "idle",
+            "agency_aggressive/methamphetamine",
+            "agency_aggressive/cannabis",
+        ),
+        _weighting,
+    ),
+    Target(
+        "T-M10-10",
+        "on every seed 1-40 the starting position (the idle instrument, events off) covers its"
+        " first year's payroll from home-plaza tax and sales, less the cost of making and moving"
+        " them, with tolls received left out (Reece, 2026-12-13, PL-M10 decision 11)",
+        ("idle",),
+        _start_covers_payroll,
+    ),
     Target(
         "T-G-1",
         "turn-time budgets: year-30 months under 500 ms, 360-month mean under 250 ms",
@@ -509,6 +864,28 @@ TARGETS: Final[tuple[Target, ...]] = (
         _not_read("a timing guard (make check-timing, nightly-timing)"),
     ),
 )
+
+
+# PL-M10 sub-task 18: the rows met at PL-M10's merge. The nightly `calibration` job runs the
+# runner with `--guard`, which fails when one of these misses; known misses stay readings.
+GUARDED: Final[frozenset[str]] = frozenset(
+    {
+        *("T-M3c-1", "T-M3c-2", "T-M3c-3", "T-M5a-1", "T-M5a-2", "T-M5b-1", "T-M5b-2", "T-M5b-3"),
+        *("T-M7b-1", "T-M7b-2", "T-M7c-1", "T-M7d-1", "T-M8-1", "T-M9c-1"),
+        *("T-S18-1", "T-S18-2", "T-S18-3", "T-S18-4"),
+        *(f"T-M10-{n}" for n in range(1, 11)),
+    }
+)  # T-M7c-3 is met within noise (two seeds short), so it stays a reading (brief item 16)
+
+
+def guard_failures(verdicts: dict[str, dict[str, object]]) -> list[str]:
+    """Each guarded row whose verdict is not `met`, as a line for the job's log."""
+    out = []
+    for tid in sorted(GUARDED):
+        row = verdicts.get(tid, {"reading": "not in the run", "verdict": "not read"})
+        if row.get("verdict") != "met":
+            out.append(f"{tid}: {row.get('reading')} ({row.get('verdict')}; met at PL-M10's merge)")
+    return out
 
 
 def strategy_table(rows: list[GameReading]) -> tuple[str, list[str], dict[str, object]]:

@@ -1,6 +1,6 @@
 [project]
 name = "plaza"
-version = "0.0.0"
+version = "1.0.0"
 description = "Plaza: simulation, persistence, API and CLI on sim-core"
 requires-python = ">=3.12,<3.13"
 # ADR PL-0001 (amended 2026-11-27): Plaza depends on sim-core by tag, never by branch or commit;

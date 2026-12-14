@@ -1,12 +1,12 @@
 """The `events` section of balance.yaml, the event templates (`data/events/*.yaml`) and the
 offline text templates (`data/texts.yaml`) (PL-M8 sub-task 1; TST ADR-0008).
 
-Every number is a balance-tuned fiction and a placeholder until PL-M10 (A). `EventsBalance`
-fits sim-core's `DirectorTerms` and `CapTerms` without inheriting: the director, the caps and
-the draft checks read it as it is. Caps are per effect by severity (minor, major, critical),
-each in its effect's units: morale and confidence points, heat and press in basis points of
-the 0-10,000 scale, control and loyalty in basis points, relation points (-100..100), and
-money in basis points of the event's cash base.
+Every number is a balance-tuned fiction, calibrated at PL-M10 (balance.yaml gives each tuned key's
+value before) (A). `EventsBalance` fits sim-core's `DirectorTerms` and `CapTerms` without
+inheriting: the director, the caps and the draft checks read it as it is. Caps are per effect by
+severity (minor, major, critical), each in its effect's units: morale and confidence points, heat
+and press in basis points of the 0-10,000 scale, control and loyalty in basis points, relation
+points (-100..100), and money in basis points of the event's cash base.
 """
 
 from __future__ import annotations

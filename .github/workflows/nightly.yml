@@ -47,7 +47,8 @@ jobs:
       - run: make nightly
 
   # PL-M9c: the calibration runner (`make calibrate`): every reference player over seeds 1-40,
-  # ten years, events off and on. It fails only on an error; the readings are the artifact.
+  # eleven years, events off and on. The readings are the artifact. From PL-M10 (sub-task 18) it
+  # also fails when a row met at PL-M10's merge misses (`--guard`); known misses stay readings.
   calibration:
     needs: changed
     if: needs.changed.outputs.run == 'true'
@@ -63,7 +64,8 @@ jobs:
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
       - run: uv sync --project backend --locked
-      - run: make calibrate
+      - run: uv run python -m plaza.balance.calibrate --out ../calibration --guard # make calibrate, guarded
+        working-directory: backend
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -6,8 +6,8 @@ stats (price, lawful revenue, cost share, plausible laundering share, ceiling, f
 audit chance) and a one-line news-level description. Nothing in it says how value moves through
 a front (ADR PL-0008 section 2): laundering is one verb with numbers.
 
-Every number is a balance-tuned fiction and a placeholder until PL-M10. Money is integer cents;
-rates are basis points.
+Every number is a balance-tuned fiction, calibrated at PL-M10 (balance.yaml gives each tuned key's
+value before). Money is integer cents; rates are basis points.
 """
 
 from __future__ import annotations

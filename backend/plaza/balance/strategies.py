@@ -27,6 +27,7 @@ tunable-exempt: they describe a player, not the game.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 from dataclasses import replace
 from typing import ClassVar, Final
@@ -42,7 +43,7 @@ from plaza.balance.players import (
     set_tax,
     war_crew,
 )
-from plaza.sim.actions import Promote
+from plaza.sim.actions import ChangeRole, OpenSearch, Promote
 from plaza.sim.books import cash
 from plaza.sim.books_actions import BuyFront, PayLeader, SetLaundering
 from plaza.sim.books_state import Books
@@ -53,6 +54,9 @@ from plaza.sim.conflict_state import Conflict, War
 from plaza.sim.council import rank_at_least
 from plaza.sim.fronts import dirty_for_clean, plausible_cents
 from plaza.sim.heat_views import organisation_view
+from plaza.sim.logistics import route_def
+from plaza.sim.logistics_actions import AssignRouteCrew, SetRouteCash
+from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.org_actions import CreateUnit, MoveMember
 from plaza.sim.recruitment import Recruitment, policy_pay
@@ -87,17 +91,78 @@ class Strategy(Growth):
         for offer in self.state.sub(Conflict).offers:
             self.attempt(AnswerTruce(offer.war_id, accept))
 
-    SITE_CREW: ClassVar[int] = 2  # tunable-exempt: as the logistics player's sites
+    SITE_CREW: ClassVar[int] = 2  # tunable-exempt: the members a new site waits for
+
+    PRODUCER: ClassVar[str] = "producer"  # tunable-exempt: the role a site crew works in
+
+    def _weight(self, pid: int) -> float:
+        person = self.state.sub(Members).person(pid)
+        return 0.0 if person is None else self.data.balance.supply.role_weight.of(person.role)
+
+    def _kept(self) -> list[int]:
+        """The oldest members directly under the leader, as many as the root's own site needs:
+        they work it."""
+        from plaza.sim.supply_state import ROOT_CREW
+
+        home = self.state.sub(Supply).site_of_unit(ROOT_CREW)
+        keep = 0 if home is None else math.ceil(tier_of(self.data, home.tier).crew_needed)
+        return self.root_free()[:keep]
+
+    def _spare(self, weight: Callable[[int], float]) -> list[int]:
+        """The other members directly under the leader, heaviest by `weight` first."""
+        kept = set(self._kept())
+        free = [pid for pid in self.root_free() if pid not in kept]
+        return sorted(free, key=lambda pid: (-weight(pid), free.index(pid)))
+
+    def _produce(self, pids: list[int]) -> None:
+        """The members work as producers (the Member screen's role)."""
+        for pid in pids:
+            person = self.state.sub(Members).person(pid)
+            if person is not None and person.role != self.PRODUCER:
+                self.attempt(ChangeRole(pid, self.PRODUCER))
+
+    def _route_weight(self, pid: int) -> float:
+        person = self.state.sub(Members).person(pid)
+        return 0.0 if person is None else self.data.balance.logistics.role_weight.of(person.role)
+
+    def crew_routes(self) -> None:
+        """Each open route gets a crew of members directly under the leader, couriers first,
+        once they can fill its need, and each crew is topped up to it (PL-M10: a sensible
+        player crews the routes that carry its cargo and cash home, TST rule 2; PL-M9c ran
+        them uncrewed at half capacity). The Routes screen shows each crew and its factor."""
+        from simcore.org.models import OrgState
+
+        need_of = self.data.balance.logistics.crew_needed
+        spare = self._spare(self._route_weight)
+        for route in sorted(self.state.sub(Logistics).routes, key=lambda r: r.route_id):
+            need = need_of[route_def(self.data, route.route_id).method]
+            unit = route.crew_unit_id
+            if unit is None:
+                if len(spare) < need or not self.attempt(CreateUnit("crew", "Route")):
+                    continue
+                unit = max(u.id for u in active_units(self.state))
+                if not self.attempt(AssignRouteCrew(route.route_id, unit)):
+                    continue
+            crew = [m.person_id for m in self.state.sub(OrgState).members if m.unit_id == unit]
+            weight = sum(self._route_weight(pid) for pid in crew)
+            while spare and weight < need:
+                pid = spare.pop(0)
+                if self.attempt(MoveMember(pid, unit)):
+                    weight += self._route_weight(pid)
 
     def staff_sites(self) -> None:
         """Keep each site crewed: an uncrewed site takes the root crew if no site has it, else
-        a new crew; a crew under `SITE_CREW` is topped up from members directly under the
-        leader (the oldest first). The Sites screen shows each crew's members."""
+        a new crew of members directly under the leader; each crew is then topped up from them,
+        producers first and then the oldest, to the crew its tier needs, and its members work
+        as producers (PL-M10: a sensible player crews a lab to its need, TST rule 2; PL-M9c
+        kept two couriers). Members directly under the leader work the root's site, so as many
+        as that site's need stay there, the oldest, and work as producers too. The Sites
+        screen shows each crew's members and factor."""
         from simcore.org.models import OrgState
 
         from plaza.sim.supply_state import ROOT_CREW
 
-        root = sorted(self.root_free())
+        root = self._spare(self._weight)
         for site in sorted(self.state.sub(Supply).sites, key=lambda x: x.id):
             supply = self.state.sub(Supply)
             unit = site.crew_unit_id
@@ -111,14 +176,28 @@ class Strategy(Growth):
                 self.attempt(AssignSiteCrew(site.id, unit))
             if unit == ROOT_CREW:
                 continue
-            have = sum(1 for m in self.state.sub(OrgState).members if m.unit_id == unit)
-            while have < self.SITE_CREW and root:
-                if self.attempt(MoveMember(root.pop(0), unit)):
-                    have += 1
+            need = tier_of(self.data, site.tier).crew_needed
+            crew = [m.person_id for m in self.state.sub(OrgState).members if m.unit_id == unit]
+            while root and (len(crew) < self.SITE_CREW or len(crew) < need):
+                pid = root.pop(0)
+                if self.attempt(MoveMember(pid, unit)):
+                    crew.append(pid)
+            self._produce(crew)
+        self._produce(self._kept())  # and so do the members working the root's own site
+
+    def cash_home(self) -> None:
+        """Cash runs on every open route (PL-M10: a sensible player brings its sales home on
+        each route it runs, as PL-M7c's imports player does, rather than borrowing against cash
+        stranded in the markets, TST rule 2). The Shipments screen shows the cash away."""
+        for route in self.state.sub(Logistics).routes:
+            if not route.cash:
+                self.attempt(SetRouteCash(route.route_id, True))
 
     def moves(self) -> None:
         super().moves()
         self.staff_sites()
+        self.crew_routes()
+        self.cash_home()
 
     def successor_moves(self) -> list[Move]:
         """From `SUCCESSOR_TURN`, while no member holds the council's holder rank, the
@@ -325,6 +404,23 @@ class Launderer(Cautious):
     policy = LAUNDERER
     FRONT_TYPES = ("retail", "hospitality", "transport", "construction", "property")
 
+    FILL_MONTHS: ClassVar[int] = 12  # tunable-exempt: months of laundering its dirty cash fills
+
+    def front_moves(self) -> list[Move]:
+        """The next front only while its dirty cash at home is more than its fronts launder
+        in `FILL_MONTHS` at plausible (PL-M10: a sensible launderer buys laundering it can
+        fill, TST rule 2; PL-M9c's bought every type in every held plaza). The Books screen
+        shows the cash and each front's plausible amount."""
+        dirty, _clean = cash(self.balances, PLAYER_ORG_ID)
+        capacity = 0
+        for front in self.state.sub(Books).fronts:
+            ftype = self.data.front_types.by_key(front.type)
+            if ftype is not None:
+                capacity += plausible_cents(ftype, ftype.revenue_cents)
+        if dirty <= self.FILL_MONTHS * capacity:
+            return []
+        return super().front_moves()
+
     def moves(self) -> None:
         super().moves()
         if self.state.turn % MONTHS_PER_YEAR != MONTHS_PER_YEAR - 1:
@@ -336,6 +432,23 @@ class Launderer(Cautious):
             self.attempt(PayLeader(clean - keep))
 
 
+class LaundererOver(Launderer):
+    """PL-M10's probe (T-M10-3), not a strategy: the launderer laundering `OVER_BP` of each
+    front's plausible amount, to read whether laundering above it draws the agency."""
+
+    OVER_BP: ClassVar[int] = 15_000  # tunable-exempt: 150% of plausible (brief, T-M10-3)
+
+    def laundering_moves(self) -> list[Move]:
+        out: list[Move] = []
+        for front in self.state.sub(Books).fronts:
+            ftype = self.data.front_types.by_key(front.type)
+            if ftype is None:
+                continue
+            amount = plausible_cents(ftype, ftype.revenue_cents) * self.OVER_BP // BP
+            out.append((Want(f"launder:{front.id}", 0, amount), self._launder(front.id, amount)))
+        return out
+
+
 # --- aggressive, warlord and importer ------------------------------------------------------------
 
 
@@ -345,10 +458,43 @@ class Aggressive(Strategy, Labs):
 
     policy = AGGRESSIVE
 
+    SEARCHES: ClassVar[int] = 3  # tunable-exempt: vouched searches it keeps open at once
+    HIRES_A_MONTH: ClassVar[int] = 4  # tunable-exempt: offers it makes in a month at most
+
+    def hires(self) -> list[Move]:
+        """`Growth`'s hires, at most `HIRES_A_MONTH` offers a month and none while a lab is due
+        and not yet open, as PL-M7c's imports player holds (PL-M10: with several searches open
+        a sensible player still hires in batches its sales can carry, and saves for the lab it
+        plans, TST rule 2)."""
+        if self.lab_moves():
+            return []
+        return super().hires()[: self.HIRES_A_MONTH]
+
+    SEARCH_ROLES: ClassVar[tuple[str, ...]] = ("producer", "courier")  # tunable-exempt
+
     def prepare(self) -> None:
         if self.state.turn % MONTHS_PER_YEAR == 0:
             set_tax(self, "heavy")
         super().prepare()
+        self.more_searches()
+
+    def more_searches(self) -> None:
+        """Up to `SEARCHES` vouched searches open while it is under its headcount, each
+        sponsored by a different member, producers before couriers (PL-M10: a sensible
+        aggressive player recruits through more than one member, TST rule 2; PL-M9c's kept the
+        one search every strategy keeps). The Recruitment screen shows the open searches."""
+        rec = self.state.sub(Recruitment)
+        members = self.state.sub(Members).active_ids(PLAYER_ORG_ID)
+        if len(members) >= self.target:
+            return
+        open_ = [s for s in rec.searches if s.status == "open"]
+        sponsors = {s.actor_id for s in open_}
+        free = [pid for pid in sorted(members) if pid not in sponsors]
+        for n in range(len(open_), self.SEARCHES):
+            if not free:
+                return
+            role = self.SEARCH_ROLES[n % len(self.SEARCH_ROLES)]
+            self.attempt(OpenSearch(free.pop(0), self._home_zone(), role, "vouched"))
 
     def wants(self) -> list[Move]:
         return [*self.successor_moves(), *super().wants()]
