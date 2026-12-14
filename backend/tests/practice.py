@@ -456,8 +456,8 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             "one informant",
             "smuggler",
             AggressiveGame,
-            (10, 8, 2, 5),  # PL-M7d: 10 reaches it with the cut (8, PL-M7c's pin, no longer does;
-            # 2 is PL-M8b's)
+            (2, 4, 21, 23),  # PL-M10: heat bites harder, so most seeds are past raised in 2011;
+            # of seeds 1-36, 2, 4, 21, 23, 25 and 34 reach it (10, PL-M7d's pin, no longer does)
             71,  # December 2011
             _heat_before,
             heat_ready,
