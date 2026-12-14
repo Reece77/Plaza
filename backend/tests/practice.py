@@ -478,7 +478,8 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             "the leader in custody before conviction, with a successor candidate",
             "smuggler",
             AggressiveGame,
-            (4, 3, 5, 1),  # PL-M7a: 4 and 3 reach it with rivals (5, the pin before, does not)
+            (1, 7, 8, 10),  # PL-M10: of seeds 1-12, 1, 7, 8, 10, 11 and 12 reach it (4, 3 and
+            # 5, PL-M7a's, no longer do)
             132,  # December 2016
             _captured_before,
             lambda state, data, _balances: captured_ready(state, data),
