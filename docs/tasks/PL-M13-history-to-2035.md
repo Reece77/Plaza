@@ -224,7 +224,78 @@ Phase 1, `world_and_policy_shocks`, emits one report line (log item `world_entry
 
 ## Decisions made
 
-(Filled in by the session.)
+Reece approved the brief with every default on 2026-12-19 ("default"). Questions 1-11 are settled as their defaults; what follows is what the session decided or found within them.
+
+1. **Verification (question 11).** The 50 entries for 2017-2025 were checked on 2026-12-19:
+   - **45 `confirmed`:** each source was re-opened in this session, and its note says what it carries.
+   - **5 `dossier_checked`**, each with its own reason:
+
+     | Entry | Reason |
+     | --- | --- |
+     | `us_overdose_deaths_2017_2024` | cdc.gov answered HTTP 403 |
+     | `ca_cannabis_act_2018` | canada.ca did not answer |
+     | `us_cannabis_sales_east_2022` | address left out: it carries an official's name |
+     | `us_cn_cooperation_2023` | address left out: it carries an official's name |
+     | `cn_domestic_listing_2025` | a Word file, not read here |
+
+   - Federal Register pages answer automated clients with a stub, so those entries cite govinfo.gov's copy of the same document.
+   - Encrypted platforms are named generically (dossier v2 section 7's rule).
+2. **Seed 1's calendar, 2026-2035** (`test_seed_1s_calendar_is_recorded`):
+
+   | Date | Entry |
+   | --- | --- |
+   | August 2027 | enforcement surge starts |
+   | September 2027 | network takedown |
+   | August 2028 | precursor control |
+   | August 2029 | surge ends |
+   | January 2030 | legalisation debate fails |
+   | February 2030 | asset-tracing era |
+   | July 2030 | analytics era |
+   | May 2033 | debate fails |
+   | October 2033 | surge starts |
+   | October 2035 | surge ends |
+
+   Across seeds 1-40 a game has 9.5 entries (7-12; T-M13-1).
+3. **The draws** (ADR PL-0019): one stream a year, `policy` (row 36) keyed `(year,)` at that January, and four uniforms a kind in the file's order, whatever happens. The calendar is recomputed from the save's seed wherever it is needed and never stored. A generated entry's id (`seeded:<year>:<kind>:<n>`) is what the agency records among its applied shocks, so no schema change was needed and `docs/data-dictionary.md` is unchanged.
+4. **The designation era (question 8)** keeps the extradition era's rules (trials, the council's custody influence) through `EXTRADITION_ERAS`, so nothing that held from 2009 lapses in 2025.
+5. **The v1 window:**
+   - `tests/unit/test_v1_window.py` pins every December digest 2006-2016 on seeds 1-3 at `main` 3b58fe9, and it passed after every commit.
+   - The re-recorded golden snapshots are identical through December 2016 on seeds 1-3; the first difference is December 2017.
+   - The state cache changes only at turns 239 and 359.
+6. **The LLM validator (a fix, not a rule change).**
+   - The validator allows any capitalised word the game data carries in a name field.
+   - Dossier v2's citations brought "Global Times", and the history's titles bring "New York", which together let a draft name a real newspaper. `test_validator` caught this.
+   - The validator now leaves every data file's `sources` list (its bibliography) out of the allowed words. This makes it stricter and weakens no test.
+7. **The timing gate moves to seed 7 (brief note).**
+   - Under the load, seed 9 is captured with no successor on turn 295 (August 2030).
+   - With none of the agency's 2017-2025 answers it still ends, on turn 307. With no generated years it is the same as the full run. So the cause is the demand history from questions 3-5, not a response's size, and changing the magnitudes cannot keep year 30.
+   - Of seeds 6, 7 and 11-16, only 7 and 12 play all 360 months, so the gate uses 7.
+   - `make check-timing` alone: year 30 mean 115 ms, max 151 ms (seed 9 read 118 and 155 ms at PL-M10). The nightly's 360-month mean moves with it.
+8. **30-year readings (question 9):**
+   - `--years 30` is a mode of the calibration runner (`make calibrate-30`). It plays only the five strategies to December 2035 with events on, and reads only T-M13-1 to T-M13-5.
+   - The 11-year run lists those rows as `not read`.
+   - Readings, observations for PL-M20 and the run's timing (200 games in 1,159 s on 3 jobs) are in `docs/reports/PL-M13-readings.md`.
+   - The agency's budget band reads "lavish" from 2010 for every strategy. That is v1's saturation, not PL-M13's.
+9. **Title lint (question 6), for Reece's review.**
+   - `test_world_cycles.REAL_NAMES` lists what a generated title may never contain: real agencies (DEA, FBI, CBP, Homeland Security, Europol, Eurojust, the UN and its drug commission), offices (president, governor, Congress, Senate, White House, Supreme Court, National Guard and its Mexican counterpart), parties (Republican, Democrat, Morena, PRI, PAN), statutes ("act", "executive order"), and countries and places (Mexico, the United States, America, China, Canada, Colombia, California, Arizona, Texas, New Mexico, Sinaloa).
+   - It runs over every variant and over seeds 1-40's calendars.
+   - No term was added to `tools/content_rules/terms.yaml`.
+10. **Before and after (acceptance 7).** The calibration runner was run on seeds 1-40, 11 years:
+   - **Before:** `main` 3b58fe9, locally: 1,150 games in 1,795 s on 3 jobs.
+   - **After:** this branch at 0db3eac, in the nightly workflow's `calibration` job with `--guard`: 1,150 games in 1,449 s on 4 jobs. The guard passed.
+
+   Every row of `docs/balance-targets.md` reads the same before and after, reading and verdict, except the 20-year rows of question 1:
+
+   | Id | Before (`main`) | After (branch) | Verdict |
+   | --- | --- | --- | --- |
+   | T-M3c-1 | 1.28 a month over 1329 months (events-on 1.18, rivals-on 0.69) | 1.28 a month over 1329 months (events-on 1.18, rivals-on 0.68) | met, met |
+   | T-M3c-2 | 3.97 a month over 868 months (events-on 3.91, rivals-on 2.52) | 3.96 a month over 868 months (events-on 3.90, rivals-on 2.33) | met, met |
+   | T-M3c-3 | 0.00 named a month at stage 1 | 0.00 named a month at stage 1 | met, met |
+
+   - T-M7c-3 reads as it does on `main`: 26 of 40, met within noise (PL-M10 decision 16).
+   - T-M7b-3, the campaign to December 2035 on seeds 1-10, is the nightly workflow's: see 11.
+   - The new rows T-M13-1 to T-M13-5 are `not read` in the 11-year run, by design.
+11. **T-M7b-3.** The nightly workflow on this branch (run 50524219535, at 6bd6c11) passed. Its 21 nightly tests include `test_campaign` for seeds 1-10, which reach December 2035, and the 360-month reading on seed 7: mean 119 ms, p95 336 ms, slowest month 468 ms, under the 250 ms mean and 500 ms year-30 budgets. Its `calibration` job's `--guard` passed again.
 
 ## Follow-ups
 
