@@ -52,6 +52,7 @@ from simcore.state import CoreState
 
 from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.books_state import Unpaid
+from plaza.sim.custody import leader_share
 from plaza.sim.data_models import GameData
 from plaza.sim.imports_state import Imports
 from plaza.sim.inventory import money_text
@@ -312,13 +313,15 @@ def crew_by_route(state: CoreState, data: GameData, view: OrgView) -> dict[int, 
     """(weighted crew, headcount) working each route."""
     members = state.sub(Members)
     rw = data.balance.logistics.role_weight
+    leader, share = leader_share(state, data)  # PL-M10c
     out: dict[int, tuple[float, int]] = {}
     for pid, route_id in route_of_members(state, view).items():
         person = members.person(pid)
         if person is None:
             continue
         weight, count = out.get(route_id, (0.0, 0))
-        out[route_id] = (weight + rw.of(person.role), count + 1)
+        own = rw.of(person.role) * (share if pid == leader else 1.0)  # PL-M10c: custody
+        out[route_id] = (weight + own, count + 1)
     return out
 
 

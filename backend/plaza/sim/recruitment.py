@@ -74,6 +74,7 @@ from simcore.state import CoreState
 
 from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.books_state import Books
+from plaza.sim.custody import custody_share
 from plaza.sim.data_models import INFORMANT_RISK, Balance, GameData, PeopleTables
 from plaza.sim.members import Members, work_month
 from plaza.sim.missed_pay import MISSED_PAY, Due, gate_payroll, settle_departed, settle_owed
@@ -243,8 +244,10 @@ class PlazaRecruiting:
         home_areas: Mapping[str, str] | None = None,
         morale_feeds: Mapping[int, float] | None = None,
         market_pull: float = 1.0,
+        leader_share: float = 1.0,
     ) -> None:
         self._data = data
+        self._leader_share = leader_share  # PL-M10c: the leader in custody leads at a share
         self._pull = market_pull  # PL-M7a: rivals recruiting this month
         self._feeds = dict(morale_feeds or {})  # PL-M5b: heat bands and open cases, by member
         self._home_areas = dict(home_areas or {})  # PL-M3a: a recruit's home plaza by zone
@@ -400,7 +403,7 @@ class PlazaRecruiting:
     ) -> Sequence[float]:
         terms = (
             fairness_term(state, employment, person, self._balance),
-            leadership_term(state, employment.entity_id, self._balance),
+            leadership_term(state, employment.entity_id, self._balance) * self._leader_share,
         )
         feed = self._feeds.get(person.id, 0.0)
         return (*terms, feed) if feed else terms  # PL-M5b sub-task 11
@@ -815,7 +818,13 @@ def recruitment_month(
     from plaza.sim.rivals_market import market_pull
 
     morale_feeds, strain_feeds = people_feeds(state, data)  # PL-M5b sub-task 11
-    ctx = PlazaRecruiting(data, home_areas, morale_feeds, market_pull(state, data))  # PL-M7a
+    ctx = PlazaRecruiting(
+        data,
+        home_areas,
+        morale_feeds,
+        market_pull(state, data),  # PL-M7a
+        custody_share(state, data),  # PL-M10c
+    )
     h = holder_of(state)
     logs: list[LogItem] = []
     entries: list[LedgerEntry] = []

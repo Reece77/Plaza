@@ -37,6 +37,7 @@ from simcore.state import CoreState
 from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.conflict_state import Conflict
 from plaza.sim.council import penalised_plazas
+from plaza.sim.custody import leader_share
 from plaza.sim.data_models import GameData
 from plaza.sim.members import Members
 from plaza.sim.state import PLAYER_ORG_ID, CellLevels
@@ -161,13 +162,15 @@ def weights_by_plaza(
     """(weighted presence, headcount) of the members working each plaza."""
     members = state.sub(Members)
     rw = data.balance.territory.role_weight
+    leader, share = leader_share(state, data)  # PL-M10c
     weight: dict[int, float] = {}
     count: dict[int, int] = {}
     for pid, plaza in plaza_of_members(state.sub(Territory), view).items():
         person = members.person(pid)
         if person is None:
             continue
-        weight[plaza] = weight.get(plaza, 0.0) + rw.of(person.role)
+        own = rw.of(person.role) * (share if pid == leader else 1.0)  # PL-M10c: custody
+        weight[plaza] = weight.get(plaza, 0.0) + own
         count[plaza] = count.get(plaza, 0) + 1
     return weight, count
 

@@ -16,6 +16,7 @@ from simcore.kernel.calendar import format_turn
 from simcore.state import CoreState
 
 from plaza.sim.books_state import Books
+from plaza.sim.custody import LEADER_IN_CUSTODY, custody_note_bp
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import RouteNotFoundError
 from plaza.sim.logistics import (
@@ -31,6 +32,7 @@ from plaza.sim.logistics import (
     hops,
     method_of,
     route_def,
+    route_of_members,
     route_terms,
     stage,
     threshold_cents,
@@ -493,6 +495,11 @@ def explain_capacity(state: CoreState, data: GameData, route_id: int) -> RouteEx
             "Crew needed (hundredths)",
             round(lb.crew_needed[rdef.method] * CREW_HUNDREDTHS),
             "count",
+        ),
+        *(  # PL-M10c
+            (RouteExplainLine(f"Crew includes {LEADER_IN_CUSTODY}, counted at", held, "bp"),)
+            if (held := custody_note_bp(state, data, route_of_members(state, view), route_id))
+            else ()
         ),
         RouteExplainLine("Kept with no crew", lb.uncrewed_bp, "bp"),
         RouteExplainLine(

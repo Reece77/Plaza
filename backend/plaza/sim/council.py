@@ -392,15 +392,10 @@ NO_HEAT: Final = NoHeat()
 def custody_influence(state: CoreState, data: GameData) -> float:
     """The share the leader's lobbying and sit-downs count for (PL-M5b sub-task 10): 1 at
     liberty; `custody.influence_bp` in custody, `extradition_influence_bp` in the extradition
-    era."""
-    from plaza.sim.agency_state import EXTRADITION_ERAS, AgencyState, Enforcement
+    era. From PL-M10c the same share scales the leader's own work (`plaza.sim.custody`)."""
+    from plaza.sim.custody import custody_share
 
-    if not state.sub(Enforcement).in_custody:
-        return 1.0
-    t = data.balance.agency.custody
-    era = state.sub(AgencyState).era
-    bp = t.extradition_influence_bp if era in EXTRADITION_ERAS else t.influence_bp
-    return bp / 10_000
+    return custody_share(state, data)
 
 
 @dataclass(frozen=True, slots=True)
