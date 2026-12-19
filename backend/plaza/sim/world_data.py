@@ -427,7 +427,7 @@ class ShockResponse(_Strict):
     pressure_bp: int = Field(default=0, ge=0, le=10_000)  # pressure added
     points: dict[str, int] = Field(default_factory=dict)  # research points added by capability
     levels: tuple[LevelChange, ...] = ()
-    era: Literal["extradition"] | None = None
+    era: Literal["extradition", "designation"] | None = None  # PL-M13: designation
 
 
 class Agency(_Strict):
@@ -480,7 +480,8 @@ class Agencies(_Strict):
 
 class Verification(_Strict):
     checked: str  # ISO date of the check
-    result: Literal["confirmed", "partly", "not_in_source"]
+    # PL-M13: `dossier_checked`, a source this session could not re-open; the dossier's check stands
+    result: Literal["confirmed", "partly", "not_in_source", "dossier_checked"]
     note: str
 
 
@@ -494,11 +495,17 @@ class PolicyShock(_Strict):
     source: str
     verification: Verification
     figures: dict[int, int] | None = None  # a yearly series the entry reports
+    dossier: str | None = None  # PL-M13: the dossier v2 section the entry comes from
+    in_force_ym: tuple[int, int] | None = None  # PL-M13: a later date in force, where given
 
     @model_validator(mode="after")
     def _month(self) -> Self:
         if not 1 <= self.ym[1] <= MONTHS:
             raise ValueError(f"shock {self.id}: month must be 1..12")
+        if self.in_force_ym is not None and (
+            not 1 <= self.in_force_ym[1] <= MONTHS or self.in_force_ym < self.ym
+        ):
+            raise ValueError(f"shock {self.id}: in_force_ym must be a month on or after ym")
         return self
 
 

@@ -28,6 +28,12 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         default=False,
         help="Re-record tests/fixtures/state_cache.json (record the reason in CHANGELOG.md)",
     )
+    parser.addoption(
+        "--update-v1-window",
+        action="store_true",
+        default=False,
+        help="Re-record tests/fixtures/v1_window.json (record the reason in CHANGELOG.md)",
+    )
 
 
 @pytest.fixture(scope="session")

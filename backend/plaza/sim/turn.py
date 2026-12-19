@@ -13,6 +13,7 @@ from dataclasses import replace
 from typing import Final
 
 from simcore.interfaces import AnyKpiProvider, build_snapshot
+from simcore.kernel.calendar import turn_to_ym
 from simcore.kernel.ledger import LedgerBalances
 from simcore.kernel.rng import RngFactory
 from simcore.state import CoreState
@@ -42,6 +43,7 @@ from plaza.sim.state import CAMPAIGN_COMPLETE, PLAYER_ORG_ID, SaveInfo, is_activ
 from plaza.sim.structure import org_view
 from plaza.sim.supply import ProductionKpis, production_month, sales_month
 from plaza.sim.territory import TerritoryKpis, territory_month
+from plaza.sim.world import world_month
 
 # The month-end KPI providers; `CashKpis` reads the closing balances (sim-core 0.4).
 KPI_PROVIDERS: Final[tuple[AnyKpiProvider, ...]] = (
@@ -57,8 +59,16 @@ KPI_PROVIDERS: Final[tuple[AnyKpiProvider, ...]] = (
 
 
 def world_and_policy_shocks(ctx: TurnContext) -> TurnContext:
-    """1. Dated policy and enforcement shocks to 2025, seeded after (PL-M13)."""
-    return ctx
+    """1. Dated policy and enforcement shocks to 2025, generated after (PL-M13;
+    `plaza.sim.world`): the month's report lines for each entry falling in it, and in January
+    2026 the notice that the generated years are not predictions. No state changes here; the
+    agency answers entries in phase 2, and generated legalisation steps reach demand in the
+    markets phase."""
+    data = ctx.data
+    assert isinstance(data, GameData)
+    start = ctx.state.meta.start_ym
+    ym = turn_to_ym(ctx.state.turn, start)
+    return ctx.log(*world_month(ctx.rng, data, start, ctx.state.turn, ym))
 
 
 def agency(ctx: TurnContext) -> TurnContext:

@@ -20,6 +20,7 @@ from simcore.state import CoreState
 
 from plaza.balance.game import Game
 from plaza.sim.agency_state import AgencyState, Enforcement
+from plaza.sim.agency_views import agency_bands
 from plaza.sim.books import cash, totals_by_type
 from plaza.sim.books_state import Books
 from plaza.sim.conflict_state import Conflict
@@ -35,8 +36,10 @@ from plaza.sim.imports_state import Imports
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.state import PLAYER_ORG_ID
+from plaza.sim.streams import rng_factory
 from plaza.sim.supply_state import Supply
 from plaza.sim.territory_state import Territory
+from plaza.sim.world import calendar
 
 MONTHS_PER_YEAR: Final = 12  # tunable-exempt: the calendar
 BP: Final = 10_000  # tunable-exempt: basis points in one
@@ -104,6 +107,13 @@ class GameReading:
     utility_heat: int = 0  # December rows at or over the open line: heat terms' utility
     utility_priority: int = 0  # and the product-level term's
     first_year: dict[str, int] = field(default_factory=dict)  # dirty-book lines, cents, year 1
+    # PL-M13's 30-year readings (T-M13-1, T-M13-4, T-M13-5)
+    agency_bands: list[tuple[str, str]] = field(default_factory=list)  # (budget, pressure) each
+    # December, as the Agency screen shows them; empty with the agency switched off
+    events_by_year: list[int] = field(default_factory=list)  # shown events, year 1 first
+    criticals_by_year: list[int] = field(default_factory=list)
+    world_kinds: dict[str, int] = field(default_factory=dict)  # generated entries by kind (and
+    # a debate's outcome) over the game's seeded calendar, 2026-2035
 
     @property
     def survived(self) -> bool:
@@ -310,6 +320,8 @@ def play(
                     for (eid, code, _cur), amount in game.balances.items()
                     if eid == PLAYER_ORG_ID and code[:2] in ("D4", "D5")
                 }
+            if data.balance.agency.enabled:
+                r.agency_bands.append(agency_bands(state, data))
             heat_u, priority_u = december_utility(state, data)
             r.utility_heat += heat_u
             r.utility_priority += priority_u
@@ -337,6 +349,15 @@ def play(
     r.events = len(shown)
     r.criticals = sum(1 for e in shown if e.severity == "critical")
     r.critical_turns = sorted(e.turn for e in shown if e.severity == "critical")
+    played_years = (r.months + MONTHS_PER_YEAR - 1) // MONTHS_PER_YEAR
+    r.events_by_year = [0] * played_years
+    r.criticals_by_year = [0] * played_years
+    for ev in shown:
+        y = year_of(ev.turn) - 1
+        if 0 <= y < played_years:
+            r.events_by_year[y] += 1
+            r.criticals_by_year[y] += ev.severity == "critical"
+    r.world_kinds = world_kinds(state, data)
     drawn = Counter(
         e.turn for e in shown if e.template_id not in NOT_DRAWN and e.storyline_id is None
     )
@@ -345,6 +366,19 @@ def play(
     r.gap_breaches = sum(1 for a, b in pairwise(crises) if b - a < caps.critical_gap_turns)
     r.year_end_reports = sum(1 for n in state.sub(EventNotes).texts if n.kind == "year_end_report")
     return r
+
+
+def world_kinds(state: CoreState, data: GameData) -> dict[str, int]:
+    """T-M13-1: the game's generated calendar by kind, a debate split by its outcome (the
+    calendar is the seed's, whatever the player does; ends of a surge are not counted)."""
+    out: Counter[str] = Counter()
+    rng = rng_factory(state.meta.master_seed)
+    for e in calendar(rng, data, state.meta.start_ym):
+        if e.outcome == "start":
+            out[e.kind] += 1
+        elif e.outcome in ("passed", "failed"):
+            out[f"{e.kind} ({e.outcome})"] += 1
+    return dict(sorted(out.items()))
 
 
 HEAT_TERMS: Final = ("own_heat", "org_heat")  # tunable-exempt: the table's heat terms

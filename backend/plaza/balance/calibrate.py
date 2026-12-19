@@ -13,6 +13,10 @@ Both carry the commit, the seeds and the years; only the `timing` line varies by
 Exits 0 when every game ran, whatever the verdicts (a miss is a reading, brief question 9);
 exits 1 when a game raised. With `--guard` (the nightly job, PL-M10 sub-task 18) it also exits 1
 when a row in `targets.GUARDED`, met at PL-M10's merge, misses.
+
+`--years 30` (PL-M13 sub-task 9) is the 30-year mode: it plays only `targets.THIRTY_RUNS`, the
+five strategies to December 2035 with events on, and reads only T-M13-1 to T-M13-5, readings
+for PL-M20. It is a manual run (`make calibrate-30`), not the nightly job's.
 """
 
 from __future__ import annotations
@@ -33,10 +37,29 @@ from plaza.balance.targets import (
     RUNS,
     STRATEGY_RUNS,
     TARGETS,
+    THIRTY_RUNS,
+    THIRTY_TARGETS,
+    THIRTY_YEARS,
     Run,
+    Target,
     guard_failures,
     strategy_table,
 )
+
+ALL_RUNS: dict[str, Run] = {**RUNS, **THIRTY_RUNS}
+
+
+def thirty(years: int) -> bool:
+    """The 30-year mode (PL-M13): `--years 30` or more."""
+    return years >= THIRTY_YEARS
+
+
+def runs_for(years: int) -> dict[str, Run]:
+    return THIRTY_RUNS if thirty(years) else RUNS
+
+
+def targets_for(years: int) -> tuple[Target, ...]:
+    return THIRTY_TARGETS if thirty(years) else TARGETS
 
 
 def _seeds(text: str) -> tuple[int, ...]:
@@ -49,7 +72,7 @@ def _game(job: tuple[str, int, int]) -> tuple[str, int, GameReading | str]:
     from plaza.loader import game_data
 
     key, seed, years = job
-    run = RUNS[key]
+    run = ALL_RUNS[key]
     try:
         data = run.data(game_data())
         return key, seed, play(run.player, data, seed, run.years_of(years), key)
@@ -59,7 +82,7 @@ def _game(job: tuple[str, int, int]) -> tuple[str, int, GameReading | str]:
 
 def jobs_for(seeds: tuple[int, ...], years: int) -> list[tuple[str, int, int]]:
     out = []
-    for key, run in RUNS.items():
+    for key, run in runs_for(years).items():
         for seed in run.seeds_of(seeds):
             out.append((key, seed, years))
     return out
@@ -94,7 +117,7 @@ def run_all(
     else:
         with ProcessPoolExecutor(jobs) as ex:
             results = list(ex.map(_game, work, chunksize=1))
-    readings: dict[str, list[GameReading]] = {k: [] for k in RUNS}
+    readings: dict[str, list[GameReading]] = {k: [] for k in runs_for(years)}
     errors: list[str] = []
     for key, seed, r in results:
         if isinstance(r, str):
@@ -123,13 +146,13 @@ def render(
     ]
     out: dict[str, object] = {"commit": commit, "seeds": list(seeds), "years": years}
     verdicts: dict[str, object] = {}
-    for t in TARGETS:
+    for t in targets_for(years):
         reading, verdict = t.read(readings)
         verdicts[t.id] = {"target": t.text, "run": t.runs, "reading": reading, "verdict": verdict}
         lines.append(f"| {t.id} | {t.text} | {', '.join(t.runs)} | {reading} | {verdict} |")
     out["targets"] = verdicts
     tables: dict[str, object] = {}
-    for key in STRATEGY_RUNS:
+    for key in tuple(THIRTY_RUNS) if thirty(years) else STRATEGY_RUNS:
         rows = readings.get(key, [])
         if not rows:
             continue
@@ -165,7 +188,8 @@ def main(argv: list[str] | None = None) -> int:
     sys.stdout.write(timing + "\n")
     for e in errors:
         sys.stderr.write(e + "\n")
-    failed = guard_failures(js["targets"]) if args.guard else []  # type: ignore[arg-type]
+    guarded = args.guard and not thirty(years)  # the guard reads the 11-year rows only
+    failed = guard_failures(js["targets"]) if guarded else []  # type: ignore[arg-type]
     for line in failed:
         sys.stderr.write(f"guard: {line}\n")
     return 1 if errors or failed else 0
