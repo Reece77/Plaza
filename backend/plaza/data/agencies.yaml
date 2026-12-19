@@ -46,3 +46,22 @@ agencies:
       - { shock: us_cannabis_votes_2014, levels: [{ product: cannabis, by_bp: -500 }, { product: methamphetamine, by_bp: 500 }] }  # [A]
       - { shock: us_cannabis_votes_2016, levels: [{ product: cannabis, by_bp: -500 }, { product: methamphetamine, by_bp: 500 }] }  # [A]
       - { shock: us_heroin_deaths_2010, levels: [{ product: heroin, by_bp: 1000 }] }  # [A] PL-M7c: heroin to 3,500 (dossier 6.5)
+      # PL-M13 (brief section 3; ADR PL-0019): the agency answers dossier v2's 2017-2025 entries
+      # with v1's levers at v1's sizes. Every value is [A], for PL-M20 to tune. None is dated
+      # before 2017, so v1's agency is untouched (tests/unit/test_v1_window.py).
+      - { shock: us_opioid_emergency_2017, levels: [{ product: fentanyl, by_bp: 1000 }, { product: heroin, by_bp: 500 }] }  # [A] opioids up (dossier v2 5.3)
+      - { shock: us_cannabis_sales_california_2018, levels: [{ product: cannabis, by_bp: -500 }] }  # [A] v1's wave step
+      - { shock: us_fentanyl_class_scheduling_2018, levels: [{ product: fentanyl, by_bp: 500 }] }  # [A] dossier v2 5.1
+      - { shock: un_ats_precursors_2019, levels: [{ product: methamphetamine, by_bp: 500 }] }  # [A] dossier v2 5.1
+      - { shock: eu_encrypted_network_2020, points: { surveillance: 150 } }  # [A] the first communications shock (dossier v2 7)
+      - { shock: us_cannabis_votes_2020, levels: [{ product: cannabis, by_bp: -500 }] }  # [A] v1's wave step
+      - { shock: eu_encrypted_service_2021, points: { surveillance: 100 } }  # [A] the second communications shock
+      - { shock: covert_device_company_2021, points: { surveillance: 100, informant_programmes: 50 } }  # [A] dossier v2 5.3
+      - { shock: us_sanctions_order_2021, points: { financial_intelligence: 150 } }  # [A] the sanctions era (dossier v2 5.3)
+      - { shock: mx_armed_forces_period_2022, pressure_bp: 500 }  # [A] dossier v2 5.3
+      - { shock: us_cannabis_sales_east_2022, levels: [{ product: cannabis, by_bp: -500 }] }  # [A] v1's wave step
+      - { shock: us_cn_cooperation_2023, levels: [{ product: fentanyl, by_bp: 500 }] }  # [A] dossier v2 5.1
+      - { shock: eu_encrypted_platforms_2024, points: { surveillance: 100 } }  # [A] the smaller follow-on shock
+      - { shock: us_border_emergency_2025, budget_bp: 1000, pressure_bp: 1500, era: designation }  # [A] the designation era (dossier v2 5.3); it keeps the extradition era's rules
+      - { shock: us_maritime_strikes_2025, pressure_bp: 1000, points: { interdiction: 200 } }  # [A] the riskiest maritime year (dossier v2 7)
+      - { shock: us_fentanyl_wmd_2025, levels: [{ product: fentanyl, by_bp: 1000 }] }  # [A] fentanyl's enforcement ceiling rises (dossier v2 5.3)

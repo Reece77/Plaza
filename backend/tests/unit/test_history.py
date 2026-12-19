@@ -74,3 +74,21 @@ def test_fentanyl_overtakes_heroin_and_demand_ends_in_2025(data: GameData) -> No
     fen, her = _points(data, "fentanyl"), _points(data, "heroin")
     shares = [fen[y] * 300 / (fen[y] * 300 + her[y] * 1200) for y in range(2016, 2026)]
     assert shares == sorted(shares)  # fentanyl's share of opioid lots never falls
+
+
+def test_the_agency_answers_nothing_new_inside_v1(data: GameData) -> None:
+    """PL-M13's answers are all dated 2017 or later; v1's are the 2006-2016 ones it shipped."""
+    (agency,) = data.agencies.agencies
+    v1 = [r for r in agency.responses if _year(data, r.shock) <= 2016]
+    late = [r for r in agency.responses if _year(data, r.shock) >= 2017]
+    assert len(v1) == 8  # v1.0.0's eight answers
+    assert len(late) == 16  # brief section 3
+    assert [r.shock for r in agency.responses[: len(v1)]] == [r.shock for r in v1]
+    designation = [r for r in late if r.era == "designation"]
+    assert [r.shock for r in designation] == ["us_border_emergency_2025"]
+
+
+def _year(data: GameData, shock_id: str) -> int:
+    shock = data.policy_shocks.shock(shock_id)
+    assert shock is not None
+    return shock.ym[0]
