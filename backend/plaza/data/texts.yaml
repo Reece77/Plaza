@@ -26,6 +26,13 @@ texts:
       - "A tip reached {organisation} this month."
       - "{subject} may be drawing attention: the reading is {reading}."
       - "Nothing is certain; the head of security will read again next quarter."
+  - kind: monthly_digest
+    title: "Your month: {month}"
+    lines:
+      - "Your month, {month}: {areas} ran without you."
+      - "Between them, your people made {decisions} decisions and answered {events} routine events."
+      - "Waiting for your approval: {proposals}."
+      - "No time this month for: {no_time}."
   - kind: year_end_report
     title: "Year-end report, {year}"
     lines:

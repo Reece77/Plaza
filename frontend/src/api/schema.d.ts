@@ -1395,6 +1395,105 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{slug}/automation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Automation
+         * @description Each area: its owner and the members who may own it (displayed fit), status, limit,
+         *     priority, guardrails, last month's work, KPIs and the owner's record; the proposals.
+         */
+        get: operations["getAutomation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/digest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Digest
+         * @description The monthly digest of the month just played (or of `turn`).
+         */
+        get: operations["getDigest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/holiday": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Holiday */
+        get: operations["getHoliday"];
+        put?: never;
+        /**
+         * Post Holiday
+         * @description Start a holiday: Continue until the end month or an interruption.
+         */
+        post: operations["startHoliday"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/holiday/step": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Holiday Step
+         * @description Play one month of the holiday; says whether to go on and, if not, why.
+         */
+        post: operations["stepHoliday"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/holiday/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Holiday Stop */
+        post: operations["stopHoliday"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/settings/llm": {
         parameters: {
             query?: never;
@@ -1634,6 +1733,20 @@ export interface components {
              */
             achievements_earned?: components["schemas"]["EarnedOut"][];
         };
+        /** AnswerProposalIn */
+        AnswerProposalIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "answer_proposal";
+            /** Proposal Id */
+            proposal_id: number;
+            /** Approve */
+            approve: boolean;
+            /** Amount Cents */
+            amount_cents?: number | null;
+        };
         /** AnswerTruceIn */
         AnswerTruceIn: {
             /**
@@ -1669,6 +1782,51 @@ export interface components {
             seat: string;
             /** Person Id */
             person_id: number;
+        };
+        /** AreaOut */
+        AreaOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Does */
+            does: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "manual" | "automated" | "cannot";
+            /** Cannot Reason */
+            cannot_reason: string | null;
+            owner: components["schemas"]["PersonOut"] | null;
+            /** Candidates */
+            candidates: components["schemas"]["PersonOut"][];
+            /** Limit Cents */
+            limit_cents: number;
+            /** Monthly Cap Cents */
+            monthly_cap_cents: number;
+            /** Priority */
+            priority: number;
+            /** Answer Events */
+            answer_events: boolean;
+            /** Energy */
+            energy: number;
+            /** Guardrails */
+            guardrails: components["schemas"]["GuardrailOut"][];
+            /** Decisions Last Month */
+            decisions_last_month: number;
+            /** Committed Last Month Cents */
+            committed_last_month_cents: number;
+            /** No Time Last Month */
+            no_time_last_month: boolean;
+            /** Over Budget Last Month */
+            over_budget_last_month: boolean;
+            /** Proposals Waiting */
+            proposals_waiting: number;
+            /** Kpis */
+            kpis: components["schemas"]["KpiOut"][];
+            /** Record */
+            record: components["schemas"]["RecordOut"][];
         };
         /** AssignRouteCrewIn */
         AssignRouteCrewIn: {
@@ -1721,6 +1879,23 @@ export interface components {
             lo: number;
             /** Hi */
             hi: number;
+        };
+        /** AutomateAllIn */
+        AutomateAllIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "automate_all";
+        };
+        /** AutomationOut */
+        AutomationOut: {
+            /** Owner Energy */
+            owner_energy: number;
+            /** Areas */
+            areas: components["schemas"]["AreaOut"][];
+            /** Proposals */
+            proposals: components["schemas"]["ProposalOut"][];
         };
         /** @enum {string} */
         Band: "low" | "raised" | "high" | "severe" | "extreme";
@@ -2349,6 +2524,48 @@ export interface components {
             /** Person Id */
             person_id: number;
         };
+        /** DigestAreaOut */
+        DigestAreaOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Owner Name */
+            owner_name: string;
+            /** Decisions */
+            decisions: number;
+            /** Lines */
+            lines: string[];
+            /** More Lines */
+            more_lines: number;
+            /** Committed Cents */
+            committed_cents: number;
+            /** Limit Cents */
+            limit_cents: number;
+            /** Events Answered */
+            events_answered: number;
+            /** Proposals */
+            proposals: components["schemas"]["ProposalOut"][];
+            /** Kpis */
+            kpis: components["schemas"]["KpiOut"][];
+            /** No Time */
+            no_time: boolean;
+            /** Over Budget */
+            over_budget: boolean;
+        };
+        /** DigestOut */
+        DigestOut: {
+            /** Turn */
+            turn: number;
+            /** Title */
+            title: string;
+            /** Opening */
+            opening: string;
+            /** Areas */
+            areas: components["schemas"]["DigestAreaOut"][];
+            /** Worth */
+            worth: string[];
+        };
         /** DissolveUnitIn */
         DissolveUnitIn: {
             /**
@@ -2871,6 +3088,93 @@ export interface components {
             /** Alliances */
             alliances: number;
         };
+        /** HolidayFiguresOut */
+        HolidayFiguresOut: {
+            /** Dirty Cents */
+            dirty_cents: number;
+            /** Clean Cents */
+            clean_cents: number;
+            /** Revenue Cents */
+            revenue_cents: number;
+            /** Members */
+            members: number;
+            /** Heat Band */
+            heat_band: string;
+        };
+        /** HolidayIn */
+        HolidayIn: {
+            /** Until */
+            until: string;
+            /** Stop Severity */
+            stop_severity?: ("minor" | "major" | "critical") | null;
+            /**
+             * Stop For Approvals
+             * @default true
+             */
+            stop_for_approvals?: boolean;
+            /**
+             * Stop For Council
+             * @default true
+             */
+            stop_for_council?: boolean;
+        };
+        /** HolidayOut */
+        HolidayOut: {
+            /** Active */
+            active: boolean;
+            /** Until Value */
+            until_value: string;
+            /** Months */
+            months: components["schemas"]["MonthOptionOut"][];
+            /** Until Label */
+            until_label: string;
+            /** Until Turn */
+            until_turn: number;
+            /** Stop Severity */
+            stop_severity: string;
+            /** Stop For Approvals */
+            stop_for_approvals: boolean;
+            /** Stop For Council */
+            stop_for_council: boolean;
+            /** Max Label */
+            max_label: string;
+            /** Default Label */
+            default_label: string;
+            summary: components["schemas"]["HolidaySummaryOut"] | null;
+        };
+        /** HolidayStepOut */
+        HolidayStepOut: {
+            /** Played Label */
+            played_label: string;
+            /** Go On */
+            go_on: boolean;
+            /** Reason */
+            reason: string | null;
+            /** Reason Text */
+            reason_text: string | null;
+            summary: components["schemas"]["HolidaySummaryOut"] | null;
+        };
+        /** HolidaySummaryOut */
+        HolidaySummaryOut: {
+            /** Turn */
+            turn: number;
+            /** Months */
+            months: number;
+            start: components["schemas"]["HolidayFiguresOut"];
+            end: components["schemas"]["HolidayFiguresOut"];
+            /** Events Answered */
+            events_answered: number;
+            /** Proposals */
+            proposals: number;
+            /** Hires */
+            hires: number;
+            /** Departures */
+            departures: number;
+            /** Reason */
+            reason: string;
+            /** Reason Text */
+            reason_text: string;
+        };
         /** HomeStockOut */
         HomeStockOut: {
             /** Product */
@@ -2995,6 +3299,16 @@ export interface components {
             events: components["schemas"]["GameEventOut"][];
             /** Lines */
             lines: components["schemas"]["LogLineOut"][];
+            /**
+             * Digest Lines
+             * @default []
+             */
+            digest_lines?: components["schemas"]["LogLineOut"][];
+            /**
+             * Has Digest
+             * @default false
+             */
+            has_digest?: boolean;
         };
         /** JobOut */
         JobOut: {
@@ -3022,6 +3336,24 @@ export interface components {
             code: string | null;
             /** Message */
             message: string | null;
+        };
+        /** KpiOut */
+        KpiOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Value */
+            value: number;
+            /** Previous */
+            previous: number | null;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "money" | "pct" | "count" | "band";
+            /** Text */
+            text: string;
         };
         /** LandedCostOut */
         LandedCostOut: {
@@ -3192,6 +3524,11 @@ export interface components {
             kind: string;
             /** Text */
             text: string;
+            /**
+             * In Digest
+             * @default false
+             */
+            in_digest?: boolean;
         };
         /** LossOut */
         LossOut: {
@@ -3535,6 +3872,13 @@ export interface components {
             /** Leader Age Default */
             leader_age_default: number;
         };
+        /** MonthOptionOut */
+        MonthOptionOut: {
+            /** Value */
+            value: string;
+            /** Label */
+            label: string;
+        };
         /** MonthOut */
         MonthOut: {
             /** Turn */
@@ -3870,6 +4214,26 @@ export interface components {
             /** Line */
             line: string;
         };
+        /** PersonOut */
+        PersonOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Role */
+            role: string;
+            /** Seat */
+            seat: string | null;
+            /** Fit */
+            fit: string;
+            /**
+             * Owner Kind
+             * @enum {string}
+             */
+            owner_kind: "seat" | "second_in_command" | "lead";
+            /** Energy Used */
+            energy_used: number;
+        };
         /** PlacementOut */
         PlacementOut: {
             /** Person Id */
@@ -4085,6 +4449,31 @@ export interface components {
             /** Person Id */
             person_id: number;
         };
+        /** ProposalOut */
+        ProposalOut: {
+            /** Id */
+            id: number;
+            /** Area */
+            area: string;
+            /** Area Label */
+            area_label: string;
+            /** Owner Id */
+            owner_id: number;
+            /** Owner Name */
+            owner_name: string;
+            /** Made Label */
+            made_label: string;
+            /** Expires Label */
+            expires_label: string;
+            /** Text */
+            text: string;
+            /** Commitment Cents */
+            commitment_cents: number;
+            /** One Off */
+            one_off: boolean;
+            /** Amount Cents */
+            amount_cents: number | null;
+        };
         /** ProposeAllianceIn */
         ProposeAllianceIn: {
             /**
@@ -4155,6 +4544,25 @@ export interface components {
             person_id: number;
             /** Unit Id */
             unit_id: number | null;
+        };
+        /** RecordOut */
+        RecordOut: {
+            /** Year */
+            year: number;
+            /** Months */
+            months: number;
+            /** Decisions */
+            decisions: number;
+            /** Events Answered */
+            events_answered: number;
+            /** Proposals */
+            proposals: number;
+            /** Approved */
+            approved: number;
+            /** Declined */
+            declined: number;
+            /** Expired */
+            expired: number;
         };
         /** RecruitOut */
         RecruitOut: {
@@ -4638,6 +5046,54 @@ export interface components {
             /** Front Id */
             front_id: number;
         };
+        /** SetAreaLimitIn */
+        SetAreaLimitIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "set_area_limit";
+            /** Area */
+            area: string;
+            /** Limit Cents */
+            limit_cents: number;
+        };
+        /** SetAreaOptionsIn */
+        SetAreaOptionsIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "set_area_options";
+            /** Area */
+            area: string;
+            /** Answer Events */
+            answer_events: boolean;
+        };
+        /** SetAreaOwnerIn */
+        SetAreaOwnerIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "set_area_owner";
+            /** Area */
+            area: string;
+            /** Owner Id */
+            owner_id: number | null;
+        };
+        /** SetAreaPriorityIn */
+        SetAreaPriorityIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "set_area_priority";
+            /** Area */
+            area: string;
+            /** Priority */
+            priority: number;
+        };
         /** SetAuthorityIn */
         SetAuthorityIn: {
             /**
@@ -4683,6 +5139,20 @@ export interface components {
              * @enum {string}
              */
             level: "none" | "light" | "standard" | "heavy";
+        };
+        /** SetGuardrailIn */
+        SetGuardrailIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "set_guardrail";
+            /** Area */
+            area: string;
+            /** Key */
+            key: string;
+            /** Value */
+            value: number;
         };
         /** SetHomePlazaIn */
         SetHomePlazaIn: {
@@ -8358,7 +8828,7 @@ export interface operations {
     getTexts: {
         parameters: {
             query?: {
-                kind?: ("field_report" | "council_minutes" | "tip" | "year_end_report") | null;
+                kind?: ("field_report" | "council_minutes" | "tip" | "year_end_report" | "monthly_digest") | null;
             };
             header?: never;
             path: {
@@ -9738,6 +10208,360 @@ export interface operations {
             };
         };
     };
+    getAutomation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomationOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getDigest: {
+        parameters: {
+            query?: {
+                turn?: number | null;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DigestOut"] | null;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getHoliday: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HolidayOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    startHoliday: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HolidayIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HolidayOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stepHoliday: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HolidayStepOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stopHoliday: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HolidayOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     getLlmSettings: {
         parameters: {
             query?: never;
@@ -9980,7 +10804,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"] | components["schemas"]["OpenSiteIn"] | components["schemas"]["UpgradeSiteIn"] | components["schemas"]["CloseSiteIn"] | components["schemas"]["AssignSiteCrewIn"] | components["schemas"]["SetSitePlanIn"] | components["schemas"]["SetSellCapIn"] | components["schemas"]["SetCutIn"] | components["schemas"]["BuyFrontIn"] | components["schemas"]["SellFrontIn"] | components["schemas"]["SetLaunderingIn"] | components["schemas"]["PayLeaderIn"] | components["schemas"]["PayBackIn"] | components["schemas"]["BorrowIn"] | components["schemas"]["RepayIn"] | components["schemas"]["OpenRouteIn"] | components["schemas"]["CloseRouteIn"] | components["schemas"]["AssignRouteCrewIn"] | components["schemas"]["SetRouteLoadIn"] | components["schemas"]["SetRouteCashIn"] | components["schemas"]["AppointHolderIn"] | components["schemas"]["RemoveHolderIn"] | components["schemas"]["ProposeIn"] | components["schemas"]["LobbyIn"] | components["schemas"]["CastVoteIn"] | components["schemas"]["RespondCaseIn"] | components["schemas"]["ReassignSuspectIn"] | components["schemas"]["CutOutIn"] | components["schemas"]["ExpelIn"] | components["schemas"]["SetWarIntensityIn"] | components["schemas"]["SetWarSpendingIn"] | components["schemas"]["ProposeTruceIn"] | components["schemas"]["AnswerTruceIn"] | components["schemas"]["ProposeAllianceIn"] | components["schemas"]["BreakAllianceIn"] | components["schemas"]["BuyImportIn"];
+                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"] | components["schemas"]["OpenSiteIn"] | components["schemas"]["UpgradeSiteIn"] | components["schemas"]["CloseSiteIn"] | components["schemas"]["AssignSiteCrewIn"] | components["schemas"]["SetSitePlanIn"] | components["schemas"]["SetSellCapIn"] | components["schemas"]["SetCutIn"] | components["schemas"]["BuyFrontIn"] | components["schemas"]["SellFrontIn"] | components["schemas"]["SetLaunderingIn"] | components["schemas"]["PayLeaderIn"] | components["schemas"]["PayBackIn"] | components["schemas"]["BorrowIn"] | components["schemas"]["RepayIn"] | components["schemas"]["OpenRouteIn"] | components["schemas"]["CloseRouteIn"] | components["schemas"]["AssignRouteCrewIn"] | components["schemas"]["SetRouteLoadIn"] | components["schemas"]["SetRouteCashIn"] | components["schemas"]["AppointHolderIn"] | components["schemas"]["RemoveHolderIn"] | components["schemas"]["ProposeIn"] | components["schemas"]["LobbyIn"] | components["schemas"]["CastVoteIn"] | components["schemas"]["RespondCaseIn"] | components["schemas"]["ReassignSuspectIn"] | components["schemas"]["CutOutIn"] | components["schemas"]["ExpelIn"] | components["schemas"]["SetWarIntensityIn"] | components["schemas"]["SetWarSpendingIn"] | components["schemas"]["ProposeTruceIn"] | components["schemas"]["AnswerTruceIn"] | components["schemas"]["ProposeAllianceIn"] | components["schemas"]["BreakAllianceIn"] | components["schemas"]["BuyImportIn"] | components["schemas"]["SetAreaOwnerIn"] | components["schemas"]["AutomateAllIn"] | components["schemas"]["SetAreaLimitIn"] | components["schemas"]["SetAreaPriorityIn"] | components["schemas"]["SetAreaOptionsIn"] | components["schemas"]["SetGuardrailIn"] | components["schemas"]["AnswerProposalIn"];
             };
         };
         responses: {

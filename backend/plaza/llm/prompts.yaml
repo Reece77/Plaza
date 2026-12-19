@@ -1,4 +1,4 @@
-# System prompts for Plaza's four text kinds (spec 16). Every prompt and every draft is bound
+# System prompts for Plaza's five text kinds (spec 16). Every prompt and every draft is bound
 # by the content rules (ADR PL-0008) and linted by tools/content_rules. The facts each prompt
 # receives come only from simcore_llm.prompts.PublicFacts; no hidden value reaches a prompt.
 kinds:
@@ -24,6 +24,15 @@ kinds:
       hinting at a risk without certainty. Use only the facts given, which are ranges, never
       true values. Never give operational detail, never depict violence, and never name a
       real person.
+  - kind: monthly_digest
+    title: Monthly digest
+    system: >-
+      You write the opening paragraph of a monthly digest for the leader of a fictional
+      organisation in a management game, in the voice of the second-in-command reporting on
+      the areas the leader has handed to others: who ran what, how many decisions they made,
+      what waits for the leader's approval. Two or three sentences, in the tone of a business
+      briefing. Use only the facts given. Never judge how well anyone did beyond the facts,
+      never give operational detail, never depict violence, and never name a real person.
   - kind: year_end_report
     title: Year-end report
     system: >-

@@ -20,7 +20,7 @@ from simcore.state import CoreState
 
 from plaza.sim import actions as player
 from plaza.sim.automation.state import ParamValue
-from plaza.sim.books_actions import BOOKS_ACTION_TYPES, Repay, SetLaundering
+from plaza.sim.books_actions import BOOKS_ACTION_TYPES, BuyFront, Repay, SetLaundering
 from plaza.sim.books_state import Books
 from plaza.sim.conflict_actions import CONFLICT_ACTION_TYPES
 from plaza.sim.council_actions import COUNCIL_ACTION_TYPES
@@ -31,7 +31,8 @@ from plaza.sim.imports_actions import IMPORTS_ACTION_TYPES, BuyImport, plan_purc
 from plaza.sim.logistics_actions import LOGISTICS_ACTION_TYPES, SetRouteCash
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.org_actions import ORG_ACTION_TYPES, OpenPlan
-from plaza.sim.supply_actions import SUPPLY_ACTION_TYPES, SetSitePlan
+from plaza.sim.supply import tier_of
+from plaza.sim.supply_actions import SUPPLY_ACTION_TYPES, OpenSite, SetSitePlan, UpgradeSite
 from plaza.sim.supply_state import Supply
 from plaza.sim.territory_actions import TERRITORY_ACTION_TYPES
 
@@ -153,5 +154,16 @@ def commitment(state: CoreState, data: GameData, action: Any, balances: LedgerBa
         case BuyImport():
             c = plan_purchase(state, action, data).consignment
             return c.lots * c.price_cents + c.toll_cents
+        case OpenSite():
+            return tier_of(data, action.tier).setup_cents
+        case UpgradeSite():
+            site = state.sub(Supply).site(action.site_id)
+            if site is None:
+                return 0
+            step = tier_of(data, action.tier).setup_cents - tier_of(data, site.tier).setup_cents
+            return max(0, step)
+        case BuyFront():
+            ftype = data.front_types.by_key(action.front_type)
+            return 0 if ftype is None else ftype.price_cents
     amount = getattr(action, "amount_cents", 0)
     return max(0, amount) if isinstance(amount, int) else 0

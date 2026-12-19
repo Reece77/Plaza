@@ -398,3 +398,22 @@ def test_dispatch_refuses_a_move_quietly() -> None:
     g = Delegator(data(), 1)
     with pytest.raises(SimError):
         g._act(g.state, AnswerProposal(99, approve=True))
+
+
+def test_a_one_off_shows_what_it_costs() -> None:
+    """An upgrade or a front proposed for approval carries its price, never $0."""
+    from plaza.sim.automation.moves import commitment
+    from plaza.sim.books_actions import BuyFront
+    from plaza.sim.supply import tier_of
+    from plaza.sim.supply_actions import UpgradeSite
+    from plaza.sim.supply_state import Supply
+
+    g = Game(data(), 1)
+    site = g.state.sub(Supply).sites[0]
+    tiers = data().balance.supply.site_kinds[site.kind].tiers  # type: ignore[index]
+    nxt = tiers[tiers.index(site.tier) + 1]
+    up = UpgradeSite(site.id, nxt)
+    step = tier_of(data(), nxt).setup_cents - tier_of(data(), site.tier).setup_cents
+    assert commitment(g.state, data(), up, g.balances) == step > 0
+    ftype = data().front_types.types[0]
+    assert commitment(g.state, data(), BuyFront(ftype.key, 1), g.balances) == ftype.price_cents

@@ -78,6 +78,7 @@ const REPORT_KINDS: { value: TextKindName; label: string }[] = [
   { value: 'council_minutes', label: 'Council minutes' },
   { value: 'field_report', label: 'Field reports' },
   { value: 'tip', label: 'Tips' },
+  { value: 'monthly_digest', label: 'Monthly digests' }, // PL-M17
 ];
 
 function Report({ text }: { text: TextItem }) {

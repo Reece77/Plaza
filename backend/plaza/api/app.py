@@ -36,6 +36,7 @@ from simcore_llm.settings import month_spend, reset_date, save_settings
 from plaza import loader
 from plaza.api import (
     agency_routes,
+    automation_routes,
     books_routes,
     conflict_routes,
     council_routes,
@@ -879,6 +880,7 @@ def create_app() -> FastAPI:
     app.include_router(imports_routes.register(errors))  # PL-M7c: producers and imports
     app.include_router(quality_routes.register(errors))  # PL-M7d: cut and quality
     app.include_router(presentation_routes.register(errors))  # PL-M9d: presentation
+    app.include_router(automation_routes.register(errors, advance))  # PL-M17: delegation
 
     @app.get("/api/settings/llm", response_model=LlmSettingsOut, operation_id="getLlmSettings")
     def get_llm() -> LlmSettingsOut:
