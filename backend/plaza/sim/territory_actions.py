@@ -124,12 +124,12 @@ def assign_unit(state: CoreState, action: AssignUnit, data: GameData) -> Outcome
         held = set(terr.held_ids())
         if not held.intersection(neighbour_ids(data, plaza.id)):
             raise TerritoryRuleError("a claim needs a plaza you hold next to it")
-        rival_id, holds = _rival_on(state, plaza.id)
+        rival_id, _holds = _rival_on(state, plaza.id)
         if rival_id is not None:  # PL-M7b: a war over a rival's plaza or claim
             state, war_log = _attack(state, data, rival_id, plaza.id, plaza.name)
             logs.append(war_log)
             terr = state.sub(Territory)
-        if not holds:
+        else:  # PL-M10c: a claim meeting a rival's waits for the war (`settle_waiting`)
             terr = terr.put(new_claim(data, plaza.id, state.turn))
             logs.append(log_item(state.turn, "claim_started", plaza, unit=unit.name))
     state = state.with_sub(terr.assign(unit.id, plaza.id))

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import contextlib
 
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 from simcore.kernel.errors import SimError
 
@@ -76,6 +76,12 @@ def _check_entries(entries, rival_ids: set[int]) -> None:  # type: ignore[no-unt
     seed=st.integers(1, 2**31),
     yearly=st.lists(st.none() | st.sampled_from(PLAZAS), min_size=30, max_size=30),
 )
+# PL-M10c (PL-M8b follow-up 4): a claim meeting a rival's claim waits for the war. Seed 126 is
+# PL-M8b's recorded case (it passes on v1.0.0 only because PL-M10's tuning moved that world);
+# seeds 2 and 3 send a crew to a plaza a rival claims and failed on v1.0.0.
+@example(seed=126, yearly=[None, None, 1] + [None] * 27)
+@example(seed=2, yearly=[None, None, 1] + [None] * 27)
+@example(seed=3, yearly=[None, 1] + [None] * 28)
 def test_a_campaign_keeps_the_rivals_invariants(seed: int, yearly: list[int | None]) -> None:
     state = _start(seed)  # two crews, so a claim can be made
     rng = rng_factory(seed)

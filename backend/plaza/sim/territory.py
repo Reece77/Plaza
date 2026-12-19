@@ -435,6 +435,41 @@ def lapse_claims(state: CoreState, data: GameData) -> tuple[CoreState, tuple[Log
     return state.with_sub(terr), tuple(logs)
 
 
+def settle_waiting(state: CoreState, data: GameData) -> tuple[CoreState, tuple[LogItem, ...]]:
+    """PL-M10c (PL-M8b follow-up 4; ADR PL-0010 amended): a unit sent to a plaza a rival holds
+    or claims opens a war and lays no claim, so no two organisations ever claim one plaza
+    (PL-M7a's invariant). Once the plaza is in no active war and the player has no hold on it:
+    if no one holds or claims it and the player holds a plaza next to it, the player's claim
+    starts; otherwise the unit is withdrawn. A plaza the player took in the war is held, and
+    its units stay. No draw."""
+    from plaza.sim.holders import claimant_of, holder_of
+    from plaza.sim.territory_state import UNALIGNED
+
+    terr = state.sub(Territory)
+    at_war = state.sub(Conflict).contested_ids()
+    waiting = [(u, p) for u, p in terr.assignments if terr.hold(p) is None and p not in at_war]
+    if not waiting:
+        return state, ()
+    logs: list[LogItem] = []
+    units = {u.id: u for u in active_units(state)}
+    for unit_id, plaza_id in waiting:
+        if terr.hold(plaza_id) is not None:  # a second unit there: the claim has started
+            continue
+        plaza = _known(data, plaza_id)
+        held = set(terr.held_ids())
+        free = holder_of(state, plaza_id) == UNALIGNED and claimant_of(state, plaza_id) == UNALIGNED
+        unit = units.get(unit_id)
+        name = "" if unit is None else unit.name
+        if free and held.intersection(neighbour_ids(data, plaza_id)):
+            terr = terr.put(new_claim(data, plaza_id, state.turn))
+            logs.append(log_item(state.turn, "claim_started", plaza, unit=name))
+        else:
+            terr = terr.assign(unit_id, None)
+            logs.append(log_item(state.turn, "claim_blocked", plaza, unit=name))
+        state = state.with_sub(terr)
+    return state.with_sub(terr), tuple(logs)
+
+
 def territory_month(
     state: CoreState, rng: RngFactory, data: GameData, view: OrgView
 ) -> TerritoryMonth:
@@ -445,7 +480,8 @@ def territory_month(
     terms = data.balance.territory
     state, forgot = forget_units(state, data)
     state, lapse_log = lapse_claims(state, data)
-    logs: list[LogItem] = [*forgot, *lapse_log]
+    state, waited = settle_waiting(state, data)  # PL-M10c
+    logs: list[LogItem] = [*forgot, *lapse_log, *waited]
     terr = state.sub(Territory)
     weights, counts = weights_by_plaza(state, data, view)
     c, lt = terms.control, terms.loyalty
