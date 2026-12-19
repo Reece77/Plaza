@@ -45,7 +45,7 @@ TEMPLATES: Final[dict[str, str]] = {
     "route_undermanned": "{route} has under half the crew it needs.",
     "route_full": "{route} is running full with stock waiting at home.",
     "shipment_delayed": "Shipment {shipment} is delayed.",
-    "shipment_result": "Shipment {shipment} on {route}: {outcome}.",
+    "shipment_result": "Shipment {shipment} on {route}: {outcome}{loss}.",
     "first_cash_home": "The first cash has come home.",
 }
 
@@ -244,7 +244,13 @@ def to_action(body: Any) -> acts.LogisticsAction:
 def render_params(template: str | None, params: dict[str, Any]) -> dict[str, Any]:
     """An outcome key in Plaza's words."""
     if template == "shipment_result" and "outcome" in params:
-        return {**params, "outcome": OUTCOME_WORDS.get(str(params["outcome"]), params["outcome"])}
+        # PL-M10c: cargo lost names its value at cost
+        loss = f"; {params['lost']} lots lost, worth {params['value']} at cost"
+        return {
+            **params,
+            "outcome": OUTCOME_WORDS.get(str(params["outcome"]), params["outcome"]),
+            "loss": loss if "value" in params else "",
+        }
     return params
 
 

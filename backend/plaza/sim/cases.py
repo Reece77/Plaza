@@ -54,6 +54,7 @@ from plaza.sim.enforcement_effects import (
     enforcement_effects,
 )
 from plaza.sim.heat_state import ENFORCEMENT_SOURCE, PRESS_ID, Heat
+from plaza.sim.inventory import money_text
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.rivals_state import Rivals
@@ -421,6 +422,12 @@ def run_action(m: _Month, pc: PlazaCase, u_equipment: float, u_leader: float) ->
             )
     elif pc.kind == "route":
         if target_exists(m.state, "route", pc.target_id):
+            supply = m.state.sub(Supply)  # PL-M10c: the cargo's value at cost, before it goes
+            cost = sum(
+                c.lots * supply.stock_of(c.product).cost_cents
+                for c in m.state.sub(Logistics).in_transit
+                if c.route_id == pc.target_id and c.kind == "cargo"
+            )
             lots = _seize_in_transit(m, pc.target_id)
             m.apply(
                 [
@@ -429,7 +436,15 @@ def run_action(m: _Month, pc: PlazaCase, u_equipment: float, u_leader: float) ->
                     Effect.of(INTERDICT_ROUTE, pc.target_id, months=o.interdict_months),
                 ]
             )
-            m.log("route_interdicted", "route", pc.target_id, route=_subject(m, pc), lots=lots)
+            m.log(
+                "route_interdicted",
+                "route",
+                pc.target_id,
+                route=_subject(m, pc),
+                lots=lots,
+                value=money_text(cost),
+                value_cents=cost,
+            )
     elif pc.kind == "rival":  # PL-M7a: a raid on its capacity, arrests from its pools, cash
         from plaza.sim.rivals_cases import rival_action
 

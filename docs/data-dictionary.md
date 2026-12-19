@@ -428,6 +428,7 @@ Current state. The mapper (`plaza.db.supply_io`) writes only rows that change: i
 | lots | bigint | Lots on hand in the producing region (from PL-M3c, the **home** stock; lots that have reached a market are in `market_stock`) |
 | quality_bp | integer | Their mean quality, weighted by lots |
 | ever_sold | boolean | Whether the product has sold (the first-sale inbox item) |
+| cost_cents | big integer | The mean cost a lot of every lot owned (PL-M10c, schema v18; see the v1 rule fixes section) |
 
 ### market_month
 
@@ -1177,14 +1178,22 @@ One row a month per rival, written in the turn's own transaction (and at a new s
 
 ## v1 rule fixes (schema v18, PL-M10c)
 
-`0018_rule_fixes` on `0017_presentation`. A save made before v18 gains empty tables.
+`0018_rule_fixes` on `0017_presentation`. A save made before v18 gains empty tables and a zero mean cost on each product.
 
 ### unpaid_cost (PL-M10c)
 
-The month's costs a phase could not pay for want of dirty cash (`Books.unpaid`; ADR PL-0003 amended). They are not owed: what they would have bought did not happen. Each gate replaces its own kinds' rows each month.
+The month's costs a phase could not pay for want of dirty cash (`Books.unpaid`; ADR PL-0020 section 2). They are not owed: what they would have bought did not happen. Each gate replaces its own kinds' rows each month.
 
 | Column | Type | Meaning |
 | --- | --- | --- |
 | kind, target | string, integer; key | `site_running` or `site_supply` (a site id), `cargo` (a route id), `upkeep` or `patronage` (a plaza id) |
 | turn | integer | The month the cost went unpaid |
 | cents | big integer | What went unpaid |
+
+### stock.cost_cents (PL-M10c)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| cost_cents | big integer | The product's mean cost a lot over every lot owned (home stock, cargo in transit, market stock, imports at a crossing): a site's supply and running cost over the lots it made, an import's price and toll over the lots that arrived (ADR PL-0020 section 4). 0 in a save made before v18 |
+
+The month's end (phase `inventory`, after the events) sets `D1100_product_inventory` to the lots owned at their mean cost, against the dirty equity account `D3200_inventory_reserve`.

@@ -43,7 +43,8 @@ TEMPLATES: Final[dict[str, str]] = {
     "case_closed": "The case on {subject} has ended: {outcome}.",
     "case_response": "Case response: {response}.",
     "site_raided": "The {site} was raided{closed}.",
-    "route_interdicted": "Shipments on {route} were intercepted; {lots} lots in transit were lost.",
+    "route_interdicted": "Shipments on {route} were intercepted; {lots} lots in transit were"
+    " lost{worth}.",
     "leader_custody": "{name} was arrested and is held in custody.",
     "leader_released": "The leader was released from custody.",
     "informant_revealed": "{name} was revealed as an informant.",
@@ -68,8 +69,14 @@ STAGE_LABELS: Final = {
 type Kind = Literal["organisation", "person", "site", "route", "front"]
 
 
+WORTH_TEMPLATES: Final = frozenset({"route_interdicted", "product_seized"})  # PL-M10c
+
+
 def render_params(template: str | None, params: dict[str, Any]) -> dict[str, Any]:
     """Keys in Plaza's words."""
+    if template in WORTH_TEMPLATES:  # PL-M10c: product lost names its value at cost
+        worth = f", worth {params['value']} at cost" if "value" in params else ""
+        return {**params, "worth": worth}
     if template == "agency_shock" and "shock" in params:
         shock = loader.game_data().policy_shocks.shock(str(params["shock"]))
         if shock is None and "title" in params:  # PL-M13: a generated entry names itself

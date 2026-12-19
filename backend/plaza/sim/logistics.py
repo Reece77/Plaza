@@ -54,6 +54,7 @@ from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.books_state import Unpaid
 from plaza.sim.data_models import GameData
 from plaza.sim.imports_state import Imports
+from plaza.sim.inventory import money_text
 from plaza.sim.logistics_data import BP, LogisticsBalance
 from plaza.sim.logistics_state import (
     NO_CREW,
@@ -828,6 +829,7 @@ def logistics_month(
             )
             m.add(lots_lost=lost)
             lost_cents = 0
+            lost_cost = lost * supply.stock_of(c.product).cost_cents  # PL-M10c: at cost
         else:
             lost_cents = c.cents * share // BP
             landed = c.cents - lost_cents
@@ -839,7 +841,11 @@ def logistics_month(
                 first_cash = True
                 m.logs.append(log_item(turn, "first_cash_home", "route", c.route_id, cents=landed))
             lost = 0
+            lost_cost = 0
         if c.named:
+            loss: dict[str, int | str] = (
+                {"lost": lost, "value": money_text(lost_cost)} if lost_cost else {}
+            )
             results.append(
                 ShipmentResult(
                     id=c.id,
@@ -866,6 +872,7 @@ def logistics_month(
                     shipment=c.id,
                     route=rdef.name,
                     outcome=c.outcome,
+                    **loss,
                 )
             )
     logistics = replace(

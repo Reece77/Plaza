@@ -26,6 +26,7 @@ from plaza.sim.books_views import (
     books_view,
     explain_exposure,
     explain_instalment,
+    explain_inventory,
     explain_laundering,
     explain_pay_owed,
 )
@@ -44,7 +45,7 @@ TEMPLATES: Final[dict[str, str]] = {
     "cash_seized": "Dirty cash was seized.",
     "clean_cash_seized": "Clean cash was seized by court order.",
     "front_seized": "Front {front} was seized by court order.",
-    "product_seized": "Product was seized.",
+    "product_seized": "Product was seized: {lots} lots{worth}.",
     "costs_unpaid": "Dirty cash ran out: {items} {what} cost(s) went unpaid this month.",
     "pay_settled_on_leaving": "Members who left: {paid} paid what they were owed, {written_off}"
     " written off for want of dirty cash.",
@@ -201,7 +202,7 @@ class BooksExplainLineOut(BaseModel):
 
 class BooksExplainOut(BaseModel):
     subject: str
-    kind: Literal["laundering", "exposure", "instalment", "pay_owed"]
+    kind: Literal["laundering", "exposure", "instalment", "pay_owed", "inventory"]
     total: int
     unit: Unit
     how: Literal["add", "subtract"]
@@ -540,5 +541,16 @@ def register(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
         """Pay owed, by member."""
         _, state, _, _ = _read(slug)
         return _explain(explain_pay_owed(state))
+
+    @router.get(
+        "/api/saves/{slug}/books/inventory/explain",
+        response_model=BooksExplainOut,
+        responses=errors,
+        operation_id="explainInventory",
+    )
+    def explain_stock(slug: str) -> BooksExplainOut:
+        """PL-M10c: product inventory at mean cost, by product."""
+        _, state, _, data = _read(slug)
+        return _explain(explain_inventory(state, data))
 
     return router

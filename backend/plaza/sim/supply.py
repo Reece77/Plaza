@@ -52,6 +52,8 @@ from plaza.sim.agency_state import Enforcement
 from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.books_state import Unpaid
 from plaza.sim.data_models import GameData
+from plaza.sim.imports_state import Imports
+from plaza.sim.inventory import add_cost
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.org_views import shown_bp
@@ -497,6 +499,7 @@ def production_month(
     sb = data.balance.supply
     state = tidy_sites(ensure_suppliers(state, rng, data))
     supply = state.sub(Supply)
+    logistics_now, imports_now = state.sub(Logistics), state.sub(Imports)  # PL-M10c
     turn = state.turn
     deliveries = supplier_month(rng, data, supply, turn)
     crews = crew_by_site(state, data, view)
@@ -573,6 +576,9 @@ def production_month(
         if plan > 0 and crew_bp < half <= site.last_crew_bp:
             logs.append(log_item(turn, "site_undermanned", "site", site.id, site=site.id))
         if output > 0:
+            # PL-M10c: the site's month (supply and running) joins the product's mean cost
+            cost = supply_cents + running
+            supply = add_cost(supply, logistics_now, imports_now, site.product, output, cost)
             stock = supply.stock_of(site.product)
             lots = stock.lots + output
             mean = (stock.lots * stock.quality_bp + output * quality) // lots

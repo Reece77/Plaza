@@ -61,13 +61,15 @@ from plaza.sim.imports_state import (
     Payable,
     Producer,
 )
+from plaza.sim.inventory import add_cost
 from plaza.sim.logistics import HELD, RIVAL, UNALIGNED, plaza_status
+from plaza.sim.logistics_state import Logistics
 from plaza.sim.rivals_market import credit_tolls
 from plaza.sim.rivals_state import Rivals
 from plaza.sim.seizure_odds import seizure_rates
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.supply import log_item
-from plaza.sim.supply_state import Stock, Supply
+from plaza.sim.supply_state import Supply
 from plaza.sim.world_data import ImportLane
 
 GEN_TURN: Final = -1  # the month before turn 0: the breakaway's contacts abroad
@@ -284,6 +286,7 @@ def imports_month(
     turn = state.turn
     imp = state.sub(Imports)
     supply = state.sub(Supply)
+    logistics = state.sub(Logistics)  # PL-M10c: cargo owned, for the mean cost
     entries: list[LedgerEntry] = []
     logs: list[LogItem] = []
     totals = ImportsMonth(turn=turn)
@@ -317,11 +320,14 @@ def imports_month(
         lost = left * lost_share_bp(c) // BP
         arrived = left - lost
         plaza = next(p for p in data.plazas.plazas if p.id == c.plaza_id)
+        # PL-M10c: price and toll over the lots that arrived join the product's mean cost
+        cost = arrived * c.price_cents + c.toll_cents
+        supply = add_cost(supply, logistics, imp, c.product, arrived, cost)
         if arrived > 0 and plaza.zone == "producing_region":
             home = supply.stock_of(c.product)
             total = home.lots + arrived
             mean = (home.lots * home.quality_bp + arrived * c.quality_bp) // total
-            supply = supply.put_stock(Stock(c.product, total, mean, home.ever_sold))
+            supply = supply.put_stock(replace(home, lots=total, quality_bp=mean))
         else:
             imp = imp.add_stock(c.plaza_id, c.product, arrived, c.quality_bp)
         owed = arrived * c.price_cents

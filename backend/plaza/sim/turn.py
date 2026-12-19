@@ -35,6 +35,7 @@ from plaza.sim.heat import BAND_HEAT, HeatKpis, heat_informant_drift, heat_month
 from plaza.sim.imports import imports_month
 from plaza.sim.informants import informants_month
 from plaza.sim.interfaces import CashKpis, CoordinationKpi, MembersKpi, PayrollKpi
+from plaza.sim.inventory import inventory_phase
 from plaza.sim.logistics import CashAwayKpi, LogisticsKpis, logistics_month
 from plaza.sim.org_month import people_and_org_month
 from plaza.sim.quality import MarketQualityKpis, harm_levels_phase, market_quality_phase
@@ -270,6 +271,7 @@ EXTRA_PHASES: Final[tuple[tuple[str, str, Phase, tuple[str, ...]], ...]] = (
     ("progress", "imports", imports, ("conflict",)),  # PL-M7c: bills before inputs
     ("costs", "market_quality", market_quality_phase, ("markets_and_sales",)),  # PL-M7d
     ("decisions", "harm_levels", harm_levels_phase, ("answers",)),  # PL-M7d
+    ("report", "inventory", inventory_phase, ("events",)),  # PL-M10c: product at mean cost
 )
 
 

@@ -20,6 +20,7 @@ from plaza.sim.books_state import Books, CourtRecord, SeizureKind
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import BooksRuleError, FrontNotFoundError
 from plaza.sim.fronts import CLEAN_LOSSES, DIRTY_LOSSES, FRONT_DIM, FRONTS, balance_of, entry
+from plaza.sim.inventory import money_text
 from plaza.sim.supply import log_item
 from plaza.sim.supply_state import Supply
 
@@ -91,5 +92,14 @@ def seize(
         return Seizure(state, (), (), 0)
     lots = min(amount, product.lots)
     supply = supply.put_stock(replace(product, lots=product.lots - lots))
-    item = log_item(turn, "product_seized", "product", target, lots=lots)
+    cost = lots * product.cost_cents  # PL-M10c: the value lost at cost
+    item = log_item(
+        turn,
+        "product_seized",
+        "product",
+        target,
+        lots=lots,
+        value=money_text(cost),
+        value_cents=cost,
+    )
     return Seizure(state.with_sub(supply), (), (item,), lots)

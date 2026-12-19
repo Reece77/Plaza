@@ -473,6 +473,7 @@ class StockRow(Base):
     lots: Mapped[int] = mapped_column(BigInteger)
     quality_bp: Mapped[int] = mapped_column(Integer)
     ever_sold: Mapped[bool] = mapped_column(Boolean)
+    cost_cents: Mapped[int] = mapped_column(BigInteger, default=0)  # PL-M10c: mean cost a lot
 
 
 class MarketMonthRow(Base):

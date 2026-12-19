@@ -526,6 +526,20 @@ export const useLoanExplain = (slug: string, loanId: number, enabled: boolean) =
       ),
   });
 
+// PL-M10c: product inventory at mean cost, by product
+export const useInventoryExplain = (slug: string, enabled: boolean) =>
+  useQuery({
+    queryKey: ['books-explain', slug, 'inventory'],
+    enabled,
+    retry: false,
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/api/saves/{slug}/books/inventory/explain', {
+          params: { path: { slug } },
+        }),
+      ),
+  });
+
 export const usePayOwedExplain = (slug: string, enabled: boolean) =>
   useQuery({
     queryKey: ['books-explain', slug, 'pay-owed'],

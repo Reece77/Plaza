@@ -78,12 +78,14 @@ class Supplier:
 @dataclass(frozen=True, slots=True)
 class Stock:
     """A product's inventory in lots, at the lot-weighted mean quality. `ever_sold` marks a
-    product that has sold at least once (the inbox's first-sale item)."""
+    product that has sold at least once (the inbox's first-sale item). `cost_cents` is the
+    mean cost a lot of every lot of it owned, wherever it is (PL-M10c; `plaza.sim.inventory`)."""
 
     product: str
     lots: int = 0
     quality_bp: int = 0
     ever_sold: bool = False
+    cost_cents: int = 0
 
 
 @dataclass(frozen=True, slots=True)
