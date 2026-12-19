@@ -31,6 +31,7 @@ LABEL_KEYS = frozenset(
     | {"checked", "result", "note", "product", "shock", "dossier"}  # PL-M13: dossier, a reference
 )
 TAG = re.compile(r"\[(S|D|A)\]")
+V1_LAST_YEAR = 2016  # v1's research span (dossier v1); PL-M13 extends it to 2025
 
 
 # --- the map -------------------------------------------------------------------------------
@@ -90,13 +91,14 @@ def test_three_products_and_fentanyl_unlocks_in_2013(data: GameData) -> None:
     assert products["fentanyl"].unlock_ym[0] == 2013
 
 
-def test_demand_covers_2006_to_2016(data: GameData) -> None:
+def test_demand_covers_2006_to_2025(data: GameData) -> None:
+    """v1 covered 2006-2016; PL-M13 extends every series to 2025 (dossier v2)."""
     market = data.markets.market("us_southwest")
     assert market is not None
     for key, first in (("cannabis", 2006), ("methamphetamine", 2006), ("fentanyl", 2013)):
         series = market.series(key)
         assert series is not None
-        assert [p.year for p in series.points] == list(range(first, 2017))
+        assert [p.year for p in series.points] == list(range(first, 2026))
 
 
 def test_national_indexes_are_derived_from_rand_spending(data: GameData) -> None:
@@ -109,6 +111,8 @@ def test_national_indexes_are_derived_from_rand_spending(data: GameData) -> None
         base = series.points[0].spend_bn
         assert base is not None
         for point in series.points:
+            if point.year > V1_LAST_YEAR:  # RAND ends in 2016; later points: test_history.py
+                continue
             assert point.spend_bn is not None
             national = point.national if point.national is not None else point.index
             assert national == round(100 * point.spend_bn / base), (key, point.year)
@@ -146,6 +150,8 @@ def test_fentanyl_demand_follows_the_cdc_rate(data: GameData) -> None:
     assert series is not None
     base = shock.figures[2013]
     for point in series.points:
+        if point.year > V1_LAST_YEAR:  # PL-M13's points follow dossier v2: test_history.py
+            continue
         assert point.index == round(100 * shock.figures[point.year] / base)
 
 
