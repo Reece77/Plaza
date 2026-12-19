@@ -9,6 +9,7 @@ PL-M9c (brief `docs/tasks/PL-M9c-balance-groundwork.md`, sub-tasks 7-9). Every c
 - **replaced**: by which row, why, and by whom;
 - **reading**: no band was set (PL-M10 sets it);
 - **guard**: an invariant checked by a test, listed for completeness; the runner does not read it.
+- **reading (PL-M20)**: a 30-year reading PL-M13 recorded for PL-M20, which sets its band (`make calibrate-30`; report `docs/reports/PL-M13-readings.md`).
 
 **Measured** names the player, seeds, horizon and switches (A agency, R rivals, C conflict, E events; "off" lists those turned off, everything else is on). The players are `plaza/balance/`'s: the earlier guards' frozen players and the five strategies. **Now** is PL-M10's reading on its merge candidate, from `docs/reports/PL-M10-calibration.md`, seeds 1-40 (PL-M9c's readings are in `docs/reports/PL-M9c-calibration.md`).
 
@@ -51,6 +52,11 @@ PL-M9c (brief `docs/tasks/PL-M9c-balance-groundwork.md`, sub-tasks 7-9). Every c
 | T-M10-9 | the December choice weights own heat over product level: over the rows at the open line, heat terms carry at least twice the product-level term's utility; and the frozen aggressive player making only methamphetamine or only cannabis gives T-M5b-1 within 4 seeds of each other | PL-M10 (sub-task 3) | frozen aggressive and idle players, and the aggressive one making one product (`CannabisOnly`, `MethOnly`); 11 years; off E | - | heat 17,489,048 against product level 1,636,509 (10.69x; band 2x); T-M5b-1 making only methamphetamine 40, only cannabis 40 (band: within 4) | met (PL-M10; guarded by the nightly calibration job) |
 | T-M10-10 | the start pays its way: on every seed 1-40, the starting position covers its first year's payroll from home-plaza tax and sales, less supply, site running, logistics and plaza upkeep, with tolls received left out | PL-M10 (Reece, 2026-12-13, decision 11) | the idle instrument (`FrozenIdle`, no action); first year; off E | - | 40/40 (band 40/40); least margin $3,224 | met (PL-M10; guarded by the nightly calibration job) |
 | T-G-1 | turn-time budgets: year-30 months under 500 ms, 360-month mean under 250 ms | PL-M3a.1 | `make check-timing`, nightly | met | year 30 mean 118 ms, max 155 ms (`make check-timing` alone, seed 9); the 360-month mean is the nightly's | guard; met at PL-M10 |
+| T-M13-1 | the generated calendar: entries by kind a game, 2026-2035 (mean, range) | PL-M13 (sub-task 9; ADR PL-0019) | the seed's calendar, read from the five strategies' games; seeds 1-40 | - | NOW-T-M13-1 | reading (PL-M20) |
+| T-M13-2 | each strategy's survival, neither convicted nor deposed, at December 2025 and December 2035 | PL-M13 (sub-task 9) | the five strategies; seeds 1-40; 30 years; everything on | - | NOW-T-M13-2 | reading (PL-M20) |
+| T-M13-3 | revenue share by product in 2017-2025 and 2026-2035, and fentanyl over heroin | PL-M13 (sub-task 9) | as T-M13-2 | - | NOW-T-M13-3 | reading (PL-M20) |
+| T-M13-4 | the agency's budget and pressure bands at December 2025 and December 2035 (median) | PL-M13 (sub-task 9) | as T-M13-2; the games still running that December | - | NOW-T-M13-4 | reading (PL-M20) |
+| T-M13-5 | events a year and criticals, 2017-2035, by strategy | PL-M13 (sub-task 9) | as T-M13-2; the years each game played | - | NOW-T-M13-5 | reading (PL-M20) |
 
 ## PL-M10's bands (Reece, 2026-12-12)
 

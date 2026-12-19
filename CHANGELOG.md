@@ -2,6 +2,18 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
+## PL-M13, history to 2025, then seeded to 2035 (2026-12-19)
+
+Brief `docs/tasks/PL-M13-history-to-2035.md` (approved by Reece with every default); ADR PL-0019.
+
+- **Dated history 2017-2025** (`policy_shocks.yaml`): 50 entries from dossier v2 sections 1 and 5, each tagged and verified (45 `confirmed` by re-opening the source this session, 5 `dossier_checked` with the reason). A `designation` era from January 2025 keeps the extradition era's rules.
+- **Demand to 2025** (`markets.yaml`): fentanyl capped at 2,269 from 2022, heroin falling, imported cannabis on the CBP seizure ratio; 2026-2035 hold 2025's values.
+- **The agency** answers 16 of the new entries (`agencies.yaml`).
+- **Generated years 2026-2035** (`world_cycles.yaml`, `plaza/sim/world.py`): six cycle kinds drawn on stream row 36 `policy`, four uniforms a kind a year; each generated entry is badged Generated, and a notice opens January 2026.
+- **The v1 window does not move:** `tests/unit/test_v1_window.py` pins December digests 2006-2016 on seeds 1-3 at `main` 3b58fe9.
+- **Golden snapshots** (`tests/golden/snapshots/seed_1-3.json`) and **the state cache** (`tests/fixtures/state_cache.json`) are re-recorded because the world after 2016 changes: the dated history, demand to 2025 and the generated years move every December from 2017 (state cache turns 239 and 359; turns 0-119 are unchanged).
+- **30-year readings for PL-M20** (`make calibrate-30`; T-M13-1 to T-M13-5; report `docs/reports/PL-M13-readings.md`).
+
 ## [1.0.0] — PL-M10, v1 balance (2026-12-13)
 
 Plaza v1.0.0: the game calibrated on sim-core v1.0.0 with exact draws, against seeds 1-40, events off and on, every reference strategy (brief `docs/tasks/PL-M10-v1-balance.md`; reports `docs/reports/PL-M10-phase-1.md` to `-phase-4.md` and `PL-M10-calibration.md`). Every row of `docs/balance-targets.md` is met, met within noise or retired, with its reason.
