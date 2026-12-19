@@ -11451,6 +11451,14 @@
                 "type": "null"
               }
             ]
+          },
+          "relationships": {
+            "items": {
+              "$ref": "#/components/schemas/RelationshipOut"
+            },
+            "type": "array",
+            "title": "Relationships",
+            "default": []
           }
         },
         "type": "object",
@@ -13565,6 +13573,46 @@
           "is_home"
         ],
         "title": "RegionOut"
+      },
+      "RelationshipOut": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "unit leader",
+              "the leader"
+            ],
+            "title": "Role"
+          },
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "label": {
+            "type": "string",
+            "enum": [
+              "hostile",
+              "strained",
+              "neutral",
+              "good",
+              "close"
+            ],
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "person_id",
+          "name",
+          "label"
+        ],
+        "title": "RelationshipOut",
+        "description": "PL-M10c: a member's relationship with someone they work with, as a label."
       },
       "ReleasePlazaIn": {
         "properties": {

@@ -21,6 +21,7 @@ from simcore.org.models import OrgState
 from simcore.org.phase import cleared, nudged_morale
 from simcore.state import CoreState
 
+from plaza.sim.colleagues import colleagues_step
 from plaza.sim.data_models import GameData
 from plaza.sim.delegation import delegates_month
 from plaza.sim.informants import cut_out_overhead
@@ -79,8 +80,9 @@ def people_and_org_month(
         dirty_cash=dirty_cash,
     )
     delegated = delegates_month(out.state, rng, data)
+    state = colleagues_step(delegated.state, data)  # PL-M10c: after the month's departures
     return MonthOut(
-        apply_nudges(delegated.state),
+        apply_nudges(state),
         out.entries + delegated.entries,
         out.log + delegated.log,
     )

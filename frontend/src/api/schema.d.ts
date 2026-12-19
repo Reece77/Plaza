@@ -3490,6 +3490,11 @@ export interface components {
             /** Heat Trend */
             heat_trend?: ("rising" | "steady" | "falling") | null;
             suspicion?: components["schemas"]["SuspicionOut"] | null;
+            /**
+             * Relationships
+             * @default []
+             */
+            relationships?: components["schemas"]["RelationshipOut"][];
         };
         /** MemberSummaryOut */
         MemberSummaryOut: {
@@ -4264,6 +4269,26 @@ export interface components {
             pay_index_bp: number;
             /** Is Home */
             is_home: boolean;
+        };
+        /**
+         * RelationshipOut
+         * @description PL-M10c: a member's relationship with someone they work with, as a label.
+         */
+        RelationshipOut: {
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "unit leader" | "the leader";
+            /** Person Id */
+            person_id: number;
+            /** Name */
+            name: string;
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "hostile" | "strained" | "neutral" | "good" | "close";
         };
         /** ReleasePlazaIn */
         ReleasePlazaIn: {

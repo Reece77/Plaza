@@ -60,6 +60,8 @@ TRIGGERS: Final = (
     "war_exhaustion",
     "alliance_formed",
     "alliance_betrayed",
+    "colleague_clash",  # PL-M10c: a working pair at strained or below
+    "colleague_bond",  # PL-M10c: a working pair at good or above
     "quiet_month",
 )
 # The four critical events (Reece's decision on question 2); the fourth, a war, from PL-M8b.
@@ -81,6 +83,7 @@ CONTROL: Final = "plaza_control"
 LOYALTY: Final = "plaza_loyalty"
 CONFIDENCE: Final = "confidence"
 RELATION: Final = "relation"
+COLLEAGUES: Final = "colleagues"  # PL-M10c: a pair's relationship, in points (-100..100)
 CASH: Final = "cash"
 MEMBER_LEAVES: Final = "member_leaves"
 ACCEPT_TRUCE: Final = "accept_truce"  # PL-M8b: PL-M7b's answer_truce, accepting
@@ -98,6 +101,7 @@ EFFECTS: Final = (
     EffectKind(LOYALTY, (PLAZA,)),
     EffectKind(CONFIDENCE, ("person", ORGANISATION)),
     EffectKind(RELATION, (RIVAL,)),
+    EffectKind(COLLEAGUES, ("pair",)),  # PL-M10c
     EffectKind(CASH, (ORGANISATION,), money=True),
     EffectKind(
         MEMBER_LEAVES, ("person", "other"), valueless=True, not_minor=True, template_only=True
@@ -122,6 +126,7 @@ PLACEHOLDERS: Final = (
     "amount",
     "months",
     ORGANISATION,
+    "relationship",  # PL-M10c: a pair's label (hostile, strained, neutral, good, close)
 )
 
 _P: Final = frozenset({"person", "unit", "pair"})
@@ -159,6 +164,8 @@ SUPPLIES: Final = {
     "alliance_formed": frozenset({RIVAL}),
     "alliance_betrayed": frozenset({RIVAL}),
     "war_on_held_plaza": frozenset({RIVAL, PLAZA, "item"}),
+    "colleague_clash": frozenset({"person", "other", "pair", "relationship"}),  # PL-M10c
+    "colleague_bond": frozenset({"person", "other", "pair", "relationship"}),
 }
 
 CATALOG: Final = EventCatalog(

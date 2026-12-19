@@ -57,6 +57,7 @@ class PlazaHolder:
     owed: int = 0  # members working their plaza owed pay
     loyalty_lo: int = 0  # the holder's loyalty as revealed (1-20)
     loyalty_hi: int = 0
+    relationship_label: str = ""  # PL-M10c: the holder's pair with the leader, as the step read it
     earnings_cents: int = 0  # the last month's plaza earnings, share and tribute
     share_cents: int = 0
     tribute_cents: int = 0

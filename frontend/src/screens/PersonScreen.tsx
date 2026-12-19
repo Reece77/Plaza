@@ -33,6 +33,7 @@ import {
 } from '../lib/api';
 import { confidenceText } from '../lib/council';
 import { suspicionText } from '../lib/agency';
+import { relationshipColour, relationshipRole, relationshipText } from '../lib/relationships';
 import { trendLabel } from '../lib/heat';
 
 // Person (spec 17; PL-M1a): one member as the organisation knows them. Attributes are
@@ -314,6 +315,28 @@ export function PersonScreen() {
           <AttrTable key={g.key} title={g.label} rows={all.filter((r) => r.group === g.key)} />
         ))}
       </SimpleGrid>
+      {p.relationships && p.relationships.length > 0 && (
+        <Card withBorder padding="sm" data-testid="person-relationships">
+          <Text fw={600} size="sm" mb={4}>
+            Relationships
+          </Text>
+          {p.relationships.map((r) => (
+            <Group gap={6} key={`${r.role}-${r.person_id}`}>
+              <Text size="sm">
+                {relationshipRole(r.role)}:{' '}
+                <Link to={`/game/${slug}/people/${r.person_id}`}>{r.name}</Link>
+              </Text>
+              <Badge
+                variant="light"
+                color={relationshipColour(r.label)}
+                data-testid={`relationship-${r.role === 'the leader' ? 'leader' : 'unit'}`}
+              >
+                {relationshipText(r.label)}
+              </Badge>
+            </Group>
+          ))}
+        </Card>
+      )}
       {!s.is_leader && <MemberActions slug={slug} member={s} />}
       {!s.is_leader && <SuspectPanel slug={slug} member={s} suspicion={p.suspicion ?? null} />}
       <Card withBorder padding="sm">

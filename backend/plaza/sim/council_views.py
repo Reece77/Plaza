@@ -351,7 +351,12 @@ def target_lines(h: PlazaHolder, heat_band: str = "") -> tuple[CouncilExplainLin
         ),
         _line(f"Tribute fairness at {h.rate_bp // 100}%", h.t_fairness),
         _line(f"Losses: {h.lost_12} member(s) lost in 12 months, {h.owed} owed pay", h.t_losses),
-        _line(f"Relationship: loyalty {h.loyalty_lo}-{h.loyalty_hi}", h.t_relationship),
+        _line(
+            f"Relationship with the leader: {h.relationship_label}"  # PL-M10c
+            if h.relationship_label
+            else f"Relationship: loyalty {h.loyalty_lo}-{h.loyalty_hi}",
+            h.t_relationship,
+        ),
         _line("Appointment", h.t_appointed),
         _line(f"Organisation heat ({heat_band})" if heat_band else "Organisation heat", h.t_heat),
         _line("The leader's background", h.t_background),

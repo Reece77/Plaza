@@ -739,6 +739,7 @@ class PlazaHolderRow(Base):
     owed: Mapped[int] = mapped_column(Integer)
     loyalty_lo: Mapped[int] = mapped_column(Integer)
     loyalty_hi: Mapped[int] = mapped_column(Integer)
+    relationship_label: Mapped[str] = mapped_column(String(10), default="")  # PL-M10c
     earnings_cents: Mapped[int] = mapped_column(BigInteger)
     share_cents: Mapped[int] = mapped_column(BigInteger)
     tribute_cents: Mapped[int] = mapped_column(BigInteger)
@@ -1228,3 +1229,15 @@ class UnpaidRow(Base):  # PL-M10c
     target: Mapped[int] = mapped_column(Integer, primary_key=True)
     turn: Mapped[int] = mapped_column(Integer)
     cents: Mapped[int] = mapped_column(BigInteger)
+
+
+class ColleaguePairRow(Base):  # PL-M10c
+    """Two members who work together (sim-core's `ColleaguePair`, a < b). `value` and `start`
+    are true values: only the pair's label is ever shown."""
+
+    __tablename__ = "colleague_pair"
+    a: Mapped[int] = mapped_column(Integer, primary_key=True)
+    b: Mapped[int] = mapped_column(Integer, primary_key=True)
+    value: Mapped[float] = mapped_column(Float)
+    start: Mapped[float] = mapped_column(Float)
+    since_turn: Mapped[int] = mapped_column(Integer)

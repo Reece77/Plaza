@@ -37,6 +37,7 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, replace
 from typing import Final, Protocol
 
+from simcore.events.config import ColleaguesBalance
 from simcore.governance import (
     CONFIDENCE_MAX,
     CONFIDENCE_MIN,
@@ -61,6 +62,7 @@ from simcore.state import CoreState
 
 from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.books_state import Books
+from plaza.sim.colleagues import label_midpoint, label_of
 from plaza.sim.council_data import BP, CouncilBalance
 from plaza.sim.council_state import (
     HOLDER,
@@ -441,8 +443,17 @@ def losses_term(lost: int, owed: int, cb: CouncilBalance) -> float:
 
 
 def relationship_term(lo: int, hi: int, cb: CouncilBalance) -> float:
+    """PL-M6's term, from the holder's revealed loyalty (before PL-M10c; kept for its tests)."""
     mid = (lo + hi) / 2
     return unsigned_zero(cb.confidence.relationship_span * (mid - LOYALTY_MID) / LOYALTY_HALF)
+
+
+def relationship_label_term(label: str, cb: CouncilBalance, cfg: ColleaguesBalance) -> float:
+    """PL-M10c (PL-M8 question 9): the holder's relationship with the leader, read from the
+    pair's label at its band's midpoint, on the same span (`relationship_span` at the top of
+    the range, minus it at the bottom)."""
+    mid = label_midpoint(label, cfg)
+    return unsigned_zero(cb.confidence.relationship_span * mid / cfg.range.hi)
 
 
 def appointed_term(since_turn: int, turn: int, cb: CouncilBalance) -> float:
@@ -535,11 +546,14 @@ def tribute_and_confidence(
                 if plaza == h.plaza_id and pid != h.person_id and books.owed_to(pid) is not None
             ) + (1 if books.owed_to(h.person_id) is not None else 0)
             lo, hi = revealed_mid(state, person, LOYALTY)
+            pair_label = label_of(state, data.balance.events.colleagues, h.person_id, me)
             terms = ConfidenceTerms(
                 earnings=earnings_term(share_12, expected_12, cb.confidence.earnings_span),
                 fairness=fairness_term(council.rate_bp, cb),
                 losses=losses_term(lost_12, owed, cb),
-                relationship=relationship_term(lo, hi, cb),
+                relationship=relationship_label_term(
+                    pair_label, cb, data.balance.events.colleagues
+                ),
                 appointed=appointed_term(h.since_turn, turn, cb),
                 heat=unsigned_zero(heat.points(state, data, h)),
                 background=cb.confidence.fixer_bonus if fixer else 0.0,
@@ -566,6 +580,7 @@ def tribute_and_confidence(
                 owed=owed,
                 loyalty_lo=lo,
                 loyalty_hi=hi,
+                relationship_label=pair_label,
             )
         else:
             new = replace(new, last_turn=turn)

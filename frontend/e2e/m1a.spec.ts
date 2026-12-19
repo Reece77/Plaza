@@ -20,9 +20,14 @@ test('people and person', async ({ page }) => {
   await expect(page.getByTestId('attr-production')).toBeVisible();
   await expect(page.getByTestId('profile-unknown')).toBeVisible();
   await expect(page.locator('body')).not.toContainText(/informant/i);
+  // PL-M10c: the relationship with the leader, as a label only
+  await expect(page.getByTestId('relationship-leader')).toHaveText(
+    /^(Hostile|Strained|Neutral|Good|Close)$/,
+  );
   await page.getByRole('link', { name: '← People' }).click();
   await page.getByRole('link', { name: 'Ana Reyes' }).click();
   await expect(page.getByText('age 41')).toBeVisible();
+  await expect(page.getByTestId('person-relationships')).toHaveCount(0);
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByTestId('date')).toHaveText('Feb 2006');
   await page.getByRole('link', { name: 'People', exact: true }).click();

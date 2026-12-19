@@ -22,4 +22,26 @@ templates:
     choices:
       - { key: A, label: "Keep {person} where they are", do_nothing: true }
       - { key: B, label: "Give {person} more responsibility", effects: [{ type: morale, target: person, share: 0.8 }, { type: heat, target: person, share: 0.3 }] }
-      - { key: C, label: "Have {person} learn from the leader", effects: [{ type: morale, target: pair, share: 0.6 }] }
+      - { key: C, label: "Have {person} learn from the leader", effects: [{ type: morale, target: pair, share: 0.6 }, { type: colleagues, target: pair, share: 0.6 }] }
+  # PL-M10c: colleague relationships (ADR PL-0020 section 6). They name the pair's label only.
+  - id: colleague_clash
+    category: members
+    trigger: colleague_clash
+    severities: [minor]
+    weight: 1.0
+    title: "{person} and {other} are at odds"
+    body: "The crews say {person} and {other} no longer get on: their dealings have turned {relationship}. The work still gets done, but the friction has been noticed."
+    choices:
+      - { key: A, label: "Leave them to settle it", do_nothing: true }
+      - { key: B, label: "Sit {person} and {other} down together", effects: [{ type: colleagues, target: pair, share: 0.6 }, { type: morale, target: pair, share: -0.3 }] }
+      - { key: C, label: "Back {person} and let {other} know it", effects: [{ type: morale, target: person, share: 0.5 }, { type: colleagues, target: pair, share: -0.5 }] }
+  - id: colleague_bond
+    category: members
+    trigger: colleague_bond
+    severities: [minor]
+    weight: 1.0
+    title: "{person} and {other} work well together"
+    body: "{person} and {other} are on {relationship} terms, and the crews around them notice it. Their part of the organisation runs more smoothly for it."
+    choices:
+      - { key: A, label: "Leave things as they are", do_nothing: true }
+      - { key: B, label: "Give the pair more work together", effects: [{ type: colleagues, target: pair, share: 0.5 }, { type: morale, target: pair, share: 0.4 }] }

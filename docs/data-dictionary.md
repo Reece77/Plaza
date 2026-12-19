@@ -1197,3 +1197,20 @@ The month's costs a phase could not pay for want of dirty cash (`Books.unpaid`; 
 | cost_cents | big integer | The product's mean cost a lot over every lot owned (home stock, cargo in transit, market stock, imports at a crossing): a site's supply and running cost over the lots it made, an import's price and toll over the lots that arrived (ADR PL-0020 section 4). 0 in a save made before v18 |
 
 The month's end (phase `inventory`, after the events) sets `D1100_product_inventory` to the lots owned at their mean cost, against the dirty equity account `D3200_inventory_reserve`.
+
+### colleague_pair (PL-M10c)
+
+Two members who work together (sim-core's `ColleaguePair`; ADR PL-0020 section 6), written through the row sync. A save made before v18 has none; its pairs form in the next month played.
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| a, b | integer, integer; key | The two people, a < b |
+| value | float | The relationship (-100 to 100). A true value: only its label is shown |
+| start | float | The value the pair formed at, from the two temperaments; it drifts back toward it |
+| since_turn | integer | The month the pair formed |
+
+### plaza_holder.relationship_label (PL-M10c)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| relationship_label | string | The label of the holder's pair with the leader that the council's last step read (hostile, strained, neutral, good, close); "" before v18, when Explain names the loyalty as before |
