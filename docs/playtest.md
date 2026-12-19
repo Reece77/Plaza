@@ -1,6 +1,6 @@
 # Playtesting Plaza: practice saves
 
-PL-M5c, with two more from PL-M9a. Seven prepared positions, each an ordinary save reached by play: a reference player makes its moves through the same save path the game uses (every action, then Continue), and stops at the scenario's position. Nothing is edited by hand. Playing a practice save changes it; rebuild it to start again.
+PL-M5c, with two more from PL-M9a and one from PL-M17. Eight prepared positions, each an ordinary save reached by play: a reference player makes its moves through the same save path the game uses (every action, then Continue), and stops at the scenario's position. Nothing is edited by hand. Playing a practice save changes it; rebuild it to start again.
 
 | Save | Position | Seed | Reached |
 | --- | --- | --- | --- |
@@ -11,13 +11,14 @@ PL-M5c, with two more from PL-M9a. Seven prepared positions, each an ordinary sa
 | `pt-captured` | The leader in custody before conviction (a case on the leader at trial), with a lieutenant who could succeed. | 4 | August 2013 |
 | `pt-war` | An **open war**: the organisation sent its war crew into a rival's plaza next to its own in January 2010 and fights at **open conflict**. A month has been fought, so the war report shows a front. A truce sit-down may be proposed. | 1 | February 2010 |
 | `pt-import` | A **cocaine lot bought** from an off-map producer and **in transit** to a crossing plaza (Nogales), due this month, with a **second producer's offer** open beside it. | 1 | October 2007 |
+| `pt-auto` | Stage 2 (21 members), three sites, four routes and a retail front; **every seat filled** and someone who may own each area, but **nothing automated** yet. | 1 | August 2007 |
 
 ## Building the saves
 
 From the repository's root folder:
 
 ```bash
-make practice-saves                                                   # all seven, replacing older copies
+make practice-saves                                                   # all eight, replacing older copies
 uv run --project backend python tools/practice_save.py --all --replace            # the same, without make
 uv run --project backend python tools/practice_save.py pt-heat pt-heat --replace   # one
 uv run --project backend python tools/practice_save.py pt-council my-council       # under another name
@@ -48,6 +49,7 @@ From a terminal instead: `make dev`, then open http://localhost:5173 and go to *
 - **`pt-captured`**: Continue until the trial ends. On conviction the council chooses the successor, you play on as them, and the Council screen names them as leader. On an acquittal the leader is released.
 - **`pt-war`**: the war report and its Explain (strength and the month's shift; the rival's side as ranges), the cost against your months of cash, and the Territory and Shipments screens under war. Raise spending, or go all-out and watch the cost and heat; or call a truce sit-down (propose a truce) and read the answer. The rival decides once, at once; a truce freezes the holdings and bars a new war between the two for a year.
 - **`pt-import`**: the Imports panel: the producers' records, the lot on its way (due this month) and the offers open. Buy the second producer's offer or let it lapse, then Continue and read the arrival; pay what is owed on time, or late and watch that producer's price rise.
+- **`pt-auto`**: the Automation screen. Give each area an owner (or press Automate everything), set a limit, Continue and read the digest at the top of the Inbox; answer a proposal; take an area back from its screen's header. Press H for Holiday and read the summary when it stops.
 
 ## When a build fails
 

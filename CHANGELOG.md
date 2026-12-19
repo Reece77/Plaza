@@ -11,6 +11,14 @@ Brief `docs/tasks/PL-M17-delegation.md`; ADR PL-0017. Built on sim-core v1.0.0's
 - **Schema v18** (`0018_automation`): `automation`, `holiday`, `holiday_summary`, and `turn_log.in_digest`.
 - **Golden snapshots** (`tests/golden/snapshots/seed_1-3.json`) and **the state cache** (`tests/fixtures/state_cache.json`) are re-recorded once, for the new `automation` sub-state alone. It is empty when nothing is automated, so each record gains its constant digest and the total digest moves; every other sub-state's digest is unchanged. Evidence (brief sub-task 3): seeds 1-3, the cautious and aggressive strategies, 120 months with nothing automated, on the branch and on `main` (`3b58fe9`). All 24 other sub-states' digests, the ledger balances, the turn log and the actions are identical.
 - **Tests:** `test_state.py` lists the new sub-state, `test_turn_order.py` the new phase, and `test_streams.py` the new row 42.
+- **What the player sees:**
+  - the **monthly digest** (text kind `monthly_digest`, with an offline template), one card at the top of the Inbox in any month an area is automated; it never blocks Continue;
+  - **Holiday** (the button beside Continue, or the h key): Continue until a date or the first of nine interruptions, then "While you were away"; refused while a critical event waits;
+  - the **Automation screen**: each area's owner, limit, guardrails, KPIs against last month, the owner's record by year, "Can't automate yet" with its fix, "Automate everything", and the proposals waiting with Approve and Decline; "Run by X · Take back" on the Sites, Supply chain, Shipments, Books, Organisation and Recruitment screens;
+  - the API (`/automation`, `/digest`, `/holiday`) and the CLI (`plaza automation`, `plaza automate`, `plaza holiday`).
+- **Balance:** a `delegator` player (`plaza/balance/delegation.py`) and four calibration runs (`delegator`, `/weak`, `/strong`, `/one`) read targets T-M17-1 to T-M17-5; T-M17-1 and T-M17-3 are known misses owned by the next balance milestone (brief, Decisions made). With automation off, every v1 target's reading and verdict is unchanged (`docs/balance-targets.md`, "Moved at PL-M17").
+- **Practice save** `pt-auto` (seed 1, August 2007): stage 2, every seat filled, nothing automated. `docs/playtest.md` lists eight positions.
+- **Timing:** `test_year_30_turns_stay_under_500_ms_with_everything_automated` beside the existing year-30 budget.
 
 ## [1.0.0] — PL-M10, v1 balance (2026-12-13)
 

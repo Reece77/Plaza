@@ -283,7 +283,7 @@ def laundering(look: Look) -> list[Move]:
         wrong = False
         amount = plausible_cents(ftype, ftype.revenue_cents) * share // BP
         if amount != front.planned_cents:
-            text = f"Front {front.id} launders {amount // 100:,} a month"
+            text = f"Front {front.id} launders ${amount // 100:,} a month"
             out.append(Move(SetLaundering(front.id, amount), text))
     dirty, clean = cash(look.balances, PLAYER_ORG_ID)
     costs = max(1, books.last_month_costs_cents)
@@ -292,7 +292,7 @@ def laundering(look: Look) -> list[Move]:
     if look.right:
         for loan in sorted(open_loans, key=lambda ln: ln.id):
             if dirty >= loan.outstanding_cents + spare:
-                text = f"Loan {loan.id} repaid ({loan.outstanding_cents // 100:,})"
+                text = f"Loan {loan.id} repaid (${loan.outstanding_cents // 100:,})"
                 out.append(Move(Repay(loan.id, loan.outstanding_cents), text))
                 dirty -= loan.outstanding_cents
     if not open_loans and dirty < costs:
@@ -308,7 +308,7 @@ def _borrow(look: Look, short: int) -> list[Move]:
     need = -(-short // step) * step  # whole thousands of dollars, rounded up
     for f in sorted(books.financiers, key=lambda x: (x.rate_bp, x.id)):
         if f.limit_cents >= need:
-            text = f"Borrow {need // 100:,} from {f.name}: cash is short of a month's costs"
+            text = f"Borrow ${need // 100:,} from {f.name}: cash is short of a month's costs"
             return [Move(Borrow(f.id, need), text)]
     return []
 

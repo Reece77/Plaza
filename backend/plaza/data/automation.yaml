@@ -20,7 +20,7 @@ areas:
     lead_roles: [producer, cell_leader]
     energy: 30
     weights: { production: 0.5, management: 0.3, judgement: 0.2 }
-    kpis: [output_lots, capacity_used_bp, supply_cents]
+    kpis: [output_lots, lots_sold, supply_cents]
     event_categories: [operations]
     guardrails: []
     ordinary: [set_site_plan, buy_import]

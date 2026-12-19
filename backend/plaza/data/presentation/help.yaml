@@ -218,6 +218,18 @@ screens:
       heat and press bands, and rivals' size and strength, each with its table.
     decide: Choose the range and the tab; every chart has a table view.
     terms: [stage, heat_band, size_band, strength_range, dirty_book, clean_book]
+  - key: automation
+    title: Automation
+    path: /game/:slug/automation
+    shows: >-
+      The five areas (production, logistics, laundering, security and recruitment), each with
+      its owner and their fit band, the limit a decision, the priority, the guardrails, last
+      month's work and the owner's record by year; and the proposals waiting for you.
+    decide: >-
+      Give an area to an owner or take it back, set each limit and guardrail, and approve,
+      modify or decline each proposal. The Holiday button (or the h key) plays on until a
+      month you choose.
+    terms: [area_owner, proposal, monthly_digest, holiday, seat]
   - key: downfall
     title: What brought us down
     path: /game/:slug/downfall

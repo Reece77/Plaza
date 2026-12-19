@@ -30,7 +30,7 @@ texts:
     title: "Your month: {month}"
     lines:
       - "Your month, {month}: {areas} ran without you."
-      - "Between them, your people made {decisions} decisions and answered {events} routine events."
+      - "Between them, your people made {decisions} decision(s) and answered {events} routine event(s)."
       - "Waiting for your approval: {proposals}."
       - "No time this month for: {no_time}."
   - kind: year_end_report

@@ -76,6 +76,72 @@ def test_year_30_turns_stay_under_500_ms(
     assert max(fastest) < YEAR_30_BUDGET_S
 
 
+@pytest.mark.timing
+def test_year_30_turns_stay_under_500_ms_with_everything_automated(
+    save_dir: Path, data: GameData, player_save_settings: None
+) -> None:
+    """PL-M17: the same load, every seat filled and every area automated at the end of year
+    29 (brief sub-task 15), then year 30 timed as above."""
+    from plaza.sim.automation.actions import AutomateAll
+    from plaza.sim.automation.state import Automation
+    from tests.practice import AUTO_SEATS
+
+    source = written_save(save_dir, data, "auto29", YEAR_30, seed=SEED)
+    runs: list[list[float]] = []
+    automated: list[str] = []
+    for run in range(RUNS):
+        _copy(source, f"auto{run}")  # the untouched year-29 save; automated on the copy
+        copy = saves.open_save(save_dir, f"auto{run}")
+        _fill_seats(copy, data, AUTO_SEATS)
+        saves.run_action(copy, data, AutomateAll())
+        state, _ = saves.read_state(copy)
+        automated = [a.key for a in state.sub(Automation).areas if a.automated]
+        assert len(automated) >= 4, automated
+        times = []
+        for _ in range(12):
+            save_month(copy, data)
+            start = time.perf_counter()
+            saves.run_turn(copy, data)
+            write_month(copy, data, TemplateAdapter(), TEMPLATES)
+            times.append(time.perf_counter() - start)
+        runs.append(times)
+    fastest = [min(month) for month in zip(*runs, strict=True)]
+    print(
+        f"\nyear 30, {len(automated)} areas automated (fastest of {RUNS} a month): "
+        + ", ".join(f"{t * 1000:.0f}" for t in fastest)
+        + f" ms; mean {statistics.mean(fastest) * 1000:.0f} ms, max {max(fastest) * 1000:.0f} ms"
+    )
+    assert max(fastest) < YEAR_30_BUDGET_S
+
+
+def _fill_seats(path: Path, data: GameData, seats: tuple[str, ...]) -> None:
+    """Each empty seat filled with the first member the game accepts for it."""
+    from simcore.kernel.errors import SimError
+
+    from plaza.sim.automation import owners as own
+    from plaza.sim.members import Members
+    from plaza.sim.org_actions import AppointSeat
+    from plaza.sim.state import PLAYER_ORG_ID
+    from plaza.sim.structure import root_leader
+
+    state, _ = saves.read_state(path)
+    staff = state.sub(Members).active_ids(PLAYER_ORG_ID)
+    held = {own.seat_of(state, pid) for pid in staff}
+    seated = {pid for pid in staff if own.seat_of(state, pid) is not None}
+    for seat in seats:
+        if seat in held:
+            continue
+        for pid in staff:
+            if pid in seated or pid == root_leader(state):
+                continue
+            try:
+                saves.run_action(path, data, AppointSeat(seat, pid))
+            except SimError:
+                continue
+            seated.add(pid)
+            break
+
+
 @pytest.mark.nightly
 @pytest.mark.timing
 def test_the_campaign_averages_under_250_ms(

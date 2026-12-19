@@ -442,6 +442,34 @@ terms:
       over the following months.
     screens: [recruitment]
     related: [channel, member]
+  - key: area_owner
+    term: Area owner
+    definition: >-
+      A member you give one of the five areas to. Each month they decide within the area's
+      limit and guardrails; a weak owner shows in the area's results, not in a label.
+    screens: [automation]
+    related: [proposal, monthly_digest, seat]
+  - key: proposal
+    term: Proposal
+    definition: >-
+      A move an area owner asks you to approve: every one-off, and any decision over the
+      owner's limit. It lapses after a few months unanswered.
+    screens: [automation, inbox]
+    related: [area_owner]
+  - key: monthly_digest
+    term: Monthly digest
+    definition: >-
+      The note at the top of the Inbox each month an area is automated: what each owner did,
+      what they committed and what is worth your attention.
+    screens: [inbox, automation]
+    related: [area_owner, proposal]
+  - key: holiday
+    term: Holiday
+    definition: >-
+      Continue month after month until a month you choose or the first thing that needs you
+      (an event, a proposal, a case or the December council), then a summary of the time away.
+    screens: [automation]
+    related: [area_owner, december_council]
   - key: seat
     term: Seat
     definition: >-

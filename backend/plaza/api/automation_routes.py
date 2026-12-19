@@ -46,8 +46,8 @@ TEMPLATES: Final[dict[str, str]] = {
 
 KPI_LABELS: Final[dict[str, str]] = {
     "output_lots": "Lots made",
-    "capacity_used_bp": "Capacity used",
     "supply_cents": "Supply bill",
+    "lots_sold": "Lots sold",
     "lots_shipped": "Lots shipped",
     "lots_lost": "Lots lost",
     "cash_away_cents": "Cash away",
@@ -190,7 +190,7 @@ class KpiOut(BaseModel):
 
 
 class RecordOut(BaseModel):
-    year: int
+    year: int  # the calendar year
     months: int
     decisions: int
     events_answered: int
@@ -449,7 +449,7 @@ def automation_view(
                 kpis=kpis(area, snaps, last),
                 record=[
                     RecordOut(
-                        year=r.year,
+                        year=turn_to_ym(r.year, state.meta.start_ym)[0],
                         months=r.months,
                         decisions=r.decisions,
                         events_answered=r.events_answered,

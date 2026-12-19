@@ -1203,7 +1203,7 @@ Not game state: the Holiday in progress ("Continue until a date or an interrupti
 | stop_for_council | boolean | The December council stops it |
 | stop_requested | boolean | The player pressed Stop |
 | cash_warned | boolean | The low-cash stop has fired once |
-| start_json | text | The figures at the start, for the summary: dirty and clean cash, revenue, members, heat band |
+| start_json | text | The figures at the start, for the summary: dirty and clean cash, revenue, members, heat band, and the ids of the members present (so the summary's hires count only those who joined while away) |
 | reason | string(20) | Why it stopped (`game_over`, `event`, `proposal`, `cash`, `case`, `war`, `council`, `end`, `stopped`), or empty while running |
 
 ### holiday_summary (PL-M17)
