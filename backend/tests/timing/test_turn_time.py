@@ -1,5 +1,5 @@
 """Turn time (PL-M3a.1; Partner Track's T12 pattern): decision 18's load (tests/load.py) on
-seed 9 (seed 1 before PL-M10), through the save, at the player's fsync setting and without the
+seed 7 (seed 9 at PL-M10, seed 1 before), through the save, at the player's fsync setting and without the
 suite's state check.
 
 - `make check-timing` (alone, after the parallel suite): the campaign is played in the pure
@@ -33,7 +33,11 @@ YEAR_30 = 348  # tunable-exempt: January 2035, the campaign's 30th year
 # PL-M10: seed 9, which plays all 360 months under the load at PL-M10's close. Seed 1's campaign
 # ended on turn 202 after phase 1's agency (the leader convicted with no successor), so phase 2
 # moved it to seed 2, which ends on turn 107 after phase 3; of seeds 1-5 and 8-10 only 9 plays on.
-SEED = 9  # tunable-exempt
+# PL-M13: the history to 2025 ends seed 9's load on turn 295 (the leader captured, no
+# successor); with none of the agency's 2017-2025 answers and no generated years it still ends
+# on turn 307, so it is the demand history, not a response's size. Of seeds 6, 7 and 11-16 only
+# 7 and 12 play all 360 months; the gate moves to the lowest (brief note; Decisions made).
+SEED = 7  # tunable-exempt
 TEMPLATES = Meter(LLMSettings(adapter="templates"))  # PL-M8: the default adapter, no meter file
 
 
