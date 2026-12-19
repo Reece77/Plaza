@@ -1,6 +1,6 @@
 # PL-M10c: v1 rule fixes (brief)
 
-Dec 19, 2026 · drafted by the PL-M10c session from Reece's instructions of 2026-12-19; **awaiting Reece's approval: no code until it is given**
+Dec 19, 2026 · drafted by the PL-M10c session from Reece's instructions of 2026-12-19; **approved by Reece on 2026-12-19: all eleven defaults accepted**
 
 **Goal:** the rule follow-ups that PL-M10 handed on (its decision 15, from question 8) are fixed in the v1 game, each with a test. There are five: (1) the player's claim on a plaza a rival already claims waits for the war, so PL-M7a's invariant (no two organisations claim one plaza) holds again; (2) the dirty book's other costs are limited by dirty cash, as payroll is, and pay owed to a member who leaves is settled when they go; (3) product inventory is valued in the books; (4) a leader in custody does their own work at custody's share; (5) colleague relationships are adopted. None of these is a retune. Every row in `docs/balance-targets.md` stays met or within noise on seeds 1-40, events off and on. The milestone merges as `pl-m10c-done` and is tagged Plaza **v1.0.1**.
 
@@ -130,7 +130,7 @@ Start a game, send a crew to a plaza a rival claims, and watch the war: the Terr
 
 ## Decisions made
 
-(Filled by the session.)
+1. **Approval (Reece, 2026-12-19).** The brief was approved as drafted, with all eleven defaults.
 
 ## Follow-ups
 
