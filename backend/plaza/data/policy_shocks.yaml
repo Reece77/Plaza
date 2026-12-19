@@ -3,7 +3,16 @@
 # source carries them; its game effect is the dossier's [D] or [A]. Each entry was checked
 # against its source on 2026-12-01 (PL-M0b): `verification` records the result, and where the
 # source does not carry the entry its date drops to [A]. Real governments appear only as the
-# source of dated policy; no person is named (PL-0008 section 3). No system reads these yet.
+# source of dated policy; no person is named (PL-0008 section 3). The agency answers some
+# (agencies.yaml); every entry is news in the month's report (PL-M13).
+#
+# PL-M13 (ADR PL-0019) adds dossier v2's entries for 2017-2025, each with its dossier section
+# (`dossier`) and, where the dossier gives one, its date in force (`in_force_ym`). Each was
+# re-opened at its source on 2026-12-19; `dossier_checked` marks a source this session could
+# not re-open (an address left out because it carries an official's name, a refusal, a binary
+# file), whose check is the dossier's own. Where only the day is assumed, the month stays [S].
+# Organisations are counts; encrypted platforms and operations carry generic labels (dossier v2
+# section 9).
 # Ids, titles, sources and verification notes are labels and carry no tag.
 shocks:
   - id: mx_precursor_import_limits_2005
@@ -219,6 +228,619 @@ shocks:
       result: confirmed
       note: The timeline names the four states for 2016; the Texas Tribune places the votes in the November general election.
 
+  # --- PL-M13: dossier v2 section 5 and the series of sections 1.2, 1.3 and 5.3, 2017-2025 ---
+  - id: us_overdose_deaths_2017_2024
+    ym: [2017, 1]  # [S] the series starts in 2017
+    precision: year  # [S]
+    kind: health  # [A]
+    title: "US overdose deaths involving synthetic opioids keep rising to a 2022 peak, then fall sharply in 2024"
+    effect: "The ceiling for fentanyl demand; markets.yaml's fentanyl index follows it, capped from 2023."  # [D] dossier 1.2 and 1.6
+    source: cdc_db549
+    dossier: "1.2"
+    verification:
+      checked: "2026-12-19"
+      result: dossier_checked
+      note: "Not re-opened in PL-M13: cdc.gov refused this session (HTTP 403), as it refused the dossier's. Dossier v2 section 1.2 records the entry as checked against it; that check stands."
+    figures: { 2017: 90, 2018: 99, 2019: 114, 2020: 178, 2021: 218, 2022: 227, 2023: 222, 2024: 143 }  # [S] deaths involving synthetic opioids other than methadone per million, age-adjusted, as v1's 2013-2016 entry
+  - id: us_fentanyl_displaces_heroin_2017_2024
+    ym: [2017, 1]  # [S] the series starts in 2017
+    precision: year  # [S]
+    kind: market  # [A]
+    title: "Fentanyl displaces heroin: synthetic opioids' share of deaths involving heroin or synthetic opioids rises from 65% in 2017 to 95% in 2023"
+    effect: "Heroin demand erodes; markets.yaml's heroin index follows the erosion."  # [D] dossier 1.3 and 1.6
+    source: dea_ndta_2024
+    dossier: "1.3"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"fentanyl\", \"heroin\", matching the dossier's entry. The share is D from the CDC rates; the page carries the DEA's statement of the shift."
+    figures: { 2017: 65, 2018: 68, 2019: 72, 2020: 81, 2021: 89, 2022: 93, 2023: 95, 2024: 95 }  # [D] synthetic opioids' share, percent, derived from the CDC rates
+  - id: mx_homicides_2017_2025
+    ym: [2017, 1]  # [S] the series starts in 2017
+    precision: year  # [S]
+    kind: violence  # [A]
+    title: "Mexico's registered homicides stay above 32,000 a year from 2017 to 2024"
+    effect: A violence index for after 2016; no system reads it in PL-M13.  # [D] dossier 5.3
+    source: inegi_2025
+    dossier: "5.3"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"homicid\", matching the dossier's entry."
+    figures: { 2017: 32079, 2018: 36685, 2019: 36661, 2020: 36773, 2021: 35700, 2022: 33287, 2023: 32252, 2024: 33550, 2025: 27989 }  # [S] registered homicides a year; 2025 preliminary
+  - id: un_fentanyl_precursors_2017
+    ym: [2017, 3]  # [S] 16 March 2017
+    precision: day  # [S]
+    kind: policy  # [A]
+    title: The UN Commission on Narcotic Drugs places two fentanyl precursors in Table I of the 1988 Convention; in force on 18 October 2017
+    effect: The first international control on fentanyl precursors; precursor scheduling risk for fentanyl rises.  # [A] dossier 5.1
+    source: unis_2017
+    dossier: "5.1"
+    in_force_ym: [2017, 10]  # [S]
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"Table I\", \"fentanyl\", matching the dossier's entry."
+  - id: uy_cannabis_sales_2017
+    ym: [2017, 7]  # [S] 19 July 2017
+    precision: day  # [S]
+    kind: market  # [A]
+    title: "Uruguay begins selling cannabis in pharmacies, the first national legal market"
+    effect: "News only: no import demand moves in the game's market."  # [A] dossier 5.2
+    source: eluniversal_2017
+    dossier: "5.2"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"Uruguay\", \"pharmac\", matching the dossier's entry."
+  - id: us_opioid_emergency_2017
+    ym: [2017, 10]  # [S] 26 October 2017
+    precision: day  # [S]
+    kind: health  # [A]
+    title: "The US declares a nationwide public health emergency over opioids, renewed in 90-day cycles"
+    effect: "The agency's priority on opioids rises."  # [A] dossier 5.3
+    source: fr_2017_23787
+    dossier: "5.3"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"opioid\", \"public health emergency\", matching the dossier's entry."
+  - id: us_cannabis_sales_california_2018
+    ym: [2018, 1]  # [S] 1 January 2018
+    precision: day  # [S]
+    kind: market  # [A]
+    title: Retail cannabis sales begin in California
+    effect: "Imported cannabis demand falls; markets.yaml's index carries it."  # [D] dossier 5.2 and 4.1
+    source: abc7_2018
+    dossier: "5.2"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"recreational\", matching the dossier's entry."
+  - id: us_fentanyl_class_scheduling_2018
+    ym: [2018, 2]  # [S] 6 February 2018
+    precision: day  # [S]
+    kind: policy  # [A]
+    title: "The US places fentanyl-related substances in Schedule I as a class, temporarily"
+    effect: "Analogue substitution is closed off in the US; the agency's fentanyl priority rises."  # [A] dossier 5.1
+    source: fr_2018_02319
+    dossier: "5.1"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"fentanyl-related substances\", \"schedule I\", matching the dossier's entry."
+  - id: ca_cannabis_act_2018
+    ym: [2018, 10]  # [S] 17 October 2018
+    precision: day  # [S]
+    kind: market  # [A]
+    title: "Canada's Cannabis Act comes into force, with legal retail sales from the same day"
+    effect: "Imported cannabis demand falls; markets.yaml's index carries it."  # [D] dossier 5.2 and 4.1
+    source: healthcanada_2018
+    dossier: "5.2"
+    verification:
+      checked: "2026-12-19"
+      result: dossier_checked
+      note: "Not re-opened in PL-M13: canada.ca did not answer this session. Dossier v2 section 5.2 records the entry as checked against it; that check stands."
+  - id: mx_court_ruling_2018
+    ym: [2018, 10]  # [S] 31 October 2018
+    precision: day  # [S]
+    kind: policy  # [A]
+    title: "Mexico's Supreme Court rules the ban on personal cannabis use unconstitutional, a binding precedent; no retail market follows"
+    effect: "News only: no import demand moves in the game's market."  # [A] dossier 5.2
+    source: fortune_2018
+    dossier: "5.2"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"Supreme Court\", \"unconstitutional\", matching the dossier's entry."
+  - id: us_cannabis_vote_michigan_2018
+    ym: [2018, 11]  # [S] November 2018; the day (6 November 2018, from "Tuesday") is [A]
+    precision: day  # [A]
+    kind: policy  # [A]
+    title: Michigan votes to legalise recreational cannabis; sales begin on 1 December 2019
+    effect: "Imported cannabis demand falls; markets.yaml's index carries it."  # [D] dossier 5.2 and 4.1
+    source: cbs_michigan_2018
+    dossier: "5.2"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"Michigan\", \"recreational\", matching the dossier's entry."
+  - id: un_ats_precursors_2019
+    ym: [2019, 3]  # [S] 19 March 2019
+    precision: day  # [S]
+    kind: policy  # [A]
+    title: The UN Commission places three amphetamine-type-stimulant precursors in Table I; in force in November 2019
+    effect: "Precursor scheduling risk for methamphetamine rises; the agency's methamphetamine priority rises."  # [A] dossier 5.1
+    source: fr_2021_09697
+    dossier: "5.1"
+    in_force_ym: [2019, 11]  # [A]
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"Table I\", \"three chemicals\", matching the dossier's entry. The day in force is not stated; November 2019 is A (dossier 8)."
+  - id: mx_national_guard_2019
+    ym: [2019, 3]  # [S] 26 March 2019
+    precision: day  # [S]
+    kind: enforcement  # [A]
+    title: Mexico creates the National Guard by constitutional reform; it begins operations on 30 June 2019
+    effect: Patrol presence in the corridor rises.  # [A] dossier 5.3
+    source: diputados_crono
+    dossier: "5.3"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"Guardia Nacional\", matching the dossier's entry."
+  - id: cn_fentanyl_class_control_2019
+    ym: [2019, 4]  # [S] 1 April 2019
+    precision: day  # [S]
+    kind: policy  # [A]
+    title: "China announces class-wide control of fentanyl-related substances, in effect on 1 May 2019"
+    effect: The substitution race moves from finished analogues to precursors.  # [A] dossier 5.1
+    source: chinadaily_2019
+    dossier: "5.1"
+    in_force_ym: [2019, 5]  # [S]
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"fentanyl\", \"May 1\", matching the dossier's entry."
+  - id: us_cannabis_law_illinois_2019
+    ym: [2019, 6]  # [S] June 2019; the day (25 June 2019, from "Tuesday") is [A]
+    precision: day  # [A]
+    kind: policy  # [A]
+    title: Illinois legalises recreational cannabis by law; sales begin on 1 January 2020
+    effect: "Imported cannabis demand falls; markets.yaml's index carries it."  # [D] dossier 5.2 and 4.1
+    source: nprillinois_2019
+    dossier: "5.2"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"Illinois\", \"recreational\", matching the dossier's entry."
+  - id: us_class_order_extensions_2020
+    ym: [2020, 2]  # [S] 6 February 2020
+    precision: month  # [S]
+    kind: policy  # [A]
+    title: "The US Congress extends the class-wide scheduling of fentanyl-related substances, the first of ten extensions to March 2025"
+    effect: "No effect: the control persists."  # [A] dossier 5.1
+    source: plaw_116_114
+    dossier: "5.1"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"fentanyl-related substances\", matching the dossier's entry."
+  - id: un_meth_precursor_2020
+    ym: [2020, 3]  # [S] 4 March 2020
+    precision: day  # [S]
+    kind: policy  # [A]
+    title: The UN Commission places a methamphetamine precursor in Table I; in force on 3 November 2020
+    effect: Precursor scheduling risk for methamphetamine rises.  # [A] dossier 5.1
+    source: fr_2021_24952
+    dossier: "5.1"
+    in_force_ym: [2020, 11]  # [S]
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"Table I\", \"methamphetamine\", matching the dossier's entry."
+  - id: eu_encrypted_network_2020
+    ym: [2020, 7]  # [S] 2 July 2020
+    precision: day  # [S]
+    kind: enforcement  # [A]
+    title: European police announce they have dismantled an encrypted-phone network used by criminal groups; thousands of arrests follow
+    effect: "The first communications shock: case evidence rises across organisations."  # [A] dossier 5.3 and 7
+    source: europol_2020
+    dossier: "5.3"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"encrypted\", matching the dossier's entry. The platform's name stays in the dossier; the game uses a generic label (dossier 9)."
+  - id: us_cannabis_votes_2020
+    ym: [2020, 11]  # [S] 3 November 2020
+    precision: day  # [S]
+    kind: policy  # [A]
+    title: "Arizona, Montana, New Jersey and South Dakota vote to legalise recreational cannabis; South Dakota's measure is struck down a year later"
+    effect: "Imported cannabis demand falls; markets.yaml's index carries it."  # [D] dossier 5.2 and 4.1
+    source: cnn_2020
+    dossier: "5.2"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"Montana\", \"New Jersey\", matching the dossier's entry."
+  - id: us_cannabis_laws_2021
+    ym: [2021, 3]  # [S] 31 March 2021
+    precision: day  # [S]
+    kind: policy  # [A]
+    title: "New York legalises recreational cannabis by law, followed in 2021 by Virginia, New Mexico and Connecticut"
+    effect: "Imported cannabis demand falls; markets.yaml's index carries it."  # [D] dossier 5.2 and 4.1
+    source: pbs_ny_2021
+    dossier: "5.2"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"New York\", matching the dossier's entry."
+  - id: eu_encrypted_service_2021
+    ym: [2021, 3]  # [S] 9-10 March 2021
+    precision: day  # [S]
+    kind: enforcement  # [A]
+    title: European police block a second encrypted service after monitoring its users
+    effect: The second communications shock.  # [A] dossier 5.3
+    source: europol_2021a
+    dossier: "5.3"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"encrypted\", matching the dossier's entry. Generic label (dossier 9)."
+  - id: mx_court_ruling_2021
+    ym: [2021, 6]  # [S] 28 June 2021
+    precision: day  # [S]
+    kind: policy  # [A]
+    title: "Mexico's Supreme Court strikes down the core of the prohibition on personal cannabis use; still no retail market"
+    effect: "News only: no import demand moves in the game's market."  # [A] dossier 5.2
+    source: expansion_2021
+    dossier: "5.2"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"marihuana\", matching the dossier's entry."
+  - id: covert_device_company_2021
+    ym: [2021, 6]  # [S] 8 June 2021
+    precision: day  # [S]
+    kind: enforcement  # [A]
+    title: Police reveal that an encrypted-device company used by criminals was secretly run by law enforcement; more than 800 arrests in 16 countries
+    effect: Trust in secure communications falls; compartmentalisation gains value.  # [A] dossier 5.3
+    source: europol_2021b
+    dossier: "5.3"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"800\", \"16 countries\", matching the dossier's entry. Generic label (dossier 9)."
+  - id: us_sanctions_order_2021
+    ym: [2021, 12]  # [S] 15 December 2021
+    precision: day  # [S]
+    kind: enforcement  # [A]
+    title: "A US executive order authorises sanctions on foreign persons in the illicit drug trade and declares a national emergency, continued every December"
+    effect: "The sanctions era: scrutiny of clean money rises."  # [A] dossier 5.3
+    source: fr_eo_14059
+    dossier: "5.3"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"illicit drug trade\", matching the dossier's entry."
+  - id: un_fentanyl_precursors_2022
+    ym: [2022, 3]  # [S] 16 March 2022
+    precision: day  # [S]
+    kind: policy  # [A]
+    title: The UN Commission places three more fentanyl precursors in Table I; in force on 23 November 2022
+    effect: Precursor scheduling risk for fentanyl rises again.  # [A] dossier 5.1
+    source: fr_2022_24155
+    dossier: "5.1"
+    in_force_ym: [2022, 11]  # [S]
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"Table I\", \"4-AP\", matching the dossier's entry."
+  - id: sv_state_of_exception_2022
+    ym: [2022, 3]  # [S] 27 March 2022
+    precision: day  # [S]
+    kind: enforcement  # [A]
+    title: "El Salvador declares a state of exception against gangs, renewed repeatedly since"
+    effect: "A regional crackdown, off the game's map: news only."  # [A] dossier 5.3
+    source: hrw_2022
+    dossier: "5.3"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"excepci\", matching the dossier's entry."
+  - id: us_cannabis_votes_2022
+    ym: [2022, 11]  # [S] November 2022; the day (8 November 2022 (Missouri's day A)) is [A]
+    precision: day  # [A]
+    kind: policy  # [A]
+    title: Maryland and Missouri vote to legalise recreational cannabis
+    effect: "Imported cannabis demand falls; markets.yaml's index carries it."  # [D] dossier 5.2 and 4.1
+    source: denver7_2022
+    dossier: "5.2"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"Maryland\", \"Missouri\", matching the dossier's entry."
+  - id: mx_armed_forces_period_2022
+    ym: [2022, 11]  # [S] 18 November 2022
+    precision: day  # [S]
+    kind: enforcement  # [A]
+    title: Mexico extends from five to nine years the period in which the armed forces may do public-security work
+    effect: Military presence in the corridor persists; state pressure rises.  # [A] dossier 5.3
+    source: diputados_crono
+    dossier: "5.3"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"18/11/2022\", \"seguridad p\", matching the dossier's entry."
+  - id: us_cannabis_sales_east_2022
+    ym: [2022, 12]  # [S] 29 December 2022
+    precision: day  # [S]
+    kind: market  # [A]
+    title: "Licensed cannabis sales begin in New York, followed in early 2023 by Connecticut and Missouri"
+    effect: "Imported cannabis demand falls; markets.yaml's index carries it."  # [D] dossier 5.2 and 4.1
+    source: ny_governor_2022
+    dossier: "5.2"
+    verification:
+      checked: "2026-12-19"
+      result: dossier_checked
+      note: "Not re-opened in PL-M13: its address is left out because it carries an official's name. Dossier v2 section 5.2 records the entry as checked against it; that check stands."
+  - id: mx_precursor_law_2023
+    ym: [2023, 5]  # [S] 3 May 2023
+    precision: day  # [S]
+    kind: policy  # [A]
+    title: "Mexico publishes a reform of its federal precursor-control law, in force the next day"
+    effect: Precursor supply through Mexico tightens.  # [A] dossier 5.1
+    source: dof_2023
+    dossier: "5.1"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"precursores\", matching the dossier's entry."
+  - id: us_cn_cooperation_2023
+    ym: [2023, 11]  # [S] 15 November 2023
+    precision: day  # [S]
+    kind: policy  # [A]
+    title: The US and China agree to resume counternarcotics cooperation focused on precursors; a joint working group first meets on 30 January 2024
+    effect: "Supplier risk for precursors from China rises; the agency's fentanyl priority rises."  # [A] dossier 5.1
+    source: wh_2023
+    dossier: "5.1"
+    verification:
+      checked: "2026-12-19"
+      result: dossier_checked
+      note: "Not re-opened in PL-M13: its address is left out because it carries an official's name. Dossier v2 section 5.1 records the entry as checked against it; that check stands."
+  - id: us_cannabis_vote_ohio_2023
+    ym: [2023, 11]  # [S] November 2023; the day (7 November 2023) is [A]
+    precision: day  # [A]
+    kind: policy  # [A]
+    title: Ohio votes to legalise recreational cannabis; sales begin in August 2024
+    effect: "Imported cannabis holds: the waves end here."  # [A] dossier 5.2
+    source: news5_2023
+    dossier: "5.2"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"Ohio\", matching the dossier's entry."
+  - id: ec_internal_conflict_2024
+    ym: [2024, 1]  # [S] January 2024; the day (8-9 January 2024, from the weekdays given) is [A]
+    precision: day  # [A]
+    kind: enforcement  # [A]
+    title: "Ecuador declares a state of emergency, then an internal armed conflict, classing 22 criminal organisations as terrorist"
+    effect: "A transit-country crackdown, off the game's map: news only."  # [A] dossier 5.3
+    source: expansion_2024
+    dossier: "5.3"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"22\", \"conflicto armado interno\", matching the dossier's entry."
+  - id: un_precursor_family_2024
+    ym: [2024, 3]  # [S] 19 March 2024
+    precision: day  # [S]
+    kind: policy  # [A]
+    title: "The UN Commission adds 18 precursors to Table I, two of them fentanyl precursors, in the first pre-emptive listing of a whole family of related compounds; in force about December 2024"
+    effect: Precursor scheduling risk rises for fentanyl and methamphetamine.  # [A] dossier 5.1
+    source: unodc_cnd_2024
+    dossier: "5.1"
+    in_force_ym: [2024, 12]  # [A]
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"precursors placed under international control\", \"Commission on Narcotic Drugs\", matching the dossier's entry. The day in force is inferred, not stated: A (dossier 8)."
+  - id: cn_export_licence_catalogue_2024
+    ym: [2024, 4]  # [S] 23 April 2024
+    precision: day  # [S]
+    kind: policy  # [A]
+    title: "China's commerce ministry extends its export-licence catalogue of precursor chemicals, in effect on 1 May 2024"
+    effect: Precursor exports from China tighten.  # [A] dossier 5.1
+    source: chemradar_2024
+    dossier: "5.1"
+    in_force_ym: [2024, 5]  # [S]
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"precursor\", \"export\", matching the dossier's entry."
+  - id: us_cannabis_rescheduling_2024
+    ym: [2024, 5]  # [S] 21 May 2024
+    precision: day  # [S]
+    kind: policy  # [A]
+    title: The US proposes moving marijuana to Schedule III; the hearing is stayed in January 2025
+    effect: "News only: no import demand moves in the game's market."  # [A] dossier 5.2
+    source: fr_2024_11137
+    dossier: "5.2"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"schedule III\", matching the dossier's entry."
+  - id: eu_encrypted_platforms_2024
+    ym: [2024, 9]  # [S] 18 September 2024
+    precision: day  # [S]
+    kind: enforcement  # [A]
+    title: Police from nine countries take down an encrypted platform; a second encrypted messaging service falls in December
+    effect: A smaller follow-on communications shock.  # [A] dossier 5.3
+    source: europol_2024
+    dossier: "5.3"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"51\", matching the dossier's entry. Generic label (dossier 9); the December service's release is Eurojust's of 3 December 2024."
+  - id: mx_national_guard_defence_2024
+    ym: [2024, 9]  # [S] 30 September 2024
+    precision: day  # [S]
+    kind: enforcement  # [A]
+    title: Mexico places the National Guard under the national defence ministry by constitutional reform
+    effect: "The corridor's federal force becomes military."  # [A] dossier 5.3
+    source: diputados_crono
+    dossier: "5.3"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"Guardia Nacional\", \"2024\", matching the dossier's entry."
+  - id: us_cannabis_votes_rejected_2024
+    ym: [2024, 11]  # [S] November 2024; the day (5 November 2024, from "Tuesday") is [A]
+    precision: day  # [A]
+    kind: policy  # [A]
+    title: "Voters in Florida, North Dakota and South Dakota reject legalising recreational cannabis"
+    effect: The legalisation waves pause.  # [A] dossier 5.2
+    source: pbs_2024
+    dossier: "5.2"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"Florida\", matching the dossier's entry."
+  - id: us_border_emergency_2025
+    ym: [2025, 1]  # [S] 20 January 2025
+    precision: day  # [S]
+    kind: enforcement  # [A]
+    title: The US declares a national emergency at its southern border and orders a process to designate criminal organisations as foreign terrorist organisations
+    effect: "The designation era begins: the agency's budget and pressure rise."  # [A] dossier 5.3
+    source: fr_procl_10886
+    dossier: "5.3"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"national emergency\", \"southern border\", matching the dossier's entry."
+  - id: us_drug_flow_duties_2025
+    ym: [2025, 2]  # [S] 1 February 2025
+    precision: day  # [S]
+    kind: policy  # [A]
+    title: "The US imposes import duties on Canada, Mexico and China under emergency powers, citing illicit drug flows; the rates change through November 2025"
+    effect: "Trade pressure on the corridor's countries."  # [A] dossier 5.1 and 5.3
+    source: fr_eo_14193
+    dossier: "5.1, 5.3"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"Mexico\", \"drug\", matching the dossier's entry."
+  - id: us_designations_2025
+    ym: [2025, 2]  # [S] 20 February 2025
+    precision: day  # [S]
+    kind: enforcement  # [A]
+    title: "The US designates eight Latin American criminal organisations as foreign terrorist organisations, six of them Mexican; seven more follow by December, 15 in 2025"
+    effect: The largest organisations face terrorism-level sanctions.  # [A] dossier 5.3
+    source: fr_fto_2025
+    dossier: "5.3"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"Foreign Terrorist Organization\", matching the dossier's entry. Counts and dates S; regions A (the notices give none). No organisation is named in the game."
+  - id: mx_transfers_2025
+    ym: [2025, 2]  # [S] 27 February 2025
+    precision: day  # [S]
+    kind: enforcement  # [A]
+    title: "Mexico transfers 29 people facing US federal charges into US custody, and 26 more in August"
+    effect: The extradition era intensifies.  # [A] dossier 5.3
+    source: doj_2025
+    dossier: "5.3"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"26\", \"Mexico\", matching the dossier's entry."
+  - id: cn_domestic_listing_2025
+    ym: [2025, 6]  # [S] 20 June 2025
+    precision: day  # [S]
+    kind: policy  # [A]
+    title: "China adds two fentanyl precursors to its domestic precursor list, in effect on 20 July 2025"
+    effect: Precursor exports from China tighten further.  # [A] dossier 5.1
+    source: nmpa_2025
+    dossier: "5.1"
+    in_force_ym: [2025, 7]  # [S]
+    verification:
+      checked: "2026-12-19"
+      result: dossier_checked
+      note: "Not re-opened in PL-M13: it is a Word file, not read here. Dossier v2 section 5.1 records the entry as checked against it; that check stands."
+  - id: us_class_scheduling_permanent_2025
+    ym: [2025, 7]  # [S] 16 July 2025
+    precision: day  # [S]
+    kind: policy  # [A]
+    title: The HALT Fentanyl Act makes the US class-wide scheduling of fentanyl-related substances permanent
+    effect: "No new effect: the control persists."  # [A] dossier 5.1
+    source: plaw_119_26
+    dossier: "5.1"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"fentanyl-related substances\", matching the dossier's entry."
+  - id: us_maritime_strikes_2025
+    ym: [2025, 9]  # [S] 2 September 2025
+    precision: day  # [S]
+    kind: enforcement  # [A]
+    title: "The US begins military strikes on vessels alleged to carry drugs in the Caribbean, extended to the Eastern Pacific in October; 35 strikes by the end of 2025"
+    effect: 2025 is the riskiest maritime year; interdiction and pressure rise.  # [A] dossier 5.3 and 7
+    source: npr_2025
+    dossier: "5.3"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"strike\", matching the dossier's entry. Counts vary between sources; the dossier gives US government figures."
+  - id: us_majors_determination_2025
+    ym: [2025, 9]  # [S] 8 September 2025
+    precision: day  # [S]
+    kind: policy  # [A]
+    title: "The annual US determination on major drug countries finds five, Colombia among them, to have failed demonstrably on counternarcotics"
+    effect: "Pressure on the producing region, off the game's map: news only."  # [A] dossier 5.3
+    source: fr_pd_2025
+    dossier: "5.3"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"failed demonstrably\", matching the dossier's entry."
+  - id: cn_precursor_export_licences_2025
+    ym: [2025, 11]  # [S] 10 November 2025
+    precision: day  # [S]
+    kind: policy  # [A]
+    title: "China requires export licences for 13 precursor chemicals sent to the US, Mexico and Canada"
+    effect: North American precursor supply is squeezed from late 2025.  # [A] dossier 5.1
+    source: globaltimes_2025
+    dossier: "5.1"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"13\", \"precursor\", \"licen\", matching the dossier's entry."
+  - id: mx_health_law_reform_2025
+    ym: [2025, 12]  # [S] 11 December 2025
+    precision: day  # [S]
+    kind: policy  # [A]
+    title: "Mexico's Senate approves a health-law reform classing unauthorised synthetic drugs and their precursors as prohibited narcotics, with six months before it takes effect"
+    effect: A 2026 control shock for synthetics in Mexico.  # [A] dossier 5.1
+    source: expansion_2025
+    dossier: "5.1"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"fentanilo\", matching the dossier's entry. The publication date of the reform is a gap (dossier 8)."
+  - id: us_fentanyl_wmd_2025
+    ym: [2025, 12]  # [S] 15 December 2025
+    precision: day  # [S]
+    kind: policy  # [A]
+    title: The US designates illicit fentanyl a weapon of mass destruction
+    effect: "Fentanyl's enforcement ceiling rises."  # [A] dossier 5.3
+    source: fr_eo_14367
+    dossier: "5.3"
+    verification:
+      checked: "2026-12-19"
+      result: confirmed
+      note: "Re-opened in PL-M13: the source carries \"weapon of mass destruction\", matching the dossier's entry."
+
 sources:
   - { key: cmea_wiki, title: "Combat Methamphetamine Epidemic Act of 2005 (Wikipedia)", url: "https://en.wikipedia.org/wiki/Combat_Methamphetamine_Epidemic_Act_of_2005" }
   - { key: mx_timeline_wiki, title: "Timeline of the Mexican drug war (Wikipedia)", url: "https://en.wikipedia.org/wiki/Timeline_of_the_Mexican_drug_war" }
@@ -230,3 +852,52 @@ sources:
   - { key: i502_wiki, title: "2012 Washington Initiative 502 (Wikipedia; added in PL-M0b)", url: "https://en.wikipedia.org/wiki/2012_Washington_Initiative_502" }
   - { key: cannabis_timeline_wiki, title: "Timeline of cannabis laws in the United States (Wikipedia)", url: "https://en.wikipedia.org/wiki/Timeline_of_cannabis_laws_in_the_United_States" }
   - { key: cdc_db294, title: "CDC NCHS Data Brief 294, Drug Overdose Deaths 1999-2016", url: "https://cdc.gov/nchs/products/databriefs/db294.htm" }
+  # PL-M13: dossier v2's sources for 2017-2025
+  - { key: unis_2017, title: "UN Information Service Vienna, UNIS/NAR/1315 (16 March 2017)", url: "https://unis.unvienna.org/unis/en/pressrels/2017/unisnar1315.html" }
+  - { key: fr_2018_02319, title: "Federal Register, temporary scheduling order for fentanyl-related substances (6 February 2018)", url: "https://www.govinfo.gov/content/pkg/FR-2018-02-06/html/2018-02319.htm" }
+  - { key: fr_2021_09697, title: "Federal Register, DEA final rule citing the Commission's 2019 decision (10 May 2021)", url: "https://www.govinfo.gov/content/pkg/FR-2021-05-10/html/2021-09697.htm" }
+  - { key: chinadaily_2019, title: "China Daily (government edition), 1 April 2019", url: "https://govt.chinadaily.com.cn/s/201904/01/WS5ca1cd09498e079e6801c9f7/china-to-add-fentanyl-to-controlled-narcotics-list.html" }
+  - { key: plaw_116_114, title: "US Public Law 116-114 (6 February 2020), the first of ten extensions", url: "https://www.govinfo.gov/content/pkg/PLAW-116publ114/html/PLAW-116publ114.htm" }
+  - { key: fr_2021_24952, title: "Federal Register, DEA final rule citing the Commission's 2020 decision (18 November 2021)", url: "https://www.govinfo.gov/content/pkg/FR-2021-11-18/html/2021-24952.htm" }
+  - { key: fr_2022_24155, title: "Federal Register, DEA rule citing the Commission's decision 65/5 (9 November 2022)", url: "https://www.govinfo.gov/content/pkg/FR-2022-11-09/html/2022-24155.htm" }
+  - { key: dof_2023, title: "Diario Oficial de la Federación, 3 May 2023 (copy held by the Chamber of Deputies)", url: "https://www.diputados.gob.mx/LeyesBiblio/iniclave/65/CD-LXV-II-2P-288/03_dof_288_03may23.pdf" }
+  - { key: wh_2023, title: "White House fact sheet, 16 November 2023, and readout, 30 January 2024 (archived; addresses left out because they carry an official's name)", url: "archived White House pages; address left out" }
+  - { key: unodc_cnd_2024, title: "UNODC, the Commission's 67th session (March 2024)", url: "https://unodc.org/unodc/frontpage/2024/March/twenty-three-new-substances-precursors-placed-under-international-control-four-resolutions-passed-at-67th-session-of-the-commission-on-narcotic-drugs.html" }
+  - { key: chemradar_2024, title: "ChemRadar, 25 April 2024", url: "https://www.chemradar.com/en/service/detail/djrywq3qbgu8" }
+  - { key: nmpa_2025, title: "Joint announcement of six Chinese agencies, hosted by the National Medical Products Administration (20 June 2025)", url: "https://www.nmpa.gov.cn/directory/web/nmpa/images/1750820047550069258.doc" }
+  - { key: plaw_119_26, title: "US Public Law 119-26 (16 July 2025)", url: "https://www.govinfo.gov/content/pkg/PLAW-119publ26/html/PLAW-119publ26.htm" }
+  - { key: globaltimes_2025, title: "Global Times, 10 November 2025", url: "https://www.globaltimes.cn/page/202511/1347841.shtml" }
+  - { key: expansion_2025, title: "Expansión Política, 17 December 2025", url: "https://politica.expansion.mx/mexico/2025/12/17/mexico-endurece-la-vigilancia-y-control-de-25-sustancias-analogas-del-fentanilo" }
+  - { key: fr_eo_14193, title: "Federal Register, the duty orders of 1 February 2025 (published 7 February 2025)", url: "https://www.govinfo.gov/content/pkg/FR-2025-02-07/html/2025-02406.htm" }
+  - { key: eluniversal_2017, title: "El Universal, 19 July 2017", url: "https://www.eluniversal.com.mx/articulo/english/2017/07/19/uruguay-starts-selling-recreational-marijuana/" }
+  - { key: abc7_2018, title: "ABC7 Los Angeles, 2 January 2018", url: "https://abc7.com/post/santa-ana-begins-selling-recreational-pot-on-1st-day-its-legal/2849325/" }
+  - { key: healthcanada_2018, title: "Health Canada backgrounder, 17 October 2018", url: "https://www.canada.ca/en/health-canada/news/2018/10/backgrounder-the-cannabis-act-the-facts.html" }
+  - { key: fortune_2018, title: "Fortune, 1 November 2018", url: "https://fortune.com/2018/11/01/pot-ban-unconstitutional-mexican-supreme-court/" }
+  - { key: cbs_michigan_2018, title: "CBS Chicago (AP), 7 November 2018", url: "https://www.cbsnews.com/chicago/news/michigan-voters-approve-recreational-marijuana" }
+  - { key: nprillinois_2019, title: "NPR Illinois, 26 June 2019", url: "https://www.nprillinois.org/generationlisten/2019-06-26/illinois-governor-signs-law-legalizing-recreational-use-of-marijuana" }
+  - { key: cnn_2020, title: "CNN, 4 November 2020", url: "https://amp.cnn.com/cnn/2020/11/04/politics/marijuana-legalization-2020-states" }
+  - { key: pbs_ny_2021, title: "PBS NewsHour (AP), 31 March 2021", url: "https://www.pbs.org/newshour/nation/new-york-is-latest-state-to-legalize-recreational-marijuana" }
+  - { key: expansion_2021, title: "Expansión Política, 28 June 2021", url: "https://politica.expansion.mx/mexico/2021/06/28/la-scjn-declara-inconstitucional-la-prohibicion-al-uso-ludico-de-la-marihuana" }
+  - { key: denver7_2022, title: "Denver7 (AP), November 2022", url: "https://www.denver7.com/news/local-news/marijuana/voters-approve-recreational-marijuana-in-maryland-missouri" }
+  - { key: ny_governor_2022, title: "Office of the Governor of New York, 29 December 2022 (address left out because it carries an official's name)", url: "address left out" }
+  - { key: news5_2023, title: "News 5 Cleveland, November 2023", url: "https://www.news5cleveland.com/news/political/elections-local/ohio-voters-pass-issue-2-to-legalize-recreational-marijuana" }
+  - { key: fr_2024_11137, title: "Federal Register, proposed rule (21 May 2024)", url: "https://www.govinfo.gov/content/pkg/FR-2024-05-21/html/2024-11137.htm" }
+  - { key: pbs_2024, title: "PBS NewsHour (AP), 6 November 2024", url: "https://www.pbs.org/newshour/politics/marijuana-legalization-fails-in-florida-as-numerous-states-approve-citizen-voting-amendments" }
+  - { key: cdc_db549, title: "CDC NCHS Data Brief 549 (January 2026)", url: "https://www.cdc.gov/nchs/products/databriefs/db549.htm" }
+  - { key: dea_ndta_2024, title: "DEA press release on the 2024 National Drug Threat Assessment (9 May 2024)", url: "https://content.govdelivery.com/accounts/USDOJDEA/bulletins/39b8018" }
+  - { key: fr_2017_23787, title: "Federal Register, presidential memorandum on the opioid crisis (31 October 2017)", url: "https://www.govinfo.gov/content/pkg/FR-2017-10-31/html/2017-23787.htm" }
+  - { key: inegi_2025, title: "INEGI, homicide report for 2024 (1 August 2025)", url: "https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2025/edr/DH2024_RR_Ene-dic.pdf" }
+  - { key: diputados_crono, title: "Chamber of Deputies, chronology of constitutional reforms", url: "https://www.diputados.gob.mx/LeyesBiblio/ref/cpeum_crono.htm" }
+  - { key: europol_2020, title: "Europol and Eurojust release, 2 July 2020", url: "https://www.europol.europa.eu/media-press/newsroom/news/dismantling-of-encrypted-network-sends-shockwaves-through-organised-crime-groups-across-europe" }
+  - { key: europol_2021a, title: "Europol release, 10 March 2021", url: "https://www.europol.europa.eu/media-press/newsroom/news/new-major-interventions-to-block-encrypted-communications-of-criminal-networks" }
+  - { key: europol_2021b, title: "Europol release, 8 June 2021", url: "https://www.europol.europa.eu/media-press/newsroom/news/800-criminals-arrested-in-biggest-ever-law-enforcement-operation-against-encrypted-communication" }
+  - { key: fr_eo_14059, title: "Federal Register, Executive Order 14059 (17 December 2021)", url: "https://www.govinfo.gov/content/pkg/FR-2021-12-17/html/2021-27505.htm" }
+  - { key: hrw_2022, title: "Human Rights Watch, 29 March 2022", url: "https://www.hrw.org/es/news/2022/03/29/el-salvador-amplio-regimen-de-excepcion-facilita-graves-abusos" }
+  - { key: expansion_2024, title: "Expansión, 12 January 2024", url: "https://expansion.mx/mundo/2024/01/12/que-significa-que-ecuador-declare-que-esta-en-conflicto-armado-interno" }
+  - { key: europol_2024, title: "Europol release, 18 September 2024", url: "https://www.europol.europa.eu/media-press/newsroom/news/global-coalition-takes-down-new-criminal-communication-platform" }
+  - { key: fr_procl_10886, title: "Federal Register, Proclamation 10886 (29 January 2025)", url: "https://www.govinfo.gov/content/pkg/FR-2025-01-29/html/2025-01948.htm" }
+  - { key: fr_fto_2025, title: "Federal Register, Public Notice 12672 (20 February 2025)", url: "https://www.govinfo.gov/content/pkg/FR-2025-02-20/html/2025-02873.htm" }
+  - { key: doj_2025, title: "US Department of Justice release, 12 August 2025 (the 27 February release is cited by date only: its address carries an official's name)", url: "https://www.justice.gov/opa/pr/26-fugitives-wanted-violent-and-serious-crimes-returned-united-states-mexico-including-0" }
+  - { key: npr_2025, title: "NPR (AP), 31 December 2025", url: "https://www.npr.org/2025/12/31/g-s1-104194/us-military-strikes-drug-boats-survivors" }
+  - { key: fr_pd_2025, title: "Federal Register, Presidential Determination 2025-12 (17 September 2025)", url: "https://www.govinfo.gov/content/pkg/FR-2025-09-17/html/2025-18078.htm" }
+  - { key: fr_eo_14367, title: "Federal Register, Executive Order 14367 (18 December 2025)", url: "https://www.govinfo.gov/content/pkg/FR-2025-12-18/html/2025-23417.htm" }

@@ -28,7 +28,7 @@ WORLD_FILES = (
 # Keys whose values are labels or references, not facts: they need no S, D or A tag.
 LABEL_KEYS = frozenset(
     {"id", "key", "name", "short_name", "title", "role", "source", "url"}
-    | {"checked", "result", "note", "product", "shock"}
+    | {"checked", "result", "note", "product", "shock", "dossier"}  # PL-M13: dossier, a reference
 )
 TAG = re.compile(r"\[(S|D|A)\]")
 
@@ -178,23 +178,48 @@ def test_one_fictional_us_agency(data: GameData) -> None:
 # --- the policy timeline -------------------------------------------------------------------
 
 
-def test_the_timeline_spans_2005_to_2016_in_date_order(data: GameData) -> None:
+def test_the_timeline_spans_2005_to_2025_in_date_order(data: GameData) -> None:
     shocks = data.policy_shocks.shocks
     assert shocks[0].ym[0] == 2005
-    assert shocks[-1].ym[0] == 2016
+    assert shocks[-1].ym[0] == 2025  # PL-M13: dossier v2 to 2025
     assert [s.ym for s in shocks] == sorted(s.ym for s in shocks)
-    assert len(shocks) >= 15
+    assert len([s for s in shocks if s.ym[0] <= 2016]) >= 15
+    assert len([s for s in shocks if s.ym[0] >= 2017]) >= 40
 
 
 def test_every_shock_carries_its_source_and_verification(data: GameData) -> None:
     sources = {s.key: s for s in data.policy_shocks.sources}
     for shock in data.policy_shocks.shocks:
         assert shock.source in sources
-        assert sources[shock.source].url.startswith("https://")
-        # PL-M0b checked the timeline on 2026-12-01; PL-M7c's heroin shock on 2026-12-09
-        added = "2026-12-09" if shock.id == "us_heroin_deaths_2010" else "2026-12-01"
-        assert shock.verification.checked == added
+        if shock.ym[0] >= 2017:
+            # PL-M13 re-opened dossier v2's sources on 2026-12-19. A source whose address is
+            # left out (it carries an official's name) keeps the dossier's own check.
+            assert shock.verification.checked == "2026-12-19"
+            assert shock.dossier, shock.id
+            url = sources[shock.source].url
+            assert url.startswith("https://") or (
+                "left out" in url and shock.verification.result == "dossier_checked"
+            ), shock.id
+        else:
+            assert sources[shock.source].url.startswith("https://")
+            # PL-M0b checked the timeline on 2026-12-01; PL-M7c's heroin shock on 2026-12-09
+            added = "2026-12-09" if shock.id == "us_heroin_deaths_2010" else "2026-12-01"
+            assert shock.verification.checked == added
+            assert shock.dossier is None
         assert shock.verification.note
+
+
+def test_the_2017_2025_entries_name_no_platform_or_organisation(data: GameData) -> None:
+    """Dossier v2 section 9 (Reece, 2026-12-13): game data gives encrypted platforms and
+    operations generic labels, and designated organisations as counts."""
+    banned = ("encrochat", "sky ecc", "trojan shield", "anom", "ghost", "matrix", "southern spear")
+    for shock in data.policy_shocks.shocks:
+        text = f"{shock.title} {shock.effect} {shock.verification.note}".lower()
+        for word in banned:
+            assert word not in text, (shock.id, word)
+    for source in data.policy_shocks.sources:
+        for word in banned:
+            assert word.replace(" ", "") not in source.url.lower().replace("-", ""), source.key
 
 
 def test_an_unconfirmed_shock_dates_to_an_assumption() -> None:

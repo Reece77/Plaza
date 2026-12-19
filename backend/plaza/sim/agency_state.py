@@ -19,6 +19,9 @@ NEVER: Final = -1  # tunable-exempt: a turn field that has not happened
 NONE: Final = 0  # tunable-exempt: attention none
 WATCHED: Final = 1  # tunable-exempt: attention at or above the warn line
 TARGETED: Final = 2  # tunable-exempt: attention at or above the open line
+# PL-M13: the designation era (from the January 2025 order) keeps the extradition era's rules;
+# its name is a label on the agency screen (brief question 8).
+EXTRADITION_ERAS: Final = frozenset({"extradition", "designation"})
 
 
 @dataclass(frozen=True, slots=True)

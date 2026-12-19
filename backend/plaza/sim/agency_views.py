@@ -54,7 +54,11 @@ CAPABILITY_LABELS: Final[dict[str, str]] = {
     "financial_intelligence": "Financial intelligence",
     "interdiction": "Interdiction",
 }
-ERA_LABELS: Final[dict[str, str]] = {"": "Ordinary", "extradition": "Extraditions"}
+ERA_LABELS: Final[dict[str, str]] = {
+    "": "Ordinary",
+    "extradition": "Extraditions",
+    "designation": "Designations",  # PL-M13: from the January 2025 order
+}
 RESPONSE_LABELS: Final[dict[str, str]] = {
     "retain_counsel": "Retain counsel",
     "plead": "Plead",
