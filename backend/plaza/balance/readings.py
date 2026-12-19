@@ -21,6 +21,7 @@ from simcore.state import CoreState
 from plaza.balance.game import Game
 from plaza.sim.agency_state import AgencyState, Enforcement
 from plaza.sim.agency_views import agency_bands
+from plaza.sim.automation.state import Automation
 from plaza.sim.books import cash, totals_by_type
 from plaza.sim.books_state import Books
 from plaza.sim.conflict_state import Conflict
@@ -43,6 +44,7 @@ from plaza.sim.world import calendar
 
 MONTHS_PER_YEAR: Final = 12  # tunable-exempt: the calendar
 BP: Final = 10_000  # tunable-exempt: basis points in one
+RAISED_POINTS: Final = 20  # tunable-exempt: heat points where "raised" begins (PL-M5a's bands)
 LEADER_LEVELS: Final = ("lieutenant", "council", "leader")  # tunable-exempt: leader-level ranks
 INSOLVENT_RUN: Final = 3  # tunable-exempt: the solvency target's run of months (brief Q6)
 LOOKBACK: Final = 3  # tunable-exempt: months before a run read for its cause (decisions)
@@ -107,6 +109,12 @@ class GameReading:
     utility_heat: int = 0  # December rows at or over the open line: heat terms' utility
     utility_priority: int = 0  # and the product-level term's
     first_year: dict[str, int] = field(default_factory=dict)  # dirty-book lines, cents, year 1
+    # PL-M17's readings (delegation): each month's load on the player, and heat by months
+    proposals: list[int] = field(default_factory=list)  # one-off proposals made each month
+    shown_events: list[int] = field(default_factory=list)  # events left to the player
+    inbox_lines: list[int] = field(default_factory=list)  # inbox lines outside the digest
+    own_actions: list[int] = field(default_factory=list)  # the player's own actions
+    raised_months: int = 0  # months that ended with the organisation's heat raised or worse
     # PL-M13's 30-year readings (T-M13-1, T-M13-4, T-M13-5)
     agency_bands: list[tuple[str, str]] = field(default_factory=list)  # (budget, pressure) each
     # December, as the Agency screen shows them; empty with the agency switched off
@@ -298,6 +306,23 @@ def play(
             if bill.consignment_id not in billed and bill.consignment_id in product_of:
                 billed.add(bill.consignment_id)
                 r.line_cost[product_of[bill.consignment_id]] += bill.cents
+        # PL-M17: the month's load on the player and its heat (zero load while nothing is
+        # automated, beyond what the player's own events and lines already are)
+        auto = state.sub(Automation)
+        answered = {e for m in auto.months_of(turn) for e in m.events_answered}
+        r.proposals.append(sum(1 for p in auto.proposals if p.turn == turn))
+        r.shown_events.append(
+            sum(
+                1
+                for e in state.sub(EventsState).events
+                if e.turn == turn and e.entity_id == PLAYER_ORG_ID and e.id not in answered
+            )
+        )
+        r.inbox_lines.append(
+            sum(1 for i in game.log[-300:] if i.turn == turn and i.template and not i.in_digest)
+        )
+        r.own_actions.append(sum(1 for t, _seq, _a in game.actions[-200:] if t == turn))
+        r.raised_months += state.sub(Heat).org_bp // 100 >= RAISED_POINTS
         r.named[lg.stage] += lg.named
         r.stage_months[lg.stage] += 1
         # each December

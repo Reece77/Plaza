@@ -1,5 +1,5 @@
-"""The LLM seam (TST ADR-0005; spec 16): Plaza's four text kinds are declared, the template
-adapter is the default, tests use the mock, and no text is generated at PL-M0."""
+"""The LLM seam (TST ADR-0005; spec 16): Plaza's text kinds are declared (five from PL-M17),
+the template adapter is the default, tests use the mock, and no text is generated at PL-M0."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from plaza.config import get_settings
 from plaza.llm import kinds
 
 
-def test_the_four_text_kinds_are_declared() -> None:
+def test_the_five_text_kinds_are_declared() -> None:
     declared = kinds.text_kinds()
     assert (
         tuple(sorted(declared))
@@ -22,6 +22,7 @@ def test_the_four_text_kinds_are_declared() -> None:
             "council_minutes",
             "field_report",
             "informant_tip",
+            "monthly_digest",
             "year_end_report",
         )
     )

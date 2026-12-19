@@ -106,6 +106,10 @@ def queue_texts(
         if item.kind == "case_discovered" and item.link_id is not None:
             notes = notes.add_text("informant_tip", lands, None, f"case:{item.link_id}")
             tips += 1
+    from plaza.sim.automation.state import Automation  # PL-M17: the month's digest
+
+    if state.sub(Automation).months_of(turn):
+        notes = notes.add_text("monthly_digest", lands)
     if next_month == terms.year_end_month:
         ended = year if month == DECEMBER else year - 1
         notes = notes.add_text("year_end_report", lands, ended)

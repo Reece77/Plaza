@@ -13,6 +13,13 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Final
 
+from plaza.balance.delegation import (
+    AUTOMATE_FROM,
+    Delegator,
+    DelegatorOne,
+    DelegatorStrong,
+    DelegatorWeak,
+)
 from plaza.balance.frozen import (
     CannabisOnly,
     FrozenAggressive,
@@ -105,6 +112,12 @@ for _name, _cls in STRATEGIES.items():
     RUNS[f"{_name}/events-on"] = Run(_cls)
 # PL-M10: the over-plausible launderer, a probe for T-M10-3 (events on, as played)
 RUNS["launderer_over/events-on"] = Run(LaundererOver)
+# PL-M17: the delegator and its contrasts (events on: owners answer routine events), against
+# the cautious strategy as played with events on
+RUNS["delegator"] = Run(Delegator)
+RUNS["delegator/weak"] = Run(DelegatorWeak)
+RUNS["delegator/strong"] = Run(DelegatorStrong)
+RUNS["delegator/one"] = Run(DelegatorOne)
 
 # PL-M13 sub-task 9: the five strategies to December 2035, events on, as readings for PL-M20.
 # Played only by `--years 30` (the 30-year mode), which plays these and nothing else.
@@ -638,6 +651,91 @@ def _weighting(rs: Readings) -> tuple[str, str]:
     ), ("met" if ok else "miss")
 
 
+# --- PL-M17: delegation (brief question 4; TST §40.10 adapted) -------------------------------
+
+
+def _to_date(r: GameReading) -> int:
+    """Revenue to date: every year's sales, in cents."""
+    return sum(r.revenue)
+
+
+def _ratio(rs: Readings, key: str, base: str) -> tuple[float, float, float]:
+    a, b = _median(_of(rs, key), _to_date), _median(_of(rs, base), _to_date)
+    return a, b, (a / b if b else 0.0)
+
+
+def _m17_works(rs: Readings) -> tuple[str, str]:
+    d, c = _of(rs, "delegator"), _of(rs, "cautious/events-on")
+    if not d or not c:
+        return "no games", "reading"
+    dm, cm, ratio = _ratio(rs, "delegator", "cautious/events-on")
+    ds, cs = sum(1 for r in d if r.survived), sum(1 for r in c if r.survived)
+    text = (
+        f"median revenue to date ${dm / 100:,.0f} against cautious ${cm / 100:,.0f}"
+        f" ({ratio:.2f}x, band 0.85-1.2x); survived {ds}/{len(d)} against {cs}/{len(c)}"
+    )
+    ok = 0.85 <= ratio <= 1.2 and ds >= cs - _need(4, len(d))
+    return text, "met" if ok else "miss"
+
+
+def _worse(weak: GameReading, strong: GameReading) -> bool:
+    return len(weak.losses) > len(strong.losses) or weak.raised_months > strong.raised_months
+
+
+def _m17_staff(rs: Readings) -> tuple[str, str]:
+    weak, strong = _of(rs, "delegator/weak"), _of(rs, "delegator/strong")
+    if not weak or not strong:
+        return "no games", "reading"
+    wm, sm, ratio = _ratio(rs, "delegator/weak", "delegator/strong")
+    by_seed = {r.seed: r for r in strong}
+    pairs = [(w, by_seed[w.seed]) for w in weak if w.seed in by_seed]
+    worse = sum(1 for w, st in pairs if _worse(w, st))
+    text = (
+        f"score-8 median ${wm / 100:,.0f} against score-15 ${sm / 100:,.0f}"
+        f" ({1 - ratio:.0%} below, band 20%); seizures or heat months worse on"
+        f" {worse}/{len(pairs)} (band 24/40)"
+    )
+    ok = ratio <= 0.8 and worse >= _need(24, len(pairs))
+    return text, "met" if ok else "miss"
+
+
+def _m17_workload(rs: Readings) -> tuple[str, str]:
+    if not _of(rs, "delegator/one") or not _of(rs, "delegator"):
+        return "no games", "reading"
+    om, dm, ratio = _ratio(rs, "delegator/one", "delegator")
+    text = f"one owner ${om / 100:,.0f} against spread ${dm / 100:,.0f} ({1 - ratio:.0%} less)"
+    return text, "met" if ratio <= 0.9 else "miss"
+
+
+def _m17_inbox(rs: Readings) -> tuple[str, str]:
+    rows = _of(rs, "delegator")
+    if not rows:
+        return "no games", "reading"
+    proposals = [x for r in rows for x in r.proposals[AUTOMATE_FROM:]]
+    other = [
+        e + n
+        for r in rows
+        for e, n in zip(r.shown_events[AUTOMATE_FROM:], r.inbox_lines[AUTOMATE_FROM:], strict=True)
+    ]
+    pm, om = statistics.median(proposals or [0]), statistics.median(other or [0])
+    text = f"median {pm:g} proposals a month (band 2); median {om:g} other items (band 10)"
+    return text, "met" if pm <= 2 and om <= 10 else "miss"
+
+
+def _m17_actions(rs: Readings) -> tuple[str, str]:
+    rows = _of(rs, "delegator")
+    if not rows:
+        return "no games", "reading"
+    before = sum(sum(r.own_actions[:AUTOMATE_FROM]) for r in rows)
+    after = sum(sum(r.own_actions[AUTOMATE_FROM:]) for r in rows)
+    months_b = sum(min(r.months, AUTOMATE_FROM) for r in rows)
+    months_a = sum(max(0, r.months - AUTOMATE_FROM) for r in rows)
+    rate_b, rate_a = before / max(1, months_b), after / max(1, months_a)
+    fall = 1 - rate_a / rate_b if rate_b else 0.0
+    text = f"{rate_b:.2f} own actions a month before, {rate_a:.2f} after ({fall:.0%} fewer)"
+    return text, "met" if fall >= 0.8 else "miss"
+
+
 # --- PL-M13's 30-year readings (T-M13-1 to T-M13-5): readings for PL-M20, no bands ---------
 
 V1_YEARS: Final = 11  # tunable-exempt: 2006-2016, the v1 window
@@ -1026,6 +1124,39 @@ TARGETS: Final[tuple[Target, ...]] = (
         " them, with tolls received left out (Reece, 2026-12-13, PL-M10 decision 11)",
         ("idle",),
         _start_covers_payroll,
+    ),
+    Target(
+        "T-M17-1",
+        "automate everything works: the delegator's median revenue to date is 0.85x to 1.2x the"
+        " cautious strategy's, and it survives on at least cautious's count less 4 of 40 seeds",
+        ("delegator", "cautious/events-on"),
+        _m17_works,
+    ),
+    Target(
+        "T-M17-2",
+        "staff matter: with score-8 owners median revenue is at least 20% below the score-15"
+        " run's, and seizures or heat-band months are worse on at least 24 of 40 paired seeds",
+        ("delegator/weak", "delegator/strong"),
+        _m17_staff,
+    ),
+    Target(
+        "T-M17-3",
+        "workload matters: one owner for all five areas earns at least 10% less than the spread",
+        ("delegator/one", "delegator"),
+        _m17_workload,
+    ),
+    Target(
+        "T-M17-4",
+        "a calm inbox: at most 2 proposals a month (median) and at most 10 other items a month"
+        " besides the digest",
+        ("delegator",),
+        _m17_inbox,
+    ),
+    Target(
+        "T-M17-5",
+        "the leader's own actions a month fall by at least 80% after automating",
+        ("delegator",),
+        _m17_actions,
     ),
     Target(
         "T-G-1",

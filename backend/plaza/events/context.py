@@ -248,6 +248,9 @@ def text_facts(
             facts["reading"] = "a new case"
         facts["subject"] = subject
         names.append(subject)
+    elif note.kind == "monthly_digest":  # PL-M17: shown values and counts only
+        facts.update(digest_facts(state, data, month))
+        names += digest_names(state, month)
     elif note.kind == "year_end_report":
         year = note.ref_id if note.ref_id is not None else turn_to_ym(month, state.meta.start_ym)[0]
         first = month - 11
@@ -277,6 +280,36 @@ def text_facts(
         names += [r.name for r in state.sub(Rivals).active()]
         facts["rivals"] = ", ".join(rivals) or "none"
     return facts, names
+
+
+def digest_facts(state: CoreState, data: GameData, month: int) -> dict[str, str]:
+    """The digest's facts: who ran which area, counts of decisions, events answered and
+    proposals waiting, and areas with no time. Never a quality, score or mistake."""
+    from plaza.sim.automation.state import Automation
+
+    auto = state.sub(Automation)
+    months = auto.months_of(month)
+    areas = [
+        f"{data.automation.area(m.area).label.lower()} ({name_of(state, m.owner_id)})"
+        for m in months
+    ]
+    waiting = [p for p in auto.waiting() if p.turn <= month]
+    facts = {
+        "areas": ", ".join(areas) or "no area",
+        "decisions": str(sum(m.decisions for m in months)),
+        "events": str(sum(len(m.events_answered) for m in months)),
+        "proposals": f"{len(waiting)} proposal(s)" if waiting else "nothing",
+    }
+    short = [data.automation.area(m.area).label.lower() for m in months if m.no_time]
+    if short:
+        facts["no_time"] = ", ".join(short)
+    return facts
+
+
+def digest_names(state: CoreState, month: int) -> list[str]:
+    from plaza.sim.automation.state import Automation
+
+    return [name_of(state, m.owner_id) for m in state.sub(Automation).months_of(month)]
 
 
 def render_text(kind: str, facts: Mapping[str, str], data: GameData) -> tuple[str, str]:

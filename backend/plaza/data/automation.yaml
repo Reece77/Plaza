@@ -1,0 +1,82 @@
+# Automation's five areas (PL-M17; ADR PL-0017; spec 11.3; TST formulas.md 40.1). Validated by
+# plaza.sim.automation.config.AutomationFile. Each area, in this order (its position in key
+# order keys its draws on stream `automation`):
+# - seat: the seat whose holder owns the area together with the seat's authority (null: none).
+#   The second-in-command may own any area; an area lead (a member at automation.lead_min_rank
+#   or above whose role is in lead_roles) may own it too; the leader never does.
+# - energy: points of the owner's month (balance automation.owner_energy) the area takes.
+# - weights: the owner's TRUE skills -> area score, 1-20 points (engine only; the screen shows a
+#   fit band from displayed ranges). A seat holder uses its seat's weights. They add up to 1.
+# - kpis: two or three month-end KPI keys the digest compares with last month.
+# - event_categories: non-critical events of these categories still open at Continue are
+#   answered by the owner (TST 40.5). Critical events always wait for the player.
+# - guardrails: integers the player sets per area, units in the label.
+# - ordinary: action kinds the owner takes when the decision's commitment is under the limit;
+#   one_off: action kinds the owner only ever proposes, whatever their size (TST 40.2).
+areas:
+  - key: production
+    label: Production
+    seat: null
+    lead_roles: [producer, cell_leader]
+    energy: 30
+    weights: { production: 0.5, management: 0.3, judgement: 0.2 }
+    kpis: [output_lots, lots_sold, supply_cents]
+    event_categories: [operations]
+    guardrails: []
+    ordinary: [set_site_plan, buy_import]
+    one_off: [open_site, upgrade_site, close_site]
+    does: "Runs each site's plan to what its product earns and what sells, keeps the suppliers that deliver, and repeats an import when its product paid."
+  - key: logistics
+    label: Logistics
+    seat: head_of_logistics
+    lead_roles: [courier]
+    energy: 25
+    weights: { logistics: 0.5, management: 0.3, counter_surveillance: 0.2 }
+    kpis: [lots_shipped, lots_lost, cash_away_cents]
+    event_categories: []
+    guardrails:
+      - { key: max_seizure_rating, label: "Highest seizure rating loaded while a safer route carries the product (1-5)", default: 3, min: 1, max: 5 }
+    ordinary: [set_route_load, set_route_cash]
+    one_off: [close_route]
+    does: "Loads the safer routes first, keeps cash runs on every route that carries cash, and brings sales home."
+  - key: laundering
+    label: Laundering
+    seat: chief_accountant
+    lead_roles: [accountant]
+    energy: 20
+    weights: { finance: 0.5, discretion: 0.3, judgement: 0.2 }
+    kpis: [laundered_cents, fees_and_leakage_cents, laundering_capacity_cents]
+    event_categories: []
+    guardrails:
+      - { key: plausible_share_bp, label: "Laundering per front (bp of its plausible amount)", default: 10000, min: 2000, max: 10000 }
+    ordinary: [set_laundering, repay]
+    one_off: [buy_front, sell_front, borrow]
+    does: "Keeps each front laundering at its share of a plausible amount, and repays loans early from cash the organisation does not need."
+  - key: security
+    label: Security
+    seat: head_of_security
+    lead_roles: [lookout, enforcer]
+    energy: 25
+    weights: { security: 0.3, counter_surveillance: 0.3, discretion: 0.2, judgement: 0.2 }
+    kpis: [hot_people, coordination_bp, org_heat_band]
+    event_categories: [enforcement]
+    guardrails:
+      - { key: exposure_limit_bp, label: "Exposure limit (bp of the organisation)", default: 4000, min: 1000, max: 10000 }
+      - { key: changes_per_month, label: "Cells tightened a month", default: 1, min: 0, max: 5 }
+    ordinary: [set_compartment, reassign_suspect]
+    one_off: [cut_out, expel]
+    does: "Tightens cells whose exposure is over the limit, and moves a member under strong suspicion to work directly under the leader."
+  - key: recruitment
+    label: Recruitment
+    seat: second_in_command
+    lead_roles: [recruiter, cell_leader]
+    energy: 25
+    weights: { judgment_of_talent: 0.4, leadership: 0.3, management: 0.3 }
+    kpis: [members, payroll_cents, pay_owed_cents]
+    event_categories: [members]
+    guardrails:
+      - { key: appointments_per_month, label: "Leaders appointed a month", default: 1, min: 0, max: 5 }
+      - { key: plans_per_month, label: "Hiring plans opened a month", default: 1, min: 0, max: 5 }
+    ordinary: [set_unit_leader, open_plan]
+    one_off: [set_pay_policy, appoint_seat, vacate_seat]
+    does: "Puts a leader in each leaderless crew and cell, and opens a hiring plan to replace members who left."

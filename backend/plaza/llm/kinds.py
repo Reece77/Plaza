@@ -1,6 +1,6 @@
 """Plaza's text kinds and the adapter in use (spec 16; ADR PL-0008).
 
-The four kinds are declared with their system prompts (`prompts.yaml`, linted by the
+The five kinds are declared with their system prompts (`prompts.yaml`, linted by the
 content-rules guard). The default adapter is the offline template adapter: Plaza is fully
 playable without a key, and Claude is used only when the player chooses it in Settings and a
 key is present.
@@ -23,7 +23,8 @@ FIELD_REPORT: Final = "field_report"
 COUNCIL_MINUTES: Final = "council_minutes"
 INFORMANT_TIP: Final = "informant_tip"
 YEAR_END_REPORT: Final = "year_end_report"
-TEXT_KINDS: Final = (COUNCIL_MINUTES, FIELD_REPORT, INFORMANT_TIP, YEAR_END_REPORT)
+MONTHLY_DIGEST: Final = "monthly_digest"  # PL-M17: the digest's opening paragraph
+TEXT_KINDS: Final = (COUNCIL_MINUTES, FIELD_REPORT, INFORMANT_TIP, MONTHLY_DIGEST, YEAR_END_REPORT)
 # The longer, rarer texts use the story model (simcore_llm's Claude adapter routes by kind).
 STORY_TEXT_KINDS: Final = frozenset({COUNCIL_MINUTES, YEAR_END_REPORT})
 PROMPTS_FILE: Final = Path(__file__).resolve().parent / "prompts.yaml"

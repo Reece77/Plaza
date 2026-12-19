@@ -11,7 +11,8 @@ compartment level, `plaza.sim.structure`) and from PL-M3a its territory
 PL-M5a its heat (`plaza.sim.heat_state`), from PL-M5b the agency and its cases
 (`plaza.sim.agency_state`), from PL-M7a the rival organisations (`plaza.sim.rivals_state`);
 from PL-M7b wars and alliances (`plaza.sim.conflict_state`); from PL-M7c imports
-(`plaza.sim.imports_state`); from PL-M8 its events (`plaza.sim.events_state`); the rest
+(`plaza.sim.imports_state`); from PL-M8 its events (`plaza.sim.events_state`); from PL-M17
+its delegation (`plaza.sim.automation.state`); the rest
 arrive with their milestones, each as its own sub-state. The core `SaveMeta` carries the save
 name, master seed, game id, the month of turn 0 (`start_ym`), the first turn and the status
 ("active", "campaign_complete" or, from PL-M6, "game_over").
@@ -28,6 +29,7 @@ from simcore.org.seat_models import EMPTY_LEADERSHIP, LeadershipState
 from simcore.state import CoreState, SaveMeta, SubStateRegistry, SubStateSpec
 
 from plaza.sim.agency_state import AgencyState, Enforcement
+from plaza.sim.automation.state import Automation
 from plaza.sim.books_state import Books
 from plaza.sim.conflict_state import Conflict
 from plaza.sim.council_state import Council
@@ -109,6 +111,7 @@ SPECS: Final = (
     SubStateSpec("conflict", Conflict, Conflict()),  # PL-M7b: wars, alliances, betrayals
     SubStateSpec("imports", Imports, Imports()),  # PL-M7c: producers, offers, imports
     SubStateSpec("market_quality", MarketQuality, MarketQuality()),  # PL-M7d: cuts, brands, harm
+    SubStateSpec("automation", Automation, Automation()),  # PL-M17: areas, owners, proposals
 )
 
 REGISTRY: Final = SubStateRegistry(SPECS).freeze()

@@ -30,6 +30,7 @@ from simcore.people.config import (
 )
 
 from plaza.sim.agency_data import AgencyBalance
+from plaza.sim.automation.config import AutomationBalance, AutomationFile, HolidayBalance
 from plaza.sim.books_data import BOOKS_SECTIONS, BooksBalance, FrontTypes
 from plaza.sim.conflict_data import ConflictBalance
 from plaza.sim.council_data import CouncilBalance
@@ -312,6 +313,8 @@ class Balance(_Strict):
     conflict: ConflictBalance  # PL-M7b: wars, truces and alliances (ADR PL-0010)
     imports: ImportsBalance  # PL-M7c: producers, offers, lanes and payment
     market_quality: QualityBalance  # PL-M7d: cut levels, brand reputation, market harm
+    automation: AutomationBalance  # PL-M17: owners, limits, proposals, quality, the digest
+    holiday: HolidayBalance  # PL-M17: Continue until a date or an interruption
 
 
 # --- skills.yaml, personality.yaml, interests.yaml, names.yaml, roles.yaml ---------------
@@ -477,6 +480,7 @@ SECTIONS: Final = (
     ("events", EventsFile),  # PL-M8: event templates (a folder, data/events/)
     ("texts", TextsFile),  # PL-M8: the text kinds' offline bodies
     ("world_cycles", WorldCycles),  # PL-M13: the generated years (plaza.sim.world_cycles_data)
+    ("automation", AutomationFile),  # PL-M17: the five areas
 )
 
 
@@ -564,6 +568,10 @@ class GameData:
     @property
     def seats(self) -> Seats:
         return self._set.section("seats", Seats)
+
+    @property
+    def automation(self) -> AutomationFile:
+        return self._set.section("automation", AutomationFile)
 
     # --- the supply graph (PL-M3b) ---
 
@@ -735,6 +743,7 @@ def check_consistency(data: GameData) -> None:
     problems += _imports_problems(data)  # PL-M7c
     problems += _quality_problems(data)  # PL-M7d
     problems += _world_cycles_problems(data)  # PL-M13
+    problems += _automation_problems(data)  # PL-M17
     if sorted(bal.reveal.strength) != sorted(REVEAL_ACTIONS):  # also checked by sim-core
         problems.append("reveal.strength must define every knowledge action")
     if problems:
@@ -1170,4 +1179,38 @@ def _quality_problems(data: GameData) -> list[str]:
         f"market_quality.rivals has no cut level for personality {k!r}"
         for k in sorted(keys - set(levels))
     ]
+    return problems
+
+
+def _automation_problems(data: GameData) -> list[str]:
+    """PL-M17: every area's seat, lead roles and skills exist; its guardrail keys are unique;
+    the lead rank exists; the suspicion label is a label (`agency_views.SUSPICION_LABELS`). The
+    action kinds are checked against the dispatcher by tests/unit/test_automation_data.py."""
+    from plaza.sim.agency_views import SUSPICION_LABELS
+
+    bal, roles = data.balance.automation, data.roles
+    skills = {s.key for s in data.skills.skills}
+    seats = {s.key for s in data.seats.seats}
+    role_keys = {r.key for r in roles.roles}
+    problems: list[str] = []
+    if bal.lead_min_rank not in roles.rank_keys():
+        problems.append(f"automation.lead_min_rank {bal.lead_min_rank!r} is not a rank")
+    if bal.suspect_high not in SUSPICION_LABELS:
+        problems.append(f"automation.suspect_high {bal.suspect_high!r} is not a suspicion label")
+    for area in data.automation.areas:
+        if area.seat is not None and area.seat not in seats:
+            problems.append(f"automation area {area.key}: no seat {area.seat!r}")
+        problems += [
+            f"automation area {area.key}: no role {r!r}"
+            for r in area.lead_roles
+            if r not in role_keys
+        ]
+        problems += [
+            f"automation area {area.key}: no skill {k!r}" for k in area.weights if k not in skills
+        ]
+        keys = [g.key for g in area.guardrails]
+        if len(keys) != len(set(keys)):
+            problems.append(f"automation area {area.key}: guardrail keys repeat")
+    if data.balance.holiday.default_months > data.balance.holiday.max_months:
+        problems.append("holiday.default_months is above holiday.max_months")
     return problems

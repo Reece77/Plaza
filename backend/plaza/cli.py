@@ -416,6 +416,120 @@ def _inspect_rivals(state: CoreState, data: GameData) -> None:
         )
 
 
+# --- PL-M17: delegation ---------------------------------------------------------------------------
+
+
+@app.command("automation")
+def automation_cmd(save: str = typer.Option(...)) -> None:
+    """Each area: who runs it, its limit and last month's work; the proposals waiting."""
+    from plaza.api.automation_routes import automation_view
+
+    folder = get_settings().resolved_save_dir()
+    path = saves.open_save(folder, save)
+    state, _ = saves.read_state(path)
+    view = automation_view(state, loader.game_data(), dict(saves.snapshots(path)))
+    for a in view.areas:
+        if a.owner is not None:
+            who = f"run by {a.owner.name} ({a.owner.role}, fit {a.owner.fit})"
+            money = f"limit {format_money(a.limit_cents)}"
+            typer.echo(
+                f"{a.label}: {who}; {money}; {a.decisions_last_month} decision(s) last month;"
+                f" {a.proposals_waiting} proposal(s) waiting"
+            )
+        elif a.status == "cannot":
+            typer.echo(f"{a.label}: can't automate yet. {a.cannot_reason}")
+        else:
+            names = ", ".join(f"{c.name} ({c.id}, fit {c.fit})" for c in a.candidates)
+            typer.echo(f"{a.label}: you run it. May own it: {names}")
+    for p in view.proposals:
+        typer.echo(
+            f"Proposal {p.id} ({p.area_label}, {p.owner_name}; lapses {p.expires_label}):"
+            f" {p.text} [{format_money(p.commitment_cents)}]"
+        )
+
+
+@app.command("automate")
+def automate_cmd(
+    save: str = typer.Option(...),
+    area: str | None = typer.Option(None, help="production, logistics, laundering, ..."),
+    owner: int | None = typer.Option(None, help="The member's id; 0 takes the area back"),
+    limit: int | None = typer.Option(None, help="The money limit a decision, in dollars"),
+    all_areas: bool = typer.Option(False, "--all", help="Automate every area"),
+    approve: int | None = typer.Option(None, help="Approve this proposal"),
+    decline: int | None = typer.Option(None, help="Decline this proposal"),
+) -> None:
+    """Give an area to an owner, set its limit, automate everything, or answer a proposal."""
+    from plaza.sim.automation import actions as acts
+
+    path = saves.open_save(get_settings().resolved_save_dir(), save)
+    data = loader.game_data()
+    todo: list[Any] = []
+    if all_areas:
+        todo.append(acts.AutomateAll())
+    if area is not None and owner is not None:
+        todo.append(acts.SetAreaOwner(area, None if owner == 0 else owner))
+    if area is not None and limit is not None:
+        todo.append(acts.SetAreaLimit(area, limit * 100))
+    if approve is not None:
+        todo.append(acts.AnswerProposal(approve, approve=True))
+    if decline is not None:
+        todo.append(acts.AnswerProposal(decline, approve=False))
+    if not todo:
+        raise typer.BadParameter("say what to do: --all, --area with --owner or --limit, ...")
+    from simcore.kernel.errors import SimError
+
+    from plaza.api.recruitment_api import render
+
+    for action in todo:
+        try:
+            out = saves.run_action(path, data, action)
+        except SimError as exc:
+            typer.echo(f"Refused: {exc}")
+            raise typer.Exit(1) from exc
+        for item in out.log:
+            text = render(item.template, dict(item.params))
+            if text:
+                typer.echo(text)
+    typer.echo("Done.")
+
+
+@app.command("holiday")
+def holiday_cmd(
+    save: str = typer.Option(...),
+    until: str = typer.Option(..., help="The end month, YYYY-MM"),
+    stop: str | None = typer.Option(None, help="Stop on events from: minor, major, critical"),
+) -> None:
+    """Continue until a date or an interruption (the same months as pressing Continue)."""
+    from plaza.api import automation_routes as auto
+
+    folder = get_settings().resolved_save_dir()
+    path = saves.open_save(folder, save)
+    data = loader.game_data()
+    state, _ = saves.read_state(path)
+    body = auto.HolidayIn(until=until, stop_severity=stop)
+    auto.start_holiday(state, data, path, body)
+
+    def one_month() -> None:
+        saves.run_turn(path, data)
+        write_month(path, data, llm_adapter(), Meter(llm_settings(folder), folder))
+
+    while True:
+        step = auto.step_holiday(path, data, one_month)
+        typer.echo(f"Played {step.played_label}")
+        if not step.go_on:
+            typer.echo(f"Stopped: {step.reason_text}")
+            if step.summary is not None:
+                sm = step.summary
+                typer.echo(
+                    f"While you were away: {sm.months} month(s); dirty cash"
+                    f" {format_money(sm.start.dirty_cents)} to {format_money(sm.end.dirty_cents)};"
+                    f" members {sm.start.members} to {sm.end.members}; heat {sm.start.heat_band}"
+                    f" to {sm.end.heat_band}; {sm.events_answered} event(s) answered for you;"
+                    f" {sm.proposals} proposal(s); {sm.hires} hired, {sm.departures} left"
+                )
+            break
+
+
 @app.command("saves")
 def list_cmd() -> None:
     for s in saves.list_saves(get_settings().resolved_save_dir()):

@@ -2,6 +2,25 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
+## [Unreleased] — PL-M17, delegation everywhere
+
+Brief `docs/tasks/PL-M17-delegation.md`; ADR PL-0017. Built on sim-core v1.0.0's area machinery (`run_areas`), in Plaza's own `plaza/sim/automation/` package.
+
+- **Areas and owners:** production, logistics, laundering, security and recruitment (`plaza/data/automation.yaml`), each run by a seat holder, the second-in-command or an area lead, never the leader; `automation.*` and `holiday.*` in `balance.yaml`.
+- **The `delegates` phase** (decisions slot, after `world_and_policy_shocks`, before `answers`): each owned area's month on stream `automation` (row 42), moves under the owner's limit, one-offs and moves at or above the limit as proposals, routine events answered.
+- **Schema v18** (`0018_automation`): `automation`, `holiday`, `holiday_summary`, and `turn_log.in_digest`.
+- **Golden snapshots** (`tests/golden/snapshots/seed_1-3.json`) and **the state cache** (`tests/fixtures/state_cache.json`) are re-recorded once, for the new `automation` sub-state alone. It is empty when nothing is automated, so each record gains its constant digest and the total digest moves; every other sub-state's digest is unchanged. Evidence (brief sub-task 3): seeds 1-3, the cautious and aggressive strategies, 120 months with nothing automated, on the branch and on `main` (`3b58fe9`). All 24 other sub-states' digests, the ledger balances, the turn log and the actions are identical.
+- **Re-recorded again after merging PL-M13** (`main` `323df40`), for the same reason alone: the golden snapshots, the state cache and PL-M13's **v1 window** (`tests/fixtures/v1_window.json`). Every removed line is a total digest and every added line is an `automation` digest or a total; in the v1 window all 693 recorded sub-state digests (seeds 1-3, Decembers 2006-2016) are identical, and only `automation` is new.
+- **Tests:** `test_state.py` lists the new sub-state, `test_turn_order.py` the new phase, and `test_streams.py` the new row 42.
+- **What the player sees:**
+  - the **monthly digest** (text kind `monthly_digest`, with an offline template), one card at the top of the Inbox in any month an area is automated; it never blocks Continue;
+  - **Holiday** (the button beside Continue, or the h key): Continue until a date or the first of nine interruptions, then "While you were away"; refused while a critical event waits;
+  - the **Automation screen**: each area's owner, limit, guardrails, KPIs against last month, the owner's record by year, "Can't automate yet" with its fix, "Automate everything", and the proposals waiting with Approve and Decline; "Run by X · Take back" on the Sites, Supply chain, Shipments, Books, Organisation and Recruitment screens;
+  - the API (`/automation`, `/digest`, `/holiday`) and the CLI (`plaza automation`, `plaza automate`, `plaza holiday`).
+- **Balance:** a `delegator` player (`plaza/balance/delegation.py`) and four calibration runs (`delegator`, `/weak`, `/strong`, `/one`) read targets T-M17-1 to T-M17-5; T-M17-1 and T-M17-3 are known misses owned by the next balance milestone (brief, Decisions made). With automation off, every v1 target's reading and verdict is unchanged (`docs/balance-targets.md`, "Moved at PL-M17").
+- **Practice save** `pt-auto` (seed 1, August 2007): stage 2, every seat filled, nothing automated. `docs/playtest.md` lists eight positions.
+- **Timing:** `test_year_30_turns_stay_under_500_ms_with_everything_automated` beside the existing year-30 budget.
+
 ## PL-M13, history to 2025, then seeded to 2035 (2026-12-19)
 
 Brief `docs/tasks/PL-M13-history-to-2035.md` (approved by Reece with every default); ADR PL-0019.

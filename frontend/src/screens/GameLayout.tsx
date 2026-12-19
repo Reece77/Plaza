@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { Link, Outlet, useNavigate, useParams } from 'react-router';
 import { CommandPalette } from '../components/CommandPalette';
 import { GuidePanel } from '../components/GuidePanel';
+import { HolidayDialog } from '../components/HolidayDialog'; // PL-M17
 import { ScreenErrorBoundary } from '../core/components/ScreenErrorBoundary';
 import { useGameHotkeys } from '../hooks/useGameHotkeys';
 import { useAdvance, useGameState } from '../lib/api';
@@ -17,6 +18,7 @@ export function GameLayout() {
   const game = useGameState(slug);
   const advance = useAdvance(slug);
   const [palette, setPalette] = useState(false);
+  const [holiday, setHoliday] = useState(false); // PL-M17
   const ended = game.data !== undefined && game.data.status !== 'active';
   const critical = game.data?.critical_event_id ?? null; // PL-M8: Continue waits on it
   const canContinue = !!game.data && !ended && !advance.isPending && critical === null;
@@ -26,10 +28,17 @@ export function GameLayout() {
   const onContinue = useCallback(() => {
     if (canContinue) advance.mutate();
   }, [advance, canContinue]);
-  useGameHotkeys(onContinue, (index) => {
-    const screen = SCREENS[index];
-    if (screen) void navigate(`/game/${slug}/${screen.path}`);
-  });
+  const onHoliday = useCallback(() => {
+    if (canContinue) setHoliday(true); // PL-M17: H, as long as Continue could play a month
+  }, [canContinue]);
+  useGameHotkeys(
+    onContinue,
+    (index) => {
+      const screen = SCREENS[index];
+      if (screen) void navigate(`/game/${slug}/${screen.path}`);
+    },
+    { onHoliday },
+  );
   usePaletteHotkey(useCallback(() => setPalette(true), []));
 
   return (
@@ -51,6 +60,15 @@ export function GameLayout() {
                 ? (game.data?.ended_date_label ?? game.data?.last_date_label)
                 : (game.data?.date_label ?? '')}
             </Text>
+            <Button
+              variant="default"
+              onClick={onHoliday}
+              disabled={!canContinue}
+              title="Continue until a date or an interruption (H)"
+              data-testid="holiday"
+            >
+              Holiday
+            </Button>
             <Button
               onClick={onContinue}
               loading={advance.isPending}
@@ -108,6 +126,7 @@ export function GameLayout() {
       </AppShell.Main>
       <AppShell.Aside p="xs">{guideOn && <GuidePanel slug={slug} />}</AppShell.Aside>
       <CommandPalette saveId={slug} opened={palette} onClose={() => setPalette(false)} />
+      {holiday && <HolidayDialog slug={slug} opened onClose={() => setHoliday(false)} />}
     </AppShell>
   );
 }

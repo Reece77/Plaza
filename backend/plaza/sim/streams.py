@@ -46,6 +46,7 @@ OWN_ROWS: Final[Mapping[str, int]] = MappingProxyType(
         "theft": 39,  # (entity_id,): theft of dirty cash held in quantity (PL-M4; Reece)
         "financier": 40,  # (financier_id,): generated financiers at New game (PL-M4; Reece)
         "producer": 41,  # (producer_id,): a producer at New game, then its monthly offer (PL-M7c)
+        "automation": 42,  # (area_index, entity_id): an area owner's month (PL-M17; run_areas)
     }
 )
 
@@ -78,3 +79,4 @@ SEAT_ACT_STREAM: Final = "seat_act"  # passed to simcore.org.authority.run_holde
 DELEGATE_STREAM: Final = (
     "delegate"  # (person_id, n): a plan delegate's n-th request (core row 14; PL-M2)
 )
+AUTOMATION_STREAM: Final = "automation"  # passed to simcore.interfaces.run_areas (PL-M17)

@@ -77,6 +77,7 @@ export function useAdvance(slug: string) {
       for (const key of ['wars', 'war', 'war-explain', 'alliances']) {
         void client.invalidateQueries({ queryKey: [key, slug] }); // PL-M7b
       }
+      invalidateAutomation(client, slug); // PL-M17
     },
   });
 }
@@ -903,7 +904,8 @@ export type GameEventItem = Schemas['GameEventOut'];
 export type EventChoiceItem = Schemas['EventChoiceOut'];
 export type TextItem = Schemas['TextOut'];
 export type StorylineItem = Schemas['StorylineOut'];
-export type TextKindName = 'field_report' | 'council_minutes' | 'tip' | 'year_end_report';
+export type TextKindName =
+  'field_report' | 'council_minutes' | 'tip' | 'year_end_report' | 'monthly_digest'; // PL-M17
 
 export function invalidateEvents(client: ReturnType<typeof useQueryClient>, slug: string) {
   for (const key of ['inbox', 'texts', 'storylines', 'event-history']) {
@@ -1111,3 +1113,88 @@ export const useEventHistory = (slug: string, year: number | null) =>
         }),
       ),
   });
+
+// PL-M17: delegation. The Automation screen, the monthly digest and Holiday. Every figure, fit
+// band and reason comes from the API; the front end only lays it out.
+export type AutomationData = Schemas['AutomationOut'];
+export type AutomationArea = Schemas['AreaOut'];
+export type AutomationPerson = Schemas['PersonOut'];
+export type AutomationProposal = Schemas['ProposalOut'];
+export type AutomationKpi = Schemas['KpiOut'];
+export type DigestData = Schemas['DigestOut'];
+export type HolidayData = Schemas['HolidayOut'];
+export type HolidayBody = Schemas['HolidayIn'];
+export type HolidayStep = Schemas['HolidayStepOut'];
+export type HolidaySummary = Schemas['HolidaySummaryOut'];
+export type AutomationActionBody =
+  | Schemas['SetAreaOwnerIn']
+  | Schemas['AutomateAllIn']
+  | Schemas['SetAreaLimitIn']
+  | Schemas['SetAreaPriorityIn']
+  | Schemas['SetAreaOptionsIn']
+  | Schemas['SetGuardrailIn']
+  | Schemas['AnswerProposalIn'];
+
+export function invalidateAutomation(client: ReturnType<typeof useQueryClient>, slug: string) {
+  for (const key of ['automation', 'digest', 'holiday']) {
+    void client.invalidateQueries({ queryKey: [key, slug] });
+  }
+}
+
+export const useAutomation = (slug: string) =>
+  useQuery({
+    queryKey: ['automation', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/automation', { params: { path: { slug } } })),
+  });
+
+export const useDigest = (slug: string, enabled: boolean) =>
+  useQuery({
+    queryKey: ['digest', slug],
+    enabled,
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/digest', { params: { path: { slug } } })),
+  });
+
+export function useAutomationAction(slug: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: AutomationActionBody) =>
+      unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
+    onSettled: () => {
+      invalidateAutomation(client, slug);
+      invalidateCouncil(client, slug); // seats and ego move with an area
+      invalidateSupply(client, slug);
+      invalidateBooks(client, slug);
+      invalidateEvents(client, slug);
+      for (const key of ['state', 'people', 'organisation', 'seats', 'recruitment', 'shipments']) {
+        void client.invalidateQueries({ queryKey: [key, slug] });
+      }
+    },
+  });
+}
+
+export const useHoliday = (slug: string) =>
+  useQuery({
+    queryKey: ['holiday', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/holiday', { params: { path: { slug } } })),
+  });
+
+export function useStartHoliday(slug: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: HolidayBody) =>
+      unwrap(await api.POST('/api/saves/{slug}/holiday', { params: { path: { slug } }, body })),
+    onSuccess: (out) => client.setQueryData(['holiday', slug], out),
+  });
+}
+
+/** One month of a Holiday: the same month Continue plays, then the interruption check. */
+export async function stepHoliday(slug: string): Promise<HolidayStep> {
+  return unwrap(await api.POST('/api/saves/{slug}/holiday/step', { params: { path: { slug } } }));
+}
+
+export async function stopHoliday(slug: string): Promise<HolidayData> {
+  return unwrap(await api.POST('/api/saves/{slug}/holiday/stop', { params: { path: { slug } } }));
+}

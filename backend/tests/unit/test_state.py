@@ -61,6 +61,7 @@ def test_state_round_trips_through_the_codec(data: GameData) -> None:
     assert again == state and state_digest(again) == state_digest(state)
     assert [s.key for s in REGISTRY.specs] == [
         "agency",  # PL-M5b
+        "automation",  # PL-M17
         "books",  # PL-M4
         "cell_levels",
         "conflict",  # PL-M7b

@@ -387,6 +387,52 @@ def captured_ready(state: CoreState, data: GameData) -> bool:
     )
 
 
+# PL-M17: pt-auto's seats, in filling order (the delegator's order, plaza/balance/delegation.py)
+AUTO_SEATS: Final = (
+    "second_in_command",
+    "head_of_security",
+    "head_of_logistics",
+    "chief_accountant",
+)
+
+
+def fill_seats(game: PureGame) -> None:
+    """Every empty seat filled with the first member the game accepts for it."""
+    from plaza.sim.automation import owners as own
+
+    staff = game.state.sub(Members).active_ids(PLAYER_ORG_ID)
+    held = {own.seat_of(game.state, pid) for pid in staff}
+    seated = {pid for pid in staff if own.seat_of(game.state, pid) is not None}
+    for seat in AUTO_SEATS:
+        if seat in held:
+            continue
+        for pid in _others(game.state):
+            if pid not in seated and _try(game, AppointSeat(seat, pid)):
+                seated.add(pid)
+                break
+
+
+def auto_ready(state: CoreState, data: GameData) -> bool:
+    """Stage 2, every seat filled, someone may own each area, and nothing automated yet."""
+    from plaza.sim.automation import owners as own
+    from plaza.sim.automation.state import Automation
+
+    staff = state.sub(Members).active_ids(PLAYER_ORG_ID)
+    seats = {own.seat_of(state, pid) for pid in staff}
+    return (
+        stage(state, data) == 2
+        and all(seat in seats for seat in AUTO_SEATS)
+        and all(own.eligible(state, data, area) for area in data.automation.areas)
+        and not any(a.automated for a in state.sub(Automation).areas)
+    )
+
+
+def _auto_before(game: PureGame) -> None:
+    open_cell(game)
+    if stage(game.state, game.data) == 2:
+        fill_seats(game)
+
+
 # --- the scenarios -------------------------------------------------------------------------------
 
 
@@ -504,6 +550,16 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             23,  # December 2007
             _none,
             lambda state, data, _balances: import_ready(state, data),
+        ),
+        Scenario(
+            "pt-auto",
+            "stage 2 with every seat filled and a lead in each area, nothing automated yet",
+            "accountant",
+            ReferenceGame,
+            (1, 2, 3, 4),  # PL-M17: the first seed that reaches it is pinned (docs/playtest.md)
+            71,  # December 2011
+            _auto_before,
+            lambda state, data, _balances: auto_ready(state, data),
         ),
     )
 }
