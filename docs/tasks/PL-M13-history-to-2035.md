@@ -1,6 +1,6 @@
 # PL-M13: history to 2025, then seeded to 2035 (brief)
 
-Dec 19, 2026 · drafted by the PL-M13 session from Reece's instructions of 2026-12-19; **awaiting Reece's approval: no code until then**
+Dec 19, 2026 · drafted by the PL-M13 session from Reece's instructions of 2026-12-19; **approved by Reece on 2026-12-19: all eleven defaults accepted**
 
 **Goal:** Plaza's world goes on after 2016. The dossier v2's dated policy and enforcement entries for 2017-2025 are pinned in data at news level, each one tagged S, D or A and verified against its source. Demand for all five products runs to 2025 on the dossier's series, and fentanyl's displacement of heroin follows dossier v2 sections 1.3 and 1.6. From January 2026 to December 2035 the world is **generated**: seeded cycles of enforcement surges, precursor controls, legalisation debates and technology eras, with every probability in data, drawn on the reserved stream row 36 `policy`. No generated entry is presented as a forecast of real policy. ADR PL-0019 is recorded. Nothing in the v1 window (2006-2016) moves, and no target in `docs/balance-targets.md` moves. The 30-year readings PL-M20 will need are added. Year 30 stays under 500 ms a month. The milestone merges as `pl-m13-done`.
 
