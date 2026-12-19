@@ -21,6 +21,7 @@ from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.books_state import Books, PayOwed
 
 PAY_OWED: Final = "D2200_pay_owed"
+PAY_WRITTEN_OFF: Final = "D4900_pay_written_off"  # PL-M10c: owed pay a departed member forfeits
 MISSED_PAY: Final = "missed_pay"  # the nudge's reason
 
 
@@ -100,3 +101,57 @@ def gate_payroll(books: Books, turn: int, entity_id: int, dues: Iterable[Due], c
             ]
         entries = (_owed_entry(turn, entity_id, "Pay owed", lines),)
     return PayOut(books.with_owed(tuple(owed.values())), entries, unpaid, left)
+
+
+@dataclass(frozen=True, slots=True)
+class Departed:
+    """PL-M10c: what the departure sweep did, for the report line."""
+
+    books: Books
+    entries: tuple[LedgerEntry, ...]
+    cash: int
+    paid: int  # members paid in full on leaving
+    written_off: int  # members whose debt was written off
+
+
+def settle_departed(
+    books: Books, turn: int, entity_id: int, cash: int, staff: frozenset[int]
+) -> Departed:
+    """PL-M10c (PL-M4 follow-up b; ADR PL-0020): pay owed to a member who has left, for any
+    reason, is settled from dirty cash if it covers the whole debt (person id order), and is
+    otherwise written off: debit `D2200_pay_owed`, credit `D4900_pay_written_off`. Either way
+    the row goes, so nobody who has left is owed. Run once a month, at the end of the people
+    phase, after the month's departures."""
+    kept: list[PayOwed] = []
+    paid_cents = written_cents = paid = written = 0
+    for owed in books.owed:
+        if owed.person_id in staff:
+            kept.append(owed)
+        elif owed.owed_cents <= cash - paid_cents:
+            paid_cents += owed.owed_cents
+            paid += 1
+        else:
+            written_cents += owed.owed_cents
+            written += 1
+    entries: list[LedgerEntry] = []
+    if paid_cents:
+        entries.append(
+            _owed_entry(
+                turn,
+                entity_id,
+                "Pay owed settled on leaving",
+                [LedgerLine(PAY_OWED, paid_cents), LedgerLine(DIRTY_CASH, -paid_cents)],
+            )
+        )
+    if written_cents:
+        entries.append(
+            _owed_entry(
+                turn,
+                entity_id,
+                "Pay owed written off on leaving",
+                [LedgerLine(PAY_OWED, written_cents), LedgerLine(PAY_WRITTEN_OFF, -written_cents)],
+            )
+        )
+    if not entries:
+        return Departed(books, (), cash, 0, 0)
+    return Departed(books.with_owed(tuple(kept)), tuple(entries), cash - paid_cents, paid, written)

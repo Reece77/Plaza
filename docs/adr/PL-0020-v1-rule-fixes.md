@@ -15,3 +15,9 @@ PL-M4 question 6 and follow-up (a); PL-M10c questions 2 and 3. Every dirty-book 
 - **territory:** each plaza's upkeep, then patronage, from the cash at the phase's start; control and loyalty drift on what was paid.
 
 An unpaid cost is **not owed**: what it would have bought does not happen. Each gate records what went unpaid (`Books.unpaid`, table `unpaid_cost`), writes one report line (`costs_unpaid`) and an Explain note on the site, route or plaza. Not gated: payroll and instalments (already gated), producers' bills (owed with due dates), a war's cost (paid as far as cash goes since PL-M7b), cash runs (paid from the cash they carry home; gating them on home cash would strand cash away from home), the holders' share, seizures, theft and audit penalties (losses, not choices), and player actions (they refuse without the cash). The solvency reading counts "cost unpaid" as the successor of "cash below zero".
+
+## 3. Pay owed settled when a member leaves (amends PL-0003)
+
+PL-M4 follow-up (b); PL-M10c question 4. When a member leaves for any reason (resignation, desertion, a split, an expulsion, arrest or death), their owed pay is settled at once if dirty cash covers the whole debt, and otherwise written off: debit `D2200_pay_owed`, credit a new dirty income account `D4900_pay_written_off`. Leavers are settled in person-id order; a debt is paid whole or written off whole, never split. Either way the `pay_owed` row goes, so nobody who has left is owed.
+
+The sweep runs once a month, at the end of the people phase, after the month's departures and after payroll. A member who leaves later in the month (the council's splits and expulsions, an event) is settled at the next month's people phase, from that month's cash. One report line per month (`pay_settled_on_leaving`) counts the members paid and written off.
