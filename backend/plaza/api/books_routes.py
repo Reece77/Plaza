@@ -45,6 +45,7 @@ TEMPLATES: Final[dict[str, str]] = {
     "clean_cash_seized": "Clean cash was seized by court order.",
     "front_seized": "Front {front} was seized by court order.",
     "product_seized": "Product was seized.",
+    "costs_unpaid": "Dirty cash ran out: {items} {what} cost(s) went unpaid this month.",
 }
 
 type Unit = Literal["bp", "cents", "count"]

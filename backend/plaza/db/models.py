@@ -1213,3 +1213,17 @@ class SaveStartRow(Base):  # PL-M9d
     seed_asked: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     seed_used: Mapped[int] = mapped_column(BigInteger)
     token: Mapped[str] = mapped_column(String(40))
+
+
+# --- PL-M10c: v1 rule fixes (schema v18, 0018_rule_fixes). ---
+
+
+class UnpaidRow(Base):  # PL-M10c
+    """A cost a phase did not pay this month for want of dirty cash (`Books.unpaid`): not owed,
+    kept for Explain and the month's report."""
+
+    __tablename__ = "unpaid_cost"
+    kind: Mapped[str] = mapped_column(String(20), primary_key=True)
+    target: Mapped[int] = mapped_column(Integer, primary_key=True)
+    turn: Mapped[int] = mapped_column(Integer)
+    cents: Mapped[int] = mapped_column(BigInteger)

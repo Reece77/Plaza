@@ -114,7 +114,9 @@ def production(ctx: TurnContext) -> TurnContext:
     post to the dirty book (PL-M3b; `plaza.sim.supply`)."""
     data = ctx.data
     assert isinstance(data, GameData)
-    out = production_month(ctx.state, ctx.rng, data, org_view(ctx.state))
+    out = production_month(
+        ctx.state, ctx.rng, data, org_view(ctx.state), dirty_cash_of(ctx.balances)
+    )
     return ctx.with_state(out.state).post(*out.entries).log(*out.log)
 
 
@@ -135,7 +137,9 @@ def logistics(ctx: TurnContext) -> TurnContext:
     book (PL-M3c; `plaza.sim.logistics`)."""
     data = ctx.data
     assert isinstance(data, GameData)
-    out = logistics_month(ctx.state, ctx.rng, data, org_view(ctx.state), ctx.balances)
+    out = logistics_month(
+        ctx.state, ctx.rng, data, org_view(ctx.state), ctx.balances, dirty_cash_of(ctx.balances)
+    )
     return ctx.with_state(out.state).post(*out.entries).log(*out.log)
 
 
@@ -201,7 +205,9 @@ def territory(ctx: TurnContext) -> TurnContext:
     book. After `people`, so the month's hires, desertions and moves count."""
     data = ctx.data
     assert isinstance(data, GameData)
-    out = territory_month(ctx.state, ctx.rng, data, org_view(ctx.state))
+    out = territory_month(
+        ctx.state, ctx.rng, data, org_view(ctx.state), dirty_cash_of(ctx.balances)
+    )
     return ctx.with_state(out.state).post(*out.entries).log(*out.log)
 
 

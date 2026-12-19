@@ -271,6 +271,8 @@ def play(
             causes.append("pay owed")
         if dirty < 0:
             causes.append("cash below zero")
+        if any(u.turn == turn for u in books.unpaid):  # PL-M10c (question 3): its successor
+            causes.append("cost unpaid")
         if overdue:
             causes.append("bill overdue")
         if causes:

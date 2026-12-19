@@ -15,6 +15,7 @@ from typing import Literal
 from simcore.kernel.calendar import format_turn
 from simcore.state import CoreState
 
+from plaza.sim.books_state import Books
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import RouteNotFoundError
 from plaza.sim.logistics import (
@@ -486,7 +487,7 @@ def explain_capacity(state: CoreState, data: GameData, route_id: int) -> RouteEx
         RouteExplainLine("Coordination", coord, "bp"),
     )
     total = capacity_lots(data, rdef, crew_bp, coord) if is_cargo else 0
-    notes = (
+    notes: tuple[RouteExplainLine, ...] = (
         RouteExplainLine("Crew (weighted, hundredths)", round(weight * CREW_HUNDREDTHS), "count"),
         RouteExplainLine(
             "Crew needed (hundredths)",
@@ -500,6 +501,15 @@ def explain_capacity(state: CoreState, data: GameData, route_id: int) -> RouteEx
             "cents",
         ),
     )
+    short = state.sub(Books).unpaid_of("cargo", route_id, state.turn - 1)  # PL-M10c
+    if short:
+        notes += (
+            RouteExplainLine(
+                "Haul and tolls not paid last month: dirty cash ran out, cargo held back",
+                short,
+                "cents",
+            ),
+        )
     return RouteExplain(rdef.name, "capacity", total, "lots", "multiply", lines, notes)
 
 

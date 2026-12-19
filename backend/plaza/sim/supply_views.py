@@ -19,6 +19,7 @@ from simcore.kernel.calendar import format_turn
 from simcore.kernel.hidden import view
 from simcore.state import CoreState
 
+from plaza.sim.books_state import Books, UnpaidKind
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import SiteNotFoundError, SupplyRuleError
 from plaza.sim.logistics_state import Logistics
@@ -552,6 +553,21 @@ def _site(state: CoreState, site_id: int) -> Site:
     return site
 
 
+def _unpaid_notes(state: CoreState, site: Site) -> tuple[SupplyExplainLine, ...]:
+    """PL-M10c: what the site could not pay last month (not owed)."""
+    books = state.sub(Books)
+    out = []
+    kinds: tuple[tuple[UnpaidKind, str], ...] = (
+        ("site_running", "Running cost not paid: dirty cash ran out, the site stood idle"),
+        ("site_supply", "Supply not bought: dirty cash ran out"),
+    )
+    for kind, label in kinds:
+        short = books.unpaid_of(kind, site.id, site.last_turn)
+        if short:
+            out.append(SupplyExplainLine(label, short, "cents"))
+    return tuple(out)
+
+
 def explain_output(state: CoreState, data: GameData, site_id: int) -> SupplyExplain:
     """Last month's output: capacity x plan x crew x coordination (what the site set out to
     make), x the share of its inputs delivered, x local conditions; held within capacity."""
@@ -596,6 +612,7 @@ def explain_output(state: CoreState, data: GameData, site_id: int) -> SupplyExpl
         SupplyExplainLine("Held within capacity", tier.capacity_lots, "lots"),
         SupplyExplainLine("Supply bought", site.last_supply_cents, "cents"),
         SupplyExplainLine("Running cost", site.last_running_cents, "cents"),
+        *_unpaid_notes(state, site),  # PL-M10c
     )
     return SupplyExplain(
         f"site {site.id}", "output", site.last_output_lots, "lots", "multiply", lines, notes

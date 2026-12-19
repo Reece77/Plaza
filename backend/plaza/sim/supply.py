@@ -50,6 +50,7 @@ from plaza.sim import quality as mq
 from plaza.sim import world
 from plaza.sim.agency_state import Enforcement
 from plaza.sim.books import DIRTY, DIRTY_CASH
+from plaza.sim.books_state import Unpaid
 from plaza.sim.data_models import GameData
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
@@ -68,6 +69,7 @@ from plaza.sim.supply_state import (
     Supply,
 )
 from plaza.sim.territory_state import Territory
+from plaza.sim.unpaid import record_unpaid
 from plaza.sim.world_data import DemandSeries, Market, Product
 
 SALES: Final = "D4000_sales"
@@ -466,10 +468,32 @@ def org_coordination_bp(state: CoreState, data: GameData, view: OrgView) -> int:
     return shown_bp(coordination_bp(overhead_bp(state, data, view), view.root_leader_id))
 
 
+def affordable_lots(tier: EquipmentTier, wanted: int, unit_cents: int, cash: int) -> int:
+    """PL-M10c: the most lots, up to `wanted`, whose supply order (`order_units` of each input,
+    at `unit_cents` for one unit of every input) dirty cash covers."""
+    if unit_cents <= 0 or order_units(tier, wanted) * unit_cents <= cash:
+        return wanted
+    lo, hi = 0, wanted  # order_units rises with the lots wanted
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        if order_units(tier, mid) * unit_cents <= cash:
+            lo = mid
+        else:
+            hi = mid - 1
+    return lo
+
+
 def production_month(
-    state: CoreState, rng: RngFactory, data: GameData, view: OrgView
+    state: CoreState,
+    rng: RngFactory,
+    data: GameData,
+    view: OrgView,
+    dirty_cash: int | None = None,
 ) -> SupplyMonth:
-    """The production phase's body (module docstring)."""
+    """The production phase's body (module docstring). PL-M10c (ADR PL-0003 amended): with
+    `dirty_cash`, sites spend only what it covers, in site id order: a site that cannot pay its
+    running cost stands idle (no supply bought, nothing made); one that can buys the supply cash
+    still covers and makes what it bought. What went unpaid is recorded, not owed."""
     sb = data.balance.supply
     state = tidy_sites(ensure_suppliers(state, rng, data))
     supply = state.sub(Supply)
@@ -482,6 +506,8 @@ def production_month(
     entries: list[LedgerEntry] = []
     logs: list[LogItem] = []
     memory: dict[int, tuple[int, int]] = {}  # supplier id -> (ordered, delivered) this month
+    cash = dirty_cash
+    unpaid: list[Unpaid] = []
     for site in supply.sites:
         tier = tier_of(data, site.tier)
         weight, _count = crews.get(site.id, (0.0, 0))
@@ -494,8 +520,20 @@ def production_month(
         out_noise = round(float(gen.normal(0.0, sb.output_noise_sd_bp)))
         q_noise = round(float(gen.normal(0.0, sb.quality_noise_sd_bp)))
         supply_cents = 0
-        order = order_units(tier, wanted)
         chosen = chosen_suppliers(data, supply, site, deliveries)
+        running = tier.running_cents
+        if cash is not None:  # PL-M10c: running first, then the supply cash still covers
+            if running > cash:
+                unpaid.append(Unpaid("site_running", site.id, turn, running))
+                running, wanted = 0, 0
+            cash -= running
+            unit = sum(unit_cost_cents(data, x, site.family) for x in chosen or ())
+            paid = affordable_lots(tier, wanted, unit, cash)
+            if paid < wanted:
+                short = (order_units(tier, wanted) - order_units(tier, paid)) * unit
+                unpaid.append(Unpaid("site_supply", site.id, turn, short))
+                wanted = paid
+        order = order_units(tier, wanted)
         supplied_bp = BP if chosen is not None else 0
         if order > 0 and chosen is not None:
             for supplier in chosen:
@@ -507,6 +545,8 @@ def production_month(
                 cost = got * unit_cost_cents(data, supplier, site.family)
                 if cost > 0:
                     supply_cents += cost
+                    if cash is not None:
+                        cash -= cost
                     dims = _dims(site, **{NODE_DIM: supplier.node})
                     entries.append(_entry(turn, "Supply", SUPPLY_COST, DIRTY_CASH, cost, dims))
                 if got < order:
@@ -525,7 +565,6 @@ def production_month(
         output = min(tier.capacity_lots, max(0, made * (BP + out_noise) // BP)) if made else 0
         ceiling = quality_ceiling_bp(data, site)
         quality = min(ceiling, max(0, quality_target_bp(data, site, crew_bp) + q_noise))
-        running = tier.running_cents
         if running > 0:
             entries.append(
                 _entry(turn, "Site running", SITE_RUNNING, DIRTY_CASH, running, _dims(site))
@@ -571,7 +610,11 @@ def production_month(
     for s in supply.suppliers:  # a supplier not ordered from this month shows nothing last
         if s.id not in memory and (s.last_ordered or s.last_delivered):
             supply = supply.put_supplier(replace(s, last_ordered=0, last_delivered=0))
-    return SupplyMonth(state.with_sub(supply), tuple(entries), tuple(logs))
+    state = state.with_sub(supply)
+    if dirty_cash is not None:  # PL-M10c
+        state, line = record_unpaid(state, ("site_running", "site_supply"), tuple(unpaid))
+        logs += line
+    return SupplyMonth(state, tuple(entries), tuple(logs))
 
 
 # --- the market month ---------------------------------------------------------------------

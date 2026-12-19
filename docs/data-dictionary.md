@@ -1174,3 +1174,17 @@ One row a month per rival, written in the turn's own transaction (and at a new s
 ### The profile file (PL-M9d; not in a save)
 
 `<save_dir>/profiles/<PLAZA_PROFILE or default>.json`, written atomically. `version` (1); `profile` (its name); `earned` (achievement key: save, token, turn, date label, real date, start, difficulty, seen); `saves` (save slug: token, start, handover turn, last month checked) for saves started from New game; `guide` (save token: on, step, done steps, skipped); `help_seen` (help keys opened); `games_started`. An unreadable file is moved aside as `<name>.bad-<date>.json`.
+
+## v1 rule fixes (schema v18, PL-M10c)
+
+`0018_rule_fixes` on `0017_presentation`. A save made before v18 gains empty tables.
+
+### unpaid_cost (PL-M10c)
+
+The month's costs a phase could not pay for want of dirty cash (`Books.unpaid`; ADR PL-0003 amended). They are not owed: what they would have bought did not happen. Each gate replaces its own kinds' rows each month.
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| kind, target | string, integer; key | `site_running` or `site_supply` (a site id), `cargo` (a route id), `upkeep` or `patronage` (a plaza id) |
+| turn | integer | The month the cost went unpaid |
+| cents | big integer | What went unpaid |

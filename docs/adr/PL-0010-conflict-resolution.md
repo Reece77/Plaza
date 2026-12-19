@@ -14,7 +14,3 @@
 
 **Consequences.** Conflict is a resource decision like any other, legible through Explain, and expensive in heat, which keeps the state as the counterweight.
 
-
-## Amendment (PL-M10c, 2026-12-19): a claim meeting a rival's claim waits for the war
-
-Reece's decision (PL-M10 question 8; PL-M10c question 1). PL-M7a's invariant stands: no two organisations claim one plaza. A unit the player sends to a plaza a rival holds **or claims** opens the war and lays no claim; the unit works the plaza for the war. Once the plaza is in no active war and the player has no hold on it, the territory phase settles it (`territory.settle_waiting`): if no one holds or claims it and the player holds a plaza next to it, the player's claim starts then; otherwise the unit is withdrawn and the month's report says so. A plaza the player takes in the war is held at the capture control, as before.

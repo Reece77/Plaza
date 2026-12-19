@@ -14,6 +14,7 @@ from typing import Final, Literal
 
 from simcore.state import CoreState
 
+from plaza.sim.books_state import Books, UnpaidKind
 from plaza.sim.council import no_holder_penalty_bp
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import PlazaNotFoundError
@@ -228,6 +229,13 @@ def explain_control(state: CoreState, data: GameData, plaza_id: int) -> PlazaExp
         ExplainLine("Last month's change", hold.last_change_bp, "bp"),
         ExplainLine("of which local events", hold.last_noise_bp, "bp"),
     ]
+    spends: tuple[tuple[UnpaidKind, str], ...] = (("upkeep", "Upkeep"), ("patronage", "Patronage"))
+    for kind, label in spends:  # PL-M10c
+        short = state.sub(Books).unpaid_of(kind, plaza.id, state.turn - 1)
+        if short:
+            notes.append(
+                ExplainLine(f"{label} not paid last month: dirty cash ran out", short, "cents")
+            )
     if hold.claim:
         lo, hi = months_to_held(hold.control_bp, ct.target, terms)
         notes.append(ExplainLine("Held at control", terms.control.contest_clear_bp, "bp"))

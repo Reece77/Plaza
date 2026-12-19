@@ -20,9 +20,10 @@ from plaza.db.models import (
     FrontRow,
     LoanRow,
     PayOwedRow,
+    UnpaidRow,
 )
 from plaza.db.supply_io import _load, _plain, _sync
-from plaza.sim.books_state import Books, CourtRecord, Financier, Front, Loan, PayOwed
+from plaza.sim.books_state import Books, CourtRecord, Financier, Front, Loan, PayOwed, Unpaid
 
 BOOKS_META_ID = 1  # tunable-exempt: the single books_meta row
 
@@ -51,6 +52,7 @@ def write_books(session: Session, books: Books) -> int:
         (LoanRow, (_plain(ln) for ln in books.loans)),
         (PayOwedRow, (_plain(o) for o in books.owed)),
         (CourtRecordRow, (_plain(r) for r in books.court_records)),
+        (UnpaidRow, (_plain(u) for u in books.unpaid)),  # PL-M10c
     )
     return sum(_sync(session, model, rows) for model, rows in tables)
 
@@ -72,4 +74,5 @@ def load_books(session: Session) -> Books:
         last_theft_cents=meta.last_theft_cents,
         cost_mark_cents=meta.cost_mark_cents,
         last_month_costs_cents=meta.last_month_costs_cents,
+        unpaid=_load(session, UnpaidRow, "kind,target", lambda r: Unpaid(**r)),  # PL-M10c
     )
