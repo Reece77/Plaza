@@ -6,6 +6,7 @@ PL-M9c (brief `docs/tasks/PL-M9c-balance-groundwork.md`, sub-tasks 7-9). Every c
 
 - **met**: the row's current reading is inside its band;
 - **known miss, owned by PL-M10**: a miss Reece recorded as PL-M10's, with the decision that made it one;
+- **known miss, owned by PL-M20**: the same, for the next balance milestone (PL-M17's T-M17-1 and T-M17-3);
 - **replaced**: by which row, why, and by whom;
 - **reading**: no band was set (PL-M10 sets it);
 - **guard**: an invariant checked by a test, listed for completeness; the runner does not read it.
@@ -51,7 +52,12 @@ PL-M9c (brief `docs/tasks/PL-M9c-balance-groundwork.md`, sub-tasks 7-9). Every c
 | T-M10-8 | critical events: at most 2 in any year and 5 in a game, on 38 of 40 for each strategy | PL-M10 (question 6; PL-M8b follow-up 3) | the five strategies; 11 years; events on | - | cautious 40/40 (most 3); aggressive 40/40 (most 4); launderer 40/40 (most 4); warlord 40/40 (most 4); importer 40/40 (most 4) (band 38/40 each) | met (PL-M10; guarded by the nightly calibration job) |
 | T-M10-9 | the December choice weights own heat over product level: over the rows at the open line, heat terms carry at least twice the product-level term's utility; and the frozen aggressive player making only methamphetamine or only cannabis gives T-M5b-1 within 4 seeds of each other | PL-M10 (sub-task 3) | frozen aggressive and idle players, and the aggressive one making one product (`CannabisOnly`, `MethOnly`); 11 years; off E | - | heat 17,489,048 against product level 1,636,509 (10.69x; band 2x); T-M5b-1 making only methamphetamine 40, only cannabis 40 (band: within 4) | met (PL-M10; guarded by the nightly calibration job) |
 | T-M10-10 | the start pays its way: on every seed 1-40, the starting position covers its first year's payroll from home-plaza tax and sales, less supply, site running, logistics and plaza upkeep, with tolls received left out | PL-M10 (Reece, 2026-12-13, decision 11) | the idle instrument (`FrozenIdle`, no action); first year; off E | - | 40/40 (band 40/40); least margin $3,224 | met (PL-M10; guarded by the nightly calibration job) |
-| T-G-1 | turn-time budgets: year-30 months under 500 ms, 360-month mean under 250 ms | PL-M3a.1 | `make check-timing`, nightly | met | year 30 mean 115 ms, max 151 ms (`make check-timing` alone, seed 7 from PL-M13: seed 9's load ends on turn 295 with the history to 2025; 118 and 155 ms on seed 9 at PL-M10); the 360-month mean is the nightly's | guard; met at PL-M10 and PL-M13 |
+| T-M17-1 | automate everything works: the delegator's median revenue to date 0.85x to 1.2x the cautious strategy's, and survival at least cautious's less 4 of 40 | PL-M17 (question 4; TST §40.10) | `delegator` (cautious to December 2007, then every area automated, proposals answered) against `cautious`; seeds 1-40; 11 years; events on | 1.53x ($1,378,826 against $902,866); survived 38/40 against 38/40 | 1.53x ($1,378,826 against $902,866); survived 38/40 against 38/40 | known miss, owned by PL-M20 (Reece, 2026-12-19, PL-M17 decision 14): too good, not too weak |
+| T-M17-2 | staff matter: with score-8 owners median revenue at least 20% below the score-15 run's, and seizures or heat-band months worse on at least 24 of 40 paired seeds | PL-M17 (question 4) | `delegator/weak` against `delegator/strong` (owners' true area scores set to 8 and 15 by a balance-only tool); as T-M17-1 | 29% below ($1,499,280 against $2,120,650); worse on 28/40 | 29% below ($1,499,280 against $2,120,650); worse on 28/40 | met (PL-M17) |
+| T-M17-3 | workload matters: one owner for all five areas earns at least 10% less than the spread | PL-M17 (question 4) | `delegator/one` (every area to the second-in-command) against `delegator` (4 owners); as T-M17-1 | 3% less ($1,339,450 against $1,378,826) | 3% less ($1,339,450 against $1,378,826) | known miss, owned by PL-M20 (Reece, 2026-12-19, PL-M17 decision 14) |
+| T-M17-4 | a calm inbox: at most 2 proposals a month (median), and at most 10 other items a month besides the digest | PL-M17 (question 4) | `delegator`, January 2008 to December 2016; as T-M17-1 | median 0 proposals; median 4 other items | median 0 proposals; median 4 other items | met (PL-M17) |
+| T-M17-5 | the leader's own actions a month fall by at least 80% after automating | PL-M17 (question 4) | `delegator`, 2006-2007 against 2008-2016; as T-M17-1 | 3.45 a month before, 0.61 after (82% fewer) | 3.45 a month before, 0.61 after (82% fewer) | met (PL-M17) |
+| T-G-1 | turn-time budgets: year-30 months under 500 ms, 360-month mean under 250 ms | PL-M3a.1 | `make check-timing`, nightly | met | year 30 mean 115 ms, max 151 ms (`make check-timing` alone, seed 7 from PL-M13: seed 9's load ends on turn 295 with the history to 2025; 118 and 155 ms on seed 9 at PL-M10); with every area automated (PL-M17), mean 131 ms, max 160 ms against 121 ms and 163 ms; the 360-month mean is the nightly's | guard; met at PL-M10, PL-M13 and PL-M17 |
 | T-M13-1 | the generated calendar: entries by kind a game, 2026-2035 (mean, range) | PL-M13 (sub-task 9; ADR PL-0019) | the seed's calendar, read from the five strategies' games; seeds 1-40 | - | 9.5 entries a game (7-12): surge 1.7, precursor control 1.9, debate failed 1.7, passed 1.1, takedown 1.1, analytics era 1.0, asset-tracing era 1.0 (report `PL-M13-readings.md`) | reading (PL-M20) |
 | T-M13-2 | each strategy's survival, neither convicted nor deposed, at December 2025 and December 2035 | PL-M13 (sub-task 9) | the five strategies; seeds 1-40; 30 years; everything on | - | 2025 / 2035: cautious 35/35, launderer 28/27, importer 10/3, warlord 10/2, aggressive 7/2 (of 40) | reading (PL-M20) |
 | T-M13-3 | revenue share by product in 2017-2025 and 2026-2035, and fentanyl over heroin | PL-M13 (sub-task 9) | as T-M13-2 | - | 2017-2025 / 2026-2035: cautious and launderer cannabis 100%; aggressive fentanyl 53/50%, heroin 42/49% (fentanyl/heroin 1.2/1.0); warlord 1.2/1.1; importer cocaine 36/41%, fentanyl 36/35% (1.4/1.5) | reading (PL-M20) |
@@ -93,6 +99,8 @@ Spec §18's rows and T-M10-1 to T-M10-8 are judged on the strategies with events
 - **T-M9c-1** is this milestone's solvency target, as Reece decided on 2026-12-12 (PL-M9c decision 3): a run of three insolvent months is classed by its cause (growth the planner granted in the three months before; a loss it could not see, such as a raid, a seizure or a war's taken plaza; otherwise a running loss).
 - **Events on and off** give the same outcome for every player and strategy except PL-M3c's frozen player over 20 years: events left to the answers phase's default change no balance in 60 months (seeds 3; cautious, aggressive, frozen logistics). An input for PL-M10's event bands.
 - **Spec §18** ("v1 targets to December 2016") is read at December 2015, 10 years (brief question 7), on the five strategies with every system on. "Most seeds" is PL-M5b's convention, at least 6 in 10 (24 of 40); "grows faster" is the aggressive strategy's median members and revenue in year 10 above the cautious strategy's; "captured or deposed more often" counts games.
+- **T-M17-1 to T-M17-5** (PL-M17, brief `docs/tasks/PL-M17-delegation.md`, decisions 12-14) are read on the `delegator` player (`plaza/balance/delegation.py`): the cautious strategy to December 2007, then the four seats filled, every area automated and spread over 4 owners, and only proposals answered, approving one whose price is within half the dirty cash and which removes no seat holder or owner. Its owners are the members it has; `/weak` and `/strong` set the owners' true area scores to 8 and 15 by a balance-only tool, and `/one` gives every area to the second-in-command. T-M17-2's "worse" counts seizures or months with the organisation's heat raised or worse (median months raised: cautious 45, delegator 86.5 of 132). T-M17-5 compares the delegator with itself before and after, not with the cautious player, whose own rate falls by itself (3.45 to 1.41 a month).
+- **T-M17-1 and T-M17-3 are known misses for PL-M20** (Reece, 2026-12-19). Delegating earns too much rather than too little (1.53x), and one owner loses only recruitment's month, because the five areas take 125 energy points and an owner has 100. Tuning `automation.*` alone did not bring either into its band (seeds 1-10 unless stated): `plan_step_pct` 10 gave 1.45x and 19% less; `owner_energy` 80 gave 1.48x and 7% less; `owner_energy` 60 gave 1.50x and 7% more (seeds 1-40). A production heat guardrail gave 1.24x but took T-M17-2 out of its band; it is a design question (PL-M17 follow-up 3).
 
 ## Drift: PL-M5b's targets on `main`
 
@@ -159,3 +167,57 @@ Why: exact draws differ from numpy's only where the platform's C library misroun
 | T-S18-2 | met | met | median members 45 against 21; median revenue $311,545 against $34,308; captured or depo... | identical | none |
 | T-S18-3 | miss | miss | aggressive raised by December 2008 on 11/40 | identical | none |
 | T-G-1 | not read | not read | a timing guard: year 30 mean 129 ms, max 172 ms before; 131 ms, 170 ms after (`make check-timing`) | identical verdict | none |
+
+## Moved at PL-M17: delegation, with automation off
+
+PL-M17 (brief `docs/tasks/PL-M17-delegation.md`, sub-task 13) adds the `delegates` phase, the `automation` sub-state and five reading fields, with nothing automated by any earlier player. The calibration runner ran with `--jobs 4`, seeds 1-40, events off and on:
+
+- **before:** `main` after PL-M13 (the PL-M13 branch's nightly artifact at `6bd6c11`, whose later commits on `main` change no simulation: a docstring, the brief and e2e waits); 1150 games;
+- **after:** the PL-M17 branch at `7730849` (`main` `323df40` merged), locally; 1310 games, the same 1150 and the four `delegator` runs.
+
+**Nothing moved.** Apart from the commit and timing lines, `calibration.md` gains the five T-M17 rows and is otherwise byte-identical. In `calibration.json` every target's entry, every strategy table and all 1150 earlier games' readings are identical; the games carry five new fields (`proposals`, `shown_events`, `inbox_lines`, `own_actions`, `raised_months`), which no earlier row reads. No error was reported. The "Now" column above stands. The four new runs add 160 games at about 3 s each (5.5 s for the others), about 10% of the job's time.
+
+| Id | Verdict before | Verdict after | Reading (before and after) | Before against after | Seeds moved |
+| --- | --- | --- | --- | --- | --- |
+| T-M3c-1 | met | met | 1.28 a month over 1329 months (events-on 1.18, rivals-on 0.68) | identical | none |
+| T-M3c-2 | met | met | 3.96 a month over 868 months (events-on 3.90, rivals-on 2.33) | identical | none |
+| T-M3c-3 | met | met | 0.00 named a month at stage 1 | identical | none |
+| T-M3c-4 | not read | not read | retired (Reece, 2026-12-13, PL-M10 decision 8): a means, not an end; the reference play... | identical | none |
+| T-M5a-1 | met | met | 36/40 (band 34/40); seeds 1-10 10/10 | identical | none |
+| T-M5a-2 | met | met | 38/40 (band 36/40); seeds 1-10 9/10 | identical | none |
+| T-M5a-3 | not read | not read | a worked figure from the decay curve (PL-M5a decision 7), no player | identical | none |
+| T-M5b-1 | met | met | 40/40 (band 24/40); seeds 1-10 10/10 | identical | none |
+| T-M5b-2 | met | met | 24/40 (band 24/40); seeds 1-10 6/10 | identical | none |
+| T-M5b-3 | met | met | 40/40 (band 40/40); seeds 1-10 10/10 | identical | none |
+| T-M7b-1 | met | met | 24/40 (band 24/40); seeds 1-10 8/10 | identical | none |
+| T-M7b-2 | met | met | 29/40 (band 24/40); seeds 1-10 7/10; war months median 3, longest 35 | identical | none |
+| T-M7b-3 | not read | not read | a nightly guard (tests/integration/test_campaign_nightly.py) | identical | none |
+| T-M7c-1 | met | met | 40/40 (band 38/40); seeds 1-10 10/10 | identical | none |
+| T-M7c-2 | not read | not read | replaced by T-M7c-3 (Reece, 2026-12-09, PL-M7c decision 10) | identical | none |
+| T-M7c-3 | miss | miss | rises on 26 of 40 scored (band 70%) | identical | none |
+| T-M7d-1 | met | met | 39/40 | identical | none |
+| T-M7d-2 | not read | not read | replaced by T-M7d-1's total (Reece, 2026-12-10, PL-M7d decision 13) | identical | none |
+| T-M8-1 | met | met | 0 breaches over 360 games | identical | none |
+| T-M8-2 | reading | reading | idle 5.5/yr, 12 critical; agency_aggressive 9.4/yr, 81 critical; warlord_7b 9.5/yr, 62 ... | identical | none |
+| T-M9c-1 | met | met | cautious: running loss [7, 11, 22, 23, 26, 32, 35], shock [7, 23, 32]; aggressive: runn... | identical | none |
+| T-M9c-2 | reading | reading | logistics: growth [8, 34, 35], running loss [1, 9, 21, 22, 23, 25, 26, 28, 32, 34, 35],... | identical | none |
+| T-S18-1 | met | met | 38/40 (band 32/40); seeds 1-10 9/10; cautious 38/40 | identical | none |
+| T-S18-2 | met | met | 35/40 paired seeds (band 32/40); events off 35/40 | identical | none |
+| T-S18-3 | met | met | 40/40 (band 34/40); seeds 1-10 10/10; aggressive 40/40 | identical | none |
+| T-S18-4 | met | met | aggressive 13/40 against cautious 2/40 (band 12-28, at least 8 more); events off 13 aga... | identical | none |
+| T-M10-1 | met | met | 40/40 paired seeds (band 28/40) | identical | none |
+| T-M10-2 | met | met | 37/40 (band 36/40); seeds 1-10 9/10 | identical | none |
+| T-M10-3 | met | met | 35/40 (band 24/40); seeds 1-10 8/10 | identical | none |
+| T-M10-4 | met | met | cautious 40/40; aggressive 37/40 (losing: fentanyl 1, methamphetamine 2); launderer 40/... | identical | none |
+| T-M10-5 | met | met | 24/40 (band 24/40); seeds 1-10 7/10 | identical | none |
+| T-M10-6 | met | met | 40/40 (band 36/40); seeds 1-10 10/10 | identical | none |
+| T-M10-7 | met | met | cautious 37/40 in 4-9 (mean 7.7); launderer 39/40 in 4-9 (mean 7.6); aggressive 38/40 i... | identical | none |
+| T-M10-8 | met | met | cautious 40/40 (most 3); aggressive 40/40 (most 4); launderer 40/40 (most 4); warlord 4... | identical | none |
+| T-M10-9 | met | met | heat 17,489,048 against product level 1,636,509 (10.69x; band 2x); T-M5b-1 making only ... | identical | none |
+| T-M10-10 | met | met | 40/40 (band 40/40); least margin $3,224 | identical | none |
+| T-G-1 | not read | not read | a timing guard (make check-timing, nightly-timing) | identical | none |
+| T-M13-1 | not read | not read | not in this run (uv run python -m plaza.balance.calibrate --years 30) | identical | none |
+| T-M13-2 | not read | not read | not in this run (uv run python -m plaza.balance.calibrate --years 30) | identical | none |
+| T-M13-3 | not read | not read | not in this run (uv run python -m plaza.balance.calibrate --years 30) | identical | none |
+| T-M13-4 | not read | not read | not in this run (uv run python -m plaza.balance.calibrate --years 30) | identical | none |
+| T-M13-5 | not read | not read | not in this run (uv run python -m plaza.balance.calibrate --years 30) | identical | none |

@@ -229,8 +229,34 @@ Reece approved the brief on 2026-12-19 with all six defaults.
 9. **Owners' lines.** The dispatcher's log items for an owner's move are kept, flagged `in_digest` (sim-core's `LogItem` field), which is now stored in `turn_log.in_digest`. The move's own text is kept in the area's month for the digest.
 10. **Records.** An owner's record counts months, decisions, events answered and proposals with their outcomes, per campaign year. The area's KPIs over the owner's time are read from the month-end snapshots by the API, not stored.
 11. **Stream 42** is recorded in PL-0017, not in PL-0009, which is a hashed pack file (as PL-M7c recorded stream 41 in its brief). `test_streams.py` lists it.
+12. **The `delegator` player** (`plaza/balance/delegation.py`, sub-task 14):
+    - It fills the four seats in January 2008 before it automates (second-in-command, head of security, head of logistics, chief accountant), each with the member whose shown fit for the seat's area is best. Without them, two areas could not be automated ("Can't automate yet").
+    - It spreads the areas over 4 owners, and each January it fills any seat left empty and gives any area left without an owner again (an owner arrested, expelled or cut out leaves the area unowned, and the player is told).
+    - **What "positive" means** for a proposal: its price is within half the dirty cash on hand, and it does not remove (`cut_out`, `expel`, `vacate_seat`) a seat holder or an area owner. Without the second rule the first version approved its own second-in-command's cut-out and fell into a spiral of empty seats on 9 of 40 seeds.
+    - The constants are the player's, not the game's, and are tunable-exempt.
+13. **How the five targets are read** (`plaza/balance/targets.py`, runs `delegator`, `delegator/weak`, `delegator/strong`, `delegator/one`, events on, seeds 1-40, 11 years):
+    - T-M17-1 compares `delegator` with `cautious/events-on`: the ratio of median revenue to date, and survivors (the brief's "less 4 seeds").
+    - T-M17-2's "worse" is per paired seed: more seizures, or more months with the organisation's heat raised or worse (`raised_months`, heat at or above 20 on the 0-100 scale).
+    - T-M17-4's "other items" are the events left to the player plus the month's inbox lines outside the digest, from January 2008.
+    - T-M17-5 compares the same player before and after: own actions a month in 2006-2007 against 2008-2016. The cautious player is not the baseline, because its action rate falls by itself once it is built up (3.45 to 1.41 a month).
+14. **The known misses (Reece, 2026-12-19: "defaults").** T-M17-1 and T-M17-3 miss on the briefed rules and are carried as known misses owned by the next balance milestone (PL-M20), with no guardrail added. Readings (seeds 1-40) and the tuning tried are in `docs/balance-targets.md`'s notes. In short:
+    - **T-M17-1 is too good:** delegating earns 1.53x the cautious player's median revenue (band 0.85-1.2), and it runs hotter: the organisation's heat is raised or worse in a median 86.5 months of 132 against cautious's 45.
+    - **T-M17-3 is too small:** one owner for every area earns only 3% less than the spread run (band 10%), because the five areas take 125 energy points and an owner has 100 (`owner_energy`): one owner still runs the first four areas in the priority order and loses only recruitment's month.
+    - Tuning tried, `automation.*` only (rule 1 by analogy), each against the shipped values (`plan_step_pct` 25, `owner_energy` 100):
+      - `plan_step_pct` 10: T-M17-1 1.45x, T-M17-3 19% less (seeds 1-10);
+      - `owner_energy` 80: T-M17-1 1.48x, T-M17-3 7% less (seeds 1-10);
+      - `owner_energy` 60: T-M17-1 1.50x, T-M17-3 7% more, T-M17-2 28% below and worse on 31/40 (seeds 1-40).
+    - None brings T-M17-1 into its band. A prototype production guardrail on heat (plans held while the organisation's heat is raised) gave 1.24x on seeds 1-40, still above the band, while T-M17-2 fell out of its band (15% below) and T-M17-3 moved the wrong way (6% more). It is a rule, not a tuning, so it was reverted and is follow-up 3.
+15. **The production KPIs** are lots made, lots sold and supply spend. The first version showed "capacity used", which reads the fronts' laundering capacity, not the sites'.
+16. **The practice save `pt-auto`** (`tests/practice.py`): the accountant player to stage 2, then the four seats filled; seed 1 reaches it in August 2007 (21 members, 3 sites, 4 routes, 1 front). Its pin and three fallbacks follow `docs/playtest.md`'s rule.
+17. **Timing with everything automated:** the year-29 save of the existing timing test (seed 7 since PL-M13) is copied, the four seats filled and every area automated on the copy, then 12 months are timed, `make check-timing` alone. Nothing automated: year-30 mean 121 ms, max 163 ms. Every area automated: mean 131 ms, max 160 ms (budget 500 ms).
+18. **Holiday refuses to start while a critical event waits:** Continue would stop at once for it.
+19. **After merging PL-M13** the golden snapshots, the state cache and PL-M13's v1 window are re-recorded for the empty `automation` sub-state alone (CHANGELOG).
 
 ## Follow-ups
 
 1. A sim-core lift of automation from PT's and Plaza's packages (question 1), then a Plaza milestone to adopt it. Founder and family stay with PL-M18, which faces the same finding.
 2. Copy the v2 design pack into `docs/`, with PL-0017's wording corrected to match the finding, and its roadmap row marked as done.
+3. **Heat and delegation** (a design question for Reece and PL-M20): should a production owner hold plans back when the organisation's heat is raised? A prototype moved T-M17-1 from 1.53x to 1.24x, not into its band, at a cost to T-M17-2 (decision 14).
+4. **T-M17-3's contrast:** one owner should lose more. Candidates for PL-M20: a smaller `owner_energy`, or a cost per extra area beyond the second.
+5. The OpenAPI document has two duplicate operation ids (`getOrganisation`, `getSeats`) from before PL-M17; the generated client tolerates them.
