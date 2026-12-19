@@ -2,7 +2,7 @@
 # they run under sh and cmd.exe: PL-M9a's guard (backend/tests/unit/test_makefile.py) holds every
 # recipe to that, and the `windows` workflow runs make there with no sh.exe on the PATH.
 
-.PHONY: calibrate check check-fast check-backend check-timing check-lint nightly-timing check-api check-ui check-frontend golden golden-twice nightly e2e dev gen-api practice-saves
+.PHONY: calibrate calibrate-30 check check-fast check-backend check-timing check-lint nightly-timing check-api check-ui check-frontend golden golden-twice nightly e2e dev gen-api practice-saves
 
 check: check-backend check-timing check-api check-ui check-frontend
 
@@ -56,6 +56,10 @@ nightly-timing:
 # uv run --project backend python -m plaza.balance.calibrate --help
 calibrate:
 	cd backend && uv run python -m plaza.balance.calibrate --out ../calibration
+
+# PL-M13 sub-task 9: the five strategies to December 2035, events on (readings for PL-M20)
+calibrate-30:
+	cd backend && uv run python -m plaza.balance.calibrate --years 30 --out ../calibration-30
 
 gen-api:
 	cd frontend && pnpm gen:api

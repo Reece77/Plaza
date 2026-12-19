@@ -72,6 +72,16 @@ def _band(value: int, bands: tuple[tuple[int, str], ...]) -> str:
     return next(label for line, label in bands if value >= line)
 
 
+def agency_bands(state: CoreState, data: GameData) -> tuple[str, str]:
+    """The budget and pressure bands the Agency screen shows (PL-M13's 30-year reading)."""
+    from plaza.sim.agency import effective_budget_c, effective_pressure_bp
+
+    return (
+        _band(effective_budget_c(state, data), BUDGET_BANDS),
+        _band(effective_pressure_bp(state, data), PRESSURE_BANDS),
+    )
+
+
 def _pct(bp: int) -> int:
     """A level on the 0-100 scale in 5-point steps, rounded."""
     return STEP * ((bp * 100 // BP + STEP // 2) // STEP)
