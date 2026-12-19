@@ -1,6 +1,6 @@
 """Turn time (PL-M3a.1; Partner Track's T12 pattern): decision 18's load (tests/load.py) on
-seed 7 (seed 9 at PL-M10, seed 1 before), through the save, at the player's fsync setting and without the
-suite's state check.
+seed 7 (seed 9 at PL-M10, seed 1 before), through the save, at the player's fsync setting and
+without the suite's state check.
 
 - `make check-timing` (alone, after the parallel suite): the campaign is played in the pure
   sim to December 2034 and written into a save; year 30 (turns 348-359) is then played through
