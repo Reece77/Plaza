@@ -12,7 +12,7 @@ updates only the rows that changed (plaza/db/rows.py).
 
 from __future__ import annotations
 
-from sqlalchemy import BigInteger, Boolean, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import BigInteger, Boolean, Float, ForeignKey, Integer, String, Text, false
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -86,6 +86,8 @@ class TurnLogRow(Base):
     params_json: Mapped[str] = mapped_column(Text)
     link_kind: Mapped[str | None] = mapped_column(String(40), nullable=True)
     link_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # PL-M17: a line an area's owner caused; the inbox shows it in the digest
+    in_digest: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
 
 
 # --- Members (schema v2, PL-M1a): sim-core's people tuples. Hidden values are stored here
@@ -1213,3 +1215,41 @@ class SaveStartRow(Base):  # PL-M9d
     seed_asked: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     seed_used: Mapped[int] = mapped_column(BigInteger)
     token: Mapped[str] = mapped_column(String(40))
+
+
+class AutomationRow(Base):  # PL-M17
+    """Plaza's `automation` sub-state (areas, owners, limits, proposals, the digest's months and
+    owners' records): one row holding sim-core's canonical encoding (SC-0003), written whole when
+    it changes. A save made before PL-M17 has no row and reads as nothing automated."""
+
+    __tablename__ = "automation"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    record_json: Mapped[str] = mapped_column(Text)
+
+
+class HolidayRow(Base):  # PL-M17
+    """A Holiday the player started (TST formulas.md 17.1): not game state. While `active`, each
+    `step` plays one Continue; it ends at `until_turn` or at the first interruption, whose
+    reason is kept. The start's shown figures (`start_json`) feed the summary."""
+
+    __tablename__ = "holiday"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    active: Mapped[bool] = mapped_column(Boolean)
+    start_turn: Mapped[int] = mapped_column(Integer)
+    until_turn: Mapped[int] = mapped_column(Integer)
+    stop_severity: Mapped[str] = mapped_column(String(10))
+    stop_for_approvals: Mapped[bool] = mapped_column(Boolean)
+    stop_for_council: Mapped[bool] = mapped_column(Boolean)
+    stop_requested: Mapped[bool] = mapped_column(Boolean)
+    cash_warned: Mapped[bool] = mapped_column(Boolean)  # the cash stop fires once a holiday
+    start_json: Mapped[str] = mapped_column(Text)
+    reason: Mapped[str] = mapped_column(String(20))
+
+
+class HolidaySummaryRow(Base):  # PL-M17
+    """'While you were away': one per finished holiday, for the inbox (not game state)."""
+
+    __tablename__ = "holiday_summary"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    turn: Mapped[int] = mapped_column(Integer, index=True)  # the month it ended on
+    body_json: Mapped[str] = mapped_column(Text)

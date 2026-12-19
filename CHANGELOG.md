@@ -2,6 +2,16 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
+## [Unreleased] — PL-M17, delegation everywhere
+
+Brief `docs/tasks/PL-M17-delegation.md`; ADR PL-0017. Built on sim-core v1.0.0's area machinery (`run_areas`), in Plaza's own `plaza/sim/automation/` package.
+
+- **Areas and owners:** production, logistics, laundering, security and recruitment (`plaza/data/automation.yaml`), each run by a seat holder, the second-in-command or an area lead, never the leader; `automation.*` and `holiday.*` in `balance.yaml`.
+- **The `delegates` phase** (decisions slot, after `world_and_policy_shocks`, before `answers`): each owned area's month on stream `automation` (row 42), moves under the owner's limit, one-offs and moves at or above the limit as proposals, routine events answered.
+- **Schema v18** (`0018_automation`): `automation`, `holiday`, `holiday_summary`, and `turn_log.in_digest`.
+- **Golden snapshots** (`tests/golden/snapshots/seed_1-3.json`) and **the state cache** (`tests/fixtures/state_cache.json`) are re-recorded once, for the new `automation` sub-state alone. It is empty when nothing is automated, so each record gains its constant digest and the total digest moves; every other sub-state's digest is unchanged. Evidence (brief sub-task 3): seeds 1-3, the cautious and aggressive strategies, 120 months with nothing automated, on the branch and on `main` (`3b58fe9`). All 24 other sub-states' digests, the ledger balances, the turn log and the actions are identical.
+- **Tests:** `test_state.py` lists the new sub-state, `test_turn_order.py` the new phase, and `test_streams.py` the new row 42.
+
 ## [1.0.0] — PL-M10, v1 balance (2026-12-13)
 
 Plaza v1.0.0: the game calibrated on sim-core v1.0.0 with exact draws, against seeds 1-40, events off and on, every reference strategy (brief `docs/tasks/PL-M10-v1-balance.md`; reports `docs/reports/PL-M10-phase-1.md` to `-phase-4.md` and `PL-M10-calibration.md`). Every row of `docs/balance-targets.md` is met, met within noise or retired, with its reason.

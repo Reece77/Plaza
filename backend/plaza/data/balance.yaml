@@ -915,3 +915,42 @@ market_quality:
     aggrieved: standard
     hardline: heavy
     opportunist: heavy
+automation: # PL-M17 delegation everywhere (ADR PL-0017; TST formulas.md 40, in Plaza's money and ranks); with no area automated nothing here is read
+  default_limit_bp: 200 # an owner's default limit a decision: 2% of dirty cash at home when the area is given (TST 40.2)
+  limit_round_cents: 100000 # the default limit rounded down to whole $1,000
+  min_limit_cents: 500000 # the default limit is at least $5,000
+  monthly_limit_mult: 3 # an area commits at most 3x its limit in a month; the rest waits ("over this month's budget")
+  proposal_months: 3 # an unanswered proposal lapses as declined ("expired") after 3 months
+  cooloff_months: 6 # months before an owner proposes a declined or expired move again
+  owner_energy: 100 # energy points an owner spends on their areas a month, in the player's priority order (TST 40.3)
+  cut_share_bp: 1000 # laying off 10% or more of a unit in a month is a one-off (TST 40.2)
+  lead_min_rank: member # an area lead's lowest rank (the seats' own minimum)
+  spread: 0.282 # sd of the owner's month quality q = area score / 20 + noise (sim-core run_areas)
+  right_from: 0.172 # the right rule when q >= this: P(right) ~ 0.79 at score 8, 0.98 at 15 (TST 24.2's curve)
+  take_back_ego: 15 # an owner with ego at or above this resents a quick take-back (TST 40.1)
+  take_back_months: 6 # ... within 6 months of being given the area
+  take_back_morale: 2.0 # morale points the owner loses once
+  record_years: 3 # years of each owner's record kept for the Automation screen
+  months_kept: 13 # months of each area's month kept for the digest and History
+  plan_step_pct: 25 # production: points of capacity a site's plan moves in a month (the strategies' step)
+  stock_months: 1 # production: unsold stock tolerated, in months of last month's sales
+  good_record_bp: 8000 # production: a supplier is kept while 80% of what was ordered arrives
+  trial_months: 3 # production: months a supplier is ordered from before its record counts
+  over_plausible_bp: 12500 # laundering's mistake: one front set to 125% of its plausible amount
+  repay_buffer_months: 12 # laundering: months of costs kept at home before a loan is repaid early
+  suspect_high: strong # security: a member whose shown suspicion (high end) reaches this label is proposed for cutting out
+  event_weights: # routine events: an owner scores each choice as the sum of weight x the effect's shown share, and takes the best (a weak month: the worst); effects not listed score 0
+    cash: 1.0
+    morale: 1.0
+    confidence: 1.0
+    plaza_control: 1.0
+    plaza_loyalty: 1.0
+    heat: -1.0
+    press: -1.0
+  worth_lines: 3 # the digest's "worth your attention" lines (TST 40.4)
+  did_lines: 3 # the digest's lines of what each owner did
+holiday: # PL-M17 Holiday: Continue until a date or an interruption (TST formulas.md 17.1)
+  max_months: 24 # the furthest end month, in months from now
+  default_months: 6 # the end month the dialog offers first
+  default_stop: major # stop on an event at or above this severity (critical always stops)
+  stop_cash_months: 3 # stop the first time dirty cash at home falls below 3 months of costs

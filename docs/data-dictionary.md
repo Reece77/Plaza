@@ -1,6 +1,6 @@
 # Data dictionary
 
-Every table and column in a Plaza save (`saves/<slug>.plaza.sqlite`), schema v1 (migration `0001_initial`, PL-M0), v2 (`0002_members`, PL-M1a), v3 (`0003_recruitment`, PL-M1b), v4 (`0004_structure`, PL-M2) and v5 (`0005_territory`, PL-M3a). Money is integer cents (US dollars); turn 0 is the save's `start_year`/`start_month` (January 2006 for the standard campaign). Kept current with every migration.
+Every table and column in a Plaza save (`saves/<slug>.plaza.sqlite`), schema v1 (migration `0001_initial`, PL-M0), v2 (`0002_members`, PL-M1a), v3 (`0003_recruitment`, PL-M1b), v4 (`0004_structure`, PL-M2) and v5 (`0005_territory`, PL-M3a), and the later versions in their sections below (v18: `0018_automation`, PL-M17). Money is integer cents (US dollars); turn 0 is the save's `start_year`/`start_month` (January 2006 for the standard campaign). Kept current with every migration.
 
 ## save_meta (one row, id 1; updated in place)
 
@@ -1174,3 +1174,48 @@ One row a month per rival, written in the turn's own transaction (and at a new s
 ### The profile file (PL-M9d; not in a save)
 
 `<save_dir>/profiles/<PLAZA_PROFILE or default>.json`, written atomically. `version` (1); `profile` (its name); `earned` (achievement key: save, token, turn, date label, real date, start, difficulty, seen); `saves` (save slug: token, start, handover turn, last month checked) for saves started from New game; `guide` (save token: on, step, done steps, skipped); `help_seen` (help keys opened); `games_started`. An unreadable file is moved aside as `<name>.bad-<date>.json`.
+
+## Delegation (schema v18, migration 0018, PL-M17)
+
+A save made before v18 has no rows in these tables and reads as nothing automated and no holiday; its `turn_log` lines read `in_digest` false.
+
+### automation (PL-M17)
+
+The `automation` sub-state (`plaza.sim.automation.state`), one row, rewritten only when it changed. Shown values and the player's settings only: no owner's quality, area score or right-or-mistake flag is stored (they live for the month in the engine).
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Always 1 |
+| record_json | text | sim-core's canonical `Automation`: `areas` (per area the player touched: owner, limit in cents, priority, whether the owner answers events, guardrails, the month it was given), `proposals` (id, area, owner, month made and month it lapses, the action's kind and fields, commitment in cents, one-off or over the limit, its text, status `waiting`/`approved`/`declined`/`expired`, month answered), `next_proposal_id`, `months` (per automated area and month: owner, decisions, cents committed, proposals made, the digest's lines with each one's commitment and action kind, events answered, "no time", "over budget"; the last `automation.months_kept` months) and `records` (per owner, area and campaign year: months, decisions, events answered, proposals, approved, declined, expired; the last `automation.record_years` years) |
+
+### holiday (PL-M17)
+
+Not game state: the Holiday in progress ("Continue until a date or an interruption"). One row, id 1, when a holiday has been started.
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Always 1 |
+| active | boolean | A holiday is running |
+| start_turn | integer | The first month it played |
+| until_turn | integer | The last month it may play (the end month the player chose) |
+| stop_severity | string(10) | `minor`, `major` or `critical`: an event at or above it stops the holiday (critical always does) |
+| stop_for_approvals | boolean | A new proposal stops it |
+| stop_for_council | boolean | The December council stops it |
+| stop_requested | boolean | The player pressed Stop |
+| cash_warned | boolean | The low-cash stop has fired once |
+| start_json | text | The figures at the start, for the summary: dirty and clean cash, revenue, members, heat band |
+| reason | string(20) | Why it stopped (`game_over`, `event`, `proposal`, `cash`, `case`, `war`, `council`, `end`, `stopped`), or empty while running |
+
+### holiday_summary (PL-M17)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer, key | Autoincrement |
+| turn | integer, indexed | The month the holiday stopped after |
+| body_json | text | "While you were away": months played; dirty and clean cash, revenue, members and heat band at the start and the end; events answered for the player; proposals made; hires and departures; the stop reason |
+
+### turn_log.in_digest (PL-M17)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| in_digest | boolean, default false | A line an area's owner caused (sim-core's `LogItem.in_digest`): the inbox shows it under the month's digest, not among the month's lines |

@@ -1,6 +1,6 @@
 # PL-M17: delegation everywhere (brief)
 
-Dec 19, 2026 · drafted by the PL-M17 session from Reece's instructions of 2026-12-19; **DRAFT for Reece's review: no code until approved**
+Dec 19, 2026 · drafted by the PL-M17 session from Reece's instructions of 2026-12-19; **approved by Reece on 2026-12-19: all six defaults accepted**
 
 **Goal:** the player can hand any of five areas of the organisation (**production, logistics, laundering, security, recruitment**) to a member and play at whatever depth he likes, as in TST's M27a. Each area has **one owner** (the player by default). Each owner works under a **money limit**. **One-offs always reach the player as proposals.** A **monthly digest** says what the owners did. **Holiday** plays on until a date the player picks, or until something interrupts. The **Automation screen** sets it all. A weak owner shows in the results. Hidden values never drive what a delegate shows. With nothing automated, Plaza plays exactly as v1.0.0 does: **no v1 target in `docs/balance-targets.md` moves**.
 
@@ -199,7 +199,36 @@ The order is fixed. Each area's index keys its draws, as TST decision 1 does.
 
 ## Decisions made
 
-(Filled in as the session works.)
+Reece approved the brief on 2026-12-19 with all six defaults.
+
+1. **Where it lives (question 1).** `plaza/sim/automation/`: `config.py` (data models), `state.py` (the sub-state), `owners.py` (who may own an area, true score, shown fit), `moves.py` (commitments, proposals' stored moves), `rules.py` (the five rules), `run.py` (the phase), `actions.py` (the Automation screen's actions). Each module names its TST pattern file in its header.
+2. **The phase runs before `answers`, not after it.** Sub-task 9 said after. But `answers` resolves every still-open event to its first choice, which would leave owners no routine event to answer (sub-task 8). So `delegates` runs after `world_and_policy_shocks` and before `answers`, and `answers` is now registered after `delegates`. When nothing is automated, the order is the same as before (equivalence check). Owners read the same month either way, apart from the effects of the events they answer.
+3. **Quality, in two passes.** `run_areas` is called with all five rules every month, so that each area's index is its position in key order (laundering 0, logistics 1, production 2, recruitment 3, security 4). The owners map holds only the areas the owners' energy reaches. Its rules only note each area's quality. The moves are then made in the player's priority order, with the month's running balances. No flag is stored in state.
+4. **Mistakes, as the brief's table states them:**
+   - production: each site's plan steps the wrong way, and the supplier review is skipped (the "off target" mistake);
+   - logistics: a cash run is turned off instead of on;
+   - laundering: one front (the first) is set a step above plausible (`over_plausible_bp` 12,500), and no repayment is made that month;
+   - security: the least exposed cell is tightened instead of the most exposed; the second most suspected member is moved;
+   - recruitment: the weakest member is made leader; a plan hires the wrong role (a lookout);
+   - events: the second-best choice.
+
+   The mistake "or a month late" is not used separately: a wrong month is always the stated wrong move.
+5. **Seat authority.** Giving a seat's area to its holder enables the seat's authority, with the area's guardrails where the seat has the same keys. Taking the area back disables it. While the seat acts under authority, the area rule leaves the seat's part to the seat rule: the head of security's cells, and the second-in-command's leaders. The chief accountant and head of logistics have no seat authority (`does` is empty), so their areas run wholly through the area rules, and `seats.yaml` is not edited.
+6. **Kinds left with the player in PL-M17:**
+   - production: `SetSellCap`, `AssignSiteCrew`, `SetCut` (the cut stays at the player's setting);
+   - logistics: `AssignRouteCrew`, `OpenRoute`;
+   - recruitment: `ClosePlan`.
+
+   Crews are filled through recruitment's plans, whose hires join the short unit directly. `set_route_load` stays an ordinary kind that no rule makes yet. Logistics' guardrail is the route method's shown seizure rating (1-5, default 3), not an odds band: a route above it is proposed for closing.
+7. **Commitment and limits.** A move's commitment is its next 12 months' cost in dirty cash, read from shown figures (`moves.commitment`). A move that frees money commits nothing.
+   - An ordinary move is made when its commitment is under the limit and the month's total stays within `monthly_limit_mult` x the limit. Past the cap it waits ("over budget").
+   - At or above the limit, it becomes a proposal.
+   - An area makes at most one new proposal a month. No proposal is made for a move the dispatcher would refuse (it is dry-run first), for a move already waiting, or for one declined or expired within `cooloff_months`.
+   - An event answer whose cash effect reaches the limit is left to the player.
+8. **Routine events.** Each choice is scored as the sum of `automation.event_weights` x each effect's shown share (cash, morale, confidence, plaza control and loyalty +1; heat and press -1). Ties go to the first choice (the cautious answer). `operations` events go to the production owner; `members` events to recruitment; `enforcement` events to security. `council`, `conflict` and `rivals` events, and every critical event, stay with the player.
+9. **Owners' lines.** The dispatcher's log items for an owner's move are kept, flagged `in_digest` (sim-core's `LogItem` field), which is now stored in `turn_log.in_digest`. The move's own text is kept in the area's month for the digest.
+10. **Records.** An owner's record counts months, decisions, events answered and proposals with their outcomes, per campaign year. The area's KPIs over the owner's time are read from the month-end snapshots by the API, not stored.
+11. **Stream 42** is recorded in PL-0017, not in PL-0009, which is a hashed pack file (as PL-M7c recorded stream 41 in its brief). `test_streams.py` lists it.
 
 ## Follow-ups
 

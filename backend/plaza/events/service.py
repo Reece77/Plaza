@@ -234,6 +234,7 @@ def month_logs(session: Session, turn: int) -> tuple[LogItem, ...]:
             params=tuple((str(k), v) for k, v in json.loads(r.params_json)),
             link_kind=r.link_kind,
             link_id=r.link_id,
+            in_digest=r.in_digest,
         )
         for r in rows
     )

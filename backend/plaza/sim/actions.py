@@ -42,6 +42,11 @@ from simcore.kernel.log import LogItem
 from simcore.kernel.rng import RngFactory
 from simcore.state import CoreState
 
+from plaza.sim.automation.actions import (
+    AUTOMATION_ACTION_TYPES,
+    AUTOMATION_KINDS,
+    AutomationAction,
+)
 from plaza.sim.books import chart
 from plaza.sim.books_actions import BOOKS_ACTION_TYPES, BooksAction, Money
 from plaza.sim.books_actions import REGISTRY as BOOKS_ACTIONS
@@ -175,6 +180,7 @@ type Action = (
     | EventsAction  # PL-M8
     | ConflictAction  # PL-M7b
     | ImportsAction  # PL-M7c
+    | AutomationAction  # PL-M17
 )
 
 ACTION_KINDS: Final = (
@@ -197,6 +203,7 @@ ACTION_KINDS: Final = (
     *EVENTS_ACTIONS.kinds,  # PL-M8
     *CONFLICT_ACTIONS.kinds,  # PL-M7b
     *IMPORTS_ACTIONS.kinds,  # PL-M7c
+    *AUTOMATION_KINDS,  # PL-M17
 )
 
 
@@ -286,6 +293,17 @@ def _apply(
         return ActionResult(changed, entries, items)
     if isinstance(action, EVENTS_ACTION_TYPES):  # PL-M8: an answer to an event
         changed, entries, items = apply_events_action(state, action, data, rng, dirty_cash)
+        return ActionResult(changed, entries, items)
+    if isinstance(action, AUTOMATION_ACTION_TYPES):  # PL-M17: areas, owners and proposals
+        from plaza.sim.automation.actions import apply_action as apply_automation_action
+
+        def dispatch(
+            now: CoreState, move: Action
+        ) -> tuple[CoreState, tuple[LedgerEntry, ...], tuple[LogItem, ...]]:
+            done = apply_action(now, move, data, rng, seq, dirty_cash, balances)
+            return done.state, done.entries, done.log
+
+        changed, entries, items = apply_automation_action(state, action, data, dirty_cash, dispatch)
         return ActionResult(changed, entries, items)
     if isinstance(action, CONFLICT_ACTION_TYPES):  # PL-M7b: wars and alliances
         changed, items = apply_conflict_action(state, action, data, rng, seq)

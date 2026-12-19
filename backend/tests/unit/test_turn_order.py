@@ -12,6 +12,7 @@ from plaza.sim.turn import EXTRA_PHASES, PHASES, REGISTRY
 
 EXPECTED = (
     "decisions.world_and_policy_shocks",
+    "decisions.delegates",  # PL-M17: the area owners' month
     "decisions.answers",  # PL-M8: last month's open events resolve
     "decisions.harm_levels",  # PL-M7d: December, harm's part of the agency's levels
     "actors.agency",

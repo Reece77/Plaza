@@ -65,6 +65,7 @@ from plaza.sim.council import name_of, penalised_plazas
 from plaza.sim.council_state import Council
 from plaza.sim.council_views import council_view
 from plaza.sim.errors import (
+    AutomationRuleError,
     BooksRuleError,
     CaseNotFoundError,
     ConflictRuleError,
@@ -154,6 +155,7 @@ _STATUS: dict[type[SimError], int] = {
     CouncilRuleError: 400,
     ProducerNotFoundError: 404,  # PL-M7c
     ImportRuleError: 400,
+    AutomationRuleError: 400,  # PL-M17
     CriticalEventOpenError: 409,  # PL-M8
     UnknownEventError: 404,
     EventActionError: 400,

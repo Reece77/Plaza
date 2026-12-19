@@ -20,6 +20,7 @@ from simcore.turn import Phase, PhaseRegistry, TurnContext, TurnResult
 from simcore.turn import advance_turn as run_phases
 
 from plaza.sim.agency import agency_month
+from plaza.sim.automation.run import delegates_phase
 from plaza.sim.books import chart, check_declared
 from plaza.sim.books_month import books_month, dirty_cash_of, dirty_costs_of
 from plaza.sim.cases import cases_month, open_cases
@@ -213,6 +214,14 @@ def events(ctx: TurnContext) -> TurnContext:
     return events_phase(ctx)
 
 
+def delegates(ctx: TurnContext) -> TurnContext:
+    """1a. The area owners' month (PL-M17; `plaza.sim.automation.run`): proposals expire,
+    owners who can no longer own an area hand it back, each owned area's quality is drawn
+    (stream `automation`), each owner makes their moves under their limit and answers routine
+    events. Nothing automated and nothing waiting: nothing happens, nothing is drawn."""
+    return delegates_phase(ctx)
+
+
 def answers(ctx: TurnContext) -> TurnContext:
     """1b. Last month's open events resolve to their first choice (PL-M8)."""
     return answers_phase(ctx)
@@ -249,7 +258,8 @@ PHASES: Final[tuple[tuple[str, str, Phase], ...]] = (
 # (slot, phase, function, after).
 EXTRA_PHASES: Final[tuple[tuple[str, str, Phase, tuple[str, ...]], ...]] = (
     ("world", "territory", territory, ("people",)),  # PL-M3a (Reece's decision 5)
-    ("decisions", "answers", answers, ("world_and_policy_shocks",)),  # PL-M8
+    ("decisions", "answers", answers, ("delegates",)),  # PL-M8; from PL-M17 after the owners
+    ("decisions", "delegates", delegates, ("world_and_policy_shocks",)),  # PL-M17
     ("progress", "conflict", conflict, ("rivals",)),  # PL-M7b
     ("progress", "imports", imports, ("conflict",)),  # PL-M7c: bills before inputs
     ("costs", "market_quality", market_quality_phase, ("markets_and_sales",)),  # PL-M7d
