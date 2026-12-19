@@ -22,7 +22,10 @@ test('agency and cases: ranges, Explain by band, suspicions, and no exact value'
   });
 
   // Investigations: a discovered case, its odds a range, Explain by band.
+  // Wait for the save's first answer, as m3c's fixture test does (a cold open takes seconds).
+  const loaded = page.waitForResponse((r) => r.url().endsWith('/api/saves/cases/cases'));
   await page.goto('/game/cases/investigations');
+  expect((await loaded).ok()).toBe(true);
   await expect(page.getByRole('heading', { name: 'Investigations' })).toBeVisible();
   const row = page.getByTestId('case-row').first();
   await expect(row).toBeVisible();

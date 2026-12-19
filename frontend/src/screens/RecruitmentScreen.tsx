@@ -32,6 +32,7 @@ import {
   type RecruitmentData,
 } from '../lib/api';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { AreaOwner } from '../components/AreaOwner';
 
 // Recruitment (spec 5.6, 17; PL-M1b): regional pools worked by a sponsor, recruits as the
 // organisation knows them (ranges only), offers and the pay policy. Every number comes from
@@ -395,6 +396,7 @@ export function RecruitmentScreen() {
   const chosen = data.recruits.find((r) => r.id === selected) ?? null;
   return (
     <Stack gap="md">
+      <AreaOwner slug={slug} area="recruitment" /> {/* PL-M17 */}
       <Title order={2}>Recruitment</Title>
       <SimpleGrid cols={{ base: 1, lg: 2 }}>
         <PayPolicy slug={slug} data={data} />

@@ -35,6 +35,7 @@ import {
 } from '../lib/api';
 import { layoutTree, percent } from '../lib/orgTree';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { AreaOwner } from '../components/AreaOwner';
 
 const BOX_W = 196;
 const BOX_H = 78;
@@ -668,6 +669,7 @@ export function OrganisationScreen() {
   const busy = action.isPending;
   return (
     <>
+      <AreaOwner slug={slug} area="security" /> {/* PL-M17 */}
       <Title order={2} mb="xs">
         Organisation
       </Title>

@@ -31,6 +31,7 @@ from sqlalchemy import Table, and_, bindparam, delete, insert, select, update
 from sqlalchemy.orm import Session
 
 from plaza.db.agency_io import agency_tables, case_row, enforcement_tables
+from plaza.db.automation_io import automation_row
 from plaza.db.books_io import meta_row
 from plaza.db.conflict_io import alliance_row, war_row
 from plaza.db.conflict_io import meta_row as conflict_meta_row
@@ -50,6 +51,7 @@ from plaza.db.models import (
     AgencyShockRow,
     AgencyTargetRow,
     AllianceRow,
+    AutomationRow,
     BooksMetaRow,
     CandidateRow,
     CellLevelRow,
@@ -140,6 +142,7 @@ from plaza.db.rivals_io import meta_row as rivals_meta_row
 from plaza.db.supply_io import SUPPLY_META_ID
 from plaza.db.territory_io import TERRITORY_ID
 from plaza.sim.agency_state import AgencyState, Enforcement
+from plaza.sim.automation.state import Automation
 from plaza.sim.books_state import Books
 from plaza.sim.conflict_state import Conflict
 from plaza.sim.council_state import Council
@@ -251,6 +254,7 @@ _MODELS: Final[tuple[Any, ...]] = (
     QualityBrandRow,
     QualitySaleRow,
     QualityHarmRow,
+    AutomationRow,  # PL-M17
     UnpaidRow,  # PL-M10c
     ColleaguePairRow,
 )
@@ -834,6 +838,13 @@ SECTIONS: Final[tuple[Section, ...]] = (
         lambda s: s.sub(MarketQuality).harm,
         lambda x: (x.market_id,),
         lambda _k, h: {"quality_harm": [harm_row(h)]},
+    ),
+    # PL-M17's automation record, as `automation_io.write_automation` writes it
+    Section(
+        "automation",
+        lambda s: (((), s.sub(Automation)),),
+        lambda _k, a: {"automation": [automation_row(a)]},
+        {"automation": _whole},
     ),
     # PL-M10c: the month's unpaid costs, as `books_io.write_books` writes them
     _items("unpaid_costs", "unpaid_cost", lambda s: _books(s).unpaid, lambda x: (x.kind, x.target)),

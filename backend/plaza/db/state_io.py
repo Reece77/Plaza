@@ -19,6 +19,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from plaza.db.agency_io import load_agency, load_enforcement, write_agency
+from plaza.db.automation_io import load_automation, write_automation
 from plaza.db.books_io import load_books, write_books
 from plaza.db.conflict_io import load_conflict, write_conflict
 from plaza.db.council_io import load_council, write_council
@@ -43,6 +44,7 @@ from plaza.db.rows import RowCache, SyncStats, sync
 from plaza.db.supply_io import load_supply, write_supply
 from plaza.db.territory_io import load_territory, write_territory
 from plaza.sim.agency_state import AgencyState, Enforcement
+from plaza.sim.automation.state import Automation
 from plaza.sim.books import CLEAN
 from plaza.sim.books_state import Books
 from plaza.sim.conflict_state import Conflict
@@ -127,6 +129,7 @@ def write_people(session: Session, state: CoreState) -> None:
     write_conflict(session, state.sub(Conflict))  # PL-M7b: changed rows only
     write_imports(session, state.sub(Imports))  # PL-M7c: changed rows only
     write_quality(session, state.sub(MarketQuality))  # PL-M7d: changed rows only
+    write_automation(session, state.sub(Automation))  # PL-M17: the one row, when it changed
 
 
 def write_log(session: Session, log_items: Iterable[LogItem]) -> None:
@@ -140,6 +143,7 @@ def write_log(session: Session, log_items: Iterable[LogItem]) -> None:
             params_json=json.dumps(list(i.params)),
             link_kind=i.link_kind,
             link_id=i.link_id,
+            in_digest=i.in_digest,
         )
         for i in log_items
     )
@@ -193,6 +197,7 @@ def load_state(session: Session) -> CoreState:
     state = state.with_sub(load_conflict(session))  # PL-M7b
     state = state.with_sub(load_imports(session))  # PL-M7c
     state = state.with_sub(load_quality(session))  # PL-M7d
+    state = state.with_sub(load_automation(session))  # PL-M17
     events, notes = load_events(session)  # PL-M8
     return state.with_sub(events).with_sub(notes)
 

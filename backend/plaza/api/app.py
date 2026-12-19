@@ -36,6 +36,7 @@ from simcore_llm.settings import month_spend, reset_date, save_settings
 from plaza import loader
 from plaza.api import (
     agency_routes,
+    automation_routes,
     books_routes,
     conflict_routes,
     council_routes,
@@ -66,6 +67,7 @@ from plaza.sim.council import name_of, penalised_plazas
 from plaza.sim.council_state import Council
 from plaza.sim.council_views import council_view
 from plaza.sim.errors import (
+    AutomationRuleError,
     BooksRuleError,
     CaseNotFoundError,
     ConflictRuleError,
@@ -155,6 +157,7 @@ _STATUS: dict[type[SimError], int] = {
     CouncilRuleError: 400,
     ProducerNotFoundError: 404,  # PL-M7c
     ImportRuleError: 400,
+    AutomationRuleError: 400,  # PL-M17
     CriticalEventOpenError: 409,  # PL-M8
     UnknownEventError: 404,
     EventActionError: 400,
@@ -897,6 +900,7 @@ def create_app() -> FastAPI:
     app.include_router(imports_routes.register(errors))  # PL-M7c: producers and imports
     app.include_router(quality_routes.register(errors))  # PL-M7d: cut and quality
     app.include_router(presentation_routes.register(errors))  # PL-M9d: presentation
+    app.include_router(automation_routes.register(errors, advance))  # PL-M17: delegation
 
     @app.get("/api/settings/llm", response_model=LlmSettingsOut, operation_id="getLlmSettings")
     def get_llm() -> LlmSettingsOut:

@@ -19,6 +19,7 @@ from sqlalchemy import select
 
 from plaza import loader
 from plaza.api import agency_routes as agency
+from plaza.api import automation_routes as auto
 from plaza.api import books_routes as books
 from plaza.api import conflict_routes as war
 from plaza.api import council_routes as council
@@ -264,7 +265,14 @@ type ActionIn = Annotated[
     | war.AnswerTruceIn
     | war.ProposeAllianceIn
     | war.BreakAllianceIn
-    | imports.BuyImportIn,  # PL-M7c: buying an imported product
+    | imports.BuyImportIn  # PL-M7c: buying an imported product
+    | auto.SetAreaOwnerIn  # PL-M17: the Automation screen
+    | auto.AutomateAllIn
+    | auto.SetAreaLimitIn
+    | auto.SetAreaPriorityIn
+    | auto.SetAreaOptionsIn
+    | auto.SetGuardrailIn
+    | auto.AnswerProposalIn,
     Field(discriminator="kind"),
 ]
 
@@ -292,6 +300,8 @@ def _action(body: Any) -> act.Action:
         return war.to_action(body)
     if isinstance(body, imports.IMPORTS_BODIES):  # PL-M7c
         return imports.to_action(body)
+    if isinstance(body, auto.AUTOMATION_BODIES):  # PL-M17
+        return auto.to_action(body)
     fields = body.model_dump(exclude={"kind"})
     match body.kind:
         case "open_search":
@@ -327,6 +337,7 @@ def render(template: str | None, params: dict[str, Any]) -> str | None:
         | war.TEMPLATES  # PL-M7b
         | imports.TEMPLATES  # PL-M7c
         | quality.TEMPLATES  # PL-M7d
+        | auto.TEMPLATES  # PL-M17
     )
     text = None if template is None else every.get(template)
     if text is None:
@@ -334,6 +345,7 @@ def render(template: str | None, params: dict[str, Any]) -> str | None:
     params = lg.render_params(template, params)  # PL-M3c: an outcome in Plaza's words
     params = agency.render_params(template, params)  # PL-M5b
     params = war.render_params(template, params)  # PL-M7b
+    params = auto.render_params(template, params)  # PL-M17
     return text.format_map({k: str(v) for k, v in params.items()})
 
 

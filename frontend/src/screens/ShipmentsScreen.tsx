@@ -19,6 +19,7 @@ import {
 } from '../lib/api';
 import { cargoLabel, outcomeOf } from '../lib/logistics';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { AreaOwner } from '../components/AreaOwner';
 
 const pct = (bp: number) => `${(bp / 100).toFixed(1)}%`;
 
@@ -234,6 +235,7 @@ export function ShipmentsScreen() {
   const flowCount = data.in_transit.length - named.length;
   return (
     <>
+      <AreaOwner slug={slug} area="logistics" /> {/* PL-M17 */}
       <Title order={2} mb="md">
         Shipments
       </Title>

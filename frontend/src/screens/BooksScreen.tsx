@@ -44,6 +44,7 @@ import {
 } from '../lib/api';
 import { groupAccounts, type Account } from '../lib/books';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { AreaOwner } from '../components/AreaOwner';
 
 const pct = (bp: number) => `${(bp / 100).toFixed(1)}%`;
 const dollars = (cents: number) => Math.round(cents / 100);
@@ -540,6 +541,7 @@ export function BooksScreen() {
   const busy = action.isPending;
   return (
     <>
+      <AreaOwner slug={slug} area="laundering" /> {/* PL-M17 */}
       <Title order={2} mb="xs">
         Books
       </Title>

@@ -35,7 +35,7 @@ from plaza.sim.state import PLAYER_ORG_ID
 SEVERITY_ORDER: Final = {"critical": 0, "major": 1, "minor": 2}
 # The API's names for the text kinds: the tip kind is called `tip` on the wire, so no schema or
 # response names the informant machinery (the hidden-words guard, `test_api_people`).
-TextKind = Literal["field_report", "council_minutes", "tip", "year_end_report"]
+TextKind = Literal["field_report", "council_minutes", "tip", "year_end_report", "monthly_digest"]
 API_KIND: Final = {"informant_tip": "tip"}
 STORED_KIND: Final = {v: k for k, v in API_KIND.items()}
 
@@ -67,6 +67,7 @@ class LogLineOut(BaseModel):
     id: int
     kind: str
     text: str
+    in_digest: bool = False  # PL-M17: an area owner's line, shown under the digest
 
 
 class InboxOut(BaseModel):
@@ -75,7 +76,9 @@ class InboxOut(BaseModel):
     critical_event_id: int | None  # Continue is refused while this waits
     unread: int  # events still to answer
     events: list[GameEventOut]
-    lines: list[LogLineOut]  # last month's log in the inbox's words
+    lines: list[LogLineOut]  # last month's log in the inbox's words, owners' lines excepted
+    digest_lines: list[LogLineOut] = []  # PL-M17: last month's lines from the area owners
+    has_digest: bool = False  # PL-M17: a monthly digest for last month (getDigest)
 
 
 class AnswerIn(BaseModel):
@@ -219,7 +222,7 @@ def _log_lines(path: Path, turn: int) -> list[LogLineOut]:
             params = {str(k): v for k, v in json.loads(r.params_json)}
             text = render(r.template, params) or r.message
             if text:
-                out.append(LogLineOut(id=r.id, kind=r.kind, text=text))
+                out.append(LogLineOut(id=r.id, kind=r.kind, text=text, in_digest=r.in_digest))
         return out
 
 
@@ -239,14 +242,19 @@ def register(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
     )
     def get_inbox(slug: str) -> InboxOut:
         """This month's events with their responses, and last month's log lines."""
+        from plaza.sim.automation.state import Automation
+
         path, state, data = _open(slug)
+        lines = _log_lines(path, state.turn - 1)
         return InboxOut(
             turn=state.turn,
             date_label=format_turn(state.turn, state.meta.start_ym),
             critical_event_id=critical_event_id(state),
             unread=unread(state),
             events=[event_out(state, data, e) for e in inbox_events(state)],
-            lines=_log_lines(path, state.turn - 1),
+            lines=[x for x in lines if not x.in_digest],
+            digest_lines=[x for x in lines if x.in_digest],
+            has_digest=bool(state.sub(Automation).months_of(state.turn - 1)),
         )
 
     @router.post(

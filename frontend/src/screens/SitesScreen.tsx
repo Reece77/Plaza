@@ -35,6 +35,7 @@ import {
   type SupplyChain,
 } from '../lib/api';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { AreaOwner } from '../components/AreaOwner';
 
 const ROOT = '0';
 const NONE = 'none';
@@ -409,6 +410,7 @@ export function SitesScreen() {
   const act: Act = (body) => action.mutate(body);
   return (
     <>
+      <AreaOwner slug={slug} area="production" /> {/* PL-M17 */}
       <Title order={2} mb="md">
         Sites
       </Title>

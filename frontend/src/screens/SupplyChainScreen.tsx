@@ -24,6 +24,7 @@ import {
   neighboursOf,
 } from '../lib/supplyGraph';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { AreaOwner } from '../components/AreaOwner';
 
 type Supplier = SupplyChain['nodes'][number]['suppliers'][number];
 
@@ -196,6 +197,7 @@ export function SupplyChainScreen() {
 
   return (
     <>
+      <AreaOwner slug={slug} area="production" /> {/* PL-M17 */}
       <Title order={2} mb="md">
         Supply chain
       </Title>

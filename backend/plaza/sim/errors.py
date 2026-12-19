@@ -185,3 +185,10 @@ class ImportRuleError(SimError):  # PL-M7c
     transit, or too little dirty cash for the toll."""
 
     code = "import_rule"
+
+
+class AutomationRuleError(SimError):  # PL-M17
+    """An Automation screen action breaks a rule: a member who may not own the area (only a
+    seat holder, the second-in-command or an area lead may)."""
+
+    code = "automation_rule"

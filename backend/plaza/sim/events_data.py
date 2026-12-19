@@ -20,7 +20,13 @@ from simcore.events.templates import template_problems
 from plaza.sim.events_catalog import CATALOG, EFFECTS, TRIGGERS, PlazaTemplate
 
 SEVERITY_INDEX: Final = {"minor": 0, "major": 1, "critical": 2}
-TEXT_KINDS: Final = ("council_minutes", "field_report", "informant_tip", "year_end_report")
+TEXT_KINDS: Final = (
+    "council_minutes",
+    "field_report",
+    "informant_tip",
+    "monthly_digest",  # PL-M17
+    "year_end_report",
+)
 
 
 class _Strict(BaseModel):

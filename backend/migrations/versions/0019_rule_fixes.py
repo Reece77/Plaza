@@ -1,4 +1,4 @@
-"""Schema v18 (PL-M10c): v1 rule fixes.
+"""Schema v19 (PL-M10c): v1 rule fixes.
 
 - `unpaid_cost`: the month's costs a phase did not pay for want of dirty cash (`Books.unpaid`,
   ADR PL-0020 section 2). Not owed; kept for Explain and the report. A save made before this
@@ -11,8 +11,8 @@
 - `plaza_holder.relationship_label`: the label the council's last step read for the holder's
   pair with the leader ("" before this revision: Explain then names the loyalty, as before).
 
-Revision ID: 0018_rule_fixes
-Revises: 0017_presentation
+Revision ID: 0019_rule_fixes
+Revises: 0018_automation
 Create Date: 2026-12-19
 """
 
@@ -21,8 +21,8 @@ from __future__ import annotations
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0018_rule_fixes"
-down_revision = "0017_presentation"
+revision = "0019_rule_fixes"
+down_revision = "0018_automation"
 branch_labels = None
 depends_on = None
 

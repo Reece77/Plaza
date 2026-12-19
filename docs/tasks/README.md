@@ -25,3 +25,4 @@ One brief per milestone, in roadmap order (`docs/roadmap.md`). The session named
 | [PL-M9b-core-1-0.md](PL-M9b-core-1-0.md) | PL-M9b, sim-core 1.0.0 and exact draws | merged (`pl-m9b-done`) |
 | [PL-M10-v1-balance.md](PL-M10-v1-balance.md) | PL-M10, v1 balance (Plaza v1.0.0) | merged (`pl-m10-done`, `v1.0.0`) |
 | [PL-M13-history-to-2035.md](PL-M13-history-to-2035.md) | PL-M13, history to 2025, then seeded to 2035 | merged (`pl-m13-done`) |
+| [PL-M17-delegation.md](PL-M17-delegation.md) | PL-M17, delegation everywhere | merged (`pl-m17-done`) |

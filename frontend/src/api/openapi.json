@@ -3545,7 +3545,8 @@
                     "field_report",
                     "council_minutes",
                     "tip",
-                    "year_end_report"
+                    "year_end_report",
+                    "monthly_digest"
                   ],
                   "type": "string"
                 },
@@ -5354,6 +5355,456 @@
         }
       }
     },
+    "/api/saves/{slug}/automation": {
+      "get": {
+        "summary": "Get Automation",
+        "description": "Each area: its owner and the members who may own it (displayed fit), status, limit,\npriority, guardrails, last month's work, KPIs and the owner's record; the proposals.",
+        "operationId": "getAutomation",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/digest": {
+      "get": {
+        "summary": "Get Digest",
+        "description": "The monthly digest of the month just played (or of `turn`).",
+        "operationId": "getDigest",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "turn",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Turn"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/DigestOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Getdigest"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/holiday": {
+      "get": {
+        "summary": "Get Holiday",
+        "operationId": "getHoliday",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HolidayOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Post Holiday",
+        "description": "Start a holiday: Continue until the end month or an interruption.",
+        "operationId": "startHoliday",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HolidayIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HolidayOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/holiday/step": {
+      "post": {
+        "summary": "Post Holiday Step",
+        "description": "Play one month of the holiday; says whether to go on and, if not, why.",
+        "operationId": "stepHoliday",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HolidayStepOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/holiday/stop": {
+      "post": {
+        "summary": "Post Holiday Stop",
+        "operationId": "stopHoliday",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HolidayOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/llm": {
       "get": {
         "summary": "Get Llm",
@@ -5846,6 +6297,27 @@
                   },
                   {
                     "$ref": "#/components/schemas/BuyImportIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetAreaOwnerIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AutomateAllIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetAreaLimitIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetAreaPriorityIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetAreaOptionsIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetGuardrailIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AnswerProposalIn"
                   }
                 ],
                 "discriminator": {
@@ -5910,7 +6382,14 @@
                     "answer_truce": "#/components/schemas/AnswerTruceIn",
                     "propose_alliance": "#/components/schemas/ProposeAllianceIn",
                     "break_alliance": "#/components/schemas/BreakAllianceIn",
-                    "buy_import": "#/components/schemas/BuyImportIn"
+                    "buy_import": "#/components/schemas/BuyImportIn",
+                    "set_area_owner": "#/components/schemas/SetAreaOwnerIn",
+                    "automate_all": "#/components/schemas/AutomateAllIn",
+                    "set_area_limit": "#/components/schemas/SetAreaLimitIn",
+                    "set_area_priority": "#/components/schemas/SetAreaPriorityIn",
+                    "set_area_options": "#/components/schemas/SetAreaOptionsIn",
+                    "set_guardrail": "#/components/schemas/SetGuardrailIn",
+                    "answer_proposal": "#/components/schemas/AnswerProposalIn"
                   }
                 },
                 "title": "Body"
@@ -6387,6 +6866,41 @@
         ],
         "title": "AnswerOut"
       },
+      "AnswerProposalIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "answer_proposal",
+            "title": "Kind"
+          },
+          "proposal_id": {
+            "type": "integer",
+            "title": "Proposal Id"
+          },
+          "approve": {
+            "type": "boolean",
+            "title": "Approve"
+          },
+          "amount_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "proposal_id",
+          "approve"
+        ],
+        "title": "AnswerProposalIn"
+      },
       "AnswerTruceIn": {
         "properties": {
           "kind": {
@@ -6458,6 +6972,144 @@
           "person_id"
         ],
         "title": "AppointSeatIn"
+      },
+      "AreaOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "does": {
+            "type": "string",
+            "title": "Does"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "automated",
+              "cannot"
+            ],
+            "title": "Status"
+          },
+          "cannot_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cannot Reason"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/PersonOut"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "limit_cents": {
+            "type": "integer",
+            "title": "Limit Cents"
+          },
+          "monthly_cap_cents": {
+            "type": "integer",
+            "title": "Monthly Cap Cents"
+          },
+          "priority": {
+            "type": "integer",
+            "title": "Priority"
+          },
+          "answer_events": {
+            "type": "boolean",
+            "title": "Answer Events"
+          },
+          "energy": {
+            "type": "integer",
+            "title": "Energy"
+          },
+          "guardrails": {
+            "items": {
+              "$ref": "#/components/schemas/GuardrailOut"
+            },
+            "type": "array",
+            "title": "Guardrails"
+          },
+          "decisions_last_month": {
+            "type": "integer",
+            "title": "Decisions Last Month"
+          },
+          "committed_last_month_cents": {
+            "type": "integer",
+            "title": "Committed Last Month Cents"
+          },
+          "no_time_last_month": {
+            "type": "boolean",
+            "title": "No Time Last Month"
+          },
+          "over_budget_last_month": {
+            "type": "boolean",
+            "title": "Over Budget Last Month"
+          },
+          "proposals_waiting": {
+            "type": "integer",
+            "title": "Proposals Waiting"
+          },
+          "kpis": {
+            "items": {
+              "$ref": "#/components/schemas/KpiOut"
+            },
+            "type": "array",
+            "title": "Kpis"
+          },
+          "record": {
+            "items": {
+              "$ref": "#/components/schemas/RecordOut"
+            },
+            "type": "array",
+            "title": "Record"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "does",
+          "status",
+          "cannot_reason",
+          "owner",
+          "candidates",
+          "limit_cents",
+          "monthly_cap_cents",
+          "priority",
+          "answer_events",
+          "energy",
+          "guardrails",
+          "decisions_last_month",
+          "committed_last_month_cents",
+          "no_time_last_month",
+          "over_budget_last_month",
+          "proposals_waiting",
+          "kpis",
+          "record"
+        ],
+        "title": "AreaOut"
       },
       "AssignRouteCrewIn": {
         "properties": {
@@ -6585,6 +7237,49 @@
         ],
         "title": "AttrRangeOut",
         "description": "One attribute as the organisation sees it: an integer range on 1-20."
+      },
+      "AutomateAllIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "automate_all",
+            "title": "Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "AutomateAllIn"
+      },
+      "AutomationOut": {
+        "properties": {
+          "owner_energy": {
+            "type": "integer",
+            "title": "Owner Energy"
+          },
+          "areas": {
+            "items": {
+              "$ref": "#/components/schemas/AreaOut"
+            },
+            "type": "array",
+            "title": "Areas"
+          },
+          "proposals": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalOut"
+            },
+            "type": "array",
+            "title": "Proposals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "owner_energy",
+          "areas",
+          "proposals"
+        ],
+        "title": "AutomationOut"
       },
       "Band": {
         "type": "string",
@@ -8270,6 +8965,127 @@
         ],
         "title": "CutOutIn"
       },
+      "DigestAreaOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "owner_name": {
+            "type": "string",
+            "title": "Owner Name"
+          },
+          "decisions": {
+            "type": "integer",
+            "title": "Decisions"
+          },
+          "lines": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "more_lines": {
+            "type": "integer",
+            "title": "More Lines"
+          },
+          "committed_cents": {
+            "type": "integer",
+            "title": "Committed Cents"
+          },
+          "limit_cents": {
+            "type": "integer",
+            "title": "Limit Cents"
+          },
+          "events_answered": {
+            "type": "integer",
+            "title": "Events Answered"
+          },
+          "proposals": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalOut"
+            },
+            "type": "array",
+            "title": "Proposals"
+          },
+          "kpis": {
+            "items": {
+              "$ref": "#/components/schemas/KpiOut"
+            },
+            "type": "array",
+            "title": "Kpis"
+          },
+          "no_time": {
+            "type": "boolean",
+            "title": "No Time"
+          },
+          "over_budget": {
+            "type": "boolean",
+            "title": "Over Budget"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "owner_name",
+          "decisions",
+          "lines",
+          "more_lines",
+          "committed_cents",
+          "limit_cents",
+          "events_answered",
+          "proposals",
+          "kpis",
+          "no_time",
+          "over_budget"
+        ],
+        "title": "DigestAreaOut"
+      },
+      "DigestOut": {
+        "properties": {
+          "turn": {
+            "type": "integer",
+            "title": "Turn"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "opening": {
+            "type": "string",
+            "title": "Opening"
+          },
+          "areas": {
+            "items": {
+              "$ref": "#/components/schemas/DigestAreaOut"
+            },
+            "type": "array",
+            "title": "Areas"
+          },
+          "worth": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Worth"
+          }
+        },
+        "type": "object",
+        "required": [
+          "turn",
+          "title",
+          "opening",
+          "areas",
+          "worth"
+        ],
+        "title": "DigestOut"
+      },
       "DissolveUnitIn": {
         "properties": {
           "kind": {
@@ -9709,6 +10525,260 @@
         ],
         "title": "HistoryOut"
       },
+      "HolidayFiguresOut": {
+        "properties": {
+          "dirty_cents": {
+            "type": "integer",
+            "title": "Dirty Cents"
+          },
+          "clean_cents": {
+            "type": "integer",
+            "title": "Clean Cents"
+          },
+          "revenue_cents": {
+            "type": "integer",
+            "title": "Revenue Cents"
+          },
+          "members": {
+            "type": "integer",
+            "title": "Members"
+          },
+          "heat_band": {
+            "type": "string",
+            "title": "Heat Band"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dirty_cents",
+          "clean_cents",
+          "revenue_cents",
+          "members",
+          "heat_band"
+        ],
+        "title": "HolidayFiguresOut"
+      },
+      "HolidayIn": {
+        "properties": {
+          "until": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$",
+            "title": "Until"
+          },
+          "stop_severity": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "minor",
+                  "major",
+                  "critical"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Severity"
+          },
+          "stop_for_approvals": {
+            "type": "boolean",
+            "title": "Stop For Approvals",
+            "default": true
+          },
+          "stop_for_council": {
+            "type": "boolean",
+            "title": "Stop For Council",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "until"
+        ],
+        "title": "HolidayIn"
+      },
+      "HolidayOut": {
+        "properties": {
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
+          "until_value": {
+            "type": "string",
+            "title": "Until Value"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/MonthOptionOut"
+            },
+            "type": "array",
+            "title": "Months"
+          },
+          "until_label": {
+            "type": "string",
+            "title": "Until Label"
+          },
+          "until_turn": {
+            "type": "integer",
+            "title": "Until Turn"
+          },
+          "stop_severity": {
+            "type": "string",
+            "title": "Stop Severity"
+          },
+          "stop_for_approvals": {
+            "type": "boolean",
+            "title": "Stop For Approvals"
+          },
+          "stop_for_council": {
+            "type": "boolean",
+            "title": "Stop For Council"
+          },
+          "max_label": {
+            "type": "string",
+            "title": "Max Label"
+          },
+          "default_label": {
+            "type": "string",
+            "title": "Default Label"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HolidaySummaryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "active",
+          "until_value",
+          "months",
+          "until_label",
+          "until_turn",
+          "stop_severity",
+          "stop_for_approvals",
+          "stop_for_council",
+          "max_label",
+          "default_label",
+          "summary"
+        ],
+        "title": "HolidayOut"
+      },
+      "HolidayStepOut": {
+        "properties": {
+          "played_label": {
+            "type": "string",
+            "title": "Played Label"
+          },
+          "go_on": {
+            "type": "boolean",
+            "title": "Go On"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "reason_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Text"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HolidaySummaryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "played_label",
+          "go_on",
+          "reason",
+          "reason_text",
+          "summary"
+        ],
+        "title": "HolidayStepOut"
+      },
+      "HolidaySummaryOut": {
+        "properties": {
+          "turn": {
+            "type": "integer",
+            "title": "Turn"
+          },
+          "months": {
+            "type": "integer",
+            "title": "Months"
+          },
+          "start": {
+            "$ref": "#/components/schemas/HolidayFiguresOut"
+          },
+          "end": {
+            "$ref": "#/components/schemas/HolidayFiguresOut"
+          },
+          "events_answered": {
+            "type": "integer",
+            "title": "Events Answered"
+          },
+          "proposals": {
+            "type": "integer",
+            "title": "Proposals"
+          },
+          "hires": {
+            "type": "integer",
+            "title": "Hires"
+          },
+          "departures": {
+            "type": "integer",
+            "title": "Departures"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "reason_text": {
+            "type": "string",
+            "title": "Reason Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "turn",
+          "months",
+          "start",
+          "end",
+          "events_answered",
+          "proposals",
+          "hires",
+          "departures",
+          "reason",
+          "reason_text"
+        ],
+        "title": "HolidaySummaryOut"
+      },
       "HomeStockOut": {
         "properties": {
           "product": {
@@ -10042,6 +11112,19 @@
             },
             "type": "array",
             "title": "Lines"
+          },
+          "digest_lines": {
+            "items": {
+              "$ref": "#/components/schemas/LogLineOut"
+            },
+            "type": "array",
+            "title": "Digest Lines",
+            "default": []
+          },
+          "has_digest": {
+            "type": "boolean",
+            "title": "Has Digest",
+            "default": false
           }
         },
         "type": "object",
@@ -10134,6 +11217,57 @@
           "message"
         ],
         "title": "JobOut"
+      },
+      "KpiOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "integer",
+            "title": "Value"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "money",
+              "pct",
+              "count",
+              "band"
+            ],
+            "title": "Unit"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "value",
+          "previous",
+          "unit",
+          "text"
+        ],
+        "title": "KpiOut"
       },
       "LandedCostOut": {
         "properties": {
@@ -10577,6 +11711,11 @@
           "text": {
             "type": "string",
             "title": "Text"
+          },
+          "in_digest": {
+            "type": "boolean",
+            "title": "In Digest",
+            "default": false
           }
         },
         "type": "object",
@@ -11668,6 +12807,24 @@
         ],
         "title": "MetaOut"
       },
+      "MonthOptionOut": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "label"
+        ],
+        "title": "MonthOptionOut"
+      },
       "MonthOut": {
         "properties": {
           "turn": {
@@ -12556,6 +13713,61 @@
         ],
         "title": "PeakOut"
       },
+      "PersonOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "seat": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seat"
+          },
+          "fit": {
+            "type": "string",
+            "title": "Fit"
+          },
+          "owner_kind": {
+            "type": "string",
+            "enum": [
+              "seat",
+              "second_in_command",
+              "lead"
+            ],
+            "title": "Owner Kind"
+          },
+          "energy_used": {
+            "type": "integer",
+            "title": "Energy Used"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "role",
+          "seat",
+          "fit",
+          "owner_kind",
+          "energy_used"
+        ],
+        "title": "PersonOut"
+      },
       "PlacementOut": {
         "properties": {
           "person_id": {
@@ -13152,6 +14364,76 @@
         ],
         "title": "PromoteIn"
       },
+      "ProposalOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "area": {
+            "type": "string",
+            "title": "Area"
+          },
+          "area_label": {
+            "type": "string",
+            "title": "Area Label"
+          },
+          "owner_id": {
+            "type": "integer",
+            "title": "Owner Id"
+          },
+          "owner_name": {
+            "type": "string",
+            "title": "Owner Name"
+          },
+          "made_label": {
+            "type": "string",
+            "title": "Made Label"
+          },
+          "expires_label": {
+            "type": "string",
+            "title": "Expires Label"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "commitment_cents": {
+            "type": "integer",
+            "title": "Commitment Cents"
+          },
+          "one_off": {
+            "type": "boolean",
+            "title": "One Off"
+          },
+          "amount_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "area",
+          "area_label",
+          "owner_id",
+          "owner_name",
+          "made_label",
+          "expires_label",
+          "text",
+          "commitment_cents",
+          "one_off",
+          "amount_cents"
+        ],
+        "title": "ProposalOut"
+      },
       "ProposeAllianceIn": {
         "properties": {
           "kind": {
@@ -13312,6 +14594,54 @@
           "unit_id"
         ],
         "title": "ReassignSuspectIn"
+      },
+      "RecordOut": {
+        "properties": {
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "months": {
+            "type": "integer",
+            "title": "Months"
+          },
+          "decisions": {
+            "type": "integer",
+            "title": "Decisions"
+          },
+          "events_answered": {
+            "type": "integer",
+            "title": "Events Answered"
+          },
+          "proposals": {
+            "type": "integer",
+            "title": "Proposals"
+          },
+          "approved": {
+            "type": "integer",
+            "title": "Approved"
+          },
+          "declined": {
+            "type": "integer",
+            "title": "Declined"
+          },
+          "expired": {
+            "type": "integer",
+            "title": "Expired"
+          }
+        },
+        "type": "object",
+        "required": [
+          "year",
+          "months",
+          "decisions",
+          "events_answered",
+          "proposals",
+          "approved",
+          "declined",
+          "expired"
+        ],
+        "title": "RecordOut"
       },
       "RecruitOut": {
         "properties": {
@@ -14683,6 +16013,109 @@
         ],
         "title": "SellFrontIn"
       },
+      "SetAreaLimitIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "set_area_limit",
+            "title": "Kind"
+          },
+          "area": {
+            "type": "string",
+            "title": "Area"
+          },
+          "limit_cents": {
+            "type": "integer",
+            "title": "Limit Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "area",
+          "limit_cents"
+        ],
+        "title": "SetAreaLimitIn"
+      },
+      "SetAreaOptionsIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "set_area_options",
+            "title": "Kind"
+          },
+          "area": {
+            "type": "string",
+            "title": "Area"
+          },
+          "answer_events": {
+            "type": "boolean",
+            "title": "Answer Events"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "area",
+          "answer_events"
+        ],
+        "title": "SetAreaOptionsIn"
+      },
+      "SetAreaOwnerIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "set_area_owner",
+            "title": "Kind"
+          },
+          "area": {
+            "type": "string",
+            "title": "Area"
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "area",
+          "owner_id"
+        ],
+        "title": "SetAreaOwnerIn"
+      },
+      "SetAreaPriorityIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "set_area_priority",
+            "title": "Kind"
+          },
+          "area": {
+            "type": "string",
+            "title": "Area"
+          },
+          "priority": {
+            "type": "integer",
+            "title": "Priority"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "area",
+          "priority"
+        ],
+        "title": "SetAreaPriorityIn"
+      },
       "SetAuthorityIn": {
         "properties": {
           "kind": {
@@ -14773,6 +16206,35 @@
           "level"
         ],
         "title": "SetCutIn"
+      },
+      "SetGuardrailIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "set_guardrail",
+            "title": "Kind"
+          },
+          "area": {
+            "type": "string",
+            "title": "Area"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "value": {
+            "type": "integer",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "area",
+          "key",
+          "value"
+        ],
+        "title": "SetGuardrailIn"
       },
       "SetHomePlazaIn": {
         "properties": {
