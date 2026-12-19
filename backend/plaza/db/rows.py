@@ -128,6 +128,7 @@ from plaza.db.models import (
     SupplierRow,
     SupplyMetaRow,
     TerritoryRow,
+    UnpaidRow,
     WarRow,
     WorkPlazaRow,
 )
@@ -249,6 +250,7 @@ _MODELS: Final[tuple[Any, ...]] = (
     QualityBrandRow,
     QualitySaleRow,
     QualityHarmRow,
+    UnpaidRow,  # PL-M10c
 )
 TABLES: Final[tuple[Table, ...]] = tuple(m.__table__ for m in _MODELS)
 _BY_NAME: Final = {t.name: t for t in TABLES}
@@ -831,6 +833,8 @@ SECTIONS: Final[tuple[Section, ...]] = (
         lambda x: (x.market_id,),
         lambda _k, h: {"quality_harm": [harm_row(h)]},
     ),
+    # PL-M10c: the month's unpaid costs, as `books_io.write_books` writes them
+    _items("unpaid_costs", "unpaid_cost", lambda s: _books(s).unpaid, lambda x: (x.kind, x.target)),
 )
 
 

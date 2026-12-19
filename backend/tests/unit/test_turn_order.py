@@ -28,6 +28,7 @@ EXPECTED = (
     "world.territory",  # PL-M3a (Reece's decision 5; PL-0002 amended)
     "checks.council",
     "report.events",
+    "report.inventory",  # PL-M10c: product inventory at mean cost, after the events
     "requests.snapshot",
 )
 
