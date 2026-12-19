@@ -4,9 +4,17 @@
 # the national index (2006 = 100) [D], and the index the game uses (index) [D] or [A].
 # Ids, keys and names are labels and carry no tag. From PL-M3b each series also carries
 # base_lots (a month's demand in abstract lots at index 100) and saturation_bp, both [A]; after
-# last_year each index holds its last value until PL-M13 extends the history.
+# last_year each index holds its last value.
+#
+# PL-M13 (ADR PL-0019; brief docs/tasks/PL-M13-history-to-2035.md) extends every series to 2025
+# on dossier v2's rules, with no spending series after RAND's 2016 (dossier v2 1.1): heroin
+# follows v2's game row (1.6); fentanyl the synthetic-opioid death index, capped from 2023;
+# methamphetamine and cocaine half the logarithmic rise of their death indexes; imported
+# cannabis the CBP marijuana seizure ratio, which continues v1's calibration on seizures. The
+# 2006-2016 points are v1's, unchanged. From 2026 each index holds 2025's value, moved only by
+# the generated legalisation steps (world_cycles.yaml).
 first_year: 2006  # [A] v1's research span (dossier title)
-last_year: 2016  # [A] v1's research span; later years arrive with PL-M13
+last_year: 2025  # [A] PL-M13: dossier v2 extends the series to 2025
 
 markets:
   - id: 1
@@ -34,6 +42,15 @@ markets:
           - { year: 2014, spend_bn: 54, national: 159, index: 113 }  # [S] spend, [D] national, [A] index: 2013 x 0.875 (one wave)
           - { year: 2015, spend_bn: 51, national: 150, index: 87 }  # [S] spend, [D] national, [A] index: 2014 x 0.875^2 (two waves)
           - { year: 2016, spend_bn: 52, national: 153, index: 66 }  # [S] spend, [D] national, [A] index: 2015 x 0.875^2 (two waves)
+          - { year: 2017, index: 45 }  # [D] index: 66 x 1,227,858 / 1,809,433 lb (CBP marijuana seizures, FY2017 over FY2016; dossier v2 4.1)
+          - { year: 2018, index: 28 }  # [D] index: 66 x 760,449 / 1,809,433 lb (CBP marijuana seizures, FY2018 over FY2016; dossier v2 4.1)
+          - { year: 2019, index: 20 }  # [D] index: 66 x 556,399 / 1,809,433 lb (CBP marijuana seizures, FY2019 over FY2016; dossier v2 4.1)
+          - { year: 2020, index: 21 }  # [D] index: 66 x 582,413 / 1,809,433 lb (CBP marijuana seizures, FY2020 over FY2016; dossier v2 4.1)
+          - { year: 2021, index: 12 }  # [D] index: 66 x 319,447 / 1,809,433 lb (CBP marijuana seizures, FY2021 over FY2016; dossier v2 4.1)
+          - { year: 2022, index: 6 }  # [D] index: 66 x 154,797 / 1,809,433 lb (CBP marijuana seizures, FY2022 over FY2016; dossier v2 4.1)
+          - { year: 2023, index: 5 }  # [D] index: 66 x 149,582 / 1,809,433 lb (CBP marijuana seizures, FY2023 over FY2016; dossier v2 4.1)
+          - { year: 2024, index: 6 }  # [D] index: 66 x 174,991 / 1,809,433 lb (CBP marijuana seizures, FY2024 over FY2016; dossier v2 4.1)
+          - { year: 2025, index: 7 }  # [D] index: 66 x 185,004 / 1,809,433 lb (CBP marijuana seizures, FY2025 over FY2016; dossier v2 4.1)
       # Methamphetamine follows the national index, including the 2007-2008 dip (dossier 4).
       - product: methamphetamine
         base_year: 2006  # [D]
@@ -51,6 +68,15 @@ markets:
           - { year: 2014, spend_bn: 23, index: 105 }  # [S] spend, [D] index
           - { year: 2015, spend_bn: 29, index: 132 }  # [S] spend, [D] index
           - { year: 2016, spend_bn: 27, index: 123 }  # [S] spend, [D] index
+          - { year: 2017, index: 142 }  # [A] index: 123 x sqrt(133 / 100), the psychostimulant death index halved in logs (dossier v2 1.6)
+          - { year: 2018, index: 157 }  # [A] index: 123 x sqrt(163 / 100), the psychostimulant death index halved in logs (dossier v2 1.6)
+          - { year: 2019, index: 177 }  # [A] index: 123 x sqrt(208 / 100), the psychostimulant death index halved in logs (dossier v2 1.6)
+          - { year: 2020, index: 218 }  # [A] index: 123 x sqrt(313 / 100), the psychostimulant death index halved in logs (dossier v2 1.6)
+          - { year: 2021, index: 251 }  # [A] index: 123 x sqrt(417 / 100), the psychostimulant death index halved in logs (dossier v2 1.6)
+          - { year: 2022, index: 256 }  # [A] index: 123 x sqrt(433 / 100), the psychostimulant death index halved in logs (dossier v2 1.6)
+          - { year: 2023, index: 259 }  # [A] index: 123 x sqrt(442 / 100), the psychostimulant death index halved in logs (dossier v2 1.6)
+          - { year: 2024, index: 231 }  # [A] index: 123 x sqrt(354 / 100), the psychostimulant death index halved in logs (dossier v2 1.6)
+          - { year: 2025, index: 231 }  # [A] holds 2024: the 2025 provisional deaths give no split by drug
       # Fentanyl has no market-size estimate for these years (dossier 2): its index follows
       # the CDC death rate involving synthetic opioids other than methadone, 2013 = 100
       # (1.0, 1.8, 3.1 and 6.2 per 100,000).
@@ -63,6 +89,15 @@ markets:
           - { year: 2014, index: 180 }  # [D] from the CDC rate [S]
           - { year: 2015, index: 310 }  # [D] from the CDC rate [S]
           - { year: 2016, index: 620 }  # [D] from the CDC rate [S]
+          - { year: 2017, index: 899 }  # [D] index: 620 x 145 / 100, the synthetic-opioid death index (dossier v2 1.6)
+          - { year: 2018, index: 992 }  # [D] index: 620 x 160 / 100, the synthetic-opioid death index (dossier v2 1.6)
+          - { year: 2019, index: 1141 }  # [D] index: 620 x 184 / 100, the synthetic-opioid death index (dossier v2 1.6)
+          - { year: 2020, index: 1779 }  # [D] index: 620 x 287 / 100, the synthetic-opioid death index (dossier v2 1.6)
+          - { year: 2021, index: 2182 }  # [D] index: 620 x 352 / 100, the synthetic-opioid death index (dossier v2 1.6)
+          - { year: 2022, index: 2269 }  # [D] index: 620 x 366 / 100, the synthetic-opioid death index (dossier v2 1.6)
+          - { year: 2023, index: 2269 }  # [A] capped at 2022 from 2023, where the death rate stops rising; 2024-2025 fall as enforcement, not demand (dossier v2 1.6)
+          - { year: 2024, index: 2269 }  # [A] capped at 2022 from 2023, where the death rate stops rising; 2024-2025 fall as enforcement, not demand (dossier v2 1.6)
+          - { year: 2025, index: 2269 }  # [A] capped at 2022 from 2023, where the death rate stops rising; 2024-2025 fall as enforcement, not demand (dossier v2 1.6)
       # PL-M7c: cocaine follows RAND's national series (dossier 6.4, D); it was the largest of
       # the four markets in 2006 (dossier 1).
       - product: cocaine
@@ -81,6 +116,15 @@ markets:
           - { year: 2014, spend_bn: 24, index: 41 }  # [S] spend, [D] index
           - { year: 2015, spend_bn: 24, index: 41 }  # [S] spend, [D] index
           - { year: 2016, spend_bn: 24, index: 41 }  # [S] spend, [D] index
+          - { year: 2017, index: 47 }  # [A] index: 41 x sqrt(134 / 100), the cocaine death index halved in logs (dossier v2 1.6)
+          - { year: 2018, index: 49 }  # [A] index: 41 x sqrt(141 / 100), the cocaine death index halved in logs (dossier v2 1.6)
+          - { year: 2019, index: 51 }  # [A] index: 41 x sqrt(153 / 100), the cocaine death index halved in logs (dossier v2 1.6)
+          - { year: 2020, index: 56 }  # [A] index: 41 x sqrt(188 / 100), the cocaine death index halved in logs (dossier v2 1.6)
+          - { year: 2021, index: 62 }  # [A] index: 41 x sqrt(228 / 100), the cocaine death index halved in logs (dossier v2 1.6)
+          - { year: 2022, index: 66 }  # [A] index: 41 x sqrt(256 / 100), the cocaine death index halved in logs (dossier v2 1.6)
+          - { year: 2023, index: 67 }  # [A] index: 41 x sqrt(269 / 100), the cocaine death index halved in logs (dossier v2 1.6)
+          - { year: 2024, index: 58 }  # [A] index: 41 x sqrt(197 / 100), the cocaine death index halved in logs (dossier v2 1.6)
+          - { year: 2025, index: 58 }  # [A] holds 2024: the 2025 provisional deaths give no split by drug
       # PL-M7c: heroin follows RAND's national series to 2013, then loses fentanyl's rising
       # share of opioid deaths over its 2013 level (CDC Data Brief 294: 0, 8%, 16%, 29% for
       # 2013-2016; dossier 6.3 and 6.4), since RAND could not separate fentanyl from heroin.
@@ -100,9 +144,20 @@ markets:
           - { year: 2014, spend_bn: 42, national: 135, index: 125 }  # [S] spend, [D] indexes: x (1 - 0.076)
           - { year: 2015, spend_bn: 41, national: 132, index: 111 }  # [S] spend, [D] indexes: x (1 - 0.160)
           - { year: 2016, spend_bn: 43, national: 139, index: 99 }  # [S] spend, [D] indexes: x (1 - 0.288)
+          - { year: 2017, index: 87 }  # [D] dossier v2 1.6's game row: 139 x (1 - erosion), erosion about 38% (rounded)
+          - { year: 2018, index: 82 }  # [D] dossier v2 1.6's game row: 139 x (1 - erosion), erosion about 41% (rounded)
+          - { year: 2019, index: 76 }  # [D] dossier v2 1.6's game row: 139 x (1 - erosion), erosion about 45% (rounded)
+          - { year: 2020, index: 64 }  # [D] dossier v2 1.6's game row: 139 x (1 - erosion), erosion about 54% (rounded)
+          - { year: 2021, index: 53 }  # [D] dossier v2 1.6's game row: 139 x (1 - erosion), erosion about 62% (rounded)
+          - { year: 2022, index: 48 }  # [D] dossier v2 1.6's game row: 139 x (1 - erosion), erosion about 66% (rounded)
+          - { year: 2023, index: 45 }  # [D] dossier v2 1.6's game row: 139 x (1 - erosion), erosion about 68% (rounded)
+          - { year: 2024, index: 45 }  # [D] dossier v2 1.6's game row: 139 x (1 - erosion), erosion about 68% (rounded)
+          - { year: 2025, index: 45 }  # [A] holds at 45, the bottom of dossier v2 section 7
     # Each wave adds its own decline to imported cannabis from the year it bites, compounding
     # (dossier 4: about 10-15% a year after each wave; 12.5% is the midpoint). The 2016 wave
-    # bites from 2017, after v1's research span, so it shapes no index here.
+    # bites from 2017, after v1's research span; from 2017 the index follows CBP's seizures
+    # (PL-M13), whose 2017 step (0.68) matches three waves (0.875^3 = 0.67). The later waves are
+    # dated entries in policy_shocks.yaml and compound nothing here.
     legalisation_waves:
       - { shock: us_cannabis_votes_2012, decline_from_year: 2014, annual_decline_bp: 1250 }  # [A] bites with the first retail sales (Jan 2014)
       - { shock: us_cannabis_votes_2014, decline_from_year: 2015, annual_decline_bp: 1250 }  # [A]

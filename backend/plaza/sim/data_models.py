@@ -67,6 +67,7 @@ from plaza.sim.supply_data import (
     product_site_kinds,
 )
 from plaza.sim.territory_data import TerritoryBalance
+from plaza.sim.world_cycles_data import WorldCycles
 from plaza.sim.world_data import (
     WORLD_SECTIONS,
     Agencies,
@@ -478,6 +479,7 @@ SECTIONS: Final = (
     ("rivals", RivalsFile),  # PL-M7a: rival names, personalities and sizes
     ("events", EventsFile),  # PL-M8: event templates (a folder, data/events/)
     ("texts", TextsFile),  # PL-M8: the text kinds' offline bodies
+    ("world_cycles", WorldCycles),  # PL-M13: the generated years (plaza.sim.world_cycles_data)
     ("automation", AutomationFile),  # PL-M17: the five areas
 )
 
@@ -534,6 +536,10 @@ class GameData:
     @property
     def policy_shocks(self) -> PolicyShocks:
         return self._set.section("policy_shocks", PolicyShocks)
+
+    @property
+    def world_cycles(self) -> WorldCycles:
+        return self._set.section("world_cycles", WorldCycles)
 
     @property
     def skills(self) -> Skills:
@@ -647,6 +653,25 @@ class PeopleTables:
         return self._roles.role(key)
 
 
+def _world_cycles_problems(data: GameData) -> list[str]:
+    """PL-M13: every product a generated cycle names exists, and the generated years begin
+    after the dated history ends."""
+    problems: list[str] = []
+    wc = data.world_cycles
+    if wc.first_year <= data.markets.last_year:
+        problems.append("world_cycles.first_year must follow markets.last_year")
+    for kind in wc.kinds:
+        named = [p.product for p in kind.pick]
+        named += [c.product for c in (*kind.effect.levels, *kind.end_effect.levels)]
+        named += [kind.demand.product] if kind.demand is not None else []
+        problems += [
+            f"world cycle {kind.key}: unknown product {k!r}"
+            for k in named
+            if data.products.product(k) is None
+        ]
+    return problems
+
+
 def check_consistency(data: GameData) -> None:
     """Checks across sections; invalid data fails at start-up (TST ADR-0008)."""
     problems: list[str] = []
@@ -717,6 +742,7 @@ def check_consistency(data: GameData) -> None:
     problems += _rivals_problems(data)  # PL-M7a
     problems += _imports_problems(data)  # PL-M7c
     problems += _quality_problems(data)  # PL-M7d
+    problems += _world_cycles_problems(data)  # PL-M13
     problems += _automation_problems(data)  # PL-M17
     if sorted(bal.reveal.strength) != sorted(REVEAL_ACTIONS):  # also checked by sim-core
         problems.append("reveal.strength must define every knowledge action")

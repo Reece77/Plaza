@@ -11,3 +11,4 @@ dist/
 frontend/test-results/
 frontend/playwright-report/
 calibration/
+calibration-30/

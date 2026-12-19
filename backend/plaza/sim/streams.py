@@ -40,7 +40,7 @@ OWN_ROWS: Final[Mapping[str, int]] = MappingProxyType(
         "recruit_pool": 33,  # (region, search_id): regional recruitment pools (PL-M1b)
         "org_gen": 34,  # (org_index,): generated rival organisations at creation (PL-M7)
         "price": 35,  # (market, product): price walk after 2025 (PL-M3b)
-        "policy": 36,  # (year,): seeded policy and enforcement shocks after 2025 (v2)
+        "policy": 36,  # (year,): the generated years 2026-2035 at each January (PL-M13; v2)
         "strain": 37,  # (person_id,): a member's starting strain (PL-M1a; Reece, 2026-12-01)
         "seat_act": 38,  # (seat_index, entity_id, slot): a seat holder's month (PL-M2; Reece)
         "theft": 39,  # (entity_id,): theft of dirty cash held in quantity (PL-M4; Reece)

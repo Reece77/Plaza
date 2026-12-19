@@ -393,13 +393,13 @@ def custody_influence(state: CoreState, data: GameData) -> float:
     """The share the leader's lobbying and sit-downs count for (PL-M5b sub-task 10): 1 at
     liberty; `custody.influence_bp` in custody, `extradition_influence_bp` in the extradition
     era."""
-    from plaza.sim.agency_state import AgencyState, Enforcement
+    from plaza.sim.agency_state import EXTRADITION_ERAS, AgencyState, Enforcement
 
     if not state.sub(Enforcement).in_custody:
         return 1.0
     t = data.balance.agency.custody
     era = state.sub(AgencyState).era
-    bp = t.extradition_influence_bp if era == "extradition" else t.influence_bp
+    bp = t.extradition_influence_bp if era in EXTRADITION_ERAS else t.influence_bp
     return bp / 10_000
 
 

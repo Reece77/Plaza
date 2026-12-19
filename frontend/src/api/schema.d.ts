@@ -5367,6 +5367,11 @@ export interface components {
             month: number;
             /** Title */
             title: string;
+            /**
+             * Generated
+             * @default false
+             */
+            generated?: boolean;
         };
         /** SiteInputOut */
         SiteInputOut: {

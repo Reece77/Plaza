@@ -33,6 +33,8 @@ from plaza.sim.cases import kind_of
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import CaseNotFoundError
 from plaza.sim.heat_views import STEP
+from plaza.sim.streams import rng_factory
+from plaza.sim.world import WorldEntry, calendar, is_generated
 
 SUSPICION_LABELS: Final = ("none", "slight", "some", "strong", "grave")
 ATTENTION_LABELS: Final = {WATCHED: "watched", TARGETED: "targeted"}
@@ -54,7 +56,11 @@ CAPABILITY_LABELS: Final[dict[str, str]] = {
     "financial_intelligence": "Financial intelligence",
     "interdiction": "Interdiction",
 }
-ERA_LABELS: Final[dict[str, str]] = {"": "Ordinary", "extradition": "Extraditions"}
+ERA_LABELS: Final[dict[str, str]] = {
+    "": "Ordinary",
+    "extradition": "Extraditions",
+    "designation": "Designations",  # PL-M13: from the January 2025 order
+}
 RESPONSE_LABELS: Final[dict[str, str]] = {
     "retain_counsel": "Retain counsel",
     "plead": "Plead",
@@ -64,6 +70,16 @@ DEATH_NOTE: Final = "Leader death: not in v1"
 
 def _band(value: int, bands: tuple[tuple[int, str], ...]) -> str:
     return next(label for line, label in bands if value >= line)
+
+
+def agency_bands(state: CoreState, data: GameData) -> tuple[str, str]:
+    """The budget and pressure bands the Agency screen shows (PL-M13's 30-year reading)."""
+    from plaza.sim.agency import effective_budget_c, effective_pressure_bp
+
+    return (
+        _band(effective_budget_c(state, data), BUDGET_BANDS),
+        _band(effective_pressure_bp(state, data), PRESSURE_BANDS),
+    )
 
 
 def _pct(bp: int) -> int:
@@ -90,6 +106,7 @@ class ShockLine:
     year: int
     month: int
     title: str
+    generated: bool = False  # PL-M13: a generated entry, shown as Generated (ADR PL-0019)
 
 
 @dataclass(frozen=True, slots=True)
@@ -170,10 +187,17 @@ def agency_view(state: CoreState, data: GameData) -> AgencyView:
     trend = "steady" if prev <= 0 or budget == prev else ("rising" if budget > prev else "falling")
     products = {p.key: p.name for p in data.products.products}
     shocks = []
+    made: dict[str, WorldEntry] = {}
+    if any(is_generated(s.shock_id) for s in ag.shocks):  # PL-M13: recomputed, never stored
+        rng = rng_factory(state.meta.master_seed)
+        made = {e.id: e for e in calendar(rng, data, state.meta.start_ym)}
     for s in ag.shocks:
         shock = data.policy_shocks.shock(s.shock_id)
         if shock is not None:
             shocks.append(ShockLine(shock.ym[0], shock.ym[1], shock.title))
+        elif s.shock_id in made:
+            e = made[s.shock_id]
+            shocks.append(ShockLine(e.ym[0], e.ym[1], e.title, generated=True))
     return AgencyView(
         name=agency_def(data).name,
         budget=_band(budget, BUDGET_BANDS),

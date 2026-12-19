@@ -33,6 +33,8 @@ from plaza.sim.agency_views import (
 
 TEMPLATES: Final[dict[str, str]] = {
     "agency_shock": "The agency answered a policy change: {shock}.",
+    "world_entry": "{generated}World news: {title}.",  # PL-M13: every dated or generated entry
+    "world_notice": "{notice}",  # PL-M13: January 2026, the generated years begin
     "agency_capability": "The agency's {capability} rose to level {level}.",
     "agency_attention": "Warning: the agency's attention is on {subject}.",
     "case_discovered": "A case on {subject} has come to light, at {stage}.",
@@ -70,7 +72,14 @@ def render_params(template: str | None, params: dict[str, Any]) -> dict[str, Any
     """Keys in Plaza's words."""
     if template == "agency_shock" and "shock" in params:
         shock = loader.game_data().policy_shocks.shock(str(params["shock"]))
+        if shock is None and "title" in params:  # PL-M13: a generated entry names itself
+            return {**params, "shock": f"{params['title']} [Generated]"}
         return {**params, "shock": params["shock"] if shock is None else shock.title}
+    if template == "world_entry":  # PL-M13: generated entries are marked (ADR PL-0019)
+        return {
+            **params,
+            "generated": "[Generated] " if str(params.get("generated")) == "1" else "",
+        }
     if template == "agency_capability" and "capability" in params:
         key = str(params["capability"])
         return {**params, "capability": CAPABILITY_LABELS.get(key, key).lower()}
@@ -120,6 +129,7 @@ class ShockOut(BaseModel):
     year: int
     month: int
     title: str
+    generated: bool = False  # PL-M13: shown as Generated; not a forecast (ADR PL-0019)
 
 
 class AgencyOut(BaseModel):
@@ -280,7 +290,10 @@ def register(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
                 CapabilityOut(key=c.key, label=c.label, level=c.level) for c in v.capabilities
             ],
             era=v.era,
-            shocks=[ShockOut(year=s.year, month=s.month, title=s.title) for s in v.shocks],
+            shocks=[
+                ShockOut(year=s.year, month=s.month, title=s.title, generated=s.generated)
+                for s in v.shocks
+            ],
             warnings=[warning_out(w) for w in v.warnings],
             warnings_year=v.warnings_year,
             custody=v.custody,

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  GENERATED_LABEL,
   kindLabel,
   outcomeLabel,
+  shockMark,
   stageLabel,
   stageRank,
   suspicionText,
@@ -25,5 +27,13 @@ describe('agency labels', () => {
     expect(termColour('high')).toBe('red');
     expect(termColour('none')).toBe('gray');
     expect(suspicionText('slight', 'strong')).toBe('slight to strong');
+  });
+});
+
+describe('generated entries (PL-M13)', () => {
+  it('marks a generated shock and leaves dated history unmarked', () => {
+    expect(shockMark({ generated: true })).toBe(GENERATED_LABEL);
+    expect(shockMark({ generated: false })).toBeNull();
+    expect(shockMark({})).toBeNull();
   });
 });

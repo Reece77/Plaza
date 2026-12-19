@@ -48,6 +48,9 @@ VOCABULARY: Final = frozenset(
     }
 )  # fmt: skip
 NAME_KEYS: Final = frozenset({"name", "short_name", "label", "state", "title", "country"})
+# A data file's bibliography (its `sources`) cites publishers, not names the game uses: its
+# titles never widen what a draft may name (PL-M13: dossier v2's sources carry newspapers).
+CITATION_KEYS: Final = frozenset({"sources"})
 WORD: Final = re.compile(r"[A-Z][A-Za-z0-9'\u2019\-]*")
 SENTENCE_START: Final = re.compile(r"(^|[.!?:;]\s+|\n\s*|[\"“(]\s*|-\s+)$")
 
@@ -75,7 +78,8 @@ def _strings(value: Any, key: str = "") -> Iterator[str]:
             yield value
     elif isinstance(value, dict):
         for k, v in value.items():
-            yield from _strings(v, str(k))
+            if k not in CITATION_KEYS:
+                yield from _strings(v, str(k))
     elif isinstance(value, list | tuple):
         for v in value:
             yield from _strings(v, key)

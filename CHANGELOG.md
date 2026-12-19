@@ -10,6 +10,7 @@ Brief `docs/tasks/PL-M17-delegation.md`; ADR PL-0017. Built on sim-core v1.0.0's
 - **The `delegates` phase** (decisions slot, after `world_and_policy_shocks`, before `answers`): each owned area's month on stream `automation` (row 42), moves under the owner's limit, one-offs and moves at or above the limit as proposals, routine events answered.
 - **Schema v18** (`0018_automation`): `automation`, `holiday`, `holiday_summary`, and `turn_log.in_digest`.
 - **Golden snapshots** (`tests/golden/snapshots/seed_1-3.json`) and **the state cache** (`tests/fixtures/state_cache.json`) are re-recorded once, for the new `automation` sub-state alone. It is empty when nothing is automated, so each record gains its constant digest and the total digest moves; every other sub-state's digest is unchanged. Evidence (brief sub-task 3): seeds 1-3, the cautious and aggressive strategies, 120 months with nothing automated, on the branch and on `main` (`3b58fe9`). All 24 other sub-states' digests, the ledger balances, the turn log and the actions are identical.
+- **Re-recorded again after merging PL-M13** (`main` `323df40`), for the same reason alone: the golden snapshots, the state cache and PL-M13's **v1 window** (`tests/fixtures/v1_window.json`). Every removed line is a total digest and every added line is an `automation` digest or a total; in the v1 window all 693 recorded sub-state digests (seeds 1-3, Decembers 2006-2016) are identical, and only `automation` is new.
 - **Tests:** `test_state.py` lists the new sub-state, `test_turn_order.py` the new phase, and `test_streams.py` the new row 42.
 - **What the player sees:**
   - the **monthly digest** (text kind `monthly_digest`, with an offline template), one card at the top of the Inbox in any month an area is automated; it never blocks Continue;
@@ -19,6 +20,18 @@ Brief `docs/tasks/PL-M17-delegation.md`; ADR PL-0017. Built on sim-core v1.0.0's
 - **Balance:** a `delegator` player (`plaza/balance/delegation.py`) and four calibration runs (`delegator`, `/weak`, `/strong`, `/one`) read targets T-M17-1 to T-M17-5; T-M17-1 and T-M17-3 are known misses owned by the next balance milestone (brief, Decisions made). With automation off, every v1 target's reading and verdict is unchanged (`docs/balance-targets.md`, "Moved at PL-M17").
 - **Practice save** `pt-auto` (seed 1, August 2007): stage 2, every seat filled, nothing automated. `docs/playtest.md` lists eight positions.
 - **Timing:** `test_year_30_turns_stay_under_500_ms_with_everything_automated` beside the existing year-30 budget.
+
+## PL-M13, history to 2025, then seeded to 2035 (2026-12-19)
+
+Brief `docs/tasks/PL-M13-history-to-2035.md` (approved by Reece with every default); ADR PL-0019.
+
+- **Dated history 2017-2025** (`policy_shocks.yaml`): 50 entries from dossier v2 sections 1 and 5, each tagged and verified (45 `confirmed` by re-opening the source this session, 5 `dossier_checked` with the reason). A `designation` era from January 2025 keeps the extradition era's rules.
+- **Demand to 2025** (`markets.yaml`): fentanyl capped at 2,269 from 2022, heroin falling, imported cannabis on the CBP seizure ratio; 2026-2035 hold 2025's values.
+- **The agency** answers 16 of the new entries (`agencies.yaml`).
+- **Generated years 2026-2035** (`world_cycles.yaml`, `plaza/sim/world.py`): six cycle kinds drawn on stream row 36 `policy`, four uniforms a kind a year; each generated entry is badged Generated, and a notice opens January 2026.
+- **The v1 window does not move:** `tests/unit/test_v1_window.py` pins December digests 2006-2016 on seeds 1-3 at `main` 3b58fe9.
+- **Golden snapshots** (`tests/golden/snapshots/seed_1-3.json`) and **the state cache** (`tests/fixtures/state_cache.json`) are re-recorded because the world after 2016 changes: the dated history, demand to 2025 and the generated years move every December from 2017 (state cache turns 239 and 359; turns 0-119 are unchanged).
+- **30-year readings for PL-M20** (`make calibrate-30`; T-M13-1 to T-M13-5; report `docs/reports/PL-M13-readings.md`).
 
 ## [1.0.0] — PL-M10, v1 balance (2026-12-13)
 

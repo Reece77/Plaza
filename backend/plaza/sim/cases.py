@@ -34,7 +34,13 @@ from simcore.state import CoreState
 
 from plaza.sim.agency import own_heat_bp, target_name
 from plaza.sim.agency_data import BP, STAGES
-from plaza.sim.agency_state import AgencyState, Enforcement, PlazaCase, TargetRow
+from plaza.sim.agency_state import (
+    EXTRADITION_ERAS,
+    AgencyState,
+    Enforcement,
+    PlazaCase,
+    TargetRow,
+)
 from plaza.sim.books_state import Books
 from plaza.sim.data_models import GameData
 from plaza.sim.effects import PLAZA_CONTROL, PLAZA_LOYALTY, heat_effect
@@ -86,7 +92,7 @@ def case_kind(data: GameData, kind: str, era: str = "") -> CaseKind:
     for name in STAGES:
         st = terms.stages[name]
         lo, hi = st.min_months, st.max_months
-        if name == "trial" and era == "extradition":
+        if name == "trial" and era in EXTRADITION_ERAS:
             lo, hi = custody.extradition_trial_min, custody.extradition_trial_max
         responses: tuple[ResponseDef, ...] = ()
         if name == "indictment":

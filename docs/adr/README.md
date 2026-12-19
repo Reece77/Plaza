@@ -19,6 +19,7 @@ The PL ADRs are the design pack's "Plaza ADRs PL-0001 to PL-0008 v0.1" document 
 | [PL-0010](PL-0010-conflict-resolution.md) | Conflict resolved abstractly, month by month | Accepted |
 | [PL-0013](PL-0013-compartmentalisation.md) | Compartmentalisation against coordination (PL-M2; not part of the pack) | Accepted 2026-12-01 |
 | [PL-0017](PL-0017-delegation.md) | Delegation on sim-core v1.0.0's area machinery: five areas, owners, limits, proposals, the digest, Holiday (PL-M17; the v2 pack's proposal, not a hashed file); stream `automation` 42 | Accepted 2026-12-19 |
+| [PL-0019](PL-0019-history-to-2035.md) | History to 2035: dated to 2025, generated after (PL-M13; from the v2 pack, not part of the v1 pack) | Accepted 2026-12-19 |
 
 ## Inherited
 

@@ -75,3 +75,12 @@ export function termColour(band: string): string {
 export function suspicionText(low: string, high: string): string {
   return low === high ? low : `${low} to ${high}`;
 }
+
+// PL-M13 (ADR PL-0019): a generated entry (from 2026) is marked wherever it is shown, so no
+// generated event reads as a forecast of real policy.
+export const GENERATED_LABEL = 'Generated';
+export const GENERATED_HINT = 'Generated for this game from 2026; not a prediction';
+
+export function shockMark(shock: { generated?: boolean }): string | null {
+  return shock.generated ? GENERATED_LABEL : null;
+}

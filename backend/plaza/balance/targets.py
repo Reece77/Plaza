@@ -119,6 +119,13 @@ RUNS["delegator/weak"] = Run(DelegatorWeak)
 RUNS["delegator/strong"] = Run(DelegatorStrong)
 RUNS["delegator/one"] = Run(DelegatorOne)
 
+# PL-M13 sub-task 9: the five strategies to December 2035, events on, as readings for PL-M20.
+# Played only by `--years 30` (the 30-year mode), which plays these and nothing else.
+THIRTY_YEARS: Final = 30  # tunable-exempt: the campaign's length (spec §18)
+THIRTY_RUNS: Final[dict[str, Run]] = {
+    f"{name}/30y": Run(cls, (), THIRTY_YEARS) for name, cls in STRATEGIES.items()
+}
+
 type Readings = dict[str, list[GameReading]]
 
 
@@ -729,8 +736,171 @@ def _m17_actions(rs: Readings) -> tuple[str, str]:
     return text, "met" if fall >= 0.8 else "miss"
 
 
+# --- PL-M13's 30-year readings (T-M13-1 to T-M13-5): readings for PL-M20, no bands ---------
+
+V1_YEARS: Final = 11  # tunable-exempt: 2006-2016, the v1 window
+HISTORY_YEARS: Final = 20  # tunable-exempt: 2006-2025, the dated history
+NOT_THIRTY: Final = "not in this run (uv run python -m plaza.balance.calibrate --years 30)"
+
+
+def _thirty(rs: Readings) -> list[tuple[str, list[GameReading]]]:
+    return [(key.split("/")[0], rs[key]) for key in THIRTY_RUNS if rs.get(key)]
+
+
+def _calendar(rs: Readings) -> tuple[str, str]:
+    """T-M13-1: the calendar is the seed's, so one strategy's games read it for every seed."""
+    runs = _thirty(rs)
+    if not runs:
+        return NOT_THIRTY, "not read"
+    rows = runs[0][1]
+    kinds = sorted({k for r in rows for k in r.world_kinds})
+    parts = []
+    for k in kinds:
+        xs = [r.world_kinds.get(k, 0) for r in rows]
+        parts.append(f"{k} {statistics.fmean(xs):.1f} ({min(xs)}-{max(xs)})")
+    total = [sum(r.world_kinds.values()) for r in rows]
+    parts.append(f"all {statistics.fmean(total):.1f} ({min(total)}-{max(total)})")
+    return f"a game, 2026-2035, mean (range) over {len(rows)} seeds: " + "; ".join(parts), (
+        "reading"
+    )
+
+
+def survived_to(r: GameReading, year: int) -> bool:
+    """Reached December of `year` (1 = 2006) neither convicted nor deposed."""
+    return r.months >= year * MONTHS_PER_YEAR and not r.lost_by(year)
+
+
+def _survival_30(rs: Readings) -> tuple[str, str]:
+    """T-M13-2."""
+    runs = _thirty(rs)
+    if not runs:
+        return NOT_THIRTY, "not read"
+    parts = []
+    for name, rows in runs:
+        a = sum(survived_to(r, HISTORY_YEARS) for r in rows)
+        b = sum(survived_to(r, THIRTY_YEARS) for r in rows)
+        parts.append(f"{name} {a}/{len(rows)} at 2025, {b}/{len(rows)} at 2035")
+    return "; ".join(parts), "reading"
+
+
+def _shares(rows: list[GameReading], first: int, last: int) -> dict[str, int]:
+    """Revenue by product over years `first` to `last` (1 = 2006), summed over the games."""
+    out: dict[str, int] = {}
+    for r in rows:
+        for by in r.revenue_by_product[first - 1 : last]:
+            for product, cents in by.items():
+                out[product] = out.get(product, 0) + cents
+    return out
+
+
+def _share_text(by: dict[str, int]) -> str:
+    total = sum(by.values())
+    if not total:
+        return "no revenue"
+    parts = [f"{p} {c * 100 // total}%" for p, c in sorted(by.items(), key=lambda x: -x[1]) if c]
+    fent, her = by.get("fentanyl", 0), by.get("heroin", 0)
+    ratio = f"{fent / her:.1f}" if her else ("-" if not fent else "heroin none")
+    return f"{', '.join(parts)}; fentanyl/heroin {ratio}"
+
+
+def _revenue_30(rs: Readings) -> tuple[str, str]:
+    """T-M13-3."""
+    runs = _thirty(rs)
+    if not runs:
+        return NOT_THIRTY, "not read"
+    parts = []
+    for name, rows in runs:
+        hist = _share_text(_shares(rows, V1_YEARS + 1, HISTORY_YEARS))
+        made = _share_text(_shares(rows, HISTORY_YEARS + 1, THIRTY_YEARS))
+        parts.append(f"{name}: 2017-2025 {hist}; 2026-2035 {made}")
+    return " | ".join(parts), "reading"
+
+
+BAND_ORDER: Final = {
+    "budget": ("lean", "steady", "growing", "lavish"),
+    "pressure": ("low", "moderate", "high", "intense"),
+}  # tunable-exempt: the Agency screen's bands, low to high
+
+
+def _median_band(labels: list[str], order: tuple[str, ...]) -> str:
+    if not labels:
+        return "-"
+    ranks = sorted(order.index(x) for x in labels)
+    return order[ranks[(len(ranks) - 1) // 2]]  # the lower median: a band, not a mean
+
+
+def _bands_30(rs: Readings) -> tuple[str, str]:
+    """T-M13-4: median bands over the games still running that December."""
+    runs = _thirty(rs)
+    if not runs:
+        return NOT_THIRTY, "not read"
+    parts = []
+    for name, rows in runs:
+        cells = []
+        for year in (HISTORY_YEARS, THIRTY_YEARS):
+            at = [r.agency_bands[year - 1] for r in rows if len(r.agency_bands) >= year]
+            budget = _median_band([b for b, _p in at], BAND_ORDER["budget"])
+            pressure = _median_band([p for _b, p in at], BAND_ORDER["pressure"])
+            cells.append(f"{2005 + year} budget {budget}, pressure {pressure} ({len(at)} games)")
+        parts.append(f"{name}: {'; '.join(cells)}")
+    return " | ".join(parts), "reading"
+
+
+def _events_30(rs: Readings) -> tuple[str, str]:
+    """T-M13-5: events and criticals a year over 2017-2035, a game's played years only."""
+    runs = _thirty(rs)
+    if not runs:
+        return NOT_THIRTY, "not read"
+    parts = []
+    for name, rows in runs:
+        years = events = crits = 0
+        for r in rows:
+            later = slice(V1_YEARS, THIRTY_YEARS)
+            years += len(r.events_by_year[later])
+            events += sum(r.events_by_year[later])
+            crits += sum(r.criticals_by_year[later])
+        if years:
+            parts.append(f"{name} {events / years:.1f}/yr, {crits / years:.2f} critical/yr")
+    return "; ".join(parts), "reading"
+
+
 def _not_read(why: str) -> Callable[[Readings], tuple[str, str]]:
     return lambda _rs: (why, "not read")
+
+
+THIRTY_TARGETS: Final[tuple[Target, ...]] = (
+    Target(
+        "T-M13-1",
+        "the generated calendar: entries by kind a game, 2026-2035 (mean, range)",
+        tuple(THIRTY_RUNS),
+        _calendar,
+    ),
+    Target(
+        "T-M13-2",
+        "each strategy's survival, neither convicted nor deposed, at December 2025 and"
+        " December 2035",
+        tuple(THIRTY_RUNS),
+        _survival_30,
+    ),
+    Target(
+        "T-M13-3",
+        "revenue share by product in 2017-2025 and 2026-2035, and fentanyl over heroin",
+        tuple(THIRTY_RUNS),
+        _revenue_30,
+    ),
+    Target(
+        "T-M13-4",
+        "the agency's budget and pressure bands at December 2025 and December 2035 (median)",
+        tuple(THIRTY_RUNS),
+        _bands_30,
+    ),
+    Target(
+        "T-M13-5",
+        "events a year and criticals, 2017-2035, by strategy",
+        tuple(THIRTY_RUNS),
+        _events_30,
+    ),
+)
 
 
 TARGETS: Final[tuple[Target, ...]] = (
@@ -994,6 +1164,7 @@ TARGETS: Final[tuple[Target, ...]] = (
         (),
         _not_read("a timing guard (make check-timing, nightly-timing)"),
     ),
+    *THIRTY_TARGETS,
 )
 
 
