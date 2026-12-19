@@ -27,6 +27,7 @@ from simcore.kernel.log import LogItem
 from simcore.kernel.rng import RngFactory
 from simcore.state import CoreState
 
+from plaza.sim import world
 from plaza.sim.agency_data import BP
 from plaza.sim.agency_state import (
     NONE,
@@ -134,9 +135,12 @@ def ensure_agency(state: CoreState, data: GameData) -> CoreState:
 # --- shocks (sub-task 3) --------------------------------------------------------------------
 
 
-def apply_shocks(state: CoreState, data: GameData) -> tuple[CoreState, list[LogItem]]:
+def apply_shocks(
+    state: CoreState, data: GameData, rng: RngFactory | None = None
+) -> tuple[CoreState, list[LogItem]]:
     """Each shock the agency answers, dated up to this month and not yet applied, in the
-    responses' order."""
+    responses' order; then, in the generated years (PL-M13), each generated entry due and not
+    yet applied, in date order (`plaza.sim.world`). Without `rng` only dated shocks apply."""
     a = agency_def(data)
     ag = state.sub(AgencyState)
     now = ym_of(state)
@@ -145,25 +149,64 @@ def apply_shocks(state: CoreState, data: GameData) -> tuple[CoreState, list[LogI
         shock = data.policy_shocks.shock(response.shock)
         if shock is None or ag.applied(shock.id) or tuple(shock.ym) > now:
             continue
-        budget = ag.budget_c + ag.budget_c * response.budget_bp // BP
-        caps = []
-        for c in ag.capabilities:
-            pts = c.points + response.points.get(c.key, 0)
-            caps.append(replace(c, points=pts, level=max(c.level, level_of(data, pts))))
-        prios = dict(ag.priorities)
-        for change in response.levels:  # PL-M7c: each level on its own, clamped to 0-10,000
-            prios[change.product] = max(0, min(BP, prios.get(change.product, 0) + change.by_bp))
-        ag = replace(
+        ag = _answer(
             ag,
-            budget_c=budget,
-            pressure_bp=min(BP, ag.pressure_bp + response.pressure_bp),
-            capabilities=tuple(caps),
-            priorities=tuple(sorted(prios.items(), key=lambda kv: _product_order(data, kv[0]))),
-            era=response.era or ag.era,
-            shocks=(*ag.shocks, AppliedShock(shock.id, state.turn)),
+            data,
+            state.turn,
+            shock.id,
+            Answer(
+                response.budget_bp,
+                response.pressure_bp,
+                tuple(response.points.items()),
+                tuple((c.product, c.by_bp) for c in response.levels),
+                response.era,
+            ),
         )
         logs.append(log_item(state.turn, "agency_shock", "agency", ag.agency_id, shock=shock.id))
+    if rng is not None:
+        for e in world.entries_due(rng, data, state.meta.start_ym, now):
+            if ag.applied(e.id) or not (e.budget_bp or e.pressure_bp or e.points or e.levels):
+                continue
+            answer = Answer(e.budget_bp, e.pressure_bp, e.points, e.levels, None)
+            ag = _answer(ag, data, state.turn, e.id, answer)
+            logs.append(
+                log_item(
+                    state.turn, "agency_shock", "agency", ag.agency_id, shock=e.id, title=e.title
+                )
+            )
     return state.with_sub(ag), logs
+
+
+@dataclass(frozen=True, slots=True)
+class Answer:
+    """What one dated shock or generated entry does to the agency (PL-M5b sub-task 3)."""
+
+    budget_bp: int
+    pressure_bp: int
+    points: tuple[tuple[str, int], ...]
+    levels: tuple[tuple[str, int], ...]  # (product, by_bp)
+    era: str | None
+
+
+def _answer(ag: AgencyState, data: GameData, turn: int, shock_id: str, a: Answer) -> AgencyState:
+    budget = ag.budget_c + ag.budget_c * a.budget_bp // BP
+    points = dict(a.points)
+    caps = []
+    for c in ag.capabilities:
+        pts = c.points + points.get(c.key, 0)
+        caps.append(replace(c, points=pts, level=max(c.level, level_of(data, pts))))
+    prios = dict(ag.priorities)
+    for product, by_bp in a.levels:  # PL-M7c: each level on its own, clamped to 0-10,000
+        prios[product] = max(0, min(BP, prios.get(product, 0) + by_bp))
+    return replace(
+        ag,
+        budget_c=budget,
+        pressure_bp=min(BP, ag.pressure_bp + a.pressure_bp),
+        capabilities=tuple(caps),
+        priorities=tuple(sorted(prios.items(), key=lambda kv: _product_order(data, kv[0]))),
+        era=a.era or ag.era,
+        shocks=(*ag.shocks, AppliedShock(shock_id, turn)),
+    )
 
 
 def _product_order(data: GameData, key: str) -> int:
@@ -482,7 +525,7 @@ class AgencyMonth:
 def agency_month(state: CoreState, rng: RngFactory, data: GameData) -> AgencyMonth:
     """Shocks, pressure, and in December the budget, research and target table."""
     state = ensure_agency(state, data)
-    state, logs = apply_shocks(state, data)
+    state, logs = apply_shocks(state, data, rng)
     state = pressure_month(state, data)
     opened: tuple[TargetRow, ...] = ()
     year, month = ym_of(state)

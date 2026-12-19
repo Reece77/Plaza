@@ -15153,6 +15153,11 @@
           "title": {
             "type": "string",
             "title": "Title"
+          },
+          "generated": {
+            "type": "boolean",
+            "title": "Generated",
+            "default": false
           }
         },
         "type": "object",

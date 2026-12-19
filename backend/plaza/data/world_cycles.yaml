@@ -1,0 +1,93 @@
+# The generated years, 2026-2035 (PL-M13 sub-task 5; ADR PL-0019; brief section 4). From
+# first_year the world's events are not dated history but seeded cycles: every January the
+# stream `policy` (row 36, key (year,)) gives each kind, in this file's order, four uniforms
+# (start, month, variant, outcome), whatever the outcomes. Tags: [A] assumed, every number
+# here, for PL-M20 to tune; keys and titles are labels and carry no tag.
+#
+# No forecast of real policy is presented as fact. Titles name no real person, office,
+# statute, party, organisation or country: enforcement is the game's fictional agency,
+# written {agency}; lawmakers and voters are generic; places are regions. {product} is a
+# product's name. Each entry is marked Generated wherever it is shown.
+first_year: 2026  # [A] PL-0011: seeded shocks only after 2025
+last_year: 2035  # [A] the standard campaign's last year
+notice: "From 2026 the world's events are generated for this game. They are not predictions."
+
+kinds:
+  # Enforcement surges: about two a decade. Each lasts two years, then eases.
+  - key: enforcement_surge
+    group: enforcement
+    first_year: 2026  # [A]
+    chance_bp: 3000  # [A] a year, once eligible
+    cooldown_years: 2  # [A] whole years after a surge eases before the next may start
+    lasts_years: 2  # [A]
+    variants:
+      - "{agency} opens a new campaign against trafficking along the border"
+      - "{agency} wins a budget increase for a two-year enforcement surge"
+      - "Task forces of {agency} move into the corridor's crossings"
+      - "Lawmakers fund a new interdiction drive by {agency}"
+    end_variants:
+      - "{agency}'s enforcement surge winds down as its special funding lapses"
+      - "The border campaign of {agency} is scaled back after two years"
+    effect: { budget_bp: 1000, pressure_bp: 1500, points: { interdiction: 100 } }  # [A] the 2025 order's size (agencies.yaml)
+    end_effect: { budget_bp: -500 }  # [A] half the surge's budget returns
+  # Precursor controls: two or three a decade, on a synthetic product drawn by weight.
+  - key: precursor_control
+    group: precursor
+    first_year: 2026  # [A]
+    chance_bp: 2500  # [A]
+    cooldown_years: 1  # [A]
+    variants:
+      - "A new international listing places more {product} precursors under control"
+      - "A producer country tightens its export licences on chemicals linked to {product}"
+      - "Lawmakers in a producer country class more {product} precursors as prohibited"
+    pick:
+      - { product: fentanyl, weight_bp: 6000 }  # [A]
+      - { product: methamphetamine, weight_bp: 4000 }  # [A]
+    effect: { pick_by_bp: 500 }  # [A] the drawn product's level; PL-M12 adds supply effects
+  # Legalisation debates: about three a decade, one or two passing.
+  - key: legalisation_debate
+    group: legalisation
+    first_year: 2026  # [A]
+    chance_bp: 3500  # [A]
+    cooldown_years: 1  # [A]
+    passes_bp: 4000  # [A]
+    variants:
+      - "Voters in a southwestern state approve legal cannabis sales"
+      - "Lawmakers in a neighbouring state pass a legal cannabis market"
+      - "National lawmakers ease the federal rules on cannabis"
+    fail_variants:
+      - "Voters in a southwestern state reject legal cannabis sales"
+      - "A bill to legalise cannabis stalls in a state legislature"
+      - "A national proposal to ease the rules on cannabis is shelved"
+    effect: { levels: [{ product: cannabis, by_bp: -500 }] }  # [A] v1's wave step, when it passes
+    demand: { product: cannabis, annual_decline_bp: 1000, years: 3 }  # [A] a wave, as v1's (10-15% a year)
+  # Technology eras: two once-only eras and repeatable takedowns.
+  - key: analytics_era
+    group: technology
+    first_year: 2026  # [A]
+    chance_bp: 4000  # [A]
+    cooldown_years: 0  # [A]
+    once: true
+    variants:
+      - "{agency} adopts pattern-analysis tools across its case files"
+      - "Data analysis becomes routine in the investigations of {agency}"
+    effect: { points: { surveillance: 150 } }  # [A]
+  - key: network_takedown
+    group: technology
+    first_year: 2027  # [A]
+    chance_bp: 2000  # [A]
+    cooldown_years: 3  # [A]
+    variants:
+      - "Police abroad take down another encrypted messaging service used by criminal groups"
+      - "An encrypted-phone network used by trafficking groups is dismantled abroad"
+    effect: { points: { surveillance: 100, informant_programmes: 50 } }  # [A] as the 2021 shock
+  - key: asset_tracing_era
+    group: technology
+    first_year: 2028  # [A]
+    chance_bp: 3000  # [A]
+    cooldown_years: 0  # [A]
+    once: true
+    variants:
+      - "{agency} sets up a unit that traces digital-asset payments"
+      - "Tracing digital-asset payments becomes routine in the financial cases of {agency}"
+    effect: { points: { financial_intelligence: 150 } }  # [A] as the 2021 sanctions order

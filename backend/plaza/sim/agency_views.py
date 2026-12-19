@@ -33,6 +33,8 @@ from plaza.sim.cases import kind_of
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import CaseNotFoundError
 from plaza.sim.heat_views import STEP
+from plaza.sim.streams import rng_factory
+from plaza.sim.world import WorldEntry, calendar, is_generated
 
 SUSPICION_LABELS: Final = ("none", "slight", "some", "strong", "grave")
 ATTENTION_LABELS: Final = {WATCHED: "watched", TARGETED: "targeted"}
@@ -94,6 +96,7 @@ class ShockLine:
     year: int
     month: int
     title: str
+    generated: bool = False  # PL-M13: a generated entry, shown as Generated (ADR PL-0019)
 
 
 @dataclass(frozen=True, slots=True)
@@ -174,10 +177,17 @@ def agency_view(state: CoreState, data: GameData) -> AgencyView:
     trend = "steady" if prev <= 0 or budget == prev else ("rising" if budget > prev else "falling")
     products = {p.key: p.name for p in data.products.products}
     shocks = []
+    made: dict[str, WorldEntry] = {}
+    if any(is_generated(s.shock_id) for s in ag.shocks):  # PL-M13: recomputed, never stored
+        rng = rng_factory(state.meta.master_seed)
+        made = {e.id: e for e in calendar(rng, data, state.meta.start_ym)}
     for s in ag.shocks:
         shock = data.policy_shocks.shock(s.shock_id)
         if shock is not None:
             shocks.append(ShockLine(shock.ym[0], shock.ym[1], shock.title))
+        elif s.shock_id in made:
+            e = made[s.shock_id]
+            shocks.append(ShockLine(e.ym[0], e.ym[1], e.title, generated=True))
     return AgencyView(
         name=agency_def(data).name,
         budget=_band(budget, BUDGET_BANDS),

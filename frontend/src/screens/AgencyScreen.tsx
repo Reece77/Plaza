@@ -10,7 +10,7 @@ import { WarningExplainDrawer } from '../components/AgencyExplain';
 import { DataTable } from '../components/DataTable';
 import { LoadError, Loading } from '../core/components/ScreenState';
 import { useAgency, type AgencyWarning, type TargetKind } from '../lib/api';
-import { kindLabel } from '../lib/agency';
+import { GENERATED_HINT, kindLabel, shockMark } from '../lib/agency';
 import { monthName } from '../lib/council';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 
@@ -160,6 +160,17 @@ export function AgencyScreen() {
               {monthName(s.month)} {s.year}
             </Text>
             <Text size="sm">{s.title}</Text>
+            {shockMark(s) && (
+              <Badge
+                size="xs"
+                variant="outline"
+                color="gray"
+                title={GENERATED_HINT}
+                data-testid="shock-generated"
+              >
+                {shockMark(s)}
+              </Badge>
+            )}
           </Group>
         ))}
       </Stack>

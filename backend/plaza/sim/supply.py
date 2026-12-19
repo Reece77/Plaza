@@ -47,6 +47,7 @@ from simcore.org.rules import OrgView
 from simcore.state import CoreState
 
 from plaza.sim import quality as mq
+from plaza.sim import world
 from plaza.sim.agency_state import Enforcement
 from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.data_models import GameData
@@ -627,6 +628,9 @@ def sales_month(state: CoreState, rng: RngFactory, data: GameData) -> SupplyMont
     year, month = ym(state)
     entries: list[LedgerEntry] = []
     logs: list[LogItem] = []
+    steps: tuple[world.WorldEntry, ...] = ()
+    if year > data.world_cycles.first_year:  # a step bites from the January after its debate
+        steps = world.calendar(rng, data, state.meta.start_ym)
     for market in sorted(data.markets.markets, key=lambda m: m.id):
         for product in sorted(data.products.products, key=lambda p: p.id):
             series = demand_series(market, product.key)
@@ -635,6 +639,8 @@ def sales_month(state: CoreState, rng: RngFactory, data: GameData) -> SupplyMont
             index = series.index_held(year)
             if index is None:
                 continue
+            if steps:  # PL-M13: the generated legalisation steps after 2025 (plaza.sim.world)
+                index = index * world.demand_factor_bp(steps, product.key, year) // BP
             gen = rng.stream(turn, "market", market.id, product.id)
             noise = round(float(gen.normal(0.0, sb.demand_noise_sd_bp)))
             demand = demand_lots(series, index, noise)
