@@ -83,7 +83,11 @@ test('logistics: named shipments and their results on a fixture save', async ({ 
     cwd: '../backend',
     stdio: 'ignore',
   });
+  // Wait for the save's first answer: a cold open of the fixture takes seconds on a slow runner,
+  // and the heading shows only with the data (PL-M13: main's e2e missed the 5 s window once).
+  const loaded = page.waitForResponse((r) => r.url().endsWith('/api/saves/named/shipments'));
   await page.goto('/game/named/shipments');
+  expect((await loaded).ok()).toBe(true);
   await expect(page.getByRole('heading', { name: 'Shipments' })).toBeVisible();
   await expect(page.getByTestId('shipments-threshold')).not.toHaveText('Nothing named yet');
   await expect(page.getByTestId('shipment-result-row').first()).toBeVisible();
