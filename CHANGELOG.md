@@ -20,7 +20,7 @@ Plaza v1.0.1 on sim-core v1.0.0: the rule follow-ups PL-M10 handed on, each with
   - fix 3: the supply, logistics and imports stock (`cost_cents`) and the ledger (`D1100`/`D3200`) every month; no cost or cash balance;
   - fix 4: with the leader in custody, crew, presence and morale terms;
   - fix 5: the events sub-state's colleague pairs and the council's holder labels every month with events on; events-off games keep no pairs.
-- **Practice saves:** not re-pinned (no pinned seed missed).
+- **Practice saves:** not re-pinned (the branch's nightly `test_practice_saves.py` passed). The e2e game-over fixture (seed 9) now ends in August 2014 rather than October 2013; `e2e/m9d.spec.ts` reads the new date.
 - **Calibration** (seeds 1-40, events off and on; `docs/reports/PL-M10c-calibration.md`): every row met or within noise except T-M3c-1 and T-M3c-2, which fix 2a moves below their bands (the frozen logistics player hires without a budget, and its supply and haulage had run on dirty cash below zero). Reece's decision (2026-12-19): known misses owned by PL-M20, bounded at PL-M10c's reading in `targets.py`, and the nightly `test_named_shipments_by_stage` a non-strict expected failure. T-M9c-1 reads one seed over its band, within noise, bounded at that reading.
 
 ## [Unreleased] — PL-M17, delegation everywhere

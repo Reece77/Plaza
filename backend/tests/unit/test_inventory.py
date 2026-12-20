@@ -132,3 +132,23 @@ def test_a_save_without_mean_costs_values_its_lots_at_zero(data: GameData) -> No
         replace(state.sub(Supply), stock=(Stock(product, lots=5, quality_bp=4_000),))
     )
     assert inventory_value(state) == 0 and revalue(state, {}) == ()
+
+
+def test_loss_lines_render_with_and_without_their_value() -> None:
+    """PL-M10c: a product-loss line names its value at cost when it carries one, and a line
+    without it (no loss, or a save from before v1.0.1) still renders."""
+    from plaza.api.recruitment_api import render
+
+    landed = render("shipment_result", {"shipment": 4, "route": "Sonora", "outcome": "landed"})
+    assert landed is not None and "lost" not in landed
+    lost = render(
+        "shipment_result",
+        {"shipment": 4, "route": "Sonora", "outcome": "partial", "lost": 3, "value": "$1,200"},
+    )
+    assert lost is not None and "3 lots lost, worth $1,200 at cost" in lost
+    for template in ("product_seized", "route_interdicted"):
+        params = {"lots": 5, "route": "Sonora", "product": "cocaine"}
+        bare = render(template, params)
+        worth = render(template, {**params, "value": "$9"})
+        assert bare is not None and "worth" not in bare
+        assert worth is not None and "worth $9 at cost" in worth

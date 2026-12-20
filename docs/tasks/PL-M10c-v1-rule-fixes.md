@@ -149,6 +149,9 @@ Start a game, send a crew to a plaza a rival claims, and watch the war: the Terr
 17. **PL-M17's rows after the merge.** T-M17-1 (a known miss, too good) reads 1.49x against PL-M17's 1.53x, closer to its band; T-M17-3 (a known miss) reads 1% less against PL-M17's 3%, against a band of at least 10%; T-M17-2 reads 27% below and worse on 31 of 40 (met; PL-M17 29% and 28); T-M17-4 and T-M17-5 unchanged. Both known misses are PL-M20's already; neither status changes.
 18. **Snapshots.** Golden snapshots, the state cache and PL-M13's v1 window re-recorded once, after merging PL-M17, with the reasons per fix in `CHANGELOG.md`; re-run without the update flag, they pass.
 19. **The release.** v1.0.1 carries PL-M13 and PL-M17 as well, since both merged after v1.0.0. Their CHANGELOG sections stay as their lanes wrote them, below `[1.0.1]`.
+20. **Timing (sub-task 12).** `make check-timing` alone on the candidate: year 30 (fastest of 3 a month) mean 95 ms, max 124 ms; with five areas automated, mean 102 ms, max 130 ms; the 360-month statistics 531, 45 and 44 ms. Under the 500 ms budget.
+21. **Practice saves.** Not re-pinned: the branch's nightly run (`393408e`, which includes `test_practice_saves.py`) passed.
+22. **What `make e2e` caught.** (a) Fix 3's shipment line built its "lots lost" phrase before checking that the line carried a loss, so the Inbox failed on any named shipment that landed whole (the PL-M17 digest spec failed with it). The phrase is now built only when `lost` and `value` are present; `test_loss_lines_render_with_and_without_their_value` fails on the old code and passes now. (b) The game-over fixture save (`tests/presentation_fixture.py`, seed 9) still ends with custody and no successor, but in August 2014 (month 103; custody February 2014) instead of October 2013, because the rule fixes change seed 9's world; `e2e/m9d.spec.ts` reads the new date. The seed is not re-pinned: it still reaches the position the spec checks.
 
 ## Follow-ups
 
@@ -156,4 +159,5 @@ Start a game, send a crew to a plaza a rival claims, and watch the war: the Terr
 - **PL-M20: T-M9c-1** (one seed over, bounded) and the T-M17 known misses.
 - **A morale Explain**, so "the leader in custody" can show on the leadership term too.
 - **Behaviour tags**, if Plaza adopts them, would give colleague pairs sim-core's monthly tag push.
+- **The Help layer's drawer** (`frontend/src/components/HelpLayer.tsx`, PL-M9d) puts a level-3 heading inside the drawer's own `h2`; React logs "<h2> cannot contain a nested <h3>" in every e2e run, before and after this milestone.
 - **`CHANGELOG.md`'s PL-M17 heading** still reads "[Unreleased]" under `[1.0.1]`; its lane, or you, may want to relabel it. Releasing delegation in a patch version is also worth a look against SemVer.

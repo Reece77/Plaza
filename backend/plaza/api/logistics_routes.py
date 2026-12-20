@@ -244,12 +244,16 @@ def to_action(body: Any) -> acts.LogisticsAction:
 def render_params(template: str | None, params: dict[str, Any]) -> dict[str, Any]:
     """An outcome key in Plaza's words."""
     if template == "shipment_result" and "outcome" in params:
-        # PL-M10c: cargo lost names its value at cost
-        loss = f"; {params['lost']} lots lost, worth {params['value']} at cost"
+        # PL-M10c: cargo lost names its value at cost (only a loss carries `lost` and `value`)
+        loss = (
+            f"; {params['lost']} lots lost, worth {params['value']} at cost"
+            if "lost" in params and "value" in params
+            else ""
+        )
         return {
             **params,
             "outcome": OUTCOME_WORDS.get(str(params["outcome"]), params["outcome"]),
-            "loss": loss if "value" in params else "",
+            "loss": loss,
         }
     return params
 
