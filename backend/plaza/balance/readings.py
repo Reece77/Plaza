@@ -36,6 +36,9 @@ from plaza.sim.heat_state import Heat
 from plaza.sim.imports_state import Imports
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
+from plaza.sim.research.projects import RESEARCH_ACCOUNT
+from plaza.sim.research.state import Research
+from plaza.sim.rivals_state import Rivals
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.streams import rng_factory
 from plaza.sim.supply_state import Supply
@@ -122,6 +125,12 @@ class GameReading:
     criticals_by_year: list[int] = field(default_factory=list)
     world_kinds: dict[str, int] = field(default_factory=dict)  # generated entries by kind (and
     # a debate's outcome) over the game's seeded calendar, 2026-2035
+    # PL-M11's readings (research)
+    research_spent: int = 0  # cents the player paid to research, to the game's end
+    rival_nodes: list[float] = field(default_factory=list)  # each December: median nodes a
+    # live rival knows (0 with none alive)
+    interdiction: list[int] = field(default_factory=list)  # the agency's interdiction level
+    # each December (T-M11-2: Concealment I is rated against level 2)
 
     @property
     def survived(self) -> bool:
@@ -349,10 +358,13 @@ def play(
                 }
             if data.balance.agency.enabled:
                 r.agency_bands.append(agency_bands(state, data))
+            r.rival_nodes.append(rival_nodes(state))  # PL-M11
+            r.interdiction.append(state.sub(AgencyState).level("interdiction"))
             heat_u, priority_u = december_utility(state, data)
             r.utility_heat += heat_u
             r.utility_priority += priority_u
     state = game.state
+    r.research_spent = account_balance(game.balances, PLAYER_ORG_ID, RESEARCH_ACCOUNT)
     r.granted = list(getattr(game, "granted", []))
     r.status = state.meta.status
     enf = state.sub(Enforcement)
@@ -393,6 +405,16 @@ def play(
     r.gap_breaches = sum(1 for a, b in pairwise(crises) if b - a < caps.critical_gap_turns)
     r.year_end_reports = sum(1 for n in state.sub(EventNotes).texts if n.kind == "year_end_report")
     return r
+
+
+def rival_nodes(state: CoreState) -> float:
+    """T-M11-3: the median count of nodes a live rival has researched (hidden; scored)."""
+    research = state.sub(Research)
+    counts = sorted(len(research.known_of(rv.id, rival=True)) for rv in state.sub(Rivals).active())
+    if not counts:
+        return 0.0
+    mid = len(counts) // 2
+    return float(counts[mid]) if len(counts) % 2 else (counts[mid - 1] + counts[mid]) / 2
 
 
 def world_kinds(state: CoreState, data: GameData) -> dict[str, int]:
