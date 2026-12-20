@@ -4,6 +4,8 @@ import { CouncilScreen } from './screens/CouncilScreen';
 import { HeatScreen } from './screens/HeatScreen';
 import { InvestigationsScreen } from './screens/InvestigationsScreen';
 import { AutomationScreen } from './screens/AutomationScreen';
+import { FamilyScreen } from './screens/FamilyScreen'; // PL-M18
+import { LeaderScreen } from './screens/LeaderScreen'; // PL-M18
 import { AgencyScreen } from './screens/AgencyScreen';
 import { GameLayout } from './screens/GameLayout';
 import { MainMenu } from './screens/MainMenu';
@@ -66,6 +68,8 @@ export default function App() {
           <Route path="wars/:warId" element={<WarScreen />} />
           <Route path="statistics" element={<StatisticsScreen />} /> {/* PL-M9d */}
           <Route path="automation" element={<AutomationScreen />} /> {/* PL-M17 */}
+          <Route path="leader" element={<LeaderScreen />} /> {/* PL-M18 */}
+          <Route path="family" element={<FamilyScreen />} /> {/* PL-M18 */}
           <Route path="downfall" element={<DownfallScreen />} />
           <Route path="glossary" element={<GlossaryScreen />} />
           <Route path="achievements" element={<AchievementsScreen />} />

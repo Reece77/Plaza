@@ -160,6 +160,35 @@ function AreaTable({ areas, act, busy }: { areas: AutomationArea[]; act: Act; bu
             ) : null,
         }),
         helper.display({
+          id: 'temper',
+          header: 'Temper', // PL-M18: cautious holds output back while heat is raised or worse
+          cell: ({ row }) =>
+            row.original.owner ? (
+              <Select
+                size="xs"
+                w={110}
+                data={[
+                  { value: 'steady', label: 'Steady' },
+                  { value: 'cautious', label: 'Cautious' },
+                ]}
+                value={row.original.owner.temper ?? 'steady'}
+                disabled={busy}
+                allowDeselect={false}
+                aria-label={`${row.original.label} owner's temper`}
+                data-testid={`temper-${row.original.key}`}
+                onChange={(v) =>
+                  v &&
+                  row.original.owner &&
+                  act({
+                    kind: 'set_owner_temper',
+                    person_id: row.original.owner.id,
+                    temper: v === 'cautious' ? 'cautious' : 'steady',
+                  })
+                }
+              />
+            ) : null,
+        }),
+        helper.display({
           id: 'limit',
           header: 'Limit a decision',
           cell: ({ row }) => <LimitInput area={row.original} act={act} busy={busy} />,
