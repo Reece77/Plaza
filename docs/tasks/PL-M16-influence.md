@@ -1,6 +1,6 @@
 # PL-M16: influence and corruption (brief)
 
-Dec 20, 2026 · drafted by the PL-M16 session from Reece's instructions of 2026-12-20; **awaiting Reece's approval**
+Dec 20, 2026 · drafted by the PL-M16 session from Reece's instructions of 2026-12-20; **approved by Reece on 2026-12-20: all twelve defaults accepted**
 
 **Goal:** the organisation can buy **reach**, an abstract level from 0 to 5, in each plaza where it is present and for each of four institution types: **local police**, **customs**, **courts** and **local politics**. Reach is bought monthly from dirty cash. Every line of reach has a cost, an **exposure** value and an **informant risk**. Reach lowers three kinds of odds, and only through `EffectType`:
 
@@ -312,9 +312,18 @@ Start a game, claim a plaza and open a route to Nogales crossing, then open Infl
 - Relief arithmetic must be exact at level 0: `x × BP // BP` for the seizure factor, `+ 0` for odds and discovery, and an unchanged arrest count.
 - PL-M11 is running beside this. Fetch `main` before each sub-task's commit and merge it by merge commit when it moves. Never edit research files.
 
+## Reece's decisions (2026-12-20)
+
+All twelve defaults accepted as written ("Yes").
+
 ## Decisions made
 
-*(Filled in as the session works.)*
+1. **Stream row 44, not 43** (question 9). PL-M11's brief (branch `claude/vigilant-bell-r6picb`) claims row 43 `rival_research`, and PL-M18's claims 50-52. PL-M16 takes **44 `influence`**, key `(plaza_id, institution_index)`, now, so no lane renumbers a row after the fact. It is recorded in ADR PL-0016.
+2. **Two phases, so spending order holds.** The brief puts reach's cost after the plaza upkeep and patronage gate, which runs in the territory phase (the `world` slot). The relief must be in force before the agency (the `actors` slot). So the month is split:
+   - `influence` (`decisions` slot, after `harm_levels`) applies the resets, draws turn and expose, adds the turned lines' intel, and sets the month's relief from the levels held at the start of the month;
+   - `influence_costs` (`world` slot, after `territory`) pays each line, gated on what cash is left after plaza spending, and then builds or decays it.
+
+   What is paid this month therefore takes effect from next month.
 
 ## Follow-ups
 
