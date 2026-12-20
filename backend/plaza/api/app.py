@@ -43,6 +43,7 @@ from plaza.api import (
     events_routes,
     heat_routes,
     imports_routes,
+    leader_routes,
     logistics_routes,
     org_routes,
     presentation_routes,
@@ -80,6 +81,7 @@ from plaza.sim.errors import (
     ImportRuleError,
     InvalidLeaderAgeError,
     InvalidSaveNameError,
+    LeaderRuleError,
     LoanNotFoundError,
     LogisticsRuleError,
     MotionNotFoundError,
@@ -158,6 +160,7 @@ _STATUS: dict[type[SimError], int] = {
     ProducerNotFoundError: 404,  # PL-M7c
     ImportRuleError: 400,
     AutomationRuleError: 400,  # PL-M17
+    LeaderRuleError: 400,  # PL-M18
     CriticalEventOpenError: 409,  # PL-M8
     UnknownEventError: 404,
     EventActionError: 400,
@@ -213,6 +216,9 @@ class NewGameIn(BaseModel):
     seed: int | None = Field(default=None, ge=0, le=2**64 - 1)
     leader_age: int | None = None  # years; the balance file's range (28-45) is checked by the sim
     guide: bool | None = None  # PL-M9d: the guided first year; None: the profile's default
+    lean: Literal["", "feared", "respected", "reckless", "discreet"] = ""  # PL-M18
+    family: Literal["none", "partner", "partner_children"] = "none"  # PL-M18
+    dynasty: bool = False  # PL-M18: the campaign runs to December 2065
 
 
 class StateOut(BaseModel):
@@ -756,6 +762,9 @@ def create_app() -> FastAPI:
             data=loader.game_data(),
             seed=body.seed,
             leader_age=body.leader_age,
+            lean=body.lean,
+            family=body.family,
+            dynasty=body.dynasty,
         )
         presentation_routes.record_new_game(  # PL-M9d: the profile's achievements and guide
             saves.open_save(get_settings().resolved_save_dir(), body.slug), body.slug, body.guide
@@ -901,6 +910,7 @@ def create_app() -> FastAPI:
     app.include_router(quality_routes.register(errors))  # PL-M7d: cut and quality
     app.include_router(presentation_routes.register(errors))  # PL-M9d: presentation
     app.include_router(automation_routes.register(errors, advance))  # PL-M17: delegation
+    app.include_router(leader_routes.register(errors))  # PL-M18: the leader and the family
 
     @app.get("/api/settings/llm", response_model=LlmSettingsOut, operation_id="getLlmSettings")
     def get_llm() -> LlmSettingsOut:

@@ -62,6 +62,7 @@ from plaza.db.state_io import (
     seed_from_db,
     write_entries,
     write_log,
+    write_save_info,
     write_turn,
 )
 from plaza.sim.actions import Action, ActionResult, apply_action
@@ -131,6 +132,9 @@ def create_save(
     ironman: bool = False,
     seed: int | None = None,
     leader_age: int | None = None,
+    lean: str = "",
+    family: str = "none",
+    dynasty: bool = False,
 ) -> CoreState:
     path = save_path(save_dir, slug)
     if path.exists():
@@ -147,6 +151,9 @@ def create_save(
         ironman=ironman,
         data=data,
         leader_age=leader_age,
+        lean=lean,  # PL-M18: the persona's lean, the family setting and the length
+        family=family,
+        dynasty=dynasty,
     )
     save_dir.mkdir(parents=True, exist_ok=True)
     MIGRATOR.upgrade_new(path)
@@ -275,6 +282,7 @@ def run_action(path: Path, data: GameData, action: Action) -> ActionResult:
         write_entries(session, out.entries)
         rows, stats = sync(session, out.state, start.rows)
         write_log(session, out.log)
+        write_save_info(session, out.state)  # PL-M18: the campaign's end and length
         payload = {k: v for k, v in asdict(action).items() if k != "kind"}
         append_action(session, seq, state.turn, action.kind, payload)
         balances = apply_entries(start.balances, out.entries, chart(data))
