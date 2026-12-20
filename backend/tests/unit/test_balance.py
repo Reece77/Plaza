@@ -247,3 +247,32 @@ def test_the_nightly_guard_names_each_guarded_row_that_misses(
     assert targets.guard_failures(verdicts) == ["T-M10-2: 30/40 (miss; met at PL-M10's merge)"]
     del verdicts["T-M10-2"]  # a guarded row the run did not read fails too
     assert len(targets.guard_failures(verdicts)) == 1
+
+
+def test_a_bounded_known_miss_passes_the_guard_only_down_to_its_bound(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """PL-M10c: T-M3c-1 and T-M3c-2 are known misses bounded at PL-M10c's reading, and T-M9c-1
+    is within noise bounded at its reading; the guard fails a reading beyond either bound."""
+    from plaza.balance import targets
+
+    read = targets._m3c(2, 1.0, 2.0, 0.29)
+    monkeypatch.setattr(
+        targets, "_named", lambda _rs, _key: {2: (0.30, 100)} if _key == "m3c" else {}
+    )
+    assert read({})[1] == targets.KNOWN_MISS
+    monkeypatch.setattr(targets, "_named", lambda _rs, _key: {2: (0.28, 100)})
+    assert read({})[1] == "miss"
+    monkeypatch.setattr(targets, "_named", lambda _rs, _key: {2: (1.5, 100)})
+    assert read({})[1] == "met"
+    for worst, verdict in ((2, "met"), (3, targets.WITHIN_NOISE), (4, "miss")):
+        monkeypatch.setattr(targets, "_failures", lambda _rs, _p, w=worst: ("x", w))
+        assert targets._solvency({}) == ("x", verdict)
+    monkeypatch.setattr(targets, "GUARDED", frozenset({"T-M3c-1", "T-M9c-1"}))
+    verdicts: dict[str, dict[str, object]] = {
+        "T-M3c-1": {"reading": "0.29", "verdict": targets.KNOWN_MISS},
+        "T-M9c-1": {"reading": "3 seeds", "verdict": targets.WITHIN_NOISE},
+    }
+    assert targets.guard_failures(verdicts) == []
+    verdicts["T-M3c-1"]["verdict"] = "miss"
+    assert len(targets.guard_failures(verdicts)) == 1

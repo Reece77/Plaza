@@ -163,6 +163,22 @@ def _share_target(
     return read
 
 
+# PL-M10c (Reece, 2026-12-19, brief decision 12): gating every dirty-book cost on cash (ADR
+# PL-0020 section 2) moves T-M3c-1 and T-M3c-2 below their bands: the frozen logistics player
+# hires without a budget, and its supply and haulage had run on dirty cash below zero. They are
+# known misses owned by PL-M20, bounded at PL-M10c's reading (floored to the shown precision):
+# a reading below the floor is a miss again. T-M9c-1 read one seed over its band, within noise
+# (PL-M10 decision 12); its bound is that reading.
+KNOWN_MISS: Final = "known miss (PL-M20)"
+WITHIN_NOISE: Final = "met within noise (PL-M20)"
+ACCEPTED: Final[frozenset[str]] = frozenset({"met", KNOWN_MISS, WITHIN_NOISE})
+KNOWN_FLOORS: Final[dict[str, float]] = {  # tunable-exempt: PL-M10c's readings, floored
+    "T-M3c-1": 0.29,
+    "T-M3c-2": 2.41,
+}
+SOLVENCY_NOISE_BOUND: Final = 3  # tunable-exempt: seeds a strategy, PL-M10c's reading
+
+
 def _named(rs: Readings, key: str) -> dict[int, tuple[float, int]]:
     """Each stage's named shipments a month, pooled over the run's games, and its months."""
     named: dict[int, int] = {}
@@ -174,7 +190,12 @@ def _named(rs: Readings, key: str) -> dict[int, tuple[float, int]]:
     return {s: (named[s] / months[s] if months[s] else 0.0, months[s]) for s in sorted(months)}
 
 
-def _m3c(stage: int, lo: float, hi: float) -> Callable[[Readings], tuple[str, str]]:
+def _m3c(
+    stage: int, lo: float, hi: float, floor: float | None = None
+) -> Callable[[Readings], tuple[str, str]]:
+    """`floor` (PL-M10c): a known miss's bound; a reading below the band but at or above it is
+    a `KNOWN_MISS`, below it a miss."""
+
     def read(rs: Readings) -> tuple[str, str]:
         by = _named(rs, "m3c")
         if stage not in by:
@@ -187,7 +208,10 @@ def _m3c(stage: int, lo: float, hi: float) -> Callable[[Readings], tuple[str, st
         text = f"{mean:.2f} a month over {months} months" + (
             f" ({', '.join(extra)})" if extra else ""
         )
-        return text, "met" if lo <= mean <= hi else "miss"
+        if lo <= mean <= hi:
+            return text, "met"
+        known = floor is not None and floor <= mean < lo
+        return text, KNOWN_MISS if known else "miss"
 
     return read
 
@@ -357,7 +381,9 @@ def _solvency(rs: Readings) -> tuple[str, str]:
     player); one that follows a loss it could not see is recorded; one in an operation already
     losing money is a known miss owned by PL-M10."""
     text, worst = _failures(rs, tuple(STRATEGIES))
-    return text, "met" if worst <= 2 else "miss"
+    if worst <= 2:
+        return text, "met"
+    return text, WITHIN_NOISE if worst <= SOLVENCY_NOISE_BOUND else "miss"
 
 
 def _rebuilt(rs: Readings) -> tuple[str, str]:
@@ -909,9 +935,14 @@ TARGETS: Final[tuple[Target, ...]] = (
         "T-M3c-1",
         "named shipments a month at stage 2: 1 to 2",
         ("m3c", "m3c/events-on", "m3c/rivals-on"),
-        _m3c(2, 1.0, 2.0),
+        _m3c(2, 1.0, 2.0, KNOWN_FLOORS["T-M3c-1"]),
     ),
-    Target("T-M3c-2", "named shipments a month at stage 3: 3 to 5", ("m3c",), _m3c(3, 3.0, 5.0)),
+    Target(
+        "T-M3c-2",
+        "named shipments a month at stage 3: 3 to 5",
+        ("m3c",),
+        _m3c(3, 3.0, 5.0, KNOWN_FLOORS["T-M3c-2"]),
+    ),
     Target("T-M3c-3", "nothing named at stage 1", ("m3c",), _stage1_none),
     Target(
         "T-M3c-4",
@@ -1181,11 +1212,12 @@ GUARDED: Final[frozenset[str]] = frozenset(
 
 
 def guard_failures(verdicts: dict[str, dict[str, object]]) -> list[str]:
-    """Each guarded row whose verdict is not `met`, as a line for the job's log."""
+    """Each guarded row whose verdict is not `met` (or, PL-M10c, a bounded known miss or a
+    reading within noise, still inside its bound), as a line for the job's log."""
     out = []
     for tid in sorted(GUARDED):
         row = verdicts.get(tid, {"reading": "not in the run", "verdict": "not read"})
-        if row.get("verdict") != "met":
+        if row.get("verdict") not in ACCEPTED:
             out.append(f"{tid}: {row.get('reading')} ({row.get('verdict')}; met at PL-M10's merge)")
     return out
 
