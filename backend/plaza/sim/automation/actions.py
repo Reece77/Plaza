@@ -31,7 +31,7 @@ from simcore.state import CoreState
 
 from plaza.sim.automation import owners as own
 from plaza.sim.automation.config import AREA_KEYS, AreaDef
-from plaza.sim.automation.state import WAITING, AreaSetting, Automation
+from plaza.sim.automation.state import TEMPERS, WAITING, AreaSetting, Automation
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import AutomationRuleError
 from plaza.sim.members import Members
@@ -90,6 +90,15 @@ class AnswerProposal:
     kind: Literal["answer_proposal"] = "answer_proposal"
 
 
+@dataclass(frozen=True, slots=True)
+class SetOwnerTemper:
+    """PL-M18 (ADR PL-0017 amendment): an owner's temper, steady or cautious."""
+
+    person_id: int
+    temper: Literal["steady", "cautious"]
+    kind: Literal["set_owner_temper"] = "set_owner_temper"
+
+
 type AutomationAction = (
     SetAreaOwner
     | AutomateAll
@@ -98,6 +107,7 @@ type AutomationAction = (
     | SetAreaOptions
     | SetGuardrail
     | AnswerProposal
+    | SetOwnerTemper  # PL-M18
 )
 AUTOMATION_ACTION_TYPES: Final = (
     SetAreaOwner,
@@ -107,6 +117,7 @@ AUTOMATION_ACTION_TYPES: Final = (
     SetAreaOptions,
     SetGuardrail,
     AnswerProposal,
+    SetOwnerTemper,  # PL-M18
 )
 AUTOMATION_KINDS: Final = tuple(
     str(t.__dataclass_fields__["kind"].default) for t in AUTOMATION_ACTION_TYPES
@@ -288,6 +299,16 @@ def set_guardrail(state: CoreState, action: SetGuardrail, data: GameData) -> Out
     return state, (), ()
 
 
+def set_temper(state: CoreState, action: SetOwnerTemper) -> Outcome:
+    """PL-M18: the temper of a member who owns an area (it applies to every area they hold)."""
+    auto = state.sub(Automation)
+    if action.temper not in TEMPERS:
+        raise InvalidActionError(f"a temper is one of {', '.join(TEMPERS)}")
+    if not auto.areas_of(action.person_id):
+        raise AutomationRuleError("a temper is set for a member who owns an area")
+    return state.with_sub(auto.with_temper(action.person_id, action.temper)), (), ()
+
+
 def answer_proposal(state: CoreState, action: AnswerProposal, dispatch: Dispatch) -> Outcome:
     from plaza.sim.automation.moves import rebuild  # it imports the dispatcher
     from plaza.sim.automation.run import year_of
@@ -338,3 +359,5 @@ def apply_action(
             return set_guardrail(state, action, data)
         case AnswerProposal():
             return answer_proposal(state, action, dispatch)
+        case SetOwnerTemper():
+            return set_temper(state, action)

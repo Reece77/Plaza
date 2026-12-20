@@ -192,3 +192,11 @@ class AutomationRuleError(SimError):  # PL-M17
     seat holder, the second-in-command or an area lead may)."""
 
     code = "automation_rule"
+
+
+class LeaderRuleError(SimError):  # PL-M18
+    """A leader or family action breaks a rule: too little energy (the message names what is
+    needed), no partner for family time, no adult heir to bring in, no burnout to answer, no
+    warning to answer, or a campaign choice that is not open."""
+
+    code = "leader_rule"

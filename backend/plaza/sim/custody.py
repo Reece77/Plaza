@@ -28,17 +28,23 @@ def custody_share(state: CoreState, data: GameData) -> float:
 
 
 def leader_share(state: CoreState, data: GameData) -> tuple[int, float]:
-    """(the player's person, the share their own work counts for)."""
+    """(the player's person, the share their own work counts for). PL-M18: burnt out, or gone
+    to ground at a warning, the leader's own work counts for less (`leader.burnout_share_bp`,
+    `leader.risk.ground_share_bp`), on top of custody's share."""
+    from plaza.sim.leader.month import life_share
     from plaza.sim.structure import player_person  # not at import: state imports this
 
-    return player_person(state), custody_share(state, data)
+    pid = player_person(state)
+    return pid, custody_share(state, data) * life_share(state, data, pid)
 
 
 def custody_note_bp(state: CoreState, data: GameData, where: dict[int, int], place: int) -> int:
     """For Explain: the share in basis points the leader's own work counts for at `place`
     (a site, route or plaza id; `where` maps each member to theirs), or 0 when the leader is
     at liberty or works elsewhere."""
-    leader, share = leader_share(state, data)
+    from plaza.sim.structure import player_person
+
+    leader, share = player_person(state), custody_share(state, data)  # PL-M18: custody's alone
     if share == AT_LIBERTY or where.get(leader) != place:
         return 0
     return round(share * 10_000)

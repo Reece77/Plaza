@@ -69,6 +69,10 @@ from plaza.sim.events_actions import apply_action as apply_events_action
 from plaza.sim.imports_actions import IMPORTS_ACTION_TYPES, ImportsAction
 from plaza.sim.imports_actions import REGISTRY as IMPORTS_ACTIONS
 from plaza.sim.imports_actions import apply_action as apply_imports_action
+from plaza.sim.leader.actions import AT_CAMPAIGN_END, LEADER_ACTION_TYPES, LeaderAction
+from plaza.sim.leader.actions import REGISTRY as LEADER_ACTIONS
+from plaza.sim.leader.actions import apply_action as apply_leader_action
+from plaza.sim.leader.attention import charge_energy, nepotism
 from plaza.sim.logistics import tidy_routes
 from plaza.sim.logistics_actions import LOGISTICS_ACTION_TYPES, LogisticsAction
 from plaza.sim.logistics_actions import REGISTRY as LOGISTICS_ACTIONS
@@ -181,6 +185,7 @@ type Action = (
     | ConflictAction  # PL-M7b
     | ImportsAction  # PL-M7c
     | AutomationAction  # PL-M17
+    | LeaderAction  # PL-M18
 )
 
 ACTION_KINDS: Final = (
@@ -204,6 +209,7 @@ ACTION_KINDS: Final = (
     *CONFLICT_ACTIONS.kinds,  # PL-M7b
     *IMPORTS_ACTIONS.kinds,  # PL-M7c
     *AUTOMATION_KINDS,  # PL-M17
+    *LEADER_ACTIONS.kinds,  # PL-M18
 )
 
 
@@ -244,10 +250,15 @@ def apply_action(
     """Apply one action now. Pure: the same state, action, data, seed, sequence number and
     dirty cash always give the same result. `dirty_cash` is the balance a site's setup is
     paid from (PL-M3b). `balances` are the ledger's, which the books actions read (PL-M4)."""
+    if isinstance(action, AT_CAMPAIGN_END):  # PL-M18: the choice at the campaign's end
+        changed, entries, items = apply_leader_action(state, action, data)
+        return ActionResult(changed, entries, items)
     if not is_active(state):
         raise GameOverError("the campaign has ended")
     check_standing(state, action.kind, getattr(action, "plaza_id", None))  # PL-M6
+    state = charge_energy(state, action, data)  # PL-M18: a sit-down takes the leader's energy
     out = _apply(state, action, data, rng, seq, dirty_cash, balances)
+    out = ActionResult(*nepotism(state, out.state, action, data, out.entries, out.log))
     if isinstance(action, TERRITORY_ACTION_TYPES):  # PL-M6: claims against the mandate
         counted, items = count_claims(state, out.state, data)
         return ActionResult(counted, out.entries, (*out.log, *items))
@@ -304,6 +315,9 @@ def _apply(
             return done.state, done.entries, done.log
 
         changed, entries, items = apply_automation_action(state, action, data, dirty_cash, dispatch)
+        return ActionResult(changed, entries, items)
+    if isinstance(action, LEADER_ACTION_TYPES):  # PL-M18: the leader's life and family
+        changed, entries, items = apply_leader_action(state, action, data)
         return ActionResult(changed, entries, items)
     if isinstance(action, CONFLICT_ACTION_TYPES):  # PL-M7b: wars and alliances
         changed, items = apply_conflict_action(state, action, data, rng, seq)
