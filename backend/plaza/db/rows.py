@@ -111,6 +111,7 @@ from plaza.db.models import (
     QualityHarmRow,
     QualityMetaRow,
     QualitySaleRow,
+    ResearchRow,
     RevealRecordRow,
     RevealStateRow,
     RivalHistoryRow,
@@ -137,6 +138,7 @@ from plaza.db.models import (
 )
 from plaza.db.quality_io import brand_row, harm_row, sale_row
 from plaza.db.quality_io import meta_row as quality_meta_row
+from plaza.db.research_io import research_row
 from plaza.db.rivals_io import history_row, news_row, rival_row
 from plaza.db.rivals_io import meta_row as rivals_meta_row
 from plaza.db.supply_io import SUPPLY_META_ID
@@ -153,6 +155,7 @@ from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.quality_state import MarketQuality
 from plaza.sim.recruitment import Recruitment
+from plaza.sim.research.state import Research
 from plaza.sim.rivals_state import Rivals
 from plaza.sim.state import PLAYER_ORG_ID, CellLevels
 from plaza.sim.supply_state import Supply
@@ -257,6 +260,7 @@ _MODELS: Final[tuple[Any, ...]] = (
     AutomationRow,  # PL-M17
     UnpaidRow,  # PL-M10c
     ColleaguePairRow,
+    ResearchRow,  # PL-M11
 )
 TABLES: Final[tuple[Table, ...]] = tuple(m.__table__ for m in _MODELS)
 _BY_NAME: Final = {t.name: t for t in TABLES}
@@ -845,6 +849,13 @@ SECTIONS: Final[tuple[Section, ...]] = (
         lambda s: (((), s.sub(Automation)),),
         lambda _k, a: {"automation": [automation_row(a)]},
         {"automation": _whole},
+    ),
+    # PL-M11's research record, as `research_io.write_research` writes it
+    Section(
+        "research",
+        lambda s: (((), s.sub(Research)),),
+        lambda _k, r: {"research": [research_row(r)]},
+        {"research": _whole},
     ),
     # PL-M10c: the month's unpaid costs, as `books_io.write_books` writes them
     _items("unpaid_costs", "unpaid_cost", lambda s: _books(s).unpaid, lambda x: (x.kind, x.target)),

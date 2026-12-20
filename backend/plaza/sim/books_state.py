@@ -103,13 +103,16 @@ class PayOwed:
     months_owed: int
 
 
-type UnpaidKind = Literal["site_running", "site_supply", "cargo", "upkeep", "patronage"]
+type UnpaidKind = Literal[
+    "site_running", "site_supply", "cargo", "upkeep", "patronage", "research"  # research: PL-M11
+]
 UNPAID_KINDS: Final[tuple[UnpaidKind, ...]] = (
     "site_running",
     "site_supply",
     "cargo",
     "upkeep",
     "patronage",
+    "research",  # PL-M11: a project's month (target: the node id)
 )
 
 

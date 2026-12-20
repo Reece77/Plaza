@@ -989,11 +989,11 @@ research: # PL-M11 the research tree (ADR PL-0014; spec 15.1; nodes in research.
     books.theft: 4500
     financier.rate: 1000
     informant.recruit: 6000
-    suspicion.width: 4500
+    suspicion.line: 4500
     plaza.patronage_cost: 3000
     desertion: 6000
     org.coordination: 4500
-    recruit.pool: 3000
+    recruit.appeal: 3000
   rival_speed_bp: 8000 # a rival's project speed (it has no researcher): a 12-month node takes 15
   rival_need_heat_bp: 10000 # concealment's weight x (1 + heat x this / 10,000^2): a hot rival hides
   rival_cash_months: 6 # a rival starts a project only with this many months of its costs in cash

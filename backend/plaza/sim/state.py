@@ -12,7 +12,8 @@ PL-M5a its heat (`plaza.sim.heat_state`), from PL-M5b the agency and its cases
 (`plaza.sim.agency_state`), from PL-M7a the rival organisations (`plaza.sim.rivals_state`);
 from PL-M7b wars and alliances (`plaza.sim.conflict_state`); from PL-M7c imports
 (`plaza.sim.imports_state`); from PL-M8 its events (`plaza.sim.events_state`); from PL-M17
-its delegation (`plaza.sim.automation.state`); the rest
+its delegation (`plaza.sim.automation.state`); from PL-M11 its research
+(`plaza.sim.research.state`); the rest
 arrive with their milestones, each as its own sub-state. The core `SaveMeta` carries the save
 name, master seed, game id, the month of turn 0 (`start_ym`), the first turn and the status
 ("active", "campaign_complete" or, from PL-M6, "game_over").
@@ -40,6 +41,7 @@ from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.quality_state import MarketQuality
 from plaza.sim.recruitment import Recruitment
+from plaza.sim.research.state import Research
 from plaza.sim.rivals_state import Rivals
 from plaza.sim.supply_state import Supply
 from plaza.sim.territory_state import Territory
@@ -112,6 +114,7 @@ SPECS: Final = (
     SubStateSpec("imports", Imports, Imports()),  # PL-M7c: producers, offers, imports
     SubStateSpec("market_quality", MarketQuality, MarketQuality()),  # PL-M7d: cuts, brands, harm
     SubStateSpec("automation", Automation, Automation()),  # PL-M17: areas, owners, proposals
+    SubStateSpec("research", Research, Research()),  # PL-M11: known nodes, projects
 )
 
 REGISTRY: Final = SubStateRegistry(SPECS).freeze()

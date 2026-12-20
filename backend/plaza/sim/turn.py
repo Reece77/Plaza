@@ -40,6 +40,7 @@ from plaza.sim.inventory import inventory_phase
 from plaza.sim.logistics import CashAwayKpi, LogisticsKpis, logistics_month
 from plaza.sim.org_month import people_and_org_month
 from plaza.sim.quality import MarketQualityKpis, harm_levels_phase, market_quality_phase
+from plaza.sim.research.month import research_phase
 from plaza.sim.rivals import close_rivals_month, rivals_month
 from plaza.sim.state import CAMPAIGN_COMPLETE, PLAYER_ORG_ID, SaveInfo, is_active, last_turn
 from plaza.sim.structure import org_view
@@ -231,6 +232,15 @@ def events(ctx: TurnContext) -> TurnContext:
     return events_phase(ctx)
 
 
+def research(ctx: TurnContext) -> TurnContext:
+    """4a. Research (PL-M11; `plaza.sim.research.month`): researchers who left leave their
+    projects; the player's projects pay and progress, gated on dirty cash; rivals' projects do
+    the same, and in December a rival with nothing running picks one (stream
+    `rival_research`). A node completed this month is known from the next. Nothing running and
+    nothing to choose: nothing happens, nothing is drawn."""
+    return research_phase(ctx)
+
+
 def delegates(ctx: TurnContext) -> TurnContext:
     """1a. The area owners' month (PL-M17; `plaza.sim.automation.run`): proposals expire,
     owners who can no longer own an area hand it back, each owned area's quality is drawn
@@ -279,6 +289,7 @@ EXTRA_PHASES: Final[tuple[tuple[str, str, Phase, tuple[str, ...]], ...]] = (
     ("decisions", "delegates", delegates, ("world_and_policy_shocks",)),  # PL-M17
     ("progress", "conflict", conflict, ("rivals",)),  # PL-M7b
     ("progress", "imports", imports, ("conflict",)),  # PL-M7c: bills before inputs
+    ("progress", "research", research, ("imports",)),  # PL-M11: before production
     ("costs", "market_quality", market_quality_phase, ("markets_and_sales",)),  # PL-M7d
     ("decisions", "harm_levels", harm_levels_phase, ("answers",)),  # PL-M7d
     ("report", "inventory", inventory_phase, ("events",)),  # PL-M10c: product at mean cost

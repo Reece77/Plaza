@@ -34,6 +34,7 @@ from plaza.sim.books_state import NEVER, Books, Financier, Loan
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import BooksRuleError, FinancierNotFoundError, LoanNotFoundError
 from plaza.sim.fronts import BooksMonth
+from plaza.sim.research.modifiers import player_factor_bp, scale
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.supply import log_item
 
@@ -163,6 +164,11 @@ def repay(books: Books, turn: int, loan_id: int, amount: int, dirty_cash: int) -
     return LoanOut(books, (e,), ())
 
 
+def rate_bp_of(state: CoreState, data: GameData, rate_bp: int) -> int:
+    """A financier's monthly rate for the player: PL-M11's `financier.rate` factor on it."""
+    return scale(rate_bp, player_factor_bp(state, data, "financier.rate"))
+
+
 def instalment(loan: Loan, rate_bp: int) -> tuple[int, int]:
     """(principal, interest) due this month: the principal share (all of it in the last month
     or after the term) and a month's interest on what is outstanding."""
@@ -185,7 +191,7 @@ def loans_month(state: CoreState, data: GameData, dirty_cash: int) -> BooksMonth
             continue
         financier = books.financier(loan.financier_id)
         assert financier is not None
-        principal, interest = instalment(loan, financier.rate_bp)
+        principal, interest = instalment(loan, rate_bp_of(state, data, financier.rate_bp))
         due = principal + interest
         if due <= cash:
             lines = ((LOANS, principal), (INTEREST, interest), (DIRTY_CASH, -due))

@@ -31,7 +31,6 @@ from simcore.people.config import (
 
 from plaza.sim.agency_data import AgencyBalance
 from plaza.sim.automation.config import AutomationBalance, AutomationFile, HolidayBalance
-from plaza.sim.research.config import ResearchBalance, ResearchFile
 from plaza.sim.books_data import BOOKS_SECTIONS, BooksBalance, FrontTypes
 from plaza.sim.conflict_data import ConflictBalance
 from plaza.sim.council_data import CouncilBalance
@@ -56,6 +55,7 @@ from plaza.sim.recruit_data import (
     PayBalance,
     RegionsBalance,
 )
+from plaza.sim.research.config import ResearchBalance, ResearchFile
 from plaza.sim.rivals_data import ACTIONS as RIVAL_ACTIONS
 from plaza.sim.rivals_data import INTENSITIES, RivalsBalance, RivalsFile
 from plaza.sim.supply_data import (
@@ -1254,7 +1254,9 @@ def _research_problems(data: GameData) -> list[str]:
             elif n.early is not None and n.early.available_from >= fam.available_from:
                 problems.append(f"research node {n.key}: early must come before the family")
     problems += [f"equipment tier {t} has no research node" for t in tiers - founded_tiers]
-    problems += [f"process family {f} has no research node" for f in families.keys() - founded_families]
+    problems += [
+        f"process family {f} has no research node" for f in families.keys() - founded_families
+    ]
     branches = set(research.branches[i].key for i in range(len(research.branches)))
     for p in data.rivals.personalities:
         problems += [

@@ -36,6 +36,8 @@ from simcore.state import CoreState
 from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.conflict_state import Conflict
 from plaza.sim.data_models import GameData
+from plaza.sim.research.modifiers import scale, scale_float
+from plaza.sim.research.rivals import rival_factor_bp
 from plaza.sim.rivals_ai import _news, decide
 from plaza.sim.rivals_data import BP
 from plaza.sim.rivals_gen import ensure_rivals, splinters_to_rivals
@@ -222,6 +224,11 @@ def _month(
     if month == 1:
         rival = replace(rival, lost_this_year=0)
     quiet = rival.quiet_until >= turn
+    # PL-M11: the rival's research, through its four keys (each untouched at 10,000)
+    r_cap, r_costs, r_heat, r_attrition = (
+        rival_factor_bp(state, data, rival.id, k)
+        for k in ("capacity", "costs", "heat", "attrition")
+    )
     # output: capacity x members factor x noise (x the quiet share), unlocked products only
     factor = min(rival.members / template_members(data, rival), 1.0)
     live = unlocked_products(data, year, month)
@@ -231,13 +238,16 @@ def _month(
         if cap <= 0 or product.key not in live:
             continue
         sd = flows.output_noise_sd_bp
-        lots = cap * factor * (BP + z * sd // 10_000) / BP
+        lots = scale_float(cap * factor * (BP + z * sd // 10_000) / BP, r_cap)
         if quiet:
             lots = lots * bal.quiet.output_bp / BP
         if (n := max(int(lots), 0)) > 0:
             offered.append((product.key, n))
     by_key = {p.key: p for p in data.products.products}
-    supply = sum(n * by_key[p].ref_price_cents * flows.cost_bp.get(p, 0) // BP for p, n in offered)
+    supply = scale(
+        sum(n * by_key[p].ref_price_cents * flows.cost_bp.get(p, 0) // BP for p, n in offered),
+        r_costs,
+    )
     payroll = rival.members * flows.pay_cents
     terms = data.balance.territory
     plazas = {p.id: p for p in data.plazas.plazas}
@@ -257,6 +267,7 @@ def _month(
     want = flows.target_members_per_plaza * held
     grow = cash >= flows.grow_months_cash * max(costs, 1) and rival.members < want and not quiet
     loss_bp = flows.attrition_bp * max(0.0, 50.0 - morale) / 50.0  # tunable-exempt: the midline
+    loss_bp = scale_float(loss_bp, r_attrition)
     pools = []
     lost = 0
     for pool in rival.pools:
@@ -271,7 +282,9 @@ def _month(
     decay = hb.decay_bp + (hb.quiet_decay_bp if quiet else 0)
     shipped = sum(n for _, n in offered)
     heat = rival.heat_bp - rival.heat_bp * decay // BP
-    heat += hb.per_1000_lots_bp * shipped // 1000 + hb.per_plaza_bp * len(rival.held_ids())
+    heat += scale(
+        hb.per_1000_lots_bp * shipped // 1000 + hb.per_plaza_bp * len(rival.held_ids()), r_heat
+    )
     return replace(
         rival,
         morale=min(max(morale, 0.0), 100.0),

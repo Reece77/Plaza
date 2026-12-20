@@ -36,12 +36,13 @@ PL_0009 = {
     "financier": 40,
     "producer": 41,  # PL-M7c (brief question 6)
     "automation": 42,  # PL-M17 (ADR PL-0017 section 4)
+    "rival_research": 43,  # PL-M11 (ADR PL-0014, stream row 43)
 }
 
 
 def test_own_rows_are_pl_0009s_table() -> None:
     assert dict(OWN_ROWS) == PL_0009
-    assert sorted(OWN_ROWS.values()) == list(range(20, 43))
+    assert sorted(OWN_ROWS.values()) == list(range(20, 44))
     assert not set(OWN_ROWS.values()) & set(CORE_RESERVED)
 
 

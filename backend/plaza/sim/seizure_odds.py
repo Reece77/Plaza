@@ -20,6 +20,7 @@ from plaza.sim.agency_data import BP
 from plaza.sim.agency_state import AgencyState, Enforcement
 from plaza.sim.data_models import GameData
 from plaza.sim.heat_state import Heat
+from plaza.sim.research.modifiers import player_factor_bp, scale
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,10 +72,12 @@ def seizure_rates(
     product: str | None,
     heat_bp: int | None = None,
 ) -> tuple[int, int]:
-    """(seized_bp, partly_seized_bp) for a shipment on the route this month."""
+    """(seized_bp, partly_seized_bp) for a shipment on the route this month. PL-M11: the
+    player's `route.seizure` factor scales both before the cap (untouched at 10,000)."""
     flat = data.balance.logistics.outcomes
+    research = player_factor_bp(state, data, "route.seizure")
     if not data.balance.agency.enabled:
-        return flat.seizure_bp, flat.partial_bp
+        return scale(flat.seizure_bp, research), scale(flat.partial_bp, research)
     terms = data.balance.agency
     f = seizure_factors(state, data, route_id, risk_bp, product, heat_bp)
     factor = f.total()
@@ -82,6 +85,7 @@ def seizure_rates(
     if f.interdicted:
         seized += terms.outcomes.interdiction_case_bp
     partial = flat.partial_bp * factor // BP
+    seized, partial = scale(seized, research), scale(partial, research)
     cap = terms.seizure.cap_bp
     if seized + partial > cap:
         whole = seized + partial

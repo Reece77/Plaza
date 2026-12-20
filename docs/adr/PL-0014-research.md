@@ -16,13 +16,13 @@
    - **Completion** is a report line and takes effect from the next month.
 5. **Concealment decays** (question 2). A node with `decay` is rated against one agency capability (`interdiction` for routes, `surveillance` for sites and cases) at a level in data: tiers I, II and III at levels 2, 3 and 4. Its effect is scaled by `max(0, 10,000 − decay_bp × max(0, L − rated_level))`, where `L` is that capability's current level (PL-M5b). The levels' rules are unchanged.
 6. **Rivals research** (question 3), from January 2006.
-   - **Choice:** a rival with no project picks one each December with one draw on stream **`rival_research` (row 43, key `(rival_id, turn)`)**. The draw falls among the branches its personality weighs (`rivals.yaml` `research_bp`), with concealment's weight raised by its heat. In that branch it takes the cheapest node it may start that has a `rival_key`, and only if its dirty cash covers `rival_cash_months` of its costs.
+   - **Choice:** a rival with no project picks one each December with one draw on stream **`rival_research` (row 43, key `(rival_id,)`, drawn at the December turn)**. The draw falls among the branches its personality weighs (`rivals.yaml` `research_bp`), with concealment's weight raised by its heat. In that branch it takes the cheapest node it may start that has a `rival_key`, and only if its dirty cash covers `rival_cash_months` of its costs.
    - **Work:** it pays as the player does, from its own dirty cash under its entity id, at `rival_speed_bp` with no researcher.
    - **What its nodes reach:** a rival's research reaches four of its aggregates: `capacity` (output), `costs` (supply), `heat` (heat gained, decaying as in item 5) and `attrition` (pool losses).
    - **What the player sees:** what a rival knows is hidden (SC-0008). Views show a band per branch.
 7. **The phase.** `research` runs in the progress slot after `imports` and before `production`. It pays, progresses and completes the player's and the rivals' projects, and in December makes the rivals' choices. With `research.enabled` off it does nothing.
 8. **The save.** The `research` sub-state is one record (`research` table, schema v20), as PL-M17's `automation` is.
 
-**Stream row 43** (append-only, PL-0009 rules): `rival_research`, key `(rival_id, turn)`, a rival's December choice of research project (PL-M11). Recorded here because PL-0009 is a hashed pack file, as PL-0017 recorded row 42.
+**Stream row 43** (append-only, PL-0009 rules): `rival_research`, key `(rival_id,)` (the turn is the draw's own December turn), a rival's December choice of research project (PL-M11). Recorded here because PL-0009 is a hashed pack file, as PL-0017 recorded row 42.
 
 **Consequences.** A game that never researches plays its own organisation as v1 did. The world differs only by what rivals learn, and the v1 targets are judged with that in it. Concealment must be renewed as the agency grows. PL-M12's substitution families join the production branch as further family nodes.

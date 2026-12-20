@@ -209,6 +209,19 @@ def agency_disabled(data: GameData) -> GameData:
     return GameData(DataSet(sections))  # type: ignore[arg-type]
 
 
+def rival_research_disabled(data: GameData) -> GameData:
+    """The game's data with `research.rivals_enabled: false` (PL-M11's equivalence switch: no
+    rival researches, so with the player researching nothing every sub-state but `research`
+    runs as on `main`)."""
+    from simcore.data import DataSet
+
+    research = data.balance.research.model_copy(update={"rivals_enabled": False})
+    balance = data.balance.model_copy(update={"research": research})
+    sections = dict(data._set._sections)
+    sections["balance"] = balance
+    return GameData(DataSet(sections))  # type: ignore[arg-type]
+
+
 def rivals_disabled(data: GameData) -> GameData:
     """The game's data with `rivals.enabled: false` (PL-M7a's equivalence switch: no rival is
     generated or acts, so every earlier sub-state runs as on `main`)."""

@@ -7,23 +7,23 @@ researched the factor is exactly 1 and the read site skips it, so v1's arithmeti
 | `site.output` | `supply.production_month` | a site's lots made |
 | `site.quality_ceiling` | `supply.quality_ceiling_bp` | a site's quality ceiling (at most 10,000) |
 | `supply.cost` | `supply.unit_cost_cents` | the price of each supply unit |
-| `route.haul_cost` | `logistics.haul_cost_cents` | a lot's haul cost per hop |
-| `route.theft` | `logistics.outcome_rates` | a named shipment's theft rate |
-| `route.delay` | `logistics.outcome_rates` | a named shipment's delay rate |
+| `route.haul_cost` | `logistics.route_terms` | a lot's haul cost per hop |
+| `route.theft` | `logistics.outcome_bands` | a named shipment's theft rate |
+| `route.delay` | `logistics.outcome_bands` | a named shipment's delay rate |
 | `route.capacity` | `logistics.capacity_lots` | a route's lots a month |
 | `route.seizure` | `seizure_odds.seizure_rates` | a route's seized and partly seized rates |
 | `site.heat` | `heat.site_sources` | heat a site adds |
 | `case.odds` | `cases.odds_terms` | a case's stage odds against the organisation |
 | `front.fee` | `fronts.fee_bp` | a front's laundering fee |
-| `front.exposure_gain` | `fronts.exposure_gain` | a front's exposure gained above plausible |
-| `books.theft` | `fronts.theft_month` | the chance dirty cash held in quantity is stolen |
-| `financier.rate` | `financiers.instalment` | a loan's monthly interest |
+| `front.exposure_gain` | `fronts.exposure_delta_bp` | a front's exposure gained above plausible |
+| `books.theft` | `fronts.theft_chance_bp` | the chance dirty cash held in quantity is stolen |
+| `financier.rate` | `financiers.rate_bp_of` | a loan's monthly interest |
 | `informant.recruit` | `informants.approach_bp` | the agency's chance of approaching a member |
-| `suspicion.width` | `informants.suspicion_width` | the width of a shown suspicion range |
-| `plaza.patronage_cost` | `territory` patronage | what patronage in a plaza costs |
-| `desertion` | `recruitment.PlazaRecruiting.resign` | a member's monthly desertion chance |
+| `suspicion.line` | `informants.suspicion_width` | the seat effect narrow readings need |
+| `plaza.patronage_cost` | `territory.gate_spending` | what patronage in a plaza costs |
+| `desertion` | `recruitment.PlazaRecruiting.resign_factor` | a member's monthly desertion chance |
 | `org.coordination` | `structure.overhead_bp` | each member's coordination overhead |
-| `recruit.pool` | `recruitment.PlazaRecruiting.channel_terms` | recruits a pool brings a month |
+| `recruit.appeal` | `recruitment.PlazaRecruiting.pitch_bonus` | an offer's appeal, as pay |
 """
 
 from __future__ import annotations
@@ -47,11 +47,11 @@ KEYS: Final = frozenset(
         "books.theft",
         "financier.rate",
         "informant.recruit",
-        "suspicion.width",
+        "suspicion.line",
         "plaza.patronage_cost",
         "desertion",
         "org.coordination",
-        "recruit.pool",
+        "recruit.appeal",
     }
 )
 

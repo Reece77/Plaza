@@ -297,6 +297,7 @@ ODDS_LABELS: Final[dict[str, str]] = {
     "gone": "The target is gone (against)",
     "responses": "Your responses",
 }
+RESEARCH_ODDS_LABEL: Final = "Your research (against)"  # PL-M11: shown only once it counts
 ODDS_BANDS: Final = ((2500, "high"), (1000, "moderate"), (1, "low"), (0, "none"))
 
 
@@ -316,6 +317,8 @@ def explain_case(state: CoreState, data: GameData, case_id: int) -> CaseExplain:
         "responses": abs(t.responses),
     }
     terms = tuple(TermBand(k, ODDS_LABELS[k], _band(v, ODDS_BANDS)) for k, v in values.items())
+    if t.research:  # PL-M11
+        terms += (TermBand("research", RESEARCH_ODDS_LABEL, _band(abs(t.research), ODDS_BANDS)),)
     return CaseExplain(detail, terms)
 
 

@@ -28,6 +28,7 @@ from simcore.state import CoreState
 from plaza.sim.data_models import GameData
 from plaza.sim.members import LEADER_ID, Members
 from plaza.sim.org_data import OrgBalance
+from plaza.sim.research.modifiers import player_factor_bp, scale_float
 from plaza.sim.state import PLAYER_ORG_ID, CellLevels
 
 BP: Final = 10_000  # tunable-exempt: basis points in one
@@ -257,6 +258,7 @@ def overhead_bp(
     security = 1 - data.balance.seats.effects.security_overhead * seat_effect(
         state, data, HEAD_OF_SECURITY
     )
+    r_coord = player_factor_bp(state, data, "org.coordination")  # PL-M11
     out: dict[int, int] = {}
     for p, unit_id in view.unit_of.items():
         if p == view.root_leader_id:
@@ -273,7 +275,7 @@ def overhead_bp(
         t = terms.get(p)
         if t is not None and t.reports > t.span_limit:
             total += org.overspan_overhead_bp * (t.reports - t.span_limit)
-        out[p] = min(org.max_overhead_bp, max(0, round(total)))
+        out[p] = min(org.max_overhead_bp, max(0, round(scale_float(total, r_coord))))
     return out
 
 

@@ -25,6 +25,7 @@ from plaza.sim.data_models import GameData
 from plaza.sim.errors import SiteNotFoundError, SupplyRuleError
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.quality_state import MarketQuality, SaleMonth
+from plaza.sim.research.projects import family_open
 from plaza.sim.rivals_market import rivals_sold, shown_share_bp
 from plaza.sim.structure import active_units, org_view
 from plaza.sim.supply import (
@@ -189,7 +190,7 @@ def supply_chain_view(state: CoreState, data: GameData) -> SupplyChainView:
             name=f.name,
             product=f.product,
             era=f.era,
-            open=now >= f.available_from,
+            open=family_open(state, data, f.key),  # PL-M11
             available_label=_label(f.available_from),
             accepts=f.accepts,
             cost_bp=f.cost_bp,
@@ -356,7 +357,6 @@ def site_view(state: CoreState, data: GameData, site: Site) -> SiteView:
     tiers = data.balance.supply.site_kinds[site.kind].tiers  # type: ignore[index]
     here = tiers.index(site.tier)
     nxt = tiers[here + 1] if here + 1 < len(tiers) else None
-    now = ym(state)
     return SiteView(
         id=site.id,
         plaza_id=site.plaza_id,
@@ -387,7 +387,9 @@ def site_view(state: CoreState, data: GameData, site: Site) -> SiteView:
             None if nxt is None else tier_of(data, nxt).setup_cents - tier.setup_cents
         ),
         families=tuple(
-            f.key for f in data.process_families.of_product(site.product) if now >= f.available_from
+            f.key
+            for f in data.process_families.of_product(site.product)
+            if family_open(state, data, f.key)  # PL-M11
         ),
         produced=site.last_turn >= 0,
         wanted_lots=site.last_wanted_lots,

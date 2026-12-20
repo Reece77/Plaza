@@ -79,6 +79,7 @@ from plaza.sim.data_models import INFORMANT_RISK, Balance, GameData, PeopleTable
 from plaza.sim.members import Members, work_month
 from plaza.sim.missed_pay import MISSED_PAY, Due, gate_payroll, settle_departed, settle_owed
 from plaza.sim.recruit_data import ChannelDef, DesertionBalance, HiringBalance, MoraleBalance
+from plaza.sim.research.state import BP
 from plaza.sim.streams import DESERTION_STREAM, MORALE_STREAM, OFFER_STREAM, POOL_STREAM
 
 PAYROLL: Final[AccountCode] = "D5000_payroll"
@@ -245,8 +246,11 @@ class PlazaRecruiting:
         morale_feeds: Mapping[int, float] | None = None,
         market_pull: float = 1.0,
         leader_share: float = 1.0,
+        research: tuple[int, int] = (BP, BP),
     ) -> None:
         self._data = data
+        # PL-M11: the player's `desertion` and `recruit.appeal` factors (untouched at 10,000)
+        self._resign_bp, self._appeal_bp = research
         self._leader_share = leader_share  # PL-M10c: the leader in custody leads at a share
         self._pull = market_pull  # PL-M7a: rivals recruiting this month
         self._feeds = dict(morale_feeds or {})  # PL-M5b: heat bands and open cases, by member
@@ -415,7 +419,7 @@ class PlazaRecruiting:
         return self._pull  # PL-M7a: 1.0, raised by each rival recruiting this month
 
     def resign_factor(self, state: Holder, entity_id: int) -> float:
-        return 1.0
+        return 1.0 if self._resign_bp == BP else self._resign_bp / BP
 
     def month_mult(self, level: str, month: int) -> float:
         return 1.0
@@ -468,7 +472,10 @@ class PlazaRecruiting:
         return 0.0  # reputation by plaza arrives later (spec 14)
 
     def pitch_bonus(self, state: Holder, entity_id: int) -> float:
-        return 0.0
+        """PL-M11: `recruit.appeal` scores an offer as if its pay were that share higher."""
+        if self._appeal_bp == BP:
+            return 0.0
+        return self._balance.hiring.offer.w_salary * (self._appeal_bp - BP) / BP
 
     def check_search(
         self, state: Holder, entity_id: int, request: SearchRequest, balances: LedgerBalances
@@ -815,6 +822,7 @@ def recruitment_month(
     the unpaid share as underpayment (`plaza.sim.missed_pay`). Without it pay is never short,
     as before PL-M4."""
     from plaza.sim.informants import people_feeds
+    from plaza.sim.research.modifiers import player_factor_bp
     from plaza.sim.rivals_market import market_pull
 
     morale_feeds, strain_feeds = people_feeds(state, data)  # PL-M5b sub-task 11
@@ -824,6 +832,10 @@ def recruitment_month(
         morale_feeds,
         market_pull(state, data),  # PL-M7a
         custody_share(state, data),  # PL-M10c
+        (
+            player_factor_bp(state, data, "desertion"),
+            player_factor_bp(state, data, "recruit.appeal"),
+        ),  # PL-M11
     )
     h = holder_of(state)
     logs: list[LogItem] = []

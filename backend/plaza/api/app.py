@@ -86,6 +86,7 @@ from plaza.sim.errors import (
     PersonNotFoundError,
     PlazaNotFoundError,
     ProducerNotFoundError,
+    ResearchRuleError,
     RivalNotFoundError,
     RouteNotFoundError,
     SaveExistsError,
@@ -158,6 +159,7 @@ _STATUS: dict[type[SimError], int] = {
     ProducerNotFoundError: 404,  # PL-M7c
     ImportRuleError: 400,
     AutomationRuleError: 400,  # PL-M17
+    ResearchRuleError: 400,  # PL-M11
     CriticalEventOpenError: 409,  # PL-M8
     UnknownEventError: 404,
     EventActionError: 400,
