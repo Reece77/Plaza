@@ -63,6 +63,7 @@ class PersonalityDef(_Strict):
     intensity: str  # its preferred war intensity (PL-M7b)
     truce_bp: int = Field(ge=0, le=BP)  # how readily it accepts a truce (PL-M7b)
     toward_player_bp: int = Field(ge=0)  # poach and contest weights toward the player
+    research_bp: dict[str, int] = {}  # PL-M11: weight by research branch (missing: never)
 
 
 class SizeTemplate(_Strict):

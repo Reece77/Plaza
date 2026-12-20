@@ -31,6 +31,7 @@ from simcore.people.config import (
 
 from plaza.sim.agency_data import AgencyBalance
 from plaza.sim.automation.config import AutomationBalance, AutomationFile, HolidayBalance
+from plaza.sim.research.config import ResearchBalance, ResearchFile
 from plaza.sim.books_data import BOOKS_SECTIONS, BooksBalance, FrontTypes
 from plaza.sim.conflict_data import ConflictBalance
 from plaza.sim.council_data import CouncilBalance
@@ -315,6 +316,7 @@ class Balance(_Strict):
     market_quality: QualityBalance  # PL-M7d: cut levels, brand reputation, market harm
     automation: AutomationBalance  # PL-M17: owners, limits, proposals, quality, the digest
     holiday: HolidayBalance  # PL-M17: Continue until a date or an interruption
+    research: ResearchBalance  # PL-M11: projects, speed, decay, caps and rivals' research
 
 
 # --- skills.yaml, personality.yaml, interests.yaml, names.yaml, roles.yaml ---------------
@@ -481,6 +483,7 @@ SECTIONS: Final = (
     ("texts", TextsFile),  # PL-M8: the text kinds' offline bodies
     ("world_cycles", WorldCycles),  # PL-M13: the generated years (plaza.sim.world_cycles_data)
     ("automation", AutomationFile),  # PL-M17: the five areas
+    ("research", ResearchFile),  # PL-M11: the six branches and their nodes
 )
 
 
@@ -572,6 +575,10 @@ class GameData:
     @property
     def automation(self) -> AutomationFile:
         return self._set.section("automation", AutomationFile)
+
+    @property
+    def research(self) -> ResearchFile:  # PL-M11
+        return self._set.section("research", ResearchFile)
 
     # --- the supply graph (PL-M3b) ---
 
@@ -744,6 +751,7 @@ def check_consistency(data: GameData) -> None:
     problems += _quality_problems(data)  # PL-M7d
     problems += _world_cycles_problems(data)  # PL-M13
     problems += _automation_problems(data)  # PL-M17
+    problems += _research_problems(data)  # PL-M11
     if sorted(bal.reveal.strength) != sorted(REVEAL_ACTIONS):  # also checked by sim-core
         problems.append("reveal.strength must define every knowledge action")
     if problems:
@@ -1213,4 +1221,45 @@ def _automation_problems(data: GameData) -> list[str]:
             problems.append(f"automation area {area.key}: guardrail keys repeat")
     if data.balance.holiday.default_months > data.balance.holiday.max_months:
         problems.append("holiday.default_months is above holiday.max_months")
+    return problems
+
+
+def _research_problems(data: GameData) -> list[str]:
+    """PL-M11: every branch's skill is a skill; every founding node names a real tier or family,
+    and a family's node is dated as the family is; every tier and family has its node."""
+    research, problems = data.research, []
+    skills = {s.key for s in data.skills.skills}
+    problems += [
+        f"research branch {b.key}: unknown skill {b.skill!r}"
+        for b in research.branches
+        if b.skill not in skills
+    ]
+    tiers = {t.key for t in data.equipment_tiers.tiers}
+    families = {f.key: f for f in data.process_families.families}
+    founded_tiers, founded_families = set(), set()
+    for n in research.nodes:
+        if n.founding is None:
+            continue
+        if n.founding.tier is not None:
+            founded_tiers.add(n.founding.tier)
+            if n.founding.tier not in tiers:
+                problems.append(f"research node {n.key}: unknown tier {n.founding.tier!r}")
+        if n.founding.family is not None:
+            fam = families.get(n.founding.family)
+            founded_families.add(n.founding.family)
+            if fam is None:
+                problems.append(f"research node {n.key}: unknown family {n.founding.family!r}")
+            elif n.available_from != fam.available_from:
+                problems.append(f"research node {n.key}: dated unlike its family")
+            elif n.early is not None and n.early.available_from >= fam.available_from:
+                problems.append(f"research node {n.key}: early must come before the family")
+    problems += [f"equipment tier {t} has no research node" for t in tiers - founded_tiers]
+    problems += [f"process family {f} has no research node" for f in families.keys() - founded_families]
+    branches = set(research.branches[i].key for i in range(len(research.branches)))
+    for p in data.rivals.personalities:
+        problems += [
+            f"rival personality {p.key}: research_bp names unknown branch {b!r}"
+            for b in p.research_bp
+            if b not in branches
+        ]
     return problems

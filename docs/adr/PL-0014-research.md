@@ -1,0 +1,28 @@
+## PL-0014: Research as named modifiers
+
+- Status: **Accepted** (Reece, 2026-12-20, PL-M11 brief, all seven defaults). Proposed in the "Plaza v2 Design Pack v0.1" (`docs/v2-design-pack.md`, section 3), whose text the first paragraph keeps unchanged. Not part of the v1 pack's hashed set.
+- Builds on: PL-0002 (phase order; amended here by the `research` phase), PL-0003 (two books), PL-0005 (heat), PL-0006 (the agency and its capability levels), PL-0008 (content rules), PL-0009 (stream table; row 43 recorded here), PL-0020 (costs gated on cash); spec 6.3, 7.2, 7.3, 13.4 and 15.1
+
+**The pack's decision (verbatim).** A node has a branch, a name, a cost in dirty cash and months, prerequisites, and modifiers on existing keys (`Yield III: +12% output`, `Concealment II: −10% route seizure odds`). Process families and equipment tiers become nodes. Concealment nodes decay as the agency's capability rises, so research is a race, not a ladder. Nodes describe effects, never methods (PL-0008).
+
+**How PL-M11 carries it out.**
+
+1. **Branches and nodes are data.** `research.yaml` holds six branches in a fixed order (production; logistics; concealment and counter-surveillance; finance; security and influence; organisation), each with the skill its researcher uses, and the nodes. A node is a label, a one-line summary of its effect, a cost in dirty cash and months, prerequisites listed before it, and signed basis-point modifiers. A name is a label. A summary names a key and a number and never what is done.
+2. **Modifiers act on existing keys only.** `plaza/sim/research/keys.py` lists the twenty keys and the one read site of each. An organisation's factor on a key is `10,000 + Σ bp` over the nodes it knows, each concealment node scaled by its decay (item 5), the sum bounded by `research.caps_bp`. With nothing researched the factor is exactly 10,000 and the read site does not apply it, so v1's integer arithmetic and draws are untouched.
+3. **Families and tiers are founding nodes** (question 1). v1's four equipment tiers and six process families are `founding` nodes. Each is known on its v1 date at no cost, and later nodes require them. A family may carry an `early` project. Only the P2P era does: it can be researched from January 2007 and opens the month after it completes. A family whose product is not yet on the market cannot be opened early. With research untaken, every family and tier opens exactly as in v1.
+4. **Projects.** Each organisation runs at most one project per branch. The cost is paid monthly from dirty cash to `D5980_research`: `cost / months` a month, with the remainder in the completing month, so the payments sum to the cost. A month the cash does not cover makes no progress (PL-0020 section 2; `costs_unpaid`, kind `research`). Stopping keeps the progress, and money spent is not returned.
+   - **Speed:** a paid month adds `10,000 + skill_step_bp × max(0, skill − ref_skill)`, plus `style_bp` for the `researcher` work style, at most `max_speed_bp`. A node completes when progress reaches `months × 10,000`.
+   - **The researcher** is an active member who is not the leader and not in custody, on one project at a time (question 4). While researching they count toward no site or route crew. The engine reads the true skill; the screen shows months left as a range from the revealed one.
+   - **Completion** is a report line and takes effect from the next month.
+5. **Concealment decays** (question 2). A node with `decay` is rated against one agency capability (`interdiction` for routes, `surveillance` for sites and cases) at a level in data: tiers I, II and III at levels 2, 3 and 4. Its effect is scaled by `max(0, 10,000 − decay_bp × max(0, L − rated_level))`, where `L` is that capability's current level (PL-M5b). The levels' rules are unchanged.
+6. **Rivals research** (question 3), from January 2006.
+   - **Choice:** a rival with no project picks one each December with one draw on stream **`rival_research` (row 43, key `(rival_id, turn)`)**. The draw falls among the branches its personality weighs (`rivals.yaml` `research_bp`), with concealment's weight raised by its heat. In that branch it takes the cheapest node it may start that has a `rival_key`, and only if its dirty cash covers `rival_cash_months` of its costs.
+   - **Work:** it pays as the player does, from its own dirty cash under its entity id, at `rival_speed_bp` with no researcher.
+   - **What its nodes reach:** a rival's research reaches four of its aggregates: `capacity` (output), `costs` (supply), `heat` (heat gained, decaying as in item 5) and `attrition` (pool losses).
+   - **What the player sees:** what a rival knows is hidden (SC-0008). Views show a band per branch.
+7. **The phase.** `research` runs in the progress slot after `imports` and before `production`. It pays, progresses and completes the player's and the rivals' projects, and in December makes the rivals' choices. With `research.enabled` off it does nothing.
+8. **The save.** The `research` sub-state is one record (`research` table, schema v20), as PL-M17's `automation` is.
+
+**Stream row 43** (append-only, PL-0009 rules): `rival_research`, key `(rival_id, turn)`, a rival's December choice of research project (PL-M11). Recorded here because PL-0009 is a hashed pack file, as PL-0017 recorded row 42.
+
+**Consequences.** A game that never researches plays its own organisation as v1 did. The world differs only by what rivals learn, and the v1 targets are judged with that in it. Concealment must be renewed as the agency grows. PL-M12's substitution families join the production branch as further family nodes.
