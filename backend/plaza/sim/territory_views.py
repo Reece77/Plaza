@@ -14,7 +14,9 @@ from typing import Final, Literal
 
 from simcore.state import CoreState
 
+from plaza.sim.books_state import Books, UnpaidKind
 from plaza.sim.council import no_holder_penalty_bp
+from plaza.sim.custody import LEADER_IN_CUSTODY, custody_note_bp
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import PlazaNotFoundError
 from plaza.sim.heat import band_name, heat_pressure_bp, plaza_heat_terms
@@ -28,6 +30,7 @@ from plaza.sim.territory import (
     months_to_held,
     neighbour_ids,
     plaza_by_id,
+    plaza_of_members,
     weights_by_plaza,
     yield_breakdown,
 )
@@ -228,6 +231,16 @@ def explain_control(state: CoreState, data: GameData, plaza_id: int) -> PlazaExp
         ExplainLine("Last month's change", hold.last_change_bp, "bp"),
         ExplainLine("of which local events", hold.last_noise_bp, "bp"),
     ]
+    where = plaza_of_members(state.sub(Territory), view)  # PL-M10c
+    if held := custody_note_bp(state, data, where, plaza.id):
+        notes.append(ExplainLine(f"Presence includes {LEADER_IN_CUSTODY}, counted at", held, "bp"))
+    spends: tuple[tuple[UnpaidKind, str], ...] = (("upkeep", "Upkeep"), ("patronage", "Patronage"))
+    for kind, label in spends:  # PL-M10c
+        short = state.sub(Books).unpaid_of(kind, plaza.id, state.turn - 1)
+        if short:
+            notes.append(
+                ExplainLine(f"{label} not paid last month: dirty cash ran out", short, "cents")
+            )
     if hold.claim:
         lo, hi = months_to_held(hold.control_bp, ct.target, terms)
         notes.append(ExplainLine("Held at control", terms.control.contest_clear_bp, "bp"))

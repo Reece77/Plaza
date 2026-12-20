@@ -26,6 +26,7 @@ TEMPLATES: Final[dict[str, str]] = {
     "plaza_contested": "{plaza} is contested: control has fallen below the threshold.",
     "plaza_secure": "{plaza} is secure again.",
     "plaza_released": "{plaza} has been released and is unaligned.",
+    "claim_blocked": "{unit} has left {plaza}: the war there ended, and no claim could be made.",
 }
 
 

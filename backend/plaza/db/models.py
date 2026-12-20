@@ -475,6 +475,7 @@ class StockRow(Base):
     lots: Mapped[int] = mapped_column(BigInteger)
     quality_bp: Mapped[int] = mapped_column(Integer)
     ever_sold: Mapped[bool] = mapped_column(Boolean)
+    cost_cents: Mapped[int] = mapped_column(BigInteger, default=0)  # PL-M10c: mean cost a lot
 
 
 class MarketMonthRow(Base):
@@ -740,6 +741,7 @@ class PlazaHolderRow(Base):
     owed: Mapped[int] = mapped_column(Integer)
     loyalty_lo: Mapped[int] = mapped_column(Integer)
     loyalty_hi: Mapped[int] = mapped_column(Integer)
+    relationship_label: Mapped[str] = mapped_column(String(10), default="")  # PL-M10c
     earnings_cents: Mapped[int] = mapped_column(BigInteger)
     share_cents: Mapped[int] = mapped_column(BigInteger)
     tribute_cents: Mapped[int] = mapped_column(BigInteger)
@@ -1253,3 +1255,29 @@ class HolidaySummaryRow(Base):  # PL-M17
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     turn: Mapped[int] = mapped_column(Integer, index=True)  # the month it ended on
     body_json: Mapped[str] = mapped_column(Text)
+
+
+# --- PL-M10c: v1 rule fixes (schema v19, 0019_rule_fixes). ---
+
+
+class UnpaidRow(Base):  # PL-M10c
+    """A cost a phase did not pay this month for want of dirty cash (`Books.unpaid`): not owed,
+    kept for Explain and the month's report."""
+
+    __tablename__ = "unpaid_cost"
+    kind: Mapped[str] = mapped_column(String(20), primary_key=True)
+    target: Mapped[int] = mapped_column(Integer, primary_key=True)
+    turn: Mapped[int] = mapped_column(Integer)
+    cents: Mapped[int] = mapped_column(BigInteger)
+
+
+class ColleaguePairRow(Base):  # PL-M10c
+    """Two members who work together (sim-core's `ColleaguePair`, a < b). `value` and `start`
+    are true values: only the pair's label is ever shown."""
+
+    __tablename__ = "colleague_pair"
+    a: Mapped[int] = mapped_column(Integer, primary_key=True)
+    b: Mapped[int] = mapped_column(Integer, primary_key=True)
+    value: Mapped[float] = mapped_column(Float)
+    start: Mapped[float] = mapped_column(Float)
+    since_turn: Mapped[int] = mapped_column(Integer)

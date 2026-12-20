@@ -19,6 +19,8 @@ from simcore.kernel.calendar import format_turn
 from simcore.kernel.hidden import view
 from simcore.state import CoreState
 
+from plaza.sim.books_state import Books, UnpaidKind
+from plaza.sim.custody import LEADER_IN_CUSTODY, custody_note_bp
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import SiteNotFoundError, SupplyRuleError
 from plaza.sim.logistics_state import Logistics
@@ -42,6 +44,7 @@ from plaza.sim.supply import (
     unlocked,
     ym,
 )
+from plaza.sim.supply_crews import site_of_members
 from plaza.sim.supply_data import BP, product_site_kinds
 from plaza.sim.supply_state import PRECURSOR_SLOT, ROOT_CREW, Site, Supplier, Supply
 from plaza.sim.territory import plaza_by_id
@@ -552,6 +555,29 @@ def _site(state: CoreState, site_id: int) -> Site:
     return site
 
 
+def _unpaid_notes(state: CoreState, site: Site) -> tuple[SupplyExplainLine, ...]:
+    """PL-M10c: what the site could not pay last month (not owed)."""
+    books = state.sub(Books)
+    out = []
+    kinds: tuple[tuple[UnpaidKind, str], ...] = (
+        ("site_running", "Running cost not paid: dirty cash ran out, the site stood idle"),
+        ("site_supply", "Supply not bought: dirty cash ran out"),
+    )
+    for kind, label in kinds:
+        short = books.unpaid_of(kind, site.id, site.last_turn)
+        if short:
+            out.append(SupplyExplainLine(label, short, "cents"))
+    return tuple(out)
+
+
+def _custody_notes(state: CoreState, data: GameData, site: Site) -> tuple[SupplyExplainLine, ...]:
+    """PL-M10c: the leader in custody works this site at custody's share."""
+    bp = custody_note_bp(state, data, site_of_members(state, org_view(state)), site.id)
+    return (SupplyExplainLine(f"Crew includes {LEADER_IN_CUSTODY}, counted at", bp, "bp"),) * (
+        bp > 0
+    )
+
+
 def explain_output(state: CoreState, data: GameData, site_id: int) -> SupplyExplain:
     """Last month's output: capacity x plan x crew x coordination (what the site set out to
     make), x the share of its inputs delivered, x local conditions; held within capacity."""
@@ -596,6 +622,8 @@ def explain_output(state: CoreState, data: GameData, site_id: int) -> SupplyExpl
         SupplyExplainLine("Held within capacity", tier.capacity_lots, "lots"),
         SupplyExplainLine("Supply bought", site.last_supply_cents, "cents"),
         SupplyExplainLine("Running cost", site.last_running_cents, "cents"),
+        *_unpaid_notes(state, site),  # PL-M10c
+        *_custody_notes(state, data, site),  # PL-M10c
     )
     return SupplyExplain(
         f"site {site.id}", "output", site.last_output_lots, "lots", "multiply", lines, notes

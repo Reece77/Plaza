@@ -8,6 +8,7 @@ import { formatMoney } from '../core/lib/format';
 import {
   useAccountExplain,
   useFrontExplain,
+  useInventoryExplain,
   useLoanExplain,
   usePayOwedExplain,
   type AccountExplain,
@@ -28,6 +29,7 @@ const TOTAL: Readonly<Record<string, string>> = {
   exposure: 'Exposure now',
   instalment: 'Last instalment',
   pay_owed: 'Pay owed',
+  inventory: 'Product inventory',
 };
 
 export function BooksExplainBody({ data }: { data: BooksExplain }) {
@@ -203,6 +205,21 @@ export function PayOwedExplainDrawer({ slug, onClose }: { slug: string; onClose:
   const explain = usePayOwedExplain(slug, true);
   return (
     <Shell title="Pay owed" onClose={onClose} pending={explain.isPending} error={explain.error}>
+      {explain.data && <BooksExplainBody data={explain.data} />}
+    </Shell>
+  );
+}
+
+// PL-M10c: the lots owned at each product's mean cost, summing to the inventory balance
+export function InventoryExplainDrawer({ slug, onClose }: { slug: string; onClose: () => void }) {
+  const explain = useInventoryExplain(slug, true);
+  return (
+    <Shell
+      title="Product inventory"
+      onClose={onClose}
+      pending={explain.isPending}
+      error={explain.error}
+    >
       {explain.data && <BooksExplainBody data={explain.data} />}
     </Shell>
   );

@@ -35,6 +35,7 @@ from plaza.sim.books_month import books_month, dirty_costs_of
 from plaza.sim.books_state import Books
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import BooksRuleError
+from plaza.sim.members import Members
 from plaza.sim.missed_pay import PAY_OWED
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.streams import rng_factory
@@ -100,6 +101,15 @@ def check_books(state: CoreState, balances: LedgerBalances) -> None:
         assert fin.defaults == sum(ln.status == "defaulted" for ln in made)
     assert all(o.owed_cents > 0 and o.months_owed > 0 for o in books.owed)
     assert -account_balance(balances, PLAYER_ORG_ID, PAY_OWED) == books.pay_owed_cents
+    # PL-M10c: nobody who has left is owed; the people phase settles or writes off leavers, so
+    # only a member who left after it (council or events, the month just played) may still be.
+    late = state.turn - 1
+    owed_ok = {
+        e.person_id
+        for e in state.sub(Members).employments
+        if e.counts_as_staff or (e.end_turn is not None and e.end_turn >= late)
+    }
+    assert {o.person_id for o in books.owed} <= owed_ok
 
 
 @settings(max_examples=40, deadline=None, suppress_health_check=[HealthCheck.too_slow])

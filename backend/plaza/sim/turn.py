@@ -36,6 +36,7 @@ from plaza.sim.heat import BAND_HEAT, HeatKpis, heat_informant_drift, heat_month
 from plaza.sim.imports import imports_month
 from plaza.sim.informants import informants_month
 from plaza.sim.interfaces import CashKpis, CoordinationKpi, MembersKpi, PayrollKpi
+from plaza.sim.inventory import inventory_phase
 from plaza.sim.logistics import CashAwayKpi, LogisticsKpis, logistics_month
 from plaza.sim.org_month import people_and_org_month
 from plaza.sim.quality import MarketQualityKpis, harm_levels_phase, market_quality_phase
@@ -115,7 +116,9 @@ def production(ctx: TurnContext) -> TurnContext:
     post to the dirty book (PL-M3b; `plaza.sim.supply`)."""
     data = ctx.data
     assert isinstance(data, GameData)
-    out = production_month(ctx.state, ctx.rng, data, org_view(ctx.state))
+    out = production_month(
+        ctx.state, ctx.rng, data, org_view(ctx.state), dirty_cash_of(ctx.balances)
+    )
     return ctx.with_state(out.state).post(*out.entries).log(*out.log)
 
 
@@ -136,7 +139,9 @@ def logistics(ctx: TurnContext) -> TurnContext:
     book (PL-M3c; `plaza.sim.logistics`)."""
     data = ctx.data
     assert isinstance(data, GameData)
-    out = logistics_month(ctx.state, ctx.rng, data, org_view(ctx.state), ctx.balances)
+    out = logistics_month(
+        ctx.state, ctx.rng, data, org_view(ctx.state), ctx.balances, dirty_cash_of(ctx.balances)
+    )
     return ctx.with_state(out.state).post(*out.entries).log(*out.log)
 
 
@@ -202,7 +207,9 @@ def territory(ctx: TurnContext) -> TurnContext:
     book. After `people`, so the month's hires, desertions and moves count."""
     data = ctx.data
     assert isinstance(data, GameData)
-    out = territory_month(ctx.state, ctx.rng, data, org_view(ctx.state))
+    out = territory_month(
+        ctx.state, ctx.rng, data, org_view(ctx.state), dirty_cash_of(ctx.balances)
+    )
     return ctx.with_state(out.state).post(*out.entries).log(*out.log)
 
 
@@ -274,6 +281,7 @@ EXTRA_PHASES: Final[tuple[tuple[str, str, Phase, tuple[str, ...]], ...]] = (
     ("progress", "imports", imports, ("conflict",)),  # PL-M7c: bills before inputs
     ("costs", "market_quality", market_quality_phase, ("markets_and_sales",)),  # PL-M7d
     ("decisions", "harm_levels", harm_levels_phase, ("answers",)),  # PL-M7d
+    ("report", "inventory", inventory_phase, ("events",)),  # PL-M10c: product at mean cost
 )
 
 

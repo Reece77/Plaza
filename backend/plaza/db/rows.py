@@ -36,7 +36,7 @@ from plaza.db.books_io import meta_row
 from plaza.db.conflict_io import alliance_row, war_row
 from plaza.db.conflict_io import meta_row as conflict_meta_row
 from plaza.db.council_io import meta_row as council_meta_row
-from plaza.db.events_io import event_row, notes_row, queued_row, storyline_row
+from plaza.db.events_io import event_row, notes_row, pair_row, queued_row, storyline_row
 from plaza.db.events_io import meta_row as events_meta_row
 from plaza.db.heat_io import meta_row as heat_meta_row
 from plaza.db.heat_io import part_rows, record_row
@@ -55,6 +55,7 @@ from plaza.db.models import (
     BooksMetaRow,
     CandidateRow,
     CellLevelRow,
+    ColleaguePairRow,
     ConflictMetaRow,
     ConsignmentRow,
     CouncilChallengeRow,
@@ -130,6 +131,7 @@ from plaza.db.models import (
     SupplierRow,
     SupplyMetaRow,
     TerritoryRow,
+    UnpaidRow,
     WarRow,
     WorkPlazaRow,
 )
@@ -253,6 +255,8 @@ _MODELS: Final[tuple[Any, ...]] = (
     QualitySaleRow,
     QualityHarmRow,
     AutomationRow,  # PL-M17
+    UnpaidRow,  # PL-M10c
+    ColleaguePairRow,
 )
 TABLES: Final[tuple[Table, ...]] = tuple(m.__table__ for m in _MODELS)
 _BY_NAME: Final = {t.name: t for t in TABLES}
@@ -841,6 +845,15 @@ SECTIONS: Final[tuple[Section, ...]] = (
         lambda s: (((), s.sub(Automation)),),
         lambda _k, a: {"automation": [automation_row(a)]},
         {"automation": _whole},
+    ),
+    # PL-M10c: the month's unpaid costs, as `books_io.write_books` writes them
+    _items("unpaid_costs", "unpaid_cost", lambda s: _books(s).unpaid, lambda x: (x.kind, x.target)),
+    _items(  # PL-M10c: colleague pairs, as `events_io.write_events` writes them
+        "colleague_pairs",
+        "colleague_pair",
+        lambda s: s.sub(EventsState).colleagues,
+        lambda x: x.key,
+        lambda _k, p: {"colleague_pair": [pair_row(p)]},
     ),
 )
 

@@ -14,7 +14,7 @@ from __future__ import annotations
 from typing import Final, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from simcore.events.config import TriggerBalance
+from simcore.events.config import ColleaguesBalance, TriggerBalance
 from simcore.events.templates import template_problems
 
 from plaza.sim.events_catalog import CATALOG, EFFECTS, TRIGGERS, PlazaTemplate
@@ -70,6 +70,7 @@ class EventsBalance(_Strict):
     trigger: dict[str, TriggerBalance]
     caps: dict[str, tuple[float, float, float]]
     texts: EventTexts
+    colleagues: ColleaguesBalance  # PL-M10c: relationships between colleagues (sim-core)
 
     @model_validator(mode="after")
     def _check(self) -> Self:

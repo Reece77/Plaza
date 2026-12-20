@@ -13,6 +13,9 @@ its target parsed; every change goes through one checked door:
 - `confidence` (person, organisation): a holder's council confidence, or every holder's,
   clamped to 0-100;
 - `relation` (rival): the rival's relation to the organisation, clamped to -100..100;
+- `colleagues` (pair, PL-M10c): the pair's relationship, clamped to -100..100; a pair named
+  by one person is that person and the leader (`rising_star`'s "learn from the leader"), and a
+  pair not yet formed forms at its start value first;
 - `cash` (organisation): a dirty-book entry, costs to `D5970_event_costs` (never more than the
   dirty cash the month holds), gains to `D4300_event_income`;
 - `member_leaves` (person): PL-M5b's expel, so an informant may be revealed on the way out
@@ -44,6 +47,7 @@ from simcore.org.models import OrgState
 from simcore.state import CoreState
 
 from plaza.sim.books import DIRTY, DIRTY_CASH
+from plaza.sim.colleagues import nudge_pair
 from plaza.sim.conflict_actions import (
     AnswerTruce,
     ConflictAction,
@@ -64,6 +68,7 @@ from plaza.sim.events_catalog import (
     ACCEPT_TRUCE,
     CALM_WAR,
     CASH,
+    COLLEAGUES,
     CONFIDENCE,
     CONTROL,
     DECLINE_TRUCE,
@@ -126,6 +131,7 @@ class EventEffects:
         h.register(LOYALTY, self.plaza_value)
         h.register(CONFIDENCE, self.confidence)
         h.register(RELATION, self.relation)
+        h.register(COLLEAGUES, self.colleagues)  # PL-M10c
         h.register(CASH, self.cash)
         h.register(MEMBER_LEAVES, self.member_leaves)
         for name in (ACCEPT_TRUCE, DECLINE_TRUCE, ESCALATE_WAR, CALM_WAR):
@@ -185,6 +191,18 @@ class EventEffects:
                     replace(holder, confidence=clamp_confidence(holder.confidence + v))
                 )
         return Applied(s.with_sub(council))
+
+    def colleagues(
+        self, s: CoreState, e: GameEvent, f: EventEffect, kind: str, ids: tuple[int, ...], v: float
+    ) -> Out:
+        """PL-M10c: a working pair's relationship."""
+        active = set(staff(s))
+        people = [p for p in ids if p in active]
+        if len(people) == 1:
+            people.append(player_person(s))
+        if len(people) != 2 or v == 0:
+            return Applied(s)
+        return Applied(nudge_pair(s, self.data, people[0], people[1], v))
 
     def relation(
         self, s: CoreState, e: GameEvent, f: EventEffect, kind: str, ids: tuple[int, ...], v: float

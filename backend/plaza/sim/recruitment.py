@@ -74,9 +74,10 @@ from simcore.state import CoreState
 
 from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.books_state import Books
+from plaza.sim.custody import custody_share
 from plaza.sim.data_models import INFORMANT_RISK, Balance, GameData, PeopleTables
 from plaza.sim.members import Members, work_month
-from plaza.sim.missed_pay import MISSED_PAY, Due, gate_payroll, settle_owed
+from plaza.sim.missed_pay import MISSED_PAY, Due, gate_payroll, settle_departed, settle_owed
 from plaza.sim.recruit_data import ChannelDef, DesertionBalance, HiringBalance, MoraleBalance
 from plaza.sim.streams import DESERTION_STREAM, MORALE_STREAM, OFFER_STREAM, POOL_STREAM
 
@@ -243,8 +244,10 @@ class PlazaRecruiting:
         home_areas: Mapping[str, str] | None = None,
         morale_feeds: Mapping[int, float] | None = None,
         market_pull: float = 1.0,
+        leader_share: float = 1.0,
     ) -> None:
         self._data = data
+        self._leader_share = leader_share  # PL-M10c: the leader in custody leads at a share
         self._pull = market_pull  # PL-M7a: rivals recruiting this month
         self._feeds = dict(morale_feeds or {})  # PL-M5b: heat bands and open cases, by member
         self._home_areas = dict(home_areas or {})  # PL-M3a: a recruit's home plaza by zone
@@ -400,7 +403,7 @@ class PlazaRecruiting:
     ) -> Sequence[float]:
         terms = (
             fairness_term(state, employment, person, self._balance),
-            leadership_term(state, employment.entity_id, self._balance),
+            leadership_term(state, employment.entity_id, self._balance) * self._leader_share,
         )
         feed = self._feeds.get(person.id, 0.0)
         return (*terms, feed) if feed else terms  # PL-M5b sub-task 11
@@ -815,7 +818,13 @@ def recruitment_month(
     from plaza.sim.rivals_market import market_pull
 
     morale_feeds, strain_feeds = people_feeds(state, data)  # PL-M5b sub-task 11
-    ctx = PlazaRecruiting(data, home_areas, morale_feeds, market_pull(state, data))  # PL-M7a
+    ctx = PlazaRecruiting(
+        data,
+        home_areas,
+        morale_feeds,
+        market_pull(state, data),  # PL-M7a
+        custody_share(state, data),  # PL-M10c
+    )
     h = holder_of(state)
     logs: list[LogItem] = []
     entries: list[LedgerEntry] = []
@@ -837,7 +846,7 @@ def recruitment_month(
         books, posted, cash = settle_owed(books, h.turn, PLAYER_ENTITY, cash)
         entries += posted
         gated = gate_payroll(books, h.turn, PLAYER_ENTITY, _dues(h), cash)
-        books, unpaid = gated.books, gated.unpaid
+        books, unpaid, cash = gated.books, gated.unpaid, gated.cash
         entries += gated.entries
         if unpaid:
             logs.append(_missed_pay_item(h.turn, len(unpaid)))
@@ -865,6 +874,15 @@ def recruitment_month(
         h, rng, ctx, work, morale_stream=MORALE_STREAM, resign_stream=DESERTION_STREAM
     )
     logs += items
+    if cash is not None and books.owed:  # PL-M10c: nobody who has left is owed
+        staff_now = frozenset(
+            e.person_id for e in h.employments if e.entity_id == PLAYER_ENTITY and e.counts_as_staff
+        )
+        left = settle_departed(books, h.turn, PLAYER_ENTITY, cash, staff_now)
+        books, cash = left.books, left.cash
+        entries += left.entries
+        if left.paid or left.written_off:
+            logs.append(_departed_item(h.turn, left.paid, left.written_off))
     h = informant_drift(h, data.balance, unpaid)
     h = expire_candidates(h)
     # sim-core 0.5 (PL-M4 sub-task 1): recruits never hired leave the state some months after
@@ -883,6 +901,7 @@ def recruitment_month(
 
 PLAYER_ENTITY: Final = 1  # the player's organisation (plaza.sim.state.PLAYER_ORG_ID)
 MISSED_PAY_ITEM: Final = "pay_missed"
+DEPARTED_PAY_ITEM: Final = "pay_settled_on_leaving"  # PL-M10c
 
 
 def _cash_moved(entries: Sequence[LedgerEntry]) -> int:
@@ -897,6 +916,21 @@ def _dues(h: Holder) -> list[Due]:
         for e in h.employments
         if e.entity_id == PLAYER_ENTITY and e.counts_as_staff and e.salary_cents > 0
     ]
+
+
+def _departed_item(turn: int, paid: int, written_off: int) -> LogItem:
+    """PL-M10c: the departure sweep's report line."""
+    params = (("paid", paid), ("written_off", written_off))
+    return LogItem(
+        turn=turn,
+        entity_id=PLAYER_ENTITY,
+        kind=DEPARTED_PAY_ITEM,
+        message=f"paid={paid}, written_off={written_off}",
+        template=DEPARTED_PAY_ITEM,
+        params=params,
+        link_kind="books",
+        link_id=PLAYER_ENTITY,
+    )
 
 
 def _missed_pay_item(turn: int, members: int) -> LogItem:

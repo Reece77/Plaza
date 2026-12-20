@@ -22,6 +22,7 @@ import { useParams } from 'react-router';
 import {
   AccountExplainDrawer,
   FrontExplainDrawer,
+  InventoryExplainDrawer,
   LoanExplainDrawer,
   PayOwedExplainDrawer,
 } from '../components/BooksExplain';
@@ -50,11 +51,14 @@ const dollars = (cents: number) => Math.round(cents / 100);
 const cents = (amount: number) => Math.round(amount * 100);
 
 type Act = (body: BooksActionBody) => void;
+// PL-M10c: the product inventory line explains by product, not by ledger line
+const INVENTORY_ACCOUNT = 'D1100_product_inventory';
 type ExplainTarget =
   | { kind: 'account'; code: string; name: string }
   | { kind: 'front'; id: number; what: FrontExplainKind }
   | { kind: 'loan'; id: number }
-  | { kind: 'owed' };
+  | { kind: 'owed' }
+  | { kind: 'inventory' };
 
 function Money({
   label,
@@ -558,7 +562,13 @@ export function BooksScreen() {
       <SimpleGrid cols={2} mb="md">
         <BookCard
           book={b.dirty}
-          explain={(a) => setExplain({ kind: 'account', code: a.code, name: a.name })}
+          explain={(a) =>
+            setExplain(
+              a.code === INVENTORY_ACCOUNT
+                ? { kind: 'inventory' }
+                : { kind: 'account', code: a.code, name: a.name },
+            )
+          }
         />
         <BookCard
           book={b.clean}
@@ -662,6 +672,9 @@ export function BooksScreen() {
       )}
       {explain?.kind === 'owed' && (
         <PayOwedExplainDrawer slug={slug} onClose={() => setExplain(null)} />
+      )}
+      {explain?.kind === 'inventory' && (
+        <InventoryExplainDrawer slug={slug} onClose={() => setExplain(null)} />
       )}
     </>
   );

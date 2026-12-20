@@ -34,6 +34,7 @@ from plaza.sim.fronts import (
     months_of_cash_tenths,
     theft_chance_bp,
 )
+from plaza.sim.inventory import holdings, money_text
 from plaza.sim.member_views import full_name
 from plaza.sim.members import Members
 from plaza.sim.state import PLAYER_ORG_ID
@@ -405,7 +406,7 @@ class BooksExplain:
     line less the others). `notes` are shown beside them and are not part of the sum."""
 
     subject: str
-    kind: Literal["laundering", "exposure", "instalment", "pay_owed"]
+    kind: Literal["laundering", "exposure", "instalment", "pay_owed", "inventory"]
     total: int
     unit: Unit
     how: Literal["add", "subtract"]
@@ -551,6 +552,26 @@ def explain_pay_owed(state: CoreState) -> BooksExplain:
         "Pay owed to members",
         "pay_owed",
         books.pay_owed_cents,
+        "cents",
+        "add",
+        tuple(lines),
+        (),
+    )
+
+
+def explain_inventory(state: CoreState, data: GameData) -> BooksExplain:
+    """PL-M10c: product inventory, by product: the lots owned at their mean cost a lot, which
+    sum to `D1100_product_inventory` as the month's end set it."""
+    lines = []
+    for h in holdings(state):
+        product = data.products.product(h.product)
+        name = product.name if product else h.product
+        label = f"{name}: {h.lots:,} lots at {money_text(h.cost_cents)} a lot"
+        lines.append(BooksExplainLine(label, h.value_cents, "cents"))
+    return BooksExplain(
+        "Product inventory at mean cost",
+        "inventory",
+        sum(x.value for x in lines),
         "cents",
         "add",
         tuple(lines),

@@ -790,6 +790,8 @@ events: # the event director, its caps and the text kinds (PL-M8; spec 16; TST f
     war_exhaustion: { at_least: 2000, strength: 0.6 } # the organisation's side fell under PL-M7b's exhaustion line this month, or its losses passed 20% (bp) of the members it began the war with
     alliance_formed: { strength: 0.25 } # an alliance of the organisation's began this month
     alliance_betrayed: { strength: 0.6 } # an ally broke its alliance with the organisation this month
+    colleague_clash: { strength: 0.3 } # PL-M10c: two members who work together are strained or worse with each other
+    colleague_bond: { strength: 0.2 } # PL-M10c: two members who work together are on good terms or closer
     quiet_month: { strength: 0.2 } # nothing else holds
   caps: # largest effect per choice by severity [minor, major, critical]
     morale: [3, 8, 15] # morale points
@@ -799,6 +801,7 @@ events: # the event director, its caps and the text kinds (PL-M8; spec 16; TST f
     plaza_loyalty: [300, 600, 1200] # local loyalty bp
     confidence: [3, 6, 12] # council confidence points (0-100)
     relation: [5, 15, 30] # relation points (-100..100)
+    colleagues: [10, 20, 40] # PL-M10c: a working pair's relationship points (-100..100); a minor event moves it at most half a label band
     cash: [50, 150, 400] # bp of max(dirty cash, cash_revenue_months x monthly dirty income); gains up to cash_gain_share of it
   texts: # the read-only text kinds (spec 16; brief question 10)
     tips_per_month: 1 # informant tips at most this many a month
@@ -806,6 +809,14 @@ events: # the event director, its caps and the text kinds (PL-M8; spec 16; TST f
     minutes_month: 1 # council minutes after the December meeting land in January
     confidence_bands: [40, 65] # confidence points (0-100): below 40 the texts call the council's mood low, from 65 high
     war_loss_bands: [1000, 2500] # PL-M8b: the organisation's members lost in a war, bp of those it began with: none, under 10% light, under 25% heavy, else severe (field reports)
+  colleagues: # PL-M10c: relationships between members who work together (sim-core's colleagues; TST formulas.md 16.7; Partner Track's values); points on -100..100, never shown, only their label (A)
+    start_base: 15 # points: a pair starts at round(start_base - start_per_temperament x |temperament difference|)
+    start_per_temperament: 1.5 # points per temperament point of difference (1-20)
+    start_clamp: [-20, 15] # points: the start value is held in this band
+    drift: 0.10 # share of the way back to the start value each month
+    tag_push: {} # points a month by behaviour tag: Plaza has no tags, so pairs drift back to their start
+    label_bounds: [-50, -20, 20, 60] # hostile at or below the first; strained at or below the second; good from the third; close from the last
+    range: [-100, 100] # relationships stay in this range
 
 conflict: # wars, truces and alliances (PL-M7b; ADR PL-0010; brief questions 12-16); every number a balance-tuned fiction calibrated at PL-M10 (each key tuned there gives its value before PL-M10; the rest are unchanged at PL-M10: no v1 target reads them) (A)
   enabled: true # false: no war opens (equivalence checks, tests)

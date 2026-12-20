@@ -37,6 +37,7 @@ from simcore.state import CoreState
 from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.conflict_state import Conflict
 from plaza.sim.council import penalised_plazas
+from plaza.sim.custody import leader_share
 from plaza.sim.data_models import GameData
 from plaza.sim.members import Members
 from plaza.sim.state import PLAYER_ORG_ID, CellLevels
@@ -161,13 +162,15 @@ def weights_by_plaza(
     """(weighted presence, headcount) of the members working each plaza."""
     members = state.sub(Members)
     rw = data.balance.territory.role_weight
+    leader, share = leader_share(state, data)  # PL-M10c
     weight: dict[int, float] = {}
     count: dict[int, int] = {}
     for pid, plaza in plaza_of_members(state.sub(Territory), view).items():
         person = members.person(pid)
         if person is None:
             continue
-        weight[plaza] = weight.get(plaza, 0.0) + rw.of(person.role)
+        own = rw.of(person.role) * (share if pid == leader else 1.0)  # PL-M10c: custody
+        weight[plaza] = weight.get(plaza, 0.0) + own
         count[plaza] = count.get(plaza, 0) + 1
     return weight, count
 
@@ -435,8 +438,77 @@ def lapse_claims(state: CoreState, data: GameData) -> tuple[CoreState, tuple[Log
     return state.with_sub(terr), tuple(logs)
 
 
+def settle_waiting(state: CoreState, data: GameData) -> tuple[CoreState, tuple[LogItem, ...]]:
+    """PL-M10c (PL-M8b follow-up 4; ADR PL-0010 amended): a unit sent to a plaza a rival holds
+    or claims opens a war and lays no claim, so no two organisations ever claim one plaza
+    (PL-M7a's invariant). Once the plaza is in no active war and the player has no hold on it:
+    if no one holds or claims it and the player holds a plaza next to it, the player's claim
+    starts; otherwise the unit is withdrawn. A plaza the player took in the war is held, and
+    its units stay. No draw."""
+    from plaza.sim.holders import claimant_of, holder_of
+    from plaza.sim.territory_state import UNALIGNED
+
+    terr = state.sub(Territory)
+    at_war = state.sub(Conflict).contested_ids()
+    waiting = [(u, p) for u, p in terr.assignments if terr.hold(p) is None and p not in at_war]
+    if not waiting:
+        return state, ()
+    logs: list[LogItem] = []
+    units = {u.id: u for u in active_units(state)}
+    for unit_id, plaza_id in waiting:
+        if terr.hold(plaza_id) is not None:  # a second unit there: the claim has started
+            continue
+        plaza = _known(data, plaza_id)
+        held = set(terr.held_ids())
+        free = holder_of(state, plaza_id) == UNALIGNED and claimant_of(state, plaza_id) == UNALIGNED
+        unit = units.get(unit_id)
+        name = "" if unit is None else unit.name
+        if free and held.intersection(neighbour_ids(data, plaza_id)):
+            terr = terr.put(new_claim(data, plaza_id, state.turn))
+            logs.append(log_item(state.turn, "claim_started", plaza, unit=name))
+        else:
+            terr = terr.assign(unit_id, None)
+            logs.append(log_item(state.turn, "claim_blocked", plaza, unit=name))
+        state = state.with_sub(terr)
+    return state.with_sub(terr), tuple(logs)
+
+
+def gate_spending(
+    state: CoreState, cash: int | None
+) -> tuple[CoreState, dict[int, tuple[int, int]], tuple[LogItem, ...]]:
+    """PL-M10c (ADR PL-0003 amended): each held or claimed plaza's upkeep, then patronage, in
+    plaza id order, paid while dirty cash covers it; the rest is not spent and not owed. Returns
+    each plaza's (upkeep, patronage) paid; with no `cash`, everything as set."""
+    from plaza.sim.books_state import Unpaid
+    from plaza.sim.unpaid import record_unpaid
+
+    terr = state.sub(Territory)
+    paid: dict[int, tuple[int, int]] = {}
+    unpaid: list[Unpaid] = []
+    for hold in terr.holds:
+        up, pat = hold.upkeep_cents, hold.patronage_cents
+        if cash is not None:
+            up = min(up, max(0, cash))
+            cash -= up
+            pat = min(pat, max(0, cash))
+            cash -= pat
+            unpaid += [
+                Unpaid("upkeep", hold.plaza_id, state.turn, hold.upkeep_cents - up),
+                Unpaid("patronage", hold.plaza_id, state.turn, hold.patronage_cents - pat),
+            ]
+        paid[hold.plaza_id] = (up, pat)
+    if cash is None:
+        return state, paid, ()
+    state, line = record_unpaid(state, ("upkeep", "patronage"), tuple(unpaid))
+    return state, paid, line
+
+
 def territory_month(
-    state: CoreState, rng: RngFactory, data: GameData, view: OrgView
+    state: CoreState,
+    rng: RngFactory,
+    data: GameData,
+    view: OrgView,
+    dirty_cash: int | None = None,
 ) -> TerritoryMonth:
     """The territory phase's body: lapsed claims, then each held or claimed plaza's control
     and loyalty in id order (one generator per plaza from row 23 `plaza`, key (plaza_id,):
@@ -445,7 +517,9 @@ def territory_month(
     terms = data.balance.territory
     state, forgot = forget_units(state, data)
     state, lapse_log = lapse_claims(state, data)
-    logs: list[LogItem] = [*forgot, *lapse_log]
+    state, waited = settle_waiting(state, data)  # PL-M10c
+    state, paid, gated = gate_spending(state, dirty_cash)  # PL-M10c
+    logs: list[LogItem] = [*forgot, *lapse_log, *waited, *gated]
     terr = state.sub(Territory)
     weights, counts = weights_by_plaza(state, data, view)
     c, lt = terms.control, terms.loyalty
@@ -457,17 +531,19 @@ def territory_month(
     for hold in terr.holds:
         plaza = plaza_by_id(data, hold.plaza_id)
         assert plaza is not None
+        up, pat = paid[hold.plaza_id]
+        spent = replace(hold, upkeep_cents=up, patronage_cents=pat)  # PL-M10c: what was paid
         ct = control_target(
             data,
             plaza,
-            hold,
+            spent,
             weights.get(plaza.id, 0.0),
             counts.get(plaza.id, 0),
             penalty if plaza.id in penalised else 0,
             pressure.get(plaza.id, 0),
             rivals.get(plaza.id, 0),
         )
-        ly = loyalty_target(data, plaza, hold)
+        ly = loyalty_target(data, plaza, spent)
         gen = rng.stream(state.turn, "plaza", plaza.id)
         noise_c = round(float(gen.normal(0.0, c.noise_sd_bp)))
         noise_l = round(float(gen.normal(0.0, lt.noise_sd_bp)))
@@ -492,14 +568,15 @@ def territory_month(
             logs.append(log_item(state.turn, "plaza_secure", plaza))
         terr = terr.put(new)
     state = state.with_sub(terr)
-    entries, terr = _post(state, data, terr)
+    entries, terr = _post(state, data, terr, paid)
     return TerritoryMonth(state.with_sub(terr), entries, tuple(logs))
 
 
 def _post(
-    state: CoreState, data: GameData, terr: Territory
+    state: CoreState, data: GameData, terr: Territory, paid: Mapping[int, tuple[int, int]]
 ) -> tuple[tuple[LedgerEntry, ...], Territory]:
-    """Tax (through `PlazaTaxes` and `gather_work`), then upkeep and patronage, per plaza."""
+    """Tax (through `PlazaTaxes` and `gather_work`), then the upkeep and patronage paid
+    (PL-M10c: `gate_spending`), per plaza."""
     entries: list[LedgerEntry] = []
     taxed = {i.key: i.value_cents for i in gather_work(state, (PlazaTaxes(data),), PLAYER_ORG_ID)}
     for hold in terr.holds:
@@ -508,16 +585,11 @@ def _post(
         tax = taxed.get(hold.plaza_id, 0)
         if tax > 0:
             entries.append(_entry(state.turn, "Plaza tax", DIRTY_CASH, PLAZA_TAX, tax, plaza))
-        if hold.upkeep_cents > 0:
-            entries.append(
-                _entry(
-                    state.turn, "Plaza upkeep", PLAZA_UPKEEP, DIRTY_CASH, hold.upkeep_cents, plaza
-                )
-            )
-        if hold.patronage_cents > 0:
-            entries.append(
-                _entry(state.turn, "Patronage", PATRONAGE, DIRTY_CASH, hold.patronage_cents, plaza)
-            )
+        up, pat = paid.get(hold.plaza_id, (hold.upkeep_cents, hold.patronage_cents))
+        if up > 0:
+            entries.append(_entry(state.turn, "Plaza upkeep", PLAZA_UPKEEP, DIRTY_CASH, up, plaza))
+        if pat > 0:
+            entries.append(_entry(state.turn, "Patronage", PATRONAGE, DIRTY_CASH, pat, plaza))
         terr = terr.put(replace(hold, yield_cents=tax))
     return tuple(entries), terr
 

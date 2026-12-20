@@ -103,6 +103,28 @@ class PayOwed:
     months_owed: int
 
 
+type UnpaidKind = Literal["site_running", "site_supply", "cargo", "upkeep", "patronage"]
+UNPAID_KINDS: Final[tuple[UnpaidKind, ...]] = (
+    "site_running",
+    "site_supply",
+    "cargo",
+    "upkeep",
+    "patronage",
+)
+
+
+@dataclass(frozen=True, slots=True)
+class Unpaid:
+    """PL-M10c (PL-M4 follow-up a; ADR PL-0003 amended): a cost a phase did not pay this month
+    because dirty cash ran out. It is not owed: what it would have bought did not happen.
+    `target` is the site, route or plaza id; `cents` what went unpaid."""
+
+    kind: UnpaidKind
+    target: int
+    turn: int
+    cents: int
+
+
 @dataclass(frozen=True, slots=True)
 class CourtRecord:
     """A seizure with its court record (ADR PL-0003 section 4)."""
@@ -128,6 +150,7 @@ class Books:
     last_theft_cents: int = 0
     cost_mark_cents: int = 0  # dirty costs posted, all time, at the last books phase
     last_month_costs_cents: int = 0  # dirty costs posted between the last two books phases
+    unpaid: tuple[Unpaid, ...] = ()  # PL-M10c: the month's costs not paid, by (kind, target)
 
     def front(self, front_id: int) -> Front | None:
         return next((f for f in self.fronts if f.id == front_id), None)
@@ -161,6 +184,17 @@ class Books:
         rest = [ln for ln in self.loans if ln.id != loan.id]
         rest.append(loan)
         return replace(self, loans=tuple(sorted(rest, key=lambda ln: ln.id)))
+
+    def with_unpaid(self, kinds: tuple[UnpaidKind, ...], unpaid: tuple[Unpaid, ...]) -> Books:
+        """Replace the records of `kinds` with this month's (PL-M10c): each gate writes its own."""
+        kept = [u for u in self.unpaid if u.kind not in kinds]
+        kept += [u for u in unpaid if u.cents > 0]
+        return replace(self, unpaid=tuple(sorted(kept, key=lambda u: (u.kind, u.target))))
+
+    def unpaid_of(self, kind: UnpaidKind, target: int, turn: int) -> int:
+        return sum(
+            u.cents for u in self.unpaid if (u.kind, u.target, u.turn) == (kind, target, turn)
+        )
 
     def with_owed(self, owed: tuple[PayOwed, ...]) -> Books:
         kept = (o for o in owed if o.owed_cents > 0)

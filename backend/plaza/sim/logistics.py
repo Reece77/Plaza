@@ -51,8 +51,11 @@ from simcore.org.rules import OrgView
 from simcore.state import CoreState
 
 from plaza.sim.books import DIRTY, DIRTY_CASH
+from plaza.sim.books_state import Unpaid
+from plaza.sim.custody import leader_share
 from plaza.sim.data_models import GameData
 from plaza.sim.imports_state import Imports
+from plaza.sim.inventory import money_text
 from plaza.sim.logistics_data import BP, LogisticsBalance
 from plaza.sim.logistics_state import (
     NO_CREW,
@@ -73,6 +76,7 @@ from plaza.sim.structure import active_units
 from plaza.sim.supply import log_item, org_coordination_bp
 from plaza.sim.supply_state import ROOT_CREW, Supply
 from plaza.sim.territory_state import Territory
+from plaza.sim.unpaid import record_unpaid
 from plaza.sim.world_data import Product, RouteDef, RouteMethod
 
 CASH_AWAY: Final = "D1050_cash_away"
@@ -309,13 +313,15 @@ def crew_by_route(state: CoreState, data: GameData, view: OrgView) -> dict[int, 
     """(weighted crew, headcount) working each route."""
     members = state.sub(Members)
     rw = data.balance.logistics.role_weight
+    leader, share = leader_share(state, data)  # PL-M10c
     out: dict[int, tuple[float, int]] = {}
     for pid, route_id in route_of_members(state, view).items():
         person = members.person(pid)
         if person is None:
             continue
         weight, count = out.get(route_id, (0.0, 0))
-        out[route_id] = (weight + rw.of(person.role), count + 1)
+        own = rw.of(person.role) * (share if pid == leader else 1.0)  # PL-M10c: custody
+        out[route_id] = (weight + own, count + 1)
     return out
 
 
@@ -519,8 +525,12 @@ def logistics_month(
     data: GameData,
     view: OrgView,
     balances: LedgerBalances,
+    dirty_cash: int | None = None,
 ) -> LogisticsMonthOut:
-    """The logistics phase's body (module docstring)."""
+    """The logistics phase's body (module docstring). PL-M10c (ADR PL-0003 amended): with
+    `dirty_cash`, cargo leaves only as far as dirty cash pays its haul and tolls, route by
+    route in id order; cargo not paid for stays where it is. Cash runs are paid from the cash
+    they carry and are not gated (`plaza.sim.unpaid`)."""
     lb = data.balance.logistics
     state = tidy_routes(ensure_logistics(state, data))
     turn = state.turn
@@ -537,6 +547,30 @@ def logistics_month(
     imports = state.sub(Imports)  # PL-M7c: import stock waiting at crossings
     waiting = bool(imports.stock)
     plaza_ids = {p.key: p.id for p in data.plazas.plazas}
+    cash = dirty_cash
+    unpaid: dict[int, int] = {}  # route id -> cargo cost not paid
+
+    def afford(product: Product, lots: int, terms: RouteTerms, route_id: int) -> int:
+        """PL-M10c: the most of `lots` whose haul and toll dirty cash covers (all, ungated)."""
+        if cash is None or lots <= 0:
+            return lots
+
+        def cost(k: int) -> int:
+            per = haul_per_lot_cents(data, terms, product.bulk)
+            return k * per + toll_cents(data, terms, k * product.ref_price_cents)
+
+        if cost(lots) <= cash:
+            return lots
+        lo, hi = 0, lots
+        while lo < hi:
+            mid = (lo + hi + 1) // 2
+            if cost(mid) <= cash:
+                lo = mid
+            else:
+                hi = mid - 1
+        unpaid[route_id] = unpaid.get(route_id, 0) + cost(lots) - cost(lo)
+        return lo
+
     for route in logistics.routes:
         rdef = route_def(data, route.route_id)
         terms = route_terms(state, data, route.route_id)
@@ -569,10 +603,12 @@ def logistics_month(
         ) -> None:
             """One consignment of `lots` leaves on the route under `terms` (the loop's values
             bound as defaults)."""
-            nonlocal next_id, logistics, moved, lost_lots, haul_total, toll_total
+            nonlocal next_id, logistics, moved, lost_lots, haul_total, toll_total, cash
             value = lots * product.ref_price_cents
             haul = lots * haul_per_lot_cents(data, terms, product.bulk)
             toll = toll_cents(data, terms, value)
+            if cash is not None:
+                cash -= haul + toll
             for rid, cents in rival_toll_parts(data, terms, value):  # PL-M7a
                 tolls_to[rid] = tolls_to.get(rid, 0) + cents
             m.post(
@@ -656,20 +692,16 @@ def logistics_month(
             if waiting and not rdef.direct:
                 for idx, key in enumerate(rdef.path[1:], start=1):
                     held = imports.stock_at(plaza_ids[key], product.key)
-                    take = min(held.lots, budget)
+                    at = route_terms(state, data, route.route_id, idx)
+                    take = afford(product, min(held.lots, budget), at, route.route_id)
                     if take <= 0:
                         continue
                     imports = imports.put_stock(replace(held, lots=held.lots - take))
                     budget -= take
                     left -= take
-                    depart(
-                        product,
-                        take,
-                        held.quality_bp,
-                        route_terms(state, data, route.route_id, idx),
-                    )
+                    depart(product, take, held.quality_bp, at)
             home = supply.stock_of(product.key)
-            lots = min(home.lots, budget)
+            lots = afford(product, min(home.lots, budget), terms, route.route_id)
             if lots <= 0:
                 continue
             left -= lots
@@ -683,6 +715,8 @@ def logistics_month(
             away -= cents
             cash_moved = cents
             cash_cost = cash_cost_cents(data, cents) + toll_cents(data, terms, cents)
+            if cash is not None:  # not gated: paid from what it carries (plaza.sim.unpaid)
+                cash -= cash_cost
             for rid, part in rival_toll_parts(data, terms, cents):  # PL-M7a
                 tolls_to[rid] = tolls_to.get(rid, 0) + part
             m.post(
@@ -798,6 +832,7 @@ def logistics_month(
             )
             m.add(lots_lost=lost)
             lost_cents = 0
+            lost_cost = lost * supply.stock_of(c.product).cost_cents  # PL-M10c: at cost
         else:
             lost_cents = c.cents * share // BP
             landed = c.cents - lost_cents
@@ -809,7 +844,11 @@ def logistics_month(
                 first_cash = True
                 m.logs.append(log_item(turn, "first_cash_home", "route", c.route_id, cents=landed))
             lost = 0
+            lost_cost = 0
         if c.named:
+            loss: dict[str, int | str] = (
+                {"lost": lost, "value": money_text(lost_cost)} if lost_cost else {}
+            )
             results.append(
                 ShipmentResult(
                     id=c.id,
@@ -836,6 +875,7 @@ def logistics_month(
                     shipment=c.id,
                     route=rdef.name,
                     outcome=c.outcome,
+                    **loss,
                 )
             )
     logistics = replace(
@@ -854,7 +894,12 @@ def logistics_month(
     if waiting:
         state = state.with_sub(imports)  # PL-M7c
     state = credit_tolls(state, tolls_to)  # PL-M7a: into each rival's month
-    return LogisticsMonthOut(state, tuple(m.entries), tuple(m.logs))
+    logs = tuple(m.logs)
+    if dirty_cash is not None:  # PL-M10c
+        records = tuple(Unpaid("cargo", rid, turn, c) for rid, c in sorted(unpaid.items()))
+        state, line = record_unpaid(state, ("cargo",), records)
+        logs += line
+    return LogisticsMonthOut(state, tuple(m.entries), logs)
 
 
 # --- KPIs -----------------------------------------------------------------------------------

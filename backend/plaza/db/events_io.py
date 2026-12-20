@@ -14,12 +14,13 @@ import json
 from collections.abc import Iterable
 from typing import Any, Final
 
-from simcore.events.models import EventsState, GameEvent, QueuedEvent, Storyline
+from simcore.events.models import ColleaguePair, EventsState, GameEvent, QueuedEvent, Storyline
 from simcore.state.codec import decode, encode
 from sqlalchemy.orm import Session
 
 from plaza.db.models import (
     Base,
+    ColleaguePairRow,
     EventNotesRow,
     EventQueuedRow,
     EventRow,
@@ -71,13 +72,18 @@ def tables(es: EventsState, notes: EventNotes) -> tuple[tuple[type[Base], Iterab
         (EventStorylineRow, (storyline_row(s) for s in es.storylines)),
         (EventQueuedRow, (queued_row(q) for q in es.queued)),
         (EventNotesRow, (notes_row(notes),)),
+        (ColleaguePairRow, (pair_row(p) for p in es.colleagues)),  # PL-M10c
     )
+
+
+def pair_row(p: ColleaguePair) -> Row:
+    return {"a": p.a, "b": p.b, "value": p.value, "start": p.start, "since_turn": p.since_turn}
 
 
 def write_events(session: Session, es: EventsState, notes: EventNotes) -> int:
     """Write both events sub-states, changed rows only. Returns the rows written."""
-    if es.modifiers or es.colleagues:
-        raise ValueError("Plaza keeps no event modifiers or colleague pairs (PL-M8)")
+    if es.modifiers:
+        raise ValueError("Plaza keeps no event modifiers (PL-M8)")
     return sum(_sync(session, model, rows) for model, rows in tables(es, notes))
 
 
@@ -96,8 +102,10 @@ def load_events(session: Session) -> tuple[EventsState, EventNotes]:
     )
     found = session.get(EventNotesRow, EVENTS_META_ID)
     notes = EventNotes() if found is None else decode(EventNotes, json.loads(found.record_json))
+    pairs = _load(session, ColleaguePairRow, "a,b", lambda r: ColleaguePair(**r))  # PL-M10c
     es = EventsState(
         events=events,
+        colleagues=pairs,
         storylines=stories,
         queued=queued,
         next_event_id=meta.next_event_id,

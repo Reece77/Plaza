@@ -15,6 +15,8 @@ from typing import Literal
 from simcore.kernel.calendar import format_turn
 from simcore.state import CoreState
 
+from plaza.sim.books_state import Books
+from plaza.sim.custody import LEADER_IN_CUSTODY, custody_note_bp
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import RouteNotFoundError
 from plaza.sim.logistics import (
@@ -30,6 +32,7 @@ from plaza.sim.logistics import (
     hops,
     method_of,
     route_def,
+    route_of_members,
     route_terms,
     stage,
     threshold_cents,
@@ -486,12 +489,17 @@ def explain_capacity(state: CoreState, data: GameData, route_id: int) -> RouteEx
         RouteExplainLine("Coordination", coord, "bp"),
     )
     total = capacity_lots(data, rdef, crew_bp, coord) if is_cargo else 0
-    notes = (
+    notes: tuple[RouteExplainLine, ...] = (
         RouteExplainLine("Crew (weighted, hundredths)", round(weight * CREW_HUNDREDTHS), "count"),
         RouteExplainLine(
             "Crew needed (hundredths)",
             round(lb.crew_needed[rdef.method] * CREW_HUNDREDTHS),
             "count",
+        ),
+        *(  # PL-M10c
+            (RouteExplainLine(f"Crew includes {LEADER_IN_CUSTODY}, counted at", held, "bp"),)
+            if (held := custody_note_bp(state, data, route_of_members(state, view), route_id))
+            else ()
         ),
         RouteExplainLine("Kept with no crew", lb.uncrewed_bp, "bp"),
         RouteExplainLine(
@@ -500,6 +508,15 @@ def explain_capacity(state: CoreState, data: GameData, route_id: int) -> RouteEx
             "cents",
         ),
     )
+    short = state.sub(Books).unpaid_of("cargo", route_id, state.turn - 1)  # PL-M10c
+    if short:
+        notes += (
+            RouteExplainLine(
+                "Haul and tolls not paid last month: dirty cash ran out, cargo held back",
+                short,
+                "cents",
+            ),
+        )
     return RouteExplain(rdef.name, "capacity", total, "lots", "multiply", lines, notes)
 
 

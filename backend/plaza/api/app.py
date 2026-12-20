@@ -62,6 +62,7 @@ from plaza.sim.agency_views import cases_summary, suspicion_view
 from plaza.sim.books import CLEAN_CASH, DIRTY_CASH, cash
 from plaza.sim.books_state import Books
 from plaza.sim.books_views import books_view
+from plaza.sim.colleagues import relationships_of
 from plaza.sim.council import name_of, penalised_plazas
 from plaza.sim.council_state import Council
 from plaza.sim.council_views import council_view
@@ -305,6 +306,15 @@ class SuspicionOut(BaseModel):
     revealed: bool
 
 
+class RelationshipOut(BaseModel):
+    """PL-M10c: a member's relationship with someone they work with, as a label."""
+
+    role: Literal["unit leader", "the leader"]
+    person_id: int
+    name: str
+    label: Literal["hostile", "strained", "neutral", "good", "close"]
+
+
 class MemberDetailOut(BaseModel):
     summary: MemberSummaryOut
     skills: list[AttrRangeOut]
@@ -317,6 +327,7 @@ class MemberDetailOut(BaseModel):
     heat_band: str | None = None  # PL-M5a: the member's heat band, None for a non-member
     heat_trend: Literal["rising", "steady", "falling"] | None = None  # PL-M5a: over the month
     suspicion: SuspicionOut | None = None  # PL-M5b: the latest reading, None without one
+    relationships: list[RelationshipOut] = []  # PL-M10c: labels only, never a value
 
 
 class ExplainLineOut(BaseModel):
@@ -864,6 +875,15 @@ def create_app() -> FastAPI:
             heat_band=None if mine is None else mine.band,
             heat_trend=None if mine is None else mine.month,
             suspicion=_suspicion(state, person_id),  # PL-M5b
+            relationships=[  # PL-M10c
+                RelationshipOut(
+                    role=r.role,
+                    person_id=r.person_id,
+                    name=r.name,
+                    label=r.label,
+                )
+                for r in relationships_of(state, data, person_id)
+            ],
         )
 
     app.include_router(org_routes.register(errors))  # PL-M2: Organisation

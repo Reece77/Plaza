@@ -21,13 +21,16 @@ from dataclasses import dataclass, field, replace
 from typing import Final
 
 import numpy as np
+from simcore.events.colleagues import relationship_label
 from simcore.events.director import Subject, TriggerHit
+from simcore.events.models import EventsState
 from simcore.kernel.log import LogItem
 from simcore.state import CoreState
 
 from plaza.sim.agency import target_name
 from plaza.sim.agency_state import WATCHED, AgencyState, Enforcement
 from plaza.sim.cases import ACTION
+from plaza.sim.colleagues import label_of, working_pairs
 from plaza.sim.conflict_data import BP
 from plaza.sim.conflict_state import Conflict, War
 from plaza.sim.council import name_of, plaza_name
@@ -48,6 +51,13 @@ from plaza.sim.territory_state import Territory
 MORALE_BANDS: Final = ("very low", "low", "steady", "high")  # member_views.morale_band, in order
 SHIPMENT_LOST: Final = frozenset({"seized", "stolen", "partly_seized"})
 MONTHS_PER_YEAR: Final = 12  # tunable-exempt: calendar
+# PL-M10c: the label a working pair's event is drawn on
+CLASH_LABELS: Final = {
+    "hostile": "colleague_clash",
+    "strained": "colleague_clash",
+    "good": "colleague_bond",
+    "close": "colleague_bond",
+}
 
 
 def money_text(cents: int) -> str:
@@ -154,6 +164,7 @@ class PlazaWorld:
         hits: list[TriggerHit] = []
         hits += self._desertion()
         hits += self._rising_star()
+        hits += self._colleagues()  # PL-M10c
         hits += self._suspected()
         hits += [
             TriggerHit("plaza_contest", self._fixed("plaza_contest"), project_id=i.link_id)
@@ -288,6 +299,8 @@ class PlazaWorld:
             names["person"] = name_of(self.state, subject.person_ids[0])
         if len(subject.person_ids) > 1:
             names["other"] = name_of(self.state, subject.person_ids[1])
+            a, b = subject.person_ids[0], subject.person_ids[1]  # PL-M10c: the pair's label
+            names["relationship"] = label_of(self.state, self.data.balance.events.colleagues, a, b)
         if subject.unit_id is not None and subject.unit_id in self._view.units:
             names["unit"] = self._view.units[subject.unit_id].name
         if subject.project_id is not None:
@@ -344,6 +357,23 @@ class PlazaWorld:
             for pid, age, rating, _b, served in roster
             if rating >= line and age < (t.age or 0) and served >= (t.tenure_months or 0)
         ]
+
+    def _colleagues(self) -> list[TriggerHit]:
+        """PL-M10c: working pairs of members (the leader's pairs are left out) whose label is
+        strained or below (a clash) or good or above (a bond)."""
+        cfg = self.data.balance.events.colleagues
+        active = set(self.active_ids())
+        head = self.head_id
+        working = set(working_pairs(self.state))
+        hits = []
+        for pair in self.state.sub(EventsState).colleagues:
+            if pair.key not in working or head in pair.key or not set(pair.key) <= active:
+                continue
+            label = relationship_label(pair.value, cfg)
+            trigger = CLASH_LABELS.get(label)
+            if trigger is not None:
+                hits.append(TriggerHit(trigger, self._fixed(trigger), pair.key))
+        return hits
 
     def _suspected(self) -> list[TriggerHit]:
         t = self.data.balance.events.trigger["suspected_informant"]

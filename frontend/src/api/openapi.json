@@ -1650,6 +1650,76 @@
         }
       }
     },
+    "/api/saves/{slug}/books/inventory/explain": {
+      "get": {
+        "summary": "Explain Stock",
+        "description": "PL-M10c: product inventory at mean cost, by product.",
+        "operationId": "explainInventory",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BooksExplainOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/saves/{slug}/routes": {
       "get": {
         "summary": "Get Routes",
@@ -7293,7 +7363,8 @@
               "laundering",
               "exposure",
               "instalment",
-              "pay_owed"
+              "pay_owed",
+              "inventory"
             ],
             "title": "Kind"
           },
@@ -12519,6 +12590,14 @@
                 "type": "null"
               }
             ]
+          },
+          "relationships": {
+            "items": {
+              "$ref": "#/components/schemas/RelationshipOut"
+            },
+            "type": "array",
+            "title": "Relationships",
+            "default": []
           }
         },
         "type": "object",
@@ -14824,6 +14903,46 @@
           "is_home"
         ],
         "title": "RegionOut"
+      },
+      "RelationshipOut": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "unit leader",
+              "the leader"
+            ],
+            "title": "Role"
+          },
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "label": {
+            "type": "string",
+            "enum": [
+              "hostile",
+              "strained",
+              "neutral",
+              "good",
+              "close"
+            ],
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "person_id",
+          "name",
+          "label"
+        ],
+        "title": "RelationshipOut",
+        "description": "PL-M10c: a member's relationship with someone they work with, as a label."
       },
       "ReleasePlazaIn": {
         "properties": {

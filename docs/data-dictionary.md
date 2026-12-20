@@ -1,6 +1,6 @@
 # Data dictionary
 
-Every table and column in a Plaza save (`saves/<slug>.plaza.sqlite`), schema v1 (migration `0001_initial`, PL-M0), v2 (`0002_members`, PL-M1a), v3 (`0003_recruitment`, PL-M1b), v4 (`0004_structure`, PL-M2) and v5 (`0005_territory`, PL-M3a), and the later versions in their sections below (v18: `0018_automation`, PL-M17). Money is integer cents (US dollars); turn 0 is the save's `start_year`/`start_month` (January 2006 for the standard campaign). Kept current with every migration.
+Every table and column in a Plaza save (`saves/<slug>.plaza.sqlite`), schema v1 (migration `0001_initial`, PL-M0), v2 (`0002_members`, PL-M1a), v3 (`0003_recruitment`, PL-M1b), v4 (`0004_structure`, PL-M2) and v5 (`0005_territory`, PL-M3a), and the later versions in their sections below (v18: `0018_automation`, PL-M17; v19: `0019_rule_fixes`, PL-M10c). Money is integer cents (US dollars); turn 0 is the save's `start_year`/`start_month` (January 2006 for the standard campaign). Kept current with every migration.
 
 ## save_meta (one row, id 1; updated in place)
 
@@ -428,6 +428,7 @@ Current state. The mapper (`plaza.db.supply_io`) writes only rows that change: i
 | lots | bigint | Lots on hand in the producing region (from PL-M3c, the **home** stock; lots that have reached a market are in `market_stock`) |
 | quality_bp | integer | Their mean quality, weighted by lots |
 | ever_sold | boolean | Whether the product has sold (the first-sale inbox item) |
+| cost_cents | big integer | The mean cost a lot of every lot owned (PL-M10c, schema v19; see the v1 rule fixes section) |
 
 ### market_month
 
@@ -1219,3 +1220,42 @@ Not game state: the Holiday in progress ("Continue until a date or an interrupti
 | Column | Type | Meaning |
 | --- | --- | --- |
 | in_digest | boolean, default false | A line an area's owner caused (sim-core's `LogItem.in_digest`): the inbox shows it under the month's digest, not among the month's lines |
+
+## v1 rule fixes (schema v19, PL-M10c)
+
+`0019_rule_fixes` on `0018_automation`. A save made before v19 gains empty tables and a zero mean cost on each product.
+
+### unpaid_cost (PL-M10c)
+
+The month's costs a phase could not pay for want of dirty cash (`Books.unpaid`; ADR PL-0020 section 2). They are not owed: what they would have bought did not happen. Each gate replaces its own kinds' rows each month.
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| kind, target | string, integer; key | `site_running` or `site_supply` (a site id), `cargo` (a route id), `upkeep` or `patronage` (a plaza id) |
+| turn | integer | The month the cost went unpaid |
+| cents | big integer | What went unpaid |
+
+### stock.cost_cents (PL-M10c)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| cost_cents | big integer | The product's mean cost a lot over every lot owned (home stock, cargo in transit, market stock, imports at a crossing): a site's supply and running cost over the lots it made, an import's price and toll over the lots that arrived (ADR PL-0020 section 4). 0 in a save made before v19 |
+
+The month's end (phase `inventory`, after the events) sets `D1100_product_inventory` to the lots owned at their mean cost, against the dirty equity account `D3200_inventory_reserve`.
+
+### colleague_pair (PL-M10c)
+
+Two members who work together (sim-core's `ColleaguePair`; ADR PL-0020 section 6), written through the row sync. A save made before v19 has none; its pairs form in the next month played.
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| a, b | integer, integer; key | The two people, a < b |
+| value | float | The relationship (-100 to 100). A true value: only its label is shown |
+| start | float | The value the pair formed at, from the two temperaments; it drifts back toward it |
+| since_turn | integer | The month the pair formed |
+
+### plaza_holder.relationship_label (PL-M10c)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| relationship_label | string | The label of the holder's pair with the leader that the council's last step read (hostile, strained, neutral, good, close); "" before v18, when Explain names the loyalty as before |
