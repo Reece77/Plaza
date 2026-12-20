@@ -221,3 +221,13 @@ PL-M17 (brief `docs/tasks/PL-M17-delegation.md`, sub-task 13) adds the `delegate
 | T-M13-3 | not read | not read | not in this run (uv run python -m plaza.balance.calibrate --years 30) | identical | none |
 | T-M13-4 | not read | not read | not in this run (uv run python -m plaza.balance.calibrate --years 30) | identical | none |
 | T-M13-5 | not read | not read | not in this run (uv run python -m plaza.balance.calibrate --years 30) | identical | none |
+
+## Moved at PL-M10c: v1 rule fixes
+
+PL-M10c (brief `docs/tasks/PL-M10c-v1-rule-fixes.md`; ADR PL-0020) read every row on `main` (`323df40`, `docs/reports/PL-M10c-baseline.md`), after each of its five fixes and on its merge candidate (`15446c8`, `docs/reports/PL-M10c-calibration.md`, which lists each fix's moves), seeds 1-40, events off and on. Rows whose reading moved show the candidate's reading in the "Now" column, marked (PL-M10c).
+
+- **Out of band:** T-M3c-1 (1.28 to 0.29) and T-M3c-2 (3.96 to 2.42), both from fix 2a, gating dirty costs on cash. They are known misses owned by PL-M20 (Reece, 2026-12-19), bounded at 0.29 and 2.41 in `targets.py`; the nightly named-shipment test is a non-strict xfail.
+- **Within noise:** T-M9c-1, one seed over (3 seeds for aggressive and warlord; band at most 2), bounded at 3; PL-M20's.
+- **Moved inside their bands:** T-M5a-1, T-M5b-2, T-M7c-1, T-M7d-1, T-S18-2, T-M10-4, T-M10-7, T-M10-8 and T-M10-9; T-M7c-3 from a miss within noise to met. The readings T-M8-2 and T-M9c-2 moved a little.
+- **PL-M17's rows after the merge:** T-M17-1 1.49x (1.53x), T-M17-2 27% and 31 of 40 (29% and 28), T-M17-3 1% (3%); statuses unchanged.
+- **30 years (T-M13, readings):** survival at 2025 / 2035 cautious 34/34 (35/35), aggressive 8/3 (7/2), launderer 28/27 (unchanged), warlord 9/3 (10/2), importer 9/3 (10/3); the calendar unchanged (9.5 entries, 7-12); events a year within 0.5 of PL-M13's.
