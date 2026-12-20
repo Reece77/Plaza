@@ -2,6 +2,19 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
+## [Unreleased] — PL-M16, influence and corruption
+
+Brief `docs/tasks/PL-M16-influence.md` (approved by Reece with all twelve defaults, 2026-12-20); ADR PL-0016. Lane B, beside PL-M11.
+
+- **Reach:** an abstract level 0-5 the organisation buys monthly in each plaza where it is present, for four institution types (police, customs, courts, local politics; `plaza/data/influence.yaml`), costed from dirty cash to `D5300_protection` and gated on cash after plaza spending (unpaid kind `influence`); every number in `balance.yaml`'s new `influence` section.
+- **What it lowers, only through `INFLUENCE_EFFECTS`** (`reach_change`, `odds_relief`): discovery of hidden cases, a raid's equipment chance and arrests, case odds by stage (politics early, courts late, courts halved in the extradition eras), seizure odds on routes and import lanes, and the `corruption` heat relief PL-M5a kept at zero.
+- **Resets:** the agency's cycle turnover (politics, courts) and enforcement shocks of 1,500 bp or more, dated or generated (police, customs).
+- **Informant risk and exposure** on the new stream row 44 `influence` (43 is PL-M11's): a line can turn (hidden) and feed the agency intel; a flipped member who can name its plaza, or the turned line itself, can expose it; an exposed line is lost for 12 months, and the agency gains pressure, press and intel.
+- **Phases:** `decisions.influence` (after `harm_levels`) and `world.influence_costs` (after `territory`).
+- **Schema v20** (`0020_influence`): the `influence` table, one row.
+- **Golden snapshots** (`tests/golden/snapshots/seed_1-3.json`), **the state cache** (`tests/fixtures/state_cache.json`) and **the v1 window** (`tests/fixtures/v1_window.json`) are re-recorded once, for the new `influence` sub-state alone. It is empty when no reach is bought, so each record gains its constant digest and the total digest moves; every other line is unchanged (in the golden files and the v1 window every removed line is a total digest). Evidence (brief sub-task 2): the empty game and the five strategies, seeds 1-3, up to 360 months (5,142 months), on the branch with every integration edit and on `main` (`b501301`). Every other sub-state's digest, the ledger balances and every month's log lines are identical. The check is kept as `tests/unit/test_no_reach.py` against `tests/fixtures/no_reach.json` (re-record with `--update-no-reach`, with a line here).
+- **Tests:** `test_state.py` lists the new sub-state, `test_turn_order.py` the two phases, and `test_streams.py` row 44.
+
 ## [1.0.1] — PL-M10c, v1 rule fixes (2026-12-20)
 
 Plaza v1.0.1 on sim-core v1.0.0: the rule follow-ups PL-M10 handed on, each with a test (brief `docs/tasks/PL-M10c-v1-rule-fixes.md`, approved by Reece with every default; ADR PL-0020; reports `docs/reports/PL-M10c-baseline.md` and `PL-M10c-calibration.md`). No existing key changed and no stream row was added. The release also carries PL-M13 and PL-M17, merged since v1.0.0 (their sections below).

@@ -47,6 +47,7 @@ OWN_ROWS: Final[Mapping[str, int]] = MappingProxyType(
         "financier": 40,  # (financier_id,): generated financiers at New game (PL-M4; Reece)
         "producer": 41,  # (producer_id,): a producer at New game, then its monthly offer (PL-M7c)
         "automation": 42,  # (area_index, entity_id): an area owner's month (PL-M17; run_areas)
+        "influence": 44,  # (plaza_id, institution_index): a line's turn and expose (PL-M16)
     }
 )
 

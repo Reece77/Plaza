@@ -192,3 +192,10 @@ class AutomationRuleError(SimError):  # PL-M17
     seat holder, the second-in-command or an area lead may)."""
 
     code = "automation_rule"
+
+
+class InfluenceRuleError(SimError):  # PL-M16
+    """A reach target breaks a rule: the plaza does not qualify, it has no such institution
+    type, the level is outside 0-5, or the line is cooling down after an exposure."""
+
+    code = "influence_rule"

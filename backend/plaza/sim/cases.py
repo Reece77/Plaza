@@ -54,6 +54,7 @@ from plaza.sim.enforcement_effects import (
     enforcement_effects,
 )
 from plaza.sim.heat_state import ENFORCEMENT_SOURCE, PRESS_ID, Heat
+from plaza.sim.influence_relief import case_reach_bp, discovery_bp, raid_cuts  # PL-M16
 from plaza.sim.inventory import money_text
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
@@ -159,12 +160,14 @@ class OddsTerms:
     counter: int
     gone: int
     responses: int
+    reach: int = 0  # PL-M16: politics or courts reach at the venue, by stage (against)
 
     @property
     def raw(self) -> int:
         return (
             self.base + self.heat + self.capability + self.intel - self.counter - self.gone
             + self.responses
+            - self.reach
         )  # fmt: skip
 
 
@@ -192,6 +195,7 @@ def odds_terms(
         counter=0 if kind == "rival" else round(terms.counter_max_bp * counter_effect(state, data)),
         gone=0 if exists else terms.gone_shift_bp,
         responses=0 if case is None else response_shift_bp(kind_of(state, data, kind), case),
+        reach=case_reach_bp(state, data, kind, target_id, 0 if case is None else case.stage_index),
     )
 
 
@@ -367,9 +371,19 @@ def _raid(
             product_share_bp=o.product_share_bp,
         ),
     ]
-    crew = _hottest(m, _site_crew(m, site_id), o.crew_arrests)
+    spared = raid_cuts(m.state, site.plaza_id)[1]  # PL-M16: police reach
+    crew = _hottest(m, _site_crew(m, site_id), o.crew_arrests - spared)
     arrests = [e for p in crew for e in (*_heat(m, "person", p), Effect.of(ARREST, p))]
     return fx, arrests, site.plaza_id
+
+
+def _equipment(m: _Month, site_id: int, u_equipment: float, equipment: bool) -> bool:
+    """PL-M16: police reach in the site's plaza lowers the equipment chance (the same draw)."""
+    site = m.state.sub(Supply).site(site_id)
+    cut = raid_cuts(m.state, None if site is None else site.plaza_id)[0]
+    if cut <= 0:
+        return equipment
+    return u_equipment * BP < max(0, m.data.balance.agency.outcomes.equipment_bp - cut)
 
 
 def _leader_check(m: _Month, pc: PlazaCase, u_leader: float) -> PlazaCase:
@@ -401,6 +415,7 @@ def run_action(m: _Month, pc: PlazaCase, u_equipment: float, u_leader: float) ->
     equipment = u_equipment * BP < o.equipment_bp
     arrested: tuple[int, ...] = ()
     if pc.kind == "site":
+        equipment = _equipment(m, pc.target_id, u_equipment, equipment)  # PL-M16
         fx, arrests, plaza_id = _raid(m, pc.target_id, equipment)
         if fx:
             name = _subject(m, pc)
@@ -463,6 +478,7 @@ def run_action(m: _Month, pc: PlazaCase, u_equipment: float, u_leader: float) ->
         heat = m.state.sub(Heat)
         hottest = sorted(sites, key=lambda s: (-heat.value("site", s.id), s.id))
         if hottest:
+            equipment = _equipment(m, hottest[0].id, u_equipment, equipment)  # PL-M16
             fx, _crew, plaza_id = _raid(m, hottest[0].id, equipment)
             name = target_name(m.state, m.data, "site", hottest[0].id)
             m.apply([*fx, *_press(m, o.press_raid_bp), *_plaza_hit(m, plaza_id)])
@@ -620,6 +636,7 @@ def process_case(m: _Month, rng: RngFactory, pc: PlazaCase) -> PlazaCase:
         chance = st.discovery_bp + round(
             data.balance.agency.cases.discovery_security_bp * counter_effect(m.state, data)
         )
+        chance += discovery_bp(m.state, data, pc.kind, pc.target_id)  # PL-M16: police reach
         if case.stage_index >= ACTION or u_discovery * BP < chance:
             pc = replace(pc, discovered_turn=turn)
             m.log("case_discovered", "case", pc.id, subject=_subject(m, pc), stage=stage)

@@ -325,6 +325,18 @@ All twelve defaults accepted as written ("Yes").
 
    What is paid this month therefore takes effect from next month.
 
+3. **No reach, no change: the evidence** (sub-task 2). The empty game and the five strategies, seeds 1-3, up to 360 months (5,142 months in all), were played on `main` (`b501301`) and on the branch twice: once with the empty sub-state and no-op phases, once with every rule and integration edit of sub-tasks 3-6. Each month's sub-digests (all but `influence`), ledger balances and log lines are identical in both runs. The check is kept as `tests/unit/test_no_reach.py` against `tests/fixtures/no_reach.json` (each game's row hashed at each year's end): the empty game on seeds 1-3 and the cautious strategy on seed 1 in the default suite, the other 14 games nightly. The golden snapshots, the state cache and the v1 window were re-recorded once; every removed line is a total digest, and every added line is a total or an `influence` digest.
+4. **Sub-tasks 2-6 are one commit.** The equivalence run took long enough that the rules were written while it ran. The second run, on the finished rules, is the one that counts.
+5. **Persistence is one JSON row** (sub-task 7 listed tables). The sub-state is written as one canonical record, as PL-M17's `automation` is: `lines` (with `turned`), `relief` and `exposures`. The year's lost-line count is derived from `exposures`. The round-trip test is sub-task 7's.
+6. **Payment is all or nothing for building.** A line builds only when its whole cost is paid. A part-paid line counts as unpaid: what was paid is spent, the rest goes on `Books.unpaid`, and the line decays toward 0. A line whose plaza no longer qualifies costs nothing and decays.
+7. **A turned line that lapses** to 0 points with target 0 is dropped without a reveal. Only exposure reveals a turn.
+8. **Exposure counts this month's turn.** The expose draw's namers include the line itself when it turned this month. Lines draw in (plaza id, institution data order). The key is `(plaza_id, institution_index)`, so the order changes no value.
+9. **A shock resets only in its own month.** A dated shock resets reach when its month is this month, and a generated entry likewise. A scenario starting after a shock's date gets no reset from it.
+10. **Raid relief.** Equipment relief applies to a site case's raid and to the organisation case's raid on its hottest site, both read at the site's plaza, on the same uniform. Arrest relief spares crew arrests in a site raid. The organisation case's member arrests are not a raid on a plaza and are unchanged.
+11. **Customs on a route** reads the most customs relief on the path. An import lane reads only its arrival plaza, through `seizure_rates`' new `plaza_ids` argument.
+12. **Turned intel** goes to the organisation (target id 1, as the cases read it) and to each wanted target venued in the line's plaza. A route counts when its path crosses the plaza.
+13. **The heat provider memoises** each member's plaza against the structure and territory sub-states it was read from. The heat phase asks once per record and changes neither, so the answer is the same and the phase stays proportional.
+
 ## Follow-ups
 
 *(Filled in at the close.)*
