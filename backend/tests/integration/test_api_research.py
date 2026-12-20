@@ -44,9 +44,10 @@ def test_research_through_the_api(save_dir: Path, data: GameData) -> None:
     assert project["node"] == "routing_1" and project["researcher_id"] == member
     assert 0 <= project["progress_tenths"] <= 9
     assert project["months_left_lo"] <= project["months_left_hi"]
-    assert project["paid_cents"] + project["to_pay_cents"] == data.research.by_key(
-        "routing_1"
-    ).project_cost()[0]  # type: ignore[union-attr]
+    assert (
+        project["paid_cents"] + project["to_pay_cents"]
+        == data.research.by_key("routing_1").project_cost()[0]
+    )  # type: ignore[union-attr]
     assert screen["spent_cents"] == project["paid_cents"]
     assert "progress_bp" not in json.dumps(screen)
     assert _act(client, {"kind": "stop_research", "branch": "logistics"}) == 200

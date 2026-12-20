@@ -433,6 +433,63 @@ def _auto_before(game: PureGame) -> None:
         fill_seats(game)
 
 
+RESEARCH_TURN: Final = 33  # tunable-exempt: October 2008, so projects run by January 2009
+RESEARCH_READY: Final = 36  # tunable-exempt: January 2009 (PL-M11 brief sub-task 10)
+
+
+def start_research(game: PureGame) -> None:
+    """PL-M11: a project in each branch with none, at most two in all: the cheapest node the
+    game lets it start, the idle member of best shown skill in the branch researching."""
+    from plaza.sim.research.actions import StartResearch
+    from plaza.sim.research.projects import can_start
+    from plaza.sim.research.state import Research
+    from plaza.sim.research.views import research_view
+
+    tree = game.data.research
+    for branch in tree.branches:
+        research = game.state.sub(Research)
+        if len([p for p in research.projects_of(PLAYER_ORG_ID) if p.active]) >= 2:
+            return
+        if research.active_in(PLAYER_ORG_ID, branch.key) is not None:
+            continue
+        nodes = [
+            n
+            for n in tree.of_branch(branch.key)
+            if n.researchable and can_start(game.state, game.data, PLAYER_ORG_ID, n).ok
+        ]
+        if not nodes:
+            continue
+        node = min(nodes, key=lambda n: (n.project_cost()[0], n.id))
+        idle = [
+            (max((s.lo + s.hi) / 2 for s in m.skills if s.branch == branch.key), -m.id, m.id)
+            for m in research_view(game.state, game.data).members
+            if m.researching is None
+        ]
+        pick = max(idle, default=None)
+        if not _try(game, StartResearch(node.key, None if pick is None else pick[2])):
+            _try(game, StartResearch(node.key, None))
+
+
+def research_ready(state: CoreState, data: GameData) -> bool:
+    """Stage 2 in January 2009 or later, two projects running, and no war (so the screen is
+    the exercise)."""
+    from plaza.sim.research.state import Research
+
+    running = [p for p in state.sub(Research).projects_of(PLAYER_ORG_ID) if p.active]
+    return (
+        state.turn >= RESEARCH_READY
+        and stage(state, data) == 2
+        and len(running) >= 2
+        and not player_wars(state)
+    )
+
+
+def _research_before(game: PureGame) -> None:
+    open_cell(game)
+    if game.state.turn >= RESEARCH_TURN:
+        start_research(game)
+
+
 # --- the scenarios -------------------------------------------------------------------------------
 
 
@@ -561,6 +618,16 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             _auto_before,
             lambda state, data, _balances: auto_ready(state, data),
         ),
+        Scenario(
+            "pt-research",
+            "stage 2 in 2009 with two research projects running and no war",
+            "accountant",
+            ReferenceGame,
+            (1, 2, 3, 4),  # PL-M11: the first seed that reaches it is pinned (docs/playtest.md)
+            47,  # December 2009
+            _research_before,
+            lambda state, data, _balances: research_ready(state, data),
+        ),
     )
 }
 
@@ -642,8 +709,20 @@ def describe(state: CoreState, data: GameData, balances: LedgerBalances) -> list
         )
     if state.sub(Enforcement).custody_case is not None:
         lines.append("the leader is in custody, not yet convicted")
-    lines += _war_lines(state, data) + _import_lines(state, data)
+    lines += _war_lines(state, data) + _import_lines(state, data) + _research_lines(state, data)
     return lines
+
+
+def _research_lines(state: CoreState, data: GameData) -> list[str]:
+    """PL-M11: the player's projects as the Research screen shows them (nothing while none)."""
+    from plaza.sim.research.views import research_view
+
+    view = research_view(state, data)
+    return [
+        f"research: {p.name} ({p.branch}), {p.progress_tenths}/10 done"
+        + ("" if p.active else ", stopped")
+        for p in view.projects
+    ]
 
 
 def _war_lines(state: CoreState, data: GameData) -> list[str]:

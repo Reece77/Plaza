@@ -26,6 +26,7 @@ from plaza.sim.conflict_state import Conflict
 from plaza.sim.data_models import GameData
 from plaza.sim.imports_state import Imports
 from plaza.sim.members import Members
+from plaza.sim.research.state import Research
 from plaza.sim.rivals_state import Rivals
 from tests.integration.test_api_people import HIDDEN_WORDS
 from tests.practice import SCENARIOS, build, describe, play, player_wars, turned
@@ -141,7 +142,11 @@ def _scrambled(obj: object) -> object:
 
 @pytest.mark.parametrize(
     ("key", "subs"),
-    [("pt-war", (Conflict, Rivals)), ("pt-import", (Imports, Rivals))],
+    [
+        ("pt-war", (Conflict, Rivals)),
+        ("pt-import", (Imports, Rivals)),
+        ("pt-research", (Research, Members, Rivals)),  # PL-M11
+    ],
 )
 def test_the_new_printouts_read_no_hidden_value(
     key: str,
@@ -151,8 +156,9 @@ def test_the_new_printouts_read_no_hidden_value(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """PL-M9a: `pt-war`'s printout carries no rival strength, noise or control, and
-    `pt-import`'s no producer reliability, price factor or drawn outcome: each is the same with
-    every hidden value of those sub-states changed."""
+    `pt-import`'s no producer reliability, price factor or drawn outcome, and (PL-M11)
+    `pt-research`'s no member's skill or rival's research: each is the same with every hidden
+    value of those sub-states changed."""
     monkeypatch.setenv("PLAZA_STATE_CACHE_CHECK", "0")
     path, _seed = build(key, data, save_dir, key)
     state, balances = saves.read_state(path)
@@ -160,7 +166,8 @@ def test_the_new_printouts_read_no_hidden_value(
     other = state
     for sub in subs:
         changed = _scrambled(state.sub(sub))
-        assert changed != state.sub(sub) or sub is Rivals  # the position has hidden values
+        # the position has hidden values (a rival's or a project's may all be tuples)
+        assert changed != state.sub(sub) or sub in (Rivals, Research)
         other = other.with_sub(changed)
     assert describe(other, data, balances) == lines
     text = "\n".join(lines).lower()
@@ -168,12 +175,14 @@ def test_the_new_printouts_read_no_hidden_value(
         assert word not in text, word
     assert ("war with" in text) == (key == "pt-war")
     assert ("in transit:" in text) == (key == "pt-import")
+    assert ("research:" in text) == (key == "pt-research")
 
 
-def test_eight_scenarios_each_with_a_pin_and_three_fallbacks() -> None:
+def test_nine_scenarios_each_with_a_pin_and_three_fallbacks() -> None:
     assert list(SCENARIOS) == [
         "pt-start", "pt-growth", "pt-heat", "pt-council", "pt-captured", "pt-war", "pt-import",
         "pt-auto",  # PL-M17
+        "pt-research",  # PL-M11
     ]  # fmt: skip
     assert all(len(s.seeds) == 4 for s in SCENARIOS.values() if s.key != "pt-start")
 
