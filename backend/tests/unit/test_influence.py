@@ -630,3 +630,20 @@ def test_cooldown_ends(data: GameData) -> None:
 
 def test_a_fresh_line_has_no_cooldown() -> None:
     assert ReachLine(HOME, "police").cooldown_until == NEVER
+
+
+def test_the_case_explain_shows_reach_by_band(data: GameData) -> None:
+    from plaza.sim.agency_views import discovered_cases, explain_case
+    from tests.e2e_fixture import _cases
+
+    state = _cases(data).state
+    case = next(c for c in discovered_cases(state, data) if c.outcome is None)
+    plain = explain_case(state, data, case.id)
+    assert "reach" not in [t.key for t in plain.terms]  # none held: no line
+    rows = tuple(
+        Relief(p.id, key, 900) for p in data.plazas.plazas for key in ("case_late", "case_early")
+    )
+    shown = explain_case(_relieved(state, *rows), data, case.id)
+    reach = next(t for t in shown.terms if t.key == "reach")
+    assert reach.band in ("low", "moderate", "high")
+    assert case.stage != "action"  # action takes no reach

@@ -296,6 +296,7 @@ ODDS_LABELS: Final[dict[str, str]] = {
     "counter": "Your head of security (against)",
     "gone": "The target is gone (against)",
     "responses": "Your responses",
+    "reach": "Your reach at the venue (against)",  # PL-M16
 }
 ODDS_BANDS: Final = ((2500, "high"), (1000, "moderate"), (1, "low"), (0, "none"))
 
@@ -315,6 +316,8 @@ def explain_case(state: CoreState, data: GameData, case_id: int) -> CaseExplain:
         "gone": t.gone,
         "responses": abs(t.responses),
     }
+    if t.reach:  # PL-M16: shown only when reach is held there
+        values["reach"] = t.reach
     terms = tuple(TermBand(k, ODDS_LABELS[k], _band(v, ODDS_BANDS)) for k, v in values.items())
     return CaseExplain(detail, terms)
 
