@@ -260,8 +260,8 @@ def explain_line(
         ExplainLine("Unpaid last month", line.unpaid_cents, "cents"),
     )
     build = (
-        ExplainLine("Points held (of 10,000)", line.points, "bp"),
-        ExplainLine("Points a level", terms.points_per_level, "bp"),
+        ExplainLine("Reach held, of a full line", line.points, "bp"),
+        ExplainLine("Reach a level, of a full line", terms.points_per_level, "bp"),
         ExplainLine("Built a month, paid in full, below the target", terms.build_bp, "bp"),
         ExplainLine("Lost a month, above the target or unpaid", terms.decay_bp, "bp"),
         ExplainLine("Months to the target", months_to_target(data, line), "months"),
