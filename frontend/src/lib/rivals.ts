@@ -34,6 +34,7 @@ const ACTION_LABEL: Readonly<Record<string, string>> = {
   war: 'War', // PL-M7b
   contest: 'Contest',
   ally: 'Alliance',
+  research: 'Research', // PL-M11
 };
 
 export const actionLabel = (a: string) => ACTION_LABEL[a] ?? cap(a.replace(/_/g, ' '));

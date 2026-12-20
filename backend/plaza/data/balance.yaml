@@ -997,3 +997,4 @@ research: # PL-M11 the research tree (ADR PL-0014; spec 15.1; nodes in research.
   rival_speed_bp: 8000 # a rival's project speed (it has no researcher): a 12-month node takes 15
   rival_need_heat_bp: 10000 # concealment's weight x (1 + heat x this / 10,000^2): a hot rival hides
   rival_cash_months: 6 # a rival starts a project only with this many months of its costs in cash
+  rival_band_lines: [1, 3] # nodes a rival knows in a branch at which the Rival screen reads "some", then "much" (below the first: "none")

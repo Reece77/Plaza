@@ -2,7 +2,8 @@
 before `production`. Researchers who left leave their projects; the player's projects pay and
 progress, gated on dirty cash at home (unpaid months recorded as PL-0020 records them); then,
 with `research.rivals_enabled`, each active rival's projects do the same from its own dirty
-cash, and in December a rival with nothing running picks a project (stream `rival_research`).
+cash (a tier III completed is a World news line naming the branch only), and in December
+a rival with nothing running picks a project (stream `rival_research`).
 With `research.enabled` off, or nothing running and nothing to choose, nothing happens.
 """
 
@@ -18,11 +19,13 @@ from plaza.sim.research.projects import tidy_researchers, work_month
 from plaza.sim.research.rivals import choose, start
 from plaza.sim.research.state import Research
 from plaza.sim.rivals import dirty_cash, monthly_costs
+from plaza.sim.rivals_ai import _news
 from plaza.sim.rivals_state import Rivals
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.unpaid import record_unpaid
 
 DECEMBER = 12  # tunable-exempt: the month rivals choose
+MAJOR_TIER = 3  # tunable-exempt: a rival's completed tier III node is World news
 
 
 def research_phase(ctx: TurnContext) -> TurnContext:
@@ -51,19 +54,33 @@ def research_phase(ctx: TurnContext) -> TurnContext:
             if gone not in live:
                 research = research.without_org(gone)
         december = turn_to_ym(state.turn, state.meta.start_ym)[1] == DECEMBER
+        news: list[tuple[int, str]] = []  # (rival id, branch) of a tier III completed
         for rival in rivals.active():
             cash = dirty_cash(ctx.balances, rival.id)
             if research.projects_of(rival.id, rival=True):
+                before = research.known_of(rival.id, rival=True)
                 worked = work_month(state, data, research, rival.id, cash, rival=True)
                 research = worked.research
                 entries += worked.entries
                 cash = worked.cash_left
+                news += [
+                    (rival.id, n.branch)
+                    for k in research.known_of(rival.id, rival=True)
+                    if k not in before
+                    and (n := data.research.by_key(k.node)) is not None
+                    and n.tier == MAJOR_TIER
+                ]
             if december:
                 node = choose(
                     state.with_sub(research), ctx.rng, data, rival, cash, monthly_costs(data, rival)
                 )
                 if node is not None:
                     research = start(research, rival.id, node, state.turn)
+        for rid, branch in news:  # World news: the branch, never the node (SC-0008)
+            label = data.research.branch(branch).label.lower()
+            state = _news(
+                state, rid, "research", "", 0, f"{{name}} made a major advance in {label}."
+            )
     if research != state.sub(Research):
         state = state.with_sub(research)
     return ctx.with_state(state).post(*entries).log(*logs)

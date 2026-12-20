@@ -8,7 +8,7 @@ weights or a figure's leadership or confidence.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter
 from pydantic import BaseModel
@@ -93,6 +93,11 @@ class HistoryOut(BaseModel):
     alliances: int
 
 
+class ResearchBandOut(BaseModel):
+    branch: str
+    band: Literal["none", "some", "much"]
+
+
 class RivalPageOut(BaseModel):
     rival: RivalOut
     summary: str
@@ -102,6 +107,7 @@ class RivalPageOut(BaseModel):
     routes_through_player: list[RouteRefOut]
     relation: str
     history: list[HistoryOut]
+    research: list[ResearchBandOut]  # PL-M11: a band per branch, never a node or progress
 
 
 class NewsOut(BaseModel):
@@ -204,6 +210,7 @@ def register(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
             ],
             relation=v.relation,
             history=[_history(h) for h in v.history],
+            research=[ResearchBandOut(branch=b.branch, band=b.band) for b in v.research],
         )
 
     @router.get(

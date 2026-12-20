@@ -1514,6 +1514,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{slug}/research": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Research
+         * @description The Research screen: six branches of nodes, running projects and researchers.
+         */
+        get: operations["getResearch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/research/{node}/explain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Explain Research
+         * @description Explain a node: its effect as researched and now, decay, caps and cost.
+         */
+        get: operations["explainResearchNode"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/settings/llm": {
         parameters: {
             query?: never;
@@ -1848,6 +1888,18 @@ export interface components {
             /** Record */
             record: components["schemas"]["RecordOut"][];
         };
+        /** AssignResearcherIn */
+        AssignResearcherIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "assign_researcher";
+            /** Branch */
+            branch: string;
+            /** Person Id */
+            person_id?: number | null;
+        };
         /** AssignRouteCrewIn */
         AssignRouteCrewIn: {
             /**
@@ -2013,6 +2065,19 @@ export interface components {
             financier_id: number;
             /** Amount Cents */
             amount_cents: number;
+        };
+        /** BranchOut */
+        BranchOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Skill */
+            skill: string;
+            /** Running */
+            running: string | null;
+            /** Nodes */
+            nodes: components["schemas"]["NodeOut"][];
         };
         /** BreakAllianceIn */
         BreakAllianceIn: {
@@ -2629,6 +2694,17 @@ export interface components {
             key: string;
             /** Title */
             title: string;
+        };
+        /** EffectOut */
+        EffectOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Base Bp */
+            base_bp: number;
+            /** Now Bp */
+            now_bp: number;
         };
         /** ErrorBody */
         ErrorBody: {
@@ -4040,6 +4116,45 @@ export interface components {
             /** News */
             news: components["schemas"]["MoveOut"][];
         };
+        /** NodeOut */
+        NodeOut: {
+            /** Id */
+            id: number;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Branch */
+            branch: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "founding" | "research";
+            /** Tier */
+            tier: number;
+            /** Summary */
+            summary: string;
+            /** Cost Cents */
+            cost_cents: number;
+            /** Months */
+            months: number;
+            /** Requires */
+            requires: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "known" | "running" | "stopped" | "available" | "locked";
+            /** Reason */
+            reason: string;
+            /** Decays Against */
+            decays_against: string | null;
+            /** Rated Level */
+            rated_level: number | null;
+            /** Effects */
+            effects: components["schemas"]["EffectOut"][];
+        };
         /** OfferHintOut */
         OfferHintOut: {
             /**
@@ -4464,6 +4579,31 @@ export interface components {
             /** Games Started */
             games_started: number;
         };
+        /** ProjectOut */
+        ProjectOut: {
+            /** Node */
+            node: string;
+            /** Name */
+            name: string;
+            /** Branch */
+            branch: string;
+            /** Active */
+            active: boolean;
+            /** Progress Tenths */
+            progress_tenths: number;
+            /** Months Left Lo */
+            months_left_lo: number;
+            /** Months Left Hi */
+            months_left_hi: number;
+            /** Paid Cents */
+            paid_cents: number;
+            /** To Pay Cents */
+            to_pay_cents: number;
+            /** Researcher Id */
+            researcher_id: number | null;
+            /** Researcher Name */
+            researcher_name: string | null;
+        };
         /** PromoteIn */
         PromoteIn: {
             /**
@@ -4768,6 +4908,59 @@ export interface components {
             month: components["schemas"]["Trend"];
             year: components["schemas"]["Trend"];
         };
+        /** ResearchBandOut */
+        ResearchBandOut: {
+            /** Branch */
+            branch: string;
+            /**
+             * Band
+             * @enum {string}
+             */
+            band: "none" | "some" | "much";
+        };
+        /** ResearchExplainLineOut */
+        ResearchExplainLineOut: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: number;
+            unit: components["schemas"]["plaza__api__research_routes__Unit"];
+        };
+        /** ResearchExplainOut */
+        ResearchExplainOut: {
+            /** Node */
+            node: string;
+            /** Title */
+            title: string;
+            /** Lines */
+            lines: components["schemas"]["ResearchExplainLineOut"][];
+            /** Notes */
+            notes: components["schemas"]["ResearchExplainLineOut"][];
+        };
+        /** ResearchOut */
+        ResearchOut: {
+            /** Enabled */
+            enabled: boolean;
+            /** Branches */
+            branches: components["schemas"]["BranchOut"][];
+            /** Projects */
+            projects: components["schemas"]["ProjectOut"][];
+            /** Members */
+            members: components["schemas"]["ResearcherOptionOut"][];
+            /** Spent Cents */
+            spent_cents: number;
+        };
+        /** ResearcherOptionOut */
+        ResearcherOptionOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Researching */
+            researching: string | null;
+            /** Skills */
+            skills: components["schemas"]["SkillRangeOut"][];
+        };
         /** RespondCaseIn */
         RespondCaseIn: {
             /**
@@ -4866,6 +5059,8 @@ export interface components {
             relation: string;
             /** History */
             history: components["schemas"]["HistoryOut"][];
+            /** Research */
+            research: components["schemas"]["ResearchBandOut"][];
         };
         /** RivalPointOut */
         RivalPointOut: {
@@ -5535,6 +5730,15 @@ export interface components {
             /** Home Plaza Id */
             home_plaza_id: number;
         };
+        /** SkillRangeOut */
+        SkillRangeOut: {
+            /** Branch */
+            branch: string;
+            /** Lo */
+            lo: number;
+            /** Hi */
+            hi: number;
+        };
         /** SplinterOut */
         SplinterOut: {
             /** Id */
@@ -5588,6 +5792,18 @@ export interface components {
             date_label: string;
             /** Stage */
             stage: number;
+        };
+        /** StartResearchIn */
+        StartResearchIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "start_research";
+            /** Node */
+            node: string;
+            /** Researcher Id */
+            researcher_id?: number | null;
         };
         /** StartsOut */
         StartsOut: {
@@ -5727,6 +5943,16 @@ export interface components {
             rivals: components["schemas"]["RivalSeriesOut"][];
             /** Comparison */
             comparison: components["schemas"]["CompareYearOut"][];
+        };
+        /** StopResearchIn */
+        StopResearchIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "stop_research";
+            /** Branch */
+            branch: string;
         };
         /** StorylineOut */
         StorylineOut: {
@@ -6224,6 +6450,8 @@ export interface components {
              */
             summary?: string;
         };
+        /** @enum {string} */
+        plaza__api__research_routes__Unit: "bp" | "cents" | "months" | "level" | "count";
         /** @enum {string} */
         plaza__api__supply_routes__Unit: "bp" | "cents" | "lots" | "count";
         /** ExplainLineOut */
@@ -10670,6 +10898,123 @@ export interface operations {
             };
         };
     };
+    getResearch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explainResearchNode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                node: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchExplainOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     getLlmSettings: {
         parameters: {
             query?: never;
@@ -10912,7 +11257,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"] | components["schemas"]["OpenSiteIn"] | components["schemas"]["UpgradeSiteIn"] | components["schemas"]["CloseSiteIn"] | components["schemas"]["AssignSiteCrewIn"] | components["schemas"]["SetSitePlanIn"] | components["schemas"]["SetSellCapIn"] | components["schemas"]["SetCutIn"] | components["schemas"]["BuyFrontIn"] | components["schemas"]["SellFrontIn"] | components["schemas"]["SetLaunderingIn"] | components["schemas"]["PayLeaderIn"] | components["schemas"]["PayBackIn"] | components["schemas"]["BorrowIn"] | components["schemas"]["RepayIn"] | components["schemas"]["OpenRouteIn"] | components["schemas"]["CloseRouteIn"] | components["schemas"]["AssignRouteCrewIn"] | components["schemas"]["SetRouteLoadIn"] | components["schemas"]["SetRouteCashIn"] | components["schemas"]["AppointHolderIn"] | components["schemas"]["RemoveHolderIn"] | components["schemas"]["ProposeIn"] | components["schemas"]["LobbyIn"] | components["schemas"]["CastVoteIn"] | components["schemas"]["RespondCaseIn"] | components["schemas"]["ReassignSuspectIn"] | components["schemas"]["CutOutIn"] | components["schemas"]["ExpelIn"] | components["schemas"]["SetWarIntensityIn"] | components["schemas"]["SetWarSpendingIn"] | components["schemas"]["ProposeTruceIn"] | components["schemas"]["AnswerTruceIn"] | components["schemas"]["ProposeAllianceIn"] | components["schemas"]["BreakAllianceIn"] | components["schemas"]["BuyImportIn"] | components["schemas"]["SetAreaOwnerIn"] | components["schemas"]["AutomateAllIn"] | components["schemas"]["SetAreaLimitIn"] | components["schemas"]["SetAreaPriorityIn"] | components["schemas"]["SetAreaOptionsIn"] | components["schemas"]["SetGuardrailIn"] | components["schemas"]["AnswerProposalIn"];
+                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"] | components["schemas"]["OpenSiteIn"] | components["schemas"]["UpgradeSiteIn"] | components["schemas"]["CloseSiteIn"] | components["schemas"]["AssignSiteCrewIn"] | components["schemas"]["SetSitePlanIn"] | components["schemas"]["SetSellCapIn"] | components["schemas"]["SetCutIn"] | components["schemas"]["BuyFrontIn"] | components["schemas"]["SellFrontIn"] | components["schemas"]["SetLaunderingIn"] | components["schemas"]["PayLeaderIn"] | components["schemas"]["PayBackIn"] | components["schemas"]["BorrowIn"] | components["schemas"]["RepayIn"] | components["schemas"]["OpenRouteIn"] | components["schemas"]["CloseRouteIn"] | components["schemas"]["AssignRouteCrewIn"] | components["schemas"]["SetRouteLoadIn"] | components["schemas"]["SetRouteCashIn"] | components["schemas"]["AppointHolderIn"] | components["schemas"]["RemoveHolderIn"] | components["schemas"]["ProposeIn"] | components["schemas"]["LobbyIn"] | components["schemas"]["CastVoteIn"] | components["schemas"]["RespondCaseIn"] | components["schemas"]["ReassignSuspectIn"] | components["schemas"]["CutOutIn"] | components["schemas"]["ExpelIn"] | components["schemas"]["SetWarIntensityIn"] | components["schemas"]["SetWarSpendingIn"] | components["schemas"]["ProposeTruceIn"] | components["schemas"]["AnswerTruceIn"] | components["schemas"]["ProposeAllianceIn"] | components["schemas"]["BreakAllianceIn"] | components["schemas"]["BuyImportIn"] | components["schemas"]["SetAreaOwnerIn"] | components["schemas"]["AutomateAllIn"] | components["schemas"]["SetAreaLimitIn"] | components["schemas"]["SetAreaPriorityIn"] | components["schemas"]["SetAreaOptionsIn"] | components["schemas"]["SetGuardrailIn"] | components["schemas"]["AnswerProposalIn"] | components["schemas"]["StartResearchIn"] | components["schemas"]["StopResearchIn"] | components["schemas"]["AssignResearcherIn"];
             };
         };
         responses: {

@@ -47,6 +47,7 @@ from plaza.api import (
     org_routes,
     presentation_routes,
     quality_routes,
+    research_routes,
     rivals_routes,
     supply_routes,
     territory_routes,
@@ -903,6 +904,7 @@ def create_app() -> FastAPI:
     app.include_router(quality_routes.register(errors))  # PL-M7d: cut and quality
     app.include_router(presentation_routes.register(errors))  # PL-M9d: presentation
     app.include_router(automation_routes.register(errors, advance))  # PL-M17: delegation
+    app.include_router(research_routes.register(errors))  # PL-M11: research
 
     @app.get("/api/settings/llm", response_model=LlmSettingsOut, operation_id="getLlmSettings")
     def get_llm() -> LlmSettingsOut:

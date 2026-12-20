@@ -348,7 +348,9 @@ def known_templates() -> set[str]:
     from plaza.api import recruitment_api as r
 
     mods = (r.terr, r.sup, r.books, r.lg, r.council, r.heat, r.agency, r.war, r.imports)
-    return set(r.TEMPLATES).union(*(m.TEMPLATES for m in mods), r.quality.TEMPLATES)
+    return set(r.TEMPLATES).union(
+        *(m.TEMPLATES for m in mods), r.quality.TEMPLATES, r.research.TEMPLATES
+    )
 
 
 def startup_check() -> None:

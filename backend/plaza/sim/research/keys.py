@@ -63,3 +63,27 @@ RIVAL_KEYS: Final = frozenset({"capacity", "costs", "heat", "attrition"})
 CAPABILITIES: Final = frozenset(
     {"surveillance", "informant_programmes", "financial_intelligence", "interdiction"}
 )
+
+# Each key's label on the Research screen and in Explain.
+LABELS: Final[dict[str, str]] = {
+    "site.output": "Site output",
+    "site.quality_ceiling": "Quality ceiling",
+    "supply.cost": "Supply cost",
+    "route.haul_cost": "Haul cost",
+    "route.theft": "Shipment theft",
+    "route.delay": "Shipment delay",
+    "route.capacity": "Route capacity",
+    "route.seizure": "Seizure odds",
+    "site.heat": "Site heat",
+    "case.odds": "Case odds",
+    "front.fee": "Laundering fee",
+    "front.exposure_gain": "Front exposure gained",
+    "books.theft": "Cash theft",
+    "financier.rate": "Loan rate",
+    "informant.recruit": "Approaches to members",
+    "suspicion.line": "Security effect for narrow readings",
+    "plaza.patronage_cost": "Patronage cost",
+    "desertion": "Desertion",
+    "org.coordination": "Coordination overhead",
+    "recruit.appeal": "Offer appeal",
+}

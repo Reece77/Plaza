@@ -204,6 +204,7 @@ class ResearchBalance(_Strict):
     rival_speed_bp: int = Field(gt=0)  # a rival project's speed (no researcher)
     rival_need_heat_bp: int = Field(ge=0)  # concealment's weight rises with a rival's heat
     rival_cash_months: int = Field(ge=0)  # a rival starts only with this many months' costs
+    rival_band_lines: tuple[int, int]  # nodes in a branch for "some", then "much" (shown bands)
 
     @model_validator(mode="after")
     def _caps(self) -> ResearchBalance:
@@ -211,4 +212,6 @@ class ResearchBalance(_Strict):
             raise ValueError(f"research.caps_bp must give every key: {sorted(KEYS)}")
         if any(v <= 0 for v in self.caps_bp.values()):
             raise ValueError("research.caps_bp must be positive")
+        if not 0 < self.rival_band_lines[0] < self.rival_band_lines[1]:
+            raise ValueError("research.rival_band_lines must rise from above 0")
         return self

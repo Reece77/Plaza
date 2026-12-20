@@ -5805,6 +5805,155 @@
         }
       }
     },
+    "/api/saves/{slug}/research": {
+      "get": {
+        "summary": "Get Research",
+        "description": "The Research screen: six branches of nodes, running projects and researchers.",
+        "operationId": "getResearch",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/research/{node}/explain": {
+      "get": {
+        "summary": "Explain Research",
+        "description": "Explain a node: its effect as researched and now, decay, caps and cost.",
+        "operationId": "explainResearchNode",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "node",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchExplainOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/llm": {
       "get": {
         "summary": "Get Llm",
@@ -6318,6 +6467,15 @@
                   },
                   {
                     "$ref": "#/components/schemas/AnswerProposalIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/StartResearchIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/StopResearchIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AssignResearcherIn"
                   }
                 ],
                 "discriminator": {
@@ -6389,7 +6547,10 @@
                     "set_area_priority": "#/components/schemas/SetAreaPriorityIn",
                     "set_area_options": "#/components/schemas/SetAreaOptionsIn",
                     "set_guardrail": "#/components/schemas/SetGuardrailIn",
-                    "answer_proposal": "#/components/schemas/AnswerProposalIn"
+                    "answer_proposal": "#/components/schemas/AnswerProposalIn",
+                    "start_research": "#/components/schemas/StartResearchIn",
+                    "stop_research": "#/components/schemas/StopResearchIn",
+                    "assign_researcher": "#/components/schemas/AssignResearcherIn"
                   }
                 },
                 "title": "Body"
@@ -7111,6 +7272,36 @@
         ],
         "title": "AreaOut"
       },
+      "AssignResearcherIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "assign_researcher",
+            "title": "Kind"
+          },
+          "branch": {
+            "type": "string",
+            "title": "Branch"
+          },
+          "person_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Person Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "branch"
+        ],
+        "title": "AssignResearcherIn"
+      },
       "AssignRouteCrewIn": {
         "properties": {
           "kind": {
@@ -7559,6 +7750,49 @@
           "amount_cents"
         ],
         "title": "BorrowIn"
+      },
+      "BranchOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "skill": {
+            "type": "string",
+            "title": "Skill"
+          },
+          "running": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Running"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/NodeOut"
+            },
+            "type": "array",
+            "title": "Nodes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "skill",
+          "running",
+          "nodes"
+        ],
+        "title": "BranchOut"
       },
       "BreakAllianceIn": {
         "properties": {
@@ -9202,6 +9436,34 @@
           "title"
         ],
         "title": "EarnedOut"
+      },
+      "EffectOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "base_bp": {
+            "type": "integer",
+            "title": "Base Bp"
+          },
+          "now_bp": {
+            "type": "integer",
+            "title": "Now Bp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "base_bp",
+          "now_bp"
+        ],
+        "title": "EffectOut"
       },
       "ErrorBody": {
         "properties": {
@@ -13211,6 +13473,120 @@
         ],
         "title": "NewsOut"
       },
+      "NodeOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "branch": {
+            "type": "string",
+            "title": "Branch"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "founding",
+              "research"
+            ],
+            "title": "Kind"
+          },
+          "tier": {
+            "type": "integer",
+            "title": "Tier"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "cost_cents": {
+            "type": "integer",
+            "title": "Cost Cents"
+          },
+          "months": {
+            "type": "integer",
+            "title": "Months"
+          },
+          "requires": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Requires"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "known",
+              "running",
+              "stopped",
+              "available",
+              "locked"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "decays_against": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decays Against"
+          },
+          "rated_level": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rated Level"
+          },
+          "effects": {
+            "items": {
+              "$ref": "#/components/schemas/EffectOut"
+            },
+            "type": "array",
+            "title": "Effects"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "key",
+          "name",
+          "branch",
+          "kind",
+          "tier",
+          "summary",
+          "cost_cents",
+          "months",
+          "requires",
+          "status",
+          "reason",
+          "decays_against",
+          "rated_level",
+          "effects"
+        ],
+        "title": "NodeOut"
+      },
       "OfferHintOut": {
         "properties": {
           "hint": {
@@ -14345,6 +14721,83 @@
         ],
         "title": "ProfileOut"
       },
+      "ProjectOut": {
+        "properties": {
+          "node": {
+            "type": "string",
+            "title": "Node"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "branch": {
+            "type": "string",
+            "title": "Branch"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
+          "progress_tenths": {
+            "type": "integer",
+            "title": "Progress Tenths"
+          },
+          "months_left_lo": {
+            "type": "integer",
+            "title": "Months Left Lo"
+          },
+          "months_left_hi": {
+            "type": "integer",
+            "title": "Months Left Hi"
+          },
+          "paid_cents": {
+            "type": "integer",
+            "title": "Paid Cents"
+          },
+          "to_pay_cents": {
+            "type": "integer",
+            "title": "To Pay Cents"
+          },
+          "researcher_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Researcher Id"
+          },
+          "researcher_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Researcher Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "node",
+          "name",
+          "branch",
+          "active",
+          "progress_tenths",
+          "months_left_lo",
+          "months_left_hi",
+          "paid_cents",
+          "to_pay_cents",
+          "researcher_id",
+          "researcher_name"
+        ],
+        "title": "ProjectOut"
+      },
       "PromoteIn": {
         "properties": {
           "kind": {
@@ -15106,6 +15559,165 @@
         ],
         "title": "ReputationOut"
       },
+      "ResearchBandOut": {
+        "properties": {
+          "branch": {
+            "type": "string",
+            "title": "Branch"
+          },
+          "band": {
+            "type": "string",
+            "enum": [
+              "none",
+              "some",
+              "much"
+            ],
+            "title": "Band"
+          }
+        },
+        "type": "object",
+        "required": [
+          "branch",
+          "band"
+        ],
+        "title": "ResearchBandOut"
+      },
+      "ResearchExplainLineOut": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "integer",
+            "title": "Value"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/plaza__api__research_routes__Unit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "value",
+          "unit"
+        ],
+        "title": "ResearchExplainLineOut"
+      },
+      "ResearchExplainOut": {
+        "properties": {
+          "node": {
+            "type": "string",
+            "title": "Node"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ResearchExplainLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/ResearchExplainLineOut"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "node",
+          "title",
+          "lines",
+          "notes"
+        ],
+        "title": "ResearchExplainOut"
+      },
+      "ResearchOut": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "branches": {
+            "items": {
+              "$ref": "#/components/schemas/BranchOut"
+            },
+            "type": "array",
+            "title": "Branches"
+          },
+          "projects": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectOut"
+            },
+            "type": "array",
+            "title": "Projects"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/ResearcherOptionOut"
+            },
+            "type": "array",
+            "title": "Members"
+          },
+          "spent_cents": {
+            "type": "integer",
+            "title": "Spent Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled",
+          "branches",
+          "projects",
+          "members",
+          "spent_cents"
+        ],
+        "title": "ResearchOut"
+      },
+      "ResearcherOptionOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "researching": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Researching"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/SkillRangeOut"
+            },
+            "type": "array",
+            "title": "Skills"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "researching",
+          "skills"
+        ],
+        "title": "ResearcherOptionOut"
+      },
       "RespondCaseIn": {
         "properties": {
           "kind": {
@@ -15365,6 +15977,13 @@
             },
             "type": "array",
             "title": "History"
+          },
+          "research": {
+            "items": {
+              "$ref": "#/components/schemas/ResearchBandOut"
+            },
+            "type": "array",
+            "title": "Research"
           }
         },
         "type": "object",
@@ -15376,7 +15995,8 @@
           "territory",
           "routes_through_player",
           "relation",
-          "history"
+          "history",
+          "research"
         ],
         "title": "RivalPageOut"
       },
@@ -17123,6 +17743,29 @@
         ],
         "title": "SitesOut"
       },
+      "SkillRangeOut": {
+        "properties": {
+          "branch": {
+            "type": "string",
+            "title": "Branch"
+          },
+          "lo": {
+            "type": "integer",
+            "title": "Lo"
+          },
+          "hi": {
+            "type": "integer",
+            "title": "Hi"
+          }
+        },
+        "type": "object",
+        "required": [
+          "branch",
+          "lo",
+          "hi"
+        ],
+        "title": "SkillRangeOut"
+      },
       "SplinterOut": {
         "properties": {
           "id": {
@@ -17283,6 +17926,36 @@
           "stage"
         ],
         "title": "StartOut"
+      },
+      "StartResearchIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "start_research",
+            "title": "Kind"
+          },
+          "node": {
+            "type": "string",
+            "title": "Node"
+          },
+          "researcher_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Researcher Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "node"
+        ],
+        "title": "StartResearchIn"
       },
       "StartsOut": {
         "properties": {
@@ -17638,6 +18311,25 @@
           "comparison"
         ],
         "title": "StatisticsOut"
+      },
+      "StopResearchIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "stop_research",
+            "title": "Kind"
+          },
+          "branch": {
+            "type": "string",
+            "title": "Branch"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "branch"
+        ],
+        "title": "StopResearchIn"
       },
       "StorylineOut": {
         "properties": {
@@ -19067,6 +19759,16 @@
           "label"
         ],
         "title": "OptionOut"
+      },
+      "plaza__api__research_routes__Unit": {
+        "type": "string",
+        "enum": [
+          "bp",
+          "cents",
+          "months",
+          "level",
+          "count"
+        ]
       },
       "plaza__api__supply_routes__Unit": {
         "type": "string",
