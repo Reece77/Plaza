@@ -119,12 +119,15 @@ def test_year_30_turns_stay_under_500_ms_with_everything_automated(
 
 
 def _fill_seats(path: Path, data: GameData, seats: tuple[str, ...]) -> None:
-    """Each empty seat filled with the first member the game accepts for it."""
+    """Each empty seat filled with the first member the game accepts for it. PL-M10c: each
+    candidate is screened with the rule itself (`appoint_seat`, pure, no draw) on the state
+    already read, and only the accepted appointment goes through the save; a refusal through
+    the save re-read the whole save, so the setup's time grew with the refusals."""
     from simcore.kernel.errors import SimError
 
     from plaza.sim.automation import owners as own
     from plaza.sim.members import Members
-    from plaza.sim.org_actions import AppointSeat
+    from plaza.sim.org_actions import AppointSeat, appoint_seat
     from plaza.sim.state import PLAYER_ORG_ID
     from plaza.sim.structure import root_leader
 
@@ -139,7 +142,8 @@ def _fill_seats(path: Path, data: GameData, seats: tuple[str, ...]) -> None:
             if pid in seated or pid == root_leader(state):
                 continue
             try:
-                saves.run_action(path, data, AppointSeat(seat, pid))
+                appoint_seat(state, AppointSeat(seat, pid), data)
+                state = saves.run_action(path, data, AppointSeat(seat, pid)).state
             except SimError:
                 continue
             seated.add(pid)
