@@ -13,5 +13,7 @@ rules:
   # --- section 4: graphic violence and depicted scenes ---
   - { id: draft-violence, clause: "4", pattern: '\b(blood\w*|bleed\w*|wound\w*|stab\w*|slash\w*|gun(s|man|men|fire|shots?|point)?|rifles?|pistols?|shotguns?|bullets?|knife|knives|machetes?|corpses?|bod(y|ies) (was|were) (found|dumped|left)|execut(e|ed|ion|ions)|massacre\w*|scream\w*|bruis\w*|broken bones?|beat(en|ing)? (to|him|her|them)|strangl\w*|burn(ed|t) alive|kidnap\w*|hostages?)\b', reason: "injury, weapon or bodily-harm words: violence is an outcome, never a scene" }
   - { id: draft-scene, clause: "4", pattern: '\b(he|she|they|the (gunman|man|woman|men|crew))\s+(grabs|strikes|shoots|kills|beats|drags|stabs|hits|kicks|chokes|fires|pulls the trigger)\b', reason: "present-tense narration of an act against a person" }
+  # --- section 4: the leader's family is never a target (PL-M18) ---
+  - { id: draft-family-harm, clause: "4", pattern: '\b(went after|came for|go after|come for|target\w*|hunt\w*|follow(ed|ing)|watch(ed|ing)|danger\w*|hostages?|ransom\w*|threat\w*)\b[^.]{0,30}\b(partners?|wife|husband|spouse|sons?|daughters?|heirs?|famil(y|ies)|relatives?)\b', reason: "the leader's family is never shown as a target; drafts carry no family" }
   # --- section 4: children, refused outright ---
   - { id: draft-children, clause: "4", pattern: '\b(child|children|childhood|kids?|minors?|boys?|girls?|teen\w*|youths?|juveniles?|schools?|schoolchildren|infants?|babies|baby|toddlers?|underage|orphans?)\b', reason: "no draft may involve children in any way" }

@@ -35,8 +35,10 @@ from plaza.sim.books_data import BOOKS_SECTIONS, BooksBalance, FrontTypes
 from plaza.sim.conflict_data import ConflictBalance
 from plaza.sim.council_data import CouncilBalance
 from plaza.sim.events_data import EventsBalance, EventsFile, TextsFile
+from plaza.sim.family.config import FamilyBalance, FamilyFile
 from plaza.sim.heat_data import HeatBalance
 from plaza.sim.imports_data import ImportsBalance
+from plaza.sim.leader.config import DynastyBalance, LeaderBalance, LeaderFile
 from plaza.sim.logistics_data import LogisticsBalance
 from plaza.sim.org_data import (
     AuthorityBalance,
@@ -86,6 +88,13 @@ BOOK_PREFIX: Final[dict[str, str]] = {"dirty": "D", "clean": "C"}
 MONTHS_PER_YEAR: Final = 12  # tunable-exempt: the calendar
 # PL-M6: the accounts the council posts to (plaza.sim.council names them).
 COUNCIL_ACCOUNTS: Final = ("D5450_holders_share", "D5460_council_payments", "D1400_holder_purse")
+# PL-M18: the clean accounts the leader's life posts to (plaza.sim.leader names them).
+LEADER_ACCOUNTS: Final = (
+    "C5600_leader_lifestyle",
+    "C5610_family_protection",
+    "C5620_separation",
+    "C3100_estate_out",
+)
 
 
 class _Strict(BaseModel):
@@ -315,6 +324,9 @@ class Balance(_Strict):
     market_quality: QualityBalance  # PL-M7d: cut levels, brand reputation, market harm
     automation: AutomationBalance  # PL-M17: owners, limits, proposals, quality, the digest
     holiday: HolidayBalance  # PL-M17: Continue until a date or an interruption
+    leader: LeaderBalance  # PL-M18: persona, stress, energy, lifestyle, mortality, risk
+    family: FamilyBalance  # PL-M18: the leader's family, pressure points, heirs
+    dynasty: DynastyBalance  # PL-M18: the campaign's length after December 2035
 
 
 # --- skills.yaml, personality.yaml, interests.yaml, names.yaml, roles.yaml ---------------
@@ -481,6 +493,8 @@ SECTIONS: Final = (
     ("texts", TextsFile),  # PL-M8: the text kinds' offline bodies
     ("world_cycles", WorldCycles),  # PL-M13: the generated years (plaza.sim.world_cycles_data)
     ("automation", AutomationFile),  # PL-M17: the five areas
+    ("leader", LeaderFile),  # PL-M18: traits, their sources and effects, lifestyles, protection
+    ("family", FamilyFile),  # PL-M18: New game's family settings, relations, outcome lines
 )
 
 
@@ -572,6 +586,14 @@ class GameData:
     @property
     def automation(self) -> AutomationFile:
         return self._set.section("automation", AutomationFile)
+
+    @property
+    def leader(self) -> LeaderFile:
+        return self._set.section("leader", LeaderFile)
+
+    @property
+    def family(self) -> FamilyFile:
+        return self._set.section("family", FamilyFile)
 
     # --- the supply graph (PL-M3b) ---
 
@@ -744,6 +766,7 @@ def check_consistency(data: GameData) -> None:
     problems += _quality_problems(data)  # PL-M7d
     problems += _world_cycles_problems(data)  # PL-M13
     problems += _automation_problems(data)  # PL-M17
+    problems += _leader_problems(data)  # PL-M18
     if sorted(bal.reveal.strength) != sorted(REVEAL_ACTIONS):  # also checked by sim-core
         problems.append("reveal.strength must define every knowledge action")
     if problems:
@@ -1213,4 +1236,26 @@ def _automation_problems(data: GameData) -> list[str]:
             problems.append(f"automation area {area.key}: guardrail keys repeat")
     if data.balance.holiday.default_months > data.balance.holiday.max_months:
         problems.append("holiday.default_months is above holiday.max_months")
+    return problems
+
+
+def _leader_problems(data: GameData) -> list[str]:
+    """PL-M18: the default lifestyle and protection exist; the heir's role and rank exist; the
+    family's ages hang together; the four clean accounts the leader's life posts to exist."""
+    bal, fam, leader = data.balance.leader, data.balance.family, data.leader
+    problems: list[str] = []
+    if bal.default_lifestyle not in {x.key for x in leader.lifestyles}:
+        problems.append(f"leader.default_lifestyle {bal.default_lifestyle!r} is not a lifestyle")
+    if bal.default_protection not in {x.key for x in leader.protections}:
+        problems.append(f"leader.default_protection {bal.default_protection!r} is not defined")
+    if fam.heir.role not in {r.key for r in data.roles.roles}:
+        problems.append(f"family.heir.role {fam.heir.role!r} is not a role")
+    if fam.heir.rank not in data.roles.rank_keys():
+        problems.append(f"family.heir.rank {fam.heir.rank!r} is not a rank")
+    if fam.partner_min_age < fam.adult_age:
+        problems.append("family.partner_min_age must be at least family.adult_age")
+    codes = {a.code for a in data.accounts.accounts}
+    for code in LEADER_ACCOUNTS:
+        if code not in codes:
+            problems.append(f"account {code} (PL-M18) is missing")
     return problems

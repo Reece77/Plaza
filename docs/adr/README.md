@@ -21,6 +21,7 @@ The PL ADRs are the design pack's "Plaza ADRs PL-0001 to PL-0008 v0.1" document 
 | [PL-0017](PL-0017-delegation.md) | Delegation on sim-core v1.0.0's area machinery: five areas, owners, limits, proposals, the digest, Holiday (PL-M17; the v2 pack's proposal, not a hashed file); stream `automation` 42 | Accepted 2026-12-19 |
 | [PL-0019](PL-0019-history-to-2035.md) | History to 2035: dated to 2025, generated after (PL-M13; from the v2 pack, not part of the v1 pack) | Accepted 2026-12-19 |
 | [PL-0020](PL-0020-v1-rule-fixes.md) | v1 rule fixes: claims wait for wars, costs gated on cash, owed pay on departure, inventory valued, custody's personal work, colleague relationships (PL-M10c; not part of the pack) | Accepted 2026-12-19 |
+| [PL-0021](PL-0021-leader-life-and-succession.md) | The leader's life: persona, stress, energy, clean wealth; the family as pressure points shown only as outcomes; adult heirs in the council's succession; death; dynasty mode to 2065; the owner's temper (PL-M18; not part of the pack); streams `leader_life` 50, `family` 51 | Accepted 2026-12-20 |
 
 ## Inherited
 

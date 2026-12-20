@@ -1,0 +1,42 @@
+# The leader's family (PL-M18; ADR PL-0021 section 6; PL-0008, in full).
+# Family members are generated, never real. No family member is ever shown harmed: pressure is
+# reported only as its effect on the leader and the organisation. A minor is an engine record
+# only and appears nowhere: a child first appears in the month they come of age, as an adult heir.
+# Every number is a balance-tuned fiction (A).
+
+settings: # New game's family setting, in this order
+  - key: none
+    label: No family
+    explain: The leader lives alone. Nothing about a family is drawn, kept or shown.
+  - key: partner
+    label: A partner
+    explain: The leader has a partner. The relationship needs family time, and rivals and the agency may press on it.
+  - key: partner_children
+    label: A partner and children
+    explain: As a partner, and children who appear only once they are adults, as heirs who may join the organisation.
+
+relations: # how a relative is shown
+  - key: partner
+    label: Partner
+  - key: child
+    label: Heir
+  - key: former_partner
+    label: Former partner
+  - key: late_partner
+    label: The late leader's partner
+
+lines: # the outcome lines the family writes, by kind -> the inbox template
+  - key: family_partner_met
+    template: family_partner_met
+  - key: family_partner_left
+    template: family_partner_left
+  - key: family_heir_of_age
+    template: family_heir_of_age
+  - key: family_heir_joined
+    template: family_heir_joined
+  - key: family_heir_own_way
+    template: family_heir_own_way
+  - key: family_rival_pressure
+    template: family_rival_pressure
+  - key: family_agency_trace
+    template: family_agency_trace

@@ -3,7 +3,8 @@
 Ids 1-19 are sim-core's core streams with TST's names and meanings. Plaza registers its own
 rows 20-36 exactly as PL-0009's table lists them, row 37 `strain` (PL-M1a, Reece's
 decision of 2026-12-01; PL-0009 amended in the Claude doc on 2026-11-30) and row 38 `seat_act`
-(PL-M2, Reece's decision 7 of 2026-12-01). It names the core
+(PL-M2, Reece's decision 7 of 2026-12-01), and later rows as their milestones' ADRs record
+them (rows 50 `leader_life` and 51 `family`: ADR PL-0021 section 2). It names the core
 `governance` stream (17) `council`, as TST names it `board` and PT `partnership`, and the
 core `resign` stream (11) `desertion` (PL-0009; PL-M1b). Ids 200-299
 are reserved for sim-core. The table is append-only: never renumber or reuse an id, it is
@@ -47,6 +48,9 @@ OWN_ROWS: Final[Mapping[str, int]] = MappingProxyType(
         "financier": 40,  # (financier_id,): generated financiers at New game (PL-M4; Reece)
         "producer": 41,  # (producer_id,): a producer at New game, then its monthly offer (PL-M7c)
         "automation": 42,  # (area_index, entity_id): an area owner's month (PL-M17; run_areas)
+        # 43-49 are left to the lanes running beside PL-M18 (PL-0021 section 2).
+        "leader_life": 50,  # (person_id, 0, year) death of age; (person_id, 1, turn) risk (PL-M18)
+        "family": 51,  # (head_id, 0, turn) the family's month; (head_id, 1, index) an heir (PL-M18)
     }
 )
 

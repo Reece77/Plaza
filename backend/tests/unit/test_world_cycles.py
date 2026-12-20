@@ -54,8 +54,11 @@ def test_the_same_seed_gives_the_same_calendar_and_seeds_differ(data: GameData) 
 
 
 def test_seed_1s_calendar_is_recorded(data: GameData) -> None:
-    """Printed in the brief's Decisions made; a change to it is a change to every game."""
-    got = [(e.ym, e.kind, e.outcome) for e in calendar(rng_factory(1), data, START)]
+    """Printed in the brief's Decisions made; a change to it is a change to every game. From
+    PL-M18 the calendar runs on to 2065 for dynasty mode, and its years to 2035 are unchanged."""
+    made = calendar(rng_factory(1), data, START)
+    got = [(e.ym, e.kind, e.outcome) for e in made if e.ym <= (2035, 12)]
+    assert any(e.ym[0] > 2035 for e in made)
     assert got == [
         ((2027, 8), "enforcement_surge", "start"),
         ((2027, 9), "network_takedown", "start"),
@@ -195,7 +198,7 @@ def test_the_agency_applies_generated_entries_once(data: GameData) -> None:
     acting = [
         e.id
         for e in calendar(rng, data, START)
-        if e.points or e.levels or e.budget_bp or e.pressure_bp
+        if (e.points or e.levels or e.budget_bp or e.pressure_bp) and e.ym <= (2035, 12)
     ]
     assert applied == acting and acting
     assert again == [] and twice.sub(AgencyState) == once.sub(AgencyState)

@@ -1,0 +1,43 @@
+# The leader's persona, lifestyle and protection (PL-M18; ADR PL-0021; spec 2.3; TST formulas.md
+# 32.4, in Plaza's terms; question 3). Every number is a balance-tuned fiction (A); the tunable
+# rates are in balance.yaml's `leader` section. Words are outcomes and reputations, never methods
+# (ADR PL-0008).
+traits:
+  - { key: feared, label: Feared, words: "feared", explain: "Built by hard choices: harsh tribute, expulsions, pay below the market, wars the organisation starts." }
+  - { key: respected, label: Respected, words: "respected", explain: "Built by fair dealing: tribute below the start rate and pay above the market." }
+  - { key: reckless, label: Reckless, words: "reckless", explain: "Built by living loud and running hot: lavish living, fronts pushed past plausible, the organisation's heat severe." }
+  - { key: discreet, label: Discreet, words: "discreet", explain: "Built by staying unseen: modest living and the leader's own heat kept low." }
+# Each month a source's condition holds, its trait gains `points`, at most `cap` in one campaign
+# year; every trait drifts back toward its start (balance.yaml leader.persona).
+sources:
+  - { key: harsh_tribute, trait: feared, points: 2.0, cap: 18.0, label: "a tribute rule above the start rate" }
+  - { key: members_expelled, trait: feared, points: 4.0, cap: 16.0, label: "members expelled or cut out" }
+  - { key: pay_below_market, trait: feared, points: 2.0, cap: 18.0, label: "pay below the market" }
+  - { key: war_started, trait: feared, points: 2.0, cap: 18.0, label: "a war the organisation started" }
+  - { key: fair_tribute, trait: respected, points: 2.0, cap: 18.0, label: "a tribute rule below the start rate" }
+  - { key: pay_above_market, trait: respected, points: 2.0, cap: 18.0, label: "pay above the market" }
+  - { key: lavish_living, trait: reckless, points: 3.0, cap: 24.0, label: "lavish living" }
+  - { key: over_plausible, trait: reckless, points: 2.0, cap: 18.0, label: "a front planned above its plausible laundering" }
+  - { key: org_heat_severe, trait: reckless, points: 2.0, cap: 18.0, label: "the organisation's heat severe or worse" }
+  - { key: push_on, trait: reckless, points: 4.0, cap: 12.0, label: "pushing on through a burnout" }
+  - { key: modest_living, trait: discreet, points: 3.0, cap: 24.0, label: "modest living" }
+  - { key: low_personal_heat, trait: discreet, points: 2.0, cap: 18.0, label: "the leader's own heat low" }
+# A trait at or above leader.persona.threshold acts each month (sizes: confidence points for every
+# seated holder; control in basis points 0-10,000 for every plaza the organisation holds; heat in
+# basis points on the leader's own record, a rise read as the spending source, a fall in
+# proportion across its sources).
+effects:
+  - { trait: respected, effect: confidence, size: 0.3, label: "holders' confidence a month" }
+  - { trait: feared, effect: confidence, size: -0.2, label: "holders' confidence a month" }
+  - { trait: feared, effect: control, size: 20.0, label: "control of each held plaza a month" }
+  - { trait: reckless, effect: confidence, size: -0.2, label: "holders' confidence a month" }
+  - { trait: reckless, effect: heat, size: 40.0, label: "the leader's own heat a month" }
+  - { trait: discreet, effect: heat, size: -60.0, label: "the leader's own heat a month" }
+lifestyles:
+  - { key: modest, label: "Modest", cost_cents: 0, stress: 2.0 }
+  - { key: comfortable, label: "Comfortable", cost_cents: 0, stress: 0.0 }
+  - { key: lavish, label: "Lavish", cost_cents: 1500000, stress: -4.0 }
+protections:
+  - { key: none, label: "None", cost_cents: 0, pressure_bp: 10000, risk_bp: 10000 }
+  - { key: some, label: "Some", cost_cents: 500000, pressure_bp: 5000, risk_bp: 6000 }
+  - { key: full, label: "Full", cost_cents: 1500000, pressure_bp: 2500, risk_bp: 3000 }
