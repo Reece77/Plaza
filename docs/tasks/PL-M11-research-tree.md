@@ -1,6 +1,6 @@
 # PL-M11: the research tree (brief)
 
-Dec 20, 2026 · drafted by the PL-M11 session from Reece's instructions of 2026-12-20; **awaiting Reece's approval**
+Dec 20, 2026 · drafted by the PL-M11 session from Reece's instructions of 2026-12-20; **approved by Reece on 2026-12-20: all seven defaults accepted**
 
 **Goal:** the organisation researches. Six branches (**production; logistics; concealment and counter-surveillance; finance; security and influence; organisation**) hold named nodes. Each node has a cost in dirty cash and months, prerequisites, and modifiers on keys the game already has. v1's process families and equipment tiers become nodes. The organisation runs one project per branch at a time, and a researcher member's skill shortens it. Concealment nodes decay as the agency's capability rises, so research is a race, not a ladder. Rivals research too. The Research screen shows the tree, with Explain. Nodes describe effects, never methods (PL-0008). **With research untaken, every v1 target in `docs/balance-targets.md` holds.** Year-30 turns stay under 500 ms.
 
