@@ -78,6 +78,9 @@ export function useAdvance(slug: string) {
         void client.invalidateQueries({ queryKey: [key, slug] }); // PL-M7b
       }
       invalidateAutomation(client, slug); // PL-M17
+      for (const key of ['research', 'research-explain']) {
+        void client.invalidateQueries({ queryKey: [key, slug] }); // PL-M11
+      }
     },
   });
 }
@@ -1211,4 +1214,47 @@ export async function stepHoliday(slug: string): Promise<HolidayStep> {
 
 export async function stopHoliday(slug: string): Promise<HolidayData> {
   return unwrap(await api.POST('/api/saves/{slug}/holiday/stop', { params: { path: { slug } } }));
+}
+
+// PL-M11: the research tree. Every status, effect, range and Explain line comes from the API;
+// the front end only lays it out.
+export type ResearchData = Schemas['ResearchOut'];
+export type ResearchBranch = Schemas['BranchOut'];
+export type ResearchNode = Schemas['NodeOut'];
+export type ResearchProject = Schemas['ProjectOut'];
+export type ResearchExplain = Schemas['ResearchExplainOut'];
+export type ResearchActionBody =
+  Schemas['StartResearchIn'] | Schemas['StopResearchIn'] | Schemas['AssignResearcherIn'];
+
+export const useResearch = (slug: string) =>
+  useQuery({
+    queryKey: ['research', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/research', { params: { path: { slug } } })),
+  });
+
+export const useResearchExplain = (slug: string, node: string | null) =>
+  useQuery({
+    queryKey: ['research-explain', slug, node],
+    enabled: node !== null,
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/api/saves/{slug}/research/{node}/explain', {
+          params: { path: { slug, node: node ?? '' } },
+        }),
+      ),
+  });
+
+export function useResearchAction(slug: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: ResearchActionBody) =>
+      unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
+    onSettled: () => {
+      for (const key of ['research', 'research-explain', 'state', 'people']) {
+        void client.invalidateQueries({ queryKey: [key, slug] });
+      }
+      invalidateSupply(client, slug); // a researcher leaves a crew
+    },
+  });
 }

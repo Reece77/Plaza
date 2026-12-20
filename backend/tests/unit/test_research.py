@@ -328,3 +328,26 @@ def test_rivals_research_from_their_first_december(data: GameData) -> None:
     assert research.rival_projects, "no rival started a project in December 2006"
     rid = research.rival_projects[0].org_id
     assert rival_factor_bp(g.state, data, rid, "capacity") == BP  # nothing known yet
+
+
+def test_with_research_untaken_each_family_opens_on_its_v1_date(data: GameData) -> None:
+    g = Game(data)
+    for fam in data.process_families.families:
+        turn = (fam.available_from[0] - 2006) * 12 + fam.available_from[1] - 1
+        for t, want in ((turn - 1, False), (turn, True)):
+            if t < 0:
+                continue
+            state = replace(g.state, turn=t)
+            assert family_open(state, data, fam.key) is want, (fam.key, t)
+
+
+def test_explain_breakdowns_gain_a_research_line(data: GameData) -> None:
+    from plaza.sim.logistics_views import explain_capacity, explain_cost
+
+    g = Game(data)
+    assert not any("Research" in x.label for x in explain_cost(g.state, data, 1).notes)
+    state = _knowing(g.state, "routing_1", "throughput_1")
+    cost = explain_cost(state, data, 1)
+    assert any(x.label.startswith("Research: Routing I") for x in cost.notes)
+    cap = explain_capacity(state, data, 1)
+    assert ("Research: Throughput I", 1000) in [(x.label, x.value) for x in cap.lines]

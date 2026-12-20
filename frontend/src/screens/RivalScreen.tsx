@@ -115,6 +115,16 @@ export function RivalScreen() {
             </Text>
           ))}
         </Card>
+        <Card withBorder data-testid="rival-research">
+          <Text size="xs" c="dimmed">
+            Research (as far as we can tell)
+          </Text>
+          {p.research.map((b) => (
+            <Text key={b.branch} size="sm" data-testid="rival-research-band">
+              {b.branch}: {b.band}
+            </Text>
+          ))}
+        </Card>
       </SimpleGrid>
       <Title order={4}>Last moves</Title>
       {r.last_moves.length === 0 && <Text size="sm">None yet.</Text>}

@@ -413,6 +413,10 @@ def explain_cost(state: CoreState, data: GameData, route_id: int) -> RouteExplai
         )
     if rdef.cash:
         notes.append(RouteExplainLine("Cash run, of the cash moved", lb.cash_cost_bp, "bp"))
+    notes += [  # PL-M11: research is already in each hop's cost
+        RouteExplainLine(f"{label} (in each hop)", bp, "bp")
+        for label, bp in research_parts(state, data, "route.haul_cost")
+    ]
     return RouteExplain(rdef.name, "cost", total, "cents", "add", tuple(lines), tuple(notes))
 
 
@@ -466,6 +470,10 @@ def explain_risk(state: CoreState, data: GameData, route_id: int) -> RouteExplai
             "bp",
         ),
         RouteExplainLine(f"Heat rating ({method.name})", method.heat, "count"),
+        *(  # PL-M11: research on the seized and partly seized rates
+            RouteExplainLine(f"{label}, on the seizure odds", bp, "bp")
+            for label, bp in research_parts(state, data, "route.seizure")
+        ),
         RouteExplainLine(
             "Unaligned plazas on the path",
             sum(1 for _k, s in terms.statuses if s == UNALIGNED),

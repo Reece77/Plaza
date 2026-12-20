@@ -3,7 +3,7 @@
 // Recruitment, PL-M2 Organisation, PL-M3b Supply chain, Sites and Markets, PL-M4 Books, PL-M3c
 // Shipments, PL-M6 Council, PL-M5a Heat and PL-M5b Investigations and Agency (the tenth on: no
 // number hotkey; the navigation and the command palette reach them); PL-M7a Rivals, World news
-// and History; PL-M8 the Inbox; PL-M17 Automation.
+// and History; PL-M8 the Inbox; PL-M17 Automation; PL-M11 Research.
 
 export interface Screen {
   label: string;
@@ -31,4 +31,5 @@ export const SCREENS: readonly Screen[] = [
   { label: 'Inbox', path: 'inbox' }, // PL-M8: appended
   { label: 'Statistics', path: 'statistics' }, // PL-M9d: appended
   { label: 'Automation', path: 'automation' }, // PL-M17: appended
+  { label: 'Research', path: 'research' }, // PL-M11: appended
 ];
