@@ -1,6 +1,6 @@
 # PL-M18: the leader's life and succession (brief)
 
-Dec 20, 2026 · drafted by the PL-M18 session from Reece's instructions of 2026-12-20; **awaiting Reece's approval**
+Dec 20, 2026 · drafted by the PL-M18 session from Reece's instructions of 2026-12-20; **approved by Reece on 2026-12-20: all twelve defaults accepted**
 
 **Goal:** the leader becomes a person with a life the player manages. They have a public **persona** that their choices build, **stress** and burnout, monthly **energy** for personal attention, and **personal clean wealth** they spend and pass on. Their **family** (a partner, and children who appear only once they are adults) exists as relationships and pressure points. Rivals and the agency press on it, and the effects show only as outcomes in reports. No family member is ever shown harmed. **Adult heirs** can join the organisation and become candidates when the council chooses a successor. The leader can now die, of age or at very high personal heat with warnings first, and the council's succession (PL-0007 §5, built at PL-M6) gets its second caller. After December 2035 the player may continue in **dynasty mode**. PL-M17's owners gain a **temper**: each delegated owner is **cautious** (holds output back while the organisation's heat is raised) or **steady**, as the player sets. **Every v1 target keeps its verdict.**
 
@@ -230,4 +230,4 @@ Whichever lane merges second renumbers its migration onto the first, re-records 
 
 ## Decisions made
 
-None yet: the brief awaits Reece's approval.
+Reece approved the brief on 2026-12-20 with all twelve defaults.
