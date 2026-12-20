@@ -15,9 +15,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    153309
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -153309
    ],
    [
     1,
@@ -416,7 +428,7 @@
     2000000
    ]
   ],
-  "digest": "ec3e72f26e426131c3a8ff42e68075e4262e7951d3d61c984c7b9aa5d0f4138c",
+  "digest": "1b6afa594a20792da6b522c25fdeb5b9c63e26ddf9aeecceb5e8688549783b8c",
   "kpis": [
    [
     1,
@@ -703,13 +715,13 @@
   "subs": {
    "agency": "e8b3df418320a6dc6b82992e51ef4e628f770c280986740db2e49d95d3087a0e",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "a1c60a4716be879e2822705194b41ef9c5e4a4b943759f2559940932771302fb",
+   "books": "41bcc3c2550655af1a6ef905718bfbdb176b32425e2595fa7d6e8c3a6e23355f",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "c5a818d066e41d7ea1c5f7a4feda60a436b6749b417340d3a520ce1f0f11c378",
    "council": "67ba5abe56cf2a3a09993190b7af90eda52a06f09e6f47d2d46a6602d65cea78",
    "enforcement": "f20ed17c49ddc84763037bfa844a89c0896ce23424c41ff55239cb1375cbcb03",
    "event_notes": "64782dafc6a454705206d54f91db3061c6c68141e660e9a8a33f5d5f0f326fa7",
-   "events": "8f0d8f37a0d8e19a2b5421d3c52c6583459cbe2705716c8fb7e7e4fefd436468",
+   "events": "f6b8f8ab625fe60a50ecbcc151c3c70f97eea136f29e69aab1dc807c670d3722",
    "heat": "06e75551293e468d5e3af8209ce3312a3bb77b481df4ff07411c926fa7944c0d",
    "imports": "cef646d611483bd2751df40bf0779d1c0e60872b19d08f81a9b8f604b6cbbab9",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
@@ -721,7 +733,7 @@
    "recruitment": "88331af2831185f0a5556d2ddd68110800347bcbdc60e1890107f7760d2aedcd",
    "rivals": "982483c1742e8eca1004205322eb6387e84b633665688b2eff9a11ac01234553",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "31e8a443d1b9a28a760aea27e2eca91a750e4e25e5bdf88873143ed555024dea",
+   "supply": "079091627e13561843d87a26f5e786f9c4264874ec9a7634d4b6c794b066c2ee",
    "territory": "7a06808ce435b204d2df9f5fcd0130426b7443e7c06d4b613b7db4f8a16ebf38"
   },
   "turn": 11
@@ -742,9 +754,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    155021
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -155021
    ],
    [
     1,
@@ -1161,7 +1185,7 @@
     35400000
    ]
   ],
-  "digest": "20735f479e9056ae60560d9e3bd66342fb5da3f953f6ad2c228410a3d405cf2a",
+  "digest": "23e48ed8bdb5c938d60c4f6aaef61844edaba585ecdbdd284ca099d371a6121c",
   "kpis": [
    [
     1,
@@ -1448,13 +1472,13 @@
   "subs": {
    "agency": "0dd29a01aff1c47236811388e652059ef0161dece21cd3b79993e2c32dd8554a",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "d7edd3ac785bd981161431b2b7985368e8aaf754fc1156c4ff0c01915cc9ceee",
+   "books": "5d2fe8c127569ca6d55167041339b0c892a3ac6faba3ec7081ccde62267e3818",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "3d425454bfbf6f1ac39290b3a9f34fbd76a05f22b76392e7d3c2d4dfa8252b25",
    "council": "67ba5abe56cf2a3a09993190b7af90eda52a06f09e6f47d2d46a6602d65cea78",
    "enforcement": "130eef467f484bac32ebed5a23a470dba48da8efb0bb99646e60b7675fdabec4",
    "event_notes": "2d662599ab0b78065bbe95176d1b7ede36b7dceb0ff70267a9d58ce49a4ae619",
-   "events": "d7458714248634d746cffc582857a63a05157085b10e6e01bfb0b6b4ca0d87be",
+   "events": "ba6b4bb515515174432bc1bead2bf429d94122d37650fc192c86c85461176edc",
    "heat": "50fbace05158b9b8c519e172e2518ba42d09dbc7759635c3b09c31641d51c994",
    "imports": "88fa22b92883bde933208b0cd7e864bba940ffe8d1213d32d632080833ee4dbb",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
@@ -1466,7 +1490,7 @@
    "recruitment": "84d65761bc29021c38e74fb548c40ea8bbe9beee83afea74ae49e74f91e89741",
    "rivals": "ddd82019c15459747c1eeaf65cc910c89acd3cc2b5ef8ec1c07c535745bbcf13",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "24ede0b7af4a2e0ce2a2bdf257958a703a00ebfefeb0cfefb1a514ddf391e6bc",
+   "supply": "f10d35994ffb3a083c340988c99f95119a3265ee705bef3ef3f184201fdfc618",
    "territory": "51a4233bf0a81d069fd86bd3a570f6d34c8dce20c1d3060036f992a252c5dc99"
   },
   "turn": 23
@@ -1487,9 +1511,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    167320
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -167320
    ],
    [
     1,
@@ -1906,7 +1942,7 @@
     70400000
    ]
   ],
-  "digest": "f3eb38e4866ed77b4203241284385a95d494d694a60e453a241e56e728db541f",
+  "digest": "2d24999e0e3e05a9aed737f2f2358fcdcb09fd5e019b0c4f33777459518ff99b",
   "kpis": [
    [
     1,
@@ -2193,13 +2229,13 @@
   "subs": {
    "agency": "e239dfd1cb33237b606de8d0515f48decd116d4ac46e4394645f72e1619cbc7e",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "22006998e0584dc211a45fd990cbc7bb7864e855d0ccd098848fe7cbe67e4442",
+   "books": "4ec29e065f96313d43180d70732f65ba90f70a93af6d2cc761507e18ce6b0565",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "31b1cf2fe837337b77c33aea51e1346469336889528beb278946affd4618a27b",
    "council": "cbf810a5ee2f17330fc415d887858421fad0b9fe90907493171b47e9d5d0c743",
    "enforcement": "ed44ff18cdd88320c46814ae43e4452ffc507cbd2d354654f3316140c4dc3a0a",
    "event_notes": "8b54a29313f2aa7bd8e31aa70b88e7bc6161866dfff70ad58306768d547bdcf6",
-   "events": "1e0b9d95c1e9f2613f6ec495c033822898073b8e31dfa9eea3c0c3ab6ef16d38",
+   "events": "9179a19c4126979c7fbf12c52c34844447e0793371148fcfd4041b299639edb4",
    "heat": "76fc2ddc87140f3a11b633268dae669979acf6ddd593557435b5deaf111162fd",
    "imports": "fd28115dc4e8ca1a49e3e39ae43e9bebe3647eded9fd34020bdaf0655b08b4be",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
@@ -2211,7 +2247,7 @@
    "recruitment": "af818e08da3be216b87b2fd9dac14e0b62875e3f1812a25767b5eb86f7c90e37",
    "rivals": "4923b19c95eb67b16c5e30de9a3616f297ed6077dd05365b84729c0335f4d6c9",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "6b12c391cd24a867d814a4f583853a0cf5d52a98dfd23cb3e67f690b90ae55c0",
+   "supply": "cced1aa3d51a6d4a0334e9e893c9d7f56573b932bbf63fd335b8d87fdb452bab",
    "territory": "1629ec3d3f88a44cce33265e391118b4b2b2cb7763d531e1647cb73cb1759960"
   },
   "turn": 35
@@ -2232,9 +2268,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    50820
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -50820
    ],
    [
     1,
@@ -2651,7 +2699,7 @@
     108800000
    ]
   ],
-  "digest": "f16d2e12882520359e804ff14e89806c84caf17d6b5689d8356809ac8647e889",
+  "digest": "d78ad19549682c1929a426cdd04b3d5f9c6f765c155af9542ca492ee965d5684",
   "kpis": [
    [
     1,
@@ -2938,13 +2986,13 @@
   "subs": {
    "agency": "373e051be861118f5b18b6f8e709698f9fe0089a2695365cb7cfc06c6dedc152",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "9ea36f7709ac8842bf74501ad2b4d1790b95123a1422a25087ef612784ef0b2d",
+   "books": "15c0a413bce8050bd9c71101a32ccfb3df991a71c60a5b7c480c9d6c688df225",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "0cdc414744a5074c2dbf44d150401b93ec7d38af5ce8ad08540b5ed400774439",
    "council": "cbf810a5ee2f17330fc415d887858421fad0b9fe90907493171b47e9d5d0c743",
    "enforcement": "e015e09f5c791fa7e96c4702dedde33a14e0a5496549ddae652850cdb27f66ee",
    "event_notes": "5af7ac6924204cb3526ee6aa0fa7173cd2dc32254a0ec5304a7fdff2781df204",
-   "events": "e85061230a6002ded99cbc6aa1a5795030a112a822b720ad083b611539cc6851",
+   "events": "fcd48f8395183d2179546002239319de6e25bfd12e7e1e387fa25841c76233f8",
    "heat": "d901462d3f6b4a9b6e50455e0993fa595336b43f1388399aebea77369756801d",
    "imports": "93560786a154d15d37c90909157d5eb251dc0eba6e35c849d8c08ccc3212818a",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
@@ -2956,7 +3004,7 @@
    "recruitment": "67c2c912832b703b193c689e926d3b2319c16591cc1dd4b4014cb9fcef5a8aa7",
    "rivals": "fb9dcaa8e240cb3220663149e6527aa8ae60c9aaeb54f71d73d6a5a453ff4a53",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "42a9e7b89e47488c4bf89a507ac6e49656722559004080f8931b305266a531e4",
+   "supply": "25ffe564f915e06fd7afc9af363ab9d5e6f15a03fb1dbb7fbb510e2ef0fcf399",
    "territory": "07ed6e25d0056d4a20459f0ca7520116c211ae79ca7ee1ef01b9ecb11a99927d"
   },
   "turn": 47
@@ -2977,9 +3025,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    158340
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -158340
    ],
    [
     1,
@@ -3396,7 +3456,7 @@
     147200000
    ]
   ],
-  "digest": "0ebe383e180a2d1d143c3241d4abdc8e4bdac0adc1e87b18f98e9a177f7d0490",
+  "digest": "e7938a1529e2d658f3bb2b321101e5d8ad4975acb284b6c10df10a802e5be1f4",
   "kpis": [
    [
     1,
@@ -3683,13 +3743,13 @@
   "subs": {
    "agency": "ae8d98ece9778b1cc7d5605c56600eba986f596cc8bb8491225b49d7549973b6",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "a74586c9b03c378922c9f33d5267cc894d650630b9702cc4e3678641fd964bcd",
+   "books": "2a543828e345d8c4c6db40d3b37cfc8264ff862bc2df41993b8f0e1110ebca10",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "722d9055b08a4bb617f15f78ba06f69a6d16beaa6819c24a439604d7187f6803",
    "council": "cbf810a5ee2f17330fc415d887858421fad0b9fe90907493171b47e9d5d0c743",
    "enforcement": "d497d925d74c31c925444535421bf2b4f60ae1ff7f80e0ea36e89e7c4eeec90d",
    "event_notes": "7abd0ad51ef2091157543a6174e13c7c2218a8030faa467aa855526c8af8729a",
-   "events": "45c53de35f5f053e7f134e7dd71b6324c1895dd535c49e866ad6f7ec060ea118",
+   "events": "53379a0c411e8d9d5638502dc198299297fe87e46431eedd10b03618a61ab685",
    "heat": "ccaaf20f4ebb314a34230c8c810d2e9378003279a30571fd9de6d6fcb3e051e7",
    "imports": "b12418608253006d9e8dce05b4e1368d4029cf1a28b1953942fa3ab337625b87",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
@@ -3701,7 +3761,7 @@
    "recruitment": "0c5ac83ff4032f2d46d8db2b384964c6a191bf08f7e56bf54678fc3e085b3f5a",
    "rivals": "f16f7b87cb93d3bdd2c2b11e81ce48b90b28fba6cba43ef92d7f16d17c59dfcb",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "83fb57d40db43bd9563f5a66d8f4859fea2619605ed84b2c5e34e40679d9f332",
+   "supply": "00a541535fe12f740d13d19892fd077a13e83023b0d412dc51499387601785ba",
    "territory": "c3714321237bb3ef5fc192d25cf47337675a4474484a4a65eca2750748d98311"
   },
   "turn": 59
@@ -3722,9 +3782,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    117599
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -117599
    ],
    [
     1,
@@ -4141,7 +4213,7 @@
     185600000
    ]
   ],
-  "digest": "0670e6d3e49a380f0e2fdc5492dd83f1aa80bd7356e2bd22c6e6a653818f39bb",
+  "digest": "b111c680dd8b78ab67830112f690128a659c98150096883bab1def0f361628ed",
   "kpis": [
    [
     1,
@@ -4428,13 +4500,13 @@
   "subs": {
    "agency": "509375854e4cbff1d6584d095b23f6db7a04428701e7ebdaafe8f7659455632b",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "b136ca685eac150781431371488e1fa3548c452ba6fcb449c295d4f2c61723df",
+   "books": "949b978631f5e70aab4ac622928ac89c6ed60836e61dcddd0899b6e8378b9460",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "6875780fdf0dc366a7b98d8b86d202bbd4aa87a3f04d6e832a46ce7c53535c16",
    "council": "bcc748d33a6a9476bbd0799e548bd33b4b546c50b74b611cf533005b31345cd6",
    "enforcement": "8546380c586cb68765e96ecab504e8d008991c58c4deef9e25e94945ee5383bc",
    "event_notes": "fd1df79871c5bb64641a8c0ee52281fba5d2295bb3dfd63c8292b848df04a724",
-   "events": "63ea1126cea9179c41bd69e0bcf4ec652c4defb21dc791d743b152483f7ffe8c",
+   "events": "5e0a7fca60153936e038e54f7e15f35eb3090ef691d5a946ad21716523c2fb57",
    "heat": "e3999b570e35224fb5052cbc94fa3d536dc88a1e078f232461b533f32cae6416",
    "imports": "35eaefb4c4f5315249edb30c55380726389bc412478438908a9247c9c1ab2660",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
@@ -4446,7 +4518,7 @@
    "recruitment": "0242e16bee7dce57e602b8174705bf63fe693de24835089e2be2c914c344b5e7",
    "rivals": "b63a69764116f13ccd0f24db206cc82517cd6ad4a614c1e735175ce96131d887",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "a82feb98bc9f712a55a73cd5755e6d5619b8077d5b033f95f8ed9ee38e26b2e0",
+   "supply": "06036a94a1a1e8cc479ba998cb943674c7dffe71a2258f9257b281b6d564a278",
    "territory": "e3c5376956b1138eb3c68c72ad45a6e6774db935011321c0474a1a374fa2bceb"
   },
   "turn": 71
@@ -4467,9 +4539,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    144177
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -144177
    ],
    [
     1,
@@ -4886,7 +4970,7 @@
     224000000
    ]
   ],
-  "digest": "4c522942ec32fc481e619ea309e26229e3cc9243abfb2ec783a33a660e6eee94",
+  "digest": "91a9c4010ceaa6a2dee416efb7f34457fe9a0c5ff5e22deb05f0648eb11c6017",
   "kpis": [
    [
     1,
@@ -5173,13 +5257,13 @@
   "subs": {
    "agency": "cba3863cb19c044f56df25032851b5f6e8acb80ee13eadde721dc4e5e39adc4c",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "3f03d86ebaa974e456799a9da9682299e574d35320bf1c6ba2681b73300779d2",
+   "books": "d222ef1edd44fa0cae3489a3836be82d8a7d1eeb18c9cd951ed77d1e73e7e131",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "0de64b73a4c3a19872d13052050c72a5adb25b80089300c463737e5be6709f90",
    "council": "bedb71609af26e9b71eccc1d5f2875f86b27e6e3b084f6f4719d87d2554d4718",
    "enforcement": "e8c973035bd32d93d4aebaeb1ab2397420355d5b2a038f7246bea8947390cd28",
    "event_notes": "e6b3716522815516782c1ffe19c129fee3060ae887781900ada08b1840f59a77",
-   "events": "aa3526e797daf91e3de3731ef0290c655798a15f12ee68790cfa3ebc22dfa9ba",
+   "events": "9674ad4d3385106e407a363d27201f0acd2ed2d1be4f88ed09f2e6be9a0e6bd2",
    "heat": "f004391e9788b4a51262b269f48f730f0fcaf25fa313440a9426c689c4db811e",
    "imports": "29db6b5f947c9948e3e99f4ee996a7f7e445140d30ba5aebdfe3931ce39e9a3b",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
@@ -5191,7 +5275,7 @@
    "recruitment": "8035d7eb09626271d7fffcbf7c00937e361725cbe7dbf0091bc8395925af846e",
    "rivals": "f03fa8370ab6ea61d91fc4e1695f6ecb3de5764556c6d67d0295d5a5457c2db9",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "7f723a0167a994d8f88aeb80bb1d40eff591ba4e0707fbe26f0212c7fceafef4",
+   "supply": "4a16c927e72121e0f70435acb5120f5f7436d0331f73c81561ef2aa92b81cc54",
    "territory": "acd96ac9e31f19e9e7510d3cf8e2d24ef13470efff4402eb03c60599492eba02"
   },
   "turn": 83
@@ -5212,9 +5296,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    112000
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -112000
    ],
    [
     1,
@@ -5631,7 +5727,7 @@
     262400000
    ]
   ],
-  "digest": "887c91d4ccf2d1836fffb5330fdb8195c4c054bc5731cdf58f031b861dbf7964",
+  "digest": "afbc71c9572681d09f3c6d548b261f9c5cae2814f086539a27f85479872baf63",
   "kpis": [
    [
     1,
@@ -5942,13 +6038,13 @@
   "subs": {
    "agency": "94dc32906a3399f6c269e4d2c154a184b39aac4882e8df5d083bc390d97540ce",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "71212aa91d81fdf3ee97d39ffc25423e9b71712fc7964b5e3e50d640cfa213a6",
+   "books": "feb4080bc4d3709f568be46504ffb0dcaa8b3ae0de98ab9eb6d0f0549b75dcd7",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "685a0b9644fd9c0bdc21546cf73464a1d675ad10eacbf659de89d60b5567c73d",
    "council": "ab2ed3ecc204df910268d8038f4abf6382fdbb0e0f158159a7857166895978f8",
    "enforcement": "01063d857b2d98f433e0781889c2b37e84501443d0378bb47ea53949e353b6f5",
    "event_notes": "a3a72a844d645941dce9f0cbb4e4901e64a3e0fce7f6c2ea1f761e74985c26a4",
-   "events": "30eedb58e56e23ba6be90e63ce9296d8f7d65b4a46bf3c121f56668106f7089a",
+   "events": "493a2d42d68c2cd18d0670ae1d85be58538998d27f9bdb159e4bc4e2cd45047a",
    "heat": "77e664310b5b5ee46904f31706f4ad76920496c4dd0aa5d0bf71bb53544d6157",
    "imports": "c60abf615135ba3c60635b81db643b14dfb180e3e71625a6aef6c8a82fbf8002",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
@@ -5960,7 +6056,7 @@
    "recruitment": "2fd862091b9a2f3927be3dacb0c19a91d8587a4a72c1d0dc2af374ad243184ed",
    "rivals": "611d54a21de29db7626204faae904a95e8575ab21d9fceaef51477d5705ed0b2",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "1308d1c90940f697891a44a978f0292e49f398419ff3bb513d89f0d38fdf37ef",
+   "supply": "d186b9f5421e550e062d93a4eec5d5af167f61bf09cff02a853817f0922112de",
    "territory": "8a4b9dcbb8f925ec6375528d5a660860aaae61bbf9f14bbc9a19ad540e7cdf06"
   },
   "turn": 95
@@ -5981,9 +6077,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    119850
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -119850
    ],
    [
     1,
@@ -6400,7 +6508,7 @@
     300800000
    ]
   ],
-  "digest": "2b9af0e096dedf6089a4c694909e6ed725a3dd8f6eff363d109280e74896c46f",
+  "digest": "79f04e3f46d73cb579944a2e93653d0ef2750d8d63ea3dfafbcd3f0c437b76cb",
   "kpis": [
    [
     1,
@@ -6711,13 +6819,13 @@
   "subs": {
    "agency": "2ecd996ad42528122da40c3b342e0d3529dfee95a9152a3ef716d77c90113725",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "0da0901557967b7d9ab8d211a18b55ff4d7bf198ea157b591be9142dedd72663",
+   "books": "24753378a01cf8a2a92d9e21e5b5ea2f975e92613b09315a44199610c8c259a6",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "68bb33da8bbdd50c58daa02e46501a500df07fea353dab2781b532d0dee11c1b",
    "council": "ab2ed3ecc204df910268d8038f4abf6382fdbb0e0f158159a7857166895978f8",
    "enforcement": "2cdfb8ff0542f80e63e62e553e2ae333a57ce82ef57af1b343b1cef0e7d142ad",
    "event_notes": "efc3502223b6306b78b6cbb61ae8e8b295f6edd6205b4b9412dec2a3aeea7362",
-   "events": "aafb32f72a3c48159c48da8e95750d4da6279b7de53157611ccb3de67a2bc9bc",
+   "events": "95ec4cdd0562dcaa3002a42d40a377f4c2ff16715617184ac3317bd7d1a58715",
    "heat": "2b7c63734006a1ab2623a862b67b6b5cf0b03c6e9679945145cf033c108d6953",
    "imports": "abbb69b9fc9c13be2b2dd53f16818cb161f45b6c6506bb827383a281a9a28b45",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
@@ -6729,7 +6837,7 @@
    "recruitment": "ebe26fea0abad21fdc203aac726e6cd34699369b622bc72cca9fcf66453ff1f9",
    "rivals": "27a29fd5ce1981f5e3d1d065e15726bf74f1df315928668ca414e74dffe9ad1c",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "792089e79878f6ebe34c3550f593f600eb81e4c71cdda88ebf6c79871e7c3f2c",
+   "supply": "e22b505268f3fb0ac65d1eae2d9ef24405ca8d43444a6271520138b528752b32",
    "territory": "465d9231fde71ace699f391ca3794430f4cc3d84e0229268b6c9981592443cb9"
   },
   "turn": 107
@@ -6750,9 +6858,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    118902
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -118902
    ],
    [
     1,
@@ -7169,7 +7289,7 @@
     339200000
    ]
   ],
-  "digest": "9b7afb140bc0c10ab11ad0d56fc913654c30652ba70ea31af55c8d46fecc9ca0",
+  "digest": "bb620d5802ca07d73622499e23772cd7e205b65b0b59fb9f087ab0eb04b7ac0d",
   "kpis": [
    [
     1,
@@ -7480,13 +7600,13 @@
   "subs": {
    "agency": "deb847fb01ace5f48dd059a9500642e05ef49907f0997125899b6fb89a1d332b",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "c71711c29414a6da7afa6f4f7b08b8c3e9019edcfba3d5a876ca4093b2e8ca66",
+   "books": "52f040649d5aa9de1f25eeda7bc7afd5530bda027404f62575bcaabe5868b8e1",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "9a1a49afb6f8618978461a5d0568cbee4bd1c8b5effc1ec0e11ddd1aa00e9396",
    "council": "ab2ed3ecc204df910268d8038f4abf6382fdbb0e0f158159a7857166895978f8",
    "enforcement": "3d86800edda2d3774c9616ea1fc84427af7a881f233a4496ac96049bd3d9b24d",
    "event_notes": "c67e7b57af80c6ae437466d0c0f6e324ad82ea41d2ff341006fa301a75470f3f",
-   "events": "461598ee5da98486601bfbdb91ef9d9bf7f03c7fc4d4a713274a65aea09720f5",
+   "events": "a7fe644160c84c7d24ccf2a5e5addab23b5b801a069da8a06def5533d8651bd6",
    "heat": "800a913db36c32258706b47036a3ced9f2b0fcb7d90ab3406d808f4e67a82d9d",
    "imports": "e2cc41b1df21d19586f33b361785356f0ac618c50eb18bf4737a5c2805cc8d5f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
@@ -7498,7 +7618,7 @@
    "recruitment": "064e58e78cc14a5ab5f34b0ec4bd4f992a91501b8e1b567ef979a7ed3e256125",
    "rivals": "aae7602b0243a2a07b05656bcdbe7c6d9efd95160333def93ca05ee3cfd14245",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "242a634c279c56dac658827b54354cb1eef070d044246256cebe48676aa41c00",
+   "supply": "21a779e7cb75315c998729563d7f9e3aa8a13bbffd71ae8f1a78095cb2b05302",
    "territory": "e7437ddfd00e5408966a173c75b482507f162974de0ba332cf4f97ce68f23f63"
   },
   "turn": 119
@@ -7519,9 +7639,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    96252
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -96252
    ],
    [
     1,
@@ -7938,7 +8070,7 @@
     376600000
    ]
   ],
-  "digest": "29b180e45cfc95c4c666979fbe3cff7af43420630180830e034a43d6f0398c99",
+  "digest": "6bf84d63b67983732b6cf2d510925c715104ea327d804bba0f2cf4db66ad70a5",
   "kpis": [
    [
     1,
@@ -8249,13 +8381,13 @@
   "subs": {
    "agency": "ad7e89cba5baa006bdceb74564238d42f987ba7e345ac7e3db514d53a6f7e654",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "eb057cf6eb507be3fd823e8cc4e01bbce3e6c9d40d0153a86101a5eac2c06d1d",
+   "books": "000a9f52a91798cd5d2317a1f91bbd6fbdb8f36e1d57d2ee033bf6e0d84e7de2",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "b0728a2ae89290c94d99136b748c6297977720b32cb0ddd34eb02868d0c3c3be",
    "council": "ab2ed3ecc204df910268d8038f4abf6382fdbb0e0f158159a7857166895978f8",
    "enforcement": "81e224c24cd64459b9f5b09247ae568ff858f7021e04db39f86348ed0de4c1dc",
    "event_notes": "01f83e2a783159820746c6e047a48cd0af01e59efcc5d130f6879d15933ea214",
-   "events": "d635d6110cae5331ec51a880a5b6fe932017ba9497d7bb9870ea860d9896b7e0",
+   "events": "fbc34dec1fc47f8d6dd13db780e8186f6338d4849d193d03a0f8ad9811865e42",
    "heat": "c666c1fdcea87d0fe0ea3faf3f1eb4cd40d9adf3d171887c255cbd7f0d3bb799",
    "imports": "fb33869d8140bbf6a7b4486421fefca0e15fa3c63ef2539ba2e19eb524be0cab",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
@@ -8267,7 +8399,7 @@
    "recruitment": "a4e73567bcd4732fc5c15bc8625624e953f45be7f58af538393f4579b040eb47",
    "rivals": "bb3b6cb968e5c60672ef814af5b6e261d985b78ae8697e7fa03b526be52367fa",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "801648985b1fe51aa8b75e960c25beccb1678755fa787bb77c67edbf24e7402e",
+   "supply": "fbefddf190698e59036baab377b765881ffa583925f8a7726bc51db6a50128d0",
    "territory": "8519f838f770b2f502397f724d4c95fbf1911ed6ec11fd7cf238b558f63801eb"
   },
   "turn": 131
@@ -8288,9 +8420,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    123858
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -123858
    ],
    [
     1,
@@ -8707,7 +8851,7 @@
     412600000
    ]
   ],
-  "digest": "b11160149222ae6e5079a7a481b799f7913d2899ead8749d574ae65720f38f36",
+  "digest": "18cf327122bccdeea98d4b135f9b54938da3be7daf99158871f00491cc5dea72",
   "kpis": [
    [
     1,
@@ -9018,13 +9162,13 @@
   "subs": {
    "agency": "d5f2108e0ef1772c1beb315f6bf2a61db02a865ca091686b01543678e6c51f77",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "e4837cccc181a88bf65c65d682483af921319509d8c9ebb91b65e0602d064aff",
+   "books": "7b120956e89a5dbfdcc79b00fb9ecbef1dd6c29d693c2aa72242c933429a3634",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "1b0865a7ee3cf59b35438ad097a86477c41a16f9d780cf1b06de2e19ce9eee90",
    "council": "ab2ed3ecc204df910268d8038f4abf6382fdbb0e0f158159a7857166895978f8",
    "enforcement": "bb0ad1e7268ba84a0a83e16b68f93afb073051eeb541ee94a262ea115550faea",
    "event_notes": "59de7326ff168c76f012fcca69136e5fcec34ffb699c7cea6a1b479bfac327a4",
-   "events": "3a40c58ecfd30e3b6caee5b90b5115ebd7d13054e2d2be27188ceca7b182668b",
+   "events": "0d20b6e93bd071116f86e6de9120be11bb2a5078fcad7f0a5312478964ce02aa",
    "heat": "c7ac68a46fd2505bdc377a13e6f0bb3ca8392e50ed02d60131c3297ab464165e",
    "imports": "a7ae6eba1e333c45528b6537e208b8572d7467e730d36be7a8b9ac995876e11e",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
@@ -9036,7 +9180,7 @@
    "recruitment": "e659ec5718788c0d9154e9c3baa9786dcaf5e5f570ba66735e49d3cf8242c3cd",
    "rivals": "69a4796f12184231b0a3da70f55e4da8347db5ce058f9e7ce81a31e07fb5810b",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "4e613d748c9f766618f8e0829b66fd0c7b8e4cb223ebefbd0f6e1739dd06d7d8",
+   "supply": "35bb96b7b900dc226df34e6d5953ca85baa177fe50e8900e1173227d8050fc11",
    "territory": "58d512c55da738697761bfbb5eb10132f474f9dfbc453927ddd68a1d04cc942d"
   },
   "turn": 143
@@ -9057,9 +9201,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    139560
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -139560
    ],
    [
     1,
@@ -9476,7 +9632,7 @@
     448600000
    ]
   ],
-  "digest": "7b58a899543788c316515c99005942b261e630f6ed04ee589269940e776ee733",
+  "digest": "138cd8887c102aeb08cc9b518a35885ab5c3220209643a68e267bbb77c96f819",
   "kpis": [
    [
     1,
@@ -9787,13 +9943,13 @@
   "subs": {
    "agency": "3ccebe3f8011e0204f57ca13ca9bfa00b3f99832d43894e780a0d34b5d8b458f",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "a0d2d7e73ba3007ec68a44a03dfadd440ef5080f2cb77c2fb82193ba802a3806",
+   "books": "81e6721a1ceaf04160af769d0e6e5787e7842b7550000be8a1487098291bbcfa",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "8b2a4b475308fda0f4f64effbb4455cc1f6fac7a4385df0e0aace114b9961416",
    "council": "399bb19f0dc807fa29973c9472b39ce8f0e077324b2ae5ba905251900dd27868",
    "enforcement": "fb409885d05933c9ec268427c921e9ffc7f2093eee8f7b60eca0b42cf8c5fd01",
    "event_notes": "db2e37e29b0d557a5db90c1df903abfe735e73a52662aa21825769c544e54f2f",
-   "events": "3da39bdbd22ba5a675ef390a9b143d7880b51db3a9a449e681d6a110acff24ca",
+   "events": "6c2d0e4c95adee8212a6543c8d2f6cb6d2fbe44a25fd4ffb9bd39653166a8931",
    "heat": "3a318950e278c190550f63a73c9fc5e6277601b49d068f4597409c40033acc5e",
    "imports": "f065fa832a0e97a1173c4967215b7f3ef6ed7b5083bc92da9bf6bf737fe9b085",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
@@ -9805,7 +9961,7 @@
    "recruitment": "c495a54052b43898517479b1dc3e6151e83e74078dd447672ee8a07454f3d2ad",
    "rivals": "1ba38e1f22f15820b749ca99b3d11aa3b57c4be4098b406c874ae4e658a448be",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "e7fdc8741536aa3c9977ed4403ccc2e55f723593a288da3c81bdef363e5d91dd",
+   "supply": "8e49d09797d412e75f0097708db7846d2f7e57fd5f636191276d8246a3bb49ad",
    "territory": "c321c5bd07cbeef19cb6310d868d5adda904f09d9ab13433ba30037d37eb5d5c"
   },
   "turn": 155
@@ -9826,9 +9982,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    179790
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -179790
    ],
    [
     1,
@@ -10245,7 +10413,7 @@
     484600000
    ]
   ],
-  "digest": "a8b11518623c0ed7de9b44a9272661b1598c60d9f24406123ed1e03e80a2497b",
+  "digest": "a2c007c43ebec887374d9037be94df0f22e201e7fc4b34cb7763cafa93708c1f",
   "kpis": [
    [
     1,
@@ -10556,13 +10724,13 @@
   "subs": {
    "agency": "857d386878a05c86c5fe3efa6acd9861fe96f633f4d51b93835961e656a9ef73",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "a3b7175d638c826ce99244fe3e1e2fd0c4a5682ecdb7ca8293b7ac6474f498a8",
+   "books": "5cca350f8251c254b73bf24453b0688db8d50bf35b74d494cfc73a6c291ef727",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "b72d39c4cbeb2fe0cfa2ef2038b20bcaf4062bd5ba331b480cc2bf2e0fda7844",
    "council": "b8560a6730e2edebfaf7db98203cf976de3aaaa3e2d84297ffd05804cfbc3900",
    "enforcement": "1022432e3f1513806305b32cbab7449f4d35c850bfbb8ca04f8265eb461a8579",
    "event_notes": "ecbd21452caf3b5d974ef141fbf1ba9618a049c8571bb263799e6d41f50d88a3",
-   "events": "a27f3bffc63263637f63022d4bd6803f572aa22b0872561ffe241c0cf4b35c96",
+   "events": "aea182f1113fcf079dc780a48769152117f1e25ffdda17376c58a0788b27cf88",
    "heat": "c58a65872933d0ca0dead78e20f5c107672d4bdca35916701f8f783ab5d092a9",
    "imports": "2f8de08c7d0d92887b28c1bb795c8a5bee79ee35be5f6aba19c50568055f687f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
@@ -10574,7 +10742,7 @@
    "recruitment": "2d061b93dcda4cccba507687903aaeba165746e413972e12bec5c5af6dbd10af",
    "rivals": "be3e6f5c667e22558995662069ca3b3894336bfc3d32201eee87ead83e6c4267",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "363d5bae6487f5e0191b3cf398e8a94421573889d60d97bddf1524ebbcb96908",
+   "supply": "ad0796f3e6aed8ccacb2a05b2c40881c875bb5741f9f2629eb913ad706790e59",
    "territory": "f36a070cf38ac7ae17e30c6ea4f5977c1517761c5f4d2955aef85893a1d99d96"
   },
   "turn": 167
@@ -10595,9 +10763,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    180216
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -180216
    ],
    [
     1,
@@ -11014,7 +11194,7 @@
     520600000
    ]
   ],
-  "digest": "558decd64660e816d793008a15c203eb96faca75ce647e1f745fae938e1c2235",
+  "digest": "09df513db88e3f898867ba3954601666be1e8615a3f837c03a19db1329e61735",
   "kpis": [
    [
     1,
@@ -11325,13 +11505,13 @@
   "subs": {
    "agency": "241c4b703b6f14501d93b721b7e5a30f5c812e2830b343922977145880af1971",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "e034aa73d97c5d778d43befab0dfec62fc82e3f6099cee4453ef1c8a9ec99eef",
+   "books": "f5fab9933df018a4f39d03019a77b5b38f108fdffcc9adbe694ebe13277bb2e4",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "5a37f52977474c814c5682dd4c107b07cdcd85c16c343a96adfa5e78e77fae6c",
    "council": "b8560a6730e2edebfaf7db98203cf976de3aaaa3e2d84297ffd05804cfbc3900",
    "enforcement": "ad0cd2d3476f1879ce920e895ca56d9b1e9eef0fd16f77d5a07ff9e93079eb7d",
    "event_notes": "bf0f42c101329803aa3fa20acff97e213cb39e09c26d026369fca56c560c8b54",
-   "events": "6b6ab17d5217c2260ad30695844c879ac41b9754f1874af5bc7fb14bd9d797bc",
+   "events": "8fa5a783fe123981398ebc2abacb053f06218fa44f836127e958e60155a0f076",
    "heat": "3990056c99d85fa86d46cc0cea45c25081261e340f95abda5d2734f22908d562",
    "imports": "a35790ab767f6087817b3799ec721dc100d467ba534a38a2c14cbef289b18482",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
@@ -11343,7 +11523,7 @@
    "recruitment": "24335ab0dfd22453800f6f9b027327e6cf33c8be2bf4b7e04e95bd77ed0c98de",
    "rivals": "afc7f148ddbca3d4ea06ce1b5e28ee34cc158c4d9cb4dfbc61f9778e56125758",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "713936ee799174bf41cfa1ae2cc40411ce8aef066dbabd6e06dcd7c2123e975b",
+   "supply": "06233ea00b3afd9f091038460053ebb97faebd8ff8c0a2c322210c76d0bafb46",
    "territory": "b0688d25641ccdfb39ca388e1cc6b7a3bd4bd345509d2c591ce16f7df21452b6"
   },
   "turn": 179
@@ -11364,9 +11544,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    224985
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -224985
    ],
    [
     1,
@@ -11783,7 +11975,7 @@
     556600000
    ]
   ],
-  "digest": "d143ea160ef16624152457360f046baeb8dbe8418e9c48672d3d751b38f76bd3",
+  "digest": "9798ac6b60fa7ce598e14ba55b4665c4f239881698f5e96b792ef3f04f9b04f6",
   "kpis": [
    [
     1,
@@ -12094,13 +12286,13 @@
   "subs": {
    "agency": "f13b2e82151308f452e06906ebf90c8364471622fb967a777336b38f87593c00",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "9f0b752855bf2d54f221f40edec7f58dc26fd6194d6d09f6e891743216c25667",
+   "books": "7bfa290598bd1e9e02385930385ebf162c2ca4cc8d1380ecdc6d15761f18fae4",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "edc8337f4d5c8ecb750e2cbcb2ee6112938404fedd78ee43e998deeea4d516d0",
    "council": "b8560a6730e2edebfaf7db98203cf976de3aaaa3e2d84297ffd05804cfbc3900",
    "enforcement": "a9617934c1ce7a987a0185250b4088cf5199eecec1e91aa0d7cc2be4520caf23",
    "event_notes": "cad346565e72b93c51930fa9b598cf195c0d927ab92ed35689fa13bfc01a48ab",
-   "events": "22ce4f162ad3736efa7d74945d2e1157f4bb6dcefbc87a96d7047db06112117b",
+   "events": "1498213200462f74b0b4c53e07b474504b6d69e26e308d87373a1d7f10ea279f",
    "heat": "608dbb0574f27b6c3416c4d5618f4af94ca0fc49a4cd62b654fd0d3f1665f006",
    "imports": "5044cf570040b52618be5941b948ab679ab35ad610c4d7b348c86cbde3516021",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
@@ -12112,7 +12304,7 @@
    "recruitment": "21a19b5cab8030a924b3d62feaa2aa0b6e0269373339420fbfb8910a5395f9d2",
    "rivals": "e9107115b36462714ccef5336bea4299bc06ba4e331c2b14af1374790348d98e",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "0d81fa7219170168977576fc0de921487fd388267cf796ac59cc93b1a45a34e7",
+   "supply": "cf7e6efc0aaccfd43810f4de9cbe053844d0893596131763bffdd817c1eb705f",
    "territory": "963a274255561be57fb01f47b21523b5d1a8bc983236f26b818adc77787a3da3"
   },
   "turn": 191
@@ -12133,9 +12325,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    489114
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -489114
    ],
    [
     1,
@@ -12552,7 +12756,7 @@
     592600000
    ]
   ],
-  "digest": "9730dba3a58a17abb31bc3954c7959bda3fbc17c223b743933b681f132afcc29",
+  "digest": "ae3fb23756d1c0c4635a786bafa2f356e34f43c4670739d19baec2aaf541e35b",
   "kpis": [
    [
     1,
@@ -12863,7 +13067,7 @@
   "subs": {
    "agency": "bad6c999e3bbf63024982b408beb0749e5e3bb8542e97d80522645cf6e9af1a3",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "790a135144d8b9bd3b76985b4944b6a3a53a7ed1302b09fe89a7324471acfa7c",
+   "books": "fc0957912bfd70f70b4a611264fd9df3899c6788f2a54a7d95588fa30f613cb2",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "7cd1f4e41f64439e7616571b16b1d82a9269b2515df31d2ad3c325b9a4939b62",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
@@ -12881,7 +13085,7 @@
    "recruitment": "274823aa5189a4154b2eacf00f45f4e43df2e06dcacff85e86253356ef01a3fc",
    "rivals": "9d35b9766f6eff50ae78e74086a59ec8a5ac38289ec4a7c7e3d7a58ae8b75dfb",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "cb6e7b129ab8c1bfba45a13e0dfcbd161b4163221319dbc1c24e895482ceeb76",
+   "supply": "6ec01354341daca420fb50fac54b6121c8059cf674733d8b1fc1f6d8e8fbc523",
    "territory": "f7c1d0b5b48739976d506ef51d6ce719cc761e09f391284d0c43a1b8ee37e475"
   },
   "turn": 203
@@ -12902,9 +13106,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    472740
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -472740
    ],
    [
     1,
@@ -13321,7 +13537,7 @@
     628600000
    ]
   ],
-  "digest": "55bc6e5264d5fb27087bc8d9fc6a6cd52e15dee878e961819a670c459236cee6",
+  "digest": "ab7df062f6607b212c612bb68de8469444cdf15bb6e5c9798000e265e3d0429b",
   "kpis": [
    [
     1,
@@ -13632,7 +13848,7 @@
   "subs": {
    "agency": "6cdc01396fb407c12949134cd8d2236d444a081a35e20391cf415835d526864c",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "06cc1a0441ff95228ab0079014e23c13e9950f40c72ebaab5492427cbfa556f6",
+   "books": "c219a79a04f16354701f96b5f9beaffeaf73587b6000c5e7dc50ea7e71bacdd0",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "334060293a23a7cb81cb07eff456e4d608c7a46fc64e2e1fd8756eae36273abe",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
@@ -13650,7 +13866,7 @@
    "recruitment": "274823aa5189a4154b2eacf00f45f4e43df2e06dcacff85e86253356ef01a3fc",
    "rivals": "243f87660efb19785e29d1236a9485a6b14acea89d7d81da9f331735b9a9d29e",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "7fa2bc8d3f2a42a4f39a60ef7a6a72e814145b94b5c1b6b5127717913b88a05d",
+   "supply": "2ee725e062bb1e35f31e406e7f20c707b1282361db2ef1f4f7163c203a80868b",
    "territory": "f74f199cd1854ded7d2f5837e498825dd798450231d18d18c742e6d15af9e1aa"
   },
   "turn": 215
@@ -13671,9 +13887,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    384780
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -384780
    ],
    [
     1,
@@ -14090,7 +14318,7 @@
     664600000
    ]
   ],
-  "digest": "ce5fe7879b9af463fa786c58c379d88520b012ec545c53a29bd6e5be379e9322",
+  "digest": "11ecb3f0cc731a8dd66feb5ecfaeb16f55374b2f78041850d009022e24d783c9",
   "kpis": [
    [
     1,
@@ -14401,7 +14629,7 @@
   "subs": {
    "agency": "88266daf5e5da466301e3e1bd1cb855407604da0c6f4d67196eb10d2c0934e19",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "7217c232e83d2bb8fd7a841b6b055adbd318c50c11c9c6160718980c89d064a2",
+   "books": "5d1dd2c643fb1c5598923e10cb71eb29776c4151ef0fe59fbe93ecc2fe777409",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "82c51484ada7caf385a1faca6a1f6e56853a039fc9a8953583ff895920f247e0",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
@@ -14419,7 +14647,7 @@
    "recruitment": "274823aa5189a4154b2eacf00f45f4e43df2e06dcacff85e86253356ef01a3fc",
    "rivals": "7aadd0062f073c5c8718e75bad2e1a628ef0f856083a8968b5ab49e6373a7a28",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "3443b476663a561f3d00158cdb7b296d364a981f7a2df102c6ceabf73447bf1d",
+   "supply": "295242bf695058e2841fd8e8e26e668c637966bed1e6ccb5554490eb5aea807e",
    "territory": "5f76795d08b865a4ac1fde42e0c4d33898f4edb64bd3252508a1bda3f0077f64"
   },
   "turn": 227
@@ -14440,9 +14668,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    290230
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -290230
    ],
    [
     1,
@@ -14859,7 +15099,7 @@
     700600000
    ]
   ],
-  "digest": "90910aac1b59fe282712242b4b965bde89590277d95bd3b8713e98ac8ea27ab0",
+  "digest": "95823e20fac8d87da02882f3c46ebd0c5fe671a874a703afa39135aa64b6a790",
   "kpis": [
    [
     1,
@@ -15170,7 +15410,7 @@
   "subs": {
    "agency": "3cedcef2965d11db7f298de6ec64bad53ffe5ebd53fa1c19af9f4175a7ba30d7",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "218230c96964d0b40699c73a49719689eecfb6d5cbb24f6cd6b37c7ec4fc58f4",
+   "books": "6a0727a080ff411da543d6a30df27adc6c9f0a1be7bb37b0f1cbd32081ed3e1a",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "a3e78920ed68167d2fe95f92c832620f21375e249b3247524691a748f9a8e593",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
@@ -15188,7 +15428,7 @@
    "recruitment": "274823aa5189a4154b2eacf00f45f4e43df2e06dcacff85e86253356ef01a3fc",
    "rivals": "520997e20e12fd7c2fd599381c28e6a4fde94d0ad07e434cb5800ec44899f4dc",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "aac3bbb16dae376d1348281023446b33866c0466529d9207407e183b366e3513",
+   "supply": "26e909e78d3e8121c85bb2d43ca7ced3b4dd5632c174f2cd982622d49842419b",
    "territory": "e9db6a8e9df102b6614a0bd4fefea3b052a1e591b10bd7803c9ec9ce172b5aa0"
   },
   "turn": 239
@@ -15209,9 +15449,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    447627
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -447627
    ],
    [
     1,
@@ -15628,7 +15880,7 @@
     736600000
    ]
   ],
-  "digest": "d98ea87cd92c1e2b09751dcf443bc86b605c299df8109e939348679255506a66",
+  "digest": "7b1786af4ad2ae64cb5fdfb1603d150d0df20cf4d59e0327629b1d88c150ae84",
   "kpis": [
    [
     1,
@@ -15939,7 +16191,7 @@
   "subs": {
    "agency": "deb4b0c3fe71dcf8744d99fa0b0deaa8be18dbc1e2731e939bb796df7f82adab",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "9b3409cea3845ecf70b9ea2d61c3c0a71a9e8d6ad722380c8500b97c9058368c",
+   "books": "30c4e8267777861cccd7efb2a1ed8ab5cd6999fb3da2ed71330838aaea29d81f",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "1ceeeb52b106cc4e8fe74e896007a918a2cd9c63412f610ae167a041e2890224",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
@@ -15957,7 +16209,7 @@
    "recruitment": "274823aa5189a4154b2eacf00f45f4e43df2e06dcacff85e86253356ef01a3fc",
    "rivals": "7ec135281d83502da6bd208039bd9973674adb0444ddb8b116a9b5dea9b4e030",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "9223bf67f1210ae4a7567bda0e8120afdfa1bbe4537788f0135de4e1f0547ac1",
+   "supply": "7541043546c9ac9dc449087d3ae542e4b98e8a6b586dad09fcd695391f7a8f63",
    "territory": "c92b76a1ef1e6abbeb9a42819c3350f7daf6fe8934f7328316ccd2a4016eb78e"
   },
   "turn": 251
@@ -15978,9 +16230,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    461605
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -461605
    ],
    [
     1,
@@ -16397,7 +16661,7 @@
     772600000
    ]
   ],
-  "digest": "f3ee005819ecb1031c89a408b7d38804bcb12fc0a4c8abd08d5b10957ed93fc9",
+  "digest": "823744e42d27b4a03355ccd653876315a15bc826d4ea51cbabb7c58dc72ce832",
   "kpis": [
    [
     1,
@@ -16708,7 +16972,7 @@
   "subs": {
    "agency": "00ebbed67ac3afdaf0a046c30c808fd590ec6d3946cfe008f823ede261688641",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "c8e9efd6ee9ff123cc35f0423bab76987017cb8c03ae44d1e28a1ee91f222216",
+   "books": "45bcd806b9dd36da33ad56ddd9ddb3bea5143f4a8f2d7b4baa06b3d36ca1f2af",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "f2dd31fe8ffbb9129e98f9cc06111fb7e49198610847cafdb5f4c03eb49affd4",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
@@ -16726,7 +16990,7 @@
    "recruitment": "274823aa5189a4154b2eacf00f45f4e43df2e06dcacff85e86253356ef01a3fc",
    "rivals": "8f072a28a29544041052046e960f8e4dd912f5f179795170c041f93a9adcad2c",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "1094629817a84ccff7e84e7c6f543a9041652a3f954fa3c630e4daf72f223295",
+   "supply": "e4b7d6d08f9e65e8acff902e0a7b9104d19ab188822967cb94b944e1db009efd",
    "territory": "9a3931d9e9d0db8ab590dc5c70da6ba4b1aa9f886ddd1dbcababe8631071bc51"
   },
   "turn": 263
@@ -16747,9 +17011,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    395085
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -395085
    ],
    [
     1,
@@ -17166,7 +17442,7 @@
     806600000
    ]
   ],
-  "digest": "2dc8501a5dbb47f6cc6d772752c12238aa8f515e18cf12f5770d77d65c8a621c",
+  "digest": "ce074984b7d709903acf3fb94556c0e32631d58f6a6d3424123c39aa87906906",
   "kpis": [
    [
     1,
@@ -17477,7 +17753,7 @@
   "subs": {
    "agency": "7f68a06812247a5194925edb91fd9a17ebfea7c7dc143347fb819318927a60c0",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "27ed231d215a990890c71c7cf4d00b0136ef0a5cbe55c90455ff142087c84441",
+   "books": "2d8f4527c03335519583019b34cabd53a4cbb3b36bfbbc7d5d0f0becf682a8d0",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "7dcbaf7abb10fe1bb95f8dde3751f52851169c79444775d9a51b6b402104a267",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
@@ -17495,7 +17771,7 @@
    "recruitment": "274823aa5189a4154b2eacf00f45f4e43df2e06dcacff85e86253356ef01a3fc",
    "rivals": "adfbe7ef85e1867e376d9ac6f90b43b6e2615174de20ce7502b835dce57d7dad",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "5ecb16d3d66d828038bc8a0641739c44ec2b827bfdf4748df213ae4f30a59916",
+   "supply": "48c14ab6004f696dd99d0ea4b2d7179e5d802d1a016f258d030d6714ef3b5066",
    "territory": "cb052b58bdb5de71e1a872dd9b2e23f0e0f7dd6205f591f997cce9318970372b"
   },
   "turn": 275
@@ -17516,9 +17792,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    423555
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -423555
    ],
    [
     1,
@@ -17935,7 +18223,7 @@
     840200000
    ]
   ],
-  "digest": "be69a16fc75d40158843b7e5eadf464749dce658273f27470a21047c4d5afa63",
+  "digest": "23f7f432f2b9526ac613deb8e01c4277ab483c27315fa2c02a0c48c94d4a900a",
   "kpis": [
    [
     1,
@@ -18246,7 +18534,7 @@
   "subs": {
    "agency": "cf19f79cbf855b5b92e380009f63fd1ca64514f368b484e255a41c67047b5bef",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "cf0ade16bee17ea123a53006b6b3ebfef2346916f8d99cdb6dc086d42fc3f2fd",
+   "books": "61b1d3c4bceb15c4ae1579d76fc5d7919c4e5f4ec1dd372cc465699401c0eea8",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "54a4220b051129d93d3fce36e8e03ef298feee1b16987244fcf8eed8cd008f94",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
@@ -18264,7 +18552,7 @@
    "recruitment": "274823aa5189a4154b2eacf00f45f4e43df2e06dcacff85e86253356ef01a3fc",
    "rivals": "69bf6e44b0d0da985867bb63098e25fd0626c04aeeebdd01b3f8a2e5392308e7",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "e6763bfffcab41de71a265a25df5163cf83ba619c5be4e947297bd60207421e7",
+   "supply": "cd52570a72c37dfc453ce29be3748762e3bb361f242e47151eac5193780e912f",
    "territory": "a895b90d314d9d481748a419a408e7afcfffc9ba16ddca72896a88cb76888e57"
   },
   "turn": 287
@@ -18285,9 +18573,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    459558
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -459558
    ],
    [
     1,
@@ -18704,7 +19004,7 @@
     873800000
    ]
   ],
-  "digest": "568bdd42064799b133c48c07615a57a1435cbf482d9c96b6503b03be40072fad",
+  "digest": "e64a802843e517f725616b5050bf2ec24a2731a62c55cadeefc23176d23820e6",
   "kpis": [
    [
     1,
@@ -19015,7 +19315,7 @@
   "subs": {
    "agency": "f6091d58913a59d656c62e365fa9b6b1e550be16e22fe9426851c434e75c851a",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "1b318f2211e0bc408b49f414e1af0ea4049171b5252e9da8a822888240eacfc0",
+   "books": "a4183310779b983edcc91d5eab71c235e0126cd2d93198bc2596fd8486cea117",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "382bb116b0b0f327d59ec20e290b4ecb1825491e06d0c87a8b1893425349cfd0",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
@@ -19033,7 +19333,7 @@
    "recruitment": "274823aa5189a4154b2eacf00f45f4e43df2e06dcacff85e86253356ef01a3fc",
    "rivals": "83c37a0cd46b9038c832825c5045fc85ac7cc2b9ae14b955f9ae98cdea463d98",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "871aca308654535cd36db8c7ece9650f260c67a5099150685b583f9ce939b993",
+   "supply": "e28f58b0d523506ff6530c7471491d6e273909dd81f86bc92bf56869053b5bc9",
    "territory": "89044730650caef090747bb7e7332fbadf3af6aa0f146e255714a055c1618780"
   },
   "turn": 299
@@ -19054,9 +19354,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    536706
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -536706
    ],
    [
     1,
@@ -19473,7 +19785,7 @@
     907400000
    ]
   ],
-  "digest": "797d2a50684d79bc7df5a54522164d398d85e762f704510600b1bc532b49ee17",
+  "digest": "34dda7c1116669794236dc6846183b623c7664382541a59746c45756536aac9b",
   "kpis": [
    [
     1,
@@ -19784,7 +20096,7 @@
   "subs": {
    "agency": "411e5bbfa1e1346766efe351daa9e316b80aea3685ec22892115dc93ebf064f4",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "19ee637e001efd1a0250155a93fcdeeb54809594cbc307b2c686f35b041b359a",
+   "books": "e68f9a35654d24134e677e3d33474c8928fb84fb41b69f90b60fc0d0a62711b1",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "ac7a66961698f86f0c0ef5e8840fe65e59a9afe02c80157fda676c5312c1251e",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
@@ -19802,7 +20114,7 @@
    "recruitment": "274823aa5189a4154b2eacf00f45f4e43df2e06dcacff85e86253356ef01a3fc",
    "rivals": "18f43ab3dc336f52f5e1fe439367cb359697538d0723f62186f9e399c3df1f3e",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "76229f7e01dd6b206bfc95c5890f93fb863bc6b83b3a5862d69899b782d7407a",
+   "supply": "2ad0edff58ffe08bd8350e4820a2793fb9f3ce5524070e5a5521c5149d2c9c40",
    "territory": "5b09dc34a0ea10c01f445f69f21739269262c5cc9bf21f28ae23ee983b9a8528"
   },
   "turn": 311
@@ -19823,9 +20135,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    493392
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -493392
    ],
    [
     1,
@@ -20242,7 +20566,7 @@
     941000000
    ]
   ],
-  "digest": "23ac2c1a7f3a19cf345cd68f61f78bca05afd315c9b12a01731a85285006021f",
+  "digest": "01304407b43154357842b2ac29fa236662e2ea37c79c56495c63387b82fc0329",
   "kpis": [
    [
     1,
@@ -20553,7 +20877,7 @@
   "subs": {
    "agency": "bba2237fc197e5ddf97e05c87cd631e78e3803bf17d77dddc8e6131e5664614d",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "19ad46f54b6b65c4650ed639af5493758a0c1e120e3114a5f9dd23208b57973e",
+   "books": "873e358b1d22418d551e9ce90724525ccc4f9d35c1a7c4c2d5f07c78abdd3353",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "8e02fe939b270baf392442e67073ebc7e4a487959cdbe11fe8511237d01064dc",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
@@ -20571,7 +20895,7 @@
    "recruitment": "274823aa5189a4154b2eacf00f45f4e43df2e06dcacff85e86253356ef01a3fc",
    "rivals": "ce7b083a0d21c099117000ae3222b9956522cb0cc93f66ab271c44fbc91a92d9",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "1e134f9e4d798059e85b0bc8d8812f7fd7f09c7e2d7345ff9688958bc49d7caa",
+   "supply": "25e9a2481b5cded5e4d37f92a7258105cfbb4ce078393bd6b663e3bd6a13d8ec",
    "territory": "6c56246b2c3d81a400ab9de0d514599fa751b1e5543a25a442d62b8c920b8ce0"
   },
   "turn": 323
@@ -20592,9 +20916,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    506312
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -506312
    ],
    [
     1,
@@ -21011,7 +21347,7 @@
     974600000
    ]
   ],
-  "digest": "6c6cdcb4110dd51fee001d72dee60b69fbe0074719596c4cbfe7927da6e7f599",
+  "digest": "3c42c5a63745b277abd8911c7b7ee7db60d3537cae3196d9d7013684835de828",
   "kpis": [
    [
     1,
@@ -21322,7 +21658,7 @@
   "subs": {
    "agency": "9899dfe9de4541bcfde33b71ce3f47f2e98fed0ac9f1bb68fdb5b8ce5ccaff69",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "089351d86295eb3b574d67c0df2f76354c6685e323d7158ec8f2dde4ca82884c",
+   "books": "18355c71acdf2c4267eed7d0aed554e1a0cf74b287e42391d444ba4eb89265a8",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "be8af69334f63a08a319f77cc25348bcfbfbb687c3ce815ddf01920fcd9b8449",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
@@ -21340,7 +21676,7 @@
    "recruitment": "274823aa5189a4154b2eacf00f45f4e43df2e06dcacff85e86253356ef01a3fc",
    "rivals": "8414d26cfa4a916f424ccaa00b7239a0a610b2cfa2c1b0afc6837901a50f59ad",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "d04d13ac10f8b77e6daa5eecaf8b431f80a19f68809eed7acc224831a3a28413",
+   "supply": "9fe37f06867978e140c7227f87e488ffb538e4deb64c0d013b20d7b02287fd59",
    "territory": "3f09b5353d708d5be9a8b25b2d6157b9c2b8f921f052dab4bfb56de5344f6e0e"
   },
   "turn": 335
@@ -21361,9 +21697,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    646863
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -646863
    ],
    [
     1,
@@ -21780,7 +22128,7 @@
     1008200000
    ]
   ],
-  "digest": "59530a88e18d6ae6254dd9319b5d9ebd8d69cc87633ee75938098767e5ec976b",
+  "digest": "369a6b36214d3faa0b3328f77d5df3c1ae5c1bd139f8d8953cb6a9a7d689a460",
   "kpis": [
    [
     1,
@@ -22091,7 +22439,7 @@
   "subs": {
    "agency": "528f1569324a3dba7cf635102f0d6335964537bff252daf7cff5a77369b147c7",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "14c48afb202f8cd24feb62948af61ecdd2fa3cbecf0b0d30431ba83cb7be7578",
+   "books": "389dcec15aef01870ff82aea19d6aedfd142e9e552c810adb4fa86e0f1668c55",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "4ef6a43c1e45346535f61de283a50fc5028b4c8b41b0302f8ca27a79d674bf6c",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
@@ -22109,7 +22457,7 @@
    "recruitment": "274823aa5189a4154b2eacf00f45f4e43df2e06dcacff85e86253356ef01a3fc",
    "rivals": "395a0fb874a9368e64ff4977baba75c1df58d349f00bb8b768809cfa209953b7",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "6cfef547e62be86fcad5986544d491cb4ebf936ac1c0e577372ddb33925b33c0",
+   "supply": "790a7867a0fcc16a2c8da9b79a59fa0c1f3e8561c8944bdb0fb2c59682a4f79e",
    "territory": "4198469e0d9f7809f795aadd1082278e529ffc5d7ee2cf10501cb26c6b0051f8"
   },
   "turn": 347
@@ -22130,9 +22478,21 @@
    ],
    [
     1,
+    "D1100_product_inventory",
+    "USD",
+    664170
+   ],
+   [
+    1,
     "D3000_leader_equity",
     "USD",
     -10000000
+   ],
+   [
+    1,
+    "D3200_inventory_reserve",
+    "USD",
+    -664170
    ],
    [
     1,
@@ -22549,7 +22909,7 @@
     1041800000
    ]
   ],
-  "digest": "4a775bb9cd57349411758e0ca8ed082ab5640ca09ba83cbca13c76503d748535",
+  "digest": "7d2fa3a95dc1b9bcb6265305c120ed320c310d6b83b2b0bd64a8eba3b8996aba",
   "kpis": [
    [
     1,
@@ -22860,7 +23220,7 @@
   "subs": {
    "agency": "89e6d5ba5411efa5667781d1f9077ff25cf933790fa1b2f73c493cb8f18b8823",
    "automation": "4453291f1b86e192e67b6d95195469c98026e59b0bc5240796ff60952ffa3379",
-   "books": "4108647eaa56e85fdfeed060e53745796810cec1d2642dbb24b4dd8357694a06",
+   "books": "0d3d56487ddb4151534b939f2d81846c2281505d164d11c7b9ba2b6da5bc8a76",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "3b074820f73730716f245779220b4d3a370e705b24184e4623b94181534dd496",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
@@ -22878,14 +23238,14 @@
    "recruitment": "274823aa5189a4154b2eacf00f45f4e43df2e06dcacff85e86253356ef01a3fc",
    "rivals": "1d553a43f7342986654afbbd868d5616ee41cfe1c5b4f00d89c99ff16e3426e1",
    "save": "2997f41c60bc943d3bbec08e0b876712aa8e888935fc06ba792d9a4b66bf3e96",
-   "supply": "5fc9f895928749c61d955dc40baeaa0ca8ce13817d56d96e8fe842fc25345f26",
+   "supply": "d050ee1816b953e5b3b07f827c533b2e3f5b603c43ce883aaf8b51493b589c2e",
    "territory": "99bca50c19892e4f1f6d814b638e2dedf68dd77adab847df1d35744912a3f621"
   },
   "turn": 359
  },
  {
   "final_turn": 360,
-  "sha256": "5274c5b1f0ebceeee4a642ea9d0b27a55965e3c0ac8efe13d7b4cff089668ca3",
+  "sha256": "6d202ed27482135e741fdbd4260854776635cd4771da57412e8f0937e6f241ba",
   "status": "campaign_complete"
  }
 ]

@@ -2,6 +2,27 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
+## [1.0.1] — PL-M10c, v1 rule fixes (2026-12-20)
+
+Plaza v1.0.1 on sim-core v1.0.0: the rule follow-ups PL-M10 handed on, each with a test (brief `docs/tasks/PL-M10c-v1-rule-fixes.md`, approved by Reece with every default; ADR PL-0020; reports `docs/reports/PL-M10c-baseline.md` and `PL-M10c-calibration.md`). No existing key changed and no stream row was added. The release also carries PL-M13 and PL-M17, merged since v1.0.0 (their sections below).
+
+- **Fix 1, the claim waits for the war** (ADR PL-0020 section 1): a unit sent to a plaza a rival claims opens the war and lays no claim; the claim starts when the war leaves the plaza free, or the unit is withdrawn (`claim_blocked`). `test_a_campaign_keeps_the_rivals_invariants` gains `@example`s for seed 126 and seeds 2 and 3 (both failed on v1.0.0).
+- **Fix 2a, other dirty costs gated on cash** (section 2): site running and supply, cargo haul and tolls, plaza upkeep and patronage are paid only while dirty cash covers them; what goes unpaid is not owed and does not happen (`Books.unpaid`, table `unpaid_cost`, report line `costs_unpaid`, Explain notes). The solvency reading counts a gated cost unpaid as "cash below zero"'s successor (brief question 3).
+- **Fix 2b, pay owed settled on departure** (section 3): a leaver's owed pay is paid whole if dirty cash covers it, otherwise written off to the new account `D4900_pay_written_off`; nobody who has left is owed.
+- **Fix 3, inventory valued** (section 4): each product's mean cost a lot (`stock.cost_cents`); `D1100_product_inventory` holds every lot owned at that cost each month against the new equity account `D3200_inventory_reserve` (phase `report.inventory`); product losses name their value at cost; the Books screen's inventory line opens Explain by product.
+- **Fix 4, custody and personal work** (section 5): in custody the leader's crew, presence and leadership weights count at custody's share, in both eras, with "the leader in custody" in Explain. Expulsion as a council loss was already met by PL-M5c; its test passes.
+- **Fix 5, colleague relationships** (section 6): sim-core's colleague pairs (each member and their unit leader, each seated holder and the leader), `events.colleagues` in `balance.yaml`, the `colleagues` effect, two minor member events (a clash, a bond), the council's relationship term read from the holder-leader label, and the Person screen's Relationships card.
+- **Schema v19** (`0019_rule_fixes`, on PL-M17's `0018_automation`): `unpaid_cost`, `colleague_pair`, `stock.cost_cents`, `plaza_holder.relationship_label`.
+- **Golden snapshots** (`tests/golden/snapshots/seed_1-3.json`), **the state cache** (`tests/fixtures/state_cache.json`) and **the v1 window** (`tests/fixtures/v1_window.json`) are re-recorded once, after the last fix and after merging PL-M17, because the fixes change what happens in the 2006-2016 window. Per fix:
+  - fix 1: on seeds where a crew is sent to a plaza a rival claims, the territory sub-state (no player claim until the war ends) and the rivals' war records;
+  - fix 2a: every sub-state a short month touches (supply's stock and quality draws for lots no longer made, logistics' cargo, territory's control and loyalty), the books (`unpaid`) and the ledger, in every month dirty cash runs short;
+  - fix 2b: the books' owed rows and the ledger (`D4900_pay_written_off`) in months a member owed pay leaves;
+  - fix 3: the supply, logistics and imports stock (`cost_cents`) and the ledger (`D1100`/`D3200`) every month; no cost or cash balance;
+  - fix 4: with the leader in custody, crew, presence and morale terms;
+  - fix 5: the events sub-state's colleague pairs and the council's holder labels every month with events on; events-off games keep no pairs.
+- **Practice saves:** not re-pinned (no pinned seed missed).
+- **Calibration** (seeds 1-40, events off and on; `docs/reports/PL-M10c-calibration.md`): every row met or within noise except T-M3c-1 and T-M3c-2, which fix 2a moves below their bands (the frozen logistics player hires without a budget, and its supply and haulage had run on dirty cash below zero). Reece's decision (2026-12-19): known misses owned by PL-M20, bounded at PL-M10c's reading in `targets.py`, and the nightly `test_named_shipments_by_stage` a non-strict expected failure. T-M9c-1 reads one seed over its band, within noise, bounded at that reading.
+
 ## [Unreleased] — PL-M17, delegation everywhere
 
 Brief `docs/tasks/PL-M17-delegation.md`; ADR PL-0017. Built on sim-core v1.0.0's area machinery (`run_areas`), in Plaza's own `plaza/sim/automation/` package.
