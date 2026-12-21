@@ -927,7 +927,8 @@ def _m11_pays(rs: Readings) -> tuple[str, str]:
 
 
 def _m11_decay(rs: Readings) -> tuple[str, str]:
-    """The agency's capability is the world's, so one strategy's games read it per seed."""
+    """One game a seed: the first 30-year strategy's (cautious, nearest the researcher). The
+    level differs between strategies before 2018 on some seeds, never at December 2020."""
     runs = _thirty(rs)
     by_seed = {
         r.seed: r for r in (runs[0][1] if runs else []) if len(r.interdiction) >= M11_YEAR_2020

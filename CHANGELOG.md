@@ -21,7 +21,7 @@ Brief `docs/tasks/PL-M11-research-tree.md` (approved by Reece with every default
 - **Golden snapshots** (`tests/golden/snapshots/seed_1-3.json`), **the state cache** (`tests/fixtures/state_cache.json`) and **the v1 window** (`tests/fixtures/v1_window.json`) are re-recorded once, at `main` `b501301`, because rivals now research from 2006 (question 3) and every record gains the `research` sub-state. In the v1 window, seeds 1 and 2 move only by the `research` digest and the totals in each December; on seed 3 a rival's research also moves `agency` and `rivals` from December 2010, and in December 2016 `books`, `conflict`, `events`, `logistics`, `market_quality` and `supply` as well. With rivals' research off, nothing but `research` moves (above).
 - **Balance:** a `researcher` player (`plaza/balance/research.py`) and targets T-M11-1 to T-M11-4; `rival_cash_months` 12 (6 proposed) holds every v1 target over seeds 1-40 (`docs/balance-targets.md`, "Moved at PL-M11").
 - **Practice save** `pt-research` (seed 1, August 2009): stage 2, two projects running, no war. `docs/playtest.md` lists nine positions.
-- **Timing:** `test_year_30_turns_stay_under_500_ms_with_research` beside the existing year-30 budgets.
+- **Timing:** `test_year_30_turns_stay_under_500_ms_with_research` beside the existing year-30 budgets: mean 103 ms, max 134 ms on seed 7 with six projects and rivals researching as their cash allows.
 
 ### PL-M17, delegation everywhere
 

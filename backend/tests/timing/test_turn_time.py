@@ -38,6 +38,7 @@ YEAR_30 = 348  # tunable-exempt: January 2035, the campaign's 30th year
 # on turn 307, so it is the demand history, not a response's size. Of seeds 6, 7 and 11-16 only
 # 7 and 12 play all 360 months; the gate moves to the lowest (brief note; Decisions made).
 SEED = 7  # tunable-exempt
+RIVALS_UNGATED_FROM = 240  # tunable-exempt: January 2026, PL-M11's research timing gate
 TEMPLATES = Meter(LLMSettings(adapter="templates"))  # PL-M8: the default adapter, no meter file
 
 
@@ -122,15 +123,26 @@ def test_year_30_turns_stay_under_500_ms_with_everything_automated(
 def test_year_30_turns_stay_under_500_ms_with_research(
     save_dir: Path, data: GameData, player_save_settings: None
 ) -> None:
-    """PL-M11 (T-M11-4): the same load with every rival researching (as in every game) and the
-    player running a project in every branch it can from the end of year 29 (brief sub-task
-    11): the cheapest node it may start, the idle member of best shown skill researching."""
+    """PL-M11 (T-M11-4): the same load with rivals researching as far as their cash allows and
+    the player running a project in every branch it can from the end of year 29 (brief
+    sub-task 11): the cheapest node it may start, the idle member of best shown skill
+    researching. Rivals research only with twelve months of their costs in cash, which few
+    hold, so the worst case lifts that gate from January 2026 (`rival_research_ungated`): a
+    rival then starts a project each December unless its cash is below zero. Lifted from 2006,
+    the load ends before year 30 on seeds 1-13; from 2026 seed 7 completes the campaign. Its
+    other rivals' cash is below zero, so they cannot research (brief, Decisions made)."""
     from plaza.sim.research.state import Research
+    from plaza.sim.rivals_state import Rivals
     from plaza.sim.state import PLAYER_ORG_ID
+    from tests.support import rival_research_ungated
 
-    source = written_save(save_dir, data, "research29", YEAR_30, seed=SEED)
+    ungated = rival_research_ungated(data)
+    source = written_save(
+        save_dir, data, "research29", YEAR_30, seed=SEED, switch=(RIVALS_UNGATED_FROM, ungated)
+    )
+    data = ungated  # year 30 too
     runs: list[list[float]] = []
-    started = 0
+    started, nodes = 0, []
     for run in range(RUNS):
         _copy(source, f"research{run}")
         copy = saves.open_save(save_dir, f"research{run}")
@@ -138,7 +150,10 @@ def test_year_30_turns_stay_under_500_ms_with_research(
         state, _ = saves.read_state(copy)
         started = len(state.sub(Research).projects_of(PLAYER_ORG_ID))
         assert started >= 4, started
-        assert state.sub(Research).rival_known or state.sub(Research).rival_projects
+        research = state.sub(Research)
+        live = [rv.id for rv in state.sub(Rivals).active()]
+        nodes = [len(research.known_of(rid, rival=True)) for rid in live]
+        assert any(nodes) and research.rival_projects, nodes
         times = []
         for _ in range(12):
             save_month(copy, data)
@@ -149,7 +164,7 @@ def test_year_30_turns_stay_under_500_ms_with_research(
         runs.append(times)
     fastest = [min(month) for month in zip(*runs, strict=True)]
     print(
-        f"\nyear 30, {started} projects (fastest of {RUNS} a month): "
+        f"\nyear 30, {started} projects, rivals' nodes {nodes} (fastest of {RUNS} a month): "
         + ", ".join(f"{t * 1000:.0f}" for t in fastest)
         + f" ms; mean {statistics.mean(fastest) * 1000:.0f} ms, max {max(fastest) * 1000:.0f} ms"
     )

@@ -172,12 +172,22 @@ class PureGame:
         return result
 
 
-def written_save(save_dir: Path, data: GameData, slug: str, months: int, seed: int = 1) -> Path:
+def written_save(
+    save_dir: Path,
+    data: GameData,
+    slug: str,
+    months: int,
+    seed: int = 1,
+    switch: tuple[int, GameData] | None = None,
+) -> Path:
     """The load played `months` months in the pure sim, then written into a new save by the
     reference writer (the timing gate's fixture; the equivalence tests show the pure route
-    and the save route give the same save)."""
+    and the save route give the same save). PL-M11: `switch` (turn, data) plays on from that
+    turn with other data (the research timing gate's ungated rivals)."""
     game = PureGame(data, seed)
-    for _ in range(months):
+    for turn in range(months):
+        if switch is not None and turn == switch[0]:
+            game.data = switch[1]
         game.month()
     path = saves.save_path(save_dir, slug)
     save_dir.mkdir(parents=True, exist_ok=True)
