@@ -6,6 +6,23 @@ v2 work is listed under [Unreleased] until 2.0.0 (PL-M20). 1.0.x releases carry 
 
 ## [Unreleased] — v2, toward 2.0.0
 
+### PL-M11, the research tree
+
+Brief `docs/tasks/PL-M11-research-tree.md` (approved by Reece with every default); ADR PL-0014. Built on sim-core v1.0.0, in Plaza's own `plaza/sim/research/` package.
+
+- **The tree** (`plaza/data/research.yaml`): six branches (production; logistics; concealment and counter-surveillance; finance; security and influence; organisation), 44 research nodes and 10 founding nodes (v1's four equipment tiers and six process families, known on their v1 dates; only the P2P era can be researched early). Each research node has a cost in dirty cash and months, prerequisites, and modifiers on keys the engine already reads; names and summaries state effects only (ADR PL-0008). `research.*` in `balance.yaml`.
+- **Projects:** one per branch at a time; monthly instalments to `D5980_research`, gated on dirty cash (an unpaid month is a PL-0020 record and makes no progress); stopping keeps progress; a researcher (any active member but the leader, left out of crew weight) shortens the months by skill and work style; a node is known from the month after it completes.
+- **Concealment decays:** each concealment node is rated against an agency capability level and loses a quarter of its effect for each level the agency stands above it.
+- **Rivals research** from 2006, on stream row 43 `rival_research`, through four rival keys (capacity, costs, heat, attrition), when their cash covers twelve months of their costs. Their research is hidden; the Rival screen shows a band per branch (none, some, much), and World news reports a rival's tier III node.
+- **The `research` phase** (progress slot, after imports) and the actions `start_research`, `stop_research` and `assign_researcher`.
+- **Schema v20** (`0020_research`): `research`, one record.
+- **What the player sees:** the **Research screen** (six branch columns; known, available, running and locked nodes; a running project's researcher, progress in tenths and months left as a range; each node's Explain with its decay line and the caps). "Research" lines in the Explain breakdowns of shipments (capacity, cost, seizure odds), supply (output, quality ceiling), Books (front fees, loan rate) and the case odds. The API (`/research`, `/research/{node}/explain`) and the CLI (`plaza research`, `plaza research start`, `plaza research stop`).
+- **Equivalence evidence (sub-task 4):** with rivals' research off and nothing researched, seeds 1-3, the five strategies and 120 months against `main` `b501301` give identical digests for every sub-state but `research`, identical ledger balances, turn logs and actions (15 runs, 0 differences), and the v1 window's sub-states (33 Decembers) are identical.
+- **Golden snapshots** (`tests/golden/snapshots/seed_1-3.json`), **the state cache** (`tests/fixtures/state_cache.json`) and **the v1 window** (`tests/fixtures/v1_window.json`) are re-recorded once, at `main` `b501301`, because rivals now research from 2006 (question 3) and every record gains the `research` sub-state. In the v1 window, seeds 1 and 2 move only by the `research` digest and the totals in each December; on seed 3 a rival's research also moves `agency` and `rivals` from December 2010, and in December 2016 `books`, `conflict`, `events`, `logistics`, `market_quality` and `supply` as well. With rivals' research off, nothing but `research` moves (above).
+- **Balance:** a `researcher` player (`plaza/balance/research.py`) and targets T-M11-1 to T-M11-4; `rival_cash_months` 12 (6 proposed) holds every v1 target over seeds 1-40 (`docs/balance-targets.md`, "Moved at PL-M11").
+- **Practice save** `pt-research` (seed 1, August 2009): stage 2, two projects running, no war. `docs/playtest.md` lists nine positions.
+- **Timing:** `test_year_30_turns_stay_under_500_ms_with_research` beside the existing year-30 budgets.
+
 ### PL-M17, delegation everywhere
 
 Brief `docs/tasks/PL-M17-delegation.md`; ADR PL-0017. Built on sim-core v1.0.0's area machinery (`run_areas`), in Plaza's own `plaza/sim/automation/` package.
