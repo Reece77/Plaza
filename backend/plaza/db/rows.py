@@ -42,6 +42,7 @@ from plaza.db.heat_io import meta_row as heat_meta_row
 from plaza.db.heat_io import part_rows, record_row
 from plaza.db.imports_io import consignment_row, producer_row, result_row
 from plaza.db.imports_io import meta_row as imports_meta_row
+from plaza.db.influence_io import influence_row
 from plaza.db.leader_io import family_row, leader_row
 from plaza.db.logistics_io import meta_row as logistics_meta_row
 from plaza.db.logistics_io import route_row
@@ -88,6 +89,7 @@ from plaza.db.models import (
     ImportConsignmentRow,
     ImportResultRow,
     ImportsMetaRow,
+    InfluenceRow,
     LeaderRow,
     LoanRow,
     LogisticsMetaRow,
@@ -153,6 +155,7 @@ from plaza.sim.events_state import EventNotes
 from plaza.sim.family.state import Family
 from plaza.sim.heat_state import Heat
 from plaza.sim.imports_state import Imports
+from plaza.sim.influence_state import Influence
 from plaza.sim.leader.state import Leader
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
@@ -262,6 +265,7 @@ _MODELS: Final[tuple[Any, ...]] = (
     AutomationRow,  # PL-M17
     UnpaidRow,  # PL-M10c
     ColleaguePairRow,
+    InfluenceRow,  # PL-M16
     LeaderRow,  # PL-M18
     FamilyRow,
 )
@@ -874,6 +878,13 @@ SECTIONS: Final[tuple[Section, ...]] = (
         lambda s: s.sub(EventsState).colleagues,
         lambda x: x.key,
         lambda _k, p: {"colleague_pair": [pair_row(p)]},
+    ),
+    # PL-M16's influence record, as `influence_io.write_influence` writes it
+    Section(
+        "influence",
+        lambda s: (((), s.sub(Influence)),),
+        lambda _k, a: {"influence": [influence_row(a)]},
+        {"influence": _whole},
     ),
 )
 

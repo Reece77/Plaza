@@ -194,6 +194,13 @@ class AutomationRuleError(SimError):  # PL-M17
     code = "automation_rule"
 
 
+class InfluenceRuleError(SimError):  # PL-M16
+    """A reach target breaks a rule: the plaza does not qualify, it has no such institution
+    type, the level is outside 0-5, or the line is cooling down after an exposure."""
+
+    code = "influence_rule"
+
+
 class LeaderRuleError(SimError):  # PL-M18
     """A leader or family action breaks a rule: too little energy (the message names what is
     needed), no partner for family time, no adult heir to bring in, no burnout to answer, no

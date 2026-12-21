@@ -78,6 +78,7 @@ export function useAdvance(slug: string) {
         void client.invalidateQueries({ queryKey: [key, slug] }); // PL-M7b
       }
       invalidateAutomation(client, slug); // PL-M17
+      invalidateInfluence(client, slug); // PL-M16
       invalidateLeader(client, slug); // PL-M18
     },
   });
@@ -1213,6 +1214,64 @@ export async function stepHoliday(slug: string): Promise<HolidayStep> {
 
 export async function stopHoliday(slug: string): Promise<HolidayData> {
   return unwrap(await api.POST('/api/saves/{slug}/holiday/stop', { params: { path: { slug } } }));
+}
+
+// --- PL-M16: influence -------------------------------------------------------------------------
+// Reach by plaza and institution type, with Explain on each line; set_reach uses the same
+// immediate-action endpoint. Levels, costs and bands only: no hidden value reaches the client.
+
+export type InfluenceData = Schemas['InfluenceOut'];
+export type PlazaReach = Schemas['PlazaReachOut'];
+export type ReachLine = Schemas['ReachLineOut'];
+export type InfluenceExplain = Schemas['InfluenceExplainOut'];
+export type ReachExplainLine = Schemas['ReachExplainLineOut'];
+export type InfluenceActionBody = Schemas['SetReachIn'];
+
+/** Invalidated after a month and after every influence action. */
+export function invalidateInfluence(client: ReturnType<typeof useQueryClient>, slug: string) {
+  for (const key of ['influence', 'influence-explain']) {
+    void client.invalidateQueries({ queryKey: [key, slug] });
+  }
+}
+
+export const useInfluence = (slug: string) =>
+  useQuery({
+    queryKey: ['influence', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/influence', { params: { path: { slug } } })),
+  });
+
+export const useInfluenceExplain = (
+  slug: string,
+  line: { plazaId: number; institution: string } | null,
+) =>
+  useQuery({
+    queryKey: ['influence-explain', slug, line?.plazaId, line?.institution],
+    enabled: line !== null,
+    retry: false,
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/api/saves/{slug}/influence/explain/{plaza_id}/{institution}', {
+          params: {
+            path: { slug, plaza_id: line?.plazaId ?? 0, institution: line?.institution ?? '' },
+          },
+        }),
+      ),
+  });
+
+export function useInfluenceAction(slug: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: InfluenceActionBody) =>
+      unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
+    onSettled: () => {
+      invalidateInfluence(client, slug);
+      invalidateBooks(client, slug); // the monthly cost is shown with the books
+      for (const key of ['state', 'inbox']) {
+        void client.invalidateQueries({ queryKey: [key, slug] });
+      }
+    },
+  });
 }
 
 // PL-M18: the leader's life, the family and the succession. Every figure, band and line comes

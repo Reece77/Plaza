@@ -1,0 +1,37 @@
+# Influence and corruption (PL-M16; ADR PL-0016; spec 13.5): the four institution types in
+# which the organisation can buy reach, by plaza. Every number is in balance.yaml's
+# `influence` section; this file holds labels and rules, which carry no tag.
+#
+# An institution type is an abstract game category. It is tied to no country, government,
+# body, office or rank, and no official is ever generated or named (PL-0008 section 3). Reach
+# is the organisation's quantity in a plaza: "police reach 2 in Nogales crossing". Nothing
+# here says how reach is gained or what anyone does with it; a level and the odds it lowers
+# are all there is.
+#
+# `kinds` are the plaza kinds of plazas.yaml where the type exists; `lowers` are the odds keys
+# its relief applies to (plaza.sim.influence_data.RELIEF_KEYS). The order of `institutions`
+# is part of stream 44's key and is append-only.
+institutions:
+  - key: police
+    label: Police
+    kinds: [district, port, corridor, crossing]
+    lowers: [case_discovery, raid_equipment, raid_arrests, heat_relief]
+    summary: Cases on targets here come to light sooner; a raid here seizes less; heat here falls a little each month.
+  - key: customs
+    label: Customs
+    kinds: [port, crossing]
+    lowers: [seizure]
+    summary: Shipments through this plaza, and imports arriving here, are seized less often.
+  - key: courts
+    label: Courts
+    kinds: [district, port, corridor, crossing]
+    lowers: [case_late]
+    summary: Cases on targets here are less likely to pass indictment and trial.
+  - key: politics
+    label: Local politics
+    kinds: [district, port, corridor, crossing]
+    lowers: [case_early]
+    summary: Cases on targets here are less likely to pass surveillance and investigation.
+
+# Reach levels 0-5 as the Influence screen names them.
+level_labels: [none, slight, some, firm, strong, deep]

@@ -19,6 +19,7 @@ from plaza.sim.books_state import Books
 from plaza.sim.custody import LEADER_IN_CUSTODY, custody_note_bp
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import RouteNotFoundError
+from plaza.sim.influence_relief import customs_factor_bp, route_plaza_ids  # PL-M16
 from plaza.sim.logistics import (
     CREW_HUNDREDTHS,
     HELD,
@@ -454,7 +455,7 @@ def explain_risk(state: CoreState, data: GameData, route_id: int) -> RouteExplai
     raw = sum(x.value for x in lines)
     if raw != terms.risk_bp:
         lines.append(RouteExplainLine("Held within 0-100%", terms.risk_bp - raw, "bp"))
-    notes = (
+    notes: tuple[RouteExplainLine, ...] = (
         RouteExplainLine(
             "Not yet read: seizures use the flat rate until PL-M5b",
             lb.outcomes.seizure_bp,
@@ -467,6 +468,9 @@ def explain_risk(state: CoreState, data: GameData, route_id: int) -> RouteExplai
             "count",
         ),
     )
+    reach = customs_factor_bp(state, route_plaza_ids(data, route_id))  # PL-M16
+    if reach < BP:
+        notes = (*notes, RouteExplainLine("Customs reach on the path: seizure factor", reach, "bp"))
     return RouteExplain(rdef.name, "risk", terms.risk_bp, "bp", "add", tuple(lines), notes)
 
 

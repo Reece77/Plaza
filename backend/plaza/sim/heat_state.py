@@ -47,6 +47,7 @@ PRESS_SOURCES: Final = (
     "cases",  # PL-M5b
     "conflict",  # PL-M7b: a war at all-out
     "harm",  # PL-M7d: the market harm index
+    "influence",  # PL-M16: reach exposed
 )
 ENFORCEMENT_SOURCE: Final = "enforcement"  # PL-M5b: heat added by an enforcement action
 RELIEF_SOURCES: Final = ("concealment", "corruption")  # PL-M11, PL-M16 (question 13)

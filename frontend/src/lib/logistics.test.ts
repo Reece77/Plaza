@@ -56,6 +56,7 @@ describe('nav', () => {
       'council', // PL-M6, appended eleventh after Shipments
       'heat', // PL-M5a, appended twelfth after Council
       'investigations', // PL-M5b, appended after Heat
+      'influence', // PL-M16, after Investigations
       'agency', // PL-M5b
       'rivals', // PL-M7a, appended after Agency
       'news',

@@ -1,4 +1,4 @@
-"""The leader-life mappers (PL-M18, schema v20): Plaza's `leader` and `family` sub-states <->
+"""The leader-life mappers (PL-M18, schema v21): Plaza's `leader` and `family` sub-states <->
 one row each, sim-core's canonical encoding (SC-0003), synced whole by `plaza.db.rows` when they
 change. A save made before PL-M18 has no rows and reads as a leader with no recorded life yet and
 no family (the default setting, `none`)."""

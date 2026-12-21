@@ -1,4 +1,4 @@
-"""Schema v20 (PL-M18): leader, family.
+"""Schema v21 (PL-M18): leader, family.
 
 `leader` holds the `leader` sub-state as one record (each leader's persona, stress record,
 energy, lifestyle and protection, and the dynasty's generations); `family` holds the `family`
@@ -7,8 +7,8 @@ made before this revision gains no rows: it reads as a leader with no recorded l
 family, which plays as v1 did. The `automation` record gains `tempers` (PL-M18's owner
 temper; empty: every owner steady, PL-M17's rule). No draw, no data read.
 
-Revision ID: 0020_leader_life
-Revises: 0019_rule_fixes
+Revision ID: 0021_leader_life
+Revises: 0020_influence
 Create Date: 2026-12-20
 """
 
@@ -19,8 +19,8 @@ import json
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0020_leader_life"
-down_revision = "0019_rule_fixes"
+revision = "0021_leader_life"
+down_revision = "0020_influence"
 branch_labels = None
 depends_on = None
 

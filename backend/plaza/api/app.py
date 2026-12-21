@@ -43,6 +43,7 @@ from plaza.api import (
     events_routes,
     heat_routes,
     imports_routes,
+    influence_routes,
     leader_routes,
     logistics_routes,
     org_routes,
@@ -79,6 +80,7 @@ from plaza.sim.errors import (
     GameOverError,
     HeatNotFoundError,
     ImportRuleError,
+    InfluenceRuleError,
     InvalidLeaderAgeError,
     InvalidSaveNameError,
     LeaderRuleError,
@@ -160,6 +162,7 @@ _STATUS: dict[type[SimError], int] = {
     ProducerNotFoundError: 404,  # PL-M7c
     ImportRuleError: 400,
     AutomationRuleError: 400,  # PL-M17
+    InfluenceRuleError: 400,  # PL-M16
     LeaderRuleError: 400,  # PL-M18
     CriticalEventOpenError: 409,  # PL-M8
     UnknownEventError: 404,
@@ -910,6 +913,7 @@ def create_app() -> FastAPI:
     app.include_router(quality_routes.register(errors))  # PL-M7d: cut and quality
     app.include_router(presentation_routes.register(errors))  # PL-M9d: presentation
     app.include_router(automation_routes.register(errors, advance))  # PL-M17: delegation
+    app.include_router(influence_routes.register(errors))  # PL-M16: reach
     app.include_router(leader_routes.register(errors))  # PL-M18: the leader and the family
 
     @app.get("/api/settings/llm", response_model=LlmSettingsOut, operation_id="getLlmSettings")
