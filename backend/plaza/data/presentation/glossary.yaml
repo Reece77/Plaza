@@ -575,3 +575,12 @@ terms:
       press, members joined and lost, the council's mood and rivals by size.
     screens: [history, inbox]
     related: [chronicle, story_text]
+  - key: reach
+    term: Reach
+    definition: >-
+      The organisation's abstract level, 0 to 5, with one type of institution in a plaza:
+      police, customs, courts or local politics. It is paid for monthly from dirty cash, builds
+      while paid in full, and lowers specific odds there. It can be exposed and lost, and a new
+      political cycle or an enforcement shock costs part of it.
+    screens: [influence]
+    related: [case, heat_band, agency, informant_suspicion]

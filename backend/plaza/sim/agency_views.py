@@ -315,9 +315,8 @@ def explain_case(state: CoreState, data: GameData, case_id: int) -> CaseExplain:
         "counter": t.counter,
         "gone": t.gone,
         "responses": abs(t.responses),
+        "reach": t.reach,  # PL-M16: none where no reach is held
     }
-    if t.reach:  # PL-M16: shown only when reach is held there
-        values["reach"] = t.reach
     terms = tuple(TermBand(k, ODDS_LABELS[k], _band(v, ODDS_BANDS)) for k, v in values.items())
     return CaseExplain(detail, terms)
 

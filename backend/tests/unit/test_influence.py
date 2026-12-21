@@ -639,7 +639,7 @@ def test_the_case_explain_shows_reach_by_band(data: GameData) -> None:
     state = _cases(data).state
     case = next(c for c in discovered_cases(state, data) if c.outcome is None)
     plain = explain_case(state, data, case.id)
-    assert "reach" not in [t.key for t in plain.terms]  # none held: no line
+    assert next(t for t in plain.terms if t.key == "reach").band == "none"  # none held
     rows = tuple(
         Relief(p.id, key, 900) for p in data.plazas.plazas for key in ("case_late", "case_early")
     )

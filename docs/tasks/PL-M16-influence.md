@@ -336,7 +336,32 @@ All twelve defaults accepted as written ("Yes").
 11. **Customs on a route** reads the most customs relief on the path. An import lane reads only its arrival plaza, through `seizure_rates`' new `plaza_ids` argument.
 12. **Turned intel** goes to the organisation (target id 1, as the cases read it) and to each wanted target venued in the line's plaza. A route counts when its path crosses the plaza.
 13. **The heat provider memoises** each member's plaza against the structure and territory sub-states it was read from. The heat phase asks once per record and changes neither, so the answer is the same and the phase stays proportional.
+14. **The influence reference player is narrowed** (sub-task 10; a player, not the game). The brief's player bought police, customs and courts at level 3 wherever it held or crossed. On seed 1 it held some 37 lines from its first year, paid none in full, built nothing and went under by year 7. A sensible player buys what it can keep. `ReachAggressive` therefore:
+    - buys police and courts only where it holds, and customs at the ports and crossings where it may buy;
+    - buys a line only while its dirty cash covers 12 months of its whole reach bill, the new line included;
+    - drops its dearest line after any month with reach unpaid.
+
+    With it, 35 of 40 games are active at December 2015, against the plain strategy's 39. The readings are in `docs/reports/PL-M16-readings.md`. T-M16-1 to T-M16-4 are "not read" rows in `targets.py`, pointing to the runner, so the calibration test's documented-ids check holds.
+15. **The v1 rows read as on `main`** (sub-task 10; acceptance 9). `make calibrate --guard`, seeds 1-40, 11 years, events off and on, 1310 games each side: `main` `b501301` (nightly run 50616065405) against the branch `47f1dc6` (nightly run 50696610179, dispatched on the branch; the guard passed). Every target's entry, every strategy table and every game's readings in `calibration.json` are identical. `calibration.md` differs only in its commit and timing lines.
+
+    | Rows | Verdict before | Verdict after | Readings |
+    | --- | --- | --- | --- |
+    | T-M3c-3, T-M5a-1, T-M5a-2, T-M5b-1 to T-M5b-3, T-M7b-1, T-M7b-2, T-M7c-1, T-M7c-3, T-M7d-1, T-M8-1, T-M10-1 to T-M10-10, T-S18-1 to T-S18-4, T-M17-2, T-M17-4, T-M17-5 | met | met | identical |
+    | T-M9c-1 | met within noise (PL-M20) | the same | identical |
+    | T-M3c-1, T-M3c-2 | known miss (PL-M20) | the same | identical |
+    | T-M17-1, T-M17-3 | miss (PL-M20, decision 14 of PL-M17) | the same | identical |
+    | T-M8-2, T-M9c-2 | reading | reading | identical |
+    | T-G-1, T-M3c-4, T-M5a-3, T-M7b-3, T-M7c-2, T-M7d-2, T-M13-1 to T-M13-5 | not read | not read | not in this runner |
+
+    The nightly on the branch (run 50696610179) passed. The campaign to December 2035 holds (T-M7b-3), with the same single non-strict xfail as `main`, PL-M10c's named-shipment test. The 360-month turn-time reading is mean 155 ms, p95 353 ms and max 426 ms, against `main`'s 147, 186 and 358 ms (run 50616065405). Both are inside the nightly's budgets (mean under 250 ms, year 30 under 500 ms). With no reach bought the influence phases take their fast path, so the gap is the shared runner's noise; the local year-30 reading run alone is in the readings report.
+16. **Lines set at their targets' points, in two fixtures only.** The e2e fixture `reach` and the third year-30 timing test write each line at its target's points before the first month they play. The e2e save needs a case Explain with a reach band within the case's stage, and the timing load cannot pay for 34 lines at level 5. This is a test setup, not a rule: the game still builds 500 points a month. The timing test reports 34 lines with points at the start and 0 at the end, as they decay unpaid.
+17. **Navigation:** Influence is inserted after Investigations, as the brief says. Investigations is the 13th entry, so no number hotkey moves; the navigation order test is updated.
+18. **Explain labels:** "Reach held, of a full line" and "Reach a level, of a full line" are shown as percentages, as every bp value on the screen is.
 
 ## Follow-ups
 
-*(Filled in at the close.)*
+1. **The informant's organisation id (pre-existing, PL-M5b).** An informant's `nameable` targets carry `("organisation", 0)`, while cases and the agency's targets use `PLAYER_ORG_ID` = 1. PL-M16's turned intel follows the cases (decision 12). Whether informant intel on the organisation ever reaches its case is worth a check by PL-M5b's owner (PL-M20). It is not changed here.
+2. **An `influence` delegation area** (question 10): an owner who holds targets within a money limit, on PL-M17's machinery.
+3. **Research integration with PL-M11:** if a node of the "security and influence" branch is meant to change reach (cost, build, exposure), that is an integration step for whichever milestone merges second.
+4. **Reach's return for PL-M20** (T-M16-1 to T-M16-4): for the reference player, reach costs 18% of dirty spending, barely moves the seized share (16.9% to 16.5%) and loses four more games. Its levers are `influence.cost_cents`, `influence.relief`, `influence.exposure.scale_bp` and `influence.cooldown_months`.
+5. **An exposure event** (question 11): one critical event, with a template and the validator's rules, if the report line proves too quiet in play.
