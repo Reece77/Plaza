@@ -41,6 +41,7 @@ from plaza.db.models import (
 from plaza.db.org_io import load_structure, write_structure
 from plaza.db.quality_io import load_quality, write_quality
 from plaza.db.recruitment_io import clear_recruitment, load_recruitment, write_recruitment
+from plaza.db.research_io import load_research, write_research
 from plaza.db.rivals_io import load_rivals, write_rival_orgs, write_rivals
 from plaza.db.rows import RowCache, SyncStats, sync
 from plaza.db.supply_io import load_supply, write_supply
@@ -61,6 +62,7 @@ from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.quality_state import MarketQuality
 from plaza.sim.recruitment import Recruitment
+from plaza.sim.research.state import Research
 from plaza.sim.rivals_state import Rivals
 from plaza.sim.state import PLAYER_ORG_ID, CellLevels, Organisation, SaveInfo, new_state
 from plaza.sim.supply_state import Supply
@@ -137,6 +139,7 @@ def write_people(session: Session, state: CoreState) -> None:
     write_automation(session, state.sub(Automation))  # PL-M17: the one row, when it changed
     write_influence(session, state.sub(Influence))  # PL-M16: the one row, when it changed
     write_leader(session, state.sub(Leader), state.sub(Family))  # PL-M18: one row each
+    write_research(session, state.sub(Research))  # PL-M11: the one row, when it changed
 
 
 def write_log(session: Session, log_items: Iterable[LogItem]) -> None:
@@ -207,6 +210,7 @@ def load_state(session: Session) -> CoreState:
     state = state.with_sub(load_automation(session))  # PL-M17
     state = state.with_sub(load_influence(session))  # PL-M16
     state = state.with_sub(load_leader(session)).with_sub(load_family(session))  # PL-M18
+    state = state.with_sub(load_research(session))  # PL-M11
     events, notes = load_events(session)  # PL-M8
     return state.with_sub(events).with_sub(notes)
 

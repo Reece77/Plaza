@@ -36,6 +36,7 @@ from plaza.balance.game import Game
 from plaza.balance.life import AggressiveNeglect, CautiousFamily, DelegatorCautious
 from plaza.balance.players import AgencyAggressive, ImportsPlayer, LogisticsPlayer, Warlord7b
 from plaza.balance.readings import GameReading
+from plaza.balance.research import Researcher
 from plaza.balance.strategies import STRATEGIES, LaundererOver
 from plaza.sim.data_models import GameData
 
@@ -124,6 +125,8 @@ RUNS["delegator/one"] = Run(DelegatorOne)
 RUNS["cautious/family"] = Run(CautiousFamily)
 RUNS["aggressive/neglect"] = Run(AggressiveNeglect)
 RUNS["delegator/cautious"] = Run(DelegatorCautious)
+# PL-M11: the researcher (events on, as played), against the cautious strategy as played
+RUNS["researcher/events-on"] = Run(Researcher)
 
 # PL-M13 sub-task 9: the five strategies to December 2035, events on, as readings for PL-M20.
 # Played only by `--years 30` (the 30-year mode), which plays these and nothing else.
@@ -960,6 +963,79 @@ def _not_read(why: str) -> Callable[[Readings], tuple[str, str]]:
     return lambda _rs: (why, "not read")
 
 
+# --- PL-M11: research (brief question 6) ---------------------------------------------------
+
+M11_RATED: Final = 2  # tunable-exempt: Concealment I's rated interdiction level (research.yaml)
+M11_HALF: Final = 2  # tunable-exempt: two levels above the rating, at decay_bp 2,500, is half
+M11_YEAR_2020: Final = 15  # tunable-exempt: December 2020 is the 15th December
+
+
+def _net(r: GameReading) -> int:
+    """Revenue to date less what research cost."""
+    return sum(r.revenue) - r.research_spent
+
+
+def _m11_pays(rs: Readings) -> tuple[str, str]:
+    res, c = _of(rs, "researcher/events-on"), _of(rs, "cautious/events-on")
+    if not res or not c:
+        return "no games", "reading"
+    rm, cm = _median(res, _net), _median(c, _to_date)
+    ratio = rm / cm if cm else 0.0
+    rs_, cs = sum(1 for r in res if r.survived), sum(1 for r in c if r.survived)
+    spent = _median(res, lambda r: r.research_spent)
+    text = (
+        f"median revenue to date less research ${rm / 100:,.0f} against cautious"
+        f" ${cm / 100:,.0f} ({ratio:.2f}x, band 1.05x); research ${spent / 100:,.0f};"
+        f" survived {rs_}/{len(res)} against {cs}/{len(c)}"
+    )
+    ok = ratio >= 1.05 and rs_ >= cs - _need(4, len(res))
+    return text, "met" if ok else "miss"
+
+
+def _m11_decay(rs: Readings) -> tuple[str, str]:
+    """One game a seed: the first 30-year strategy's (cautious, nearest the researcher). The
+    level differs between strategies before 2018 on some seeds, never at December 2020."""
+    runs = _thirty(rs)
+    by_seed = {
+        r.seed: r for r in (runs[0][1] if runs else []) if len(r.interdiction) >= M11_YEAR_2020
+    }
+    if not by_seed:
+        return NOT_THIRTY, "not read"
+    hit = sum(
+        1 for r in by_seed.values() if r.interdiction[M11_YEAR_2020 - 1] >= M11_RATED + M11_HALF
+    )
+    levels = sorted(r.interdiction[M11_YEAR_2020 - 1] for r in by_seed.values())
+    text = (
+        f"interdiction at level {M11_RATED + M11_HALF} or more by December 2020 on"
+        f" {hit}/{len(by_seed)} seeds (band 30/40); median level {statistics.median(levels):g}"
+    )
+    return text, "met" if hit >= _need(30, len(by_seed)) else "reading"
+
+
+def _nodes_at(rows: list[GameReading], year: int) -> str:
+    """Median nodes per live rival (the median of the games' medians), the mean, and the share
+    of live rivals that know a node, at December of `year`."""
+    rows = [r for r in rows if len(r.rival_nodes) >= year]
+    if not rows:
+        return "no games"
+    median = statistics.median(r.rival_nodes[year - 1] for r in rows)
+    mean = statistics.fmean(r.rival_nodes_mean[year - 1] for r in rows)
+    knowing = sum(r.rival_researched[year - 1][0] for r in rows)
+    live = sum(r.rival_researched[year - 1][1] for r in rows)
+    return f"median {median:g}, mean {mean:.1f}; {knowing} of {live} live rivals know a node"
+
+
+def _m11_rivals_30(rs: Readings) -> tuple[str, str]:
+    rows = [r for key in THIRTY_RUNS for r in _of(rs, key)]
+    if not rows:
+        return NOT_THIRTY, "not read"
+    return (
+        f"nodes per rival at December 2016: {_nodes_at(rows, V1_YEAR)}; at December 2035:"
+        f" {_nodes_at(rows, THIRTY_YEARS)}",
+        "reading",
+    )
+
+
 THIRTY_TARGETS: Final[tuple[Target, ...]] = (
     Target(
         "T-M13-1",
@@ -991,6 +1067,19 @@ THIRTY_TARGETS: Final[tuple[Target, ...]] = (
         "events a year and criticals, 2017-2035, by strategy",
         tuple(THIRTY_RUNS),
         _events_30,
+    ),
+    Target(
+        "T-M11-2",
+        "concealment decays: Concealment I has lost at least half its effect by December 2020"
+        " (the agency's interdiction two levels above its rating) on at least 30 of 40 seeds",
+        tuple(THIRTY_RUNS),
+        _m11_decay,
+    ),
+    Target(
+        "T-M11-3",
+        "rivals research: nodes per live rival at December 2016 and December 2035 (a reading)",
+        tuple(THIRTY_RUNS),
+        _m11_rivals_30,
     ),
 )
 
@@ -1313,6 +1402,21 @@ TARGETS: Final[tuple[Target, ...]] = (
         "dynasty runs: seeds 1-10 reach December 2065 or end by a recorded game over",
         (),
         _not_read("the nightly dynasty test (tests/integration/test_dynasty_nightly.py)"),
+    ),
+    Target(
+        "T-M11-1",
+        "research pays: the researcher's median revenue to date less research spending is at"
+        " least 1.05x the cautious strategy's, and it survives on at least cautious's count"
+        " less 4 of 40 seeds",
+        ("researcher/events-on", "cautious/events-on"),
+        _m11_pays,
+    ),
+    Target(
+        "T-M11-4",
+        "year-30 months under 500 ms with research running (the researcher, every rival"
+        " researching)",
+        (),
+        _not_read("a timing guard (make check-timing)"),
     ),
     Target(
         "T-G-1",

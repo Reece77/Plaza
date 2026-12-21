@@ -49,6 +49,7 @@ from plaza.api import (
     org_routes,
     presentation_routes,
     quality_routes,
+    research_routes,
     rivals_routes,
     supply_routes,
     territory_routes,
@@ -90,6 +91,7 @@ from plaza.sim.errors import (
     PersonNotFoundError,
     PlazaNotFoundError,
     ProducerNotFoundError,
+    ResearchRuleError,
     RivalNotFoundError,
     RouteNotFoundError,
     SaveExistsError,
@@ -162,6 +164,7 @@ _STATUS: dict[type[SimError], int] = {
     ProducerNotFoundError: 404,  # PL-M7c
     ImportRuleError: 400,
     AutomationRuleError: 400,  # PL-M17
+    ResearchRuleError: 400,  # PL-M11
     InfluenceRuleError: 400,  # PL-M16
     LeaderRuleError: 400,  # PL-M18
     CriticalEventOpenError: 409,  # PL-M8
@@ -913,6 +916,7 @@ def create_app() -> FastAPI:
     app.include_router(quality_routes.register(errors))  # PL-M7d: cut and quality
     app.include_router(presentation_routes.register(errors))  # PL-M9d: presentation
     app.include_router(automation_routes.register(errors, advance))  # PL-M17: delegation
+    app.include_router(research_routes.register(errors))  # PL-M11: research
     app.include_router(influence_routes.register(errors))  # PL-M16: reach
     app.include_router(leader_routes.register(errors))  # PL-M18: the leader and the family
 

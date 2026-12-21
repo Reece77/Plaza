@@ -25,6 +25,8 @@ from plaza.sim.data_models import GameData
 from plaza.sim.errors import SiteNotFoundError, SupplyRuleError
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.quality_state import MarketQuality, SaleMonth
+from plaza.sim.research.modifiers import player_factor_bp, research_parts
+from plaza.sim.research.projects import family_open
 from plaza.sim.rivals_market import rivals_sold, shown_share_bp
 from plaza.sim.structure import active_units, org_view
 from plaza.sim.supply import (
@@ -189,7 +191,7 @@ def supply_chain_view(state: CoreState, data: GameData) -> SupplyChainView:
             name=f.name,
             product=f.product,
             era=f.era,
-            open=now >= f.available_from,
+            open=family_open(state, data, f.key),  # PL-M11
             available_label=_label(f.available_from),
             accepts=f.accepts,
             cost_bp=f.cost_bp,
@@ -356,7 +358,6 @@ def site_view(state: CoreState, data: GameData, site: Site) -> SiteView:
     tiers = data.balance.supply.site_kinds[site.kind].tiers  # type: ignore[index]
     here = tiers.index(site.tier)
     nxt = tiers[here + 1] if here + 1 < len(tiers) else None
-    now = ym(state)
     return SiteView(
         id=site.id,
         plaza_id=site.plaza_id,
@@ -387,7 +388,9 @@ def site_view(state: CoreState, data: GameData, site: Site) -> SiteView:
             None if nxt is None else tier_of(data, nxt).setup_cents - tier.setup_cents
         ),
         families=tuple(
-            f.key for f in data.process_families.of_product(site.product) if now >= f.available_from
+            f.key
+            for f in data.process_families.of_product(site.product)
+            if family_open(state, data, f.key)  # PL-M11
         ),
         produced=site.last_turn >= 0,
         wanted_lots=site.last_wanted_lots,
@@ -595,6 +598,11 @@ def explain_output(state: CoreState, data: GameData, site_id: int) -> SupplyExpl
         SupplyExplainLine("Coordination", site.last_coordination_bp, "bp"),
         SupplyExplainLine("Inputs delivered (the scarcest)", site.last_supplied_bp, "bp"),
         SupplyExplainLine("Local conditions", BP + site.last_output_noise_bp, "bp"),
+        *(  # PL-M11: research's output factor, shown only once it counts
+            (SupplyExplainLine("Research", r_output, "bp"),)
+            if (r_output := player_factor_bp(state, data, "site.output")) != BP
+            else ()
+        ),
     )
     supply = state.sub(Supply)
     ordered = order_units(tier, site.last_wanted_lots)
@@ -624,6 +632,10 @@ def explain_output(state: CoreState, data: GameData, site_id: int) -> SupplyExpl
         SupplyExplainLine("Running cost", site.last_running_cents, "cents"),
         *_unpaid_notes(state, site),  # PL-M10c
         *_custody_notes(state, data, site),  # PL-M10c
+        *(  # PL-M11
+            SupplyExplainLine(label, bp, "bp")
+            for label, bp in research_parts(state, data, "site.output")
+        ),
     )
     return SupplyExplain(
         f"site {site.id}", "output", site.last_output_lots, "lots", "multiply", lines, notes
@@ -637,7 +649,7 @@ def explain_quality(state: CoreState, data: GameData, site_id: int) -> SupplyExp
     sb = data.balance.supply
     tier = tier_of(data, site.tier)
     family = family_of(data, site.family)
-    ceiling = quality_ceiling_bp(data, site)
+    ceiling = quality_ceiling_bp(data, site, player_factor_bp(state, data, "site.quality_ceiling"))
     reach = sb.quality_base_bp + sb.quality_crew_bp * site.last_crew_bp // BP
     target = ceiling * reach // BP
     raw = target + site.last_quality_noise_bp
@@ -650,6 +662,10 @@ def explain_quality(state: CoreState, data: GameData, site_id: int) -> SupplyExp
     notes = (
         SupplyExplainLine(f"Equipment ceiling ({tier.name})", tier.quality_ceiling_bp, "bp"),
         SupplyExplainLine(f"Family ceiling ({family.name})", family.quality_ceiling_bp, "bp"),
+        *(  # PL-M11: research raises the lower ceiling (never above 100%)
+            SupplyExplainLine(label, bp, "bp")
+            for label, bp in research_parts(state, data, "site.quality_ceiling")
+        ),
         SupplyExplainLine("Reach with no crew", sb.quality_base_bp, "bp"),
         SupplyExplainLine("Reach added by a full crew", sb.quality_crew_bp, "bp"),
         SupplyExplainLine("Crew", site.last_crew_bp, "bp"),

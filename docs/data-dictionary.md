@@ -1302,3 +1302,18 @@ The `automation` record gains `tempers`: (owner's person id, `cautious`) pairs, 
 ### save_meta.campaign_turns and status (PL-M18)
 
 No new column. `campaign_turns` is 360 for the standard campaign and 720 once dynasty mode is chosen (to December 2065). `status` is `campaign_complete` after December 2035 until the player continues as a dynasty (back to `active`) or ends the campaign. Both, with `ended_turn`, are now written after an immediate action as well as after a month (`state_io.write_save_info`), since the choice at the campaign's end is an action.
+
+## Research (schema v22, migration 0022, PL-M11)
+
+`0022_research` on PL-M18's `0021_leader_life`. A save made before v22 gains an empty table and reads as nothing researched. No draw and no data read.
+
+### research (PL-M11)
+
+Plaza's `research` sub-state (`plaza.sim.research.state.Research`; ADR PL-0014) as one record, written by `plaza.db.research_io` when it changed. The brief proposed two tables (`research_node`, `research_project`). One record follows the pattern of the other whole-record sub-states, and the row sync's digest covers it (Decisions made).
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer; key | Always 1 |
+| record_json | text | The record: `known` (the player's nodes, each with the month its project completed; founding nodes known by date are not stored), `projects` (the player's, each with its node, branch, start month, progress in bp of the node's months × 10,000, cents paid, researcher id and whether it runs), and `rival_known` and `rival_projects` (the same for each rival, keyed by rival id; hidden values, never shown: the Rival screen reads bands) |
+
+A research instalment the dirty cash cannot pay is an `unpaid_cost` row of kind `research` (target: the node's id), with no schema change. Research payments go to the dirty-book account `D5980_research` (`accounts.yaml`).

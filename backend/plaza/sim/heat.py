@@ -56,6 +56,7 @@ from plaza.sim.logistics_state import Logistics, OpenRoute, ShipmentResult
 from plaza.sim.members import Members
 from plaza.sim.quality import harm_press_bp, harm_site_heat
 from plaza.sim.recruitment import market_pay_cents
+from plaza.sim.research.modifiers import player_factor_bp, scale
 from plaza.sim.state import PLAYER_ORG_ID, Organisation
 from plaza.sim.supply import family_of, input_slots, log_item, product_of, tier_of
 from plaza.sim.supply_crews import site_of_members
@@ -212,22 +213,28 @@ def site_sources(state: CoreState, data: GameData, adds: _Adds) -> dict[int, int
     terms = data.balance.heat.site
     supply = state.sub(Supply)
     month: dict[int, int] = {}
+    r_heat = player_factor_bp(state, data, "site.heat")  # PL-M11, untouched at 10,000
     for site in supply.sites:
         tier = tier_of(data, site.tier)
         before = sum(
             adds.items.get(("site", site.id, s), 0) for s in ("standing", "volume", "supply")
         )
-        adds.add("site", site.id, "standing", tier.footprint * terms.standing_bp)
+        adds.add("site", site.id, "standing", scale(tier.footprint * terms.standing_bp, r_heat))
         if site.last_turn == state.turn and tier.capacity_lots > 0:
             out = min(site.last_output_lots, tier.capacity_lots)
             heat = product_of(data, site.product).heat * family_of(data, site.family).heat
             volume = terms.volume_bp * out * heat * tier.detectability
-            adds.add("site", site.id, "volume", volume // (tier.capacity_lots * RATING_MID**3))
+            adds.add(
+                "site",
+                site.id,
+                "volume",
+                scale(volume // (tier.capacity_lots * RATING_MID**3), r_heat),
+            )
             slots = input_slots(data, site.product, site.family)
             tracking = [_tracking(data, supply, site.supplier_for(s)) for s in slots]
             if tracking:
                 supplied = terms.supply_bp * sum(tracking) * site.last_supplied_bp
-                adds.add("site", site.id, "supply", supplied // (len(tracking) * BP))
+                adds.add("site", site.id, "supply", scale(supplied // (len(tracking) * BP), r_heat))
         after = sum(
             adds.items.get(("site", site.id, s), 0) for s in ("standing", "volume", "supply")
         )

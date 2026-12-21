@@ -7,6 +7,7 @@ points, informants), as the earlier milestones' reference tables did; no player 
 
 from __future__ import annotations
 
+import statistics
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -39,6 +40,9 @@ from plaza.sim.imports_state import Imports
 from plaza.sim.leader.state import Leader
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
+from plaza.sim.research.projects import RESEARCH_ACCOUNT
+from plaza.sim.research.state import Research
+from plaza.sim.rivals_state import Rivals
 from plaza.sim.state import PLAYER_ORG_ID, last_turn
 from plaza.sim.streams import rng_factory
 from plaza.sim.structure import player_person
@@ -134,6 +138,15 @@ class GameReading:
     heir_successions: int = 0  # successions an heir won
     partner_left: int | None = None  # year a partner first left
     relationship_low: list[float] = field(default_factory=list)  # each year's lowest bond
+    # PL-M11's readings (research)
+    research_spent: int = 0  # cents the player paid to research, to the game's end
+    rival_nodes: list[float] = field(default_factory=list)  # each December: median nodes a
+    # live rival knows (0 with none alive)
+    rival_nodes_mean: list[float] = field(default_factory=list)  # and the mean
+    rival_researched: list[tuple[int, int]] = field(default_factory=list)  # and (live rivals
+    # knowing a node, live rivals)
+    interdiction: list[int] = field(default_factory=list)  # the agency's interdiction level
+    # each December (T-M11-2: Concealment I is rated against level 2)
 
     @property
     def survived(self) -> bool:
@@ -393,10 +406,16 @@ def play(
                 }
             if data.balance.agency.enabled:
                 r.agency_bands.append(agency_bands(state, data))
+            counts = rival_node_counts(state)  # PL-M11
+            r.rival_nodes.append(statistics.median(counts) if counts else 0.0)
+            r.rival_nodes_mean.append(statistics.fmean(counts) if counts else 0.0)
+            r.rival_researched.append((sum(1 for c in counts if c), len(counts)))
+            r.interdiction.append(state.sub(AgencyState).level("interdiction"))
             heat_u, priority_u = december_utility(state, data)
             r.utility_heat += heat_u
             r.utility_priority += priority_u
     state = game.state
+    r.research_spent = account_balance(game.balances, PLAYER_ORG_ID, RESEARCH_ACCOUNT)
     r.granted = list(getattr(game, "granted", []))
     r.status = state.meta.status
     enf = state.sub(Enforcement)
@@ -437,6 +456,12 @@ def play(
     r.gap_breaches = sum(1 for a, b in pairwise(crises) if b - a < caps.critical_gap_turns)
     r.year_end_reports = sum(1 for n in state.sub(EventNotes).texts if n.kind == "year_end_report")
     return r
+
+
+def rival_node_counts(state: CoreState) -> list[int]:
+    """T-M11-3: the nodes each live rival has researched (hidden; scored, never shown)."""
+    research = state.sub(Research)
+    return sorted(len(research.known_of(rv.id, rival=True)) for rv in state.sub(Rivals).active())
 
 
 def world_kinds(state: CoreState, data: GameData) -> dict[str, int]:

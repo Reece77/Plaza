@@ -40,6 +40,7 @@ from plaza.sim.logistics import (
 )
 from plaza.sim.logistics_data import BP
 from plaza.sim.logistics_state import NO_CREW, Consignment, Logistics, ShipmentResult
+from plaza.sim.research.modifiers import player_factor_bp, research_parts
 from plaza.sim.rivals_state import Rivals
 from plaza.sim.structure import active_units, org_view
 from plaza.sim.supply import org_coordination_bp
@@ -156,7 +157,11 @@ def route_view(state: CoreState, data: GameData, route_id: int) -> RouteView:
             RouteLoad(p.key, None if route is None else route.load_of(p.key)) for p in products
         ),
         cash=False if route is None else route.cash,
-        capacity_lots=capacity_lots(data, rdef, crew_bp, coord) if is_cargo else 0,
+        capacity_lots=capacity_lots(
+            data, rdef, crew_bp, coord, player_factor_bp(state, data, "route.capacity")
+        )
+        if is_cargo
+        else 0,
         cash_capacity_cents=cash_capacity_cents(data, rdef, crew_bp, coord) if rdef.cash else 0,
         haul_cents_per_lot=terms.hop_cents * (BP - terms.smuggler_cost_bp) // BP,
         toll_bp=lb.toll_bp * len(terms.toll_plazas)
@@ -409,6 +414,10 @@ def explain_cost(state: CoreState, data: GameData, route_id: int) -> RouteExplai
         )
     if rdef.cash:
         notes.append(RouteExplainLine("Cash run, of the cash moved", lb.cash_cost_bp, "bp"))
+    notes += [  # PL-M11: research is already in each hop's cost
+        RouteExplainLine(f"{label} (in each hop)", bp, "bp")
+        for label, bp in research_parts(state, data, "route.haul_cost")
+    ]
     return RouteExplain(rdef.name, "cost", total, "cents", "add", tuple(lines), tuple(notes))
 
 
@@ -462,6 +471,10 @@ def explain_risk(state: CoreState, data: GameData, route_id: int) -> RouteExplai
             "bp",
         ),
         RouteExplainLine(f"Heat rating ({method.name})", method.heat, "count"),
+        *(  # PL-M11: research on the seized and partly seized rates
+            RouteExplainLine(f"{label}, on the seizure odds", bp, "bp")
+            for label, bp in research_parts(state, data, "route.seizure")
+        ),
         RouteExplainLine(
             "Unaligned plazas on the path",
             sum(1 for _k, s in terms.statuses if s == UNALIGNED),
@@ -491,8 +504,16 @@ def explain_capacity(state: CoreState, data: GameData, route_id: int) -> RouteEx
         RouteExplainLine(f"{method.name} (capacity rating {method.capacity})", base, "lots"),
         RouteExplainLine("Crew term", crew_term_bp(lb, crew_bp), "bp"),
         RouteExplainLine("Coordination", coord, "bp"),
+        *(  # PL-M11
+            RouteExplainLine(label, bp, "bp")
+            for label, bp in research_parts(state, data, "route.capacity")
+        ),
     )
-    total = capacity_lots(data, rdef, crew_bp, coord) if is_cargo else 0
+    total = (
+        capacity_lots(data, rdef, crew_bp, coord, player_factor_bp(state, data, "route.capacity"))
+        if is_cargo
+        else 0
+    )
     notes: tuple[RouteExplainLine, ...] = (
         RouteExplainLine("Crew (weighted, hundredths)", round(weight * CREW_HUNDREDTHS), "count"),
         RouteExplainLine(

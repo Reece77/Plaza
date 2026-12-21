@@ -58,6 +58,8 @@ from plaza.sim.inventory import add_cost
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.org_views import shown_bp
+from plaza.sim.research.modifiers import player_factor_bp, scale
+from plaza.sim.research.state import Research
 from plaza.sim.rivals_market import first_market, offers, record_sales
 from plaza.sim.state import PLAYER_ORG_ID, Organisation
 from plaza.sim.structure import active_units, coordination_bp, overhead_bp
@@ -147,11 +149,13 @@ def node_cost_cents(data: GameData, supplier: Supplier) -> int:
     return cat.cost_cents
 
 
-def unit_cost_cents(data: GameData, supplier: Supplier, family: str) -> int:
-    """One supply unit's price: the node's cost x the supplier's factor x the family's."""
-    return (
+def unit_cost_cents(data: GameData, supplier: Supplier, family: str, research_bp: int = BP) -> int:
+    """One supply unit's price: the node's cost x the supplier's factor x the family's; from
+    PL-M11 x research's `supply.cost` factor (untouched at 10,000)."""
+    price = (
         node_cost_cents(data, supplier) * supplier.price_bp * family_of(data, family).cost_bp
     ) // (BP * BP)
+    return scale(price, research_bp)
 
 
 def scheduling_risk_bp(data: GameData, supplier: Supplier) -> int:
@@ -316,10 +320,11 @@ def crew_by_site(state: CoreState, data: GameData, view: OrgView) -> dict[int, t
     members = state.sub(Members)
     rw = data.balance.supply.role_weight
     leader, share = leader_share(state, data)  # PL-M10c
+    researching = state.sub(Research).researchers()  # PL-M11: researchers crew nothing
     out: dict[int, tuple[float, int]] = {}
     for pid, site_id in site_of_members(state, view).items():
         person = members.person(pid)
-        if person is None:
+        if person is None or pid in researching:
             continue
         weight, count = out.get(site_id, (0.0, 0))
         own = rw.of(person.role) * (share if pid == leader else 1.0)  # PL-M10c: custody
@@ -423,17 +428,20 @@ def order_units(tier: EquipmentTier, wanted: int) -> int:
     return -(-tier.supply_count * wanted // tier.capacity_lots)
 
 
-def quality_target_bp(data: GameData, site: Site, crew_bp: int) -> int:
+def quality_target_bp(data: GameData, site: Site, crew_bp: int, research_bp: int = BP) -> int:
     sb = data.balance.supply
-    ceiling = quality_ceiling_bp(data, site)
+    ceiling = quality_ceiling_bp(data, site, research_bp)
     return ceiling * (sb.quality_base_bp + sb.quality_crew_bp * crew_bp // BP) // BP
 
 
-def quality_ceiling_bp(data: GameData, site: Site) -> int:
-    return min(
+def quality_ceiling_bp(data: GameData, site: Site, research_bp: int = BP) -> int:
+    """The lower of the tier's and the family's ceilings; from PL-M11 x research's
+    `site.quality_ceiling` factor, never above 10,000 (untouched at 10,000)."""
+    ceiling = min(
         tier_of(data, site.tier).quality_ceiling_bp,
         family_of(data, site.family).quality_ceiling_bp,
     )
+    return ceiling if research_bp == BP else min(BP, scale(ceiling, research_bp))
 
 
 def _dims(site: Site, **more: str) -> tuple[tuple[str, str], ...]:
@@ -514,6 +522,9 @@ def production_month(
     memory: dict[int, tuple[int, int]] = {}  # supplier id -> (ordered, delivered) this month
     cash = dirty_cash
     unpaid: list[Unpaid] = []
+    r_cost = player_factor_bp(state, data, "supply.cost")  # PL-M11: research's factors
+    r_output = player_factor_bp(state, data, "site.output")
+    r_ceiling = player_factor_bp(state, data, "site.quality_ceiling")
     for site in supply.sites:
         tier = tier_of(data, site.tier)
         weight, _count = crews.get(site.id, (0.0, 0))
@@ -533,7 +544,7 @@ def production_month(
                 unpaid.append(Unpaid("site_running", site.id, turn, running))
                 running, wanted = 0, 0
             cash -= running
-            unit = sum(unit_cost_cents(data, x, site.family) for x in chosen or ())
+            unit = sum(unit_cost_cents(data, x, site.family, r_cost) for x in chosen or ())
             paid = affordable_lots(tier, wanted, unit, cash)
             if paid < wanted:
                 short = (order_units(tier, wanted) - order_units(tier, paid)) * unit
@@ -548,7 +559,7 @@ def production_month(
                 before = memory.get(supplier.id, (0, 0))
                 memory[supplier.id] = (before[0] + order, before[1] + got)
                 supplied_bp = min(supplied_bp, got * BP // order)
-                cost = got * unit_cost_cents(data, supplier, site.family)
+                cost = got * unit_cost_cents(data, supplier, site.family, r_cost)
                 if cost > 0:
                     supply_cents += cost
                     if cash is not None:
@@ -567,10 +578,12 @@ def production_month(
                             delivered=got,
                         )
                     )
-        made = wanted * supplied_bp // BP
-        output = min(tier.capacity_lots, max(0, made * (BP + out_noise) // BP)) if made else 0
-        ceiling = quality_ceiling_bp(data, site)
-        quality = min(ceiling, max(0, quality_target_bp(data, site, crew_bp) + q_noise))
+        made = scale(wanted * supplied_bp // BP, r_output)  # PL-M11: `site.output`
+        cap = scale(tier.capacity_lots, r_output)
+        output = min(cap, max(0, made * (BP + out_noise) // BP)) if made else 0
+        ceiling = quality_ceiling_bp(data, site, r_ceiling)
+        target = quality_target_bp(data, site, crew_bp, r_ceiling)
+        quality = min(ceiling, max(0, target + q_noise))
         if running > 0:
             entries.append(
                 _entry(turn, "Site running", SITE_RUNNING, DIRTY_CASH, running, _dims(site))

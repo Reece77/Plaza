@@ -31,6 +31,7 @@ from plaza.sim.errors import SiteNotFoundError, SupplyRuleError
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.quality_data import CUT_LEVELS, CutLevel
 from plaza.sim.quality_state import MarketQuality
+from plaza.sim.research.projects import family_open
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.supply import (
     PCT,
@@ -148,7 +149,7 @@ def _check_family(state: CoreState, data: GameData, product: str, family: str) -
     fam = data.process_families.by_key(family)
     if fam is None or fam.product != product:
         raise SupplyRuleError(f"{family!r} is not a process family of {product}")
-    if ym(state) < fam.available_from:
+    if not family_open(state, data, family):  # PL-M11: its date, or researched early
         raise SupplyRuleError(f"the {fam.name} is not open yet")
 
 

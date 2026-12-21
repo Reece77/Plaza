@@ -260,6 +260,17 @@ screens:
       readiness and revealed leadership, and the month's family outcomes.
     decide: Set the family time, and bring an adult heir into the organisation.
     terms: [succession]
+  - key: research
+    title: Research
+    path: /game/:slug/research
+    shows: >-
+      The six branches and their nodes, each known, available, running or locked, with what it
+      needs, its cost and months and its effect now; a running project's researcher, progress
+      in tenths, months left as a range and cost paid and to pay; and each node's Explain.
+    decide: >-
+      Start a project in a branch with nothing running, choose or change its researcher, or
+      stop it (progress is kept; money spent is not returned).
+    terms: [research_node, researcher, concealment_decay, dirty_book]
   - key: downfall
     title: What brought us down
     path: /game/:slug/downfall

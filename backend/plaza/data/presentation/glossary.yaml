@@ -584,3 +584,28 @@ terms:
       political cycle or an enforcement shock costs part of it.
     screens: [influence]
     related: [case, heat_band, agency, informant_suspicion]
+  - key: research_node
+    term: Research node
+    definition: >-
+      An advance the organisation can buy in one of six branches, with a cost in dirty cash
+      paid monthly, a number of months and the nodes it needs first. Once known, it changes
+      a figure the game already uses, such as a site's output or a route's capacity. The
+      process families and equipment tiers are founding nodes, known on their dates.
+    screens: [research]
+    related: [researcher, concealment_decay]
+  - key: researcher
+    term: Researcher
+    definition: >-
+      A member you put on a research project. Their skill in the branch and their work style
+      shorten the months, so months left is shown as a range; while researching they are left
+      out of crew work.
+    screens: [research]
+    related: [research_node]
+  - key: concealment_decay
+    term: Concealment decay
+    definition: >-
+      Concealment nodes are rated against one of the agency's capabilities. For each level the
+      agency stands above that rating, a node keeps a quarter less of its effect; Explain shows
+      the level, the rating and the share kept.
+    screens: [research]
+    related: [research_node, agency]

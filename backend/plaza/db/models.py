@@ -1249,6 +1249,16 @@ class FamilyRow(Base):  # PL-M18
     record_json: Mapped[str] = mapped_column(Text)
 
 
+class ResearchRow(Base):  # PL-M11
+    """Plaza's `research` sub-state (known nodes and projects, the player's and the rivals'):
+    one row holding sim-core's canonical encoding (SC-0003), written whole when it changes. A
+    save made before PL-M11 has no row and reads as nothing researched."""
+
+    __tablename__ = "research"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    record_json: Mapped[str] = mapped_column(Text)
+
+
 class HolidayRow(Base):  # PL-M17
     """A Holiday the player started (TST formulas.md 17.1): not game state. While `active`, each
     `step` plays one Continue; it ends at `until_turn` or at the first interruption, whose

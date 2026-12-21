@@ -46,6 +46,7 @@ from plaza.sim.books import CLEAN, CLEAN_CASH, DIRTY, DIRTY_CASH
 from plaza.sim.books_data import BP, FrontType
 from plaza.sim.books_state import Books, Front
 from plaza.sim.data_models import GameData
+from plaza.sim.research.modifiers import player_factor_bp, scale
 from plaza.sim.state import PLAYER_ORG_ID, Organisation
 from plaza.sim.supply import log_item
 
@@ -72,10 +73,11 @@ def front_type(data: GameData, key: str) -> FrontType:
 
 def fee_bp(data: GameData, state: CoreState, ftype: FrontType) -> int:
     """The front's fee for this organisation: the Accountant pays `accountant_fee_bp` of it
-    (spec 2.1; Reece's decision 4)."""
+    (spec 2.1; Reece's decision 4). PL-M11: the player's `front.fee` factor scales it."""
+    base = ftype.fee_bp
     if state.sub(Organisation).background == "accountant":
-        return ftype.fee_bp * data.balance.books.accountant_fee_bp // BP
-    return ftype.fee_bp
+        base = ftype.fee_bp * data.balance.books.accountant_fee_bp // BP
+    return scale(base, player_factor_bp(state, data, "front.fee"))
 
 
 def _dims(front_id: int) -> tuple[tuple[str, str], ...]:
@@ -203,15 +205,16 @@ def ceiling_cents(ftype: FrontType, plausible: int) -> int:
     return plausible * ftype.ceiling_bp // BP
 
 
-def exposure_delta_bp(data: GameData, taken: int, plausible: int) -> int:
-    """Gain per plausible's worth above plausible; decay at or below it."""
+def exposure_delta_bp(data: GameData, taken: int, plausible: int, research_bp: int = BP) -> int:
+    """Gain per plausible's worth above plausible; decay at or below it. `research_bp`
+    (PL-M11): the player's `front.exposure_gain` factor on a gain, untouched at 10,000."""
     terms = data.balance.books
     excess = taken - plausible
     if excess <= 0:
         return -terms.exposure_decay_bp
     if plausible <= 0:
-        return terms.exposure_gain_bp
-    return terms.exposure_gain_bp * excess // plausible
+        return scale(terms.exposure_gain_bp, research_bp)
+    return scale(terms.exposure_gain_bp * excess // plausible, research_bp)
 
 
 def audit_chance_bp(ftype: FrontType, exposure_bp: int) -> int:
@@ -228,6 +231,7 @@ def fronts_month(
     entries: list[LedgerEntry] = []
     logs: list[LogItem] = []
     cash = dirty_cash
+    r_exposure = player_factor_bp(state, data, "front.exposure_gain")  # PL-M11
     for front in books.fronts:
         ftype = front_type(data, front.type)
         gen = rng.stream(turn, "laundering", front.id)
@@ -253,7 +257,7 @@ def fronts_month(
         )
         entries += t.entries
         cash -= t.taken
-        delta = exposure_delta_bp(data, taken, plausible)
+        delta = exposure_delta_bp(data, taken, plausible, r_exposure)
         exposure = min(BP, max(0, front.exposure_bp + delta))
         chance = audit_chance_bp(ftype, exposure)
         audited = u * BP < chance
@@ -294,10 +298,11 @@ def fronts_month(
     return BooksMonth(state.with_sub(books), tuple(entries), tuple(logs), cash)
 
 
-def theft_chance_bp(data: GameData, dirty_cash: int) -> int:
+def theft_chance_bp(data: GameData, dirty_cash: int, research_bp: int = BP) -> int:
+    """`research_bp` (PL-M11): the player's `books.theft` factor, untouched at 10,000."""
     terms = data.balance.books.theft
     excess = max(0, dirty_cash - terms.floor_cents)
-    return min(terms.cap_bp, terms.bp_per_100k * excess // HUNDRED_K_CENTS)
+    return min(terms.cap_bp, scale(terms.bp_per_100k * excess // HUNDRED_K_CENTS, research_bp))
 
 
 def theft_month(state: CoreState, rng: RngFactory, data: GameData, dirty_cash: int) -> BooksMonth:
@@ -306,7 +311,7 @@ def theft_month(state: CoreState, rng: RngFactory, data: GameData, dirty_cash: i
     terms = data.balance.books.theft
     turn = state.turn
     u = float(rng.stream(turn, "theft", PLAYER_ORG_ID).random())
-    chance = theft_chance_bp(data, dirty_cash)
+    chance = theft_chance_bp(data, dirty_cash, player_factor_bp(state, data, "books.theft"))
     excess = max(0, dirty_cash - terms.floor_cents)
     stolen = excess * terms.share_bp // BP if u * BP < chance else 0
     books = state.sub(Books)

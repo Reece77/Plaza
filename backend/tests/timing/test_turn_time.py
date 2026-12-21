@@ -39,6 +39,7 @@ YEAR_30 = 348  # tunable-exempt: January 2035, the campaign's 30th year
 # on turn 307, so it is the demand history, not a response's size. Of seeds 6, 7 and 11-16 only
 # 7 and 12 play all 360 months; the gate moves to the lowest (brief note; Decisions made).
 SEED = 7  # tunable-exempt
+RIVALS_UNGATED_FROM = 240  # tunable-exempt: January 2026, PL-M11's research timing gate
 TEMPLATES = Meter(LLMSettings(adapter="templates"))  # PL-M8: the default adapter, no meter file
 
 
@@ -117,6 +118,91 @@ def test_year_30_turns_stay_under_500_ms_with_everything_automated(
         + f" ms; mean {statistics.mean(fastest) * 1000:.0f} ms, max {max(fastest) * 1000:.0f} ms"
     )
     assert max(fastest) < YEAR_30_BUDGET_S
+
+
+@pytest.mark.timing
+def test_year_30_turns_stay_under_500_ms_with_research(
+    save_dir: Path, data: GameData, player_save_settings: None
+) -> None:
+    """PL-M11 (T-M11-4): the same load with rivals researching as far as their cash allows and
+    the player running a project in every branch it can from the end of year 29 (brief
+    sub-task 11): the cheapest node it may start, the idle member of best shown skill
+    researching. Rivals research only with twelve months of their costs in cash, which few
+    hold, so the worst case lifts that gate from January 2026 (`rival_research_ungated`): a
+    rival then starts a project each December unless its cash is below zero. Lifted from 2006,
+    the load ends before year 30 on seeds 1-13; from 2026 seed 7 completes the campaign. Its
+    other rivals' cash is below zero, so they cannot research (brief, Decisions made)."""
+    from plaza.sim.research.state import Research
+    from plaza.sim.rivals_state import Rivals
+    from plaza.sim.state import PLAYER_ORG_ID
+    from tests.support import rival_research_ungated
+
+    ungated = rival_research_ungated(data)
+    source = written_save(
+        save_dir, data, "research29", YEAR_30, seed=SEED, switch=(RIVALS_UNGATED_FROM, ungated)
+    )
+    data = ungated  # year 30 too
+    runs: list[list[float]] = []
+    started, nodes = 0, []
+    for run in range(RUNS):
+        _copy(source, f"research{run}")
+        copy = saves.open_save(save_dir, f"research{run}")
+        _start_research(copy, data)
+        state, _ = saves.read_state(copy)
+        started = len(state.sub(Research).projects_of(PLAYER_ORG_ID))
+        assert started >= 4, started
+        research = state.sub(Research)
+        live = [rv.id for rv in state.sub(Rivals).active()]
+        nodes = [len(research.known_of(rid, rival=True)) for rid in live]
+        assert any(nodes) and research.rival_projects, nodes
+        times = []
+        for _ in range(12):
+            save_month(copy, data)
+            start = time.perf_counter()
+            saves.run_turn(copy, data)
+            write_month(copy, data, TemplateAdapter(), TEMPLATES)
+            times.append(time.perf_counter() - start)
+        runs.append(times)
+    fastest = [min(month) for month in zip(*runs, strict=True)]
+    print(
+        f"\nyear 30, {started} projects, rivals' nodes {nodes} (fastest of {RUNS} a month): "
+        + ", ".join(f"{t * 1000:.0f}" for t in fastest)
+        + f" ms; mean {statistics.mean(fastest) * 1000:.0f} ms, max {max(fastest) * 1000:.0f} ms"
+    )
+    assert max(fastest) < YEAR_30_BUDGET_S
+
+
+def _start_research(path: Path, data: GameData) -> None:
+    """A project in each branch the player can start one in: its cheapest node, with the idle
+    member whose shown skill in the branch is best."""
+    from simcore.kernel.errors import SimError
+
+    from plaza.sim.research.actions import StartResearch
+    from plaza.sim.research.projects import can_start
+    from plaza.sim.research.views import research_view
+    from plaza.sim.state import PLAYER_ORG_ID
+
+    state, _ = saves.read_state(path)
+    for branch in data.research.branches:
+        nodes = [
+            n
+            for n in data.research.of_branch(branch.key)
+            if n.researchable and can_start(state, data, PLAYER_ORG_ID, n).ok
+        ]
+        if not nodes:
+            continue
+        node = min(nodes, key=lambda n: (n.project_cost()[0], n.id))
+        idle = [
+            (max((s.lo + s.hi) / 2 for s in m.skills if s.branch == branch.key), -m.id, m.id)
+            for m in research_view(state, data).members
+            if m.researching is None
+        ]
+        pick = max(idle, default=None)
+        action = StartResearch(node.key, None if pick is None else pick[2])
+        try:
+            state = saves.run_action(path, data, action).state
+        except SimError:  # the researcher refused (the game's rule): start it unstaffed
+            state = saves.run_action(path, data, StartResearch(node.key, None)).state
 
 
 def _fill_seats(path: Path, data: GameData, seats: tuple[str, ...]) -> None:

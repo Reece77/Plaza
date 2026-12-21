@@ -17,6 +17,7 @@ from simcore.state import CoreState
 
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import RivalNotFoundError
+from plaza.sim.research.state import Research
 from plaza.sim.rivals import members_band
 from plaza.sim.rivals_holdings import BANDS, strength_band
 from plaza.sim.rivals_state import HistoryRow, Rival, RivalMove, Rivals
@@ -102,6 +103,18 @@ class HistoryView:
     alliances: int
 
 
+@dataclass(frozen=True, slots=True)
+class ResearchBandView:
+    """PL-M11: how far a rival has researched in a branch, as a word (SC-0008: what it knows,
+    and its progress, stay hidden)."""
+
+    branch: str  # the branch's label
+    band: str  # none, some or much
+
+
+RESEARCH_BANDS: Final = ("none", "some", "much")
+
+
 @view(source=Rival)
 @dataclass(frozen=True, slots=True)
 class RivalPageView:
@@ -113,10 +126,27 @@ class RivalPageView:
     routes_through_player: tuple[RouteRef, ...]
     relation: str  # with the player, a word
     history: tuple[HistoryView, ...]
+    research: tuple[ResearchBandView, ...] = ()  # PL-M11: a band per branch, never a node
 
 
 def _band(value: float, lines: tuple[float, ...] | tuple[int, ...], words: tuple[str, ...]) -> str:
     return words[sum(value >= line for line in lines)]
+
+
+def research_bands(state: CoreState, data: GameData, rival: Rival) -> tuple[ResearchBandView, ...]:
+    """A band per branch a rival can research (those with a node that reaches a rival)."""
+    known = state.sub(Research).known_of(rival.id, rival=True)
+    lines = data.balance.research.rival_band_lines
+    tree = data.research
+    branch_of = {k.node: n.branch for k in known if (n := tree.by_key(k.node)) is not None}
+    return tuple(
+        ResearchBandView(
+            b.label,
+            _band(sum(1 for br in branch_of.values() if br == b.key), lines, RESEARCH_BANDS),
+        )
+        for b in tree.branches
+        if any(n.rival_key is not None for n in tree.of_branch(b.key))
+    )
 
 
 def strength_range(data: GameData, rival: Rival) -> StrengthRange:
@@ -199,6 +229,7 @@ def rival_page(state: CoreState, data: GameData, rival_id: int) -> RivalPageView
         routes_through_player=tuple(routes),
         relation=_band(rival.relation(PLAYER_ORG_ID), RELATION_LINES, RELATION_WORDS),
         history=_history(tuple(h for h in rivals.history if h.org_id == rival.id)),
+        research=research_bands(state, data, rival),
     )
 
 

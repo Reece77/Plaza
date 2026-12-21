@@ -47,6 +47,7 @@ accounts:
   - { code: D5970_event_costs, name: "Event costs", type: cost, book: dirty } # PL-M8: what the player's answers to events spend (Reece, 2026-12-09)
   - { code: D4300_event_income, name: "Event income", type: income, book: dirty } # PL-M8: what answers to events bring in (Reece, 2026-12-09)
   - { code: D5960_conflict, name: "Conflict costs", type: cost, book: dirty } # PL-M7b: a war's monthly cost (Reece, 2026-12-08)
+  - { code: D5980_research, name: "Research", type: cost, book: dirty } # PL-M11: research projects, the player's and rivals' (Reece, 2026-12-20)
   - { code: D4900_pay_written_off, name: "Pay written off on leaving", type: income, book: dirty } # PL-M10c: owed pay a member who left forfeits, when dirty cash could not settle it (Reece, 2026-12-19)
   - { code: D3200_inventory_reserve, name: "Inventory revaluation reserve", type: equity, book: dirty } # PL-M10c: the month-end value of product held at mean cost, against product inventory (Reece, 2026-12-19)
   - { code: C5600_leader_lifestyle, name: "The leader's lifestyle", type: cost, book: clean } # PL-M18: paid from the leader's account (Reece, 2026-12-20)

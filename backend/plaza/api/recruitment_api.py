@@ -30,6 +30,7 @@ from plaza.api import leader_routes as life
 from plaza.api import logistics_routes as lg
 from plaza.api import org_routes as org
 from plaza.api import quality_routes as quality
+from plaza.api import research_routes as research
 from plaza.api import supply_routes as sup
 from plaza.api import territory_routes as terr
 from plaza.config import get_settings
@@ -285,7 +286,10 @@ type ActionIn = Annotated[
     | life.GoToGroundIn
     | life.ContinueDynastyIn
     | life.EndCampaignIn
-    | infl.SetReachIn,  # PL-M16: reach
+    | infl.SetReachIn  # PL-M16: reach
+    | research.StartResearchIn  # PL-M11: research
+    | research.StopResearchIn
+    | research.AssignResearcherIn,
     Field(discriminator="kind"),
 ]
 
@@ -319,6 +323,8 @@ def _action(body: Any) -> act.Action:
         return infl.to_action(body)
     if isinstance(body, life.LEADER_BODIES):  # PL-M18
         return life.to_action(body)
+    if isinstance(body, research.RESEARCH_BODIES):  # PL-M11
+        return research.to_action(body)
     fields = body.model_dump(exclude={"kind"})
     match body.kind:
         case "open_search":
@@ -357,6 +363,7 @@ def render(template: str | None, params: dict[str, Any]) -> str | None:
         | auto.TEMPLATES  # PL-M17
         | infl.TEMPLATES  # PL-M16
         | life.TEMPLATES  # PL-M18
+        | research.TEMPLATES  # PL-M11
     )
     text = None if template is None else every.get(template)
     if text is None:

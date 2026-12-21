@@ -2,7 +2,31 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
-## [Unreleased] — PL-M18, the leader's life and succession
+v2 work is listed under [Unreleased] until 2.0.0 (PL-M20). 1.0.x releases carry v1 fixes only.
+
+## [Unreleased] — v2, toward 2.0.0
+
+### PL-M11, the research tree
+
+Brief `docs/tasks/PL-M11-research-tree.md` (approved by Reece with every default); ADR PL-0014. Built on sim-core v1.0.0, in Plaza's own `plaza/sim/research/` package.
+
+- **The tree** (`plaza/data/research.yaml`): six branches (production; logistics; concealment and counter-surveillance; finance; security and influence; organisation), 44 research nodes and 10 founding nodes (v1's four equipment tiers and six process families, known on their v1 dates; only the P2P era can be researched early). Each research node has a cost in dirty cash and months, prerequisites, and modifiers on keys the engine already reads; names and summaries state effects only (ADR PL-0008). `research.*` in `balance.yaml`.
+- **Projects:** one per branch at a time; monthly instalments to `D5980_research`, gated on dirty cash (an unpaid month is a PL-0020 record and makes no progress); stopping keeps progress; a researcher (any active member but the leader, left out of crew weight) shortens the months by skill and work style; a node is known from the month after it completes.
+- **Concealment decays:** each concealment node is rated against an agency capability level and loses a quarter of its effect for each level the agency stands above it.
+- **Rivals research** from 2006, on stream row 43 `rival_research`, through four rival keys (capacity, costs, heat, attrition), when their cash covers twelve months of their costs. Their research is hidden; the Rival screen shows a band per branch (none, some, much), and World news reports a rival's tier III node.
+- **The `research` phase** (progress slot, after imports) and the actions `start_research`, `stop_research` and `assign_researcher`.
+- **Schema v22** (`0022_research`, on PL-M18's `0021_leader_life`, itself on PL-M16's `0020_influence`): `research`, one record.
+- **What the player sees:** the **Research screen** (six branch columns; known, available, running and locked nodes; a running project's researcher, progress in tenths and months left as a range; each node's Explain with its decay line and the caps). "Research" lines in the Explain breakdowns of shipments (capacity, cost, seizure odds), supply (output, quality ceiling), Books (front fees, loan rate) and the case odds. The API (`/research`, `/research/{node}/explain`) and the CLI (`plaza research`, `plaza research start`, `plaza research stop`).
+- **Equivalence evidence (sub-task 4):** with rivals' research off and nothing researched, seeds 1-3, the five strategies and 120 months against `main` `b501301` give identical digests for every sub-state but `research`, identical ledger balances, turn logs and actions (15 runs, 0 differences), and the v1 window's sub-states (33 Decembers) are identical.
+- **Golden snapshots** (`tests/golden/snapshots/seed_1-3.json`), **the state cache** (`tests/fixtures/state_cache.json`) and **the v1 window** (`tests/fixtures/v1_window.json`) are re-recorded once, at `main` `b501301`, because rivals now research from 2006 (question 3) and every record gains the `research` sub-state. In the v1 window, seeds 1 and 2 move only by the `research` digest and the totals in each December; on seed 3 a rival's research also moves `agency` and `rivals` from December 2010, and in December 2016 `books`, `conflict`, `events`, `logistics`, `market_quality` and `supply` as well. With rivals' research off, nothing but `research` moves (above).
+- **Re-recorded again after merging PL-M16** (`main` `5f74f30`), for the same reason: the golden snapshots, the state cache and the v1 window, and PL-M16's no-reach record (`tests/fixtures/no_reach.json`, `--update-no-reach`). That record held the game as on `main` before PL-M16; on seeds 1 and 2 every game is unchanged, and on seed 3 the empty game and the five strategies move from rivals' research. With rivals' research off (`rival_cash_months` set beyond any rival's cash), all six seed-3 games equal the old record at every row and end in the same month, so the move is PL-M11's rival research alone. One seed-3 game ends later (warlord, 290 months against 233). The v1 window after the merge equals PL-M11's before it in every December, apart from the new `influence` digest.
+- **Re-recorded a third time after merging PL-M18** (`main` `285cc45`), for the same reason: the golden snapshots, the state cache, the v1 window and the no-reach record. With rivals' research off, all eighteen games of the no-reach record (the empty game and the five strategies, seeds 1-3) equal `main`'s at every row and end in the same month.
+- **Calibration after merging PL-M18:** `main` `285cc45` against the merged branch, seeds 1-40: no verdict changed; the moved readings are those listed in "Moved at PL-M11", and T-M18-5's steady-owner figure with T-M17-1's.
+- **Balance:** a `researcher` player (`plaza/balance/research.py`) and targets T-M11-1 to T-M11-4; `rival_cash_months` 12 (6 proposed) holds every v1 target over seeds 1-40 (`docs/balance-targets.md`, "Moved at PL-M11").
+- **Practice save** `pt-research` (seed 1, August 2009): stage 2, two projects running, no war. `docs/playtest.md` lists ten positions (PL-M18 added `pt-family`).
+- **Timing:** `test_year_30_turns_stay_under_500_ms_with_research` beside the existing year-30 budgets: mean 103 ms, max 134 ms on seed 7 with six projects and rivals researching as their cash allows. After merging PL-M16, two runs alone: mean 110 ms, max 168 ms, and mean 103 ms, max 143 ms.
+
+### PL-M18, the leader's life and succession
 
 Brief `docs/tasks/PL-M18-leader-life.md` (approved by Reece with all twelve defaults); ADR PL-0021, with PL-0017's temper amendment. Built on sim-core v1.0.0's strain, burnout, governance and calendar in Plaza's own `plaza/sim/leader/` and `plaza/sim/family/` packages; streams 50 `leader_life` and 51 `family`.
 
@@ -16,7 +40,7 @@ Brief `docs/tasks/PL-M18-leader-life.md` (approved by Reece with all twelve defa
 - **Practice save** `pt-family` (seed 15, July 2010): the first adult heir just come of age. **Nightly:** `tests/integration/test_dynasty_nightly.py`, seeds 1-10 to December 2065.
 - **Calibration** (seeds 1-40, `--guard` exit 0; `docs/balance-targets.md` "Moved at PL-M18"): every v1 verdict unchanged, and every reading identical to `main`'s but T-M7b-2's longest war (29 months, was 35) and T-M8-2's warlord critical events (54, was 55). T-M18-2 met; **T-M18-3 a miss carried to PL-M20** (aggressive leaders burn out in office on 2/40 against a band of 16; brief decision 14, for Reece's ruling); T-M18-5 a reading. No balance key changed after tuning was tried.
 
-## [Unreleased] — PL-M16, influence and corruption
+### PL-M16, influence and corruption
 
 Brief `docs/tasks/PL-M16-influence.md` (approved by Reece with all twelve defaults, 2026-12-20); ADR PL-0016. Lane B, beside PL-M11.
 
@@ -33,28 +57,7 @@ Brief `docs/tasks/PL-M16-influence.md` (approved by Reece with all twelve defaul
 - **Readings for PL-M20:** T-M16-1 to T-M16-4 from the influence reference player (`plaza/balance/influence_reference.py`; report `docs/reports/PL-M16-readings.md`). They are "not read" in the calibration runner, which reads every v1 row as on `main`.
 - **Timing:** a third year-30 test, with reach on every qualifying line (mean 136 ms, max 174 ms).
 
-## [1.0.1] — PL-M10c, v1 rule fixes (2026-12-20)
-
-Plaza v1.0.1 on sim-core v1.0.0: the rule follow-ups PL-M10 handed on, each with a test (brief `docs/tasks/PL-M10c-v1-rule-fixes.md`, approved by Reece with every default; ADR PL-0020; reports `docs/reports/PL-M10c-baseline.md` and `PL-M10c-calibration.md`). No existing key changed and no stream row was added. The release also carries PL-M13 and PL-M17, merged since v1.0.0 (their sections below).
-
-- **Fix 1, the claim waits for the war** (ADR PL-0020 section 1): a unit sent to a plaza a rival claims opens the war and lays no claim; the claim starts when the war leaves the plaza free, or the unit is withdrawn (`claim_blocked`). `test_a_campaign_keeps_the_rivals_invariants` gains `@example`s for seed 126 and seeds 2 and 3 (both failed on v1.0.0).
-- **Fix 2a, other dirty costs gated on cash** (section 2): site running and supply, cargo haul and tolls, plaza upkeep and patronage are paid only while dirty cash covers them; what goes unpaid is not owed and does not happen (`Books.unpaid`, table `unpaid_cost`, report line `costs_unpaid`, Explain notes). The solvency reading counts a gated cost unpaid as "cash below zero"'s successor (brief question 3).
-- **Fix 2b, pay owed settled on departure** (section 3): a leaver's owed pay is paid whole if dirty cash covers it, otherwise written off to the new account `D4900_pay_written_off`; nobody who has left is owed.
-- **Fix 3, inventory valued** (section 4): each product's mean cost a lot (`stock.cost_cents`); `D1100_product_inventory` holds every lot owned at that cost each month against the new equity account `D3200_inventory_reserve` (phase `report.inventory`); product losses name their value at cost; the Books screen's inventory line opens Explain by product.
-- **Fix 4, custody and personal work** (section 5): in custody the leader's crew, presence and leadership weights count at custody's share, in both eras, with "the leader in custody" in Explain. Expulsion as a council loss was already met by PL-M5c; its test passes.
-- **Fix 5, colleague relationships** (section 6): sim-core's colleague pairs (each member and their unit leader, each seated holder and the leader), `events.colleagues` in `balance.yaml`, the `colleagues` effect, two minor member events (a clash, a bond), the council's relationship term read from the holder-leader label, and the Person screen's Relationships card.
-- **Schema v19** (`0019_rule_fixes`, on PL-M17's `0018_automation`): `unpaid_cost`, `colleague_pair`, `stock.cost_cents`, `plaza_holder.relationship_label`.
-- **Golden snapshots** (`tests/golden/snapshots/seed_1-3.json`), **the state cache** (`tests/fixtures/state_cache.json`) and **the v1 window** (`tests/fixtures/v1_window.json`) are re-recorded once, after the last fix and after merging PL-M17, because the fixes change what happens in the 2006-2016 window. Per fix:
-  - fix 1: on seeds where a crew is sent to a plaza a rival claims, the territory sub-state (no player claim until the war ends) and the rivals' war records;
-  - fix 2a: every sub-state a short month touches (supply's stock and quality draws for lots no longer made, logistics' cargo, territory's control and loyalty), the books (`unpaid`) and the ledger, in every month dirty cash runs short;
-  - fix 2b: the books' owed rows and the ledger (`D4900_pay_written_off`) in months a member owed pay leaves;
-  - fix 3: the supply, logistics and imports stock (`cost_cents`) and the ledger (`D1100`/`D3200`) every month; no cost or cash balance;
-  - fix 4: with the leader in custody, crew, presence and morale terms;
-  - fix 5: the events sub-state's colleague pairs and the council's holder labels every month with events on; events-off games keep no pairs.
-- **Practice saves:** not re-pinned (the branch's nightly `test_practice_saves.py` passed). The e2e game-over fixture (seed 9) now ends in August 2014 rather than October 2013; `e2e/m9d.spec.ts` reads the new date.
-- **Calibration** (seeds 1-40, events off and on; `docs/reports/PL-M10c-calibration.md`): every row met or within noise except T-M3c-1 and T-M3c-2, which fix 2a moves below their bands (the frozen logistics player hires without a budget, and its supply and haulage had run on dirty cash below zero). Reece's decision (2026-12-19): known misses owned by PL-M20, bounded at PL-M10c's reading in `targets.py`, and the nightly `test_named_shipments_by_stage` a non-strict expected failure. T-M9c-1 reads one seed over its band, within noise, bounded at that reading.
-
-## [Unreleased] — PL-M17, delegation everywhere
+### PL-M17, delegation everywhere
 
 Brief `docs/tasks/PL-M17-delegation.md`; ADR PL-0017. Built on sim-core v1.0.0's area machinery (`run_areas`), in Plaza's own `plaza/sim/automation/` package.
 
@@ -73,7 +76,7 @@ Brief `docs/tasks/PL-M17-delegation.md`; ADR PL-0017. Built on sim-core v1.0.0's
 - **Practice save** `pt-auto` (seed 1, August 2007): stage 2, every seat filled, nothing automated. `docs/playtest.md` lists eight positions.
 - **Timing:** `test_year_30_turns_stay_under_500_ms_with_everything_automated` beside the existing year-30 budget.
 
-## PL-M13, history to 2025, then seeded to 2035 (2026-12-19)
+### PL-M13, history to 2025, then seeded to 2035 (2026-12-19)
 
 Brief `docs/tasks/PL-M13-history-to-2035.md` (approved by Reece with every default); ADR PL-0019.
 
@@ -84,6 +87,27 @@ Brief `docs/tasks/PL-M13-history-to-2035.md` (approved by Reece with every defau
 - **The v1 window does not move:** `tests/unit/test_v1_window.py` pins December digests 2006-2016 on seeds 1-3 at `main` 3b58fe9.
 - **Golden snapshots** (`tests/golden/snapshots/seed_1-3.json`) and **the state cache** (`tests/fixtures/state_cache.json`) are re-recorded because the world after 2016 changes: the dated history, demand to 2025 and the generated years move every December from 2017 (state cache turns 239 and 359; turns 0-119 are unchanged).
 - **30-year readings for PL-M20** (`make calibrate-30`; T-M13-1 to T-M13-5; report `docs/reports/PL-M13-readings.md`).
+
+## [1.0.1] — PL-M10c, v1 rule fixes (2026-12-20)
+
+Plaza v1.0.1 on sim-core v1.0.0: the rule follow-ups PL-M10 handed on, each with a test (brief `docs/tasks/PL-M10c-v1-rule-fixes.md`, approved by Reece with every default; ADR PL-0020; reports `docs/reports/PL-M10c-baseline.md` and `PL-M10c-calibration.md`). No existing key changed and no stream row was added. The v1.0.1 tag's commit also contains PL-M13 and PL-M17, which are v2 work and are listed under [Unreleased].
+
+- **Fix 1, the claim waits for the war** (ADR PL-0020 section 1): a unit sent to a plaza a rival claims opens the war and lays no claim; the claim starts when the war leaves the plaza free, or the unit is withdrawn (`claim_blocked`). `test_a_campaign_keeps_the_rivals_invariants` gains `@example`s for seed 126 and seeds 2 and 3 (both failed on v1.0.0).
+- **Fix 2a, other dirty costs gated on cash** (section 2): site running and supply, cargo haul and tolls, plaza upkeep and patronage are paid only while dirty cash covers them; what goes unpaid is not owed and does not happen (`Books.unpaid`, table `unpaid_cost`, report line `costs_unpaid`, Explain notes). The solvency reading counts a gated cost unpaid as "cash below zero"'s successor (brief question 3).
+- **Fix 2b, pay owed settled on departure** (section 3): a leaver's owed pay is paid whole if dirty cash covers it, otherwise written off to the new account `D4900_pay_written_off`; nobody who has left is owed.
+- **Fix 3, inventory valued** (section 4): each product's mean cost a lot (`stock.cost_cents`); `D1100_product_inventory` holds every lot owned at that cost each month against the new equity account `D3200_inventory_reserve` (phase `report.inventory`); product losses name their value at cost; the Books screen's inventory line opens Explain by product.
+- **Fix 4, custody and personal work** (section 5): in custody the leader's crew, presence and leadership weights count at custody's share, in both eras, with "the leader in custody" in Explain. Expulsion as a council loss was already met by PL-M5c; its test passes.
+- **Fix 5, colleague relationships** (section 6): sim-core's colleague pairs (each member and their unit leader, each seated holder and the leader), `events.colleagues` in `balance.yaml`, the `colleagues` effect, two minor member events (a clash, a bond), the council's relationship term read from the holder-leader label, and the Person screen's Relationships card.
+- **Schema v19** (`0019_rule_fixes`, on PL-M17's `0018_automation`): `unpaid_cost`, `colleague_pair`, `stock.cost_cents`, `plaza_holder.relationship_label`.
+- **Golden snapshots** (`tests/golden/snapshots/seed_1-3.json`), **the state cache** (`tests/fixtures/state_cache.json`) and **the v1 window** (`tests/fixtures/v1_window.json`) are re-recorded once, after the last fix and after merging PL-M17, because the fixes change what happens in the 2006-2016 window. Per fix:
+  - fix 1: on seeds where a crew is sent to a plaza a rival claims, the territory sub-state (no player claim until the war ends) and the rivals' war records;
+  - fix 2a: every sub-state a short month touches (supply's stock and quality draws for lots no longer made, logistics' cargo, territory's control and loyalty), the books (`unpaid`) and the ledger, in every month dirty cash runs short;
+  - fix 2b: the books' owed rows and the ledger (`D4900_pay_written_off`) in months a member owed pay leaves;
+  - fix 3: the supply, logistics and imports stock (`cost_cents`) and the ledger (`D1100`/`D3200`) every month; no cost or cash balance;
+  - fix 4: with the leader in custody, crew, presence and morale terms;
+  - fix 5: the events sub-state's colleague pairs and the council's holder labels every month with events on; events-off games keep no pairs.
+- **Practice saves:** not re-pinned (the branch's nightly `test_practice_saves.py` passed). The e2e game-over fixture (seed 9) now ends in August 2014 rather than October 2013; `e2e/m9d.spec.ts` reads the new date.
+- **Calibration** (seeds 1-40, events off and on; `docs/reports/PL-M10c-calibration.md`): every row met or within noise except T-M3c-1 and T-M3c-2, which fix 2a moves below their bands (the frozen logistics player hires without a budget, and its supply and haulage had run on dirty cash below zero). Reece's decision (2026-12-19): known misses owned by PL-M20, bounded at PL-M10c's reading in `targets.py`, and the nightly `test_named_shipments_by_stage` a non-strict expected failure. T-M9c-1 reads one seed over its band, within noise, bounded at that reading.
 
 ## [1.0.0] — PL-M10, v1 balance (2026-12-13)
 

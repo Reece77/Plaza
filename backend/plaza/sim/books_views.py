@@ -25,7 +25,7 @@ from plaza.sim.books_actions import standard_ceiling_cents
 from plaza.sim.books_state import NEVER, Books, Financier, Front, Loan, LoanStatus
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import BooksRuleError, FrontNotFoundError, LoanNotFoundError
-from plaza.sim.financiers import instalment, owed_to, refuses
+from plaza.sim.financiers import instalment, owed_to, rate_bp_of, refuses
 from plaza.sim.fronts import (
     LEADER_ACCOUNT,
     capacity_used_bp,
@@ -37,6 +37,7 @@ from plaza.sim.fronts import (
 from plaza.sim.inventory import holdings, money_text
 from plaza.sim.member_views import full_name
 from plaza.sim.members import Members
+from plaza.sim.research.modifiers import player_factor_bp, research_parts
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.territory import plaza_by_id
 from plaza.sim.territory_state import Territory
@@ -316,9 +317,9 @@ def financier_view(data: GameData, books: Books, f: Financier, turn: int) -> Fin
     )
 
 
-def loan_view(books: Books, loan: Loan) -> LoanView:
+def loan_view(state: CoreState, data: GameData, books: Books, loan: Loan) -> LoanView:
     financier = books.financier(loan.financier_id)
-    rate = financier.rate_bp if financier else 0
+    rate = rate_bp_of(state, data, financier.rate_bp) if financier else 0
     principal, interest = (0, 0) if loan.status == "repaid" else instalment(loan, rate)
     return LoanView(
         id=loan.id,
@@ -375,11 +376,13 @@ def books_view(
         capacity_used_bp=capacity_used_bp(laundered, capacity),
         fees_and_leakage_cents=sum(f.fee_cents + f.leakage_cents for f in worked),
         financiers=tuple(financier_view(data, books, f, state.turn) for f in books.financiers),
-        loans=tuple(loan_view(books, ln) for ln in books.loans),
+        loans=tuple(loan_view(state, data, books, ln) for ln in books.loans),
         debt_cents=books.debt_cents,
         pay_owed=tuple(owed),
         pay_owed_cents=books.pay_owed_cents,
-        theft_chance_bp=theft_chance_bp(data, dirty_cash),
+        theft_chance_bp=theft_chance_bp(
+            data, dirty_cash, player_factor_bp(state, data, "books.theft")
+        ),
         last_theft_cents=books.last_theft_cents,
         last_theft_turn=_turn_or_none(books.last_theft_turn),
         months_of_cash_tenths=months_of_cash_tenths(dirty_cash, books.last_month_costs_cents),
@@ -446,6 +449,10 @@ def explain_laundering(state: CoreState, data: GameData, front_id: int) -> Books
         BooksExplainLine("Ceiling", front.last_ceiling_cents, "cents"),
         BooksExplainLine("Dirty cash available", front.last_available_cents, "cents"),
         BooksExplainLine("Fee rate", fee_bp(data, state, ftype), "bp"),
+        *(  # PL-M11
+            BooksExplainLine(label, bp, "bp")
+            for label, bp in research_parts(state, data, "front.fee")
+        ),
         BooksExplainLine("Leakage rate", ftype.leakage_bp, "bp"),
         BooksExplainLine(
             "Capacity used",
@@ -520,7 +527,11 @@ def explain_instalment(state: CoreState, data: GameData, loan_id: int) -> BooksE
         BooksExplainLine("Borrowed", loan.principal_cents, "cents"),
         BooksExplainLine("Outstanding", loan.outstanding_cents, "cents"),
         BooksExplainLine("Principal share a month", loan.principal_share_cents, "cents"),
-        BooksExplainLine("Rate a month", financier.rate_bp, "bp"),
+        BooksExplainLine("Rate a month", rate_bp_of(state, data, financier.rate_bp), "bp"),
+        *(  # PL-M11
+            BooksExplainLine(label, bp, "bp")
+            for label, bp in research_parts(state, data, "financier.rate")
+        ),
         BooksExplainLine("Months left", loan.months_left, "count"),
         BooksExplainLine("Missed in a row", loan.missed_in_row, "count"),
         BooksExplainLine(f"{financier.name}: loans made", financier.loans_made, "count"),

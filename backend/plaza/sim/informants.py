@@ -51,6 +51,7 @@ from plaza.sim.books_state import Books
 from plaza.sim.data_models import INFORMANT_RISK, GameData
 from plaza.sim.heat_state import Heat
 from plaza.sim.members import Members
+from plaza.sim.research.modifiers import player_factor_bp, scale, scale_float
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.supply_state import Supply
 
@@ -149,6 +150,7 @@ def approach_bp(state: CoreState, data: GameData, terms: ApproachTerms) -> int:
     level = state.sub(AgencyState).level("informant_programmes")
     _budget, approach = difficulty_terms(state, data)
     chance = level * terms.total // t.level_divisor * approach // BP
+    chance = scale(chance, player_factor_bp(state, data, "informant.recruit"))  # PL-M11
     return min(t.approach_max_bp, max(0, chance))
 
 
@@ -222,7 +224,9 @@ def suspicion_width(state: CoreState, data: GameData) -> int:
 
     t = data.balance.agency.suspicion
     effect = seat_effect(state, data, HEAD_OF_SECURITY)
-    return t.width_good if effect >= t.good_effect else t.width_poor
+    # PL-M11: the player's `suspicion.line` factor lowers the effect narrow readings need
+    line = scale_float(t.good_effect, player_factor_bp(state, data, "suspicion.line"))
+    return t.width_good if effect >= line else t.width_poor
 
 
 def suspicion_centre(state: CoreState, data: GameData, person_id: int) -> int:

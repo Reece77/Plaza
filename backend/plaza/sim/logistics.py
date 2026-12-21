@@ -68,6 +68,8 @@ from plaza.sim.logistics_state import (
     ShipmentResult,
 )
 from plaza.sim.members import Members
+from plaza.sim.research.modifiers import player_factor_bp, scale
+from plaza.sim.research.state import Research
 from plaza.sim.rivals_market import credit_tolls
 from plaza.sim.rivals_state import Rivals
 from plaza.sim.seizure_odds import seizure_rates
@@ -210,7 +212,10 @@ def route_terms(state: CoreState, data: GameData, route_id: int, start: int = 0)
     walked = route.path if start == 0 else route.path[start + 1 :]
     statuses = tuple((k, plaza_status(state, data, k)) for k in walked)
     by_key = dict(statuses)
-    per_hop = _rating(lb.cost_cents_per_lot_hop, method.cost)
+    per_hop = scale(
+        _rating(lb.cost_cents_per_lot_hop, method.cost),
+        player_factor_bp(state, data, "route.haul_cost"),
+    )
     entered = walked if start else (route.path[-1],) if route.direct else route.path[1:]
     hop_list = tuple(
         Hop(
@@ -314,10 +319,11 @@ def crew_by_route(state: CoreState, data: GameData, view: OrgView) -> dict[int, 
     members = state.sub(Members)
     rw = data.balance.logistics.role_weight
     leader, share = leader_share(state, data)  # PL-M10c
+    researching = state.sub(Research).researchers()  # PL-M11: researchers crew nothing
     out: dict[int, tuple[float, int]] = {}
     for pid, route_id in route_of_members(state, view).items():
         person = members.person(pid)
-        if person is None:
+        if person is None or pid in researching:
             continue
         weight, count = out.get(route_id, (0.0, 0))
         own = rw.of(person.role) * (share if pid == leader else 1.0)  # PL-M10c: custody
@@ -334,10 +340,13 @@ def crew_term_bp(lb: LogisticsBalance, crew_bp: int) -> int:
     return lb.uncrewed_bp + (BP - lb.uncrewed_bp) * crew_bp // BP
 
 
-def capacity_lots(data: GameData, route: RouteDef, crew_bp: int, coord_bp: int) -> int:
+def capacity_lots(
+    data: GameData, route: RouteDef, crew_bp: int, coord_bp: int, research_bp: int = BP
+) -> int:
+    """`research_bp`: the player's `route.capacity` factor (PL-M11), untouched at 10,000."""
     lb = data.balance.logistics
     base = _rating(lb.capacity_lots, method_of(data, route).capacity)
-    return base * crew_term_bp(lb, crew_bp) * coord_bp // (BP * BP)
+    return scale(base * crew_term_bp(lb, crew_bp) * coord_bp // (BP * BP), research_bp)
 
 
 def cash_capacity_cents(data: GameData, route: RouteDef, crew_bp: int, coord_bp: int) -> int:
@@ -407,11 +416,15 @@ def threshold_cents(data: GameData, stage_no: int, kind: str) -> int | None:
 
 
 def outcome_bands(
-    lb: LogisticsBalance, crew_bp: int, rates: tuple[int, int] | None = None
+    lb: LogisticsBalance,
+    crew_bp: int,
+    rates: tuple[int, int] | None = None,
+    research: tuple[int, int] = (BP, BP),
 ) -> tuple[tuple[Outcome, int], ...]:
     """The cumulative upper bounds (bp) of each outcome, in draw order; arrived is the rest.
     `rates` are the month's (seized, partly seized) rates from PL-M5b's seizure odds; PL-M3c's
-    flat rates without them."""
+    flat rates without them. `research` (PL-M11): the player's `route.theft` and `route.delay`
+    factors, untouched at 10,000."""
     o = lb.outcomes
     cut = BP - o.crew_cut_bp * crew_bp // BP
     seized, partial = (o.seizure_bp, o.partial_bp) if rates is None else rates
@@ -420,8 +433,8 @@ def outcome_bands(
     for name, rate in (
         ("seized", seized),
         ("partly_seized", partial),
-        ("stolen", o.stolen_bp * cut // BP),
-        ("delayed", o.delayed_bp * cut // BP),
+        ("stolen", scale(o.stolen_bp * cut // BP, research[0])),
+        ("delayed", scale(o.delayed_bp * cut // BP, research[1])),
     ):
         edge += rate
         out.append((name, edge))  # type: ignore[arg-type]
@@ -435,6 +448,7 @@ def draw_outcome(
     shipment_id: int,
     crew_bp: int,
     rates: tuple[int, int] | None = None,
+    research: tuple[int, int] = (BP, BP),
 ) -> tuple[Outcome, int]:
     """A named shipment's outcome and, if partly seized, the share lost. Always two draws."""
     gen = rng.stream(turn, "shipment", shipment_id)
@@ -442,7 +456,7 @@ def draw_outcome(
     s = float(gen.random())
     lo, hi = lb.outcomes.partial_share_bp
     share = lo + round(s * (hi - lo))
-    for name, edge in outcome_bands(lb, crew_bp, rates):
+    for name, edge in outcome_bands(lb, crew_bp, rates, research):
         if u < edge:
             return name, share if name == "partly_seized" else 0
     return "arrived", 0
@@ -549,6 +563,11 @@ def logistics_month(
     plaza_ids = {p.key: p.id for p in data.plazas.plazas}
     cash = dirty_cash
     unpaid: dict[int, int] = {}  # route id -> cargo cost not paid
+    r_cap = player_factor_bp(state, data, "route.capacity")  # PL-M11
+    r_outcome = (
+        player_factor_bp(state, data, "route.theft"),
+        player_factor_bp(state, data, "route.delay"),
+    )
 
     def afford(product: Product, lots: int, terms: RouteTerms, route_id: int) -> int:
         """PL-M10c: the most of `lots` whose haul and toll dirty cash covers (all, ungated)."""
@@ -578,7 +597,7 @@ def logistics_month(
         crew_bp = crew_factor_bp(data, rdef, weight)
         crew_c = round(weight * CREW_HUNDREDTHS)
         crew_unit = NO_CREW if route.crew_unit_id is None else route.crew_unit_id
-        cap = capacity_lots(data, rdef, crew_bp, coord) if carries_cargo(data, rdef) else 0
+        cap = capacity_lots(data, rdef, crew_bp, coord, r_cap) if carries_cargo(data, rdef) else 0
         cash_cap = cash_capacity_cents(data, rdef, crew_bp, coord) if route.cash else 0
         months = terms.transit_months
         market_id = market_of(data, rdef)
@@ -632,7 +651,7 @@ def logistics_month(
             named = limit is not None and value >= limit
             rates = seizure_rates(state, data, route.route_id, terms.risk_bp, product.key)
             if named:
-                outcome, share = draw_outcome(rng, lb, turn, next_id, crew_bp, rates)
+                outcome, share = draw_outcome(rng, lb, turn, next_id, crew_bp, rates, r_outcome)
                 pending.append(
                     Consignment(
                         id=next_id,
@@ -729,7 +748,9 @@ def logistics_month(
             limit = threshold_cents(data, stage_no, "cash")
             cash_rates = seizure_rates(state, data, route.route_id, terms.risk_bp, None)
             if limit is not None and cents >= limit:
-                outcome, share = draw_outcome(rng, lb, turn, next_id, crew_bp, cash_rates)
+                outcome, share = draw_outcome(
+                    rng, lb, turn, next_id, crew_bp, cash_rates, r_outcome
+                )
                 pending.append(
                     Consignment(
                         id=next_id,

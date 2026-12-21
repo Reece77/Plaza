@@ -17,6 +17,7 @@ PACK = {
     "questions.md": "8ec2130f5ab270bddf42aaf0965afebf564d8041066e70f65d3e38a484b4a651",
     "research/dossier-v1.md": "3e377005f4ffe13300ca36c10e54fd9e65196b500a9ad45295de1314cec0767b",
     "research/dossier-v2.md": "ee51178f11d8af11fdffad831f59ade4bf09a163d4c95f9e34d761a5f738b0b1",
+    "v2-design-pack.md": "cd1f632ad3dd3e18eb49e9ef64cc98fcffb72407ac1ba12191879a2db4fa85f7",
 }
 ADR_PACK = "96bf1899a3e1e5486f59597ae325f96313e83aa001bcc46fb08b44c9f5b2e21a"
 ADR_ORDER = ("0001", "0002", "0003", "0004", "0005", "0006", "0007", "0008", "0011", "0009", "0010")

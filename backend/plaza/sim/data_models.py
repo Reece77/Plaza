@@ -58,6 +58,7 @@ from plaza.sim.recruit_data import (
     PayBalance,
     RegionsBalance,
 )
+from plaza.sim.research.config import ResearchBalance, ResearchFile
 from plaza.sim.rivals_data import ACTIONS as RIVAL_ACTIONS
 from plaza.sim.rivals_data import INTENSITIES, RivalsBalance, RivalsFile
 from plaza.sim.supply_data import (
@@ -329,6 +330,7 @@ class Balance(_Strict):
     leader: LeaderBalance  # PL-M18: persona, stress, energy, lifestyle, mortality, risk
     family: FamilyBalance  # PL-M18: the leader's family, pressure points, heirs
     dynasty: DynastyBalance  # PL-M18: the campaign's length after December 2035
+    research: ResearchBalance  # PL-M11: projects, speed, decay, caps and rivals' research
 
 
 # --- skills.yaml, personality.yaml, interests.yaml, names.yaml, roles.yaml ---------------
@@ -498,6 +500,7 @@ SECTIONS: Final = (
     ("influence", InfluenceFile),  # PL-M16: the four institution types
     ("leader", LeaderFile),  # PL-M18: traits, their sources and effects, lifestyles, protection
     ("family", FamilyFile),  # PL-M18: New game's family settings, relations, outcome lines
+    ("research", ResearchFile),  # PL-M11: the six branches and their nodes
 )
 
 
@@ -601,6 +604,10 @@ class GameData:
     @property
     def family(self) -> FamilyFile:
         return self._set.section("family", FamilyFile)
+
+    @property
+    def research(self) -> ResearchFile:  # PL-M11
+        return self._set.section("research", ResearchFile)
 
     # --- the supply graph (PL-M3b) ---
 
@@ -775,6 +782,7 @@ def check_consistency(data: GameData) -> None:
     problems += _automation_problems(data)  # PL-M17
     problems += _influence_problems(data)  # PL-M16
     problems += _leader_problems(data)  # PL-M18
+    problems += _research_problems(data)  # PL-M11
     if sorted(bal.reveal.strength) != sorted(REVEAL_ACTIONS):  # also checked by sim-core
         problems.append("reveal.strength must define every knowledge action")
     if problems:
@@ -1292,4 +1300,47 @@ def _leader_problems(data: GameData) -> list[str]:
     for code in LEADER_ACCOUNTS:
         if code not in codes:
             problems.append(f"account {code} (PL-M18) is missing")
+    return problems
+
+
+def _research_problems(data: GameData) -> list[str]:
+    """PL-M11: every branch's skill is a skill; every founding node names a real tier or family,
+    and a family's node is dated as the family is; every tier and family has its node."""
+    research, problems = data.research, []
+    skills = {s.key for s in data.skills.skills}
+    problems += [
+        f"research branch {b.key}: unknown skill {b.skill!r}"
+        for b in research.branches
+        if b.skill not in skills
+    ]
+    tiers = {t.key for t in data.equipment_tiers.tiers}
+    families = {f.key: f for f in data.process_families.families}
+    founded_tiers, founded_families = set(), set()
+    for n in research.nodes:
+        if n.founding is None:
+            continue
+        if n.founding.tier is not None:
+            founded_tiers.add(n.founding.tier)
+            if n.founding.tier not in tiers:
+                problems.append(f"research node {n.key}: unknown tier {n.founding.tier!r}")
+        if n.founding.family is not None:
+            fam = families.get(n.founding.family)
+            founded_families.add(n.founding.family)
+            if fam is None:
+                problems.append(f"research node {n.key}: unknown family {n.founding.family!r}")
+            elif n.available_from != fam.available_from:
+                problems.append(f"research node {n.key}: dated unlike its family")
+            elif n.early is not None and n.early.available_from >= fam.available_from:
+                problems.append(f"research node {n.key}: early must come before the family")
+    problems += [f"equipment tier {t} has no research node" for t in tiers - founded_tiers]
+    problems += [
+        f"process family {f} has no research node" for f in families.keys() - founded_families
+    ]
+    branches = set(research.branches[i].key for i in range(len(research.branches)))
+    for p in data.rivals.personalities:
+        problems += [
+            f"rival personality {p.key}: research_bp names unknown branch {b!r}"
+            for b in p.research_bp
+            if b not in branches
+        ]
     return problems

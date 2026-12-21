@@ -2,6 +2,8 @@
 every sub-state but `influence`, the ledger balances and the month's log lines equal `main`'s
 before PL-M16 (`b501301`): `tests/fixtures/no_reach.json` holds each game's row (the
 sub-digests, a books digest and a log digest) hashed at each year's end and at its last month.
+PL-M11 re-recorded it for rivals' research (CHANGELOG.md); with that research off, the
+record is unchanged.
 
 The default suite plays the empty game on seeds 1-3 and the cautious strategy on seed 1, for
 360 months; the nightly plays the five strategies on seeds 1-3 as well. A later milestone that

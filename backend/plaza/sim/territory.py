@@ -40,6 +40,7 @@ from plaza.sim.council import penalised_plazas
 from plaza.sim.custody import leader_share
 from plaza.sim.data_models import GameData
 from plaza.sim.members import Members
+from plaza.sim.research.modifiers import player_factor_bp, scale
 from plaza.sim.state import PLAYER_ORG_ID, CellLevels
 from plaza.sim.structure import active_units, known_by
 from plaza.sim.territory_data import BP, TerritoryBalance
@@ -474,11 +475,12 @@ def settle_waiting(state: CoreState, data: GameData) -> tuple[CoreState, tuple[L
 
 
 def gate_spending(
-    state: CoreState, cash: int | None
+    state: CoreState, cash: int | None, patronage_bp: int = BP
 ) -> tuple[CoreState, dict[int, tuple[int, int]], tuple[LogItem, ...]]:
     """PL-M10c (ADR PL-0003 amended): each held or claimed plaza's upkeep, then patronage, in
     plaza id order, paid while dirty cash covers it; the rest is not spent and not owed. Returns
-    each plaza's (upkeep, patronage) paid; with no `cash`, everything as set."""
+    each plaza's (upkeep, patronage) paid; with no `cash`, everything as set. `patronage_bp`
+    (PL-M11): the player's `plaza.patronage_cost` factor on what the patronage set costs."""
     from plaza.sim.books_state import Unpaid
     from plaza.sim.unpaid import record_unpaid
 
@@ -486,7 +488,8 @@ def gate_spending(
     paid: dict[int, tuple[int, int]] = {}
     unpaid: list[Unpaid] = []
     for hold in terr.holds:
-        up, pat = hold.upkeep_cents, hold.patronage_cents
+        due = scale(hold.patronage_cents, patronage_bp)
+        up, pat = hold.upkeep_cents, due
         if cash is not None:
             up = min(up, max(0, cash))
             cash -= up
@@ -494,7 +497,7 @@ def gate_spending(
             cash -= pat
             unpaid += [
                 Unpaid("upkeep", hold.plaza_id, state.turn, hold.upkeep_cents - up),
-                Unpaid("patronage", hold.plaza_id, state.turn, hold.patronage_cents - pat),
+                Unpaid("patronage", hold.plaza_id, state.turn, due - pat),
             ]
         paid[hold.plaza_id] = (up, pat)
     if cash is None:
@@ -518,7 +521,8 @@ def territory_month(
     state, forgot = forget_units(state, data)
     state, lapse_log = lapse_claims(state, data)
     state, waited = settle_waiting(state, data)  # PL-M10c
-    state, paid, gated = gate_spending(state, dirty_cash)  # PL-M10c
+    r_patronage = player_factor_bp(state, data, "plaza.patronage_cost")  # PL-M11
+    state, paid, gated = gate_spending(state, dirty_cash, r_patronage)  # PL-M10c
     logs: list[LogItem] = [*forgot, *lapse_log, *waited, *gated]
     terr = state.sub(Territory)
     weights, counts = weights_by_plaza(state, data, view)
@@ -532,7 +536,13 @@ def territory_month(
         plaza = plaza_by_id(data, hold.plaza_id)
         assert plaza is not None
         up, pat = paid[hold.plaza_id]
-        spent = replace(hold, upkeep_cents=up, patronage_cents=pat)  # PL-M10c: what was paid
+        # PL-M11: the patronage paid buys at the full rate (all of it, when paid in full)
+        bought = (
+            hold.patronage_cents
+            if pat >= scale(hold.patronage_cents, r_patronage)
+            else pat * BP // r_patronage
+        )
+        spent = replace(hold, upkeep_cents=up, patronage_cents=bought)  # PL-M10c: what was paid
         ct = control_target(
             data,
             plaza,

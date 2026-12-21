@@ -528,6 +528,78 @@ def automate_cmd(
     typer.echo("Done.")
 
 
+research_app = typer.Typer(no_args_is_help=False, add_completion=False)
+app.add_typer(research_app, name="research", help="The research tree (PL-M11).")
+
+
+@research_app.callback(invoke_without_command=True)
+def research_cmd(ctx: typer.Context, save: str = typer.Option(...)) -> None:
+    """Each branch: what is known, running and available; each project's progress."""
+    ctx.obj = save
+    if ctx.invoked_subcommand is not None:
+        return
+    from plaza.sim.research.projects import RESEARCH_ACCOUNT
+    from plaza.sim.research.views import research_view
+
+    path = saves.open_save(get_settings().resolved_save_dir(), save)
+    state, balances = saves.read_state(path)
+    spent = account_balance(balances, PLAYER_ORG_ID, RESEARCH_ACCOUNT)
+    view = research_view(state, loader.game_data(), spent)
+    for b in view.branches:
+        known = [n.name for n in b.nodes if n.status == "known" and n.kind == "research"]
+        ready = [n.key for n in b.nodes if n.status == "available"]
+        typer.echo(
+            f"{b.label}: known {', '.join(known) or 'none'}; can start {', '.join(ready) or 'none'}"
+        )
+    for p in view.projects:
+        who = p.researcher_name or "no researcher"
+        state_word = "running" if p.active else "stopped"
+        typer.echo(
+            f"{p.name} ({p.branch}, {state_word}, {who}): {p.progress_tenths}/10 done,"
+            f" {p.months_left_lo}-{p.months_left_hi} months left,"
+            f" {format_money(p.paid_cents)} paid, {format_money(p.to_pay_cents)} to pay"
+        )
+    typer.echo(f"Spent on research: {format_money(view.spent_cents)}")
+
+
+def _research_act(save: str, action: Any) -> None:
+    from simcore.kernel.errors import SimError
+
+    from plaza.api.recruitment_api import render
+
+    path = saves.open_save(get_settings().resolved_save_dir(), save)
+    try:
+        out = saves.run_action(path, loader.game_data(), action)
+    except SimError as exc:
+        typer.echo(f"Refused: {exc}")
+        raise typer.Exit(1) from exc
+    for item in out.log:
+        text = render(item.template, dict(item.params))
+        if text:
+            typer.echo(text)
+    typer.echo("Done.")
+
+
+@research_app.command("start")
+def research_start_cmd(
+    ctx: typer.Context,
+    node: str = typer.Argument(..., help="The node's key, as `plaza research` lists it"),
+    researcher: int | None = typer.Option(None, help="The member's id to research it"),
+) -> None:
+    """Start (or resume) a project."""
+    from plaza.sim.research.actions import StartResearch
+
+    _research_act(ctx.obj, StartResearch(node, researcher))
+
+
+@research_app.command("stop")
+def research_stop_cmd(ctx: typer.Context, branch: str = typer.Argument(...)) -> None:
+    """Stop the branch's project; its progress is kept."""
+    from plaza.sim.research.actions import StopResearch
+
+    _research_act(ctx.obj, StopResearch(branch))
+
+
 @app.command("holiday")
 def holiday_cmd(
     save: str = typer.Option(...),

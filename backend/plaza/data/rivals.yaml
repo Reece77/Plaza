@@ -12,7 +12,8 @@ names:
 # Personalities (question 6): an action's weight in its December utility. toll_factor_bp is
 # the toll its plazas charge as a share of logistics.toll_bp; intensity its preferred war
 # intensity and truce_bp how readily it accepts a truce (PL-M7b); toward_player_bp scales its
-# poach and contest weights when the player is the target.
+# poach and contest weights when the player is the target; research_bp (PL-M11) weighs the
+# branches it researches in when it picks a project each December (missing: never).
 personalities:
   - key: expansionist
     label: Expansionist
@@ -22,6 +23,7 @@ personalities:
     intensity: open_conflict  # [A]
     truce_bp: 4000  # [A]
     toward_player_bp: 15000  # [A] 10000 before PL-M10 (x1.5: rivals contested the passive player too seldom)
+    research_bp: { production: 5000, concealment: 2000, organisation: 3000 }  # [A] PL-M11: the weight of each branch it researches in (ADR PL-0014)
   - key: trader
     label: Trader
     summary: Prefers business to conflict.
@@ -30,6 +32,7 @@ personalities:
     intensity: pressure  # [A]
     truce_bp: 8000  # [A]
     toward_player_bp: 12000  # [A] 8000 before PL-M10 (x1.5: rivals contested the passive player too seldom)
+    research_bp: { production: 6000, concealment: 2500, organisation: 1500 }  # [A] PL-M11: the weight of each branch it researches in (ADR PL-0014)
   - key: hardline
     label: Hardline
     summary: Answers every challenge and seldom backs down.
@@ -38,6 +41,7 @@ personalities:
     intensity: all_out  # [A]
     truce_bp: 2500  # [A]
     toward_player_bp: 16500  # [A] 11000 before PL-M10 (x1.5: rivals contested the passive player too seldom)
+    research_bp: { production: 3500, concealment: 1500, organisation: 5000 }  # [A] PL-M11: the weight of each branch it researches in (ADR PL-0014)
   - key: cautious
     label: Cautious
     summary: Keeps a low profile and settles early.
@@ -46,6 +50,7 @@ personalities:
     intensity: pressure  # [A]
     truce_bp: 9000  # [A]
     toward_player_bp: 10500  # [A] 7000 before PL-M10 (x1.5: rivals contested the passive player too seldom)
+    research_bp: { production: 3000, concealment: 5500, organisation: 1500 }  # [A] PL-M11: the weight of each branch it researches in (ADR PL-0014)
   - key: opportunist
     label: Opportunist
     summary: Moves on whoever looks weakest.
@@ -54,6 +59,7 @@ personalities:
     intensity: open_conflict  # [A]
     truce_bp: 6000  # [A]
     toward_player_bp: 15000  # [A] 10000 before PL-M10 (x1.5: rivals contested the passive player too seldom)
+    research_bp: { production: 4500, concealment: 3000, organisation: 2500 }  # [A] PL-M11: the weight of each branch it researches in (ADR PL-0014)
   - key: aggrieved
     label: Aggrieved
     summary: A crew that split away and holds it against its old organisation.
@@ -62,6 +68,7 @@ personalities:
     intensity: open_conflict  # [A]
     truce_bp: 3000  # [A]
     toward_player_bp: 24000  # [A] 16000 before PL-M10 (x1.5: rivals contested the passive player too seldom)
+    research_bp: { production: 3000, concealment: 2000, organisation: 5000 }  # [A] PL-M11: the weight of each branch it researches in (ADR PL-0014)
 splinter_personality: aggrieved  # [A] PL-M6's splinters (brief sub-task 10)
 
 # Size templates (question 2). pools: members by role; security: a role's mean security skill

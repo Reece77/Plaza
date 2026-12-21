@@ -20,6 +20,7 @@ EXPECTED = (
     "progress.rivals",
     "progress.conflict",  # PL-M7b
     "progress.imports",  # PL-M7c: producers paid before production buys its inputs
+    "progress.research",  # PL-M11: projects paid before production (ADR PL-0014 section 7)
     "operations.production",
     "revenue.logistics",
     "costs.markets_and_sales",

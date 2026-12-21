@@ -58,6 +58,7 @@ from plaza.sim.influence_relief import case_reach_bp, discovery_bp, raid_cuts  #
 from plaza.sim.inventory import money_text
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
+from plaza.sim.research.modifiers import player_factor_bp, scale
 from plaza.sim.rivals_state import Rivals
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.supply import log_item
@@ -161,6 +162,7 @@ class OddsTerms:
     gone: int
     responses: int
     reach: int = 0  # PL-M16: politics or courts reach at the venue, by stage (against)
+    research: int = 0  # PL-M11: the player's `case.odds` shift on the rest (signed)
 
     @property
     def raw(self) -> int:
@@ -168,6 +170,7 @@ class OddsTerms:
             self.base + self.heat + self.capability + self.intel - self.counter - self.gone
             + self.responses
             - self.reach
+            + self.research
         )  # fmt: skip
 
 
@@ -187,7 +190,7 @@ def odds_terms(
     caps = CAPABILITY_OF[kind]
     level = sum(ag.level(c) for c in caps) // len(caps)
     exists = target_exists(state, kind, target_id)
-    return OddsTerms(
+    t = OddsTerms(
         base=terms.base_bp[kind],
         heat=terms.heat_weight_bp * own_heat_bp(state, kind, target_id) // BP,
         capability=terms.capability_bp * max(0, level - 1),
@@ -197,6 +200,11 @@ def odds_terms(
         responses=0 if case is None else response_shift_bp(kind_of(state, data, kind), case),
         reach=case_reach_bp(state, data, kind, target_id, 0 if case is None else case.stage_index),
     )
+    factor = BP if kind == "rival" else player_factor_bp(state, data, "case.odds")
+    if factor == BP:
+        return t
+    raw = t.raw
+    return t if raw <= 0 else replace(t, research=scale(raw, factor) - raw)
 
 
 def clamp_odds(data: GameData, raw: int) -> int:

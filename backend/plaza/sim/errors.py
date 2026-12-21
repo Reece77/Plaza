@@ -194,6 +194,14 @@ class AutomationRuleError(SimError):  # PL-M17
     code = "automation_rule"
 
 
+class ResearchRuleError(SimError):  # PL-M11
+    """A research action breaks a rule: research switched off, a node already known, not yet
+    open or missing a prerequisite, a branch with a project running, a researcher who is not
+    an active member, is the leader or is already researching."""
+
+    code = "research_rule"
+
+
 class InfluenceRuleError(SimError):  # PL-M16
     """A reach target breaks a rule: the plaza does not qualify, it has no such institution
     type, the level is outside 0-5, or the line is cooling down after an exposure."""

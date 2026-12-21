@@ -92,6 +92,7 @@ from plaza.sim.recruitment import (
     promote,
     reprice,
 )
+from plaza.sim.research.actions import RESEARCH_ACTION_TYPES, RESEARCH_KINDS, ResearchAction
 from plaza.sim.state import PLAYER_ORG_ID, is_active
 from plaza.sim.supply import tidy_sites
 from plaza.sim.supply_actions import REGISTRY as SUPPLY_ACTIONS
@@ -190,6 +191,7 @@ type Action = (
     | AutomationAction  # PL-M17
     | InfluenceAction  # PL-M16
     | LeaderAction  # PL-M18
+    | ResearchAction  # PL-M11
 )
 
 ACTION_KINDS: Final = (
@@ -215,6 +217,7 @@ ACTION_KINDS: Final = (
     *AUTOMATION_KINDS,  # PL-M17
     *INFLUENCE_ACTIONS.kinds,  # PL-M16
     *LEADER_ACTIONS.kinds,  # PL-M18
+    *RESEARCH_KINDS,  # PL-M11
 )
 
 
@@ -324,6 +327,11 @@ def _apply(
     if isinstance(action, LEADER_ACTION_TYPES):  # PL-M18: the leader's life and family
         changed, entries, items = apply_leader_action(state, action, data)
         return ActionResult(changed, entries, items)
+    if isinstance(action, RESEARCH_ACTION_TYPES):  # PL-M11: research projects
+        from plaza.sim.research.actions import apply_action as apply_research_action
+
+        changed, items = apply_research_action(state, action, data)
+        return ActionResult(changed, log=items)
     if isinstance(action, CONFLICT_ACTION_TYPES):  # PL-M7b: wars and alliances
         changed, items = apply_conflict_action(state, action, data, rng, seq)
         return ActionResult(changed, log=items)
