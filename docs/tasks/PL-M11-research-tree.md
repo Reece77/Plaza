@@ -193,7 +193,7 @@ Reece approved this brief with every default (2026-12-20). Engineering decisions
 9. **Hidden speed.** A project's progress is shown in tenths (0-9) and its months left as a range from the researcher's revealed skill band, so the true skill never reaches the screen.
 10. **Heat's Explain gets no Research line.** Its breakdown is shares of the month's heat by source, not factors; Quiet sites' effect is visible in the shares themselves. Shipments, supply, sites, Books (fees, the loan rate) and the case odds do gain one.
 11. **`max_speed_bp` 15,000 is not reachable.** The best researcher (skill 20, the `researcher` style) works at 14,000 bp; the cap is kept as the stated ceiling (a 12-month node takes no fewer than 8 months).
-12. **A content-guard false positive** ("harmed; children" across a list in the pack) was rewritten in the pack's text, not allowed; the regex is a follow-up.
+12. **A content-guard false positive** in the copied pack (one list item ending in a word about harm, the next beginning with a word about minors, read as one phrase across the semicolon) was rewritten in the pack's text, not allowed; the pattern is follow-up 6.
 
 
 13. **The `researcher` player funds research as a sensible player does** (TST decision rule 2: a balance script lacking a sensible player's behaviour is fixed in the script). The brief's script, one project per branch at all times with the cheapest node first, spent $1.92M on research over 2007-2016 on seed 1, against $0.67M of sales (cautious: $0.94M). It ran into financier debt that compounded to $55M, because the planner borrowed for the pay that research had taken. The script now asks the planner for a project as its last want, granted only when the cash at home covers the whole cost after pay, bills, the buffer and every other want, and reserves a running project's unpaid cost. That alone gave 0.61x on seeds 1-8, because cheapest-first buys finance and security nodes that reach no sales. So it buys only nodes whose modifiers reach what it sells (site output and quality, route capacity, theft, delay and seizure, site heat), costing at most a quarter of its last twelve months' sales. It still keeps one project per branch, best-skilled idle member, cheapest first.
@@ -218,4 +218,11 @@ Reece approved this brief with every default (2026-12-20). Engineering decisions
 
 ## Follow-ups
 
-(filled in at the close)
+1. **Rivals' cash (PL-M20).** Many rivals' dirty cash falls below zero and stays there (on seeds 1 and 2 one rival from 2007-2008 and a second by 2016; on seed 7's load four of five by 2035), and few hold twelve months of costs, so few research: 64 of 955 live rivals know a node by December 2016, 38 of 600 by 2035 (T-M11-3). PL-M20 may revisit `rival_cash_months` once rival economies are tuned for the v2 years.
+2. **Tiers II and III at v1 scale (PL-M20).** The sensible researcher never affords a tier II ($60,000) in 2007-2016, since that needs about $240,000 of sales a year. PL-M20 can read their pace over 30 years with a 30-year `researcher` run.
+3. **Research as an automation area.** PL-M17 left research for PL-M11 to add as an area; this brief did not list it. A `research` area (owner picks the next node) is a small data addition to `automation.yaml` and a rule in `plaza/sim/automation/`.
+4. **Heat's Explain and research.** The heat breakdown shows shares by source, so Quiet sites' effect is visible only in the shares. A "Research" note under site heat would name it.
+5. **`max_speed_bp`.** 15,000 cannot be reached (the best researcher works at 14,000); either lower it to 14,000 or raise `style_bp`.
+6. **The content guard's list pattern.** Two neighbouring list items in the design pack matched one of the guard's violence patterns across their semicolon (decision 12); the text was rewritten, and the pattern could require the words in one clause (`tools/content_rules/`, Reece's review).
+7. **The `researcher` player's judgement.** It buys only nodes reaching sales (decision 13). A player that also buys security and finance nodes when heat or cases rise is a richer script for PL-M20.
+

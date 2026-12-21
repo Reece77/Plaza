@@ -959,13 +959,6 @@ def _nodes_at(rows: list[GameReading], year: int) -> str:
     return f"median {median:g}, mean {mean:.1f}; {knowing} of {live} live rivals know a node"
 
 
-def _m11_rivals(rs: Readings) -> tuple[str, str]:
-    rows = [r for key in STRATEGY_RUNS if key.endswith("/events-on") for r in _of(rs, key)]
-    if not rows:
-        return "no games", "reading"
-    return f"nodes per rival at December 2016: {_nodes_at(rows, V1_YEAR)}", "reading"
-
-
 def _m11_rivals_30(rs: Readings) -> tuple[str, str]:
     rows = [r for key in THIRTY_RUNS for r in _of(rs, key)]
     if not rows:
@@ -1017,7 +1010,7 @@ THIRTY_TARGETS: Final[tuple[Target, ...]] = (
         _m11_decay,
     ),
     Target(
-        "T-M11-3/30y",
+        "T-M11-3",
         "rivals research: nodes per live rival at December 2016 and December 2035 (a reading)",
         tuple(THIRTY_RUNS),
         _m11_rivals_30,
@@ -1292,12 +1285,6 @@ TARGETS: Final[tuple[Target, ...]] = (
         " less 4 of 40 seeds",
         ("researcher/events-on", "cautious/events-on"),
         _m11_pays,
-    ),
-    Target(
-        "T-M11-3",
-        "rivals research: nodes per live rival at December 2016, median and mean (a reading)",
-        tuple(k for k in STRATEGY_RUNS if k.endswith("/events-on")),
-        _m11_rivals,
     ),
     Target(
         "T-M11-4",
