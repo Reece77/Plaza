@@ -36,10 +36,12 @@ from plaza.sim.family.state import Family
 from plaza.sim.fronts import LEADER_ACCOUNT
 from plaza.sim.heat_state import Heat
 from plaza.sim.imports_state import Imports
+from plaza.sim.leader.state import Leader
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.state import PLAYER_ORG_ID, last_turn
 from plaza.sim.streams import rng_factory
+from plaza.sim.structure import player_person
 from plaza.sim.supply_state import Supply
 from plaza.sim.territory_state import Territory
 from plaza.sim.world import calendar
@@ -204,6 +206,17 @@ SHOCKS: Final = {
 }  # tunable-exempt: log templates read as losses the planner could not see coming
 
 
+def _in_office(state: CoreState) -> bool:
+    """PL-M18 (T-M18-3): the leader's burnout began in their own term. A successor who was
+    already burnt out as a member is shown as burnt out, but did not burn out leading."""
+    pid = player_person(state)
+    person = state.sub(Members).person(pid)
+    life = state.sub(Leader).life(pid)
+    if person is None or person.burnout_since is None or life is None:
+        return False
+    return person.burnout_since >= life.since_turn
+
+
 def play(
     make: Callable[[GameData, int], Game], data: GameData, seed: int, years: int, label: str = ""
 ) -> GameReading:
@@ -248,7 +261,7 @@ def play(
             if item.turn != turn:
                 continue
             params = dict(item.params)
-            if item.template == "leader_burnout":
+            if item.template == "leader_burnout" and _in_office(state):
                 r.burnouts.append(year)
             if item.template == "leader_warned":
                 r.warnings += 1
