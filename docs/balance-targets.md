@@ -257,5 +257,6 @@ Seeds 1-40, events off and on, read locally on the branch (`python -m plaza.bala
 
 - **Every v1 verdict is unchanged**, and every reading is identical to `main`'s but two: T-M7b-2's longest war is 29 months (35), its 29/40 and verdict unchanged; and T-M8-2's warlord_7b answers 54 critical events (55), a reading. The band-edge rows hold their readings exactly (T-M7b-1 24/40, T-M10-5 24/40, T-M7c-1 38/40, T-M5b-2 26/40, T-M7d-1 35/40, T-M10-2 37/40, T-M5a-1 35/40).
 - **PL-M17's rows:** unchanged (T-M17-1 1.49x and T-M17-3 1% stay known misses for PL-M20; T-M17-2, -4 and -5 met).
+- **After merging PL-M16** (`2cebfaf`): the calibration again exits 0 with every v1 verdict as on `main`, and T-M18-2 and T-M18-3 read as below; PL-M16's readings (`python -m plaza.balance.influence_reference --seeds 1-40 --years 10`, T-M16-1 to T-M16-4) are identical on `main` `5f74f30` and on the branch.
 - **PL-M18's rows:** T-M18-2 met; T-M18-3 a miss carried to PL-M20 (brief decision 14); T-M18-5 a reading; T-M18-4 and T-M18-6 from the dynasty runs (an heir succeeded in 5 of 40; seeds 1-10 each reach December 2065 or end by a recorded game over).
 
