@@ -70,6 +70,7 @@ SOURCE_LABELS: Final[dict[str, str]] = {
     "concealment": "Concealment",
     "corruption": "Corruption",
     "events": "Answers to events",  # PL-M8
+    "influence": "Reach exposed",  # PL-M16: the press
     # organisation terms
     "leader": "The leader",
     "people": "The hottest members",

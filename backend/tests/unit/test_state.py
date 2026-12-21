@@ -71,6 +71,7 @@ def test_state_round_trips_through_the_codec(data: GameData) -> None:
         "events",  # PL-M8
         "heat",  # PL-M5a
         "imports",  # PL-M7c
+        "influence",  # PL-M16
         "leadership",
         "logistics",
         "market_quality",  # PL-M7d

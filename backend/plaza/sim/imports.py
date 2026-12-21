@@ -239,7 +239,11 @@ def lane_rates(state: CoreState, data: GameData, terms: LaneTerms) -> tuple[int,
     the organisation's heat band."""
     product = data.balance.imports.product
     org_heat = state.sub(Heat).org_bp
-    return seizure_rates(state, data, terms.lane_id, terms.risk_bp, product, heat_bp=org_heat)
+    plaza = data.plazas.plaza(terms.plaza_key)  # PL-M16: customs reach at the arrival plaza
+    arrival = () if plaza is None else (plaza.id,)
+    return seizure_rates(
+        state, data, terms.lane_id, terms.risk_bp, product, heat_bp=org_heat, plaza_ids=arrival
+    )
 
 
 # --- the imports phase ------------------------------------------------------------------------

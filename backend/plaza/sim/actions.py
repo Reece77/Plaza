@@ -69,6 +69,9 @@ from plaza.sim.events_actions import apply_action as apply_events_action
 from plaza.sim.imports_actions import IMPORTS_ACTION_TYPES, ImportsAction
 from plaza.sim.imports_actions import REGISTRY as IMPORTS_ACTIONS
 from plaza.sim.imports_actions import apply_action as apply_imports_action
+from plaza.sim.influence_actions import INFLUENCE_ACTION_TYPES, InfluenceAction
+from plaza.sim.influence_actions import REGISTRY as INFLUENCE_ACTIONS
+from plaza.sim.influence_actions import apply_action as apply_influence_action
 from plaza.sim.logistics import tidy_routes
 from plaza.sim.logistics_actions import LOGISTICS_ACTION_TYPES, LogisticsAction
 from plaza.sim.logistics_actions import REGISTRY as LOGISTICS_ACTIONS
@@ -181,6 +184,7 @@ type Action = (
     | ConflictAction  # PL-M7b
     | ImportsAction  # PL-M7c
     | AutomationAction  # PL-M17
+    | InfluenceAction  # PL-M16
 )
 
 ACTION_KINDS: Final = (
@@ -204,6 +208,7 @@ ACTION_KINDS: Final = (
     *CONFLICT_ACTIONS.kinds,  # PL-M7b
     *IMPORTS_ACTIONS.kinds,  # PL-M7c
     *AUTOMATION_KINDS,  # PL-M17
+    *INFLUENCE_ACTIONS.kinds,  # PL-M16
 )
 
 
@@ -308,6 +313,9 @@ def _apply(
     if isinstance(action, CONFLICT_ACTION_TYPES):  # PL-M7b: wars and alliances
         changed, items = apply_conflict_action(state, action, data, rng, seq)
         return ActionResult(changed, log=items)
+    if isinstance(action, INFLUENCE_ACTION_TYPES):  # PL-M16: reach
+        changed, entries, items = apply_influence_action(state, action, data)
+        return ActionResult(changed, entries, items)
     ctx = PlazaRecruiting(data)
     h = holder_of(state)
     leader = player_id(state)  # PL-M5b: after a capture the successor acts

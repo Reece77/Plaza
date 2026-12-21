@@ -929,6 +929,27 @@ THIRTY_TARGETS: Final[tuple[Target, ...]] = (
 )
 
 
+# --- PL-M16's readings (T-M16-1 to T-M16-4): read by their own runner, for PL-M20 ----------
+
+NOT_INFLUENCE = "read by uv run python -m plaza.balance.influence_reference (PL-M16-readings.md)"
+INFLUENCE_TARGETS: Final[tuple[Target, ...]] = (
+    Target("T-M16-1", "reach's cost as a share of dirty spending", (), _not_read(NOT_INFLUENCE)),
+    Target(
+        "T-M16-2",
+        "named shipments seized a month, with and without reach",
+        (),
+        _not_read(NOT_INFLUENCE),
+    ),
+    Target(
+        "T-M16-3",
+        "cases reaching action, and convictions, a game, with and without reach",
+        (),
+        _not_read(NOT_INFLUENCE),
+    ),
+    Target("T-M16-4", "lines turned and lines exposed a game", (), _not_read(NOT_INFLUENCE)),
+)
+
+
 TARGETS: Final[tuple[Target, ...]] = (
     # Bands as Reece approved them for PL-M10 (2026-12-12; brief docs/tasks/PL-M10-v1-balance.md)
     Target(
@@ -1196,6 +1217,7 @@ TARGETS: Final[tuple[Target, ...]] = (
         _not_read("a timing guard (make check-timing, nightly-timing)"),
     ),
     *THIRTY_TARGETS,
+    *INFLUENCE_TARGETS,  # PL-M16
 )
 
 

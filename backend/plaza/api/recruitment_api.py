@@ -25,6 +25,7 @@ from plaza.api import conflict_routes as war
 from plaza.api import council_routes as council
 from plaza.api import heat_routes as heat
 from plaza.api import imports_routes as imports
+from plaza.api import influence_routes as infl  # PL-M16
 from plaza.api import logistics_routes as lg
 from plaza.api import org_routes as org
 from plaza.api import quality_routes as quality
@@ -272,7 +273,8 @@ type ActionIn = Annotated[
     | auto.SetAreaPriorityIn
     | auto.SetAreaOptionsIn
     | auto.SetGuardrailIn
-    | auto.AnswerProposalIn,
+    | auto.AnswerProposalIn
+    | infl.SetReachIn,  # PL-M16: reach
     Field(discriminator="kind"),
 ]
 
@@ -302,6 +304,8 @@ def _action(body: Any) -> act.Action:
         return imports.to_action(body)
     if isinstance(body, auto.AUTOMATION_BODIES):  # PL-M17
         return auto.to_action(body)
+    if isinstance(body, infl.INFLUENCE_BODIES):  # PL-M16
+        return infl.to_action(body)
     fields = body.model_dump(exclude={"kind"})
     match body.kind:
         case "open_search":
@@ -338,6 +342,7 @@ def render(template: str | None, params: dict[str, Any]) -> str | None:
         | imports.TEMPLATES  # PL-M7c
         | quality.TEMPLATES  # PL-M7d
         | auto.TEMPLATES  # PL-M17
+        | infl.TEMPLATES  # PL-M16
     )
     text = None if template is None else every.get(template)
     if text is None:
