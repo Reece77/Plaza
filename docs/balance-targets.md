@@ -273,6 +273,7 @@ PL-M11 (brief `docs/tasks/PL-M11-research-tree.md`, sub-task 10; ADR PL-0014) ad
 - **before:** `main` `b501301`, locally; 1310 games.
 - **after:** the PL-M11 branch at `89bb6af` (`rival_cash_months` 12), locally; 1350 games, the same 1310 and the `researcher/events-on` run.
 - **after the merge of PL-M16** (`main` `5f74f30`): the merged branch, locally, `--jobs 4`; 1350 games in 1485 s. Every game's readings, the strategy tables and the errors are identical to `89bb6af`'s; the target table differs only by T-M11-3 being one 30-year row and PL-M16's T-M16 rows, not read by this runner.
+- **after the merge of PL-M18** (`main` `285cc45`): `main` and the merged branch side by side, locally, `--jobs 2` each; 1430 and 1470 games. No error and no verdict changed. The readings that move are the rows in the table below, each by the same amount as against `b501301`, and T-M18-5, whose steady owners' figure is T-M17-1's ($1,350,109 to $1,349,864; 0.72x either way). T-M18-2 and T-M18-3 read identically.
 
 At `rival_cash_months` 6 (`c2c32a9`) two rows left their bands: T-M10-4 (warlord 35/40, importer 36/40) and T-M7c-3 (25 of 38). At 12 every verdict is as on `main` (brief, Decisions made 15). No error was reported. Every row not listed below reads identically:
 
