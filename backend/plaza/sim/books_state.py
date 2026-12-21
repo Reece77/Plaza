@@ -104,14 +104,15 @@ class PayOwed:
 
 
 type UnpaidKind = Literal[
-    "site_running", "site_supply", "cargo", "upkeep", "patronage", "research"  # research: PL-M11
-]
+    "site_running", "site_supply", "cargo", "upkeep", "patronage", "influence", "research"
+]  # fmt: skip  (influence: PL-M16; research: PL-M11)
 UNPAID_KINDS: Final[tuple[UnpaidKind, ...]] = (
     "site_running",
     "site_supply",
     "cargo",
     "upkeep",
     "patronage",
+    "influence",  # PL-M16: reach
     "research",  # PL-M11: a project's month (target: the node id)
 )
 

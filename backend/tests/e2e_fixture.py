@@ -11,6 +11,9 @@ suspicion reading has been taken (`e2e/m5b.spec.ts`).
 PL-M7b: the slug `war` builds the warlord reference player (seed `WAR_SEED`) played to the first
 January from year 2 when a rival holds a plaza next to one it holds, with its war crew formed
 but not yet sent (`e2e/m7b.spec.ts` sends it, and a war opens).
+
+PL-M16: the slug `reach` builds PL-M5b's `cases` save, then buys reach in the plaza where its
+route case begins (`e2e/m16.spec.ts`).
 """
 
 from __future__ import annotations
@@ -34,6 +37,7 @@ LIMIT = 240  # tunable-exempt: months to look for a named result before giving u
 CASE_LIMIT = 120  # tunable-exempt: months to look for a discovered case (PL-M5b)
 WAR_SEED = 10  # tunable-exempt: the war fixture's seed (its war opens in month 14)
 WAR_LIMIT = 60  # tunable-exempt: months to look for a rival neighbour (PL-M7b)
+REACH_PLAZA = 1  # tunable-exempt: where the reach fixture buys reach (PL-M16)
 
 
 def _named(data: GameData) -> PureGame:
@@ -91,10 +95,40 @@ def war_ready(data: GameData, seed: int = WAR_SEED) -> tuple[PureGame, int, int]
     raise SystemExit("no rival neighbour within the limit")
 
 
+def _reach(data: GameData) -> PureGame:
+    """PL-M16: the `cases` save with politics reach 2 and police reach 1 bought in plaza 1, the
+    start of the open route case's path. The lines are set at their targets' points (the build
+    would take months the case's stage does not last) and the police line is marked turned, so
+    the spec checks that nothing on the page tells; then one month is played, which computes
+    the relief, pays the cost and draws, with no exposure on seed 1."""
+    import dataclasses
+
+    from plaza.sim.influence_actions import SetReach, apply_action
+    from plaza.sim.influence_state import Influence
+
+    game = _cases(data)
+    for institution, level in (("politics", 2), ("police", 1)):
+        action = SetReach(REACH_PLAZA, institution, level)
+        game.state, _, log = apply_action(game.state, action, data)
+        game.log.extend(log)
+    per = data.balance.influence.points_per_level
+    reach = game.state.sub(Influence)
+    for line in reach.lines:
+        turned = line.institution == "police"
+        reach = reach.put(dataclasses.replace(line, points=line.target * per, turned=turned))
+    game.state = game.state.with_sub(reach)
+    game.month()
+    if game.state.sub(Influence).exposures or len(game.state.sub(Influence).lines) != 2:
+        raise SystemExit("the reach fixture lost a line")
+    return game
+
+
 def build(save_dir: Path, slug: str) -> Path:
     data = game_data()
     if slug == "war":
         game: PureGame = war_ready(data)[0]
+    elif slug == "reach":
+        game = _reach(data)  # PL-M16
     else:
         game = _cases(data) if slug == "cases" else _named(data)
     path = saves.save_path(save_dir, slug)

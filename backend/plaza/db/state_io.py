@@ -26,6 +26,7 @@ from plaza.db.council_io import load_council, write_council
 from plaza.db.events_io import load_events, write_events
 from plaza.db.heat_io import load_heat, write_heat
 from plaza.db.imports_io import load_imports, write_imports
+from plaza.db.influence_io import load_influence, write_influence
 from plaza.db.logistics_io import load_logistics, write_logistics
 from plaza.db.members_io import load_members, write_members
 from plaza.db.models import (
@@ -53,6 +54,7 @@ from plaza.sim.council_state import Council
 from plaza.sim.events_state import EventNotes
 from plaza.sim.heat_state import Heat
 from plaza.sim.imports_state import Imports
+from plaza.sim.influence_state import Influence
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.quality_state import MarketQuality
@@ -132,6 +134,7 @@ def write_people(session: Session, state: CoreState) -> None:
     write_imports(session, state.sub(Imports))  # PL-M7c: changed rows only
     write_quality(session, state.sub(MarketQuality))  # PL-M7d: changed rows only
     write_automation(session, state.sub(Automation))  # PL-M17: the one row, when it changed
+    write_influence(session, state.sub(Influence))  # PL-M16: the one row, when it changed
     write_research(session, state.sub(Research))  # PL-M11: the one row, when it changed
 
 
@@ -201,6 +204,7 @@ def load_state(session: Session) -> CoreState:
     state = state.with_sub(load_imports(session))  # PL-M7c
     state = state.with_sub(load_quality(session))  # PL-M7d
     state = state.with_sub(load_automation(session))  # PL-M17
+    state = state.with_sub(load_influence(session))  # PL-M16
     state = state.with_sub(load_research(session))  # PL-M11
     events, notes = load_events(session)  # PL-M8
     return state.with_sub(events).with_sub(notes)

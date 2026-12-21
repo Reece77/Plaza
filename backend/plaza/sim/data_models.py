@@ -37,6 +37,7 @@ from plaza.sim.council_data import CouncilBalance
 from plaza.sim.events_data import EventsBalance, EventsFile, TextsFile
 from plaza.sim.heat_data import HeatBalance
 from plaza.sim.imports_data import ImportsBalance
+from plaza.sim.influence_data import InfluenceBalance, InfluenceFile
 from plaza.sim.logistics_data import LogisticsBalance
 from plaza.sim.org_data import (
     AuthorityBalance,
@@ -316,6 +317,7 @@ class Balance(_Strict):
     market_quality: QualityBalance  # PL-M7d: cut levels, brand reputation, market harm
     automation: AutomationBalance  # PL-M17: owners, limits, proposals, quality, the digest
     holiday: HolidayBalance  # PL-M17: Continue until a date or an interruption
+    influence: InfluenceBalance  # PL-M16: reach, its cost, relief, resets, risk and exposure
     research: ResearchBalance  # PL-M11: projects, speed, decay, caps and rivals' research
 
 
@@ -483,6 +485,7 @@ SECTIONS: Final = (
     ("texts", TextsFile),  # PL-M8: the text kinds' offline bodies
     ("world_cycles", WorldCycles),  # PL-M13: the generated years (plaza.sim.world_cycles_data)
     ("automation", AutomationFile),  # PL-M17: the five areas
+    ("influence", InfluenceFile),  # PL-M16: the four institution types
     ("research", ResearchFile),  # PL-M11: the six branches and their nodes
 )
 
@@ -575,6 +578,10 @@ class GameData:
     @property
     def automation(self) -> AutomationFile:
         return self._set.section("automation", AutomationFile)
+
+    @property
+    def influence(self) -> InfluenceFile:
+        return self._set.section("influence", InfluenceFile)
 
     @property
     def research(self) -> ResearchFile:  # PL-M11
@@ -751,6 +758,7 @@ def check_consistency(data: GameData) -> None:
     problems += _quality_problems(data)  # PL-M7d
     problems += _world_cycles_problems(data)  # PL-M13
     problems += _automation_problems(data)  # PL-M17
+    problems += _influence_problems(data)  # PL-M16
     problems += _research_problems(data)  # PL-M11
     if sorted(bal.reveal.strength) != sorted(REVEAL_ACTIONS):  # also checked by sim-core
         problems.append("reveal.strength must define every knowledge action")
@@ -1221,6 +1229,32 @@ def _automation_problems(data: GameData) -> list[str]:
             problems.append(f"automation area {area.key}: guardrail keys repeat")
     if data.balance.holiday.default_months > data.balance.holiday.max_months:
         problems.append("holiday.default_months is above holiday.max_months")
+    return problems
+
+
+def _influence_problems(data: GameData) -> list[str]:
+    """PL-M16: every institution has its numbers, every number names an institution, the
+    level labels cover the levels, and every institution exists in some plaza."""
+    bal, inf = data.balance.influence, data.influence
+    keys = {i.key for i in inf.institutions}
+    problems: list[str] = []
+    for name, table in (
+        ("cost_cents", bal.cost_cents),
+        ("turn.per_level_bp", bal.turn.per_level_bp),
+        ("exposure.per_level_bp", bal.exposure.per_level_bp),
+    ):
+        if set(table) != keys:
+            problems.append(f"influence.{name} must name every institution, and only those")
+    for name, table in (("reset.cycle", bal.reset.cycle), ("reset.shock", bal.reset.shock)):
+        problems += [f"influence.{name}: unknown institution {k!r}" for k in table if k not in keys]
+    if len(inf.level_labels) != bal.max_level + 1:
+        problems.append("influence.level_labels: one label a level, 0 to max_level")
+    kinds = {p.kind for p in data.plazas.plazas}
+    problems += [
+        f"influence.{i.key}: no plaza of its kinds exists"
+        for i in inf.institutions
+        if not kinds & set(i.kinds)
+    ]
     return problems
 
 

@@ -24,6 +24,7 @@ from simcore_llm.settings import LLMSettings
 from plaza.db import live, saves
 from plaza.events.service import Meter, write_month
 from plaza.sim.data_models import GameData
+from plaza.sim.influence_state import Influence  # PL-M16
 from tests.load import campaign_reading, reading_table, save_month, written_save
 
 YEAR_30_BUDGET_S = 0.5  # tunable-exempt: the gate, no year-30 month at or over 500 ms
@@ -248,3 +249,64 @@ def test_the_campaign_averages_under_250_ms(
     print("\n" + reading_table(times))
     assert statistics.mean(times) < CAMPAIGN_MEAN_BUDGET_S
     assert max(times[YEAR_30:]) < YEAR_30_BUDGET_S
+
+
+@pytest.mark.timing
+def test_year_30_turns_stay_under_500_ms_with_reach_everywhere(
+    save_dir: Path, data: GameData, player_save_settings: None
+) -> None:
+    """PL-M16: the same load with reach set to the top level on every line the organisation may
+    buy at the end of year 29 (brief sub-task 11), then year 30 timed as above. The load cannot
+    pay for every line, so each is set at its target's points (as the e2e fixture sets its
+    lines): every line then draws each month while it decays, and the relief is read by every
+    odds it lowers."""
+    from plaza.sim.influence import eligible_plazas, institutions_at, plaza_of
+    from plaza.sim.influence_actions import SetReach, check_reach
+
+    source = written_save(save_dir, data, "reach29", YEAR_30, seed=SEED)
+    top = data.balance.influence.max_level
+    runs: list[list[float]] = []
+    lines = held = left = 0
+    for run in range(RUNS):
+        _copy(source, f"reach{run}")
+        copy = saves.open_save(save_dir, f"reach{run}")
+        state, _ = saves.read_state(copy)
+        for pid in sorted(eligible_plazas(state, data)):
+            plaza = plaza_of(data, pid)
+            for institution in institutions_at(data, plaza) if plaza is not None else ():
+                action = SetReach(pid, institution, top)
+                check_reach(state, action, data)  # pure: the rule, before the save's write
+                saves.run_action(copy, data, action)
+        start_reach = saves.update_state(
+            copy, lambda _s, st: st.with_sub(_at_target(st.sub(Influence), data))
+        ).sub(Influence)
+        lines = len(start_reach.lines)
+        held = sum(1 for ln in start_reach.lines if ln.points > 0)
+        times = []
+        for _ in range(12):
+            save_month(copy, data)
+            start = time.perf_counter()
+            saves.run_turn(copy, data)
+            write_month(copy, data, TemplateAdapter(), TEMPLATES)
+            times.append(time.perf_counter() - start)
+        runs.append(times)
+        left = sum(1 for ln in saves.read_state(copy)[0].sub(Influence).lines if ln.points > 0)
+    assert lines > 0
+    fastest = [min(month) for month in zip(*runs, strict=True)]
+    print(
+        f"\nyear 30, {lines} lines of reach, {held} with points at the start and {left} at the end"
+        f" (fastest of {RUNS} a month): "
+        + ", ".join(f"{t * 1000:.0f}" for t in fastest)
+        + f" ms; mean {statistics.mean(fastest) * 1000:.0f} ms, max {max(fastest) * 1000:.0f} ms"
+    )
+    assert max(fastest) < YEAR_30_BUDGET_S
+
+
+def _at_target(reach: Influence, data: GameData) -> Influence:
+    """PL-M16: every line at its target's points (the timing test's setup, not a rule)."""
+    import dataclasses
+
+    per = data.balance.influence.points_per_level
+    for line in reach.lines:
+        reach = reach.put(dataclasses.replace(line, points=line.target * per))
+    return reach

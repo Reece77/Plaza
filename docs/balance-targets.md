@@ -67,6 +67,10 @@ PL-M9c (brief `docs/tasks/PL-M9c-balance-groundwork.md`, sub-tasks 7-9). Every c
 | T-M13-3 | revenue share by product in 2017-2025 and 2026-2035, and fentanyl over heroin | PL-M13 (sub-task 9) | as T-M13-2 | - | 2017-2025 / 2026-2035: cautious and launderer cannabis 100%; aggressive fentanyl 53/50%, heroin 42/49% (fentanyl/heroin 1.2/1.0); warlord 1.2/1.1; importer cocaine 36/41%, fentanyl 36/35% (1.4/1.5) | reading (PL-M20) |
 | T-M13-4 | the agency's budget and pressure bands at December 2025 and December 2035 (median) | PL-M13 (sub-task 9) | as T-M13-2; the games still running that December | - | budget lavish for every strategy at 2025 and 2035 (lavish from 2010: the band saturates); pressure 2025 / 2035: cautious and launderer moderate/low, aggressive, warlord and importer high/moderate | reading (PL-M20) |
 | T-M13-5 | events a year and criticals, 2017-2035, by strategy | PL-M13 (sub-task 9) | as T-M13-2; the years each game played | - | cautious 6.3/yr, 0.02 critical; launderer 6.2, 0.04; aggressive 9.9, 0.19; warlord 9.6, 0.16; importer 10.0, 0.20 | reading (PL-M20) |
+| T-M16-1 | reach's cost as a share of dirty spending | PL-M16 (sub-task 10; ADR PL-0016) | `influence/reach` (the aggressive strategy buying police and courts reach 3 where it holds, customs 3 at ports and crossings it may buy, while it holds 12 months of the bill) against `aggressive`; seeds 1-40; 10 years | - | 17.9% (median game 15.3%) against 0%; 35 of 40 active at December 2015 against 39 (report `PL-M16-readings.md`) | reading (PL-M20) |
+| T-M16-2 | named shipments seized a month, with and without reach | PL-M16 (sub-task 10) | as T-M16-1 | - | 0.58 against 0.78 a month; seized of named 16.5% against 16.9% (lower on 21 of 40 seeds) | reading (PL-M20) |
+| T-M16-3 | cases reaching action, and convictions, a game, with and without reach | PL-M16 (sub-task 10) | as T-M16-1 | - | to action 17.55 against 20.25; convictions and pleas 7.60 against 8.75 (fewer on 21 seeds, more on 9) | reading (PL-M20) |
+| T-M16-4 | lines turned and lines exposed a game | PL-M16 (sub-task 10) | as T-M16-1 | - | turned 0.28 (0-2); exposed 5.17 (0-13) | reading (PL-M20) |
 
 ## PL-M10's bands (Reece, 2026-12-12)
 
@@ -237,6 +241,15 @@ PL-M10c (brief `docs/tasks/PL-M10c-v1-rule-fixes.md`; ADR PL-0020) read every ro
 - **Moved inside their bands:** T-M5a-1, T-M5b-2, T-M7c-1, T-M7d-1, T-S18-2, T-M10-4, T-M10-7, T-M10-8 and T-M10-9; T-M7c-3 from a miss within noise to met. The readings T-M8-2 and T-M9c-2 moved a little.
 - **PL-M17's rows after the merge:** T-M17-1 1.49x (1.53x), T-M17-2 27% and 31 of 40 (29% and 28), T-M17-3 1% (3%); statuses unchanged.
 - **30 years (T-M13, readings):** survival at 2025 / 2035 cautious 34/34 (35/35), aggressive 8/3 (7/2), launderer 28/27 (unchanged), warlord 9/3 (10/2), importer 9/3 (10/3); the calendar unchanged (9.5 entries, 7-12); events a year within 0.5 of PL-M13's.
+
+## Moved at PL-M16: influence, with no reach bought
+
+PL-M16 (brief `docs/tasks/PL-M16-influence.md`, sub-task 10) adds the `influence` sub-state and two phases. No earlier player buys reach. The calibration runner ran with `--jobs 4`, seeds 1-40, events off and on, `--guard`:
+
+- **before:** `main` at `b501301` (its nightly artifact, run 50616065405); 1310 games in 1816 s;
+- **after:** the PL-M16 branch at `47f1dc6` (the branch's nightly, dispatched; run 50696610179); 1310 games in 1780 s; the guard passed.
+
+**Nothing moved.** Apart from the commit and timing lines, `calibration.md` is byte-identical. In `calibration.json` every target's entry, every strategy table and every game's readings are identical. Every verdict is as before: 29 met, T-M9c-1 met within noise, T-M3c-1 and T-M3c-2 known misses, T-M17-1 and T-M17-3 misses owned by PL-M20, two readings, and eleven rows not read by this run. This matches the equivalence guard (`tests/unit/test_no_reach.py`), which proves the month identical to `main` without reach. The T-M16 rows, added later on the branch, read "not read" in this runner (`targets.py`'s `INFLUENCE_TARGETS`); their own runner is `plaza.balance.influence_reference`.
 
 ## Moved at PL-M11: the research tree, with the player's research untaken
 

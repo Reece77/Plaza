@@ -1554,6 +1554,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{slug}/influence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Influence
+         * @description Reach by plaza and institution type: level, target, cost, the exposure band, the
+         *     risk band and any cooldown; the month's totals and past exposures.
+         */
+        get: operations["getInfluence"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/influence/explain/{plaza_id}/{institution}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Explain Influence
+         * @description A line by term: its cost, build or decay, the resets, each relief in points, and
+         *     the two bands' terms.
+         */
+        get: operations["explainInfluence"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/settings/llm": {
         parameters: {
             query?: never;
@@ -3406,6 +3448,59 @@ export interface components {
              */
             has_digest?: boolean;
         };
+        /** InfluenceExplainOut */
+        InfluenceExplainOut: {
+            /** Plaza */
+            plaza: string;
+            /** Institution */
+            institution: string;
+            /** Level */
+            level: number;
+            /** Target */
+            target: number;
+            /** Cost */
+            cost: components["schemas"]["ReachExplainLineOut"][];
+            /** Build */
+            build: components["schemas"]["ReachExplainLineOut"][];
+            /** Resets */
+            resets: components["schemas"]["ReachExplainLineOut"][];
+            /** Relief */
+            relief: components["schemas"]["ReachExplainLineOut"][];
+            /** Exposure */
+            exposure: components["schemas"]["ReachExplainLineOut"][];
+            /** Risk */
+            risk: components["schemas"]["ReachExplainLineOut"][];
+        };
+        /** InfluenceOut */
+        InfluenceOut: {
+            /** Turn */
+            turn: number;
+            /** Max Level */
+            max_level: number;
+            /** Level Labels */
+            level_labels: string[];
+            /** Institutions */
+            institutions: components["schemas"]["InstitutionOut"][];
+            /** Plazas */
+            plazas: components["schemas"]["PlazaReachOut"][];
+            /** Monthly Cost Cents */
+            monthly_cost_cents: number;
+            /** Unpaid Cents */
+            unpaid_cents: number;
+            /** Lost This Year */
+            lost_this_year: number;
+            /** Exposures */
+            exposures: components["schemas"]["ReachExposureOut"][];
+        };
+        /** InstitutionOut */
+        InstitutionOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Summary */
+            summary: string;
+        };
         /** JobOut */
         JobOut: {
             /** Id */
@@ -4463,6 +4558,19 @@ export interface components {
             /** Shares */
             shares: components["schemas"]["HeatShareOut"][];
         };
+        /** PlazaReachOut */
+        PlazaReachOut: {
+            /** Plaza Id */
+            plaza_id: number;
+            /** Name */
+            name: string;
+            /** Kind */
+            kind: string;
+            /** Eligible */
+            eligible: boolean;
+            /** Lines */
+            lines: components["schemas"]["ReachLineOut"][];
+        };
         /** PlazaRefOut */
         PlazaRefOut: {
             /** Plaza Id */
@@ -4697,6 +4805,60 @@ export interface components {
             lo: number;
             /** Hi */
             hi: number;
+        };
+        /** ReachExplainLineOut */
+        ReachExplainLineOut: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: number;
+            unit: components["schemas"]["plaza__api__influence_routes__Unit"];
+            /** Text */
+            text: string;
+        };
+        /** ReachExposureOut */
+        ReachExposureOut: {
+            /** Month */
+            month: string;
+            /** Plaza */
+            plaza: string;
+            /** Institution */
+            institution: string;
+            /** Level */
+            level: number;
+            /** Revealed */
+            revealed: boolean;
+        };
+        /** ReachLineOut */
+        ReachLineOut: {
+            /** Institution */
+            institution: string;
+            /** Label */
+            label: string;
+            /** Level */
+            level: number;
+            /** Level Label */
+            level_label: string;
+            /** Target */
+            target: number;
+            /** Target Label */
+            target_label: string;
+            /** Months To Target */
+            months_to_target: number;
+            /** Cost Cents */
+            cost_cents: number;
+            /** Paid Cents */
+            paid_cents: number;
+            /** Unpaid Cents */
+            unpaid_cents: number;
+            /** Exposure Band */
+            exposure_band: string;
+            /** Risk Band */
+            risk_band: string;
+            /** Cooling */
+            cooling: boolean;
+            /** Cooling Until */
+            cooling_until: string | null;
         };
         /** ReassignSuspectIn */
         ReassignSuspectIn: {
@@ -5447,6 +5609,20 @@ export interface components {
             upkeep_cents: number;
             /** Patronage Cents */
             patronage_cents: number;
+        };
+        /** SetReachIn */
+        SetReachIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "set_reach";
+            /** Plaza Id */
+            plaza_id: number;
+            /** Institution */
+            institution: string;
+            /** Level */
+            level: number;
         };
         /** SetRouteCashIn */
         SetRouteCashIn: {
@@ -6436,6 +6612,8 @@ export interface components {
         plaza__api__books_routes__Unit: "bp" | "cents" | "count";
         /** @enum {string} */
         plaza__api__imports_routes__Unit: "cents" | "bp" | "lots" | "months" | "count";
+        /** @enum {string} */
+        plaza__api__influence_routes__Unit: "cents" | "bp" | "count" | "months" | "level" | "label";
         /** @enum {string} */
         plaza__api__logistics_routes__Unit: "bp" | "cents" | "lots" | "count" | "months";
         /** OptionOut */
@@ -11015,6 +11193,124 @@ export interface operations {
             };
         };
     };
+    getInfluence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InfluenceOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explainInfluence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                plaza_id: number;
+                institution: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InfluenceExplainOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     getLlmSettings: {
         parameters: {
             query?: never;
@@ -11257,7 +11553,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"] | components["schemas"]["OpenSiteIn"] | components["schemas"]["UpgradeSiteIn"] | components["schemas"]["CloseSiteIn"] | components["schemas"]["AssignSiteCrewIn"] | components["schemas"]["SetSitePlanIn"] | components["schemas"]["SetSellCapIn"] | components["schemas"]["SetCutIn"] | components["schemas"]["BuyFrontIn"] | components["schemas"]["SellFrontIn"] | components["schemas"]["SetLaunderingIn"] | components["schemas"]["PayLeaderIn"] | components["schemas"]["PayBackIn"] | components["schemas"]["BorrowIn"] | components["schemas"]["RepayIn"] | components["schemas"]["OpenRouteIn"] | components["schemas"]["CloseRouteIn"] | components["schemas"]["AssignRouteCrewIn"] | components["schemas"]["SetRouteLoadIn"] | components["schemas"]["SetRouteCashIn"] | components["schemas"]["AppointHolderIn"] | components["schemas"]["RemoveHolderIn"] | components["schemas"]["ProposeIn"] | components["schemas"]["LobbyIn"] | components["schemas"]["CastVoteIn"] | components["schemas"]["RespondCaseIn"] | components["schemas"]["ReassignSuspectIn"] | components["schemas"]["CutOutIn"] | components["schemas"]["ExpelIn"] | components["schemas"]["SetWarIntensityIn"] | components["schemas"]["SetWarSpendingIn"] | components["schemas"]["ProposeTruceIn"] | components["schemas"]["AnswerTruceIn"] | components["schemas"]["ProposeAllianceIn"] | components["schemas"]["BreakAllianceIn"] | components["schemas"]["BuyImportIn"] | components["schemas"]["SetAreaOwnerIn"] | components["schemas"]["AutomateAllIn"] | components["schemas"]["SetAreaLimitIn"] | components["schemas"]["SetAreaPriorityIn"] | components["schemas"]["SetAreaOptionsIn"] | components["schemas"]["SetGuardrailIn"] | components["schemas"]["AnswerProposalIn"] | components["schemas"]["StartResearchIn"] | components["schemas"]["StopResearchIn"] | components["schemas"]["AssignResearcherIn"];
+                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"] | components["schemas"]["OpenSiteIn"] | components["schemas"]["UpgradeSiteIn"] | components["schemas"]["CloseSiteIn"] | components["schemas"]["AssignSiteCrewIn"] | components["schemas"]["SetSitePlanIn"] | components["schemas"]["SetSellCapIn"] | components["schemas"]["SetCutIn"] | components["schemas"]["BuyFrontIn"] | components["schemas"]["SellFrontIn"] | components["schemas"]["SetLaunderingIn"] | components["schemas"]["PayLeaderIn"] | components["schemas"]["PayBackIn"] | components["schemas"]["BorrowIn"] | components["schemas"]["RepayIn"] | components["schemas"]["OpenRouteIn"] | components["schemas"]["CloseRouteIn"] | components["schemas"]["AssignRouteCrewIn"] | components["schemas"]["SetRouteLoadIn"] | components["schemas"]["SetRouteCashIn"] | components["schemas"]["AppointHolderIn"] | components["schemas"]["RemoveHolderIn"] | components["schemas"]["ProposeIn"] | components["schemas"]["LobbyIn"] | components["schemas"]["CastVoteIn"] | components["schemas"]["RespondCaseIn"] | components["schemas"]["ReassignSuspectIn"] | components["schemas"]["CutOutIn"] | components["schemas"]["ExpelIn"] | components["schemas"]["SetWarIntensityIn"] | components["schemas"]["SetWarSpendingIn"] | components["schemas"]["ProposeTruceIn"] | components["schemas"]["AnswerTruceIn"] | components["schemas"]["ProposeAllianceIn"] | components["schemas"]["BreakAllianceIn"] | components["schemas"]["BuyImportIn"] | components["schemas"]["SetAreaOwnerIn"] | components["schemas"]["AutomateAllIn"] | components["schemas"]["SetAreaLimitIn"] | components["schemas"]["SetAreaPriorityIn"] | components["schemas"]["SetAreaOptionsIn"] | components["schemas"]["SetGuardrailIn"] | components["schemas"]["AnswerProposalIn"] | components["schemas"]["SetReachIn"] | components["schemas"]["StartResearchIn"] | components["schemas"]["StopResearchIn"] | components["schemas"]["AssignResearcherIn"];
             };
         };
         responses: {

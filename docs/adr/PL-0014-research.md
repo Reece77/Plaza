@@ -21,7 +21,7 @@
    - **What its nodes reach:** a rival's research reaches four of its aggregates: `capacity` (output), `costs` (supply), `heat` (heat gained, decaying as in item 5) and `attrition` (pool losses).
    - **What the player sees:** what a rival knows is hidden (SC-0008). Views show a band per branch.
 7. **The phase.** `research` runs in the progress slot after `imports` and before `production`. It pays, progresses and completes the player's and the rivals' projects, and in December makes the rivals' choices. With `research.enabled` off it does nothing.
-8. **The save.** The `research` sub-state is one record (`research` table, schema v20), as PL-M17's `automation` is.
+8. **The save.** The `research` sub-state is one record (`research` table, schema v21), as PL-M17's `automation` is.
 
 **Stream row 43** (append-only, PL-0009 rules): `rival_research`, key `(rival_id,)` (the turn is the draw's own December turn), a rival's December choice of research project (PL-M11). Recorded here because PL-0009 is a hashed pack file, as PL-0017 recorded row 42.
 

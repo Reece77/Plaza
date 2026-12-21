@@ -1291,3 +1291,17 @@ class ColleaguePairRow(Base):  # PL-M10c
     value: Mapped[float] = mapped_column(Float)
     start: Mapped[float] = mapped_column(Float)
     since_turn: Mapped[int] = mapped_column(Integer)
+
+
+# --- PL-M16: influence and corruption (schema v20, 0020_influence). ---
+
+
+class InfluenceRow(Base):  # PL-M16
+    """Plaza's `influence` sub-state (reach lines, the month's relief, exposures): one row
+    holding sim-core's canonical encoding (SC-0003), written whole when it changes. A save made
+    before PL-M16 has no row and reads as no reach bought. A line's `turned` flag is hidden
+    (SC-0008): stored here, never served."""
+
+    __tablename__ = "influence"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    record_json: Mapped[str] = mapped_column(Text)

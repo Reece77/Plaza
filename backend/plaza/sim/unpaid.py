@@ -32,6 +32,7 @@ WHAT: Final[dict[tuple[UnpaidKind, ...], str]] = {
     ("cargo",): "cargo",
     ("upkeep", "patronage"): "plaza spending",
     ("research",): "research",  # PL-M11
+    ("influence",): "reach",  # PL-M16
 }
 
 

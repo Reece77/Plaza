@@ -1,4 +1,4 @@
-"""The research mapper (PL-M11, schema v20): Plaza's `research` sub-state <-> its one row,
+"""The research mapper (PL-M11, schema v21): Plaza's `research` sub-state <-> its one row,
 sim-core's canonical encoding (SC-0003), synced whole by `plaza.db.rows` when it changes. A save
 made before PL-M11 has no row and reads as nothing researched."""
 

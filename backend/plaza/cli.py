@@ -222,6 +222,7 @@ def inspect(save: str = typer.Option(...)) -> None:
     _heat(state, balances)  # PL-M5a
     _agency(state)  # PL-M5b
     _quality(state)  # PL-M7d
+    _influence(state)  # PL-M16
     typer.echo(f"Status: {state.meta.status}")
 
 
@@ -239,6 +240,27 @@ def _agency(state: CoreState) -> None:
             )
     if v.custody:
         typer.echo("The leader is in custody")
+
+
+def _influence(state: CoreState) -> None:
+    """Each line of reach held or bought: level, target, cost and bands (PL-M16)."""
+    from plaza.sim.influence_views import influence_view
+
+    v = influence_view(state, loader.game_data())
+    held = [(p, ln) for p in v.plazas for ln in p.lines if ln.level or ln.target or ln.cooling]
+    if not held:
+        return
+    typer.echo(
+        f"Reach: {len(held)} line(s), {format_money(v.monthly_cost_cents)} a month;"
+        f" lost to exposure this year: {v.lost_this_year}"
+    )
+    for p, ln in held:
+        cool = f"; lost until {ln.cooling_until}" if ln.cooling else ""
+        typer.echo(
+            f"  {ln.label} in {p.name}: level {ln.level} ({ln.level_label}), target {ln.target},"
+            f" {format_money(ln.cost_cents)} a month; exposure {ln.exposure_band},"
+            f" informant risk {ln.risk_band}{cool}"
+        )
 
 
 def _quality(state: CoreState) -> None:

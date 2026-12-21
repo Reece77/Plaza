@@ -34,6 +34,12 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         default=False,
         help="Re-record tests/fixtures/v1_window.json (record the reason in CHANGELOG.md)",
     )
+    parser.addoption(
+        "--update-no-reach",
+        action="store_true",
+        default=False,
+        help="Re-record tests/fixtures/no_reach.json (PL-M16; record the reason in CHANGELOG.md)",
+    )
 
 
 @pytest.fixture(scope="session")

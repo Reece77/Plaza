@@ -20,6 +20,7 @@ from plaza.sim.agency_data import BP
 from plaza.sim.agency_state import AgencyState, Enforcement
 from plaza.sim.data_models import GameData
 from plaza.sim.heat_state import Heat
+from plaza.sim.influence_relief import customs_factor_bp, route_plaza_ids  # PL-M16
 from plaza.sim.research.modifiers import player_factor_bp, scale
 
 
@@ -32,9 +33,13 @@ class SeizureFactors:
     interdiction: int
     priority: int
     interdicted: bool
+    reach: int = BP  # PL-M16: customs reach on the path or at the arrival plaza
 
     def total(self) -> int:
-        return self.risk * self.heat // BP * self.interdiction // BP * self.priority // BP
+        return (
+            self.risk * self.heat // BP * self.interdiction // BP * self.priority // BP
+            * self.reach // BP
+        )  # fmt: skip
 
 
 def seizure_factors(
@@ -44,9 +49,11 @@ def seizure_factors(
     risk_bp: int,
     product: str | None,
     heat_bp: int | None = None,
+    plaza_ids: tuple[int, ...] | None = None,
 ) -> SeizureFactors:
     """`heat_bp` (PL-M7c): an import lane has no heat record and no route case; it reads the
-    heat given (the organisation's) and is never interdicted."""
+    heat given (the organisation's) and is never interdicted. `plaza_ids` (PL-M16): where
+    customs reach is read; a route's path when not given, none for a lane without them."""
     terms = data.balance.agency.seizure
     risk = min(terms.risk_max_bp, max(terms.risk_min_bp, risk_bp * BP // terms.ref_risk_bp))
     heat = state.sub(Heat).value("route", route_id) if heat_bp is None else heat_bp
@@ -61,7 +68,16 @@ def seizure_factors(
         priority=priority,
         interdicted=heat_bp is None
         and state.sub(Enforcement).interdicted_route(route_id, state.turn),
+        reach=customs_factor_bp(state, _reach_plazas(data, route_id, heat_bp, plaza_ids)),
     )
+
+
+def _reach_plazas(
+    data: GameData, route_id: int, heat_bp: int | None, plaza_ids: tuple[int, ...] | None
+) -> tuple[int, ...]:
+    if plaza_ids is not None:
+        return plaza_ids
+    return route_plaza_ids(data, route_id) if heat_bp is None else ()
 
 
 def seizure_rates(
@@ -71,6 +87,7 @@ def seizure_rates(
     risk_bp: int,
     product: str | None,
     heat_bp: int | None = None,
+    plaza_ids: tuple[int, ...] | None = None,
 ) -> tuple[int, int]:
     """(seized_bp, partly_seized_bp) for a shipment on the route this month. PL-M11: the
     player's `route.seizure` factor scales both before the cap (untouched at 10,000)."""
@@ -79,7 +96,7 @@ def seizure_rates(
     if not data.balance.agency.enabled:
         return scale(flat.seizure_bp, research), scale(flat.partial_bp, research)
     terms = data.balance.agency
-    f = seizure_factors(state, data, route_id, risk_bp, product, heat_bp)
+    f = seizure_factors(state, data, route_id, risk_bp, product, heat_bp, plaza_ids)
     factor = f.total()
     seized = flat.seizure_bp * factor // BP
     if f.interdicted:

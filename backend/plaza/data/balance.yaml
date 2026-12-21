@@ -965,6 +965,47 @@ holiday: # PL-M17 Holiday: Continue until a date or an interruption (TST formula
   default_months: 6 # the end month the dialog offers first
   default_stop: major # stop on an event at or above this severity (critical always stops)
   stop_cash_months: 3 # stop the first time dirty cash at home falls below 3 months of costs
+influence: # PL-M16 influence and corruption (ADR PL-0016; spec 13.5). Every number is [A], a placeholder for PL-M20
+  points_per_level: 2000 # points of reach a level; a line's level is points // this (0-5)
+  max_level: 5 # the highest level a player may set
+  build_bp: 500 # points a paid line below its target gains a month (level 1 in 4 months, level 5 in 20)
+  decay_bp: 1000 # points an unpaid line, or a line above its target, loses a month
+  cooldown_months: 12 # months after an exposure before the same line can be bought again
+  cost_cents: # dirty cash a target level costs a month at a plaza's trade of 10,000 bp (times trade / 10,000)
+    police: 300000 # $3,000
+    customs: 600000 # $6,000
+    courts: 800000 # $8,000
+    politics: 800000 # $8,000
+  relief: # what a level of reach lowers, and the most it can (the odds_relief effect's clamp)
+    case_discovery: { per_level_bp: 300, cap_bp: 1500 } # police: discovery chance a month added to hidden cases venued in the plaza
+    raid_equipment: { per_level_bp: 800, cap_bp: 4000 } # police: bp taken off a raid's equipment-seizure chance in the plaza
+    raid_arrests: { per_level_bp: 1, cap_bp: 1, from_level: 3 } # police: crew arrests a raid in the plaza takes fewer (a count, not bp), from level 3
+    heat_relief: { per_level_bp: 40, cap_bp: 200 } # police: heat points a month off each site and member record in the plaza (the corruption HeatRelief source)
+    seizure: { per_level_bp: 800, cap_bp: 4000 } # customs: bp taken off the seizure factor of routes through the plaza and lanes arriving there (x0.92 a level)
+    case_late: { per_level_bp: 300, cap_bp: 1500 } # courts: odds points off cases venued in the plaza at indictment and trial
+    case_early: { per_level_bp: 300, cap_bp: 1500 } # politics: odds points off cases venued in the plaza at surveillance and investigation
+  extradition_courts_bp: 5000 # courts relief is this share in the extradition and designation eras (question 6)
+  reset: # political cycles and enforcement shocks take part of reach (question 4)
+    cycle: { politics: 5000, courts: 2500 } # share of points lost in the January a new agency political cycle begins
+    shock: { police: 5000, customs: 5000 } # share of points lost in the month of an enforcement shock
+    shock_pressure_line_bp: 1500 # an entry the agency answers with at least this pressure is an enforcement shock
+  turn: # informant risk: the chance a month a line turns and feeds the agency (hidden)
+    per_level_bp: { police: 20, customs: 20, courts: 10, politics: 10 } # bp a level, times the agency's informant-programmes level / divisor
+    divisor: 4 # police 3 against programmes 2: 30 bp a month, about 3.5% a year
+    max_bp: 300 # the chance never passes 3% a month
+    intel_bp: 300 # intel a month a turned line gives on the organisation and each wanted target venued in its plaza (under agency.informants.intel_max_bp)
+  exposure: # a line's exposure value is level x per_level_bp; with namers it can be exposed and lost
+    per_level_bp: { police: 1000, customs: 800, courts: 600, politics: 1200 } # exposure value a level
+    scale_bp: 1000 # the month's chance = exposure value x namers x scale_bp / 10,000 (police 3, one namer: 3% a month)
+    max_bp: 1500 # the month's chance never passes 15%
+  exposed: # what an exposed line costs beyond the line itself
+    pressure_bp: 1000 # the agency's pressure rises 10 points
+    press_bp: 1000 # press attention rises 10 points (press source influence)
+    intel_bp: 1000 # the agency's intel on the organisation rises 10 points (under its cap)
+  bands: # display only: a value at or above a threshold reads that label
+    labels: [none, low, moderate, high]
+    exposure_bp: [1, 2000, 4000] # exposure value
+    risk_bp: [1, 20, 60] # a month's turn chance, bp
 research: # PL-M11 the research tree (ADR PL-0014; spec 15.1; nodes in research.yaml); with nothing researched no key here changes a v1 game, and with rivals_enabled false nothing is read at all
   enabled: true # off: no research phase and no research action (v1 exactly)
   rivals_enabled: true # off: rivals never research (the equivalence switch of brief sub-task 4)

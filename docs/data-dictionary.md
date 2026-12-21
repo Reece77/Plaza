@@ -1231,7 +1231,7 @@ The month's costs a phase could not pay for want of dirty cash (`Books.unpaid`; 
 
 | Column | Type | Meaning |
 | --- | --- | --- |
-| kind, target | string, integer; key | `site_running` or `site_supply` (a site id), `cargo` (a route id), `upkeep` or `patronage` (a plaza id) |
+| kind, target | string, integer; key | `site_running` or `site_supply` (a site id), `cargo` (a route id), `upkeep` or `patronage` (a plaza id), `influence` (a plaza id; PL-M16) |
 | turn | integer | The month the cost went unpaid |
 | cents | big integer | What went unpaid |
 
@@ -1260,9 +1260,26 @@ Two members who work together (sim-core's `ColleaguePair`; ADR PL-0020 section 6
 | --- | --- | --- |
 | relationship_label | string | The label of the holder's pair with the leader that the council's last step read (hostile, strained, neutral, good, close); "" before v18, when Explain names the loyalty as before |
 
-## Research (schema v20, PL-M11)
+## Influence (schema v20, migration 0020, PL-M16)
 
-`0020_research` on `0019_rule_fixes`. A save made before v20 gains an empty table and reads as nothing researched. No draw and no data read.
+`0020_influence` on `0019_rule_fixes`. A save made before v20 gains an empty `influence` table and loads with no reach bought (the empty sub-state).
+
+### influence (PL-M16)
+
+The `influence` sub-state (`plaza.sim.influence_state`; ADR PL-0016), one row, written through the row sync like PL-M17's `automation`.
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer; key | Always 1 |
+| record_json | text | sim-core's canonical `Influence`: `lines` (per plaza and institution type the player has set: points 0-10,000, target level 0-5, the turn its cooldown ends or -1, last month's paid and unpaid cents, the month the target was set, and `turned`, a hidden fact never served), `relief` (the month's relief in force: plaza, odds key, points; `raid_arrests` a count) and `exposures` (each line lost to exposure: month, plaza, institution type, level, whether it had turned) |
+
+### unpaid_cost.kind `influence` (PL-M16)
+
+A new kind on PL-M10c's table: reach a line's cost could not pay for want of dirty cash, one row a plaza (`target` is the plaza id). The line builds nothing that month and decays.
+
+## Research (schema v21, migration 0021, PL-M11)
+
+`0021_research` on `0020_influence`. A save made before v21 gains an empty table and reads as nothing researched. No draw and no data read.
 
 ### research (PL-M11)
 

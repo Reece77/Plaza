@@ -50,6 +50,7 @@ from plaza.sim.heat_state import (
     HeatRecord,
     Level,
 )
+from plaza.sim.influence_relief import CORRUPTION, CorruptionRelief  # PL-M16
 from plaza.sim.logistics import route_def, route_of_members
 from plaza.sim.logistics_state import Logistics, OpenRoute, ShipmentResult
 from plaza.sim.members import Members
@@ -124,7 +125,10 @@ class NoRelief:
         return 0
 
 
-RELIEF: Final[tuple[HeatRelief, ...]] = tuple(NoRelief(s) for s in RELIEF_SOURCES)
+RELIEF: Final[tuple[HeatRelief, ...]] = tuple(
+    CorruptionRelief() if s == CORRUPTION else NoRelief(s)  # PL-M16: police reach
+    for s in RELIEF_SOURCES
+)
 
 
 # --- who works what -------------------------------------------------------------------------

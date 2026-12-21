@@ -5954,6 +5954,164 @@
         }
       }
     },
+    "/api/saves/{slug}/influence": {
+      "get": {
+        "summary": "Get Influence",
+        "description": "Reach by plaza and institution type: level, target, cost, the exposure band, the\nrisk band and any cooldown; the month's totals and past exposures.",
+        "operationId": "getInfluence",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InfluenceOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/influence/explain/{plaza_id}/{institution}": {
+      "get": {
+        "summary": "Explain Influence",
+        "description": "A line by term: its cost, build or decay, the resets, each relief in points, and\nthe two bands' terms.",
+        "operationId": "explainInfluence",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "plaza_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Plaza Id"
+            }
+          },
+          {
+            "name": "institution",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Institution"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InfluenceExplainOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/llm": {
       "get": {
         "summary": "Get Llm",
@@ -6469,6 +6627,9 @@
                     "$ref": "#/components/schemas/AnswerProposalIn"
                   },
                   {
+                    "$ref": "#/components/schemas/SetReachIn"
+                  },
+                  {
                     "$ref": "#/components/schemas/StartResearchIn"
                   },
                   {
@@ -6548,6 +6709,7 @@
                     "set_area_options": "#/components/schemas/SetAreaOptionsIn",
                     "set_guardrail": "#/components/schemas/SetGuardrailIn",
                     "answer_proposal": "#/components/schemas/AnswerProposalIn",
+                    "set_reach": "#/components/schemas/SetReachIn",
                     "start_research": "#/components/schemas/StartResearchIn",
                     "stop_research": "#/components/schemas/StopResearchIn",
                     "assign_researcher": "#/components/schemas/AssignResearcherIn"
@@ -11400,6 +11562,170 @@
         ],
         "title": "InboxOut"
       },
+      "InfluenceExplainOut": {
+        "properties": {
+          "plaza": {
+            "type": "string",
+            "title": "Plaza"
+          },
+          "institution": {
+            "type": "string",
+            "title": "Institution"
+          },
+          "level": {
+            "type": "integer",
+            "title": "Level"
+          },
+          "target": {
+            "type": "integer",
+            "title": "Target"
+          },
+          "cost": {
+            "items": {
+              "$ref": "#/components/schemas/ReachExplainLineOut"
+            },
+            "type": "array",
+            "title": "Cost"
+          },
+          "build": {
+            "items": {
+              "$ref": "#/components/schemas/ReachExplainLineOut"
+            },
+            "type": "array",
+            "title": "Build"
+          },
+          "resets": {
+            "items": {
+              "$ref": "#/components/schemas/ReachExplainLineOut"
+            },
+            "type": "array",
+            "title": "Resets"
+          },
+          "relief": {
+            "items": {
+              "$ref": "#/components/schemas/ReachExplainLineOut"
+            },
+            "type": "array",
+            "title": "Relief"
+          },
+          "exposure": {
+            "items": {
+              "$ref": "#/components/schemas/ReachExplainLineOut"
+            },
+            "type": "array",
+            "title": "Exposure"
+          },
+          "risk": {
+            "items": {
+              "$ref": "#/components/schemas/ReachExplainLineOut"
+            },
+            "type": "array",
+            "title": "Risk"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plaza",
+          "institution",
+          "level",
+          "target",
+          "cost",
+          "build",
+          "resets",
+          "relief",
+          "exposure",
+          "risk"
+        ],
+        "title": "InfluenceExplainOut"
+      },
+      "InfluenceOut": {
+        "properties": {
+          "turn": {
+            "type": "integer",
+            "title": "Turn"
+          },
+          "max_level": {
+            "type": "integer",
+            "title": "Max Level"
+          },
+          "level_labels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Level Labels"
+          },
+          "institutions": {
+            "items": {
+              "$ref": "#/components/schemas/InstitutionOut"
+            },
+            "type": "array",
+            "title": "Institutions"
+          },
+          "plazas": {
+            "items": {
+              "$ref": "#/components/schemas/PlazaReachOut"
+            },
+            "type": "array",
+            "title": "Plazas"
+          },
+          "monthly_cost_cents": {
+            "type": "integer",
+            "title": "Monthly Cost Cents"
+          },
+          "unpaid_cents": {
+            "type": "integer",
+            "title": "Unpaid Cents"
+          },
+          "lost_this_year": {
+            "type": "integer",
+            "title": "Lost This Year"
+          },
+          "exposures": {
+            "items": {
+              "$ref": "#/components/schemas/ReachExposureOut"
+            },
+            "type": "array",
+            "title": "Exposures"
+          }
+        },
+        "type": "object",
+        "required": [
+          "turn",
+          "max_level",
+          "level_labels",
+          "institutions",
+          "plazas",
+          "monthly_cost_cents",
+          "unpaid_cents",
+          "lost_this_year",
+          "exposures"
+        ],
+        "title": "InfluenceOut"
+      },
+      "InstitutionOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "summary"
+        ],
+        "title": "InstitutionOut"
+      },
       "JobOut": {
         "properties": {
           "id": {
@@ -14416,6 +14742,42 @@
         ],
         "title": "PlazaHeatOut"
       },
+      "PlazaReachOut": {
+        "properties": {
+          "plaza_id": {
+            "type": "integer",
+            "title": "Plaza Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "eligible": {
+            "type": "boolean",
+            "title": "Eligible"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ReachLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plaza_id",
+          "name",
+          "kind",
+          "eligible",
+          "lines"
+        ],
+        "title": "PlazaReachOut"
+      },
       "PlazaRefOut": {
         "properties": {
           "plaza_id": {
@@ -15016,6 +15378,151 @@
           "hi"
         ],
         "title": "RangeOut"
+      },
+      "ReachExplainLineOut": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "integer",
+            "title": "Value"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/plaza__api__influence_routes__Unit"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "value",
+          "unit",
+          "text"
+        ],
+        "title": "ReachExplainLineOut"
+      },
+      "ReachExposureOut": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "title": "Month"
+          },
+          "plaza": {
+            "type": "string",
+            "title": "Plaza"
+          },
+          "institution": {
+            "type": "string",
+            "title": "Institution"
+          },
+          "level": {
+            "type": "integer",
+            "title": "Level"
+          },
+          "revealed": {
+            "type": "boolean",
+            "title": "Revealed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "plaza",
+          "institution",
+          "level",
+          "revealed"
+        ],
+        "title": "ReachExposureOut"
+      },
+      "ReachLineOut": {
+        "properties": {
+          "institution": {
+            "type": "string",
+            "title": "Institution"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "level": {
+            "type": "integer",
+            "title": "Level"
+          },
+          "level_label": {
+            "type": "string",
+            "title": "Level Label"
+          },
+          "target": {
+            "type": "integer",
+            "title": "Target"
+          },
+          "target_label": {
+            "type": "string",
+            "title": "Target Label"
+          },
+          "months_to_target": {
+            "type": "integer",
+            "title": "Months To Target"
+          },
+          "cost_cents": {
+            "type": "integer",
+            "title": "Cost Cents"
+          },
+          "paid_cents": {
+            "type": "integer",
+            "title": "Paid Cents"
+          },
+          "unpaid_cents": {
+            "type": "integer",
+            "title": "Unpaid Cents"
+          },
+          "exposure_band": {
+            "type": "string",
+            "title": "Exposure Band"
+          },
+          "risk_band": {
+            "type": "string",
+            "title": "Risk Band"
+          },
+          "cooling": {
+            "type": "boolean",
+            "title": "Cooling"
+          },
+          "cooling_until": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cooling Until"
+          }
+        },
+        "type": "object",
+        "required": [
+          "institution",
+          "label",
+          "level",
+          "level_label",
+          "target",
+          "target_label",
+          "months_to_target",
+          "cost_cents",
+          "paid_cents",
+          "unpaid_cents",
+          "exposure_band",
+          "risk_band",
+          "cooling",
+          "cooling_until"
+        ],
+        "title": "ReachLineOut"
       },
       "ReassignSuspectIn": {
         "properties": {
@@ -16956,6 +17463,35 @@
           "patronage_cents"
         ],
         "title": "SetPlazaSpendingIn"
+      },
+      "SetReachIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "set_reach",
+            "title": "Kind"
+          },
+          "plaza_id": {
+            "type": "integer",
+            "title": "Plaza Id"
+          },
+          "institution": {
+            "type": "string",
+            "title": "Institution"
+          },
+          "level": {
+            "type": "integer",
+            "title": "Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "plaza_id",
+          "institution",
+          "level"
+        ],
+        "title": "SetReachIn"
       },
       "SetRouteCashIn": {
         "properties": {
@@ -19725,6 +20261,17 @@
           "lots",
           "months",
           "count"
+        ]
+      },
+      "plaza__api__influence_routes__Unit": {
+        "type": "string",
+        "enum": [
+          "cents",
+          "bp",
+          "count",
+          "months",
+          "level",
+          "label"
         ]
       },
       "plaza__api__logistics_routes__Unit": {

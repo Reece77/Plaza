@@ -164,6 +164,17 @@ screens:
       soon, and the odds as a range.
     decide: Choose a response to a case where one is offered.
     terms: [case, case_stage, attention]
+  - key: influence
+    title: Influence
+    path: /game/:slug/influence
+    shows: >-
+      Reach by plaza and institution type: its level and target, the months to the target,
+      the monthly cost, the exposure and informant-risk bands and any cooldown; the month's
+      total cost, what went unpaid and the lines lost to exposure this year.
+    decide: >-
+      Set a line's target level, through a confirm. Explain on a line gives its cost, build,
+      resets, what it lowers and its exposure and risk by term.
+    terms: [reach, case, heat_band, agency]
   - key: agency
     title: Agency
     path: /game/:slug/agency
