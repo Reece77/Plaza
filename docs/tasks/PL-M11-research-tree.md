@@ -180,7 +180,21 @@ Load `pt-research`. Open Research, start Concealment I on a route-heavy save wit
 
 ## Decisions made
 
-(filled in as the session works)
+Reece approved this brief with every default (2026-12-20). Engineering decisions the brief and the ADRs did not settle:
+
+1. **One record, not two tables.** Schema v20 stores the `research` sub-state as one record (`research.record_json`), as the other whole-record sub-states are stored, rather than the proposed `research_node` and `research_project` tables. The row sync's digest covers it, and a save made before v20 reads as nothing researched.
+2. **`informant.reveal` became `suspicion.line`.** The suspicion reading's width is an integer number of steps, so a factor on it rounds away. The node scales the head of security's effect needed for a narrow reading instead (`informants.suspicion_width`): Counter-intelligence I and II lower it by 15% and 30%.
+3. **`recruit.pool` became `recruit.appeal`.** sim-core truncates the candidate pool's size band to integers (`int(lo)`, `int(hi)`), so a 10% factor on a pool of 4-7 does nothing. Reach I and II act through recruitment's `pitch_bonus` hook: offers are accepted as if pay were 10% and 20% higher.
+4. **Rivals research through four rival keys only** (`capacity`, `costs`, `heat`, `attrition`), which rivals' months already read; a node without a `rival_key` is never a rival's. Rivals have no front fees or informant approaches of their own to scale.
+5. **Rivals' stream key** is `(rival_id,)` on stream row 43, `rival_research`; the turn is the stream's own argument.
+6. **The phase** is `research`, in the progress slot after imports (not before production as the brief proposed): a project completes in the month's research phase and its node is **known from the next month**, so no month reads a node half-applied. `test_turn_order.py` lists it.
+7. **A researcher is left out of crew weight** rather than unassigned from a crew, so stopping a project needs no crew rebuilding and v1's crew rules are untouched.
+8. **Actions go through `POST /actions`** (`start_research`, `stop_research`, `assign_researcher`), as every other action does, rather than separate POST routes; `GET /research` and `GET /research/{node}/explain` read.
+9. **Hidden speed.** A project's progress is shown in tenths (0-9) and its months left as a range from the researcher's revealed skill band, so the true skill never reaches the screen.
+10. **Heat's Explain gets no Research line.** Its breakdown is shares of the month's heat by source, not factors; Quiet sites' effect is visible in the shares themselves. Shipments, supply, sites, Books (fees, the loan rate) and the case odds do gain one.
+11. **`max_speed_bp` 15,000 is not reachable.** The best researcher (skill 20, the `researcher` style) works at 14,000 bp; the cap is kept as the stated ceiling (a 12-month node takes no fewer than 8 months).
+12. **A content-guard false positive** ("harmed; children" across a list in the pack) was rewritten in the pack's text, not allowed; the regex is a follow-up.
+
 
 ## Follow-ups
 

@@ -222,6 +222,18 @@ def rival_research_disabled(data: GameData) -> GameData:
     return GameData(DataSet(sections))  # type: ignore[arg-type]
 
 
+def rival_research_ungated(data: GameData) -> GameData:
+    """The game's data with `research.rival_cash_months: 0`: a rival starts a project whatever
+    its cash (PL-M11's tests of when rivals may research)."""
+    from simcore.data import DataSet
+
+    research = data.balance.research.model_copy(update={"rival_cash_months": 0})
+    balance = data.balance.model_copy(update={"research": research})
+    sections = dict(data._set._sections)
+    sections["balance"] = balance
+    return GameData(DataSet(sections))  # type: ignore[arg-type]
+
+
 def rivals_disabled(data: GameData) -> GameData:
     """The game's data with `rivals.enabled: false` (PL-M7a's equivalence switch: no rival is
     generated or acts, so every earlier sub-state runs as on `main`)."""

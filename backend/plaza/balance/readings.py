@@ -7,6 +7,7 @@ points, informants), as the earlier milestones' reference tables did; no player 
 
 from __future__ import annotations
 
+import statistics
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -129,6 +130,9 @@ class GameReading:
     research_spent: int = 0  # cents the player paid to research, to the game's end
     rival_nodes: list[float] = field(default_factory=list)  # each December: median nodes a
     # live rival knows (0 with none alive)
+    rival_nodes_mean: list[float] = field(default_factory=list)  # and the mean
+    rival_researched: list[tuple[int, int]] = field(default_factory=list)  # and (live rivals
+    # knowing a node, live rivals)
     interdiction: list[int] = field(default_factory=list)  # the agency's interdiction level
     # each December (T-M11-2: Concealment I is rated against level 2)
 
@@ -358,7 +362,10 @@ def play(
                 }
             if data.balance.agency.enabled:
                 r.agency_bands.append(agency_bands(state, data))
-            r.rival_nodes.append(rival_nodes(state))  # PL-M11
+            counts = rival_node_counts(state)  # PL-M11
+            r.rival_nodes.append(statistics.median(counts) if counts else 0.0)
+            r.rival_nodes_mean.append(statistics.fmean(counts) if counts else 0.0)
+            r.rival_researched.append((sum(1 for c in counts if c), len(counts)))
             r.interdiction.append(state.sub(AgencyState).level("interdiction"))
             heat_u, priority_u = december_utility(state, data)
             r.utility_heat += heat_u
@@ -407,14 +414,10 @@ def play(
     return r
 
 
-def rival_nodes(state: CoreState) -> float:
-    """T-M11-3: the median count of nodes a live rival has researched (hidden; scored)."""
+def rival_node_counts(state: CoreState) -> list[int]:
+    """T-M11-3: the nodes each live rival has researched (hidden; scored, never shown)."""
     research = state.sub(Research)
-    counts = sorted(len(research.known_of(rv.id, rival=True)) for rv in state.sub(Rivals).active())
-    if not counts:
-        return 0.0
-    mid = len(counts) // 2
-    return float(counts[mid]) if len(counts) % 2 else (counts[mid - 1] + counts[mid]) / 2
+    return sorted(len(research.known_of(rv.id, rival=True)) for rv in state.sub(Rivals).active())
 
 
 def world_kinds(state: CoreState, data: GameData) -> dict[str, int]:

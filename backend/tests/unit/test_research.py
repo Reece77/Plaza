@@ -45,7 +45,7 @@ from plaza.sim.research.state import BP, Known, Project, Research
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.streams import rng_factory
 from plaza.sim.structure import player_person
-from tests.support import Game
+from tests.support import Game, rival_research_ungated
 
 # --- the tree's data ---------------------------------------------------------------------
 
@@ -322,10 +322,13 @@ def test_a_rivals_choice_is_seeded(data: GameData) -> None:
 
 
 def test_rivals_research_from_their_first_december(data: GameData) -> None:
-    g = Game(data)
+    """Question 3: rivals may research from 2006. Only their cash holds them back
+    (`rival_cash_months`): without the gate, rivals start in December 2006."""
+    g = Game(rival_research_ungated(data))
     g.advance(12)
     research = g.state.sub(Research)
     assert research.rival_projects, "no rival started a project in December 2006"
+    assert {p.started_turn for p in research.rival_projects} == {11}
     rid = research.rival_projects[0].org_id
     assert rival_factor_bp(g.state, data, rid, "capacity") == BP  # nothing known yet
 

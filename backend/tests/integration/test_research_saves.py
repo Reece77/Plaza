@@ -13,10 +13,11 @@ from plaza.sim.data_models import GameData
 from plaza.sim.research.actions import StartResearch
 from plaza.sim.research.state import Research
 from plaza.sim.state import PLAYER_ORG_ID
-from tests.support import make_save
+from tests.support import make_save, rival_research_ungated
 
 
 def test_research_round_trips_through_a_save(save_dir: Path, data: GameData) -> None:
+    data = rival_research_ungated(data)  # every rival researches from December 2006
     path = make_save(save_dir, data, slug="r", seed=7)
     saves.run_action(path, data, StartResearch("routing_1"))
     for _ in range(12):  # past the first December: rivals research too

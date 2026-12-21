@@ -1259,3 +1259,18 @@ Two members who work together (sim-core's `ColleaguePair`; ADR PL-0020 section 6
 | Column | Type | Meaning |
 | --- | --- | --- |
 | relationship_label | string | The label of the holder's pair with the leader that the council's last step read (hostile, strained, neutral, good, close); "" before v18, when Explain names the loyalty as before |
+
+## Research (schema v20, PL-M11)
+
+`0020_research` on `0019_rule_fixes`. A save made before v20 gains an empty table and reads as nothing researched. No draw and no data read.
+
+### research (PL-M11)
+
+Plaza's `research` sub-state (`plaza.sim.research.state.Research`; ADR PL-0014) as one record, written by `plaza.db.research_io` when it changed. The brief proposed two tables (`research_node`, `research_project`). One record follows the pattern of the other whole-record sub-states, and the row sync's digest covers it (Decisions made).
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer; key | Always 1 |
+| record_json | text | The record: `known` (the player's nodes, each with the month its project completed; founding nodes known by date are not stored), `projects` (the player's, each with its node, branch, start month, progress in bp of the node's months × 10,000, cents paid, researcher id and whether it runs), and `rival_known` and `rival_projects` (the same for each rival, keyed by rival id; hidden values, never shown: the Rival screen reads bands) |
+
+A research instalment the dirty cash cannot pay is an `unpaid_cost` row of kind `research` (target: the node's id), with no schema change. Research payments go to the dirty-book account `D5980_research` (`accounts.yaml`).
