@@ -256,3 +256,27 @@ def quality_disabled(data: GameData) -> GameData:
     sections = dict(data._set._sections)
     sections["balance"] = balance
     return GameData(DataSet(sections))  # type: ignore[arg-type]
+
+
+def leader_disabled(data: GameData) -> GameData:
+    """The game's data with every PL-M18 source off (PL-M18's equivalence switch, test-only):
+    no stress source or relief, no persona effect, no death of age or at risk. The leader phase
+    then posts, draws and moves nothing outside its own sub-states."""
+    from simcore.data import DataSet
+
+    lb = data.balance.leader
+    zero = {k: 0.0 for k in lb.stress.model_fields if k != "comfort_share_bp"}
+    zero |= {"heat_from_band": 4}
+    stress = lb.stress.model_copy(update=zero)
+    mortality = lb.mortality.model_copy(update={"mult": 0.0})
+    risk = lb.risk.model_copy(update={"death_bp": 0})
+    leader_bal = lb.model_copy(
+        update={"stress": stress, "mortality": mortality, "risk": risk, "burnout_share_bp": 10_000}
+    )
+    balance = data.balance.model_copy(update={"leader": leader_bal})
+    lifestyles = tuple(x.model_copy(update={"stress": 0.0}) for x in data.leader.lifestyles)
+    leader_file = data.leader.model_copy(update={"effects": (), "lifestyles": lifestyles})
+    sections = dict(data._set._sections)
+    sections["balance"] = balance
+    sections["leader"] = leader_file
+    return GameData(DataSet(sections))  # type: ignore[arg-type]

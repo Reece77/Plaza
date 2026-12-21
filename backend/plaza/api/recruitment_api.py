@@ -26,6 +26,7 @@ from plaza.api import council_routes as council
 from plaza.api import heat_routes as heat
 from plaza.api import imports_routes as imports
 from plaza.api import influence_routes as infl  # PL-M16
+from plaza.api import leader_routes as life
 from plaza.api import logistics_routes as lg
 from plaza.api import org_routes as org
 from plaza.api import quality_routes as quality
@@ -274,6 +275,16 @@ type ActionIn = Annotated[
     | auto.SetAreaOptionsIn
     | auto.SetGuardrailIn
     | auto.AnswerProposalIn
+    | auto.SetOwnerTemperIn  # PL-M18
+    | life.SetLifestyleIn  # PL-M18: the leader and the family
+    | life.SetProtectionIn
+    | life.SetFamilyTimeIn
+    | life.BringInHeirIn
+    | life.RestIn
+    | life.PushOnIn
+    | life.GoToGroundIn
+    | life.ContinueDynastyIn
+    | life.EndCampaignIn
     | infl.SetReachIn,  # PL-M16: reach
     Field(discriminator="kind"),
 ]
@@ -306,6 +317,8 @@ def _action(body: Any) -> act.Action:
         return auto.to_action(body)
     if isinstance(body, infl.INFLUENCE_BODIES):  # PL-M16
         return infl.to_action(body)
+    if isinstance(body, life.LEADER_BODIES):  # PL-M18
+        return life.to_action(body)
     fields = body.model_dump(exclude={"kind"})
     match body.kind:
         case "open_search":
@@ -343,6 +356,7 @@ def render(template: str | None, params: dict[str, Any]) -> str | None:
         | quality.TEMPLATES  # PL-M7d
         | auto.TEMPLATES  # PL-M17
         | infl.TEMPLATES  # PL-M16
+        | life.TEMPLATES  # PL-M18
     )
     text = None if template is None else every.get(template)
     if text is None:
@@ -351,6 +365,7 @@ def render(template: str | None, params: dict[str, Any]) -> str | None:
     params = agency.render_params(template, params)  # PL-M5b
     params = war.render_params(template, params)  # PL-M7b
     params = auto.render_params(template, params)  # PL-M17
+    params = life.render_params(template, params)  # PL-M18
     return text.format_map({k: str(v) for k, v in params.items()})
 
 

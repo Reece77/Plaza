@@ -31,6 +31,9 @@ class Game:
     """A pure game and its player. Subclasses are players."""
 
     background: str = "smuggler"
+    lean: str = ""  # PL-M18: the persona lean, the family setting and the length at New game
+    family: str = "none"
+    dynasty: bool = False
     data: GameData
     rng: RngFactory
     state: CoreState
@@ -47,6 +50,9 @@ class Game:
             difficulty=data.scenarios.default_difficulty,
             ironman=False,
             data=data,
+            lean=self.lean,
+            family=self.family,
+            dynasty=self.dynasty,
         )
         self.data, self.seed, self.rng, self.state = data, seed, rng_factory(seed), game.state
         self.balances = apply_entries({}, game.ledger_entries, chart(data))

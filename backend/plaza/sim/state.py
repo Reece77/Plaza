@@ -13,7 +13,8 @@ PL-M5a its heat (`plaza.sim.heat_state`), from PL-M5b the agency and its cases
 from PL-M7b wars and alliances (`plaza.sim.conflict_state`); from PL-M7c imports
 (`plaza.sim.imports_state`); from PL-M8 its events (`plaza.sim.events_state`); from PL-M17
 its delegation (`plaza.sim.automation.state`); from PL-M16 its reach
-(`plaza.sim.influence_state`); the rest
+(`plaza.sim.influence_state`); from PL-M18 the leader's life (`plaza.sim.leader.state`) and
+family (`plaza.sim.family.state`); the rest
 arrive with their milestones, each as its own sub-state. The core `SaveMeta` carries the save
 name, master seed, game id, the month of turn 0 (`start_ym`), the first turn and the status
 ("active", "campaign_complete" or, from PL-M6, "game_over").
@@ -35,9 +36,11 @@ from plaza.sim.books_state import Books
 from plaza.sim.conflict_state import Conflict
 from plaza.sim.council_state import Council
 from plaza.sim.events_state import EVENTS_EMPTY, EventNotes
+from plaza.sim.family.state import Family
 from plaza.sim.heat_state import Heat
 from plaza.sim.imports_state import Imports
 from plaza.sim.influence_state import Influence
+from plaza.sim.leader.state import Leader
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.quality_state import MarketQuality
@@ -115,6 +118,8 @@ SPECS: Final = (
     SubStateSpec("market_quality", MarketQuality, MarketQuality()),  # PL-M7d: cuts, brands, harm
     SubStateSpec("automation", Automation, Automation()),  # PL-M17: areas, owners, proposals
     SubStateSpec("influence", Influence, Influence()),  # PL-M16: reach, relief, exposures
+    SubStateSpec("leader", Leader, Leader()),  # PL-M18: persona, stress, energy, generations
+    SubStateSpec("family", Family, Family()),  # PL-M18: the leader's family and heirs
 )
 
 REGISTRY: Final = SubStateRegistry(SPECS).freeze()

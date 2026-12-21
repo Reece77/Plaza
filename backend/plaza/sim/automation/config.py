@@ -90,6 +90,12 @@ class AutomationFile(_Strict):
         raise KeyError(key)
 
 
+class TemperBalance(_Strict):
+    """`balance.yaml` `automation.temper` (PL-M18): when a cautious owner holds output back."""
+
+    cautious_from_band: int = Field(ge=0, le=4)  # heat band index from which output is held
+
+
 class AutomationBalance(_Strict):
     """`balance.yaml` `automation` (TST formulas.md 40.2-40.3, in Plaza's money and ranks)."""
 
@@ -119,6 +125,7 @@ class AutomationBalance(_Strict):
     event_weights: dict[str, float]  # routine events: a choice's score per unit of each effect
     worth_lines: int = Field(ge=0)  # the digest's "worth your attention" lines
     did_lines: int = Field(ge=0)  # the digest's lines of what an owner did, per area
+    temper: TemperBalance  # PL-M18: cautious owners
 
 
 Severity = Literal["minor", "major", "critical"]

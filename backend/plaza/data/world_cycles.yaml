@@ -9,7 +9,7 @@
 # written {agency}; lawmakers and voters are generic; places are regions. {product} is a
 # product's name. Each entry is marked Generated wherever it is shown.
 first_year: 2026  # [A] PL-0011: seeded shocks only after 2025
-last_year: 2035  # [A] the standard campaign's last year
+last_year: 2065  # [A] the dynasty campaign's last year (PL-M18; was 2035, the standard campaign's, and every year to 2035 draws as before)
 notice: "From 2026 the world's events are generated for this game. They are not predictions."
 
 kinds:

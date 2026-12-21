@@ -38,6 +38,7 @@ from plaza.sim.influence import influence_costs_phase, influence_phase
 from plaza.sim.informants import informants_month
 from plaza.sim.interfaces import CashKpis, CoordinationKpi, MembersKpi, PayrollKpi
 from plaza.sim.inventory import inventory_phase
+from plaza.sim.leader.month import leader_month
 from plaza.sim.logistics import CashAwayKpi, LogisticsKpis, logistics_month
 from plaza.sim.org_month import people_and_org_month
 from plaza.sim.quality import MarketQualityKpis, harm_levels_phase, market_quality_phase
@@ -226,6 +227,18 @@ def council(ctx: TurnContext) -> TurnContext:
     return ctx.with_state(state).post(*out.entries).log(*out.log)
 
 
+def leader(ctx: TurnContext) -> TurnContext:
+    """10b. The leader's life (PL-M18; `plaza.sim.leader.month`): lifestyle and protection paid
+    from the leader's account, the persona, the family's month (setting none: nothing), stress
+    and burnout, the warning, next month's energy; then death of age (each January, stream
+    `leader_life`) or at very high personal heat after a warning, with the council's
+    succession."""
+    data = ctx.data
+    assert isinstance(data, GameData)
+    out = leader_month(ctx.state, ctx.rng, data, ctx.balances)
+    return ctx.with_state(out.state).post(*out.entries).log(*out.log)
+
+
 def events(ctx: TurnContext) -> TurnContext:
     """11. The event director (PL-M8; `plaza.sim.events_month`): due storyline endings, next
     month's events from Plaza's triggers (stream `events`), each with its template's words."""
@@ -285,6 +298,7 @@ EXTRA_PHASES: Final[tuple[tuple[str, str, Phase, tuple[str, ...]], ...]] = (
     ("report", "inventory", inventory_phase, ("events",)),  # PL-M10c: product at mean cost
     ("decisions", "influence", influence_phase, ("harm_levels",)),  # PL-M16: resets, draws, relief
     ("world", "influence_costs", influence_costs_phase, ("territory",)),  # PL-M16: cost, build
+    ("checks", "leader", leader, ("council",)),  # PL-M18: the leader's life, family, death
 )
 
 

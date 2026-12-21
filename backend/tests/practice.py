@@ -78,6 +78,7 @@ class SaveDriven(PureGame):
     save_dir: Path
     slug: str
     background: str
+    family: str = "none"  # PL-M18: the family setting at New game
 
     def __init__(self, data: GameData, seed: int = 1) -> None:
         self.data = data
@@ -90,6 +91,7 @@ class SaveDriven(PureGame):
             background=self.background,
             data=data,
             seed=seed,
+            family=self.family,
         )
         self.state, self.balances = saves.read_state(self.path)
         self.entries = []
@@ -110,9 +112,12 @@ class SaveDriven(PureGame):
         return result
 
 
-def driven(player: type[PureGame], save_dir: Path, slug: str, background: str) -> type[PureGame]:
-    """`player` played through the save `slug` in `save_dir`, with `background`."""
-    attrs = {"save_dir": save_dir, "slug": slug, "background": background}
+def driven(
+    player: type[PureGame], save_dir: Path, slug: str, background: str, family: str = "none"
+) -> type[PureGame]:
+    """`player` played through the save `slug` in `save_dir`, with `background` (and, PL-M18,
+    the family setting)."""
+    attrs = {"save_dir": save_dir, "slug": slug, "background": background, "family": family}
     bases = (SaveDriven,) if player is PureGame else (player, SaveDriven)
     return type(f"Saved{player.__name__}", bases, attrs)
 
@@ -446,6 +451,7 @@ class Scenario:
     limit: int  # the last turn to look at
     before: Callable[[PureGame], None]  # the scenario's own actions, before each month
     ready: Callable[[CoreState, GameData, LedgerBalances], bool]  # the position, each month
+    family: str = "none"  # PL-M18: the family setting at New game
 
 
 def _none(_game: PureGame) -> None:
@@ -561,8 +567,27 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             _auto_before,
             lambda state, data, _balances: auto_ready(state, data),
         ),
+        Scenario(
+            "pt-family",
+            "a partner and children: the first adult heir has just come of age",
+            "accountant",
+            PureGame,
+            (15, 6, 8, 16),  # PL-M18: the eldest child comes of age in 2010 on these seeds
+            72,  # January 2012
+            _none,
+            lambda state, data, _balances: family_ready(state, data),
+            "partner_children",
+        ),
     )
 }
+
+
+def family_ready(state: CoreState, data: GameData) -> bool:
+    """PL-M18: the first adult heir has come of age and not yet been brought in."""
+    from plaza.sim.family.state import NEVER, Family
+
+    fam = state.sub(Family)
+    return any(h.joined_turn == NEVER for h in fam.adult_heirs())
 
 
 class PositionNotReachedError(RuntimeError):
@@ -597,7 +622,8 @@ def build(
             raise saves.SaveExistsError(f"a save named {name!r} already exists")
         _remove(path)
     for seed in scenario.seeds[: 1 + FALLBACKS]:
-        game = driven(scenario.player, save_dir, name, scenario.background)(data, seed)
+        player = driven(scenario.player, save_dir, name, scenario.background, scenario.family)
+        game = player(data, seed)
         if play(scenario, game):
             return path, seed
         _remove(path)

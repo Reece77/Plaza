@@ -49,3 +49,7 @@ accounts:
   - { code: D5960_conflict, name: "Conflict costs", type: cost, book: dirty } # PL-M7b: a war's monthly cost (Reece, 2026-12-08)
   - { code: D4900_pay_written_off, name: "Pay written off on leaving", type: income, book: dirty } # PL-M10c: owed pay a member who left forfeits, when dirty cash could not settle it (Reece, 2026-12-19)
   - { code: D3200_inventory_reserve, name: "Inventory revaluation reserve", type: equity, book: dirty } # PL-M10c: the month-end value of product held at mean cost, against product inventory (Reece, 2026-12-19)
+  - { code: C5600_leader_lifestyle, name: "The leader's lifestyle", type: cost, book: clean } # PL-M18: paid from the leader's account (Reece, 2026-12-20)
+  - { code: C5610_family_protection, name: "Protection for the leader and family", type: cost, book: clean } # PL-M18 (Reece, 2026-12-20)
+  - { code: C5620_separation, name: "Paid on a separation", type: cost, book: clean } # PL-M18: a partner who leaves takes a share (Reece, 2026-12-20)
+  - { code: C3100_estate_out, name: "Estates leaving the game", type: equity, book: clean } # PL-M18: a late leader's account with no heir to take it (Reece, 2026-12-20)

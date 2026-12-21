@@ -79,6 +79,7 @@ export function useAdvance(slug: string) {
       }
       invalidateAutomation(client, slug); // PL-M17
       invalidateInfluence(client, slug); // PL-M16
+      invalidateLeader(client, slug); // PL-M18
     },
   });
 }
@@ -1148,7 +1149,8 @@ export type AutomationActionBody =
   | Schemas['SetAreaPriorityIn']
   | Schemas['SetAreaOptionsIn']
   | Schemas['SetGuardrailIn']
-  | Schemas['AnswerProposalIn'];
+  | Schemas['AnswerProposalIn']
+  | Schemas['SetOwnerTemperIn']; // PL-M18
 
 export function invalidateAutomation(client: ReturnType<typeof useQueryClient>, slug: string) {
   for (const key of ['automation', 'digest', 'holiday']) {
@@ -1268,6 +1270,66 @@ export function useInfluenceAction(slug: string) {
       for (const key of ['state', 'inbox']) {
         void client.invalidateQueries({ queryKey: [key, slug] });
       }
+    },
+  });
+}
+
+// PL-M18: the leader's life, the family and the succession. Every figure, band and line comes
+// from the API (a minor, a potential or a chance of death never reaches the front end).
+export type LeaderData = Schemas['LeaderLifeOut'];
+export type FamilyData = Schemas['FamilyOut'];
+export type Heir = Schemas['HeirOut'];
+export type SuccessionData = Schemas['SuccessionOut'];
+export type LeaderActionBody =
+  | Schemas['SetLifestyleIn']
+  | Schemas['SetProtectionIn']
+  | Schemas['SetFamilyTimeIn']
+  | Schemas['BringInHeirIn']
+  | Schemas['RestIn']
+  | Schemas['PushOnIn']
+  | Schemas['GoToGroundIn']
+  | Schemas['ContinueDynastyIn']
+  | Schemas['EndCampaignIn'];
+
+export function invalidateLeader(client: ReturnType<typeof useQueryClient>, slug: string) {
+  for (const key of ['leader', 'family', 'succession']) {
+    void client.invalidateQueries({ queryKey: [key, slug] });
+  }
+}
+
+export const useLeader = (slug: string) =>
+  useQuery({
+    queryKey: ['leader', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/leader', { params: { path: { slug } } })),
+  });
+
+export const useFamily = (slug: string) =>
+  useQuery({
+    queryKey: ['family', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/family', { params: { path: { slug } } })),
+  });
+
+export const useSuccession = (slug: string) =>
+  useQuery({
+    queryKey: ['succession', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/succession', { params: { path: { slug } } })),
+  });
+
+export function useLeaderAction(slug: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: LeaderActionBody) =>
+      unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
+    onSettled: () => {
+      invalidateLeader(client, slug);
+      invalidateCouncil(client, slug); // an heir brought in joins the members
+      for (const key of ['state', 'people', 'organisation', 'recruitment', 'saves']) {
+        void client.invalidateQueries({ queryKey: [key, slug] });
+      }
+      void client.invalidateQueries({ queryKey: ['saves'] });
     },
   });
 }

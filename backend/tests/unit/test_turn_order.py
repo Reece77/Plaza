@@ -30,6 +30,7 @@ EXPECTED = (
     "world.territory",  # PL-M3a (Reece's decision 5; PL-0002 amended)
     "world.influence_costs",  # PL-M16: reach paid after plaza spending, then built
     "checks.council",
+    "checks.leader",  # PL-M18: the leader's life, the family and a death's succession
     "report.events",
     "report.inventory",  # PL-M10c: product inventory at mean cost, after the events
     "requests.snapshot",

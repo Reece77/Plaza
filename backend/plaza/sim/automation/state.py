@@ -23,6 +23,9 @@ type ParamValue = int | str | bool | None
 type ProposalStatus = Literal["waiting", "approved", "declined", "expired", "failed"]
 
 WAITING: Final = "waiting"
+STEADY: Final = "steady"  # PL-M18: an owner's default temper
+CAUTIOUS: Final = "cautious"  # PL-M18: holds production back at raised heat
+TEMPERS: Final = (STEADY, CAUTIOUS)
 
 
 @dataclass(frozen=True, slots=True)
@@ -118,6 +121,8 @@ class Automation:
     next_proposal_id: int = 1
     months: tuple[AreaMonth, ...] = ()
     records: tuple[OwnerRecord, ...] = ()
+    # PL-M18: owners set cautious, by person id (absent: steady; ADR PL-0017 amendment)
+    tempers: tuple[tuple[int, str], ...] = ()
 
     # --- areas ---
 
@@ -133,6 +138,16 @@ class Automation:
 
     def automated(self) -> tuple[AreaSetting, ...]:
         return tuple(a for a in self.areas if a.automated)
+
+    def temper_of(self, person_id: int) -> str:
+        """PL-M18: an owner's temper, "steady" (the default) or "cautious"."""
+        return next((t for p, t in self.tempers if p == person_id), STEADY)
+
+    def with_temper(self, person_id: int, temper: str) -> Automation:
+        rest = [(p, t) for p, t in self.tempers if p != person_id]
+        if temper != STEADY:
+            rest.append((person_id, temper))
+        return replace(self, tempers=tuple(sorted(rest)))
 
     def areas_of(self, person_id: int) -> tuple[str, ...]:
         return tuple(a.key for a in self.areas if a.owner_id == person_id)

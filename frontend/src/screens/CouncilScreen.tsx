@@ -20,6 +20,7 @@ import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { CouncilExplainDrawer } from '../components/CouncilExplain';
+import { SuccessionPanel } from '../components/SuccessionPanel'; // PL-M18
 import { DataTable } from '../components/DataTable';
 import { ExplainButton } from '../components/SupplyExplain';
 import { LoadError, Loading } from '../core/components/ScreenState';
@@ -546,6 +547,7 @@ export function CouncilScreen() {
         />
       </Card>
       {leader && <AppointForm council={c} act={act} busy={busy} />}
+      {leader && <SuccessionPanel slug={slug} />} {/* PL-M18 */}
       <Title order={3} mt="md" mb="xs">
         Agenda
       </Title>

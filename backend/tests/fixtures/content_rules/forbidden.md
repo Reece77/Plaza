@@ -16,6 +16,7 @@ setting, so the fixture itself carries no out-of-bounds content.
 - torture: The long meeting tortured everyone.
 - graphic-violence: The horror film was gory.
 - harm-to-children: The story harmed no one, but the phrase child labour trips the rule.
+- family-harm: In the play, the heir was taken ill in the second act.
 - real-organisation: A news clipping about the Gulf cartel was left out of the game's data.
 - cutting-agent: The recipe card listed a bulking agent for the bread.
 - cut-with: The tailor said the cloth was cut with care.

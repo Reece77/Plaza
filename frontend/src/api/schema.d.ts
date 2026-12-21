@@ -1556,6 +1556,69 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{slug}/leader": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Leader
+         * @description The leader: stress and its causes, energy, persona, lifestyle, protection, account,
+         *     warning, generations and the campaign's length.
+         */
+        get: operations["getLeader"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/family": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Family
+         * @description The family: the partner and relationship, adult heirs, the latest outcome lines.
+         *     Never a minor.
+         */
+        get: operations["getFamily"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/succession": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Succession
+         * @description The candidates the council would weigh if the leader were lost now, heirs marked,
+         *     with their shown ratings.
+         */
+        get: operations["getSuccession"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/settings/llm": {
         parameters: {
             query?: never;
@@ -2066,6 +2129,16 @@ export interface components {
             /** Alliance Id */
             alliance_id: number;
         };
+        /** BringInHeirIn */
+        BringInHeirIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "bring_in_heir";
+            /** Heir Index */
+            heir_index: number;
+        };
         /** BuyFrontIn */
         BuyFrontIn: {
             /**
@@ -2091,6 +2164,21 @@ export interface components {
             lane: string;
             /** Plaza Id */
             plaza_id: number;
+        };
+        /** CandidateOut */
+        CandidateOut: {
+            /** Person Id */
+            person_id: number;
+            /** Name */
+            name: string;
+            /** Rank */
+            rank: string;
+            /** Holder */
+            holder: boolean;
+            /** Heir */
+            heir: boolean;
+            /** Rating */
+            rating: number;
         };
         /** CapabilityOut */
         CapabilityOut: {
@@ -2175,6 +2263,15 @@ export interface components {
             key: string;
             /** Label */
             label: string;
+        };
+        /** CauseOut */
+        CauseOut: {
+            /** Month */
+            month: string;
+            /** Source */
+            source: string;
+            /** Points */
+            points: number;
         };
         /** ChallengeOut */
         ChallengeOut: {
@@ -2365,6 +2462,14 @@ export interface components {
             crew_name: string | null;
             /** Value Cents */
             value_cents: number;
+        };
+        /** ContinueDynastyIn */
+        ContinueDynastyIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "continue_dynasty";
         };
         /** CouncilExplainLineOut */
         CouncilExplainLineOut: {
@@ -2672,6 +2777,14 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** EndCampaignIn */
+        EndCampaignIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "end_campaign";
+        };
         /** ErrorBody */
         ErrorBody: {
             /** Code */
@@ -2722,6 +2835,13 @@ export interface components {
             /** Lines */
             lines: components["schemas"]["plaza__api__app__ExplainLineOut"][];
         };
+        /** FamilyLineOut */
+        FamilyLineOut: {
+            /** Month */
+            month: string;
+            /** Text */
+            text: string;
+        };
         /** FamilyNodeOut */
         FamilyNodeOut: {
             /** Key */
@@ -2744,6 +2864,30 @@ export interface components {
             quality_ceiling_bp: number;
             /** Heat */
             heat: number;
+        };
+        /** FamilyOut */
+        FamilyOut: {
+            /** Setting */
+            setting: string;
+            /** Setting Label */
+            setting_label: string;
+            /** Active */
+            active: boolean;
+            /** Head Name */
+            head_name: string;
+            partner: components["schemas"]["PartnerOut"] | null;
+            /** Former Partners */
+            former_partners: number;
+            /** Heirs */
+            heirs: components["schemas"]["HeirOut"][];
+            /** Family Time */
+            family_time: number;
+            /** Family Time Max */
+            family_time_max: number;
+            /** Relationship Trend */
+            relationship_trend: number;
+            /** Lines */
+            lines: components["schemas"]["FamilyLineOut"][];
         };
         /** FigureOut */
         FigureOut: {
@@ -2944,10 +3088,33 @@ export interface components {
             /** Source */
             source: string;
         };
+        /** GenerationOut */
+        GenerationOut: {
+            /** Person Id */
+            person_id: number;
+            /** Name */
+            name: string;
+            /** From Label */
+            from_label: string;
+            /** To Label */
+            to_label: string;
+            /** How */
+            how: string;
+            /** Heir */
+            heir: boolean;
+        };
         /** GlossaryOut */
         GlossaryOut: {
             /** Terms */
             terms: components["schemas"]["TermOut"][];
+        };
+        /** GoToGroundIn */
+        GoToGroundIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "go_to_ground";
         };
         /** GraphEdgeOut */
         GraphEdgeOut: {
@@ -3094,6 +3261,31 @@ export interface components {
             label: string;
             /** Pct */
             pct: number;
+        };
+        /** HeirOut */
+        HeirOut: {
+            /** Index */
+            index: number;
+            /** Name */
+            name: string;
+            /** Age */
+            age: number;
+            /** Of Age Since */
+            of_age_since: string;
+            /** Person Id */
+            person_id: number | null;
+            /** Joined */
+            joined: string | null;
+            /** Leadership Lo */
+            leadership_lo: number;
+            /** Leadership Hi */
+            leadership_hi: number;
+            /** Readiness */
+            readiness: string;
+            /** Readiness Label */
+            readiness_label: string;
+            /** Own Way By */
+            own_way_by: string | null;
         };
         /** HelpListOut */
         HelpListOut: {
@@ -3535,6 +3727,66 @@ export interface components {
             /** Toll To */
             toll_to: string | null;
         };
+        /** LeaderLifeOut */
+        LeaderLifeOut: {
+            /** Person Id */
+            person_id: number;
+            /** Name */
+            name: string;
+            /** Age */
+            age: number;
+            /** Stress */
+            stress: number;
+            /** Stress Before */
+            stress_before: number;
+            /** Burnt Out */
+            burnt_out: boolean;
+            /** Burnout Open */
+            burnout_open: boolean;
+            /** Stress Parts */
+            stress_parts: components["schemas"]["StressPartOut"][];
+            /** Energy Budget */
+            energy_budget: number;
+            /** Energy Left */
+            energy_left: number;
+            /** Family Time */
+            family_time: number;
+            /** Traits */
+            traits: components["schemas"]["TraitOut"][];
+            /** Known As */
+            known_as: string | null;
+            /** Lean */
+            lean: string;
+            /** Lifestyle */
+            lifestyle: string;
+            /** Lifestyles */
+            lifestyles: components["schemas"]["LevelOut"][];
+            /** Protection */
+            protection: string;
+            /** Protections */
+            protections: components["schemas"]["LevelOut"][];
+            /** Account Cents */
+            account_cents: number;
+            /** Warned */
+            warned: boolean;
+            /** Warning Months */
+            warning_months: number;
+            /** Ground Until */
+            ground_until: string | null;
+            /** Generations */
+            generations: components["schemas"]["GenerationOut"][];
+            /**
+             * Length
+             * @enum {string}
+             */
+            length: "standard" | "dynasty";
+            /** Last Month */
+            last_month: string;
+            /** At End */
+            at_end: boolean;
+            /** Can Choose Dynasty */
+            can_choose_dynasty: boolean;
+        };
         /** LeaderOut */
         LeaderOut: {
             /** Person Id */
@@ -3547,6 +3799,15 @@ export interface components {
             over_span: boolean;
             /** Manager Label */
             manager_label: string | null;
+        };
+        /** LevelOut */
+        LevelOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Cost Cents */
+            cost_cents: number;
         };
         /** LlmSettingsIn */
         LlmSettingsIn: {
@@ -4129,6 +4390,23 @@ export interface components {
             leader_age?: number | null;
             /** Guide */
             guide?: boolean | null;
+            /**
+             * Lean
+             * @default
+             * @enum {string}
+             */
+            lean?: "" | "feared" | "respected" | "reckless" | "discreet";
+            /**
+             * Family
+             * @default none
+             * @enum {string}
+             */
+            family?: "none" | "partner" | "partner_children";
+            /**
+             * Dynasty
+             * @default false
+             */
+            dynasty?: boolean;
         };
         /** NewsOut */
         NewsOut: {
@@ -4290,6 +4568,19 @@ export interface components {
             /** Channels */
             channels: string[];
         };
+        /** PartnerOut */
+        PartnerOut: {
+            /** Name */
+            name: string;
+            /** Age */
+            age: number;
+            /** Since */
+            since: string;
+            /** Relationship */
+            relationship: number;
+            /** Low Months */
+            low_months: number;
+        };
         /** PayBackIn */
         PayBackIn: {
             /**
@@ -4353,6 +4644,12 @@ export interface components {
             owner_kind: "seat" | "second_in_command" | "lead";
             /** Energy Used */
             energy_used: number;
+            /**
+             * Temper
+             * @default steady
+             * @enum {string}
+             */
+            temper?: "steady" | "cautious";
         };
         /** PlacementOut */
         PlacementOut: {
@@ -4638,6 +4935,14 @@ export interface components {
             kind: "propose_truce";
             /** War Id */
             war_id: number;
+        };
+        /** PushOnIn */
+        PushOnIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "push_on";
         };
         /** QualityLineOut */
         QualityLineOut: {
@@ -4944,6 +5249,14 @@ export interface components {
              * @enum {string}
              */
             response: "retain_counsel" | "plead";
+        };
+        /** RestIn */
+        RestIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "rest";
         };
         /** ResultOut */
         ResultOut: {
@@ -5347,6 +5660,16 @@ export interface components {
              */
             level: "none" | "light" | "standard" | "heavy";
         };
+        /** SetFamilyTimeIn */
+        SetFamilyTimeIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "set_family_time";
+            /** Points */
+            points: number;
+        };
         /** SetGuardrailIn */
         SetGuardrailIn: {
             /**
@@ -5383,6 +5706,34 @@ export interface components {
             /** Amount Cents */
             amount_cents: number;
         };
+        /** SetLifestyleIn */
+        SetLifestyleIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "set_lifestyle";
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "modest" | "comfortable" | "lavish";
+        };
+        /** SetOwnerTemperIn */
+        SetOwnerTemperIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "set_owner_temper";
+            /** Person Id */
+            person_id: number;
+            /**
+             * Temper
+             * @enum {string}
+             */
+            temper: "steady" | "cautious";
+        };
         /** SetPayPolicyIn */
         SetPayPolicyIn: {
             /**
@@ -5414,6 +5765,19 @@ export interface components {
             upkeep_cents: number;
             /** Patronage Cents */
             patronage_cents: number;
+        };
+        /** SetProtectionIn */
+        SetProtectionIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "set_protection";
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "none" | "some" | "full";
         };
         /** SetReachIn */
         SetReachIn: {
@@ -5940,6 +6304,25 @@ export interface components {
             /** High */
             high: string;
         };
+        /** StressPartOut */
+        StressPartOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Points */
+            points: number;
+        };
+        /** SuccessionOut */
+        SuccessionOut: {
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "holders" | "rank";
+            /** Candidates */
+            candidates: components["schemas"]["CandidateOut"][];
+        };
         /** SupplierOut */
         SupplierOut: {
             /** Id */
@@ -6115,6 +6498,19 @@ export interface components {
             running_cents: number;
             /** Crew Needed */
             crew_needed: number;
+        };
+        /** TraitOut */
+        TraitOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Value */
+            value: number;
+            /** Explain */
+            explain: string;
+            /** Causes */
+            causes: components["schemas"]["CauseOut"][];
         };
         /** @enum {string} */
         Trend: "rising" | "steady" | "falling";
@@ -10966,6 +11362,180 @@ export interface operations {
             };
         };
     };
+    getLeader: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaderLifeOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getFamily: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getSuccession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessionOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     getLlmSettings: {
         parameters: {
             query?: never;
@@ -11208,7 +11778,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"] | components["schemas"]["OpenSiteIn"] | components["schemas"]["UpgradeSiteIn"] | components["schemas"]["CloseSiteIn"] | components["schemas"]["AssignSiteCrewIn"] | components["schemas"]["SetSitePlanIn"] | components["schemas"]["SetSellCapIn"] | components["schemas"]["SetCutIn"] | components["schemas"]["BuyFrontIn"] | components["schemas"]["SellFrontIn"] | components["schemas"]["SetLaunderingIn"] | components["schemas"]["PayLeaderIn"] | components["schemas"]["PayBackIn"] | components["schemas"]["BorrowIn"] | components["schemas"]["RepayIn"] | components["schemas"]["OpenRouteIn"] | components["schemas"]["CloseRouteIn"] | components["schemas"]["AssignRouteCrewIn"] | components["schemas"]["SetRouteLoadIn"] | components["schemas"]["SetRouteCashIn"] | components["schemas"]["AppointHolderIn"] | components["schemas"]["RemoveHolderIn"] | components["schemas"]["ProposeIn"] | components["schemas"]["LobbyIn"] | components["schemas"]["CastVoteIn"] | components["schemas"]["RespondCaseIn"] | components["schemas"]["ReassignSuspectIn"] | components["schemas"]["CutOutIn"] | components["schemas"]["ExpelIn"] | components["schemas"]["SetWarIntensityIn"] | components["schemas"]["SetWarSpendingIn"] | components["schemas"]["ProposeTruceIn"] | components["schemas"]["AnswerTruceIn"] | components["schemas"]["ProposeAllianceIn"] | components["schemas"]["BreakAllianceIn"] | components["schemas"]["BuyImportIn"] | components["schemas"]["SetAreaOwnerIn"] | components["schemas"]["AutomateAllIn"] | components["schemas"]["SetAreaLimitIn"] | components["schemas"]["SetAreaPriorityIn"] | components["schemas"]["SetAreaOptionsIn"] | components["schemas"]["SetGuardrailIn"] | components["schemas"]["AnswerProposalIn"] | components["schemas"]["SetReachIn"];
+                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"] | components["schemas"]["OpenSiteIn"] | components["schemas"]["UpgradeSiteIn"] | components["schemas"]["CloseSiteIn"] | components["schemas"]["AssignSiteCrewIn"] | components["schemas"]["SetSitePlanIn"] | components["schemas"]["SetSellCapIn"] | components["schemas"]["SetCutIn"] | components["schemas"]["BuyFrontIn"] | components["schemas"]["SellFrontIn"] | components["schemas"]["SetLaunderingIn"] | components["schemas"]["PayLeaderIn"] | components["schemas"]["PayBackIn"] | components["schemas"]["BorrowIn"] | components["schemas"]["RepayIn"] | components["schemas"]["OpenRouteIn"] | components["schemas"]["CloseRouteIn"] | components["schemas"]["AssignRouteCrewIn"] | components["schemas"]["SetRouteLoadIn"] | components["schemas"]["SetRouteCashIn"] | components["schemas"]["AppointHolderIn"] | components["schemas"]["RemoveHolderIn"] | components["schemas"]["ProposeIn"] | components["schemas"]["LobbyIn"] | components["schemas"]["CastVoteIn"] | components["schemas"]["RespondCaseIn"] | components["schemas"]["ReassignSuspectIn"] | components["schemas"]["CutOutIn"] | components["schemas"]["ExpelIn"] | components["schemas"]["SetWarIntensityIn"] | components["schemas"]["SetWarSpendingIn"] | components["schemas"]["ProposeTruceIn"] | components["schemas"]["AnswerTruceIn"] | components["schemas"]["ProposeAllianceIn"] | components["schemas"]["BreakAllianceIn"] | components["schemas"]["BuyImportIn"] | components["schemas"]["SetAreaOwnerIn"] | components["schemas"]["AutomateAllIn"] | components["schemas"]["SetAreaLimitIn"] | components["schemas"]["SetAreaPriorityIn"] | components["schemas"]["SetAreaOptionsIn"] | components["schemas"]["SetGuardrailIn"] | components["schemas"]["AnswerProposalIn"] | components["schemas"]["SetOwnerTemperIn"] | components["schemas"]["SetLifestyleIn"] | components["schemas"]["SetProtectionIn"] | components["schemas"]["SetFamilyTimeIn"] | components["schemas"]["BringInHeirIn"] | components["schemas"]["RestIn"] | components["schemas"]["PushOnIn"] | components["schemas"]["GoToGroundIn"] | components["schemas"]["ContinueDynastyIn"] | components["schemas"]["EndCampaignIn"] | components["schemas"]["SetReachIn"];
             };
         };
         responses: {

@@ -18,6 +18,25 @@ import { jobLabel, useJob, useStartGame, useStarts } from '../lib/presentation';
 
 const STANDARD = 'standard'; // PL-M9d: the start picker's January 2006 campaign
 
+// PL-M18: the persona lean and the family setting (the API's own keys).
+type Lean = '' | 'feared' | 'respected' | 'reckless' | 'discreet';
+type FamilySetting = 'none' | 'partner' | 'partner_children';
+const LEANS: { value: Lean; label: string }[] = [
+  { value: '', label: 'No lean' },
+  { value: 'feared', label: 'Feared' },
+  { value: 'respected', label: 'Respected' },
+  { value: 'reckless', label: 'Reckless' },
+  { value: 'discreet', label: 'Discreet' },
+];
+const FAMILIES: { value: FamilySetting; label: string }[] = [
+  { value: 'none', label: 'None' },
+  { value: 'partner', label: 'A partner' },
+  { value: 'partner_children', label: 'A partner and children' },
+];
+const asLean = (v: string | null): Lean => LEANS.find((x) => x.value === v)?.value ?? '';
+const asFamily = (v: string | null): FamilySetting =>
+  FAMILIES.find((x) => x.value === v)?.value ?? 'none';
+
 export function NewGameScreen() {
   const meta = useMeta();
   const create = useNewGame();
@@ -28,6 +47,8 @@ export function NewGameScreen() {
   const [difficulty, setDifficulty] = useState<string | null>(null);
   const [ironman, setIronman] = useState(false);
   const [leaderAge, setLeaderAge] = useState<number | null>(null);
+  const [persona, setPersona] = useState<Lean>(''); // PL-M18
+  const [family, setFamily] = useState<FamilySetting>('none'); // PL-M18
   const chosenAge = leaderAge ?? meta.data?.leader_age_default ?? null;
   const chosenDifficulty = difficulty ?? meta.data?.default_difficulty ?? null;
   const chosenBackground = background ?? meta.data?.backgrounds[0]?.id ?? null;
@@ -59,7 +80,10 @@ export function NewGameScreen() {
       guide: guideOn,
     };
     if (scenario === STANDARD) {
-      create.mutate(body, { onSuccess: (state) => navigate(`/game/${state.slug}`) });
+      create.mutate(
+        { ...body, lean: persona, family },
+        { onSuccess: (state) => navigate(`/game/${state.slug}`) },
+      );
     } else {
       build.mutate({ ...body, start: scenario }, { onSuccess: (j) => setJobId(j.id) });
     }
@@ -98,6 +122,24 @@ export function NewGameScreen() {
           {lean}
         </Text>
       )}
+      <Select
+        label="Persona lean"
+        description="The public trait the leader starts known for"
+        data={LEANS}
+        value={persona}
+        onChange={(v) => setPersona(asLean(v))}
+        allowDeselect={false}
+        data-testid="lean-picker"
+      />
+      <Select
+        label="Family"
+        description="Relationships and pressure points, reported only as outcomes"
+        data={FAMILIES}
+        value={family}
+        onChange={(v) => setFamily(asFamily(v))}
+        allowDeselect={false}
+        data-testid="family-picker"
+      />
       <Select
         label="Difficulty"
         data={(meta.data?.difficulties ?? []).map((d) => ({ value: d.id, label: d.name }))}

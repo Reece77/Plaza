@@ -28,3 +28,4 @@ One brief per milestone, in roadmap order (`docs/roadmap.md`). The session named
 | [PL-M17-delegation.md](PL-M17-delegation.md) | PL-M17, delegation everywhere | merged (`pl-m17-done`) |
 | [PL-M10c-v1-rule-fixes.md](PL-M10c-v1-rule-fixes.md) | PL-M10c, v1 rule fixes (Plaza v1.0.1) | merged (`pl-m10c-done`, `v1.0.1`) |
 | [PL-M16-influence.md](PL-M16-influence.md) | PL-M16, influence and corruption | approved, in progress |
+| [PL-M18-leader-life.md](PL-M18-leader-life.md) | PL-M18, the leader's life and succession | merged (`pl-m18-done`) |

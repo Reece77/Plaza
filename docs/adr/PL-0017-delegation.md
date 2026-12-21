@@ -63,3 +63,12 @@
 - The player can run Plaza at any depth, and the people he appoints matter.
 - v1 games are untouched. The new sub-state is empty, the phase is idle, and every v1 calibration target reads the same.
 - Plaza and its two sibling games now each have their own automation package. Lifting it into sim-core is a follow-up for a sim-core session.
+
+## Amendment (PL-M18, 2026-12-20): the owner's temper
+
+Reece accepted PL-M18's question 11 (PL-M17 follow-up 3). Each owner has a **temper**, set by the player on the Automation screen and stored per owner in the `automation` sub-state; it applies to every area the owner holds.
+
+- **Steady** (the default) is PL-M17's rule, unchanged. With every owner steady, PL-M17's results are identical.
+- **Cautious** changes only the production area's right course while the organisation's shown heat band is at `automation.temper.cautious_from_band` (raised) or worse: each site's plan steps down one step and never up, the last import is not repeated, and no upgrade is proposed. The month's mistake is to hold every plan where it is.
+
+The temper reads only a shown value (the heat band), so section 5 holds. ADR PL-0021 records the rest of PL-M18.

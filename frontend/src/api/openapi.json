@@ -5963,6 +5963,216 @@
         }
       }
     },
+    "/api/saves/{slug}/leader": {
+      "get": {
+        "summary": "Get Leader",
+        "description": "The leader: stress and its causes, energy, persona, lifestyle, protection, account,\nwarning, generations and the campaign's length.",
+        "operationId": "getLeader",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaderLifeOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/family": {
+      "get": {
+        "summary": "Get Family",
+        "description": "The family: the partner and relationship, adult heirs, the latest outcome lines.\nNever a minor.",
+        "operationId": "getFamily",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/succession": {
+      "get": {
+        "summary": "Get Succession",
+        "description": "The candidates the council would weigh if the leader were lost now, heirs marked,\nwith their shown ratings.",
+        "operationId": "getSuccession",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessionOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/llm": {
       "get": {
         "summary": "Get Llm",
@@ -6478,6 +6688,36 @@
                     "$ref": "#/components/schemas/AnswerProposalIn"
                   },
                   {
+                    "$ref": "#/components/schemas/SetOwnerTemperIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetLifestyleIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetProtectionIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SetFamilyTimeIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BringInHeirIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RestIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PushOnIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/GoToGroundIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ContinueDynastyIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/EndCampaignIn"
+                  },
+                  {
                     "$ref": "#/components/schemas/SetReachIn"
                   }
                 ],
@@ -6551,6 +6791,16 @@
                     "set_area_options": "#/components/schemas/SetAreaOptionsIn",
                     "set_guardrail": "#/components/schemas/SetGuardrailIn",
                     "answer_proposal": "#/components/schemas/AnswerProposalIn",
+                    "set_owner_temper": "#/components/schemas/SetOwnerTemperIn",
+                    "set_lifestyle": "#/components/schemas/SetLifestyleIn",
+                    "set_protection": "#/components/schemas/SetProtectionIn",
+                    "set_family_time": "#/components/schemas/SetFamilyTimeIn",
+                    "bring_in_heir": "#/components/schemas/BringInHeirIn",
+                    "rest": "#/components/schemas/RestIn",
+                    "push_on": "#/components/schemas/PushOnIn",
+                    "go_to_ground": "#/components/schemas/GoToGroundIn",
+                    "continue_dynasty": "#/components/schemas/ContinueDynastyIn",
+                    "end_campaign": "#/components/schemas/EndCampaignIn",
                     "set_reach": "#/components/schemas/SetReachIn"
                   }
                 },
@@ -7741,6 +7991,25 @@
         ],
         "title": "BreakAllianceIn"
       },
+      "BringInHeirIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "bring_in_heir",
+            "title": "Kind"
+          },
+          "heir_index": {
+            "type": "integer",
+            "title": "Heir Index"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "heir_index"
+        ],
+        "title": "BringInHeirIn"
+      },
       "BuyFrontIn": {
         "properties": {
           "kind": {
@@ -7793,6 +8062,44 @@
           "plaza_id"
         ],
         "title": "BuyImportIn"
+      },
+      "CandidateOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "rank": {
+            "type": "string",
+            "title": "Rank"
+          },
+          "holder": {
+            "type": "boolean",
+            "title": "Holder"
+          },
+          "heir": {
+            "type": "boolean",
+            "title": "Heir"
+          },
+          "rating": {
+            "type": "number",
+            "title": "Rating"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "name",
+          "rank",
+          "holder",
+          "heir",
+          "rating"
+        ],
+        "title": "CandidateOut"
       },
       "CapabilityOut": {
         "properties": {
@@ -8036,6 +8343,29 @@
           "label"
         ],
         "title": "CategoryOut"
+      },
+      "CauseOut": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "title": "Month"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "points": {
+            "type": "number",
+            "title": "Points"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "source",
+          "points"
+        ],
+        "title": "CauseOut"
       },
       "ChallengeOut": {
         "properties": {
@@ -8531,6 +8861,20 @@
           "value_cents"
         ],
         "title": "ConsignmentOut"
+      },
+      "ContinueDynastyIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "continue_dynasty",
+            "title": "Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "ContinueDynastyIn"
       },
       "CouncilExplainLineOut": {
         "properties": {
@@ -9365,6 +9709,20 @@
         ],
         "title": "EarnedOut"
       },
+      "EndCampaignIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "end_campaign",
+            "title": "Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "EndCampaignIn"
+      },
       "ErrorBody": {
         "properties": {
           "code": {
@@ -9498,6 +9856,24 @@
         ],
         "title": "ExplainOut"
       },
+      "FamilyLineOut": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "title": "Month"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "text"
+        ],
+        "title": "FamilyLineOut"
+      },
       "FamilyNodeOut": {
         "properties": {
           "key": {
@@ -9558,6 +9934,81 @@
           "heat"
         ],
         "title": "FamilyNodeOut"
+      },
+      "FamilyOut": {
+        "properties": {
+          "setting": {
+            "type": "string",
+            "title": "Setting"
+          },
+          "setting_label": {
+            "type": "string",
+            "title": "Setting Label"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
+          "head_name": {
+            "type": "string",
+            "title": "Head Name"
+          },
+          "partner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PartnerOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "former_partners": {
+            "type": "integer",
+            "title": "Former Partners"
+          },
+          "heirs": {
+            "items": {
+              "$ref": "#/components/schemas/HeirOut"
+            },
+            "type": "array",
+            "title": "Heirs"
+          },
+          "family_time": {
+            "type": "integer",
+            "title": "Family Time"
+          },
+          "family_time_max": {
+            "type": "integer",
+            "title": "Family Time Max"
+          },
+          "relationship_trend": {
+            "type": "number",
+            "title": "Relationship Trend"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/FamilyLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "setting",
+          "setting_label",
+          "active",
+          "head_name",
+          "partner",
+          "former_partners",
+          "heirs",
+          "family_time",
+          "family_time_max",
+          "relationship_trend",
+          "lines"
+        ],
+        "title": "FamilyOut"
       },
       "FigureOut": {
         "properties": {
@@ -10098,6 +10549,44 @@
         ],
         "title": "GameEventOut"
       },
+      "GenerationOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "from_label": {
+            "type": "string",
+            "title": "From Label"
+          },
+          "to_label": {
+            "type": "string",
+            "title": "To Label"
+          },
+          "how": {
+            "type": "string",
+            "title": "How"
+          },
+          "heir": {
+            "type": "boolean",
+            "title": "Heir"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "name",
+          "from_label",
+          "to_label",
+          "how",
+          "heir"
+        ],
+        "title": "GenerationOut"
+      },
       "GlossaryOut": {
         "properties": {
           "terms": {
@@ -10113,6 +10602,20 @@
           "terms"
         ],
         "title": "GlossaryOut"
+      },
+      "GoToGroundIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "go_to_ground",
+            "title": "Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "GoToGroundIn"
       },
       "GraphEdgeOut": {
         "properties": {
@@ -10525,6 +11028,90 @@
           "pct"
         ],
         "title": "HeatShareOut"
+      },
+      "HeirOut": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "age": {
+            "type": "integer",
+            "title": "Age"
+          },
+          "of_age_since": {
+            "type": "string",
+            "title": "Of Age Since"
+          },
+          "person_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Person Id"
+          },
+          "joined": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Joined"
+          },
+          "leadership_lo": {
+            "type": "integer",
+            "title": "Leadership Lo"
+          },
+          "leadership_hi": {
+            "type": "integer",
+            "title": "Leadership Hi"
+          },
+          "readiness": {
+            "type": "string",
+            "title": "Readiness"
+          },
+          "readiness_label": {
+            "type": "string",
+            "title": "Readiness Label"
+          },
+          "own_way_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Own Way By"
+          }
+        },
+        "type": "object",
+        "required": [
+          "index",
+          "name",
+          "age",
+          "of_age_since",
+          "person_id",
+          "joined",
+          "leadership_lo",
+          "leadership_hi",
+          "readiness",
+          "readiness_label",
+          "own_way_by"
+        ],
+        "title": "HeirOut"
       },
       "HelpListOut": {
         "properties": {
@@ -11791,6 +12378,182 @@
         ],
         "title": "LanePlazaOut"
       },
+      "LeaderLifeOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "age": {
+            "type": "integer",
+            "title": "Age"
+          },
+          "stress": {
+            "type": "integer",
+            "title": "Stress"
+          },
+          "stress_before": {
+            "type": "integer",
+            "title": "Stress Before"
+          },
+          "burnt_out": {
+            "type": "boolean",
+            "title": "Burnt Out"
+          },
+          "burnout_open": {
+            "type": "boolean",
+            "title": "Burnout Open"
+          },
+          "stress_parts": {
+            "items": {
+              "$ref": "#/components/schemas/StressPartOut"
+            },
+            "type": "array",
+            "title": "Stress Parts"
+          },
+          "energy_budget": {
+            "type": "integer",
+            "title": "Energy Budget"
+          },
+          "energy_left": {
+            "type": "integer",
+            "title": "Energy Left"
+          },
+          "family_time": {
+            "type": "integer",
+            "title": "Family Time"
+          },
+          "traits": {
+            "items": {
+              "$ref": "#/components/schemas/TraitOut"
+            },
+            "type": "array",
+            "title": "Traits"
+          },
+          "known_as": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Known As"
+          },
+          "lean": {
+            "type": "string",
+            "title": "Lean"
+          },
+          "lifestyle": {
+            "type": "string",
+            "title": "Lifestyle"
+          },
+          "lifestyles": {
+            "items": {
+              "$ref": "#/components/schemas/LevelOut"
+            },
+            "type": "array",
+            "title": "Lifestyles"
+          },
+          "protection": {
+            "type": "string",
+            "title": "Protection"
+          },
+          "protections": {
+            "items": {
+              "$ref": "#/components/schemas/LevelOut"
+            },
+            "type": "array",
+            "title": "Protections"
+          },
+          "account_cents": {
+            "type": "integer",
+            "title": "Account Cents"
+          },
+          "warned": {
+            "type": "boolean",
+            "title": "Warned"
+          },
+          "warning_months": {
+            "type": "integer",
+            "title": "Warning Months"
+          },
+          "ground_until": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ground Until"
+          },
+          "generations": {
+            "items": {
+              "$ref": "#/components/schemas/GenerationOut"
+            },
+            "type": "array",
+            "title": "Generations"
+          },
+          "length": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "dynasty"
+            ],
+            "title": "Length"
+          },
+          "last_month": {
+            "type": "string",
+            "title": "Last Month"
+          },
+          "at_end": {
+            "type": "boolean",
+            "title": "At End"
+          },
+          "can_choose_dynasty": {
+            "type": "boolean",
+            "title": "Can Choose Dynasty"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "name",
+          "age",
+          "stress",
+          "stress_before",
+          "burnt_out",
+          "burnout_open",
+          "stress_parts",
+          "energy_budget",
+          "energy_left",
+          "family_time",
+          "traits",
+          "known_as",
+          "lean",
+          "lifestyle",
+          "lifestyles",
+          "protection",
+          "protections",
+          "account_cents",
+          "warned",
+          "warning_months",
+          "ground_until",
+          "generations",
+          "length",
+          "last_month",
+          "at_end",
+          "can_choose_dynasty"
+        ],
+        "title": "LeaderLifeOut"
+      },
       "LeaderOut": {
         "properties": {
           "person_id": {
@@ -11830,6 +12593,29 @@
           "manager_label"
         ],
         "title": "LeaderOut"
+      },
+      "LevelOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "cost_cents": {
+            "type": "integer",
+            "title": "Cost Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "cost_cents"
+        ],
+        "title": "LevelOut"
       },
       "LlmSettingsIn": {
         "properties": {
@@ -13510,6 +14296,33 @@
               }
             ],
             "title": "Guide"
+          },
+          "lean": {
+            "type": "string",
+            "enum": [
+              "",
+              "feared",
+              "respected",
+              "reckless",
+              "discreet"
+            ],
+            "title": "Lean",
+            "default": ""
+          },
+          "family": {
+            "type": "string",
+            "enum": [
+              "none",
+              "partner",
+              "partner_children"
+            ],
+            "title": "Family",
+            "default": "none"
+          },
+          "dynasty": {
+            "type": "boolean",
+            "title": "Dynasty",
+            "default": false
           }
         },
         "type": "object",
@@ -13940,6 +14753,39 @@
         ],
         "title": "OrganisationOut"
       },
+      "PartnerOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "age": {
+            "type": "integer",
+            "title": "Age"
+          },
+          "since": {
+            "type": "string",
+            "title": "Since"
+          },
+          "relationship": {
+            "type": "integer",
+            "title": "Relationship"
+          },
+          "low_months": {
+            "type": "integer",
+            "title": "Low Months"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "age",
+          "since",
+          "relationship",
+          "low_months"
+        ],
+        "title": "PartnerOut"
+      },
       "PayBackIn": {
         "properties": {
           "kind": {
@@ -14080,6 +14926,15 @@
           "energy_used": {
             "type": "integer",
             "title": "Energy Used"
+          },
+          "temper": {
+            "type": "string",
+            "enum": [
+              "steady",
+              "cautious"
+            ],
+            "title": "Temper",
+            "default": "steady"
           }
         },
         "type": "object",
@@ -14857,6 +15712,20 @@
           "war_id"
         ],
         "title": "ProposeTruceIn"
+      },
+      "PushOnIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "push_on",
+            "title": "Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "PushOnIn"
       },
       "QualityLineOut": {
         "properties": {
@@ -15640,6 +16509,20 @@
           "response"
         ],
         "title": "RespondCaseIn"
+      },
+      "RestIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "rest",
+            "title": "Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "RestIn"
       },
       "ResultOut": {
         "properties": {
@@ -16714,6 +17597,25 @@
         ],
         "title": "SetCutIn"
       },
+      "SetFamilyTimeIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "set_family_time",
+            "title": "Kind"
+          },
+          "points": {
+            "type": "integer",
+            "title": "Points"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "points"
+        ],
+        "title": "SetFamilyTimeIn"
+      },
       "SetGuardrailIn": {
         "properties": {
           "kind": {
@@ -16786,6 +17688,58 @@
         ],
         "title": "SetLaunderingIn"
       },
+      "SetLifestyleIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "set_lifestyle",
+            "title": "Kind"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "modest",
+              "comfortable",
+              "lavish"
+            ],
+            "title": "Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "level"
+        ],
+        "title": "SetLifestyleIn"
+      },
+      "SetOwnerTemperIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "set_owner_temper",
+            "title": "Kind"
+          },
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "temper": {
+            "type": "string",
+            "enum": [
+              "steady",
+              "cautious"
+            ],
+            "title": "Temper"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "person_id",
+          "temper"
+        ],
+        "title": "SetOwnerTemperIn"
+      },
       "SetPayPolicyIn": {
         "properties": {
           "kind": {
@@ -16843,6 +17797,30 @@
           "patronage_cents"
         ],
         "title": "SetPlazaSpendingIn"
+      },
+      "SetProtectionIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "set_protection",
+            "title": "Kind"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "none",
+              "some",
+              "full"
+            ],
+            "title": "Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "level"
+        ],
+        "title": "SetProtectionIn"
       },
       "SetReachIn": {
         "properties": {
@@ -18276,6 +19254,54 @@
         ],
         "title": "StrengthOut"
       },
+      "StressPartOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "points": {
+            "type": "number",
+            "title": "Points"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "points"
+        ],
+        "title": "StressPartOut"
+      },
+      "SuccessionOut": {
+        "properties": {
+          "basis": {
+            "type": "string",
+            "enum": [
+              "holders",
+              "rank"
+            ],
+            "title": "Basis"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateOut"
+            },
+            "type": "array",
+            "title": "Candidates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "basis",
+          "candidates"
+        ],
+        "title": "SuccessionOut"
+      },
       "SupplierOut": {
         "properties": {
           "id": {
@@ -18761,6 +19787,42 @@
           "crew_needed"
         ],
         "title": "TierOut"
+      },
+      "TraitOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "integer",
+            "title": "Value"
+          },
+          "explain": {
+            "type": "string",
+            "title": "Explain"
+          },
+          "causes": {
+            "items": {
+              "$ref": "#/components/schemas/CauseOut"
+            },
+            "type": "array",
+            "title": "Causes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "value",
+          "explain",
+          "causes"
+        ],
+        "title": "TraitOut"
       },
       "Trend": {
         "type": "string",
