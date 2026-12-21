@@ -1,6 +1,7 @@
 """Asset seizure, as a hook (PL-M4 sub-task 10; ADR PL-0003 section 4).
 
-`seize` removes dirty cash, product, a front or clean cash, as an enforcement outcome would.
+`seize` removes dirty cash, product, a front, clean cash or (PL-M18) a share of the leader's
+account, as an enforcement outcome would.
 Nothing calls it until PL-M5 builds the cause (cases, raids and trials). Dirty losses post to
 `D5500_losses`; seized clean assets are lost from the clean book to `C5500_losses` with a
 court record. Product is held in lots only until PL-M5 values inventory, so its seizure moves
@@ -19,7 +20,15 @@ from plaza.sim.books import CLEAN, CLEAN_CASH, DIRTY, DIRTY_CASH
 from plaza.sim.books_state import Books, CourtRecord, SeizureKind
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import BooksRuleError, FrontNotFoundError
-from plaza.sim.fronts import CLEAN_LOSSES, DIRTY_LOSSES, FRONT_DIM, FRONTS, balance_of, entry
+from plaza.sim.fronts import (
+    CLEAN_LOSSES,
+    DIRTY_LOSSES,
+    FRONT_DIM,
+    FRONTS,
+    LEADER_ACCOUNT,
+    balance_of,
+    entry,
+)
 from plaza.sim.inventory import money_text
 from plaza.sim.supply import log_item
 from plaza.sim.supply_state import Supply
@@ -70,6 +79,16 @@ def seize(
         )
         books = _record(books, turn, kind, 0, taken)
         item = log_item(turn, "clean_cash_seized", "books", 0, amount=taken)
+        return Seizure(state.with_sub(books), entries, (item,), taken)
+    if kind == "leader_account":  # PL-M18: the agency traces the family's accounts
+        taken = min(amount, max(0, balance_of(balances, LEADER_ACCOUNT)))
+        entries = (
+            (entry(turn, "Leader's account seized", CLEAN_LOSSES, LEADER_ACCOUNT, taken, CLEAN),)
+            if taken
+            else ()
+        )
+        books = _record(books, turn, kind, 0, taken)
+        item = log_item(turn, "leader_account_seized", "books", 0, amount=taken)
         return Seizure(state.with_sub(books), entries, (item,), taken)
     if kind == "front":
         front = books.front(target)

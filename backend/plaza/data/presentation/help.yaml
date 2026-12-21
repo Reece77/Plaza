@@ -241,6 +241,25 @@ screens:
       modify or decline each proposal. The Holiday button (or the h key) plays on until a
       month you choose.
     terms: [area_owner, proposal, monthly_digest, holiday, seat]
+  - key: leader
+    title: Leader
+    path: /game/:slug/leader
+    shows: >-
+      The leader as a person: stress with its causes, energy used and left, the four public
+      traits and what built them, lifestyle and protection paid from the leader's account,
+      any warning or burnout, the campaign's length and the generations so far.
+    decide: >-
+      Set the lifestyle and protection, rest or push on after a burnout, go to ground after a
+      warning, and at the campaign's end play on as a dynasty to 2065 or end the campaign.
+    terms: [succession, heat_band]
+  - key: family
+    title: Family
+    path: /game/:slug/family
+    shows: >-
+      The partner and the relationship, the family time each month, the adult heirs with their
+      readiness and revealed leadership, and the month's family outcomes.
+    decide: Set the family time, and bring an adult heir into the organisation.
+    terms: [succession]
   - key: research
     title: Research
     path: /game/:slug/research

@@ -18,7 +18,8 @@ from simcore.kernel.hidden import hidden_field
 NEVER: Final = -1  # tunable-exempt: a turn field that has not happened
 
 type LoanStatus = Literal["open", "repaid", "defaulted"]
-type SeizureKind = Literal["dirty_cash", "product", "front", "clean_cash"]
+# PL-M18: "leader_account", a share of the leader's account (the agency's trace; ADR PL-0021)
+type SeizureKind = Literal["dirty_cash", "product", "front", "clean_cash", "leader_account"]
 
 
 @dataclass(frozen=True, slots=True)

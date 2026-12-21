@@ -4,7 +4,7 @@
 // Shipments, PL-M6 Council, PL-M5a Heat and PL-M5b Investigations and Agency (the tenth on: no
 // number hotkey; the navigation and the command palette reach them); PL-M7a Rivals, World news
 // and History; PL-M8 the Inbox; PL-M17 Automation; PL-M16 Influence, after Investigations;
-// PL-M11 Research.
+// PL-M18 Leader and Family; PL-M11 Research.
 
 export interface Screen {
   label: string;
@@ -33,5 +33,7 @@ export const SCREENS: readonly Screen[] = [
   { label: 'Inbox', path: 'inbox' }, // PL-M8: appended
   { label: 'Statistics', path: 'statistics' }, // PL-M9d: appended
   { label: 'Automation', path: 'automation' }, // PL-M17: appended
+  { label: 'Leader', path: 'leader' }, // PL-M18: appended, with Family
+  { label: 'Family', path: 'family' },
   { label: 'Research', path: 'research' }, // PL-M11: appended
 ];

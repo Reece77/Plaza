@@ -1217,7 +1217,11 @@ def succession_rating(state: CoreState, data: GameData, person_id: int) -> float
 
 
 def leader_lost(
-    state: CoreState, data: GameData, cause: str, person_id: int | None = None
+    state: CoreState,
+    data: GameData,
+    cause: str,
+    person_id: int | None = None,
+    heirs: Mapping[int, float] | None = None,
 ) -> tuple[CoreState, tuple[LogItem, ...]]:
     """The leader is captured or dies (`cause`: "capture" or "death"): the seated holders
     choose a successor with sim-core's `succeed`; with no holder, the best-rated member of
@@ -1228,7 +1232,11 @@ def leader_lost(
 
     PL-M5c: `person_id` is the person actually lost (default: the council's leader). When it
     is the player playing on as a deposed holder, the council's leader stays and the game
-    ends (`player_captured`, Reece's decision of 2026-12-05)."""
+    ends (`player_captured`, Reece's decision of 2026-12-05).
+
+    PL-M18 (ADR PL-0021 section 7): `heirs` maps each eligible adult heir (an active member at
+    holder rank or above) to their rating bonus; they stand beside the seated holders. With no
+    `heirs` the choice is PL-M6's, unchanged."""
     if cause not in ("capture", "death"):
         raise ValueError(f"unknown cause {cause!r}")
     cb = data.balance.council
@@ -1258,6 +1266,8 @@ def leader_lost(
             and (p := members_.person(pid)) is not None
             and rank_at_least(data, p.level, cb.holder_min_rank)
         ]
+    bonus = {pid: b for pid, b in (heirs or {}).items() if pid in active and pid != lost}
+    pool = sorted({*pool, *bonus})
     body = Body(
         id=1,
         key="council",
@@ -1265,7 +1275,12 @@ def leader_lost(
         leader_id=None,
         vacant_since=state.turn,
     )
-    body = succeed(body, state.turn, lambda pid: succession_rating(state, data, pid), eligible=pool)
+    body = succeed(
+        body,
+        state.turn,
+        lambda pid: succession_rating(state, data, pid) + bonus.get(pid, 0.0),
+        eligible=pool,
+    )
     if body.leader_id is None:
         council = replace(council, game_over=NO_SUCCESSOR, leader_id=0)
         state = state.with_sub(council).with_meta(status=GAME_OVER)

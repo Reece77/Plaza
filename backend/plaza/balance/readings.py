@@ -15,6 +15,7 @@ from itertools import pairwise
 from typing import Final
 
 from simcore.events.models import EventsState
+from simcore.kernel.calendar import turn_to_ym
 from simcore.kernel.errors import SimError
 from simcore.kernel.ledger import account_balance
 from simcore.state import CoreState
@@ -32,16 +33,19 @@ from plaza.sim.events_catalog import CRISES, ENGINE_QUEUED
 from plaza.sim.events_state import EventNotes
 from plaza.sim.events_story import PROGRESS
 from plaza.sim.events_world import SHIPMENT_LOST
+from plaza.sim.family.state import Family
 from plaza.sim.fronts import LEADER_ACCOUNT
 from plaza.sim.heat_state import Heat
 from plaza.sim.imports_state import Imports
+from plaza.sim.leader.state import Leader
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.research.projects import RESEARCH_ACCOUNT
 from plaza.sim.research.state import Research
 from plaza.sim.rivals_state import Rivals
-from plaza.sim.state import PLAYER_ORG_ID
+from plaza.sim.state import PLAYER_ORG_ID, last_turn
 from plaza.sim.streams import rng_factory
+from plaza.sim.structure import player_person
 from plaza.sim.supply_state import Supply
 from plaza.sim.territory_state import Territory
 from plaza.sim.world import calendar
@@ -126,6 +130,14 @@ class GameReading:
     criticals_by_year: list[int] = field(default_factory=list)
     world_kinds: dict[str, int] = field(default_factory=dict)  # generated entries by kind (and
     # a debate's outcome) over the game's seeded calendar, 2026-2035
+    # PL-M18's readings (the leader's life): burnouts, warnings, a death and its succession,
+    # and the partner's relationship while there is one
+    burnouts: list[int] = field(default_factory=list)  # year of each burnout
+    warnings: int = 0  # warnings at very high personal heat
+    died: int | None = None  # year the (first) leader died
+    heir_successions: int = 0  # successions an heir won
+    partner_left: int | None = None  # year a partner first left
+    relationship_low: list[float] = field(default_factory=list)  # each year's lowest bond
     # PL-M11's readings (research)
     research_spent: int = 0  # cents the player paid to research, to the game's end
     rival_nodes: list[float] = field(default_factory=list)  # each December: median nodes a
@@ -207,6 +219,17 @@ SHOCKS: Final = {
 }  # tunable-exempt: log templates read as losses the planner could not see coming
 
 
+def _in_office(state: CoreState) -> bool:
+    """PL-M18 (T-M18-3): the leader's burnout began in their own term. A successor who was
+    already burnt out as a member is shown as burnt out, but did not burn out leading."""
+    pid = player_person(state)
+    person = state.sub(Members).person(pid)
+    life = state.sub(Leader).life(pid)
+    if person is None or person.burnout_since is None or life is None:
+        return False
+    return person.burnout_since >= life.since_turn
+
+
 def play(
     make: Callable[[GameData, int], Game], data: GameData, seed: int, years: int, label: str = ""
 ) -> GameReading:
@@ -245,16 +268,32 @@ def play(
             r.first_investigation = year
         if r.first_informant is None and enf.informants:  # PL-M10 sub-task 4's reading
             r.first_informant = year
+        month_lines = {i.template for i in game.log[-300:] if i.turn == turn}
+        died = "leader_died" in month_lines  # PL-M18: a death's succession is not a capture
         for item in game.log[-300:]:
             if item.turn != turn:
                 continue
             params = dict(item.params)
+            if item.template == "leader_burnout" and _in_office(state):
+                r.burnouts.append(year)
+            if item.template == "leader_warned":
+                r.warnings += 1
+            if item.template == "leader_died":
+                r.died = r.died or year
+            if item.template == "estate_to_heir":
+                r.heir_successions += 1
+            if item.template == "family_partner_left":
+                r.partner_left = r.partner_left or year
             if item.template == "site_raided" and params.get("equipment") == 1:
                 r.first_raid = r.first_raid or year
             if item.template == "leader_custody" and r.first_custody is None:
                 r.first_custody = year
                 r.first_leader_level_arrest = r.first_leader_level_arrest or year
-            if item.template in ("successor_chosen", "no_successor") and r.captured is None:
+            if (
+                item.template in ("successor_chosen", "no_successor")
+                and r.captured is None
+                and not died
+            ):
                 r.captured = year
             if item.template in SHOCKS:
                 r.losses.append((turn, SHOCKS[item.template]))
@@ -340,6 +379,11 @@ def play(
         r.raised_months += state.sub(Heat).org_bp // 100 >= RAISED_POINTS
         r.named[lg.stage] += lg.named
         r.stage_months[lg.stage] += 1
+        fam = state.sub(Family)  # PL-M18: the bond while there is a partner
+        if fam.active and fam.partner() is not None:
+            if len(r.relationship_low) < year:
+                r.relationship_low.extend([101.0] * (year - len(r.relationship_low)))
+            r.relationship_low[year - 1] = min(r.relationship_low[year - 1], fam.relationship)
         # each December
         if state.turn % MONTHS_PER_YEAR == 0:
             r.members.append(len(members.active_ids(PLAYER_ORG_ID)))
@@ -425,7 +469,10 @@ def world_kinds(state: CoreState, data: GameData) -> dict[str, int]:
     calendar is the seed's, whatever the player does; ends of a surge are not counted)."""
     out: Counter[str] = Counter()
     rng = rng_factory(state.meta.master_seed)
+    end = turn_to_ym(last_turn(state), state.meta.start_ym)  # PL-M18: the calendar runs on
     for e in calendar(rng, data, state.meta.start_ym):
+        if e.ym > end:
+            continue
         if e.outcome == "start":
             out[e.kind] += 1
         elif e.outcome in ("passed", "failed"):

@@ -60,6 +60,11 @@ drafts:
   - { rule: draft-children, field: body, text: "The new hire was barely more than a teenager." }
   - { rule: draft-children, field: label, text: "Ask the boys" }
   - { rule: harm-to-children, field: body, text: "The story mentioned child labour in a factory." }
+  # --- the leader's family (PL-M18) ---
+  - { rule: family-harm, field: body, text: "The leader's partner was threatened in {plaza}." }
+  - { rule: family-harm, field: body, text: "{rival} tried to hurt the family of {person}." }
+  - { rule: draft-family-harm, field: body, text: "{rival} went after the leader's family." }
+  - { rule: draft-family-harm, field: title, text: "Watching the heir" }
   # --- real people and organisations ---
   - { rule: real-name, field: body, text: "The holders read that Barack Obama spoke on the news." }
   - { rule: real-name, field: body, text: "{person} met Felipe Calderón at a dinner." }

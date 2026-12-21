@@ -106,7 +106,7 @@ A concealment node's effect is its value times `max(0, BP − research.decay_bp 
 
 - `plaza/sim/research/` package: `data.py`, `keys.py`, `state.py` (sub-state `Research`: each organisation's known nodes with their turn, and its projects; rivals' entries are `hidden_field`s), `projects.py`, `modifiers.py` (`factor(state, data, org_id, key)`, built once a month and cached on the month context so that turn time stays proportional), `decay.py`, `rivals.py`, `views.py`.
 - **Phase:** `research`, in the operations slot before production. It pays, progresses and completes projects. Its position is recorded in PL-0014 as an amendment to PL-0002's order (sub-task 3 checks it against `test_turn_order.py`).
-- **Schema v21** (`0021_research`, on `0020_influence`; v20 went to PL-M16): `research_node` (org id, node key, known turn) and `research_project` (org id, branch, node key, progress bp, researcher id, paid cents). `docs/data-dictionary.md` is updated.
+- **Schema v22** (`0022_research`, on `0021_leader_life`; v20 went to PL-M16 and v21 to PL-M18): `research_node` (org id, node key, known turn) and `research_project` (org id, branch, node key, progress bp, researcher id, paid cents). `docs/data-dictionary.md` is updated.
 
 ## Sub-tasks (commit after each)
 
@@ -121,7 +121,7 @@ A concealment node's effect is its value times `max(0, BP − research.decay_bp 
 4. **Call sites.** Each key's one read site applies `modifiers.factor`, which is skipped when the factor is 1. **Equivalence evidence**, with rivals' research off: seeds 1-3, the five strategies, 120 months, on the branch and on `main` `b501301`. Every sub-state digest except `research` is identical, and so are the ledger balances, the turn log and the actions (PL-M17's method).
 5. **Founding nodes.** Families and tiers are nodes; v1's availability is read through them, with an identical result. The P2P era can be researched early. Tests: with research untaken each family opens on its v1 date; researched early it opens the month after completion.
 6. **Rivals.** Choice on row 43 (`streams.py` `OWN_ROWS`; `test_rng_call_sites.py` and `test_streams.py` gain it), payment, rival keys, decay. Seeded test: the same seed gives the same choices. The Rival view shows bands only, and a test checks that no node key or progress reaches the API.
-7. **Schema v21** and the mappers; a round-trip test of a save with projects for the player and rivals.
+7. **Schema v22** and the mappers; a round-trip test of a save with projects for the player and rivals.
 
 ### Part 3: what the player sees
 
@@ -152,7 +152,7 @@ A concealment node's effect is its value times `max(0, BP − research.decay_bp 
 - [ ] With the player's research untaken (rivals researching), every v1 target holds over seeds 1-40, events off and on; the "Moved at PL-M11" table shows each row.
 - [ ] T-M11-1 to T-M11-4 are read and recorded.
 - [ ] Year-30 turns under 500 ms with research running (T-G-1; `make check-timing` alone).
-- [ ] ADR PL-0014 is written; row 43 is in `OWN_ROWS` and PL-0014; schema v21 has its migration and the data dictionary is updated; golden snapshots, the state cache and the v1 window are re-recorded once, with the reason in CHANGELOG.
+- [ ] ADR PL-0014 is written; row 43 is in `OWN_ROWS` and PL-0014; schema v22 has its migration and the data dictionary is updated; golden snapshots, the state cache and the v1 window are re-recorded once, with the reason in CHANGELOG.
 
 ## Manual check (Reece)
 
@@ -182,7 +182,7 @@ Load `pt-research`. Open Research, start Concealment I on a route-heavy save wit
 
 Reece approved this brief with every default (2026-12-20). Engineering decisions the brief and the ADRs did not settle:
 
-1. **One record, not two tables.** Schema v21 stores the `research` sub-state as one record (`research.record_json`), as the other whole-record sub-states are stored, rather than the proposed `research_node` and `research_project` tables. The row sync's digest covers it, and a save made before v21 reads as nothing researched.
+1. **One record, not two tables.** Schema v22 stores the `research` sub-state as one record (`research.record_json`), as the other whole-record sub-states are stored, rather than the proposed `research_node` and `research_project` tables. The row sync's digest covers it, and a save made before v22 reads as nothing researched.
 2. **`informant.reveal` became `suspicion.line`.** The suspicion reading's width is an integer number of steps, so a factor on it rounds away. The node scales the head of security's effect needed for a narrow reading instead (`informants.suspicion_width`): Counter-intelligence I and II lower it by 15% and 30%.
 3. **`recruit.pool` became `recruit.appeal`.** sim-core truncates the candidate pool's size band to integers (`int(lo)`, `int(hi)`), so a 10% factor on a pool of 4-7 does nothing. Reach I and II act through recruitment's `pitch_bonus` hook: offers are accepted as if pay were 10% and 20% higher.
 4. **Rivals research through four rival keys only** (`capacity`, `costs`, `heat`, `attrition`), which rivals' months already read; a node without a `rival_key` is never a rival's. Rivals have no front fees or informant approaches of their own to scale.

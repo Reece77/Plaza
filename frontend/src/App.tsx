@@ -5,6 +5,8 @@ import { HeatScreen } from './screens/HeatScreen';
 import { InvestigationsScreen } from './screens/InvestigationsScreen';
 import { InfluenceScreen } from './screens/InfluenceScreen'; // PL-M16
 import { AutomationScreen } from './screens/AutomationScreen';
+import { FamilyScreen } from './screens/FamilyScreen'; // PL-M18
+import { LeaderScreen } from './screens/LeaderScreen'; // PL-M18
 import { ResearchScreen } from './screens/ResearchScreen';
 import { AgencyScreen } from './screens/AgencyScreen';
 import { GameLayout } from './screens/GameLayout';
@@ -70,6 +72,8 @@ export default function App() {
           <Route path="automation" element={<AutomationScreen />} /> {/* PL-M17 */}
           <Route path="research" element={<ResearchScreen />} /> {/* PL-M11 */}
           <Route path="influence" element={<InfluenceScreen />} /> {/* PL-M16 */}
+          <Route path="leader" element={<LeaderScreen />} /> {/* PL-M18 */}
+          <Route path="family" element={<FamilyScreen />} /> {/* PL-M18 */}
           <Route path="downfall" element={<DownfallScreen />} />
           <Route path="glossary" element={<GlossaryScreen />} />
           <Route path="achievements" element={<AchievementsScreen />} />

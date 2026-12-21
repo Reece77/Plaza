@@ -960,6 +960,8 @@ automation: # PL-M17 delegation everywhere (ADR PL-0017; TST formulas.md 40, in 
     press: -1.0
   worth_lines: 3 # the digest's "worth your attention" lines (TST 40.4)
   did_lines: 3 # the digest's lines of what each owner did
+  temper: # PL-M18: each owner's temper, steady (PL-M17's rule) or cautious, set by the player (ADR PL-0017 amendment; PL-M18 question 11)
+    cautious_from_band: 1 # a cautious owner holds production back while the organisation's heat band is at this index or above (1 raised)
 holiday: # PL-M17 Holiday: Continue until a date or an interruption (TST formulas.md 17.1)
   max_months: 24 # the furthest end month, in months from now
   default_months: 6 # the end month the dialog offers first
@@ -1006,6 +1008,91 @@ influence: # PL-M16 influence and corruption (ADR PL-0016; spec 13.5). Every num
     labels: [none, low, moderate, high]
     exposure_bp: [1, 2000, 4000] # exposure value
     risk_bp: [1, 20, 60] # a month's turn chance, bp
+leader: # PL-M18 the leader's life (ADR PL-0021; spec 2.2-2.3; TST formulas.md 32 and 52, PT founder/); every number a balance-tuned fiction (A)
+  energy: # energy points: the leader's personal attention (spec 2.2), Plaza's own record (question 2)
+    per_month: 60 # a month (TST formulas.md 6, PT founder_life.energy)
+    burnout_cut_bp: 3000 # share of the month's energy lost while burnt out (TST 32.1)
+    sitdown: 5 # a lobbying sit-down (PL-M6)
+    bring_in: 10 # bringing an adult heir into the organisation
+    ground: 20 # going to ground at a warning
+    family_time_max: 20 # the most a month the player may give the family (TST 45.2)
+    family_time_default: 10 # with a partner; 0 without one
+  stress: # points a month on the leader's strain (0-100), after sim-core's own step (which recovers 8 a month at comfort)
+    comfort_share_bp: 6000 # energy used above 60% of the month's budget strains (TST 32.1's 0.6)
+    energy_load: 30.0 # points for a whole budget used above comfort (TST 32.1's 30)
+    heat_from_band: 2 # the leader's own heat band (index, 2 high) from which heat strains
+    heat_band: 3.0 # points a band at or above it (high 3, severe 6, extreme 9)
+    case: 6.0 # an open case against the leader past investigation, or the leader in custody
+    war: 4.0 # the organisation in a war
+    low_confidence: 4.0 # the holders' weight-averaged confidence below council.confidence.low
+    critical_event: 5.0 # each critical event answered last month (TST 32.1)
+    family_calm: 6.0 # relief at full family time with a partner (x time / max; TST 45.2)
+    rest: 25.0 # relief of a month's rest after a burnout (TST 32.1's holiday)
+    push_on: 5.0 # pushing on through a burnout (TST M24 decision 5)
+  persona: # four public traits 0-100 (TST formulas.md 32.4; question 3); sources and effects in leader.yaml
+    start: 20.0 # every trait's start, and where it drifts back to
+    lean: 40.0 # the trait the player leans to at New game starts here
+    drift: 2.0 # points a month each trait moves back toward start (the brief's value)
+    threshold: 60.0 # a trait's effects apply at or above this
+    top_lead: 5.0 # a trait shows as the leader's words when it leads the next by this
+    causes_kept: 24 # persona causes kept for the Leader screen
+    inherit_share: 0.25 # an heir's trait = start + this x (parent's - start) (TST 45.5)
+  default_lifestyle: comfortable # question 4
+  default_protection: none # question 4
+  burnout_share_bp: 7000 # the leader's own work counts this share while burnt out (with custody's share; PL-M10c's pattern)
+  mortality: # death of age, each January (TST formulas.md 52; question 5); chances hidden
+    from_age: 70 # no draw before this age
+    table: { 70: 0.022, 75: 0.035, 80: 0.058, 85: 0.098, 90: 0.165, 95: 0.27, 100: 0.4 } # yearly chance by age band (a life-table shape, A)
+    mult: 0.7 # TST's 0.70
+    stress_lo: 0.85 # the chance x this at stress 0 ...
+    stress_hi: 1.25 # ... rising in a line to this at stress 100
+    family_relief: 0.1 # the chance falls by up to 10% at full family time
+  risk: # death at very high personal heat, only after a warning (ADR PL-0011 question 9; question 5)
+    band: 4 # the leader's own heat band (index, 4 extreme) at which, in a war, the leader is warned
+    death_bp: 800 # chance a month from the second warning month in a row when the player carried on (hidden)
+    ground_months: 3 # going to ground lasts this many months
+    ground_share_bp: 5000 # the leader's own work counts this share while gone to ground
+family: # PL-M18 the leader's family (ADR PL-0021; TST formulas.md 45, PT family/, cut to adults; question 6); every number a balance-tuned fiction (A)
+  adult_age: 21 # a child appears only from this age, as an adult heir (question 6; never below 18)
+  partner_age_sd: 3.0 # a partner's age is the leader's +- this sd in years
+  partner_min_age: 21 # years
+  start_children: { lo: 1, hi: 4 } # children at New game with "partner and children"
+  child_gap_years: 18 # the leader is at least this much older than each child
+  meet_rate_bp: 1500 # a year: a partner arrives, with none, between meet_ages and under meet_stress_max (TST 45.1)
+  meet_ages: { lo: 24, hi: 45 } # the leader's age, years
+  meet_stress_max: 60.0 # the leader's stress
+  birth_rate_bp: 2000 # a year, while the partner is under birth_partner_max_age (an engine record only)
+  birth_partner_max_age: 45 # years
+  max_children: 4
+  bond: # the relationship 0-100 (TST 45.2)
+    start: 70.0
+    neutral_time: 8 # family time at which the bond holds
+    step: 2.0 # points a month at the most, either way
+    burnout: 3.0 # points lost in a month the leader is burnt out
+  separation: # the partner leaves (an outcome line)
+    below: 15.0 # relationship below this ...
+    months: 6 # ... this many months in a row
+    share_bp: 5000 # share of the leader's account that goes with them
+  rival_pressure: # rivals at war with the organisation press through the family (question 7); outcomes only
+    chance_bp: 2500 # a month, while a war runs
+    stress: 6.0 # stress points on the leader
+    relationship: 4.0 # relationship points lost
+    confidence: 2.0 # confidence points each seated holder loses
+  agency_trace: # the agency traces family accounts while a case against the leader is past investigation (question 7)
+    chance_bp: 1500 # a month
+    share_bp: 1000 # share of the leader's account seized (PL-M4's seizure hook)
+  heir: # adult heirs (TST 45.4-45.5; question 8)
+    role: fixer # the role an heir joins in
+    rank: member # the rank an heir joins at
+    own_way_months: 36 # an adult heir not brought in by then goes their own way
+    bonus: 3.0 # succession rating points for an heir at the late leader's full standing (confidence 100)
+    nepotism_shock: 2.0 # confidence points each holder loses when an heir is promoted over better-fitted members
+    readiness_bands: [10.0, 14.0, 17.0] # readiness points from which developing, ready, strong
+    rank_points: 2.0 # readiness points a rank above entry
+    year_points: 0.5 # readiness points a year in the organisation ...
+    max_years: 8 # ... counted up to this many years
+dynasty: # PL-M18 dynasty mode after 2035 (TST formulas.md 52; question 10)
+  campaign_turns: 720 # months from January 2006 to December 2065
 research: # PL-M11 the research tree (ADR PL-0014; spec 15.1; nodes in research.yaml); with nothing researched no key here changes a v1 game, and with rivals_enabled false nothing is read at all
   enabled: true # off: no research phase and no research action (v1 exactly)
   rivals_enabled: true # off: rivals never research (the equivalence switch of brief sub-task 4)

@@ -33,7 +33,7 @@ from simcore.org.seats import shown_score
 from simcore.state import CoreState
 
 from plaza.sim.agency_views import SUSPICION_LABELS, suspicion_view
-from plaza.sim.automation.state import AreaSetting
+from plaza.sim.automation.state import CAUTIOUS, AreaSetting, Automation
 from plaza.sim.books import cash
 from plaza.sim.books_actions import Borrow, BuyFront, Repay, SetLaundering
 from plaza.sim.books_state import Books
@@ -42,6 +42,8 @@ from plaza.sim.council import name_of
 from plaza.sim.data_models import GameData
 from plaza.sim.delegation import may_own_plan
 from plaza.sim.fronts import plausible_cents
+from plaza.sim.heat import band_of
+from plaza.sim.heat_state import Heat
 from plaza.sim.imports import refuses
 from plaza.sim.imports_actions import BuyImport
 from plaza.sim.imports_state import Imports
@@ -165,11 +167,26 @@ def _supplier_changes(look: Look, site_id: int) -> tuple[tuple[str, int], ...]:
     return tuple(changes)
 
 
+def cautious(look: Look) -> bool:
+    """PL-M18 (ADR PL-0017 amendment): the owner is cautious and the organisation's shown heat
+    band is at `automation.temper.cautious_from_band` or above."""
+    if look.state.sub(Automation).temper_of(look.owner_id) != CAUTIOUS:
+        return False
+    heat = look.state.sub(Heat)
+    band = band_of(look.data.balance.heat, heat.org_bp) if heat.started else 0
+    return band >= look.data.balance.automation.temper.cautious_from_band
+
+
 def production(look: Look) -> list[Move]:
     """Each site's plan a step toward what its product earns (lower on a loss, on stock piling
     up or on cash stranded away; higher on a profit), suppliers with a poor record replaced,
     the last import repeated with the cheapest offer, and an upgrade proposed for a site at
-    full plan that earns."""
+    full plan that earns.
+
+    PL-M18: a cautious owner at raised heat or worse steps every plan down and never up,
+    repeats no import and proposes no upgrade; their mistake is to hold every plan."""
+    if cautious(look):
+        return _held_back(look)
     state, data = look.state, look.data
     bal = data.balance.automation
     step = bal.plan_step_pct
@@ -202,6 +219,25 @@ def production(look: Look) -> list[Move]:
                 text = f"Upgrade site {site.id} to {nxt.name}: it runs at full plan and earns"
                 out.append(Move(UpgradeSite(site.id, nxt.key), text))
     out += _imports(look)
+    return out
+
+
+def _held_back(look: Look) -> list[Move]:
+    """A cautious owner's month at raised heat (PL-M18): each site's plan a step down (the
+    mistake: every plan held), suppliers still reviewed; no import, no upgrade."""
+    if not look.right:
+        return []
+    state = look.state
+    step = look.data.balance.automation.plan_step_pct
+    out: list[Move] = []
+    for site in sorted(state.sub(Supply).sites, key=lambda s: s.id):
+        plan = max(step, site.plan_pct - step)
+        changes = _supplier_changes(look, site.id)
+        if plan != site.plan_pct or changes:
+            text = f"Site {site.id}: plan {site.plan_pct}% to {plan}% (held back: heat)"
+            if changes:
+                text += f", {len(changes)} supplier(s) replaced"
+            out.append(Move(SetSitePlan(site.id, plan, None, changes), text))
     return out
 
 

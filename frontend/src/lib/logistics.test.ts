@@ -64,6 +64,8 @@ describe('nav', () => {
       'inbox', // PL-M8, appended after History
       'statistics', // PL-M9d, appended after the Inbox
       'automation', // PL-M17, appended after Statistics
+      'leader', // PL-M18, appended after Automation
+      'family',
       'research', // PL-M11, appended after Automation
     ]);
   });

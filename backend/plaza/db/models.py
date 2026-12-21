@@ -1229,6 +1229,26 @@ class AutomationRow(Base):  # PL-M17
     record_json: Mapped[str] = mapped_column(Text)
 
 
+class LeaderRow(Base):  # PL-M18
+    """Plaza's `leader` sub-state (each leader's persona, stress record, energy, lifestyle and
+    protection, and the dynasty's generations): one row holding sim-core's canonical encoding
+    (SC-0003), written whole when it changes. A save made before PL-M18 has no row."""
+
+    __tablename__ = "leader"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    record_json: Mapped[str] = mapped_column(Text)
+
+
+class FamilyRow(Base):  # PL-M18
+    """Plaza's `family` sub-state (the setting, the relationship, the relatives, adult heirs'
+    hidden records): one row, as `leader`. A save made before PL-M18 has no row and reads as no
+    family."""
+
+    __tablename__ = "family"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    record_json: Mapped[str] = mapped_column(Text)
+
+
 class ResearchRow(Base):  # PL-M11
     """Plaza's `research` sub-state (known nodes and projects, the player's and the rivals'):
     one row holding sim-core's canonical encoding (SC-0003), written whole when it changes. A

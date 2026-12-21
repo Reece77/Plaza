@@ -33,6 +33,8 @@ from plaza.sim.events_actions import AnswerEvent
 from plaza.sim.events_describe import choice_lines
 from plaza.sim.heat_views import heat_screen
 from plaza.sim.imports_views import imports_view
+from plaza.sim.leader.actions import ContinueDynasty, EndCampaign
+from plaza.sim.leader.views import family_view, leader_view
 from plaza.sim.logistics import CASH_AWAY
 from plaza.sim.logistics_views import routes_view, shipments_view
 from plaza.sim.member_views import morale_band
@@ -72,6 +74,9 @@ def new_game_cmd(
     guide: bool | None = typer.Option(
         None, "--guide/--no-guide", help="The guided first year; on for a profile's first game"
     ),
+    lean: str = typer.Option("", help="PL-M18: feared, respected, reckless or discreet"),
+    family: str = typer.Option("none", help="PL-M18: none, partner or partner_children"),
+    dynasty: bool = typer.Option(False, help="PL-M18: play on to December 2065"),
 ) -> None:
     folder = get_settings().resolved_save_dir()
     if start is None:
@@ -86,6 +91,9 @@ def new_game_cmd(
             data=loader.game_data(),
             seed=seed,
             leader_age=leader_age,
+            lean=lean,
+            family=family,
+            dynasty=dynasty,
         )
     else:
         _build_start(
@@ -153,6 +161,11 @@ def advance(
         f"{save}: {played} turn(s) played; {format_turn(shown, state.meta.start_ym)}"
         f" ({state.meta.status})"
     )
+    if leader_view(state, data, {}).at_end:  # PL-M18: the choice at the campaign's end
+        typer.echo(
+            "Campaign complete: continue as a dynasty to December 2065 "
+            f"(plaza dynasty --save {save}) or end it (plaza end-campaign --save {save})."
+        )
 
 
 @app.command()
@@ -632,3 +645,61 @@ def list_cmd() -> None:
 
 if __name__ == "__main__":
     app()
+
+
+# --- PL-M18: the leader, the family and the campaign's end -------------------------------------
+
+
+@app.command("leader")
+def leader_cmd(save: str = typer.Option(...)) -> None:
+    """The leader: stress and its causes, energy, persona, lifestyle, protection, the account."""
+    path = saves.open_save(get_settings().resolved_save_dir(), save)
+    state, balances = saves.read_state(path)
+    v = leader_view(state, loader.game_data(), balances)
+    burnt = " (burnt out)" if v.burnt_out else ""
+    typer.echo(
+        f"{v.name}, {v.age}: stress {v.stress}{burnt}; energy {v.energy_left}/{v.energy_budget}"
+    )
+    for p in v.stress_parts:
+        typer.echo(f"  {p.label}: {p.points:+.1f}")
+    known = v.known_as or "no one trait"
+    typer.echo(
+        f"Persona (known as {known}): " + ", ".join(f"{t.label} {t.value}" for t in v.traits)
+    )
+    account = format_money(v.account_cents)
+    typer.echo(f"Lifestyle {v.lifestyle}; protection {v.protection}; account {account}")
+    if v.warned:
+        typer.echo("Warning: the leader is exposed (go to ground, raise protection, or carry on).")
+    typer.echo(f"Campaign: {v.length}, to {v.last_month}")
+
+
+@app.command("family")
+def family_cmd(save: str = typer.Option(...)) -> None:
+    """The family: the partner and relationship, adult heirs. Never a minor."""
+    path = saves.open_save(get_settings().resolved_save_dir(), save)
+    state, _ = saves.read_state(path)
+    v = family_view(state, loader.game_data())
+    typer.echo(f"Family: {v.setting_label}")
+    if v.partner is not None:
+        p = v.partner
+        bond = f"relationship {p.relationship}, family time {v.family_time}"
+        typer.echo(f"  Partner {p.name}, {p.age}: {bond}")
+    for h in v.heirs:
+        where = "member" if h.person_id else "not in the organisation"
+        typer.echo(f"  Heir {h.name}, {h.age} ({where}): {h.readiness_label}")
+
+
+@app.command("dynasty")
+def dynasty_cmd(save: str = typer.Option(...)) -> None:
+    """Continue as a dynasty, to December 2065 (before the end, or at it)."""
+    path = saves.open_save(get_settings().resolved_save_dir(), save)
+    saves.run_action(path, loader.game_data(), ContinueDynasty())
+    typer.echo(f"{save}: the campaign runs to December 2065")
+
+
+@app.command("end-campaign")
+def end_campaign_cmd(save: str = typer.Option(...)) -> None:
+    """End the campaign at its end."""
+    path = saves.open_save(get_settings().resolved_save_dir(), save)
+    saves.run_action(path, loader.game_data(), EndCampaign())
+    typer.echo(f"{save}: the campaign is ended")

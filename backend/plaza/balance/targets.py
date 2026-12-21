@@ -33,6 +33,7 @@ from plaza.balance.frozen import (
     MethOnly,
 )
 from plaza.balance.game import Game
+from plaza.balance.life import AggressiveNeglect, CautiousFamily, DelegatorCautious
 from plaza.balance.players import AgencyAggressive, ImportsPlayer, LogisticsPlayer, Warlord7b
 from plaza.balance.readings import GameReading
 from plaza.balance.research import Researcher
@@ -119,6 +120,11 @@ RUNS["delegator"] = Run(Delegator)
 RUNS["delegator/weak"] = Run(DelegatorWeak)
 RUNS["delegator/strong"] = Run(DelegatorStrong)
 RUNS["delegator/one"] = Run(DelegatorOne)
+# PL-M18: the leader's life (events on, as played): the family player, the neglectful
+# aggressive player, and the delegator with every owner cautious
+RUNS["cautious/family"] = Run(CautiousFamily)
+RUNS["aggressive/neglect"] = Run(AggressiveNeglect)
+RUNS["delegator/cautious"] = Run(DelegatorCautious)
 # PL-M11: the researcher (events on, as played), against the cautious strategy as played
 RUNS["researcher/events-on"] = Run(Researcher)
 
@@ -893,6 +899,66 @@ def _events_30(rs: Readings) -> tuple[str, str]:
     return "; ".join(parts), "reading"
 
 
+# --- PL-M18: the leader's life (brief question 12) ------------------------------------------
+
+BOND_FLOOR: Final = 50.0  # tunable-exempt: T-M18-2's band
+
+
+def _bond_held(r: GameReading) -> bool:
+    lows = r.relationship_low[:V1_YEARS]
+    return (
+        r.partner_left is None or r.partner_left > V1_YEARS
+        if not lows
+        else (min(lows) > 50 and (r.partner_left is None or r.partner_left > V1_YEARS))
+    )
+
+
+def _left(r: GameReading) -> bool:
+    return r.partner_left is not None and r.partner_left <= V1_YEARS
+
+
+def _burnt(r: GameReading) -> bool:
+    return any(y <= V1_YEARS for y in r.burnouts)
+
+
+def _m18_family(rs: Readings) -> tuple[str, str]:
+    fam, neg = _of(rs, "cautious/family"), _of(rs, "aggressive/neglect")
+    if not fam or not neg:
+        return "no games", "reading"
+    held, n = _count(fam, _bond_held)
+    left, m = _count(neg, _left)
+    burnt, _ = _count(neg, _burnt)
+    text = (
+        f"bond above 50 on {held}/{n} (band 32/40); without family time the partner left on"
+        f" {left}/{m} (band 24/40; {burnt} burned out)"
+    )
+    return text, "met" if held >= _need(32, n) and left >= _need(24, m) else "miss"
+
+
+def _m18_stress(rs: Readings) -> tuple[str, str]:
+    agg, cau = _of(rs, AGGRESSIVE_ON), _of(rs, CAUTIOUS_ON)
+    if not agg or not cau:
+        return "no games", "reading"
+    a, n = _count(agg, _burnt)
+    c, m = _count(cau, _burnt)
+    text = f"aggressive burned out on {a}/{n} (band 16/40); cautious on {c}/{m} (at most 8/40)"
+    return text, "met" if a >= _need(16, n) and c <= 8 * m // SEEDS else "miss"
+
+
+def _m18_temper(rs: Readings) -> tuple[str, str]:
+    c, d = _of(rs, "delegator/cautious"), _of(rs, "delegator")
+    if not c or not d:
+        return "no games", "reading"
+    cm, dm, ratio = _ratio(rs, "delegator/cautious", "delegator")
+    raised_c = statistics.median(r.raised_months for r in c)
+    raised_d = statistics.median(r.raised_months for r in d)
+    text = (
+        f"cautious owners: median ${cm / 100:,.0f} ({ratio:.2f}x steady's ${dm / 100:,.0f});"
+        f" raised months median {raised_c:g} against {raised_d:g}"
+    )
+    return text, "reading"
+
+
 def _not_read(why: str) -> Callable[[Readings], tuple[str, str]]:
     return lambda _rs: (why, "not read")
 
@@ -1298,6 +1364,44 @@ TARGETS: Final[tuple[Target, ...]] = (
         "the leader's own actions a month fall by at least 80% after automating",
         ("delegator",),
         _m17_actions,
+    ),
+    Target(
+        "T-M18-1",
+        "nothing breaks without a family: with the setting none the family phase draws nothing",
+        (),
+        _not_read("a test (tests/unit/test_family.py)"),
+    ),
+    Target(
+        "T-M18-2",
+        "family time matters: at default family time the relationship stays above 50 to"
+        " December 2016 on 32 of 40; with none, the partner leaves on 24 of 40",
+        ("cautious/family", "aggressive/neglect"),
+        _m18_family,
+    ),
+    Target(
+        "T-M18-3",
+        "stress bites the reckless: aggressive burns out by December 2016 on 16 of 40,"
+        " cautious on at most 8",
+        (AGGRESSIVE_ON, CAUTIOUS_ON),
+        _m18_stress,
+    ),
+    Target(
+        "T-M18-4",
+        "heirs succeed: an heir succeeds at least once in dynasty runs to 2065",
+        (),
+        _not_read("the nightly dynasty test (tests/integration/test_dynasty_nightly.py)"),
+    ),
+    Target(
+        "T-M18-5",
+        "the temper: delegator/cautious against delegator, raised months and revenue",
+        ("delegator/cautious", "delegator"),
+        _m18_temper,
+    ),
+    Target(
+        "T-M18-6",
+        "dynasty runs: seeds 1-10 reach December 2065 or end by a recorded game over",
+        (),
+        _not_read("the nightly dynasty test (tests/integration/test_dynasty_nightly.py)"),
     ),
     Target(
         "T-M11-1",

@@ -17,7 +17,7 @@ Every table and column in a Plaza save (`saves/<slug>.plaza.sqlite`), schema v1 
 | scenario_id | string(40) | The scenario in `scenarios.yaml` (`standard`) |
 | difficulty | string(20) | `lieutenant`, `boss` or `kingpin` |
 | ironman | boolean | Ironman mode (off by default; ADR PL-0011) |
-| campaign_turns | integer | Months in the campaign (360) |
+| campaign_turns | integer | Months in the campaign (360; 720 in dynasty mode, PL-M18) |
 | ended_turn | integer, null | The last turn played once the campaign is complete |
 
 ## organisation (current state; the player's is id 1)
@@ -1277,9 +1277,35 @@ The `influence` sub-state (`plaza.sim.influence_state`; ADR PL-0016), one row, w
 
 A new kind on PL-M10c's table: reach a line's cost could not pay for want of dirty cash, one row a plaza (`target` is the plaza id). The line builds nothing that month and decays.
 
-## Research (schema v21, migration 0021, PL-M11)
+## The leader's life (schema v21, migration 0021, PL-M18)
 
-`0021_research` on `0020_influence`. A save made before v21 gains an empty table and reads as nothing researched. No draw and no data read.
+`0021_leader_life` on PL-M16's `0020_influence`. A save made before v21 gains no rows: it reads as a leader with no recorded life yet and no family, which plays as v1 did. Both sub-states are rewritten only when they changed, as one canonical record each (ADR PL-0021).
+
+### leader (PL-M18)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | int | Always 1 |
+| record_json | text | sim-core's canonical `Leader` (`plaza.sim.leader.state`): `lives` (one per person the player has played: person id, the months they led, the four persona traits 0-100 and the lean, the latest causes (month, trait, source, points; the last `leader.persona.causes_kept`), the source totals of the current campaign year, energy left, family time, lifestyle, protection, last month's stress parts and the strain before and after the leader phase, the burnout last told and whether it was answered, the month of a rest, warning months and the last answer, gone to ground until, how the term ended), `generations` (person id, from and to month, how it ended, whether an heir), `length` (`standard` or `dynasty`), whether the dynasty was declined, and whether the life has started. Shown values and the player's settings only: no mortality or risk chance is stored. |
+
+### family (PL-M18)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | int | Always 1 |
+| record_json | text | sim-core's canonical `Family` (`plaza.sim.family.state`): the setting (`none`, `partner`, `partner_children`), the head of the family (the leader's person id), the relationship 0-100 and its months below the floor, `relatives` (index, relation, birth month, parent, name, a partner's start and leaving month, the month an heir came of age, the generated adult heir and what the organisation knows of them before they join, their person id and the month they joined or went their own way), the next index, rival pressure months, the agency's last trace, and the month the family's record ended. A child below `family.adult_age` is an engine record only (a birth month and a parent): no API response, view, prompt or report line reads it (ADR PL-0021; `tests/unit/test_family.py`). |
+
+### automation.tempers (PL-M18)
+
+The `automation` record gains `tempers`: (owner's person id, `cautious`) pairs, sorted by id. An owner not listed is steady (PL-M17's rule); a save before v21 gains an empty list, so every owner stays steady.
+
+### save_meta.campaign_turns and status (PL-M18)
+
+No new column. `campaign_turns` is 360 for the standard campaign and 720 once dynasty mode is chosen (to December 2065). `status` is `campaign_complete` after December 2035 until the player continues as a dynasty (back to `active`) or ends the campaign. Both, with `ended_turn`, are now written after an immediate action as well as after a month (`state_io.write_save_info`), since the choice at the campaign's end is an action.
+
+## Research (schema v22, migration 0022, PL-M11)
+
+`0022_research` on PL-M18's `0021_leader_life`. A save made before v22 gains an empty table and reads as nothing researched. No draw and no data read.
 
 ### research (PL-M11)
 

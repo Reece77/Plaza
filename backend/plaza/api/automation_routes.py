@@ -128,6 +128,12 @@ class AnswerProposalIn(BaseModel):
     amount_cents: int | None = None
 
 
+class SetOwnerTemperIn(BaseModel):  # PL-M18
+    kind: Literal["set_owner_temper"]
+    person_id: int
+    temper: Literal["steady", "cautious"]
+
+
 AUTOMATION_BODIES: Final = (
     SetAreaOwnerIn,
     AutomateAllIn,
@@ -136,6 +142,7 @@ AUTOMATION_BODIES: Final = (
     SetAreaOptionsIn,
     SetGuardrailIn,
     AnswerProposalIn,
+    SetOwnerTemperIn,  # PL-M18
 )
 
 
@@ -154,6 +161,8 @@ def to_action(body: Any) -> acts.AutomationAction:
             return acts.SetAreaOptions(**fields)
         case "set_guardrail":
             return acts.SetGuardrail(**fields)
+        case "set_owner_temper":
+            return acts.SetOwnerTemper(**fields)
         case _:
             return acts.AnswerProposal(**fields)
 
@@ -169,6 +178,7 @@ class PersonOut(BaseModel):
     fit: str  # the displayed fit band for this area
     owner_kind: Literal["seat", "second_in_command", "lead"]
     energy_used: int  # of `owner_energy`, across the areas they own now
+    temper: Literal["steady", "cautious"] = "steady"  # PL-M18: set by the player
 
 
 class GuardrailOut(BaseModel):
@@ -372,6 +382,7 @@ def _person(state: CoreState, data: GameData, area: AreaDef, pid: int) -> Person
         fit=str(own.shown_fit(state, data, area, pid)),
         owner_kind=kind or "lead",
         energy_used=own.energy_used(data, state.sub(Automation), pid),
+        temper="cautious" if state.sub(Automation).temper_of(pid) == "cautious" else "steady",
     )
 
 

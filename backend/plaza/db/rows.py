@@ -43,6 +43,7 @@ from plaza.db.heat_io import part_rows, record_row
 from plaza.db.imports_io import consignment_row, producer_row, result_row
 from plaza.db.imports_io import meta_row as imports_meta_row
 from plaza.db.influence_io import influence_row
+from plaza.db.leader_io import family_row, leader_row
 from plaza.db.logistics_io import meta_row as logistics_meta_row
 from plaza.db.logistics_io import route_row
 from plaza.db.members_io import ATTR_SETS
@@ -76,6 +77,7 @@ from plaza.db.models import (
     EventRow,
     EventsMetaRow,
     EventStorylineRow,
+    FamilyRow,
     FinancierRow,
     FormerHolderRow,
     FrontRow,
@@ -88,6 +90,7 @@ from plaza.db.models import (
     ImportResultRow,
     ImportsMetaRow,
     InfluenceRow,
+    LeaderRow,
     LoanRow,
     LogisticsMetaRow,
     MarketMonthRow,
@@ -151,9 +154,11 @@ from plaza.sim.books_state import Books
 from plaza.sim.conflict_state import Conflict
 from plaza.sim.council_state import Council
 from plaza.sim.events_state import EventNotes
+from plaza.sim.family.state import Family
 from plaza.sim.heat_state import Heat
 from plaza.sim.imports_state import Imports
 from plaza.sim.influence_state import Influence
+from plaza.sim.leader.state import Leader
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.quality_state import MarketQuality
@@ -264,6 +269,8 @@ _MODELS: Final[tuple[Any, ...]] = (
     UnpaidRow,  # PL-M10c
     ColleaguePairRow,
     InfluenceRow,  # PL-M16
+    LeaderRow,  # PL-M18
+    FamilyRow,
     ResearchRow,  # PL-M11
 )
 TABLES: Final[tuple[Table, ...]] = tuple(m.__table__ for m in _MODELS)
@@ -853,6 +860,19 @@ SECTIONS: Final[tuple[Section, ...]] = (
         lambda s: (((), s.sub(Automation)),),
         lambda _k, a: {"automation": [automation_row(a)]},
         {"automation": _whole},
+    ),
+    # PL-M18's leader and family records, as `leader_io.write_leader` writes them
+    Section(
+        "leader",
+        lambda s: (((), s.sub(Leader)),),
+        lambda _k, x: {"leader": [leader_row(x)]},
+        {"leader": _whole},
+    ),
+    Section(
+        "family",
+        lambda s: (((), s.sub(Family)),),
+        lambda _k, x: {"family": [family_row(x)]},
+        {"family": _whole},
     ),
     # PL-M11's research record, as `research_io.write_research` writes it
     Section(
