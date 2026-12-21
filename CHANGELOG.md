@@ -2,6 +2,19 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
+## [Unreleased] — PL-M18, the leader's life and succession
+
+Brief `docs/tasks/PL-M18-leader-life.md` (approved by Reece with all twelve defaults); ADR PL-0021, with PL-0017's temper amendment. Built on sim-core v1.0.0's strain, burnout, governance and calendar in Plaza's own `plaza/sim/leader/` and `plaza/sim/family/` packages; streams 50 `leader_life` and 51 `family`.
+
+- **The leader's life:** four public persona traits (Feared, Respected, Reckless, Discreet) built by choices, with a lean at New game and effects at 60; stress as the leader's sim-core strain plus the leader's sources, with burnout and its answers (rest, hand to owners, push on); 60 energy points a month for personal attention; lifestyle and protection paid from the leader's account in the clean book; death of age from 70, and at very high personal heat in a war only after a shown warning (go to ground). `leader.yaml`, `balance.yaml` `leader`.
+- **The family:** none, a partner, or a partner and children at New game (none by default). Relationships and pressure points reported only as outcomes; children are engine records until they come of age at 21 and appear only as adult heirs. Adult heirs can be brought in and stand in the council's succession at holder rank; the estate passes to an heir successor. `family.yaml`, `balance.yaml` `family`. Content rules: new guard rule `family-harm` and validator rule `draft-family-harm` (for Reece's review).
+- **Dynasty mode:** at December 2035 (or earlier, or at New game) the player continues to December 2065 or ends the campaign; `world_cycles.yaml` generates to 2065, every year to 2035 drawn as before.
+- **The owner's temper** (PL-M17): each delegated owner is steady or cautious; a cautious owner holds production back while the organisation's heat is raised or worse.
+- **Screens:** Leader, Family, the succession panel on the Council screen, the Automation screen's Temper column, New game's lean and family pickers. **CLI:** `leader`, `family`, `dynasty`, `end-campaign`.
+- **Schema v20** (`0020_leader_life`): tables `leader` and `family`; the `automation` record gains `tempers`.
+- **Golden snapshots** (`tests/golden/snapshots/seed_1-3.json`), **the state cache** (`tests/fixtures/state_cache.json`) and **the v1 window** (`tests/fixtures/v1_window.json`) are re-recorded once, after the balance check, because the leader's life now acts in every game from January 2006: the new `leader` and `family` sub-states every month; the leader's strain (the leader's stress sources), the seated holders' confidence, control and the leader's own heat (persona effects at 60); the clean ledger (lifestyle and protection); and the save info. With the leader's life switched off the branch matches `main` exactly (the brief's decision 13). No balance key of another system changed.
+- **Practice save** `pt-family` (seed 15, July 2010): the first adult heir just come of age. **Nightly:** `tests/integration/test_dynasty_nightly.py`, seeds 1-10 to December 2065.
+
 ## [1.0.1] — PL-M10c, v1 rule fixes (2026-12-20)
 
 Plaza v1.0.1 on sim-core v1.0.0: the rule follow-ups PL-M10 handed on, each with a test (brief `docs/tasks/PL-M10c-v1-rule-fixes.md`, approved by Reece with every default; ADR PL-0020; reports `docs/reports/PL-M10c-baseline.md` and `PL-M10c-calibration.md`). No existing key changed and no stream row was added. The release also carries PL-M13 and PL-M17, merged since v1.0.0 (their sections below).

@@ -231,3 +231,27 @@ Whichever lane merges second renumbers its migration onto the first, re-records 
 ## Decisions made
 
 Reece approved the brief on 2026-12-20 with all twelve defaults.
+
+1. **No stream 52.** Dynasty mode draws nothing of its own: PL-M13's cycles and the price walk run on past 2035 on their existing streams, and mortality and risk draw on `leader_life` (50). PL-M18 uses streams 50 `leader_life` and 51 `family`; 52 stays free in lane C's block, recorded in PL-0021.
+2. **Burnout and the warning are shown state, not director events.** The Leader screen shows a burnout (rest, hand to owners, push on) and a warning (go to ground) as alerts with their actions; the inbox carries one outcome line for each. Neither waits as a critical event, so Holiday and the v1 players are not stopped by them.
+3. **Campaign length** lives in `Leader.length` and `last_turn` and in `SaveInfo.campaign_turns` (360, or 720 in dynasty mode); `plaza.sim.state.last_turn` reads the save info. The save info is now written after an immediate action too (`state_io.write_save_info`), so a dynasty chosen between months persists.
+4. **Persona effects** act on three things only: the seated holders' confidence, control of held plazas and the leader's own heat (leader.yaml `effects`). Nothing else reads a trait.
+5. **Owner tempers** are stored in the `automation` sub-state (`tempers`, steady not stored) added to the `automation` record by migration 0020; with every owner steady PL-M17's results are identical (the delegator's digests were compared).
+6. **Seizure of the leader's account** is a new seizure kind, `leader_account`, used by the agency's family trace (a share of the account, clean book only).
+7. **"Past investigation"** (the case stress source and the agency's trace) means a case against the leader at stage `action` or later, discovered by the player, and naming the leader (or the leader held).
+8. **World cycles to 2065.** `world_cycles.yaml` `last_year` is 2065 (was 2035). Every year to 2035 draws as before (the generator's draws are per year and in year order); `tests/unit/test_world_cycles.py` compares its recorded calendar on entries to December 2035, and the balance readings count world events only to the campaign's last month.
+9. **`LeaderLifeOut`.** The Leader screen's schema is `LeaderLifeOut`, as `LeaderOut` is already org_routes' leader summary.
+10. **The succession panel** has its own endpoint, `GET /api/saves/{slug}/succession`: the council's candidates and their ratings (shown values: the succession rating plus any heir bonus), best first, under the Council screen's seats.
+11. **A death's succession is not a capture.** In the balance readings a successor chosen or not found in the month the leader died does not count as a capture.
+12. **Content rules:** a new guard rule `family-harm` (`tools/content_rules/terms.yaml`, clause 4) and a validator rule `draft-family-harm` (`plaza/events/draft_rules.yaml`), each with red-team fixture lines. **Both are new terms for Reece's review.** Two lines of this brief were reworded to pass the guard; no rule was weakened.
+13. **The v1 window, golden snapshots and the state cache are re-recorded.** The leader's life acts in every game from January 2006 (stress, persona, mortality draws, the new `leader` and `family` sub-states), so the digests of PL-M13's v1 window move by design, as question 12's default accepted ("readings may move"). The equivalence check confirms that nothing else moved: with the leader's life switched off (`tests/support.leader_disabled`), `main` and this branch give identical JSON digests on aggressive and warlord (events on) and delegator, seeds 1-3, 120 months.
+14. **T-M18-3 is carried as a miss, owned by PL-M20.** sim-core's strain recovers 8 points a month at comfort, and the brief's sources (a case past investigation, a war, critical events, the leader's own heat, energy above comfort) do not hold for long in any v1 player: over seeds 1-40 the aggressive player has a case against the leader in a median 8 months of 132, a war in 3 on average, and personal heat raised or worse in a median 0. An offline replay of the recorded per-month inputs (`aggressive/events-on`, seeds 1-40, December 2016) gives:
+
+   | case / war / critical / heat a band (from band) | aggressive burnouts |
+   |---|---|
+   | 6 / 4 / 5 / 3 (high), the brief's values | 2/40 |
+   | 10 / 8 / 8 / 4 (raised) | 2/40 |
+   | 12 / 8 / 10 / 5 (raised) | 6/40 |
+   | 14 / 10 / 10 / 5 (raised) | 10/40 |
+
+   No value within reason reaches 16/40. Raising them would add burnouts, and with them a lower work share, to the band-edge v1 verdicts (T-M7b-1, T-M10-5 and others at their band) for no gain on the target. The keys keep the brief's values. Closing the gap needs a source the brief does not list, such as the organisation's heat on the leader's stress, or a lower recovery in `balance.strain`, which is PL-M10c's key. Both are design questions for Reece and PL-M20.
