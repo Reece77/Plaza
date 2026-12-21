@@ -22,7 +22,7 @@ Brief `docs/tasks/PL-M11-research-tree.md` (approved by Reece with every default
 - **Re-recorded again after merging PL-M16** (`main` `5f74f30`), for the same reason: the golden snapshots, the state cache and the v1 window, and PL-M16's no-reach record (`tests/fixtures/no_reach.json`, `--update-no-reach`). That record held the game as on `main` before PL-M16; on seeds 1 and 2 every game is unchanged, and on seed 3 the empty game and the five strategies move from rivals' research. With rivals' research off (`rival_cash_months` set beyond any rival's cash), all six seed-3 games equal the old record at every row and end in the same month, so the move is PL-M11's rival research alone. One seed-3 game ends later (warlord, 290 months against 233). The v1 window after the merge equals PL-M11's before it in every December, apart from the new `influence` digest.
 - **Balance:** a `researcher` player (`plaza/balance/research.py`) and targets T-M11-1 to T-M11-4; `rival_cash_months` 12 (6 proposed) holds every v1 target over seeds 1-40 (`docs/balance-targets.md`, "Moved at PL-M11").
 - **Practice save** `pt-research` (seed 1, August 2009): stage 2, two projects running, no war. `docs/playtest.md` lists nine positions.
-- **Timing:** `test_year_30_turns_stay_under_500_ms_with_research` beside the existing year-30 budgets: mean 103 ms, max 134 ms on seed 7 with six projects and rivals researching as their cash allows.
+- **Timing:** `test_year_30_turns_stay_under_500_ms_with_research` beside the existing year-30 budgets: mean 103 ms, max 134 ms on seed 7 with six projects and rivals researching as their cash allows. After merging PL-M16, two runs alone: mean 110 ms, max 168 ms, and mean 103 ms, max 143 ms.
 
 ### PL-M16, influence and corruption
 
