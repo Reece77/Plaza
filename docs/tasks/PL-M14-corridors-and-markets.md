@@ -1,6 +1,6 @@
 # PL-M14: corridors and markets (brief)
 
-Dec 22, 2026 · drafted by the PL-M14 session from Reece's instructions; **awaiting Reece's approval. No code, data or schema has been written.**
+Dec 22, 2026 · drafted by the PL-M14 session from Reece's instructions; **approved by Reece on 2026-12-22: the split and all eight defaults accepted**
 
 **Goal:** the map grows from v1's 24 plazas to four corridors joined at ports and crossings (northern, Andean, Pacific, Caribbean), and from one market to four (US Southwest, US Midwest, US East, Europe). Each corridor has plazas, holders, agency presence and rivals. Cocaine's off-map producers become Andean organisations with territory. A corridor runs as a flow until the player holds a plaza there. Wars and alliances cross corridors. The Territory screen gains a corridor selector and a world view. Prices walk after 2025. **With no new corridor entered, v1 plays exactly as on `main` to December 2025.**
 
@@ -196,7 +196,9 @@ Places are named at region, port and crossing level. Routes are v1's method cate
 
 ## Decisions made
 
-None yet.
+1. **Approval (Reece, 2026-12-22).** The brief is approved with every default of questions 1-8, the split into PL-M14a and PL-M14b included.
+2. **Timing spike (sub-task 1).** On a throwaway worktree, the timing load (seed 7) was switched in December 2033 (turn 330) to a map of 56 plazas with 18 rivals holding 33 plazas, and 2035 was played through the save. Fastest of 3 a month: mean 161 ms, max 214 ms with members' familiarity kept at 24 plazas; mean 174 ms, max 246 ms at all 56 (other tests were running beside this one, so it is an upper reading). `main` reads mean 138 ms, max 248 ms. The 500 ms gate leaves room, so the build went ahead. Eight whole campaigns on the larger map (seeds 1-8) all ended before 2035, which is why the load switches late.
+3. **A region is entered at the player's first claim or attack there**, not when the claim becomes a hold (the brief's section 2, table). A claim is worked for months against the region's plazas and rivals, and an attack is a war with a rival, so both need the region live from the start. Entry is still one-way.
 
 ## Follow-ups
 
