@@ -298,7 +298,9 @@ At `rival_cash_months` 6 (`c2c32a9`) two rows left their bands: T-M10-4 (warlord
 
 ## Moved at PL-M12: precursor eras and substitution
 
-PL-M12 (brief `docs/tasks/PL-M12-precursor-eras.md`, sub-task 6; ADR PL-0022). Controls act from January 2017, so nothing read to December 2016 can move: the v1 window passes without being re-recorded. NIGHTLY_HERE
+PL-M12 (brief `docs/tasks/PL-M12-precursor-eras.md`, sub-task 6; ADR PL-0022). Controls act from January 2017, so nothing read to December 2016 can move: the v1 window passes without being re-recorded.
+
+**11 years** (`make calibrate` with `--guard`, seeds 1-40, 1,470 games in 2,099 s on 4 jobs; exit 0): every row keeps its verdict: 31 met, T-M9c-1 met within noise, T-M3c-1 and T-M3c-2 known misses, T-M17-1, T-M17-3 and T-M18-3 recorded misses owned by PL-M20, three readings. The 20-year rows are the only ones that could move: T-M3c-1 is unchanged at 0.29 (bound 0.29), T-M3c-3 at 0.00, and T-M3c-2 reads 2.44 a month (2.42; events-on 2.43, was 2.40; rivals-on 2.35; bound 2.41).
 
 **30 years** (`--years 30`, seeds 1-40, 240 games on 3 jobs, no error; report `docs/reports/PL-M12-readings.md`), against PL-M11's figures above:
 

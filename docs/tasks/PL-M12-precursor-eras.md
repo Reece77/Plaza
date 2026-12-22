@@ -117,14 +117,14 @@ Research costs $60,000 over 8 months, one project in the production branch as no
 
 ## Acceptance criteria
 
-- [ ] Every named precursor shows its timeline to 2025 from the dossier's entries, then generated controls marked Generated.
-- [ ] A control raises cost, risk and tracking and makes suppliers drop the node (unit, property and seeded tests); a node always keeps one supplier.
-- [ ] Each substitution opens early by research and to all on its date; rivals race on row 45; the first through holds the lead (tests for the player first and a rival first).
-- [ ] The Supply chain screen shows eras and the race with Explain; no rival's progress reaches the API.
-- [ ] The content test and guard pass; no precursor is named before its listing.
-- [ ] **`test_v1_window.py` passes without being re-recorded**, and golden records to December 2016 are unchanged. Every v1 row of `balance-targets.md` keeps its verdict. T-M3c-1 to T-M3c-3 read 20 years: if one leaves its band, I stop and report.
-- [ ] Readings T-M12-1 to T-M12-4 recorded, and T-M13-2 to T-M13-5 and T-M11-2 and T-M11-3 re-read.
-- [ ] Year 30 under 500 ms (`make check-timing` alone); seeds 1-10 still reach December 2035 (T-M7b-3).
+- [x] Every named precursor shows its timeline to 2025 from the dossier's entries, then generated controls marked Generated.
+- [x] A control raises cost, risk and tracking and makes suppliers drop the node (unit, property and seeded tests); a node always keeps one supplier.
+- [x] Each substitution opens early by research and to all on its date; rivals race on row 45; the first through holds the lead (tests for the player first and a rival first).
+- [x] The Supply chain screen shows eras and the race with Explain; no rival's progress reaches the API.
+- [x] The content test and guard pass; no precursor is named before its listing.
+- [x] **`test_v1_window.py` passes without being re-recorded**, and golden records to December 2016 are unchanged. Every v1 row of `balance-targets.md` keeps its verdict. T-M3c-1 to T-M3c-3 read 20 years: if one leaves its band, I stop and report.
+- [x] Readings T-M12-1 to T-M12-4 recorded, and T-M13-2 to T-M13-5 and T-M11-2 and T-M11-3 re-read.
+- [x] Year 30 under 500 ms (`make check-timing` alone); seeds 1-10 still reach December 2035 (T-M7b-3).
 - [ ] `make check`, `make e2e` and CI's `check`, `e2e` and `determinism` green; merged with `Milestone-Tag: pl-m12-done`.
 
 **Readings for PL-M20** (seeds 1-40, 30 years, no bands): **T-M12-1** the substituter's synthetic revenue against the aggressive strategy's, over months both still play; **T-M12-2** the first-through's share of lots sold, the 12 months before and after; **T-M12-3** rivals through each substitution and the leader's margin in months; **T-M12-4** lots made by a family that does not substitute, before and after each control.
