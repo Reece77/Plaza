@@ -310,3 +310,54 @@ def _at_target(reach: Influence, data: GameData) -> Influence:
     for line in reach.lines:
         reach = reach.put(dataclasses.replace(line, points=line.target * per))
     return reach
+
+
+@pytest.mark.timing
+def test_year_30_turns_stay_under_500_ms_with_every_era_live(
+    save_dir: Path, data: GameData, player_save_settings: None
+) -> None:
+    """PL-M12: the same load with every rival that makes a synthetic racing (the monthly chance
+    at one from the start, so each starts whatever it can pay for), the player through every
+    family a control has prompted by the end of year 29, and every control since 2017 in force.
+    Each month then reads every node's terms, each rival's squeeze and lead, and the calendar."""
+    from plaza.sim.precursors.timeline import era_now
+    from plaza.sim.research.state import Known, Research
+    from plaza.sim.state import PLAYER_ORG_ID
+    from tests.support import with_eras
+
+    sure = with_eras(data, rival_start_bp=10_000)
+    source = written_save(save_dir, sure, "eras29", YEAR_30, seed=SEED)
+    data = sure
+    runs: list[list[float]] = []
+    prompted: list[str] = []
+    rivals_through = 0
+    for run in range(RUNS):
+        _copy(source, f"eras{run}")
+        copy = saves.open_save(save_dir, f"eras{run}")
+        state, _ = saves.read_state(copy)
+        now = era_now(state, data)
+        prompted = [k for k in now.line.windows if now.line.announced(k, now.ym)]
+        research = state.sub(Research)
+        rivals_through = len(research.rival_known)
+        for key in prompted:
+            node = data.research.founding_family(key)
+            assert node is not None
+            research = research.with_known(Known(PLAYER_ORG_ID, node.key, state.turn - 1), False)
+        saves.update_state(copy, lambda _s, st, r=research: st.with_sub(r))  # type: ignore[misc]
+        times = []
+        for _ in range(12):
+            save_month(copy, data)
+            start = time.perf_counter()
+            saves.run_turn(copy, data)
+            write_month(copy, data, TemplateAdapter(), TEMPLATES)
+            times.append(time.perf_counter() - start)
+        runs.append(times)
+    assert len(prompted) >= 6 and rivals_through > 0  # the six dated families at least
+    fastest = [min(month) for month in zip(*runs, strict=True)]
+    print(
+        f"\nyear 30, {len(prompted)} substitution families prompted, {rivals_through} rows of"
+        f" rivals' research (fastest of {RUNS} a month): "
+        + ", ".join(f"{t * 1000:.0f}" for t in fastest)
+        + f" ms; mean {statistics.mean(fastest) * 1000:.0f} ms, max {max(fastest) * 1000:.0f} ms"
+    )
+    assert max(fastest) < YEAR_30_BUDGET_S

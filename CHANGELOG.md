@@ -6,6 +6,20 @@ v2 work is listed under [Unreleased] until 2.0.0 (PL-M20). 1.0.x releases carry 
 
 ## [Unreleased] — v2, toward 2.0.0
 
+### PL-M12, precursor eras and substitution
+
+Brief `docs/tasks/PL-M12-precursor-eras.md` (approved by Reece with all seven defaults); ADR PL-0022. Built on sim-core v1.0.0, in Plaza's own `plaza/sim/precursors/` package.
+
+- **Scheduling timelines** (`plaza/data/precursor_eras.yaml`): each dated control names the precursors it reaches and a step (shown, listing, tightening); from 2026 PL-M13's generated precursor controls land six months after their entry on the newest group in trade. From 2017 a listing adds 50% to the base cost, 30 points of scheduling risk and 1 tracking, and half the node's suppliers stop; a tightening adds 20%, 15 points, 0 and a quarter (caps 3x, 90%, 5; `eras.*` in `balance.yaml`). A node always keeps one supplier, and a site whose supplier stops moves to the next.
+- **Substitution families:** six dated and six generated, as founding nodes of PL-M11's tree ($60,000 over 8 months), researchable from the control's announcement and open to everyone 24 months after it lands.
+- **The race:** each month a rival that makes the product, has no project and holds the whole cost starts the newest substitution with a 20% chance (new stream row 45 `precursor`). The first through makes 20% more in that family for up to 24 months. World news names it.
+- **What the player sees:** on the Supply chain screen, each precursor's era, controls and values against base, and the **Substitution race** panel, both with Explain; `GET /supply-chain` gains `era` and `race`, and `GET /supply-chain/{node}/explain` is new; `plaza inspect` prints both. A precursor is named only once a public list names it, and a family appears only once its control is announced (ADR PL-0008).
+- **No schema change.** `eras.enabled: false` reproduces PL-M11's state cache on seeds 1-3 at December 2015, 2025 and 2035.
+- **Golden snapshots** (`tests/golden/snapshots/seed_1-3.json`), **the state cache** (`tests/fixtures/state_cache.json`) and **the no-reach record** (`tests/fixtures/no_reach.json`) are re-recorded once: from January 2017 controls change costs, deliveries and suppliers, and rivals research substitutions. No row to December 2016 moved in any of them, and **the v1 window** (`tests/fixtures/v1_window.json`) passes without being re-recorded.
+- **Balance:** a `substituter` player (`plaza/balance/substitution.py`) and readings T-M12-1 to T-M12-4 for PL-M20 (`docs/balance-targets.md`, "Moved at PL-M12").
+- **Practice save** `pt-substitution` (seed 3, June 2017). `docs/playtest.md` lists eleven positions.
+- **Timing:** a fourth year-30 test, with every era live: TIMING_HERE.
+
 ### PL-M11, the research tree
 
 Brief `docs/tasks/PL-M11-research-tree.md` (approved by Reece with every default); ADR PL-0014. Built on sim-core v1.0.0, in Plaza's own `plaza/sim/research/` package.

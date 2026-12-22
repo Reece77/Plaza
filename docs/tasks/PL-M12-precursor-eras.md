@@ -143,6 +143,15 @@ Research costs $60,000 over 8 months, one project in the production branch as no
 
 Reece approved this brief with every default (2026-12-22). Engineering decisions the brief and the ADRs did not settle:
 
+1. **A broad control reaches only what a list has already reached.** Entries on "every synthetic precursor" or "sourced in East Asia" tighten the precursors listed by the month they land. An unlisted one is untouched: a control cannot tighten what no list names. This narrows the tables above.
+2. **Neutral data keys and names.** Node keys reach the API, so they are `fentanyl_2a`, not a name. New families are "Fentanyl: second precursor era", and all share one era text and one summary.
+3. **The future is not shown.** A family, its precursors, its research node and its dates appear nowhere (screen, API, CLI, errors) until its prompting control is announced. The API gives one answer for an unannounced node and for one that does not exist.
+4. **One drop draw a month.** A supplier whose node gets two controls in one month draws once, at the higher chance. When every supplier of a node would leave, the lowest id stays.
+5. **If the first through collapses**, the next to have completed holds first place, inside its own window.
+6. **A rival's squeeze** is that of the least squeezed precursor its family accepts, and a rival starts the newest-prompted family it may, as section 4 says ("the newest family open to it").
+7. **Mexico's reform** has no in-force month in `policy_shocks.yaml`, so June 2026 is given in `precursor_eras.yaml` (`lands`, tagged A).
+8. **T-M12-4 reads all five strategies**, not the aggressive one alone: none researches a substitution, and the aggressive strategy has usually lost its fentanyl lab by 2017.
+
 ## Follow-ups
 
 None yet.

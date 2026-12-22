@@ -17,7 +17,7 @@ test('a control lands, the race opens, and a substitution starts', async ({ page
   execFileSync('uv', ['run', 'python', '-m', 'tests.e2e_fixture', saveDir, 'race'], {
     cwd: '../backend',
   });
-  await page.goto('/game/race/supply-chain');
+  await page.goto('/game/race/supply');
   await expect(page.getByTestId('chain-graph')).toBeVisible();
 
   await page.locator('[data-testid="chain-node"][data-key="npp"]').click();

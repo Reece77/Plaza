@@ -12,7 +12,7 @@ cents or lots.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Final, Literal
 
 from simcore.kernel.calendar import format_turn
@@ -29,7 +29,7 @@ from plaza.sim.precursors.race import lead_bp
 from plaza.sim.precursors.timeline import era_now, shown_name
 from plaza.sim.precursors.views import NodeEra, RaceView, month_label, node_era, race_view
 from plaza.sim.quality_state import MarketQuality, SaleMonth
-from plaza.sim.research.modifiers import player_factor_bp, research_parts
+from plaza.sim.research.modifiers import player_factor_bp, research_parts, scale
 from plaza.sim.research.projects import family_open
 from plaza.sim.rivals_market import rivals_sold, shown_share_bp
 from plaza.sim.state import PLAYER_ORG_ID
@@ -618,6 +618,8 @@ def explain_output(state: CoreState, data: GameData, site_id: int) -> SupplyExpl
     make), x the share of its inputs delivered, x local conditions; held within capacity."""
     site = _site(state, site_id)
     tier = tier_of(data, site.tier)
+    made_in = replace(state, turn=max(site.last_turn, 0))  # the month the lots were made
+    lead = lead_bp(made_in, data, PLAYER_ORG_ID, site.family)  # PL-M12
     lines = (
         SupplyExplainLine("Capacity", tier.capacity_lots, "lots"),
         SupplyExplainLine("Plan", site.plan_pct * BP // PCT, "bp"),
@@ -636,9 +638,7 @@ def explain_output(state: CoreState, data: GameData, site_id: int) -> SupplyExpl
             else ()
         ),
         *(  # PL-M12: first through the site's substitution family
-            (SupplyExplainLine("First through", lead, "bp"),)
-            if (lead := lead_bp(state, data, PLAYER_ORG_ID, site.family)) != BP
-            else ()
+            (SupplyExplainLine("First through", lead, "bp"),) if lead != BP else ()
         ),
     )
     supply = state.sub(Supply)
@@ -664,7 +664,7 @@ def explain_output(state: CoreState, data: GameData, site_id: int) -> SupplyExpl
         SupplyExplainLine("Set out to make", site.last_wanted_lots, "lots"),
         SupplyExplainLine("Units of each input ordered", ordered, "count"),
         *inputs,
-        SupplyExplainLine("Held within capacity", tier.capacity_lots, "lots"),
+        SupplyExplainLine("Held within capacity", scale(tier.capacity_lots, lead), "lots"),
         SupplyExplainLine("Supply bought", site.last_supply_cents, "cents"),
         SupplyExplainLine("Running cost", site.last_running_cents, "cents"),
         *_unpaid_notes(state, site),  # PL-M10c

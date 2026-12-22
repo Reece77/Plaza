@@ -42,7 +42,7 @@ from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.streams import rng_factory
 from plaza.sim.supply import delivery_chance_bp, ensure_suppliers, unit_cost_cents
 from plaza.sim.supply_state import PRECURSOR_SLOT, Site, Supply
-from plaza.sim.supply_views import supply_chain_view
+from plaza.sim.supply_views import explain_output, supply_chain_view
 from tests.conftest import DATA_DIR
 from tests.support import Game, started, with_eras
 
@@ -404,9 +404,16 @@ def test_the_player_who_leads_makes_more(data: GameData) -> None:
     other = knowing(lead, 99, NODE_2, done - 1, rival=True)
     made = []
     for s in (lead, other):
-        out = production_month(s, rng_factory(7), data, org_view(s)).state.sub(Supply).site(1)
+        out_state = production_month(s, rng_factory(7), data, org_view(s)).state
+        out = out_state.sub(Supply).site(1)
         assert out is not None
         made.append(out.last_output_lots)
+        after = replace(out_state, turn=s.turn + 1)
+        lines = {x.label: x.value for x in explain_output(after, data, 1).lines}
+        assert lines.get("First through") == (12_000 if s is lead else None)
+        # the lots are explained by the month they were made in, though the lead has since ended
+        ended = replace(out_state, turn=turn_of(2020, 1))
+        assert explain_output(ended, data, 1).lines == explain_output(after, data, 1).lines
     assert made[0] > made[1] > 0
 
 
