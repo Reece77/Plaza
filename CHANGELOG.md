@@ -18,7 +18,7 @@ Brief `docs/tasks/PL-M12-precursor-eras.md` (approved by Reece with all seven de
 - **Golden snapshots** (`tests/golden/snapshots/seed_1-3.json`), **the state cache** (`tests/fixtures/state_cache.json`) and **the no-reach record** (`tests/fixtures/no_reach.json`) are re-recorded once: from January 2017 controls change costs, deliveries and suppliers, and rivals research substitutions. No row to December 2016 moved in any of them, and **the v1 window** (`tests/fixtures/v1_window.json`) passes without being re-recorded.
 - **Balance:** a `substituter` player (`plaza/balance/substitution.py`) and readings T-M12-1 to T-M12-4 for PL-M20 (`docs/balance-targets.md`, "Moved at PL-M12").
 - **Practice save** `pt-substitution` (seed 3, June 2017). `docs/playtest.md` lists eleven positions.
-- **Timing:** a fourth year-30 test, with 7 families prompted, the player through all of them and rivals racing: mean 146 ms, max 193 ms, run alone. The four existing year-30 budgets hold too (max 226 ms).
+- **Timing:** a fifth year-30 test, with 7 families prompted, the player through all of them and rivals racing: mean 146 ms, max 193 ms, run alone. The four existing year-30 budgets hold too (max 226 ms).
 
 ### PL-M11, the research tree
 
