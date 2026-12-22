@@ -46,6 +46,7 @@ def templates() -> set[str]:
         council_routes,
         heat_routes,
         imports_routes,
+        legitimacy_routes,
         logistics_routes,
         quality_routes,
         supply_routes,
@@ -55,7 +56,7 @@ def templates() -> set[str]:
 
     mods = (r, territory_routes, supply_routes, books_routes, logistics_routes,
             council_routes, heat_routes, agency_routes, conflict_routes, imports_routes,
-            quality_routes)  # fmt: skip
+            quality_routes, legitimacy_routes)  # fmt: skip
     return {k for m in mods for k in m.TEMPLATES}
 
 
@@ -91,7 +92,7 @@ def prose(p: Presentation) -> list[str]:
 
 def test_the_data_loads(pres: Presentation) -> None:
     assert len(pres.guide) == 12 and [g.month for g in pres.guide] == list(range(12))
-    assert len(pres.achievements) == 26  # Appendix A
+    assert len(pres.achievements) == 27  # Appendix A, and PL-M19's lawful_exit
     assert {s.id for s in pres.starts.starts} == {"network_2010", "organisation_2013"}
     assert len(pres.glossary) >= 60
 

@@ -46,7 +46,7 @@ PL_0009 = {
 
 def test_own_rows_are_pl_0009s_table() -> None:
     assert dict(OWN_ROWS) == PL_0009
-    assert sorted(OWN_ROWS.values()) == [*range(20, 45), 50, 51]  # PL-M11 43, PL-M16 44
+    assert sorted(OWN_ROWS.values()) == [*range(20, 45), 50, 51, 60]  # PL-M19 60
     assert not set(OWN_ROWS.values()) & set(CORE_RESERVED)
 
 

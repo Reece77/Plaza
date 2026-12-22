@@ -39,7 +39,7 @@ async function playReview(page: Page, slug: string) {
 test('legitimacy: conditions, Explain, the review and the exit result', async ({ page }) => {
   test.setTimeout(180_000);
   build('exit-ready');
-  const loaded = page.waitForResponse((r) => r.url().endsWith('/exit-ready/legitimacy'));
+  const loaded = page.waitForResponse((r) => r.url().endsWith('/api/saves/exit-ready/legitimacy'));
   await page.goto('/game/exit-ready/legitimacy');
   expect(await (await loaded).text()).not.toMatch(/chance|discovered|true_odds/i);
   for (const key of ['wealth', 'clean_years', 'heat', 'case']) {

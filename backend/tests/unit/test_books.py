@@ -83,6 +83,7 @@ from plaza.sim.seizure import seize
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.streams import rng_factory
 from plaza.sim.territory_actions import ReleasePlaza
+from tests.exit_support import post
 from tests.support import Game, rivals_disabled
 
 HOME = 4  # Sierra Madre (Sinaloa)
@@ -322,7 +323,8 @@ def test_one_fronts_draws_do_not_change_when_another_opens(data: GameData) -> No
     alone = Game(data, background="accountant")
     alone.advance(2)
     two = Game(data, background="accountant")
-    two.act(BuyFront("retail", HOME))
+    post(two, "C1000_cash", 100_000_000)  # type: ignore[arg-type]  # the dearer type's price
+    two.act(BuyFront("hospitality", HOME))  # PL-M19: one front of a type in a plaza
     two.advance(2)
     a, b = alone.state.sub(Books).front(1), two.state.sub(Books).front(1)
     assert a is not None and b is not None
