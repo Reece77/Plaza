@@ -15,14 +15,31 @@ Brief `docs/tasks/PL-M14-corridors-and-markets.md`; ADR PL-0015, points 8-12. Bu
 - **The Continental Narcotics Office** (`agencies_abroad.yaml`): a fictional European agency with its own budget, capabilities and priorities, which starts when Europe opens and opens cases on European targets only.
 - **The price walk** (`abroad.price_walk`; PL-M13's follow-up 1): from January 2026 every market's prices drift month by month, on stream row 35. Before 2026 nothing is drawn.
 - **What the player sees:** a market selector on Markets, an agency selector on Agency, cash by market on Shipments, the walk's line in the price's Explain; `market` on the sales-cap action; the CNO in `plaza inspect`.
-- **Schema v24** (`0024_abroad`): `abroad`, one record.
+- **Schema v25** (`0025_abroad`): `abroad`, one record.
 - **Balance players** `corridors` and `exporter` (`plaza/balance/world_players.py`), played by `make calibrate-30` only, and readings T-M14-1 to T-M14-3 for PL-M20.
-- **Practice save** `pt-europe` (seed 1, December 2007). `docs/playtest.md` lists thirteen positions.
+- **Practice save** `pt-europe` (seed 1, December 2007). `docs/playtest.md` lists fifteen positions.
 - **Golden snapshots**, **the state cache** and **the v1 window** are re-recorded once: every state gains the `abroad` sub-state, the `corridors` sub-state holds three more unentered regions, and prices walk from January 2026. In every December to 2025 each other sub-state's digest, the ledger balances and the KPIs are as PL-M14a recorded them, on all three golden seeds and in every December of the window; from December 2026 supply, books and what follows from money move with the price walk alone. The no-reach record is not re-recorded: with the walk switched off, 360 months equal `main`'s.
+- **Re-recorded again after merging PL-M19** (`main` `8a88633`): the same three records, with the same differences from `main`'s: `abroad`, `corridors` and the whole-state digests, and other sub-states only from December 2026 on.
 - **Fixed on the way:** war, council and cargo lines named a plaza outside v1's map by its number or as "a plaza"; they now give its name. The world view cut a region's name at the map's edge, and a market plaza abroad was badged "US Southwest market"; the map now serves `zone_name`, each plaza's own market.
 - **`e2e/m2.spec.ts` plays a fixed seed.** It started a random game each run, and on 2 of 150 seeds (the same two on `main`) its delegate opens no search in the first month, which its last line needs.
 - **Timing** (`make check-timing` alone): year 30 with every region, four markets and the CNO live reads mean 314 ms, max 388 ms (56 plazas, 18 rivals; the load plays seed 1, as seed 7's ends on turn 351); the other year-30 loads read means of 179-200 ms and at most 260 ms.
 - **Calibration** (seeds 1-40): 11 years, `--guard` exit 0, every reading as after PL-M12; 30 years, 320 games, readings in `docs/reports/PL-M14-readings.md`.
+
+### PL-M19, the legitimacy exit
+
+Brief `docs/tasks/PL-M19-legitimacy-exit.md` (approved by Reece with all ten defaults); ADR PL-0018. Built on sim-core v1.0.0, in Plaza's own `plaza/sim/legitimacy/` package.
+
+- **The lawful group:** the leader founds it and moves fronts in. A business in it launders nothing, whoever owns the area, keeps a clean record in months, and expands in five levels from clean cash, each earning less than the last. An audit finding, a freeze, a known case or a trace sets its record back to 0.
+- **The exit:** $3,000,000 of seasoned businesses, 60 clean months behind it, heat in the low band and no known open case on the leader. The player declares it and spends 12 months under review. A condition that breaks, a change of leader, or a case that comes to light at the end fails it and bars another for 24 months. Success ends the campaign with the new status `lawful_exit`.
+- **Scrutiny and tracing** rise as the exit nears: more audits of the group, by nearness and era; and a monthly asset trace that takes a quarter of one business, on the new stream row 60 `asset_trace`. The chance is hidden; the screen shows a band and its terms.
+- **The score,** in seven parts, on every end screen (the exit, a completed campaign, the downfall). The simulation never reads it.
+- **One front of each type in a plaza** for new purchases (question 3, a v1 rule). Existing saves keep what they have. Two tests that bought two of a type now buy different types.
+- **Schema v24** (`0024_legitimacy`, on PL-M14a's `0023_corridors`): `legitimacy`, one record. `court_record.kind` gains `business`.
+- **Screens:** Legitimacy (conditions with progress, Explain, businesses, bands, past attempts) and the exit's result. An achievement, help entries, three glossary terms and Chronicle lines. The API: `/legitimacy`, `/legitimacy/explain/{subject}`, `/exit`, `/score`.
+- **Golden snapshots** (`tests/golden/snapshots/seed_1-3.json`), **the state cache** (`tests/fixtures/state_cache.json`) and **the v1 window** (`tests/fixtures/v1_window.json`) are re-recorded once, because every record gains the `legitimacy` sub-state, which keeps each December's clean-book totals. Compared field by field with `main` `c3998ba`, the only differences in the goldens (90 records) and the v1 window (33 Decembers) are the `legitimacy` digest and the total that includes it. The no-reach record (`tests/fixtures/no_reach.json`), which hashes each earlier sub-state, the balances and the log lines, passes **unchanged**. They are re-recorded again after merging PL-M12 and PL-M14a: against `main` `e5ab141` the same two fields are the only differences in the goldens and the v1 window, and `tests/fixtures/no_reach.json` is `main`'s unchanged.
+- **Balance:** `plaza/balance/exit_reference.py` (the exit overlay and `launderer-to-exit`), `exit_readings.py` and readings T-M19-1 to T-M19-4 for PL-M20 (`docs/balance-targets.md`).
+- **Calibration** (seeds 1-40, `--guard` exit 0; 1470 games): identical to `main` `c3998ba` in every verdict and every game (`docs/balance-targets.md`, "Not moved at PL-M19").
+- **Practice saves** `exit-ready` (seed 8) and `exit-fails` (seed 18), both February 2019. `docs/playtest.md` lists fourteen positions.
 
 ### PL-M14a, corridors and the world map
 

@@ -3,14 +3,17 @@
 // API; nothing computed here.
 import { Card, List, Stack, Text, Title } from '@mantine/core';
 import { useParams } from 'react-router';
+import { ScoreCard } from '../components/ScoreCard';
 import { StatChart } from '../components/StatChart';
 import { LoadError, Loading } from '../core/components/ScreenState';
 import { formatMoneyShort } from '../core/lib/format';
+import { useScore } from '../lib/api';
 import { useDownfall } from '../lib/presentation';
 
 export function DownfallScreen() {
   const { slug = '' } = useParams();
   const down = useDownfall(slug);
+  const score = useScore(slug, down.data !== undefined); // PL-M19
   if (down.isPending) return <Loading />;
   if (!down.data) {
     return (
@@ -80,6 +83,7 @@ export function DownfallScreen() {
           </List>
         )}
       </Card>
+      {score.data && <ScoreCard score={score.data} />}
       <Title order={4}>{d.curves_heading}</Title>
       <StatChart
         title="Members"

@@ -20,6 +20,9 @@ listing in force and its substitution race open (`e2e/m12.spec.ts`).
 
 PL-M14: the slug `coast` is a new game that holds Mazatlán, next to the Pacific region's
 Manzanillo, with a crew of one that works no plaza (`e2e/m14a.spec.ts` sends it).
+
+PL-M19: the slugs `exit-ready` and `exit-fails` build those practice saves' positions in the
+pure sim (`tests/exit_practice.py`; `e2e/m19.spec.ts`).
 """
 
 from __future__ import annotations
@@ -151,6 +154,20 @@ def _coast(data: GameData) -> PureGame:
     return game
 
 
+def _exit(data: GameData, slug: str) -> PureGame:
+    """PL-M19: the practice scenario's position on its pinned seed, played in memory."""
+    from tests.exit_practice import PureReadyPlayer, exit_ready
+    from tests.practice import SCENARIOS
+
+    scenario = SCENARIOS[slug]
+    game = PureReadyPlayer(data, scenario.seeds[0])
+    while game.active and game.state.turn < scenario.limit:
+        game.month()
+        if exit_ready(game.state, data, game.balances):
+            return game  # type: ignore[return-value]
+    raise SystemExit(f"{slug}: the position was not reached within the limit")
+
+
 def _europe(data: GameData) -> PureGame:
     """PL-M14b: the practice save `pt-europe`'s position, played on its pinned seed."""
     from tests.imports_reference import ImportsGame
@@ -175,6 +192,8 @@ def build(save_dir: Path, slug: str) -> Path:
         game = _race(data)  # PL-M12
     elif slug == "coast":
         game = _coast(data)  # PL-M14
+    elif slug in ("exit-ready", "exit-fails"):
+        game = _exit(data, slug)  # PL-M19
     elif slug == "europe":
         game = _europe(data)  # PL-M14b
     else:

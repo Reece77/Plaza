@@ -48,6 +48,7 @@ from plaza.sim.supply_state import Supply
 from plaza.sim.territory_actions import AssignUnit
 from plaza.sim.territory_state import Territory
 from tests.agency_reference import AggressiveGame
+from tests.exit_practice import ReadyPlayer, exit_ready
 from tests.imports_reference import ImportsGame
 from tests.load import PureGame, month_actions
 from tests.logistics_reference import ReferenceGame
@@ -788,6 +789,26 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             71,  # December 2011
             to_the_coast,
             lambda state, data, _balances: coast_ready(state, data),
+        ),
+        Scenario(
+            "exit-ready",
+            "a lawful group with every exit condition met: declare, and the review ends well",
+            "accountant",
+            ReadyPlayer,  # type: ignore[arg-type]
+            (8, 2, 1, 9),  # PL-M19: played on with no move, all four end in a lawful exit
+            240,  # January 2026
+            _none,
+            exit_ready,
+        ),
+        Scenario(
+            "exit-fails",
+            "a lawful group with every exit condition met: declare, and the review fails",
+            "accountant",
+            ReadyPlayer,  # type: ignore[arg-type]
+            (18, 5, 12, 19),  # PL-M19: played on with no move, a condition breaks
+            240,  # January 2026
+            _none,
+            exit_ready,
         ),
         Scenario(
             "pt-europe",

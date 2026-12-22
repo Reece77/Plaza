@@ -49,6 +49,7 @@ from plaza.sim.heat_data import HeatBalance
 from plaza.sim.imports_data import ImportsBalance
 from plaza.sim.influence_data import InfluenceBalance, InfluenceFile
 from plaza.sim.leader.config import DynastyBalance, LeaderBalance, LeaderFile
+from plaza.sim.legitimacy.config import LegitimacyBalance
 from plaza.sim.logistics_data import LogisticsBalance
 from plaza.sim.org_data import (
     AuthorityBalance,
@@ -344,6 +345,7 @@ class Balance(_Strict):
     eras: ErasBalance  # PL-M12: precursor controls and substitution
     abroad: AbroadBalance  # PL-M14b: export markets and the price walk
     corridors: CorridorsBalance  # PL-M14: flows, entry, producers, projection, offers
+    legitimacy: LegitimacyBalance  # PL-M19: the group, scrutiny, tracing, the exit, the score
 
 
 # --- skills.yaml, personality.yaml, interests.yaml, names.yaml, roles.yaml ---------------

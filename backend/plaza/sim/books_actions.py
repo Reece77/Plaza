@@ -46,6 +46,7 @@ from plaza.sim.fronts import (
     launder,
     plausible_cents,
 )
+from plaza.sim.legitimacy.state import Legitimacy
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.supply import log_item
 from plaza.sim.territory_state import Territory
@@ -148,6 +149,8 @@ def buy_front(state: CoreState, action: BuyFront, data: GameData, money: Money) 
         raise BooksRuleError(f"a {ftype.name.lower()} front cannot open in {plaza.name}")
     turn = state.turn
     books = state.sub(Books)
+    if any(f.type == ftype.key for f in books.fronts_at(plaza.id)):  # PL-M19 (Reece, question 3)
+        raise BooksRuleError(f"{plaza.name} already has a {ftype.name.lower()} front")
     fid = books.next_front_id
     price = ftype.price_cents
     short = price - max(0, money.of(CLEAN_CASH))
@@ -182,6 +185,8 @@ def buy_front(state: CoreState, action: BuyFront, data: GameData, money: Money) 
 def sell_front(state: CoreState, action: SellFront, data: GameData, money: Money) -> Outcome:
     books = state.sub(Books)
     front = _front(books, action.front_id)
+    if state.sub(Legitimacy).business(front.id) is not None:  # PL-M19
+        raise BooksRuleError("a business in the lawful group must leave it before it is sold")
     entries: tuple[LedgerEntry, ...] = ()
     if front.book_value_cents > 0:
         dims = ((FRONT_DIM, str(front.id)),)
@@ -199,6 +204,8 @@ def set_laundering(
 ) -> Outcome:
     books = state.sub(Books)
     front = _front(books, action.front_id)
+    if action.amount_cents and state.sub(Legitimacy).business(front.id) is not None:  # PL-M19
+        raise BooksRuleError("a business in the lawful group launders nothing")
     most = standard_ceiling_cents(_type(data, front.type))
     if not 0 <= action.amount_cents <= most:
         raise BooksRuleError(f"a front of this type takes 0 to {most} cents a month")

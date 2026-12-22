@@ -84,6 +84,10 @@ PL-M9c (brief `docs/tasks/PL-M9c-balance-groundwork.md`, sub-tasks 7-9). Every c
 | T-M16-2 | named shipments seized a month, with and without reach | PL-M16 (sub-task 10) | as T-M16-1 | - | 0.58 against 0.78 a month; seized of named 16.5% against 16.9% (lower on 21 of 40 seeds) | reading (PL-M20) |
 | T-M16-3 | cases reaching action, and convictions, a game, with and without reach | PL-M16 (sub-task 10) | as T-M16-1 | - | to action 17.55 against 20.25; convictions and pleas 7.60 against 8.75 (fewer on 21 seeds, more on 9) | reading (PL-M20) |
 | T-M16-4 | lines turned and lines exposed a game | PL-M16 (sub-task 10) | as T-M16-1 | - | turned 0.28 (0-2); exposed 5.17 (0-13) | reading (PL-M20) |
+| T-M19-1 | lawful exits by December 2035, and the median year, by strategy | PL-M19 (sub-task 10; ADR PL-0018) | the five strategies plain and with the exit overlay, and `launderer-to-exit` (`plaza/balance/exit_reference.py`); seeds 1-40; 30 years; events on | - | `launderer-to-exit` 24 of 40 (2026); `cautious/exit` 28 (2027); `launderer/exit` 21 (2028); `aggressive/exit`, `warlord/exit` and `importer/exit` 0; the five plain strategies 0 by construction (report `PL-M19-readings.md`) | reading (PL-M20) |
+| T-M19-2 | failed reviews, by the condition that broke | PL-M19 (sub-task 10) | as T-M19-1 | - | `launderer-to-exit` heat 9, clean years 3, hidden case 2, case 1; `cautious/exit` heat 7, clean years 5; `launderer/exit` heat 25, case 7, clean years 5, hidden case 1 | reading (PL-M20) |
+| T-M19-3 | clean wealth retained at the end, median of the games that exit | PL-M19 (sub-task 10) | as T-M19-1 | - | `launderer-to-exit` $11.2M; `cautious/exit` $10.6M; `launderer/exit` $13.7M | reading (PL-M20) |
+| T-M19-4 | the score, median by strategy | PL-M19 (sub-task 10) | as T-M19-1 | - | `launderer-to-exit` 474, `cautious/exit` 470, `launderer/exit` 488; plain: cautious 328, aggressive 342, launderer 402, warlord 363, importer 370 | reading (PL-M20) |
 
 ## PL-M10's bands (Reece, 2026-12-12)
 
@@ -321,6 +325,18 @@ For PL-M20:
 ## Not moved at PL-M14a: corridors, with none entered
 
 PL-M14a (brief `docs/tasks/PL-M14-corridors-and-markets.md`; ADR PL-0015) adds three regions that no scripted player enters or trades in. The calibration runner ran seeds 1-40 with `--guard` on the branch at `d6e52c2` (1470 games, exit 0, no error). Every verdict is as after PL-M11's merge, every reading listed there reads the same, and the band-edge rows hold (T-M7b-1 24/40, T-M10-5 24/40, T-M7c-1 38/40, T-M5b-2 26/40, T-M7d-1 35/40, T-M10-2 37/40, T-M5a-1 35/40). `tests/unit/test_no_reach.py` shows why: with no region entered, 360 months equal `main`'s.
+
+## Not moved at PL-M19: the legitimacy exit, with no group founded
+
+PL-M19 (brief `docs/tasks/PL-M19-legitimacy-exit.md`, sub-task 10) adds the `legitimacy` sub-state, and limits new purchases to one front of each type in a plaza. No reference player here founds a group. The calibration runner ran with `--jobs 4`, seeds 1-40, events off and on, `--guard`:
+
+- **before:** `main` at `c3998ba` (locally; its nightly job was cancelled at the 45-minute limit); 1470 games in 4885 s, beside other work; exit 0;
+- **after:** the PL-M19 branch at `65891d4` (the branch's nightly, dispatched; run 50971362993); 1470 games in 2282 s; exit 0.
+
+**Nothing moved.** `calibration.md` and `calibration.json` differ only in the commit and timing lines: every target's entry, every strategy table and every game's readings are identical. This also confirms that the new limit on fronts refuses no purchase any of these players makes.
+
+- **After merging PL-M12 and PL-M14a** (`main` `e5ab141`): neither moves an 11-year reading (see their sections above). On the merged branch the v1 window's Decembers to 2016 and the golden Decembers to 2035 differ from `main`'s only by the `legitimacy` digest and the total that includes it, and the no-reach record passes as recorded.
+- **PL-M19's own readings** (T-M19-1 to T-M19-4) come from `plaza.balance.exit_readings`; see `docs/reports/PL-M19-readings.md`.
 
 ## Moved at PL-M14b: the price walk after 2025
 

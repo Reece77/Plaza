@@ -3,7 +3,7 @@
 Brief `docs/tasks/PL-M14-corridors-and-markets.md`, sub-tasks 22-23; ADR PL-0015. Readings only: no band is set here.
 
 - **Run:** `make calibrate-30`: the five strategies, the `substituter`, `corridors` and `exporter`, everything on, seeds 1-40, 320 games in 4,247 s on 2 jobs; no game raised; no book out of balance.
-- **Code:** PL-M14b merged onto PL-M12 and PL-M14a. Later commits on the branch change the map's display, tests and docs, not results.
+- **Code:** PL-M14b merged onto PL-M12 and PL-M14a, before PL-M19, whose own calibration moved no reading while no group is founded. Later commits on the branch change the map's display, tests and docs, not results.
 
 ## T-M14-1
 

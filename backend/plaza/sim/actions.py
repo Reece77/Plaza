@@ -77,6 +77,9 @@ from plaza.sim.leader.actions import AT_CAMPAIGN_END, LEADER_ACTION_TYPES, Leade
 from plaza.sim.leader.actions import REGISTRY as LEADER_ACTIONS
 from plaza.sim.leader.actions import apply_action as apply_leader_action
 from plaza.sim.leader.attention import charge_energy, nepotism
+from plaza.sim.legitimacy.actions import LEGITIMACY_ACTION_TYPES, LegitimacyAction
+from plaza.sim.legitimacy.actions import REGISTRY as LEGITIMACY_ACTIONS
+from plaza.sim.legitimacy.actions import apply_action as apply_legitimacy_action
 from plaza.sim.logistics import tidy_routes
 from plaza.sim.logistics_actions import LOGISTICS_ACTION_TYPES, LogisticsAction
 from plaza.sim.logistics_actions import REGISTRY as LOGISTICS_ACTIONS
@@ -193,6 +196,7 @@ type Action = (
     | InfluenceAction  # PL-M16
     | LeaderAction  # PL-M18
     | ResearchAction  # PL-M11
+    | LegitimacyAction  # PL-M19
 )
 
 ACTION_KINDS: Final = (
@@ -219,6 +223,7 @@ ACTION_KINDS: Final = (
     *INFLUENCE_ACTIONS.kinds,  # PL-M16
     *LEADER_ACTIONS.kinds,  # PL-M18
     *RESEARCH_KINDS,  # PL-M11
+    *LEGITIMACY_ACTIONS.kinds,  # PL-M19
 )
 
 
@@ -338,6 +343,9 @@ def _apply(
 
         changed, items = apply_research_action(state, action, data)
         return ActionResult(changed, log=items)
+    if isinstance(action, LEGITIMACY_ACTION_TYPES):  # PL-M19: the lawful group and the exit
+        changed, entries, items = apply_legitimacy_action(state, action, data, balances or {})
+        return ActionResult(changed, entries, items)
     if isinstance(action, CONFLICT_ACTION_TYPES):  # PL-M7b: wars and alliances
         changed, items = apply_conflict_action(state, action, data, rng, seq)
         return ActionResult(changed, log=items)

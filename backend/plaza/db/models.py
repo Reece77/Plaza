@@ -1259,6 +1259,16 @@ class ResearchRow(Base):  # PL-M11
     record_json: Mapped[str] = mapped_column(Text)
 
 
+class LegitimacyRow(Base):  # PL-M19
+    """Plaza's `legitimacy` sub-state (the lawful group, the exit's review and attempts): one
+    row holding sim-core's canonical encoding (SC-0003), written whole when it changes. A save
+    made before PL-M19 has no row and reads as no group founded."""
+
+    __tablename__ = "legitimacy"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    record_json: Mapped[str] = mapped_column(Text)
+
+
 class HolidayRow(Base):  # PL-M17
     """A Holiday the player started (TST formulas.md 17.1): not game state. While `active`, each
     `step` plays one Continue; it ends at `until_turn` or at the first interruption, whose
@@ -1341,7 +1351,7 @@ class CorridorsRow(Base):
 
 
 class AbroadRow(Base):
-    """Plaza's `abroad` sub-state (PL-M14b, schema v24: export markets, cash and sell caps in
+    """Plaza's `abroad` sub-state (PL-M14b, schema v25: export markets, cash and sell caps in
     each, price factors, Europe's agency): one row, as `CorridorsRow`."""
 
     __tablename__ = "abroad"

@@ -14,10 +14,11 @@ from PL-M7b wars and alliances (`plaza.sim.conflict_state`); from PL-M7c imports
 (`plaza.sim.imports_state`); from PL-M8 its events (`plaza.sim.events_state`); from PL-M17
 its delegation (`plaza.sim.automation.state`); from PL-M16 its reach
 (`plaza.sim.influence_state`); from PL-M18 the leader's life (`plaza.sim.leader.state`) and
-family (`plaza.sim.family.state`); from PL-M11 its research (`plaza.sim.research.state`); the rest
-arrive with their milestones, each as its own sub-state. The core `SaveMeta` carries the save
-name, master seed, game id, the month of turn 0 (`start_ym`), the first turn and the status
-("active", "campaign_complete" or, from PL-M6, "game_over").
+family (`plaza.sim.family.state`); from PL-M11 its research (`plaza.sim.research.state`);
+from PL-M19 the lawful group (`plaza.sim.legitimacy.state`); the rest arrive with their
+milestones, each as its own sub-state. The core `SaveMeta` carries the save name, master seed,
+game id, the month of turn 0 (`start_ym`), the first turn and the status ("active",
+"campaign_complete", from PL-M6 "game_over" or, from PL-M19, "lawful_exit").
 """
 
 from __future__ import annotations
@@ -43,6 +44,7 @@ from plaza.sim.heat_state import Heat
 from plaza.sim.imports_state import Imports
 from plaza.sim.influence_state import Influence
 from plaza.sim.leader.state import Leader
+from plaza.sim.legitimacy.state import Legitimacy
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.quality_state import MarketQuality
@@ -57,6 +59,7 @@ PLAYER_ORG_ID: Final = 1
 ACTIVE: Final = "active"
 CAMPAIGN_COMPLETE: Final = "campaign_complete"
 GAME_OVER: Final = "game_over"  # PL-M6: succession found nobody (ADR PL-0007 section 5)
+LAWFUL_EXIT: Final = "lawful_exit"  # PL-M19: the legitimacy exit succeeded (ADR PL-0018)
 
 
 @dataclass(frozen=True, slots=True)
@@ -125,6 +128,7 @@ SPECS: Final = (
     SubStateSpec("family", Family, Family()),  # PL-M18: the leader's family and heirs
     SubStateSpec("research", Research, Research()),  # PL-M11: known nodes, projects
     SubStateSpec("corridors", Corridors, Corridors()),  # PL-M14: regions entered, and flows
+    SubStateSpec("legitimacy", Legitimacy, Legitimacy()),  # PL-M19: the lawful group, the exit
     SubStateSpec("abroad", Abroad, Abroad()),  # PL-M14b: export markets, prices, Europe's agency
 )
 

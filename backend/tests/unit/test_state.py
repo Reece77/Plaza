@@ -77,6 +77,7 @@ def test_state_round_trips_through_the_codec(data: GameData) -> None:
         "influence",  # PL-M16
         "leader",  # PL-M18
         "leadership",
+        "legitimacy",  # PL-M19
         "logistics",
         "market_quality",  # PL-M7d
         "members",

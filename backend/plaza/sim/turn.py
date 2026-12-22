@@ -42,6 +42,7 @@ from plaza.sim.informants import informants_month
 from plaza.sim.interfaces import CashKpis, CoordinationKpi, MembersKpi, PayrollKpi
 from plaza.sim.inventory import inventory_phase
 from plaza.sim.leader.month import leader_month
+from plaza.sim.legitimacy.month import legitimacy_phase
 from plaza.sim.logistics import CashAwayKpi, LogisticsKpis, logistics_month
 from plaza.sim.org_month import people_and_org_month
 from plaza.sim.quality import MarketQualityKpis, harm_levels_phase, market_quality_phase
@@ -244,6 +245,15 @@ def leader(ctx: TurnContext) -> TurnContext:
     return ctx.with_state(out.state).post(*out.entries).log(*out.log)
 
 
+def legitimacy(ctx: TurnContext) -> TurnContext:
+    """10c. The lawful group (PL-M19; `plaza.sim.legitimacy.month`): each business's clean
+    clock, the trace (stream `asset_trace`), the exit's review and its end. With no group only
+    December's marks are kept and nothing is drawn."""
+    data = ctx.data
+    assert isinstance(data, GameData)
+    return legitimacy_phase(ctx, ctx.rng, data)
+
+
 def events(ctx: TurnContext) -> TurnContext:
     """11. The event director (PL-M8; `plaza.sim.events_month`): due storyline endings, next
     month's events from Plaza's triggers (stream `events`), each with its template's words."""
@@ -325,6 +335,7 @@ EXTRA_PHASES: Final[tuple[tuple[str, str, Phase, tuple[str, ...]], ...]] = (
     ("decisions", "influence", influence_phase, ("harm_levels",)),  # PL-M16: resets, draws, relief
     ("world", "influence_costs", influence_costs_phase, ("territory",)),  # PL-M16: cost, build
     ("checks", "leader", leader, ("council",)),  # PL-M18: the leader's life, family, death
+    ("checks", "legitimacy", legitimacy, ("leader",)),  # PL-M19: after a death or removal
 )
 
 

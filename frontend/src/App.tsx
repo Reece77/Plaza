@@ -33,6 +33,8 @@ import { InboxScreen } from './screens/InboxScreen'; // PL-M8
 import { HelpLayer } from './components/HelpLayer'; // PL-M9d
 import { StatisticsScreen } from './screens/StatisticsScreen';
 import { DownfallScreen } from './screens/DownfallScreen';
+import { ExitScreen } from './screens/ExitScreen'; // PL-M19
+import { LegitimacyScreen } from './screens/LegitimacyScreen';
 import { GlossaryScreen } from './screens/GlossaryScreen';
 import { AchievementsScreen } from './screens/AchievementsScreen';
 
@@ -74,6 +76,8 @@ export default function App() {
           <Route path="influence" element={<InfluenceScreen />} /> {/* PL-M16 */}
           <Route path="leader" element={<LeaderScreen />} /> {/* PL-M18 */}
           <Route path="family" element={<FamilyScreen />} /> {/* PL-M18 */}
+          <Route path="legitimacy" element={<LegitimacyScreen />} /> {/* PL-M19 */}
+          <Route path="exit" element={<ExitScreen />} />
           <Route path="downfall" element={<DownfallScreen />} />
           <Route path="glossary" element={<GlossaryScreen />} />
           <Route path="achievements" element={<AchievementsScreen />} />

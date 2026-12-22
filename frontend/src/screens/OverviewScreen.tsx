@@ -1,14 +1,16 @@
-import { Anchor, Button, Card, Group, Text, Title } from '@mantine/core';
+import { Anchor, Box, Button, Card, Group, Text, Title } from '@mantine/core';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { Explain } from '../components/Explain';
 import { HeatBand, HeatExplainDrawer } from '../components/HeatExplain';
+import { ScoreCard } from '../components/ScoreCard';
 import { LoadError, Loading } from '../core/components/ScreenState';
 import { formatMoney } from '../core/lib/format';
 import {
   useAdvance,
   useGameState,
   useOrganisation,
+  useScore,
   useShipments,
   useWars,
   type War,
@@ -19,6 +21,10 @@ import { confidenceText } from '../lib/council';
 import { bandLabel, trendLabel } from '../lib/heat';
 import { percent } from '../lib/orgTree';
 
+// How an ended campaign is named (PL-M19: a lawful exit has its own).
+const endLabel = (status: string) =>
+  status === 'lawful_exit' ? 'Lawful exit' : 'Campaign complete';
+
 export function OverviewScreen() {
   const { slug = '' } = useParams();
   const game = useGameState(slug);
@@ -26,6 +32,7 @@ export function OverviewScreen() {
   const org = useOrganisation(slug);
   const shipments = useShipments(slug);
   const wars = useWars(slug); // PL-M7b
+  const score = useScore(slug, game.data !== undefined && game.data.status !== 'active'); // PL-M19
   const [heatOpen, setHeatOpen] = useState(false); // PL-M5a
   if (game.isPending) return <Loading />;
   if (!game.data) return <LoadError title="Overview" error={game.error} />;
@@ -42,10 +49,10 @@ export function OverviewScreen() {
             Date
           </Text>
           <Text size="xl" fw={600} data-testid="overview-date">
-            {ended ? g.last_date_label : g.date_label}
+            {ended ? (g.ended_date_label ?? g.last_date_label) : g.date_label}
           </Text>
           <Text c="dimmed" size="xs">
-            {ended ? 'Campaign complete' : `Campaign ends ${g.last_date_label}`}
+            {ended ? endLabel(g.status) : `Campaign ends ${g.last_date_label}`}
           </Text>
         </Card>
         <Card withBorder miw={200}>
@@ -257,6 +264,11 @@ export function OverviewScreen() {
           onClose={() => setHeatOpen(false)}
         />
       )}
+      {score.data && (
+        <Box mt="md">
+          <ScoreCard score={score.data} />
+        </Box>
+      )}
       <Group mt="lg">
         <Button
           onClick={() => advance.mutate()}
@@ -264,7 +276,7 @@ export function OverviewScreen() {
           disabled={ended || g.critical_event_id != null}
           data-testid="overview-continue"
         >
-          {ended ? 'Campaign complete' : 'Continue'}
+          {ended ? endLabel(g.status) : 'Continue'}
         </Button>
       </Group>
     </>

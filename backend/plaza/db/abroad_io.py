@@ -1,4 +1,4 @@
-"""The abroad mapper (PL-M14b, schema v24): Plaza's `abroad` sub-state <-> its one row,
+"""The abroad mapper (PL-M14b, schema v25): Plaza's `abroad` sub-state <-> its one row,
 sim-core's canonical encoding (SC-0003), synced whole by `plaza.db.rows` when it changes. A save
 made before PL-M14b has no row and reads as no export market open."""
 

@@ -291,3 +291,22 @@ screens:
     shows: The achievements earned across all your games, and those still locked.
     decide: Nothing to decide; they follow from play after you take charge.
     terms: [achievement, profile]
+  - key: legitimacy # PL-M19
+    title: Legitimacy
+    path: /game/:slug/legitimacy
+    shows: >-
+      The lawful group's businesses, with their level, value and clean record; the exit's four
+      conditions with progress; how closely the group is examined, the risk of an asset trace,
+      the review and past attempts.
+    decide: >-
+      Found the group, move fronts in or out, expand a business from clean cash, and declare
+      the exit when every condition is met. Explain on each condition and risk gives its terms.
+    terms: [lawful_group, clean_record, asset_trace, clean_book, heat_band]
+  - key: exit
+    title: The exit
+    path: /game/:slug/exit
+    shows: >-
+      After a lawful exit: the businesses kept, the clean wealth retained, what was left behind,
+      the attempts it took and the score by part.
+    decide: Nothing to decide; start a new game from the Main menu.
+    terms: [lawful_group]

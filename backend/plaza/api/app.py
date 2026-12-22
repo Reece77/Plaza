@@ -46,6 +46,7 @@ from plaza.api import (
     imports_routes,
     influence_routes,
     leader_routes,
+    legitimacy_routes,
     logistics_routes,
     org_routes,
     presentation_routes,
@@ -79,6 +80,7 @@ from plaza.sim.errors import (
     ConflictRuleError,
     CouncilRuleError,
     EnforcementRuleError,
+    ExitResultError,
     FinancierNotFoundError,
     FrontNotFoundError,
     GameOverError,
@@ -88,6 +90,7 @@ from plaza.sim.errors import (
     InvalidLeaderAgeError,
     InvalidSaveNameError,
     LeaderRuleError,
+    LegitimacyRuleError,
     LoanNotFoundError,
     LogisticsRuleError,
     MotionNotFoundError,
@@ -169,6 +172,8 @@ _STATUS: dict[type[SimError], int] = {
     AutomationRuleError: 400,  # PL-M17
     ResearchRuleError: 400,  # PL-M11
     InfluenceRuleError: 400,  # PL-M16
+    LegitimacyRuleError: 400,  # PL-M19
+    ExitResultError: 409,  # PL-M19
     LeaderRuleError: 400,  # PL-M18
     CriticalEventOpenError: 409,  # PL-M8
     UnknownEventError: 404,
@@ -269,7 +274,7 @@ class StateOut(BaseModel):
     cases_warned: int = 0  # PL-M5b: their stage ends soon
     cases_furthest: str | None = None  # PL-M5b: the furthest stage among them
     leader_in_custody: bool = False  # PL-M5b
-    status: Literal["active", "campaign_complete", "game_over"]
+    status: Literal["active", "campaign_complete", "game_over", "lawful_exit"]
     critical_event_id: int | None = None  # PL-M8: Continue is refused while it waits
     inbox_unread: int = 0  # PL-M8: events still to answer
     achievements_earned: list[presentation_routes.EarnedOut] = []  # PL-M9d: for a toast
@@ -538,6 +543,8 @@ def _state(slug: str) -> StateOut:
         leader_in_custody=cases.custody,
         status="game_over"
         if status == "game_over"
+        else "lawful_exit"  # PL-M19
+        if status == "lawful_exit"
         else ("campaign_complete" if status == "campaign_complete" else "active"),
         critical_event_id=events_routes.critical_event_id(state),  # PL-M8
         inbox_unread=events_routes.unread(state),
@@ -935,6 +942,7 @@ def create_app() -> FastAPI:
     app.include_router(automation_routes.register(errors, advance))  # PL-M17: delegation
     app.include_router(research_routes.register(errors))  # PL-M11: research
     app.include_router(influence_routes.register(errors))  # PL-M16: reach
+    app.include_router(legitimacy_routes.register(errors))  # PL-M19: the lawful group, the exit
     app.include_router(leader_routes.register(errors))  # PL-M18: the leader and the family
 
     @app.get("/api/settings/llm", response_model=LlmSettingsOut, operation_id="getLlmSettings")

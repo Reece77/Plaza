@@ -153,8 +153,9 @@ def test_a_campaign_with_three_fronts_and_a_loan() -> None:
     for _ in range(360):
         books = game.state.sub(Books)
         if len(books.fronts) < 3:
-            try:  # a second and third retail front, once the cash allows
-                game.act(BuyFront("retail", HOME))
+            try:  # a second and third front, once the cash allows (PL-M19: one of a type)
+                kind = "hospitality" if len(books.fronts) == 1 else "property"
+                game.act(BuyFront(kind, HOME))
                 game.act(SetLaundering(game.state.sub(Books).fronts[-1].id, 500_000))
             except BooksRuleError:
                 pass

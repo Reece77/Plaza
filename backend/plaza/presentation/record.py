@@ -55,7 +55,7 @@ class SaveRecord:
     slug: str
     start_ym: tuple[int, int]
     turn: int  # the save's current month (the next to play)
-    status: str  # active, campaign_complete or game_over
+    status: str  # active, campaign_complete, game_over or lawful_exit (PL-M19)
     ended_turn: int | None
     difficulty: str
     org_name: str
