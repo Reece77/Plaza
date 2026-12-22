@@ -40,12 +40,12 @@ def relief_at(state: CoreState, plaza_id: int | None, key: str) -> int:
 
 def route_plaza_ids(data: GameData, route_id: int) -> tuple[int, ...]:
     """The plaza ids on a route's path (a route of `routes.yaml`, not an import lane)."""
-    route = data.routes.route(route_id)
+    route = data.catalogue.route(route_id)
     if route is None:
         return ()
     out = []
     for key in route.path:
-        plaza = data.plazas.plaza(key)
+        plaza = data.world.plaza(key)
         if plaza is not None:
             out.append(plaza.id)
     return tuple(out)

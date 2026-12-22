@@ -43,7 +43,7 @@ def test_routes_shipments_and_explain_through_the_api(save_dir: Path, data: Game
     assert client.post("/api/saves", json=NEW).status_code == 200
 
     routes = client.get("/api/saves/lg/routes").json()
-    assert [r["id"] for r in routes] == [r.id for r in data.routes.routes]
+    assert [r["id"] for r in routes] == [r.id for r in data.catalogue.routes]
     start = routes[0]
     assert start["open"] and start["cash"] and start["crew_unit_id"] is None
     assert [s["key"] for s in start["path"]] == list(data.routes.routes[0].path)

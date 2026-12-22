@@ -10,6 +10,7 @@ from simcore.kernel.hidden import check_public
 from simcore.state import state_digest
 from simcore.state.codec import decode, encode
 
+from plaza.sim.corridors_state import Corridors
 from plaza.sim.council_state import Council, Splinter
 from plaza.sim.data_models import GameData
 from plaza.sim.holders import SPLINTER_HOLDER, claimant_of, holder_of, holders
@@ -139,6 +140,8 @@ def test_the_player_draws_do_not_move(data: GameData) -> None:
     on = _game(data, 2).state
     off = _game(rivals_disabled(data), 2).state
     assert not off.sub(Rivals).generated and off.sub(Rivals).rivals == ()
+    # PL-M14: the regions' holders are named after the rivals, so never like one of them
+    on, off = on.with_sub(Corridors()), off.with_sub(Corridors())
     assert state_digest(on.with_sub(Rivals())) == state_digest(off)
 
 

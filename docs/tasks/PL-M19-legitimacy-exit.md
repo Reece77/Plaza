@@ -162,9 +162,12 @@ Computed at the end of a campaign by a pure function and never read by the simul
 9. **`launderer-to-exit` winds its dirty side down for the last year of the clean record**, as `cautious` does when heat is raised. Without it the exit was reached and lost to heat more often than not.
 10. **Two practice saves, `exit-ready` and `exit-fails`**, come from the same tool as the others. The browser tests build the same positions in memory, which takes seconds rather than over a minute.
 11. **The practice builder checks a move in memory first.** The player tries moves the game may refuse, and a refused action drops the save's kept state, so the next one reads the whole save again. The two exit saves took 186 s and 271 s in CI against the 180 s budget; they now take about 40 s. The budget is unchanged, and every accepted move still goes through the save.
+12. **Migration 0024, schema v24.** PL-M14a merged first with `0023_corridors`, so this lane's unmerged migration was renumbered, as the rules for this milestone say.
 
 ## Follow-ups
 
 - **PL-M20:** the readings T-M19-1 to T-M19-4 (`docs/reports/PL-M19-readings.md`): heat as the main reason a review fails, no exit for the strategies that own no front, and the score's cap on wealth retained.
 - **A refused action drops the save's kept state** (`plaza/db/saves.py`, `run_action`), so the player's next move in a long game waits for a full read. A refusal writes nothing, so the state could be kept. It is on `main` and outside this brief.
 - **The Accountant's fronts earn far more lawfully than they launder** in long games; PL-M20 may want to look at front revenue.
+- **The People list can show someone who is not an active member** (on `main` `c3998ba` too: accountant, seeds 10 and 18, March 2006; 2 of 60 seeds). Promoting them is refused, so `e2e/m1b.spec.ts`, whose game has a random seed, fails now and then.
+- **The nightly calibration job runs close to its 45-minute limit** and was cancelled there on `main` and on all three lanes this week.

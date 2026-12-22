@@ -318,3 +318,19 @@ For PL-M20:
 - **The squeeze reaches the player mostly as cost.** After the October 2017 listing a lab's precursor costs 50% more, but on the same draws its scarcest input falls only from 73.5% to 70.4%: `scheduling_weight_bp` is 3,000, a short order still brings a part, and other inputs are often scarcer. A rival's output falls by the whole 10%.
 - **Being first does not help a player who then loses the lab.** In 22 of the 56 races the substituter won it sold nothing in the year after.
 - **The third methamphetamine era is briefly worse than the P2P era**, from November 2020 until its successor opens in November 2022 (deliveries -10% against -5%, input cost +34% against +14%). A rival works in its newest family, so one that got through early and has no later family is worse off for up to two years. "The least squeezed family" is the alternative.
+
+## Not moved at PL-M14a: corridors, with none entered
+
+PL-M14a (brief `docs/tasks/PL-M14-corridors-and-markets.md`; ADR PL-0015) adds three regions that no scripted player enters or trades in. The calibration runner ran seeds 1-40 with `--guard` on the branch at `d6e52c2` (1470 games, exit 0, no error). Every verdict is as after PL-M11's merge, every reading listed there reads the same, and the band-edge rows hold (T-M7b-1 24/40, T-M10-5 24/40, T-M7c-1 38/40, T-M5b-2 26/40, T-M7d-1 35/40, T-M10-2 37/40, T-M5a-1 35/40). `tests/unit/test_no_reach.py` shows why: with no region entered, 360 months equal `main`'s.
+
+## Not moved at PL-M19: the legitimacy exit, with no group founded
+
+PL-M19 (brief `docs/tasks/PL-M19-legitimacy-exit.md`, sub-task 10) adds the `legitimacy` sub-state, and limits new purchases to one front of each type in a plaza. No reference player here founds a group. The calibration runner ran with `--jobs 4`, seeds 1-40, events off and on, `--guard`:
+
+- **before:** `main` at `c3998ba` (locally; its nightly job was cancelled at the 45-minute limit); 1470 games in 4885 s, beside other work; exit 0;
+- **after:** the PL-M19 branch at `65891d4` (the branch's nightly, dispatched; run 50971362993); 1470 games in 2282 s; exit 0.
+
+**Nothing moved.** `calibration.md` and `calibration.json` differ only in the commit and timing lines: every target's entry, every strategy table and every game's readings are identical. This also confirms that the new limit on fronts refuses no purchase any of these players makes.
+
+- **After merging PL-M12 and PL-M14a** (`main` `e5ab141`): neither moves an 11-year reading (see their sections above). On the merged branch the v1 window's Decembers to 2016 and the golden Decembers to 2035 differ from `main`'s only by the `legitimacy` digest and the total that includes it, and the no-reach record passes as recorded.
+- **PL-M19's own readings** (T-M19-1 to T-M19-4) come from `plaza.balance.exit_readings`; see `docs/reports/PL-M19-readings.md`.

@@ -173,7 +173,7 @@ def inbox(save: str = typer.Option(...)) -> None:
     """PL-M8: this month's events and their responses."""
     path = saves.open_save(get_settings().resolved_save_dir(), save)
     state, _ = saves.read_state(path)
-    data = loader.game_data()
+    data = loader.data_for(state)
     events = inbox_events(state)
     typer.echo(f"Inbox, {format_turn(state.turn, state.meta.start_ym)}: {len(events)} event(s)")
     for e in events:
@@ -213,11 +213,11 @@ def inspect(save: str = typer.Option(...)) -> None:
     typer.echo(f"Dirty cash: {format_money(dirty)}")
     typer.echo(f"Clean cash: {format_money(clean)}")
     members = state.sub(Members)
-    roles = loader.game_data().roles
+    roles = loader.data_for(state).roles
     counts = Counter(p.role for p in members.people if p.id in set(members.active_ids(org.id)))
     by_role = ", ".join(f"{roles.role(k).label} {n}" for k, n in sorted(counts.items()))
     typer.echo(f"Members: {sum(counts.values())} ({by_role})")
-    data = loader.game_data()
+    data = loader.data_for(state)
     rec = state.sub(Recruitment)
     active = set(members.active_ids(org.id))
     bands = Counter(
@@ -236,12 +236,13 @@ def inspect(save: str = typer.Option(...)) -> None:
     _agency(state)  # PL-M5b
     _quality(state)  # PL-M7d
     _influence(state)  # PL-M16
+    _world(state)  # PL-M14
     typer.echo(f"Status: {state.meta.status}")
 
 
 def _agency(state: CoreState) -> None:
     """The agency and the discovered cases by band and range (PL-M5b)."""
-    data = loader.game_data()
+    data = loader.data_for(state)
     v = agency_view(state, data)
     caps = ", ".join(f"{c.label.lower()} {c.level}" for c in v.capabilities)
     typer.echo(f"Agency: budget {v.budget} ({v.budget_trend}); pressure {v.pressure}; {caps}")
@@ -259,7 +260,7 @@ def _influence(state: CoreState) -> None:
     """Each line of reach held or bought: level, target, cost and bands (PL-M16)."""
     from plaza.sim.influence_views import influence_view
 
-    v = influence_view(state, loader.game_data())
+    v = influence_view(state, loader.data_for(state))
     held = [(p, ln) for p in v.plazas for ln in p.lines if ln.level or ln.target or ln.cooling]
     if not held:
         return
@@ -276,10 +277,27 @@ def _influence(state: CoreState) -> None:
         )
 
 
+def _world(state: CoreState) -> None:
+    """The world's regions (PL-M14): entered ones by holders, the rest as estimates."""
+    from plaza.sim.corridors_views import world_view
+
+    for r in world_view(state, loader.data_for(state)).regions:
+        top = "no holder"
+        if r.holders:
+            h = r.holders[0]
+            low, high = h.share_low_bp // 100, h.share_high_bp // 100
+            top = f"{h.name} {low}%" if low == high else f"{h.name} about {low}-{high}%"
+        traffic = "" if r.traffic is None else f"; traffic {r.traffic} (estimate)"
+        typer.echo(
+            f"Region: {r.name} ({r.status}; you hold {r.held} of {r.plazas}; {top}{traffic};"
+            f" wars {r.wars})"
+        )
+
+
 def _quality(state: CoreState) -> None:
     """Cut and quality by band (PL-M7d): each traded product's cut and reputation, each
     market's harm."""
-    data = loader.game_data()
+    data = loader.data_for(state)
     for market in sorted(data.markets.markets, key=lambda m: m.id):
         h = harm_view(state, data, market.key)
         typer.echo(f"Harm in {market.name}: {h.band} ({h.month})")
@@ -292,7 +310,7 @@ def _quality(state: CoreState) -> None:
 
 def _heat(state: CoreState, balances: LedgerBalances) -> None:
     """Heat by band (PL-M5a): the organisation, the press, and the records at each band."""
-    v = heat_screen(state, loader.game_data(), balances)
+    v = heat_screen(state, loader.data_for(state), balances)
     typer.echo(
         f"Heat: organisation {v.organisation.band} ({v.organisation.month}); press {v.press.band}"
     )
@@ -306,7 +324,7 @@ def _heat(state: CoreState, balances: LedgerBalances) -> None:
 
 def _council(state: CoreState) -> None:
     """The council: members with confidence, the rule, the mandate, months low (PL-M6)."""
-    v = council_view(state, loader.game_data())
+    v = council_view(state, loader.data_for(state))
     for m in v.members:
         seat = "seated" if m.seated else "no seat"
         conf = "you" if m.confidence is None else f"confidence {m.confidence:.0f}"
@@ -321,7 +339,7 @@ def _council(state: CoreState) -> None:
 
 def _books(state: CoreState, balances: LedgerBalances) -> None:
     """Fronts with capacity used, the leader's account, debt and pay owed (PL-M4)."""
-    v = books_view(state, loader.game_data(), balances, state.turn - 1)
+    v = books_view(state, loader.data_for(state), balances, state.turn - 1)
     for f in v.fronts:
         frozen = ", frozen" if f.frozen else ""
         typer.echo(
@@ -339,7 +357,7 @@ def _books(state: CoreState, balances: LedgerBalances) -> None:
 
 def _structure(state: CoreState) -> None:
     """Units with leader and headcount, and the seat holders (PL-M2)."""
-    data = loader.game_data()
+    data = loader.data_for(state)
     view = organisation_view(state, data)
     names = {p.person_id: p.name for p in view.people}
     if not view.units:
@@ -356,8 +374,8 @@ def _structure(state: CoreState) -> None:
 
 def _territory(state: CoreState) -> None:
     """Plazas held and claimed, with control, loyalty, yield and contested (PL-M3a)."""
-    data = loader.game_data()
-    names = {p.id: p.name for p in data.plazas.plazas}
+    data = loader.data_for(state)
+    names = {p.id: p.name for p in data.world.plazas}
     view = territory_view(state, data)
     ours = [v for v in view.plazas if v.holder == "player"]
     typer.echo(
@@ -373,7 +391,7 @@ def _territory(state: CoreState) -> None:
 
 def _supply(state: CoreState) -> None:
     """Sites with their last month, and last month's sales by product (PL-M3b)."""
-    data = loader.game_data()
+    data = loader.data_for(state)
     view = sites_view(state, data)
     typer.echo(f"Sites: {len(view.sites)}")
     for s in view.sites:
@@ -414,7 +432,7 @@ def _eras(state: CoreState, data: GameData) -> None:
 
 def _logistics(state: CoreState, balances: Any) -> None:
     """Open routes, cargo in transit, cash away and this month's named results (PL-M3c)."""
-    data = loader.game_data()
+    data = loader.data_for(state)
     for r in routes_view(state, data):
         if r.open:
             typer.echo(
@@ -482,7 +500,7 @@ def automation_cmd(save: str = typer.Option(...)) -> None:
     folder = get_settings().resolved_save_dir()
     path = saves.open_save(folder, save)
     state, _ = saves.read_state(path)
-    view = automation_view(state, loader.game_data(), dict(saves.snapshots(path)))
+    view = automation_view(state, loader.data_for(state), dict(saves.snapshots(path)))
     for a in view.areas:
         if a.owner is not None:
             who = f"run by {a.owner.name} ({a.owner.role}, fit {a.owner.fit})"
@@ -564,7 +582,7 @@ def research_cmd(ctx: typer.Context, save: str = typer.Option(...)) -> None:
     path = saves.open_save(get_settings().resolved_save_dir(), save)
     state, balances = saves.read_state(path)
     spent = account_balance(balances, PLAYER_ORG_ID, RESEARCH_ACCOUNT)
-    view = research_view(state, loader.game_data(), spent)
+    view = research_view(state, loader.data_for(state), spent)
     for b in view.branches:
         known = [n.name for n in b.nodes if n.status == "known" and n.kind == "research"]
         ready = [n.key for n in b.nodes if n.status == "available"]
@@ -675,7 +693,7 @@ def leader_cmd(save: str = typer.Option(...)) -> None:
     """The leader: stress and its causes, energy, persona, lifestyle, protection, the account."""
     path = saves.open_save(get_settings().resolved_save_dir(), save)
     state, balances = saves.read_state(path)
-    v = leader_view(state, loader.game_data(), balances)
+    v = leader_view(state, loader.data_for(state), balances)
     burnt = " (burnt out)" if v.burnt_out else ""
     typer.echo(
         f"{v.name}, {v.age}: stress {v.stress}{burnt}; energy {v.energy_left}/{v.energy_budget}"
@@ -698,7 +716,7 @@ def family_cmd(save: str = typer.Option(...)) -> None:
     """The family: the partner and relationship, adult heirs. Never a minor."""
     path = saves.open_save(get_settings().resolved_save_dir(), save)
     state, _ = saves.read_state(path)
-    v = family_view(state, loader.game_data())
+    v = family_view(state, loader.data_for(state))
     typer.echo(f"Family: {v.setting_label}")
     if v.partner is not None:
         p = v.partner

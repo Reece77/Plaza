@@ -1335,3 +1335,16 @@ class InfluenceRow(Base):  # PL-M16
     __tablename__ = "influence"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     record_json: Mapped[str] = mapped_column(Text)
+
+
+# --- PL-M14: corridors (schema v23, 0023_corridors). ---
+
+
+class CorridorsRow(Base):
+    """Plaza's `corridors` sub-state (regions entered, flows, alliance offers): one row holding
+    sim-core's canonical encoding (SC-0003), written whole when it changes. A save made before
+    PL-M14 has no row and starts its flows in its next month."""
+
+    __tablename__ = "corridors"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    record_json: Mapped[str] = mapped_column(Text)

@@ -52,6 +52,8 @@ from simcore.state import CoreState
 
 from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.books_state import Unpaid
+from plaza.sim.corridors import ally_toll_bp, flow_toll_bp, region_of
+from plaza.sim.corridors_data import BASE_REGION
 from plaza.sim.custody import leader_share
 from plaza.sim.data_models import GameData
 from plaza.sim.imports_state import Imports
@@ -95,6 +97,7 @@ SMUGGLER: Final = "smuggler"  # the background whose start route is cheaper and 
 HELD: Final = "held"  # held and uncontested: cuts cost and risk
 NEUTRAL: Final = "neutral"  # a claim, or a contested held plaza: neither
 UNALIGNED: Final = "unaligned"  # takes a toll
+FLOW: Final = "flow"  # PL-M14: in a region not entered; tolled by the region's own factor
 RIVAL: Final = "rival"  # PL-M7a: held by a rival, which takes its own toll (Reece, question 8)
 
 
@@ -102,7 +105,7 @@ RIVAL: Final = "rival"  # PL-M7a: held by a rival, which takes its own toll (Ree
 
 
 def route_def(data: GameData, route_id: int) -> RouteDef:
-    route = data.routes.route(route_id)
+    route = data.catalogue.route(route_id)
     assert route is not None, route_id
     return route
 
@@ -128,12 +131,22 @@ def market_of(data: GameData, route: RouteDef) -> int:
 
 
 def plaza_status(state: CoreState, data: GameData, key: str) -> str:
-    plaza = data.plazas.plaza(key)
+    plaza = data.world.plaza(key)
     assert plaza is not None, key
     hold = state.sub(Territory).hold(plaza.id)
+    if flow_toll_bp(state, data, plaza.id) is not None:
+        return FLOW
     if hold is None:
         return RIVAL if state.sub(Rivals).holder_of(plaza.id) is not None else UNALIGNED
     return HELD if hold.held and not hold.contested else NEUTRAL
+
+
+def loads_home_stock(data: GameData, route: RouteDef) -> bool:
+    """PL-M14: home stock lies in the northern producing region, so only a route from there
+    carries it; any other route carries the import stock waiting on its path."""
+    head = data.world.plaza(route.path[0])
+    assert head is not None, route.path[0]
+    return head.zone == "producing_region" and region_of(data, head.id) == BASE_REGION
 
 
 def is_smuggler_start(state: CoreState, data: GameData, route_id: int) -> bool:
@@ -226,6 +239,8 @@ def route_terms(state: CoreState, data: GameData, route_id: int, start: int = 0)
         )
         for k in entered
     )
+    # PL-M14: import stock at the head of a route from elsewhere paid there when it landed
+    tolled = statuses if start or loads_home_stock(data, route) else statuses[1:]
     n = len(entered) if start else hops(route)
     smuggler = start == 0 and is_smuggler_start(state, data, route_id)
     held = sum(1 for _k, s in statuses if s == HELD)
@@ -241,7 +256,7 @@ def route_terms(state: CoreState, data: GameData, route_id: int, start: int = 0)
         hop_risk_bp=lb.risk_per_hop_bp * n,
         held_risk_cut_bp=lb.held_risk_bp * held,
         smuggler_risk_bp=lb.smuggler_risk_bp if smuggler else 0,
-        rival_tolls=_rival_tolls(state, data, statuses),
+        rival_tolls=_rival_tolls(state, data, tolled),
     )
 
 
@@ -253,14 +268,18 @@ def _rival_tolls(
     rivals = state.sub(Rivals)
     out = []
     for key, status in statuses:
-        if status != RIVAL:
+        if status not in (RIVAL, FLOW):
             continue
-        plaza = data.plazas.plaza(key)
+        plaza = data.world.plaza(key)
         assert plaza is not None
+        if status == FLOW:  # PL-M14: taken by the region's holders, on no one's books
+            out.append((key, 0, flow_toll_bp(state, data, plaza.id) or 0))
+            continue
         rid = rivals.holder_of(plaza.id)
         rival = None if rid is None else rivals.rival(rid)
         if rival is not None:
             factor = data.rivals.personality(rival.personality).toll_factor_bp
+            factor = ally_toll_bp(state, data, rival.id, factor)  # PL-M14
             out.append((key, rival.id, factor))
     return tuple(out)
 
@@ -560,7 +579,7 @@ def logistics_month(
     tolls_to: dict[int, int] = {}  # PL-M7a: tolls paid to each rival holder this month
     imports = state.sub(Imports)  # PL-M7c: import stock waiting at crossings
     waiting = bool(imports.stock)
-    plaza_ids = {p.key: p.id for p in data.plazas.plazas}
+    plaza_ids = {p.key: p.id for p in data.world.plazas}
     cash = dirty_cash
     unpaid: dict[int, int] = {}  # route id -> cargo cost not paid
     r_cap = player_factor_bp(state, data, "route.capacity")  # PL-M11
@@ -602,6 +621,7 @@ def logistics_month(
         months = terms.transit_months
         market_id = market_of(data, rdef)
         left = cap
+        from_home = loads_home_stock(data, rdef)  # PL-M14
         moved = lost_lots = haul_total = toll_total = cash_moved = cash_cost = 0
         full_with_stock = False
         # --- cargo
@@ -702,14 +722,15 @@ def logistics_month(
 
         for product in sorted(data.products.products, key=lambda p: p.id):
             if left <= 0:
-                if supply.stock_of(product.key).lots > 0:
+                if from_home and supply.stock_of(product.key).lots > 0:
                     full_with_stock = True
                 continue
             load = route.load_of(product.key)
             budget = left if load is None else min(left, load)
             # PL-M7c: import stock waiting at a plaza on the path goes first, in path order
             if waiting and not rdef.direct:
-                for idx, key in enumerate(rdef.path[1:], start=1):
+                first = 1 if from_home else 0  # PL-M14: a port's stock waits at the head
+                for idx, key in enumerate(rdef.path[first:], start=first):
                     held = imports.stock_at(plaza_ids[key], product.key)
                     at = route_terms(state, data, route.route_id, idx)
                     take = afford(product, min(held.lots, budget), at, route.route_id)
@@ -719,6 +740,8 @@ def logistics_month(
                     budget -= take
                     left -= take
                     depart(product, take, held.quality_bp, at)
+            if not from_home:
+                continue
             home = supply.stock_of(product.key)
             lots = afford(product, min(home.lots, budget), terms, route.route_id)
             if lots <= 0:

@@ -68,8 +68,11 @@ def test_the_map_serves_plazas_yaml(save_dir: Path, data: GameData) -> None:
     assert client.get("/api/saves/api/map").status_code == 404
     client.post("/api/saves", json=NEW)
     body = client.get("/api/saves/api/map").json()
-    assert len(body["plazas"]) == len(data.plazas.plazas) == 24
-    assert len(body["edges"]) == len(data.plazas.edges)
+    assert len(body["plazas"]) == len(data.world.plazas) == 44  # PL-M14
+    here = [p for p in body["plazas"] if p["region_id"] == 1]
+    assert [p["id"] for p in here] == [p.id for p in data.plazas.plazas]  # v1's map
+    assert all(p["entered"] == (p["region_id"] == 1) for p in body["plazas"])
+    assert len(body["edges"]) == len(data.world.edges)
     assert [z["id"] for z in body["zones"]] == [z.id for z in data.plazas.zones]
     ids = {p["id"] for p in body["plazas"]}
     for edge in body["edges"]:
@@ -90,6 +93,7 @@ def test_the_map_serves_plazas_yaml(save_dir: Path, data: GameData) -> None:
         "heat_band",  # PL-M5a
         "org_id", "org_name", "org_kind", "rival_claim_id", "rival_claim_name",  # PL-M7a
         "can_attack",  # PL-M7b
+        "region_id", "entered",  # PL-M14
     }  # fmt: skip
     start = data.plazas.plaza(data.balance.territory.start_plaza)
     assert start is not None and body["home_plaza_id"] == start.id
@@ -97,6 +101,6 @@ def test_the_map_serves_plazas_yaml(save_dir: Path, data: GameData) -> None:
     assert [p["id"] for p in held] == [start.id]
     assert held[0]["site_ids"] == [1]  # PL-M3b: the start site
     assert held[0]["control_bp"] == data.balance.territory.start_control_bp
-    others = [p for p in body["plazas"] if p["holder"] == "unaligned"]
+    others = [p for p in here if p["holder"] == "unaligned"]
     assert len(others) == 23 and all(p["control_bp"] is None for p in others)
     assert {p["id"] for p in others if p["can_claim"]} == set(by_id[start.id]["neighbours"])

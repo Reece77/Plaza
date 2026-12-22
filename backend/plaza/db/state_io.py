@@ -22,6 +22,7 @@ from plaza.db.agency_io import load_agency, load_enforcement, write_agency
 from plaza.db.automation_io import load_automation, write_automation
 from plaza.db.books_io import load_books, write_books
 from plaza.db.conflict_io import load_conflict, write_conflict
+from plaza.db.corridors_io import load_corridors, write_corridors
 from plaza.db.council_io import load_council, write_council
 from plaza.db.events_io import load_events, write_events
 from plaza.db.heat_io import load_heat, write_heat
@@ -52,6 +53,7 @@ from plaza.sim.automation.state import Automation
 from plaza.sim.books import CLEAN
 from plaza.sim.books_state import Books
 from plaza.sim.conflict_state import Conflict
+from plaza.sim.corridors_state import Corridors
 from plaza.sim.council_state import Council
 from plaza.sim.events_state import EventNotes
 from plaza.sim.family.state import Family
@@ -142,6 +144,7 @@ def write_people(session: Session, state: CoreState) -> None:
     write_influence(session, state.sub(Influence))  # PL-M16: the one row, when it changed
     write_leader(session, state.sub(Leader), state.sub(Family))  # PL-M18: one row each
     write_research(session, state.sub(Research))  # PL-M11: the one row, when it changed
+    write_corridors(session, state.sub(Corridors))  # PL-M14: the one row, when it changed
     write_legitimacy(session, state.sub(Legitimacy))  # PL-M19: the one row, when it changed
 
 
@@ -214,6 +217,7 @@ def load_state(session: Session) -> CoreState:
     state = state.with_sub(load_influence(session))  # PL-M16
     state = state.with_sub(load_leader(session)).with_sub(load_family(session))  # PL-M18
     state = state.with_sub(load_research(session))  # PL-M11
+    state = state.with_sub(load_corridors(session))  # PL-M14
     state = state.with_sub(load_legitimacy(session))  # PL-M19
     events, notes = load_events(session)  # PL-M8
     return state.with_sub(events).with_sub(notes)

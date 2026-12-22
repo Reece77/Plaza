@@ -30,7 +30,6 @@ from plaza.sim.supply_state import Supply
 from plaza.sim.territory import (
     lapse_if_unworked,
     log_item,
-    neighbour_ids,
     new_claim,
     plaza_by_id,
 )
@@ -122,7 +121,7 @@ def assign_unit(state: CoreState, action: AssignUnit, data: GameData) -> Outcome
         )
     if terr.hold(plaza.id) is None:
         held = set(terr.held_ids())
-        if not held.intersection(neighbour_ids(data, plaza.id)):
+        if not held.intersection(data.regions.neighbours(plaza.id)):
             raise TerritoryRuleError("a claim needs a plaza you hold next to it")
         rival_id, _holds = _rival_on(state, plaza.id)
         if rival_id is not None:  # PL-M7b: a war over a rival's plaza or claim

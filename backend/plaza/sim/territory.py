@@ -464,7 +464,7 @@ def settle_waiting(state: CoreState, data: GameData) -> tuple[CoreState, tuple[L
         free = holder_of(state, plaza_id) == UNALIGNED and claimant_of(state, plaza_id) == UNALIGNED
         unit = units.get(unit_id)
         name = "" if unit is None else unit.name
-        if free and held.intersection(neighbour_ids(data, plaza_id)):
+        if free and held.intersection(data.regions.neighbours(plaza_id)):
             terr = terr.put(new_claim(data, plaza_id, state.turn))
             logs.append(log_item(state.turn, "claim_started", plaza, unit=name))
         else:

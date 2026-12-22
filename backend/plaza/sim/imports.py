@@ -48,6 +48,9 @@ from simcore.state import CoreState
 
 from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.books_month import dirty_cash_of
+from plaza.sim.corridor_politics import landed_offer
+from plaza.sim.corridors import ally_toll_bp, flow_toll_bp, region_of
+from plaza.sim.corridors_data import BASE_REGION
 from plaza.sim.data_models import GameData
 from plaza.sim.heat_state import Heat
 from plaza.sim.imports_data import BP
@@ -62,7 +65,7 @@ from plaza.sim.imports_state import (
     Producer,
 )
 from plaza.sim.inventory import add_cost
-from plaza.sim.logistics import HELD, RIVAL, UNALIGNED, plaza_status
+from plaza.sim.logistics import FLOW, HELD, RIVAL, UNALIGNED, plaza_status
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.rivals_market import credit_tolls
 from plaza.sim.rivals_state import Rivals
@@ -70,7 +73,7 @@ from plaza.sim.seizure_odds import seizure_rates
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.supply import log_item
 from plaza.sim.supply_state import Supply
-from plaza.sim.world_data import ImportLane
+from plaza.sim.world_data import ImportLane, Plaza
 
 GEN_TURN: Final = -1  # the month before turn 0: the breakaway's contacts abroad
 OWED: Final = "D2000_owed_to_suppliers"
@@ -179,6 +182,7 @@ def next_offers(state: CoreState, rng: RngFactory, data: GameData) -> tuple[Offe
         offer = _offer_from(
             producer_stream(rng, state.turn, producer.id), data, producer, state.turn + 1
         )
+        offer = landed_offer(state, data, producer, offer)  # PL-M14: its territory
         if offer is not None:
             out.append(offer)
     return tuple(out)
@@ -213,14 +217,19 @@ def lane_terms(state: CoreState, data: GameData, lane: ImportLane, plaza_key: st
     toll_bp, rival_id = 0, 0
     if status == UNALIGNED:
         toll_bp = lb.toll_bp
+    elif status == FLOW:  # PL-M14: a region not entered
+        there = data.world.plaza(plaza_key)
+        assert there is not None
+        toll_bp = lb.toll_bp * (flow_toll_bp(state, data, there.id) or 0) // BP
     elif status == RIVAL:
-        plaza = data.plazas.plaza(plaza_key)
+        plaza = data.world.plaza(plaza_key)
         assert plaza is not None
         rivals = state.sub(Rivals)
         rid = rivals.holder_of(plaza.id)
         rival = None if rid is None else rivals.rival(rid)
         if rival is not None:
             factor = data.rivals.personality(rival.personality).toll_factor_bp
+            factor = ally_toll_bp(state, data, rival.id, factor)  # PL-M14
             toll_bp, rival_id = lb.toll_bp * factor // BP, rival.id
     return LaneTerms(
         lane_id=lane.id,
@@ -239,7 +248,7 @@ def lane_rates(state: CoreState, data: GameData, terms: LaneTerms) -> tuple[int,
     the organisation's heat band."""
     product = data.balance.imports.product
     org_heat = state.sub(Heat).org_bp
-    plaza = data.plazas.plaza(terms.plaza_key)  # PL-M16: customs reach at the arrival plaza
+    plaza = data.world.plaza(terms.plaza_key)  # PL-M16: customs reach at the arrival plaza
     arrival = () if plaza is None else (plaza.id,)
     return seizure_rates(
         state, data, terms.lane_id, terms.risk_bp, product, heat_bp=org_heat, plaza_ids=arrival
@@ -267,6 +276,12 @@ def _entry(
         (LedgerLine(debit, amount, dims=d), LedgerLine(credit, -amount, dims=d)),
         book=DIRTY,
     )
+
+
+def joins_home_stock(data: GameData, plaza: Plaza) -> bool:
+    """An arrival in the northern producing region joins the home stock; anywhere else it
+    waits for a route (PL-M14: an Andean port is a producing region, but far from home)."""
+    return plaza.zone == "producing_region" and region_of(data, plaza.id) == BASE_REGION
 
 
 def lost_share_bp(c: ImportConsignment) -> int:
@@ -323,11 +338,11 @@ def imports_month(
         left = c.lots - c.lost_at_departure
         lost = left * lost_share_bp(c) // BP
         arrived = left - lost
-        plaza = next(p for p in data.plazas.plazas if p.id == c.plaza_id)
+        plaza = next(p for p in data.world.plazas if p.id == c.plaza_id)
         # PL-M10c: price and toll over the lots that arrived join the product's mean cost
         cost = arrived * c.price_cents + c.toll_cents
         supply = add_cost(supply, logistics, imp, c.product, arrived, cost)
-        if arrived > 0 and plaza.zone == "producing_region":
+        if arrived > 0 and joins_home_stock(data, plaza):
             home = supply.stock_of(c.product)
             total = home.lots + arrived
             mean = (home.lots * home.quality_bp + arrived * c.quality_bp) // total

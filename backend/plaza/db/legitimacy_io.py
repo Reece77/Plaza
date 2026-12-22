@@ -1,4 +1,4 @@
-"""The legitimacy mapper (PL-M19, schema v23): Plaza's `legitimacy` sub-state <-> its one row,
+"""The legitimacy mapper (PL-M19, schema v24): Plaza's `legitimacy` sub-state <-> its one row,
 sim-core's canonical encoding (SC-0003), synced whole by `plaza.db.rows` when it changes. A save
 made before PL-M19 has no row and reads as no group founded."""
 

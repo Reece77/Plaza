@@ -35,6 +35,7 @@ from plaza.db.automation_io import automation_row
 from plaza.db.books_io import meta_row
 from plaza.db.conflict_io import alliance_row, war_row
 from plaza.db.conflict_io import meta_row as conflict_meta_row
+from plaza.db.corridors_io import corridors_row
 from plaza.db.council_io import meta_row as council_meta_row
 from plaza.db.events_io import event_row, notes_row, pair_row, queued_row, storyline_row
 from plaza.db.events_io import meta_row as events_meta_row
@@ -61,6 +62,7 @@ from plaza.db.models import (
     ColleaguePairRow,
     ConflictMetaRow,
     ConsignmentRow,
+    CorridorsRow,
     CouncilChallengeRow,
     CouncilMetaRow,
     CouncilMotionRow,
@@ -154,6 +156,7 @@ from plaza.sim.agency_state import AgencyState, Enforcement
 from plaza.sim.automation.state import Automation
 from plaza.sim.books_state import Books
 from plaza.sim.conflict_state import Conflict
+from plaza.sim.corridors_state import Corridors
 from plaza.sim.council_state import Council
 from plaza.sim.events_state import EventNotes
 from plaza.sim.family.state import Family
@@ -272,6 +275,7 @@ _MODELS: Final[tuple[Any, ...]] = (
     UnpaidRow,  # PL-M10c
     ColleaguePairRow,
     InfluenceRow,  # PL-M16
+    CorridorsRow,  # PL-M14
     LeaderRow,  # PL-M18
     FamilyRow,
     ResearchRow,  # PL-M11
@@ -884,6 +888,13 @@ SECTIONS: Final[tuple[Section, ...]] = (
         lambda s: (((), s.sub(Research)),),
         lambda _k, r: {"research": [research_row(r)]},
         {"research": _whole},
+    ),
+    # PL-M14's corridors record, as `corridors_io.write_corridors` writes it
+    Section(
+        "corridors",
+        lambda s: (((), s.sub(Corridors)),),
+        lambda _k, c: {"corridors": [corridors_row(c)]},
+        {"corridors": _whole},
     ),
     # PL-M10c: the month's unpaid costs, as `books_io.write_books` writes them
     _items("unpaid_costs", "unpaid_cost", lambda s: _books(s).unpaid, lambda x: (x.kind, x.target)),

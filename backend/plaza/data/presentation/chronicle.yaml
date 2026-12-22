@@ -39,6 +39,8 @@ sources:
   - { template: war_ended, category: wars, major: true }
   - { template: alliance_formed, category: wars }
   - { template: alliance_broken, category: wars, major: true }
+  - { template: alliance_offered, category: wars }
+  - { template: region_entered, category: wars, major: true }
   - { template: council_tribute_passed, category: council }
   - { template: council_tribute_failed, category: council }
   - { template: council_expansion_passed, category: council }

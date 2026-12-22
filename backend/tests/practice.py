@@ -55,6 +55,7 @@ ORG_NAME: Final = "Practice"  # tunable-exempt: a practice save's organisation
 LEADER_NAME: Final = "The Leader"  # tunable-exempt: as the reference players' games
 MONTHS_PER_YEAR: Final = 12  # tunable-exempt: the calendar
 FALLBACKS: Final = 3  # tunable-exempt: seeds tried after the pinned one (Reece, question 6)
+COAST_NAME: Final = "Coast crew"  # tunable-exempt: pt-coast's crew (PL-M14)
 CELL_NAME: Final = "Cell 1"  # tunable-exempt: the growth player's first cell
 CELL_MEMBERS: Final = 3  # tunable-exempt: root members the growth player moves into its cell
 COUNCIL_BAND: Final = (30.0, 40.0)  # tunable-exempt: "near the deposition line" (question 3)
@@ -65,6 +66,8 @@ COUNCIL_HOLDERS: Final = 2  # tunable-exempt: seated holders pt-council needs
 COUNCIL_APPOINT_TURN: Final = 73  # tunable-exempt: February 2012
 WAR_OPEN_TURN: Final = 48  # tunable-exempt: pt-war's player moves from January 2010 (PL-M9a)
 WAR_LEVEL: Final = "open_conflict"  # tunable-exempt: pt-war's intensity (Reece, PL-M9a)
+COAST_TURN: Final = 1  # tunable-exempt: pt-coast forms its crew from February 2006 (PL-M14)
+COAST_CREW: Final = (4, 10)  # tunable-exempt: free members to start pt-coast's crew, and its size
 IMPORT_KINDS: Final = ("port", "crossing")  # tunable-exempt: pt-import's delivery plazas
 SUSPECT_ABOVE: Final = 1  # tunable-exempt: a reading's lower step above "none" (shown only)
 
@@ -259,6 +262,41 @@ def go_to_war(game: PureGame) -> None:
         assert side is not None
         if war.intensity(side) != WAR_LEVEL:
             _try(game, SetWarIntensity(war.id, WAR_LEVEL))
+
+
+def to_the_coast(game: PureGame) -> None:
+    """PL-M14, `pt-coast`: a crew, topped up from members in no unit, claims Culiacán and then
+    Mazatlán, whose neighbour Manzanillo is the way into the Pacific region. It stops there."""
+    if game.state.turn < COAST_TURN:
+        return
+    ids = {p.key: p.id for p in game.data.plazas.plazas}
+    step = ids["culiacan"]
+    if step in game.state.sub(Territory).held_ids():
+        step = ids["mazatlan"]
+    org = game.state.sub(OrgState)
+    unit = next(
+        (u.id for u in org.entity_units(PLAYER_ORG_ID) if u.name == COAST_NAME),
+        None,
+    )
+    in_unit = {m.person_id for m in org.members}
+    free = sorted((p for p in _others(game.state) if p not in in_unit), reverse=True)
+    if unit is None:
+        unit = org.next_unit_id
+        if len(free) < COAST_CREW[0] or not _try(game, CreateUnit("crew", COAST_NAME)):
+            return
+    size = sum(m.unit_id == unit for m in org.members)
+    for pid in free[: max(0, COAST_CREW[1] - size)]:
+        _try(game, MoveMember(pid, unit))
+    if game.state.sub(Territory).plaza_of_unit(unit) != step:
+        _try(game, AssignUnit(unit, step))
+
+
+def coast_ready(state: CoreState, data: GameData) -> bool:
+    """Mazatlán held and the Pacific region not yet entered."""
+    from plaza.sim.corridors_state import Corridors
+
+    port = next(p.id for p in data.plazas.plazas if p.key == "mazatlan")
+    return port in state.sub(Territory).held_ids() and not state.sub(Corridors).entered
 
 
 # --- the positions -------------------------------------------------------------------------------
@@ -704,6 +742,16 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             143,  # December 2017
             open_lab,
             substitution_ready,
+        ),
+        Scenario(
+            "pt-coast",
+            "Mazatlán held, next to the Pacific region, which no one has entered",
+            "accountant",
+            ReferenceGame,
+            (28, 62, 49, 12),  # PL-M14: no rival starts in Mazatlán on these seeds
+            71,  # December 2011
+            to_the_coast,
+            lambda state, data, _balances: coast_ready(state, data),
         ),
         Scenario(
             "exit-ready",

@@ -18,7 +18,9 @@ import math
 import statistics
 import time
 from collections.abc import Callable
+from copy import copy
 from pathlib import Path
+from typing import Final
 
 from simcore.kernel.errors import SimError
 from simcore.kernel.ledger import apply_entries
@@ -172,6 +174,49 @@ class PureGame:
         return result
 
 
+def enter_all_regions(game: PureGame) -> None:
+    """PL-M14: every region the player has not entered, entered now by the engine's own rule."""
+    from plaza.sim.corridors import enter_region
+    from plaza.sim.corridors_state import Corridors
+
+    for region in game.data.corridors.regions:
+        if region.flow is None or game.state.sub(Corridors).flow(region.id) is None:
+            continue
+        game.state, entries, log = enter_region(game.state, game.rng, game.data, region.id)
+        game.balances = apply_entries(game.balances, entries, chart(game.data))
+        game.entries.extend(entries)
+        game.log.extend(log)
+
+
+KEPT_EVERY: Final = 240  # tunable-exempt: months between the positions `played` keeps
+_KEPT: dict[tuple[int, int], tuple[GameData, dict[int, PureGame]]] = {}
+
+
+def _copy_of(game: PureGame) -> PureGame:
+    """The same position, to play on apart: states and entries are immutable, so only the
+    game's own lists and balances are copied."""
+    twin = copy(game)
+    twin.balances = dict(game.balances)
+    twin.entries, twin.log = list(game.entries), list(game.log)
+    twin.actions = list(game.actions)
+    return twin
+
+
+def played(data: GameData, seed: int, months: int) -> PureGame:
+    """The load played `months` months. PL-M14: the timing tests start from the same campaign,
+    so its position is kept at `months` and every `KEPT_EVERY` months, and a later call plays
+    on from the last one it can use (the same game: it is seeded and its randomness derived)."""
+    _data, kept = _KEPT.setdefault((id(data), seed), (data, {}))
+    start = max((t for t in kept if t <= months), default=None)
+    game = PureGame(data, seed) if start is None else _copy_of(kept[start])
+    for turn in range(start or 0, months):
+        game.month()
+        if (turn + 1) % KEPT_EVERY == 0:
+            kept[turn + 1] = _copy_of(game)
+    kept[months] = _copy_of(game)
+    return game
+
+
 def written_save(
     save_dir: Path,
     data: GameData,
@@ -179,13 +224,18 @@ def written_save(
     months: int,
     seed: int = 1,
     switch: tuple[int, GameData] | None = None,
+    enter_all: int | None = None,
 ) -> Path:
     """The load played `months` months in the pure sim, then written into a new save by the
     reference writer (the timing gate's fixture; the equivalence tests show the pure route
     and the save route give the same save). PL-M11: `switch` (turn, data) plays on from that
-    turn with other data (the research timing gate's ungated rivals)."""
-    game = PureGame(data, seed)
-    for turn in range(months):
+    turn with other data (the research timing gate's ungated rivals). PL-M14: `enter_all`, the
+    turn at which every unentered region is entered (the corridors timing gate)."""
+    turns = [months, *(t for t in (enter_all, switch and switch[0]) if t is not None)]
+    game = played(data, seed, min(turns))
+    for turn in range(min(turns), months):
+        if turn == enter_all:
+            enter_all_regions(game)
         if switch is not None and turn == switch[0]:
             game.data = switch[1]
         game.month()

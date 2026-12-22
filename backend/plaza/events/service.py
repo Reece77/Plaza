@@ -40,6 +40,7 @@ from sqlalchemy.orm import Session
 from plaza.db.models import EventTextRow, LedgerEntryRow, LedgerLineRow, LlmCallRow, TurnLogRow
 from plaza.events.context import Ledger, event_prompt, text_prompt
 from plaza.events.validator import allowed_words, draft_rules, text_problem
+from plaza.sim.corridors import live_data
 from plaza.sim.data_models import GameData
 from plaza.sim.events_catalog import SCHEME
 from plaza.sim.events_month import director
@@ -273,6 +274,7 @@ def write_words(
 ) -> tuple[CoreState, Written]:
     """The new month's words and texts, in the open session; returns the state to keep."""
     written = Written()
+    data = live_data(state, data)  # PL-M14: the regions entered
     live = adapter.name != TEMPLATE
     es = state.sub(EventsState)
     for event in es.events:

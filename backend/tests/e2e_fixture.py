@@ -18,6 +18,9 @@ route case begins (`e2e/m16.spec.ts`).
 PL-M12: the slug `race` builds the load player in November 2017, the first fentanyl precursor
 listing in force and its substitution race open (`e2e/m12.spec.ts`).
 
+PL-M14: the slug `coast` is a new game that holds Mazatlán, next to the Pacific region's
+Manzanillo, with a crew of one that works no plaza (`e2e/m14a.spec.ts` sends it).
+
 PL-M19: the slugs `exit-ready` and `exit-fails` build those practice saves' positions in the
 pure sim (`tests/exit_practice.py`; `e2e/m19.spec.ts`).
 """
@@ -141,6 +144,16 @@ def _race(data: GameData) -> PureGame:
     return game
 
 
+def _coast(data: GameData) -> PureGame:
+    """PL-M14: the hold is given, not won, so the spec starts at the region's edge."""
+    from tests.unit.test_corridors import at_the_coast
+
+    at_coast, _unit = at_the_coast(data, SEED)
+    game = PureGame(data, SEED)
+    game.state = at_coast.state
+    return game
+
+
 def _exit(data: GameData, slug: str) -> PureGame:
     """PL-M19: the practice scenario's position on its pinned seed, played in memory."""
     from tests.exit_practice import PureReadyPlayer, exit_ready
@@ -163,6 +176,8 @@ def build(save_dir: Path, slug: str) -> Path:
         game = _reach(data)  # PL-M16
     elif slug == "race":
         game = _race(data)  # PL-M12
+    elif slug == "coast":
+        game = _coast(data)  # PL-M14
     elif slug in ("exit-ready", "exit-fails"):
         game = _exit(data, slug)  # PL-M19
     else:

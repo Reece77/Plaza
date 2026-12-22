@@ -60,7 +60,7 @@ def _crew_name(state: CoreState, unit_id: int | None) -> str | None:
 
 
 def _plaza_name(data: GameData, key: str) -> str:
-    plaza = data.plazas.plaza(key)
+    plaza = data.world.plaza(key)
     return key if plaza is None else plaza.name
 
 
@@ -181,11 +181,11 @@ def route_view(state: CoreState, data: GameData, route_id: int) -> RouteView:
 
 
 def routes_view(state: CoreState, data: GameData) -> tuple[RouteView, ...]:
-    return tuple(route_view(state, data, r.id) for r in data.routes.routes)
+    return tuple(route_view(state, data, r.id) for r in data.catalogue.routes)
 
 
 def one_route(state: CoreState, data: GameData, route_id: int) -> RouteView:
-    if data.routes.route(route_id) is None:
+    if data.catalogue.route(route_id) is None:
         raise RouteNotFoundError(f"no route {route_id}")
     return route_view(state, data, route_id)
 
@@ -372,7 +372,7 @@ class RouteExplain:
 
 
 def _known(data: GameData, route_id: int) -> None:
-    if data.routes.route(route_id) is None:
+    if data.catalogue.route(route_id) is None:
         raise RouteNotFoundError(f"no route {route_id}")
 
 
