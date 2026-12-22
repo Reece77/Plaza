@@ -155,10 +155,11 @@ Reece approved this brief with every default (2026-12-22). Engineering decisions
 9. **Readings** are in `docs/reports/PL-M12-readings.md` and `docs/balance-targets.md`, "Moved at PL-M12". No key was tuned after the brief.
 10. **The era timing test** races every rival at certainty from January 2026, not 2017: from 2017, seed 7's load ends in 2032, before year 30 (PL-M11's timing test lifts its gate from 2026 for the same reason).
 11. **The `nightly` calibration job** passes its 45-minute limit on this branch (run 50970317029) and on `main` (`c3998ba`, run 50808626379), so its guarded run was made locally. The nightly test job passed on the branch.
+12. **The timing tests share one 29-year save.** `check` on #41 ran past its 30-minute limit on a slow runner (run 50984755374; the push run of the same commit passed in 24 minutes), and this milestone's timing test had added two minutes. The plain, automated and reach tests had each played the same 29 years; the save is now played once and each test times its own copy. Loads, months and the budget are unchanged, and so is the job's limit.
 
 ## Follow-ups
 
-- The `nightly` calibration job no longer fits its 45 minutes, so the guard has not completed on GitHub since PL-M11 merged. It needs splitting across runners.
+- The `nightly` calibration job no longer fits its 45 minutes, so the guard has not completed on GitHub since PL-M11 merged. It needs splitting across runners. `check` is also near its 30 minutes on a slow runner: running the timing tests as their own job would give room for PL-M14 and PL-M19.
 
 For PL-M20, each with its evidence in `docs/balance-targets.md`:
 
