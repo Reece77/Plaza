@@ -1,4 +1,4 @@
-import { Anchor, Button, Card, Group, Text, Title } from '@mantine/core';
+import { Anchor, Box, Button, Card, Group, Text, Title } from '@mantine/core';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { Explain } from '../components/Explain';
@@ -264,7 +264,11 @@ export function OverviewScreen() {
           onClose={() => setHeatOpen(false)}
         />
       )}
-      {score.data && <ScoreCard score={score.data} />}
+      {score.data && (
+        <Box mt="md">
+          <ScoreCard score={score.data} />
+        </Box>
+      )}
       <Group mt="lg">
         <Button
           onClick={() => advance.mutate()}

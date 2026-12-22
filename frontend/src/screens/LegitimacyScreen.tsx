@@ -98,7 +98,7 @@ function ConditionCard({
         <Text fw={600} size="sm">
           {condition.label}
         </Text>
-        <Badge variant="light" color={condition.met ? 'teal' : 'gray'}>
+        <Badge variant="light" color={condition.met ? 'teal' : 'gray'} style={{ flexShrink: 0 }}>
           {condition.met ? 'met' : 'not met'}
         </Badge>
       </Group>
