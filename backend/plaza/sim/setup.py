@@ -19,6 +19,7 @@ from simcore.state import CoreState, SaveMeta
 
 from plaza.sim.books import DIRTY, DIRTY_CASH, DIRTY_EQUITY, check_declared
 from plaza.sim.books_month import start_books
+from plaza.sim.corridors import start_corridors
 from plaza.sim.council import start_council
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import (
@@ -116,6 +117,8 @@ def new_game(
     state, rival_entries = ensure_rivals(state, rng_factory(meta.master_seed), data)
     # PL-M7c: the producers and their first offers (stream `producer`, keyed by producer)
     state = state.with_sub(start_imports(rng_factory(meta.master_seed), data, meta.start_turn))
+    # PL-M14: the flows of the regions beyond the northern corridor (their own keyed draws)
+    state = start_corridors(state, rng_factory(meta.master_seed), data)
     # PL-M18: the leader's life (lean), the family (setting none: no draw) and the length
     state = start_life(state, rng_factory(meta.master_seed), data, lean, family, dynasty)
     stake = LedgerEntry.transfer(

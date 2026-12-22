@@ -26,6 +26,7 @@ from plaza.sim.books import chart, check_declared
 from plaza.sim.books_month import books_month, dirty_cash_of, dirty_costs_of
 from plaza.sim.cases import cases_month, open_cases
 from plaza.sim.conflict import conflict_month
+from plaza.sim.corridors import flow_month, live_data
 from plaza.sim.council import CouncilKpis, council_month
 from plaza.sim.data_models import GameData
 from plaza.sim.decisions import Decisions
@@ -255,6 +256,14 @@ def research(ctx: TurnContext) -> TurnContext:
     return research_phase(ctx)
 
 
+def corridors(ctx: TurnContext) -> TurnContext:
+    """4b. The regions the player has not entered (PL-M14; `plaza.sim.corridors`): one flow
+    record each, one fixed number of draws a month (stream `corridor`)."""
+    data = ctx.data
+    assert isinstance(data, GameData)
+    return ctx.with_state(flow_month(ctx.state, ctx.rng, data))
+
+
 def delegates(ctx: TurnContext) -> TurnContext:
     """1a. The area owners' month (PL-M17; `plaza.sim.automation.run`): proposals expire,
     owners who can no longer own an area hand it back, each owned area's quality is drawn
@@ -304,6 +313,7 @@ EXTRA_PHASES: Final[tuple[tuple[str, str, Phase, tuple[str, ...]], ...]] = (
     ("progress", "conflict", conflict, ("rivals",)),  # PL-M7b
     ("progress", "imports", imports, ("conflict",)),  # PL-M7c: bills before inputs
     ("progress", "research", research, ("imports",)),  # PL-M11: before production
+    ("progress", "corridors", corridors, ("research",)),  # PL-M14: the unentered regions
     ("costs", "market_quality", market_quality_phase, ("markets_and_sales",)),  # PL-M7d
     ("decisions", "harm_levels", harm_levels_phase, ("answers",)),  # PL-M7d
     ("report", "inventory", inventory_phase, ("events",)),  # PL-M10c: product at mean cost
@@ -339,6 +349,7 @@ def advance_turn(
     if not is_active(state):
         raise GameOverError(f"the campaign ended on turn {state.sub(SaveInfo).ended_turn}")
     played = state.turn
+    data = live_data(state, data)  # PL-M14: the regions entered (v1's map with none)
     result = run_phases(
         REGISTRY,
         state,

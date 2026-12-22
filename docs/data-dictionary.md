@@ -1317,3 +1317,18 @@ Plaza's `research` sub-state (`plaza.sim.research.state.Research`; ADR PL-0014) 
 | record_json | text | The record: `known` (the player's nodes, each with the month its project completed; founding nodes known by date are not stored), `projects` (the player's, each with its node, branch, start month, progress in bp of the node's months × 10,000, cents paid, researcher id and whether it runs), and `rival_known` and `rival_projects` (the same for each rival, keyed by rival id; hidden values, never shown: the Rival screen reads bands) |
 
 A research instalment the dirty cash cannot pay is an `unpaid_cost` row of kind `research` (target: the node's id), with no schema change. Research payments go to the dirty-book account `D5980_research` (`accounts.yaml`).
+
+## Corridors (schema v23, migration 0023, PL-M14)
+
+`0023_corridors` on PL-M11's `0022_research`. A save made before v23 gains an empty table; its flows start in its next month, named from the same keyed draws as a new game's. No draw and no data read in the migration.
+
+### corridors
+
+One row (id 1) holding the `corridors` sub-state (ADR PL-0015) as sim-core's canonical encoding (SC-0003), synced whole when it changes.
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | INTEGER | Always 1 |
+| record_json | TEXT | `entered`: (region id, turn) in the order entered; `flows`: one record per region not entered (its traffic index and each holder's kind, ordinal, name and share; the figures are hidden); `offers`: alliance offers from rivals (rival id, turn, last month open); `started` |
+
+A region's rivals are ordinary `rivals` rows of kind `regional` or `producer`, written when it is entered.

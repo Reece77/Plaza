@@ -68,10 +68,10 @@ def plan_purchase(state: CoreState, action: BuyImport, data: GameData) -> Purcha
     offer = imp.offer(producer.id, state.turn)
     if offer is None:
         raise ImportRuleError(f"{producer.name} has no offer this month")
-    lane = data.routes.lane(action.lane)
+    lane = data.catalogue.lane(action.lane)
     if lane is None:
         raise ImportRuleError(f"no import lane {action.lane!r}")
-    plaza = next((p for p in data.plazas.plazas if p.id == action.plaza_id), None)
+    plaza = next((p for p in data.world.plazas if p.id == action.plaza_id), None)
     if plaza is None or plaza.key not in lane.plazas:
         raise ImportRuleError(f"{lane.name} does not deliver there")
     if imp.in_transit_from(producer.id) is not None:

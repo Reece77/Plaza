@@ -232,7 +232,7 @@ def register(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
     def _open(slug: str) -> tuple[Path, CoreState, GameData]:
         path = saves.open_save(get_settings().resolved_save_dir(), slug)
         state, _balances = saves.read_state(path)
-        return path, state, loader.game_data()
+        return path, state, loader.data_for(state)
 
     @router.get(
         "/api/saves/{slug}/inbox",
@@ -274,7 +274,7 @@ def register(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
         assert event is not None
         messages = [render(i.template, dict(i.params)) for i in out.log]
         return AnswerOut(
-            event=event_out(out.state, data, event),
+            event=event_out(out.state, loader.data_for(out.state), event),
             messages=[m for m in messages if m is not None],
             achievements_earned=earned_now(path, slug),  # PL-M9d
         )

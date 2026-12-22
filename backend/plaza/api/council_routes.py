@@ -297,7 +297,7 @@ def register(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
     def _read(slug: str) -> Any:
         path = saves.open_save(get_settings().resolved_save_dir(), slug)
         state, _ = saves.read_state(path)
-        return state, loader.game_data()
+        return state, loader.data_for(state)
 
     @router.get(
         "/api/saves/{slug}/council",

@@ -465,7 +465,7 @@ def seizure_effects(
             continue
         rdef = route_def(data, res.route_id)
         for key in rdef.path:
-            plaza = data.plazas.plaza(key)
+            plaza = data.world.plaza(key)
             hold = None if plaza is None else terr.hold(plaza.id)
             if plaza is None or hold is None or not hold.held:
                 continue
@@ -620,7 +620,7 @@ def plaza_heat_terms(
     for route in state.sub(Logistics).routes:
         v = heat.value("route", route.route_id)
         for key in route_def(data, route.route_id).path:
-            plaza = data.plazas.plaza(key)
+            plaza = data.world.plaza(key)
             if plaza is not None:
                 route_max[plaza.id] = max(route_max.get(plaza.id, 0), v)
     out: dict[int, PlazaHeatTerms] = {}

@@ -89,7 +89,7 @@ def _put(state: CoreState, route: OpenRoute) -> CoreState:
 
 
 def open_route(state: CoreState, action: OpenRouteAction, data: GameData) -> Outcome:
-    rdef = data.routes.route(action.route_id)
+    rdef = data.catalogue.route(action.route_id)
     if rdef is None:
         raise RouteNotFoundError(f"no route {action.route_id}")
     logistics = state.sub(Logistics)

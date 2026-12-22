@@ -33,6 +33,14 @@ from plaza.sim.agency_data import AgencyBalance
 from plaza.sim.automation.config import AutomationBalance, AutomationFile, HolidayBalance
 from plaza.sim.books_data import BOOKS_SECTIONS, BooksBalance, FrontTypes
 from plaza.sim.conflict_data import ConflictBalance
+from plaza.sim.corridors_data import (
+    BASE_REGION,
+    CorridorsBalance,
+    CorridorsFile,
+    RegionMap,
+    catalogue,
+    join_problems,
+)
 from plaza.sim.council_data import CouncilBalance
 from plaza.sim.events_data import EventsBalance, EventsFile, TextsFile
 from plaza.sim.family.config import FamilyBalance, FamilyFile
@@ -331,6 +339,7 @@ class Balance(_Strict):
     family: FamilyBalance  # PL-M18: the leader's family, pressure points, heirs
     dynasty: DynastyBalance  # PL-M18: the campaign's length after December 2035
     research: ResearchBalance  # PL-M11: projects, speed, decay, caps and rivals' research
+    corridors: CorridorsBalance  # PL-M14: flows, entry, producers, projection, offers
 
 
 # --- skills.yaml, personality.yaml, interests.yaml, names.yaml, roles.yaml ---------------
@@ -501,6 +510,7 @@ SECTIONS: Final = (
     ("leader", LeaderFile),  # PL-M18: traits, their sources and effects, lifestyles, protection
     ("family", FamilyFile),  # PL-M18: New game's family settings, relations, outcome lines
     ("research", ResearchFile),  # PL-M11: the six branches and their nodes
+    ("corridors", CorridorsFile),  # PL-M14: regions, joins, corridor routes and lanes
 )
 
 
@@ -512,12 +522,52 @@ def registry() -> DataRegistry:
 
 
 class GameData:
-    """The validated data a game runs on: typed access to each section."""
+    """The validated data a game runs on: typed access to each section.
 
-    __slots__ = ("_set",)
+    PL-M14 (ADR PL-0015): `plazas` is the live map, v1's until a region is entered; `live`
+    gives the data as a save with those regions entered reads it, `world` the whole map."""
 
-    def __init__(self, data: DataSet) -> None:
+    __slots__ = ("_catalogue", "_entered", "_regions", "_set", "_views")
+
+    def __init__(self, data: DataSet, entered: frozenset[int] = frozenset()) -> None:
         self._set = data
+        self._entered = entered
+        self._regions: RegionMap | None = None
+        self._catalogue: Routes | None = None
+        self._views: dict[frozenset[int], GameData] = {entered: self}
+
+    def live(self, entered: frozenset[int]) -> GameData:
+        """This data with the live map of `entered` (region ids, never the base); the same
+        object for the same regions, so a game that enters none runs on this very data."""
+        view = self._views.get(entered)
+        if view is None:
+            view = GameData(self._set, entered)
+            view._views = self._views
+            view._regions, view._catalogue = self.regions, self.catalogue
+            self._views[entered] = view
+        return view
+
+    @property
+    def corridors(self) -> CorridorsFile:  # PL-M14
+        return self._set.section("corridors", CorridorsFile)
+
+    @property
+    def regions(self) -> RegionMap:  # PL-M14
+        if self._regions is None:
+            self._regions = RegionMap(self._set.section("plazas", PlazaMap), self.corridors)
+        return self._regions
+
+    @property
+    def world(self) -> PlazaMap:
+        """PL-M14: every region's plazas, entered or not."""
+        return self.regions.world
+
+    @property
+    def catalogue(self) -> Routes:
+        """PL-M14: v1's routes and lanes (`routes`) with the corridors' own."""
+        if self._catalogue is None:
+            self._catalogue = catalogue(self.routes, self.corridors)
+        return self._catalogue
 
     @property
     def accounts(self) -> Accounts:
@@ -535,7 +585,8 @@ class GameData:
 
     @property
     def plazas(self) -> PlazaMap:
-        return self._set.section("plazas", PlazaMap)
+        base = self._set.section("plazas", PlazaMap)
+        return self.regions.live(self._entered) if self._entered else base
 
     @property
     def products(self) -> Products:
@@ -708,6 +759,17 @@ def _world_cycles_problems(data: GameData) -> list[str]:
     return problems
 
 
+def _corridor_problems(data: GameData) -> list[str]:
+    """PL-M14: the joins link regions, and the whole map and catalogue are valid."""
+    problems = join_problems(data._set.section("plazas", PlazaMap), data.corridors)
+    if not problems:
+        try:
+            _world, _catalogue = data.world, data.catalogue
+        except ValueError as exc:
+            problems.append(f"corridors: {exc}")
+    return problems
+
+
 def check_consistency(data: GameData) -> None:
     """Checks across sections; invalid data fails at start-up (TST ADR-0008)."""
     problems: list[str] = []
@@ -783,6 +845,7 @@ def check_consistency(data: GameData) -> None:
     problems += _influence_problems(data)  # PL-M16
     problems += _leader_problems(data)  # PL-M18
     problems += _research_problems(data)  # PL-M11
+    problems += _corridor_problems(data)  # PL-M14
     if sorted(bal.reveal.strength) != sorted(REVEAL_ACTIONS):  # also checked by sim-core
         problems.append("reveal.strength must define every knowledge action")
     if problems:
@@ -1035,18 +1098,20 @@ def _logistics_problems(data: GameData) -> list[str]:
     producing-region plaza to a market plaza; crews by known method and role; the start route
     exists, carries product and brings cash home."""
     lb = data.balance.logistics
-    plazas = data.plazas
+    plazas = data.world  # PL-M14: v1's routes and the regions'
+    region_of = {p.key: data.regions.region_of.get(p.id, BASE_REGION) for p in plazas.plazas}
     neighbours = plazas.neighbours()
     market_plazas = {k for m in data.markets.markets for k in m.plazas}
     problems: list[str] = []
-    for route in data.routes.routes:
+    for route in data.catalogue.routes:
         missing = [k for k in route.path if plazas.plaza(k) is None]
         if missing:
             problems.append(f"route {route.key}: unknown plaza {missing[0]!r}")
             continue
         head = plazas.plaza(route.path[0])
         assert head is not None
-        if head.zone != "producing_region":
+        base = region_of[route.path[0]] == BASE_REGION  # another head loads import stock only
+        if base and head.zone != "producing_region":
             problems.append(f"route {route.key}: its head is not in the producing region")
         if route.path[-1] not in market_plazas:
             problems.append(f"route {route.key}: it does not end at a market plaza")

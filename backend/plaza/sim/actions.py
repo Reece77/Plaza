@@ -54,6 +54,7 @@ from plaza.sim.books_actions import apply_action as apply_books_action
 from plaza.sim.conflict_actions import CONFLICT_ACTION_TYPES, ConflictAction
 from plaza.sim.conflict_actions import REGISTRY as CONFLICT_ACTIONS
 from plaza.sim.conflict_actions import apply_action as apply_conflict_action
+from plaza.sim.corridors import enter_for_claim, live_data
 from plaza.sim.council import count_claims, reconcile
 from plaza.sim.council_actions import COUNCIL_ACTION_TYPES, CouncilAction, check_standing
 from plaza.sim.council_actions import REGISTRY as COUNCIL_ACTIONS
@@ -100,7 +101,7 @@ from plaza.sim.supply_actions import SUPPLY_ACTION_TYPES, SupplyAction
 from plaza.sim.supply_actions import apply_action as apply_supply_action
 from plaza.sim.territory import forget_units
 from plaza.sim.territory_actions import REGISTRY as TERRITORY_ACTIONS
-from plaza.sim.territory_actions import TERRITORY_ACTION_TYPES, TerritoryAction
+from plaza.sim.territory_actions import TERRITORY_ACTION_TYPES, AssignUnit, TerritoryAction
 from plaza.sim.territory_actions import apply_action as apply_territory_action
 
 
@@ -263,13 +264,18 @@ def apply_action(
         return ActionResult(changed, entries, items)
     if not is_active(state):
         raise GameOverError("the campaign has ended")
+    opening: tuple[tuple[LedgerEntry, ...], tuple[LogItem, ...]] = ((), ())
+    if isinstance(action, AssignUnit):  # PL-M14: a first claim in a region enters it
+        state, stakes, news = enter_for_claim(state, rng, data, action.plaza_id)
+        opening = (stakes, news)
+    data = live_data(state, data)  # PL-M14
     check_standing(state, action.kind, getattr(action, "plaza_id", None))  # PL-M6
     state = charge_energy(state, action, data)  # PL-M18: a sit-down takes the leader's energy
     out = _apply(state, action, data, rng, seq, dirty_cash, balances)
     out = ActionResult(*nepotism(state, out.state, action, data, out.entries, out.log))
     if isinstance(action, TERRITORY_ACTION_TYPES):  # PL-M6: claims against the mandate
         counted, items = count_claims(state, out.state, data)
-        return ActionResult(counted, out.entries, (*out.log, *items))
+        return ActionResult(counted, (*opening[0], *out.entries), (*opening[1], *out.log, *items))
     reconciled, items = reconcile(out.state, data)  # PL-M6: a holder who left loses the plaza
     return ActionResult(reconciled, out.entries, (*out.log, *items))
 

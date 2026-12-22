@@ -34,6 +34,7 @@ from plaza.sim.agency_state import AgencyState, Enforcement
 from plaza.sim.automation.state import Automation
 from plaza.sim.books_state import Books
 from plaza.sim.conflict_state import Conflict
+from plaza.sim.corridors_state import Corridors
 from plaza.sim.council_state import Council
 from plaza.sim.events_state import EVENTS_EMPTY, EventNotes
 from plaza.sim.family.state import Family
@@ -122,6 +123,7 @@ SPECS: Final = (
     SubStateSpec("leader", Leader, Leader()),  # PL-M18: persona, stress, energy, generations
     SubStateSpec("family", Family, Family()),  # PL-M18: the leader's family and heirs
     SubStateSpec("research", Research, Research()),  # PL-M11: known nodes, projects
+    SubStateSpec("corridors", Corridors, Corridors()),  # PL-M14: regions entered, and flows
 )
 
 REGISTRY: Final = SubStateRegistry(SPECS).freeze()

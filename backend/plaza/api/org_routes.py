@@ -252,7 +252,7 @@ def to_action(body: Any) -> acts.OrgAction:
 def _org_out(slug: str) -> OrganisationOut:
     path = saves.open_save(get_settings().resolved_save_dir(), slug)
     state, _ = saves.read_state(path)
-    v = organisation_view(state, loader.game_data())
+    v = organisation_view(state, loader.data_for(state))
     return OrganisationOut(
         leader_id=v.leader_id,
         members=v.members,
@@ -378,7 +378,7 @@ def _seats_out(slug: str) -> list[SeatOut]:
             ],
             candidates=[c for c in (fit(x) for x in s.candidates) if c is not None],
         )
-        for s in seats_view(state, loader.game_data())
+        for s in seats_view(state, loader.data_for(state))
     ]
 
 

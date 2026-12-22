@@ -1126,3 +1126,32 @@ research: # PL-M11 the research tree (ADR PL-0014; spec 15.1; nodes in research.
   rival_need_heat_bp: 10000 # concealment's weight x (1 + heat x this / 10,000^2): a hot rival hides
   rival_cash_months: 12 # a rival starts a project only with this many months of its costs in cash; 6 before PL-M11's calibration (at 6, T-M10-4 and T-M7c-3 fell a seed or two below their bands; brief, Decisions made)
   rival_band_lines: [1, 3] # nodes a rival knows in a branch at which the Rival screen reads "some", then "much" (below the first: "none")
+corridors: # regions beyond the northern corridor (PL-M14; ADR PL-0015); every number a balance-tuned fiction (A) unless tagged
+  flow: # the month of a region the player has not entered, on stream row 47
+    traffic_noise_bp: 600 # the traffic index moves at most 6 points of 100 a month either way (uniform)
+    traffic_pull_bp: 1000 # and closes 10% of its gap to the norm (10,000)
+    traffic_range_bp: [6000, 14000] # never below 60% or above 140% of the norm
+    share_noise_bp: 300 # each holder's share of the ground moves at most 3 points a month (uniform)
+    share_pull_bp: 500 # and closes 5% of its gap to its starting share
+    share_min_bp: 500 # a holder keeps at least 5%
+  entry: # the flow becomes plazas and rivals when the player first claims or attacks there
+    control_base_bp: 5000 # control in each plaza a holder keeps
+    control_share_bp: 5000 # added in proportion to its share (at 40%: +20 points)
+    loyalty_base_bp: 4500
+    loyalty_share_bp: 3000
+  producers: # the three producers once the Andean region is entered; before, PL-M7c's offers are unchanged
+    cultivation: # coca cultivation by country, 2016 = 100 [D] from dossier v2 3.1 (hectares); before 2016 the 2016 value [A], after the last year the last
+      Colombia: { 2016: 100, 2017: 117, 2018: 116, 2019: 106, 2020: 98, 2021: 140, 2022: 157, 2023: 173, 2024: 179 }
+      Peru: { 2016: 100, 2017: 114, 2018: 123, 2019: 124, 2020: 141, 2021: 184, 2022: 216, 2023: 211, 2024: 204, 2025: 193 }
+      Bolivia: { 2016: 100, 2017: 106, 2018: 100, 2019: 110, 2020: 127, 2021: 132, 2022: 129, 2023: 134, 2024: 147, 2025: 158 }
+    passed_on_bp: 6000 # 60% of a gone producer's lots pass to those left, shared evenly
+    relation_price_bp: 1000 # 10% off the price at relation 100, 10% on at -100
+    refuse_relation: -40 # at relation -40 or worse a producer makes the player no offer
+  projection: # war outside a side's home region (ADR PL-0010's strength, times this)
+    away_bp: 6000 # 60% of its members' weight fights far from home
+    port_bp: 8500 # 85% when it holds a plaza at a join into that region
+  diplomacy: # alliance offers from rivals to the player, once a region is entered
+    offer_bp: 2500 # each January, the chance that a rival that would ally says so
+    offer_relation: 10 # it needs relation 10 or better, counting shared enemies as PL-0010 does
+    open_months: 3 # an unanswered offer lapses
+    ally_toll_bp: 5000 # an ally takes half its usual toll on the player's cargo

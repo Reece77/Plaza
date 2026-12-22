@@ -22,7 +22,10 @@ NEVER: Final = -1  # tunable-exempt: a turn field that has not happened
 
 GENERATED: Final = "generated"
 SPLINTER: Final = "splinter"
-KIND_CODE: Final = {GENERATED: 0, SPLINTER: 1}  # the first part of a rival's stream key
+REGIONAL: Final = "regional"  # PL-M14: of a region beyond the northern corridor
+PRODUCER: Final = "producer"  # PL-M14: one of PL-M7c's producers, on the map
+# The first part of a rival's stream key.
+KIND_CODE: Final = {GENERATED: 0, SPLINTER: 1, REGIONAL: 2, PRODUCER: 3}
 
 ACTIVE: Final = "active"
 COLLAPSED: Final = "collapsed"

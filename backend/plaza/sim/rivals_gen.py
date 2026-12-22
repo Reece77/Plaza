@@ -15,7 +15,7 @@ forms of rivals.yaml with a fictional place word or a surname drawn from names.y
 from __future__ import annotations
 
 from collections.abc import Iterable
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from typing import Final
 
 import numpy as np
@@ -35,6 +35,8 @@ from plaza.sim.rivals_state import (
     GENERATED,
     LEADER,
     LIEUTENANT,
+    PRODUCER,
+    REGIONAL,
     SPLINTER,
     Figure,
     Holding,
@@ -309,6 +311,107 @@ def _stake(rid: int, turn: int, dirty: int, clean: int) -> tuple[LedgerEntry, ..
     return tuple(out)
 
 
+# --- the regions' organisations (PL-M14; ADR PL-0015) ------------------------------------------
+
+REGIONAL_KEY: Final = 2000  # tunable-exempt: `org_gen` keys from 2000, clear of 0-4 and 1000+
+PRODUCER_KEY: Final = 3000  # tunable-exempt: and a producer's figures from 3000
+
+
+@dataclass(frozen=True, slots=True)
+class Profile:
+    """What `org_gen` draws for a region's organisation: the same at New game (its name in
+    the flow) and at entry (the organisation itself), because its key and turn are."""
+
+    personality: str
+    name: str
+    figures: tuple[tuple[str, float], ...]  # (name, leadership), the leader first
+
+
+def regional_profile(
+    rng: RngFactory, data: GameData, turn: int, key: int, size: SizeTemplate, used: set[str]
+) -> Profile:
+    """Draws, in order: personality, name form, place word, the figures' names, their
+    leadership."""
+    defs = data.rivals
+    gen = org_gen(rng, turn, key)
+    choices = [p.key for p in defs.personalities if p.key != defs.splinter_personality]
+    personality = choices[int(gen.integers(0, len(choices)))]
+    form = defs.names.forms[int(gen.integers(0, len(defs.names.forms)))]
+    place_at = int(gen.integers(0, len(defs.names.places)))
+    names = [
+        draw_name(gen, data.people, defs.names.surname_pool) for _ in range(size.lieutenants + 1)
+    ]
+    leadership = [float(gen.normal(LEADERSHIP_MEAN, LEADERSHIP_SD)) for _ in names]
+    return Profile(
+        personality=personality,
+        name=_name(form, place_at, names[0][1], defs.names.places, used),
+        figures=tuple(
+            (f"{first} {last}", min(max(lead, 1.0), 20.0))
+            for (first, last), lead in zip(names, leadership, strict=True)
+        ),
+    )
+
+
+def regional_rival(
+    state: CoreState,
+    data: GameData,
+    profile: Profile,
+    *,
+    kind: str,
+    ordinal: int,
+    name: str,
+    personality: str,
+    size: SizeTemplate,
+    plazas: tuple[int, ...],
+    control_bp: int,
+    loyalty_bp: int,
+) -> tuple[CoreState, Rival, tuple[LedgerEntry, ...]]:
+    """A holder of a region just entered becomes a rival: its plazas (home first), its size's
+    members and stake, and no product capacity or routes, so it sells in no market (its income
+    is its plazas' tax and the region's traffic). No draw."""
+    terms = data.balance.rivals.generation
+    rivals = state.sub(Rivals)
+    rid = max(rivals.next_id, terms.first_id)
+    figures = tuple(
+        Figure(figure_id(rid, n), who, LEADER if n == 0 else LIEUTENANT, lead)
+        for n, (who, lead) in enumerate(profile.figures)
+    )
+    rival = Rival(
+        id=rid,
+        kind=kind,
+        ordinal=ordinal,
+        name=name,
+        personality=personality,
+        size=size.key,
+        status=ACTIVE,
+        founded_turn=state.turn,
+        home_plaza_id=plazas[0] if plazas else 0,
+        figures=figures,
+        body=_body(rid, figures, terms.start_confidence),
+        pools=tuple(
+            Pool(role, n, size.security.get(role, terms.default_security))
+            for role, n in sorted(size.pools.items())
+            if n > 0
+        ),
+        capacity=(),
+        routes=(),
+        holdings=tuple(
+            Holding(
+                plaza_id=pid,
+                figure_id=figures[n % len(figures)].person_id,
+                since_turn=state.turn,
+                control_bp=control_bp,
+                loyalty_bp=loyalty_bp,
+            )
+            for n, pid in sorted(enumerate(plazas), key=lambda x: x[1])
+        ),
+        morale=terms.start_morale,
+    )
+    rivals = replace(rivals.put(rival), next_id=rid + 1)
+    stake = _stake(rid, state.turn, size.dirty_cents, size.clean_cents)
+    return state.with_sub(rivals), rival, stake
+
+
 # --- splinters (sub-task 10) -----------------------------------------------------------------
 
 
@@ -331,6 +434,8 @@ def splinter_rival(
     rivals = state.sub(Rivals)
     rid = max(rivals.next_id, terms.first_id)
     ordinal = rivals.next_splinter
+    parent = rivals.rival(parent_id)
+    regional = parent is not None and parent.kind in (REGIONAL, PRODUCER)  # PL-M14: sells nothing
     gen = org_gen(rng, turn, 1000 + ordinal)  # tunable-exempt: splinters' key range
     names = [draw_name(gen, data.people, defs.names.surname_pool) for _ in range(2)]
     leadership = [float(gen.normal(LEADERSHIP_MEAN, LEADERSHIP_SD)) for _ in range(3)]
@@ -387,7 +492,7 @@ def splinter_rival(
         pools=tuple(
             Pool(role, n, terms.default_security) for role, n in sorted(members.items()) if n > 0
         ),
-        capacity=_splinter_capacity(data, sum(members.values())),
+        capacity=() if regional else _splinter_capacity(data, sum(members.values())),
         routes=(),
         holdings=holdings,
         relations=((parent_id, -50),) if parent_id else (),  # tunable-exempt: the grievance

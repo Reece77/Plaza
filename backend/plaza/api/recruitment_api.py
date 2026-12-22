@@ -445,7 +445,7 @@ def add_recruitment_routes(app: FastAPI, errors: dict[int | str, dict[str, Any]]
     def get_recruitment(slug: str) -> RecruitmentOut:
         """Regions and rates, the pay policy, pools, open recruits and offers (views only)."""
         state = load(slug)
-        v = recruitment_view(state, loader.game_data())
+        v = recruitment_view(state, loader.data_for(state))
         start = state.meta.start_ym
         return RecruitmentOut(
             regions=[
@@ -502,7 +502,7 @@ def add_recruitment_routes(app: FastAPI, errors: dict[int | str, dict[str, Any]]
     )
     def get_recruit(slug: str, person_id: int) -> RecruitOut:
         state = load(slug)
-        return _recruit(recruit_view(state, person_id, loader.game_data()), state)
+        return _recruit(recruit_view(state, person_id, loader.data_for(state)), state)
 
     @app.get(
         "/api/saves/{slug}/recruitment/offer-hint",
@@ -516,7 +516,8 @@ def add_recruitment_routes(app: FastAPI, errors: dict[int | str, dict[str, Any]]
         monthly_cents: Annotated[int, Query(gt=0)],
     ) -> OfferHintOut:
         """How an offer is likely to be received, from what the organisation knows."""
-        v = offer_hint(load(slug), candidate_id, monthly_cents, loader.game_data())
+        state = load(slug)
+        v = offer_hint(state, candidate_id, monthly_cents, loader.data_for(state))
         return OfferHintOut(
             hint=v.hint,
             floor_monthly_cents=v.floor_monthly_cents,

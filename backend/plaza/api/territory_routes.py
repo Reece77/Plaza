@@ -123,7 +123,7 @@ def register(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
         """Explain a held or claimed plaza's control (the target's terms) or its yield."""
         path = saves.open_save(get_settings().resolved_save_dir(), slug)
         state, _ = saves.read_state(path)
-        data = loader.game_data()
+        data = loader.data_for(state)
         fn = explain_control if what == "control" else explain_yield
         return _explain(fn(state, data, plaza_id))
 

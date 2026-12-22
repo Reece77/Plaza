@@ -139,11 +139,11 @@ class ImportsView:
 
 
 def _plaza_name(data: GameData, plaza_id: int) -> str:
-    return next((p.name for p in data.plazas.plazas if p.id == plaza_id), str(plaza_id))
+    return next((p.name for p in data.world.plazas if p.id == plaza_id), str(plaza_id))
 
 
 def _lane_name(data: GameData, lane_id: int) -> str:
-    lane = data.routes.lane_by_id(lane_id)
+    lane = data.catalogue.lane_by_id(lane_id)
     return str(lane_id) if lane is None else lane.name
 
 
@@ -171,13 +171,13 @@ def producer_view(state: CoreState, data: GameData, p: Producer) -> ProducerView
 def lanes_view(state: CoreState, data: GameData) -> tuple[LaneView, ...]:
     rivals = state.sub(Rivals)
     out = []
-    for lane in data.routes.import_lanes:
+    for lane in data.catalogue.import_lanes:
         method = data.routes.method(lane.method)
         assert method is not None
         plazas = []
         months = 0
         for key in lane.plazas:
-            plaza = data.plazas.plaza(key)
+            plaza = data.world.plaza(key)
             assert plaza is not None
             terms = lane_terms(state, data, lane, key)
             months = terms.transit_months
@@ -316,8 +316,8 @@ def explain_landed_cost(
     offer = imp.offer(producer_id, state.turn)
     if offer is None:
         raise ImportRuleError(f"{producer.name} has no offer this month")
-    lane = data.routes.lane(lane_key)
-    plaza = next((p for p in data.plazas.plazas if p.id == plaza_id), None)
+    lane = data.catalogue.lane(lane_key)
+    plaza = next((p for p in data.world.plazas if p.id == plaza_id), None)
     if lane is None or plaza is None or plaza.key not in lane.plazas:
         raise ImportRuleError("that lane does not deliver there")
     product = data.products.product(data.balance.imports.product)
