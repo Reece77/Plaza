@@ -58,7 +58,7 @@ def test_new_game_profile_achievements_and_the_chronicle(save_dir: Path, data: G
     prof = client.get("/api/profile").json()
     assert prof["games_started"] == 1
     assert prof["earned"] == 0
-    assert prof["total"] == 26
+    assert prof["total"] == 27  # PL-M19: lawful_exit
     assert client.get("/api/starts").json()["guide_default"] is False
 
     earned: list[str] = []
