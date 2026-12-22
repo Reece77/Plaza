@@ -6,6 +6,18 @@ v2 work is listed under [Unreleased] until 2.0.0 (PL-M20). 1.0.x releases carry 
 
 ## [Unreleased] — v2, toward 2.0.0
 
+### PL-M14a, corridors and the world map
+
+Brief `docs/tasks/PL-M14-corridors-and-markets.md` (approved by Reece with all eight defaults and the split); ADR PL-0015. Built on sim-core v1.0.0. PL-M14b (markets, the European agency and the price walk) follows.
+
+- **Four regions** (`plaza/data/corridors.yaml`, `corridors.*` in `balance.yaml`): v1's northern corridor, Andean production, the Pacific and the Caribbean; 20 new plazas, six joins, two overland routes (10, 11) and three import lanes (104-106).
+- **Flows until entered:** an unentered region is one monthly record (traffic, holders' shares, toll, presence) with a fixed number of draws on stream row 47 `corridor`. Routes and lanes may cross it, paying its toll. The player's first claim or attack there enters it, for good: its holders become organisations with plazas.
+- **Andean producers hold territory:** once the region is entered, a producer's offers follow the cultivation districts it holds, and one at war with the player offers nothing.
+- **War and alliances across regions:** a side fighting outside its home region counts its members at a projection factor, and rivals may offer the player an alliance each January after an entry (`answer_alliance`).
+- **What the player sees:** the Territory screen's region selector and world view (unentered figures as estimates: ten-point ranges and words); `GET /api/saves/{slug}/world`; region lines in `plaza inspect`.
+- **Schema v23** (`0023_corridors`): `corridors`, one record.
+- **Practice save** `pt-coast` (seed 28, December 2008): Mazatlán held, next to Manzanillo and the unentered Pacific corridor. `docs/playtest.md` lists eleven positions.
+
 ### PL-M11, the research tree
 
 Brief `docs/tasks/PL-M11-research-tree.md` (approved by Reece with every default); ADR PL-0014. Built on sim-core v1.0.0, in Plaza's own `plaza/sim/research/` package.

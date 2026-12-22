@@ -58,6 +58,7 @@ export function WorldMap({
   function onKeyDown(event: KeyboardEvent<SVGSVGElement>) {
     if (event.key === 'Enter') {
       event.preventDefault();
+      event.stopPropagation(); // the game's own Enter plays a month (useGameHotkeys)
       onOpen(current.id);
       return;
     }

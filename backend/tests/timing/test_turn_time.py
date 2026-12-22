@@ -40,6 +40,7 @@ YEAR_30 = 348  # tunable-exempt: January 2035, the campaign's 30th year
 # 7 and 12 play all 360 months; the gate moves to the lowest (brief note; Decisions made).
 SEED = 7  # tunable-exempt
 RIVALS_UNGATED_FROM = 240  # tunable-exempt: January 2026, PL-M11's research timing gate
+REGIONS_ENTERED_ON = 240  # tunable-exempt: January 2026, PL-M14's corridors timing gate
 TEMPLATES = Meter(LLMSettings(adapter="templates"))  # PL-M8: the default adapter, no meter file
 
 
@@ -166,6 +167,43 @@ def test_year_30_turns_stay_under_500_ms_with_research(
     fastest = [min(month) for month in zip(*runs, strict=True)]
     print(
         f"\nyear 30, {started} projects, rivals' nodes {nodes} (fastest of {RUNS} a month): "
+        + ", ".join(f"{t * 1000:.0f}" for t in fastest)
+        + f" ms; mean {statistics.mean(fastest) * 1000:.0f} ms, max {max(fastest) * 1000:.0f} ms"
+    )
+    assert max(fastest) < YEAR_30_BUDGET_S
+
+
+@pytest.mark.timing
+def test_year_30_turns_stay_under_500_ms_with_every_corridor_live(
+    save_dir: Path, data: GameData, player_save_settings: None
+) -> None:
+    """PL-M14 (Reece's gate): the same load with every region entered in January 2026, so all
+    44 plazas and their organisations have been live for nine years when year 30 is timed."""
+    from plaza.sim.corridors_state import Corridors
+    from plaza.sim.rivals_state import Rivals
+
+    source = written_save(
+        save_dir, data, "regions29", YEAR_30, seed=SEED, enter_all=REGIONS_ENTERED_ON
+    )
+    runs: list[list[float]] = []
+    rivals = 0
+    for run in range(RUNS):
+        _copy(source, f"regions{run}")
+        copy = saves.open_save(save_dir, f"regions{run}")
+        state, _ = saves.read_state(copy)
+        assert not state.sub(Corridors).flows and state.meta.status == "active"
+        rivals = len(state.sub(Rivals).active())
+        times = []
+        for _ in range(12):
+            save_month(copy, data)
+            start = time.perf_counter()
+            saves.run_turn(copy, data)
+            write_month(copy, data, TemplateAdapter(), TEMPLATES)
+            times.append(time.perf_counter() - start)
+        runs.append(times)
+    fastest = [min(month) for month in zip(*runs, strict=True)]
+    print(
+        f"\nyear 30, every region live, {rivals} rivals (fastest of {RUNS} a month): "
         + ", ".join(f"{t * 1000:.0f}" for t in fastest)
         + f" ms; mean {statistics.mean(fastest) * 1000:.0f} ms, max {max(fastest) * 1000:.0f} ms"
     )

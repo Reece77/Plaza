@@ -65,6 +65,7 @@ export function useAdvance(slug: string) {
       void client.invalidateQueries({ queryKey: ['organisation', slug] });
       void client.invalidateQueries({ queryKey: ['seats', slug] });
       void client.invalidateQueries({ queryKey: ['map', slug] }); // PL-M3a
+      void client.invalidateQueries({ queryKey: ['world', slug] }); // PL-M14
       void client.invalidateQueries({ queryKey: ['plaza-explain', slug] });
       invalidateSupply(client, slug); // PL-M3b
       invalidateBooks(client, slug); // PL-M4
@@ -141,6 +142,7 @@ export function useTerritoryAction(slug: string) {
       invalidateCouncil(client, slug); // PL-M6: claims, losses and promotions move it
       for (const key of [
         'map',
+        'world', // PL-M14
         'plaza-explain',
         'organisation',
         'state',
@@ -633,7 +635,7 @@ export function useLogisticsAction(slug: string) {
       unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
     onSettled: () => {
       invalidateCouncil(client, slug); // PL-M6: the council's KPIs move with the dirty cash
-      for (const key of [...LOGISTICS_KEYS, 'map', 'state', 'organisation', 'sites']) {
+      for (const key of [...LOGISTICS_KEYS, 'map', 'world', 'state', 'organisation', 'sites']) {
         void client.invalidateQueries({ queryKey: [key, slug] });
       }
     },

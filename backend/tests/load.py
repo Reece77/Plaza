@@ -172,6 +172,20 @@ class PureGame:
         return result
 
 
+def enter_all_regions(game: PureGame) -> None:
+    """PL-M14: every region the player has not entered, entered now by the engine's own rule."""
+    from plaza.sim.corridors import enter_region
+    from plaza.sim.corridors_state import Corridors
+
+    for region in game.data.corridors.regions:
+        if region.flow is None or game.state.sub(Corridors).flow(region.id) is None:
+            continue
+        game.state, entries, log = enter_region(game.state, game.rng, game.data, region.id)
+        game.balances = apply_entries(game.balances, entries, chart(game.data))
+        game.entries.extend(entries)
+        game.log.extend(log)
+
+
 def written_save(
     save_dir: Path,
     data: GameData,
@@ -179,13 +193,17 @@ def written_save(
     months: int,
     seed: int = 1,
     switch: tuple[int, GameData] | None = None,
+    enter_all: int | None = None,
 ) -> Path:
     """The load played `months` months in the pure sim, then written into a new save by the
     reference writer (the timing gate's fixture; the equivalence tests show the pure route
     and the save route give the same save). PL-M11: `switch` (turn, data) plays on from that
-    turn with other data (the research timing gate's ungated rivals)."""
+    turn with other data (the research timing gate's ungated rivals). PL-M14: `enter_all`, the
+    turn at which every unentered region is entered (the corridors timing gate)."""
     game = PureGame(data, seed)
     for turn in range(months):
+        if turn == enter_all:
+            enter_all_regions(game)
         if switch is not None and turn == switch[0]:
             game.data = switch[1]
         game.month()

@@ -200,6 +200,16 @@ Places are named at region, port and crossing level. Routes are v1's method cate
 2. **Timing spike (sub-task 1).** On a throwaway worktree, the timing load (seed 7) was switched in December 2033 (turn 330) to a map of 56 plazas with 18 rivals holding 33 plazas, and 2035 was played through the save. Fastest of 3 a month: mean 161 ms, max 214 ms with members' familiarity kept at 24 plazas; mean 174 ms, max 246 ms at all 56 (other tests were running beside this one, so it is an upper reading). `main` reads mean 138 ms, max 248 ms. The 500 ms gate leaves room, so the build went ahead. Eight whole campaigns on the larger map (seeds 1-8) all ended before 2035, which is why the load switches late.
 3. **A region is entered at the player's first claim or attack there**, not when the claim becomes a hold (the brief's section 2, table). A claim is worked for months against the region's plazas and rivals, and an attack is a war with a rival, so both need the region live from the start. Entry is still one-way.
 
+4. **Joins by land.** Two of the six joins run by land: Manzanillo-Mazatlán and Veracruz-Durango. A crew claims only next to a plaza the organisation holds, so with sea joins alone the player could never reach the Pacific or the Caribbean from v1's map. The four others are the maritime and air lanes.
+5. **Routes.** The new routes 10 (Pacific coast road) and 11 (Gulf to Juárez) are overland. Maritime and semi-submersible categories serve the import lanes 104-106, as in v1.
+6. **Traffic income.** Rival organisations outside the northern corridor earn a monthly income from their region's traffic, since they sell nothing in v1's market. The player earns none from holding a plaza there: tax, toll-free passage and leverage only (question 4's default).
+7. **Product sites stay in the northern corridor.** A plaza elsewhere takes no site, so cocaine is always bought, never made.
+8. **Presence.** Agency presence in the maritime regions moves by half of the yearly change in Coast Guard removals (dossier section 4.2); the Andean cultivation index follows section 3.1.
+9. **Allied tolls** are cut only in a region that has been entered. A flow's holders are estimates, with no organisation to ally with.
+10. **Producers choose their ground first at entry**, so a regional holder's draw can never leave a producer without its cultivation districts.
+11. **Alliance offers to the player** come each January, from any active rival on good terms, once a region has been entered, on row 47 (key 0). None is drawn before an entry, so v1's draws do not move.
+12. **Unentered regions in the world view** show ten-point ranges for shares and words for traffic and presence. The true figures are served nowhere.
+
 ## Follow-ups
 
 None yet.
