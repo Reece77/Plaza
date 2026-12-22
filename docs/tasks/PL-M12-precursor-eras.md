@@ -152,6 +152,12 @@ Reece approved this brief with every default (2026-12-22). Engineering decisions
 7. **Mexico's reform** has no in-force month in `policy_shocks.yaml`, so June 2026 is given in `precursor_eras.yaml` (`lands`, tagged A).
 8. **T-M12-4 reads all five strategies**, not the aggressive one alone: none researches a substitution, and the aggressive strategy has usually lost its fentanyl lab by 2017.
 
+9. **Readings** are in `docs/reports/PL-M12-readings.md` and `docs/balance-targets.md`, "Moved at PL-M12". No key was tuned after the brief.
+
 ## Follow-ups
 
-None yet.
+For PL-M20, each with its evidence in `docs/balance-targets.md`:
+
+- A control reaches the player mostly as cost, hardly as lost deliveries; a rival loses the whole share.
+- A rival in the third methamphetamine era is worse off than in the P2P era from late 2020 to late 2022. Consider "the least squeezed family open to it" in place of "the newest".
+- The first-through lead is worth little to a player whose lab is lost within the year.
