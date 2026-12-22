@@ -129,7 +129,7 @@ class ActiveAt(_Strict):
 
 class Status(_Strict):
     kind: Literal["status"]
-    status: Literal["campaign_complete"]
+    status: Literal["campaign_complete", "lawful_exit"]
 
 
 class SuccessionOn(_Strict):

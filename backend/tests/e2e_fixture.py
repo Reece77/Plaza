@@ -14,6 +14,9 @@ but not yet sent (`e2e/m7b.spec.ts` sends it, and a war opens).
 
 PL-M16: the slug `reach` builds PL-M5b's `cases` save, then buys reach in the plaza where its
 route case begins (`e2e/m16.spec.ts`).
+
+PL-M19: the slugs `exit-ready` and `exit-fails` build those practice saves' positions in the
+pure sim (`tests/exit_practice.py`; `e2e/m19.spec.ts`).
 """
 
 from __future__ import annotations
@@ -123,12 +126,28 @@ def _reach(data: GameData) -> PureGame:
     return game
 
 
+def _exit(data: GameData, slug: str) -> PureGame:
+    """PL-M19: the practice scenario's position on its pinned seed, played in memory."""
+    from tests.exit_practice import PureReadyPlayer, exit_ready
+    from tests.practice import SCENARIOS
+
+    scenario = SCENARIOS[slug]
+    game = PureReadyPlayer(data, scenario.seeds[0])
+    while game.active and game.state.turn < scenario.limit:
+        game.month()
+        if exit_ready(game.state, data, game.balances):
+            return game  # type: ignore[return-value]
+    raise SystemExit(f"{slug}: the position was not reached within the limit")
+
+
 def build(save_dir: Path, slug: str) -> Path:
     data = game_data()
     if slug == "war":
         game: PureGame = war_ready(data)[0]
     elif slug == "reach":
         game = _reach(data)  # PL-M16
+    elif slug in ("exit-ready", "exit-fails"):
+        game = _exit(data, slug)  # PL-M19
     else:
         game = _cases(data) if slug == "cases" else _named(data)
     path = saves.save_path(save_dir, slug)

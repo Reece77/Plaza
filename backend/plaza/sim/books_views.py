@@ -274,6 +274,7 @@ def front_view(state: CoreState, data: GameData, front: Front, shown_turn: int) 
 
 def front_type_views(state: CoreState, data: GameData) -> tuple[FrontTypeView, ...]:
     territory = state.sub(Territory)
+    open_now = {(f.type, f.plaza_id) for f in state.sub(Books).fronts}  # PL-M19: one a plaza
     held = [
         p for p in data.plazas.plazas if (h := territory.hold(p.id)) is not None and not h.claim
     ]
@@ -291,7 +292,9 @@ def front_type_views(state: CoreState, data: GameData) -> tuple[FrontTypeView, .
             audit_bp=t.audit_bp,
             max_planned_cents=standard_ceiling_cents(t),
             zones=tuple(t.zones),
-            plaza_ids=tuple(p.id for p in held if p.zone in t.zones),
+            plaza_ids=tuple(
+                p.id for p in held if p.zone in t.zones and (t.key, p.id) not in open_now
+            ),
         )
         for t in data.front_types.types
     )

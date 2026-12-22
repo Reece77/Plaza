@@ -28,6 +28,7 @@ from plaza.db.heat_io import load_heat, write_heat
 from plaza.db.imports_io import load_imports, write_imports
 from plaza.db.influence_io import load_influence, write_influence
 from plaza.db.leader_io import load_family, load_leader, write_leader
+from plaza.db.legitimacy_io import load_legitimacy, write_legitimacy
 from plaza.db.logistics_io import load_logistics, write_logistics
 from plaza.db.members_io import load_members, write_members
 from plaza.db.models import (
@@ -58,6 +59,7 @@ from plaza.sim.heat_state import Heat
 from plaza.sim.imports_state import Imports
 from plaza.sim.influence_state import Influence
 from plaza.sim.leader.state import Leader
+from plaza.sim.legitimacy.state import Legitimacy
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.quality_state import MarketQuality
@@ -140,6 +142,7 @@ def write_people(session: Session, state: CoreState) -> None:
     write_influence(session, state.sub(Influence))  # PL-M16: the one row, when it changed
     write_leader(session, state.sub(Leader), state.sub(Family))  # PL-M18: one row each
     write_research(session, state.sub(Research))  # PL-M11: the one row, when it changed
+    write_legitimacy(session, state.sub(Legitimacy))  # PL-M19: the one row, when it changed
 
 
 def write_log(session: Session, log_items: Iterable[LogItem]) -> None:
@@ -211,6 +214,7 @@ def load_state(session: Session) -> CoreState:
     state = state.with_sub(load_influence(session))  # PL-M16
     state = state.with_sub(load_leader(session)).with_sub(load_family(session))  # PL-M18
     state = state.with_sub(load_research(session))  # PL-M11
+    state = state.with_sub(load_legitimacy(session))  # PL-M19
     events, notes = load_events(session)  # PL-M8
     return state.with_sub(events).with_sub(notes)
 

@@ -20,6 +20,10 @@ sources:
   - { template: site_opened, category: growth }
   - { template: route_opened, category: growth }
   - { template: front_bought, category: growth }
+  - { template: group_founded, category: growth, major: true }  # PL-M19
+  - { template: exit_declared, category: growth, major: true }
+  - { template: exit_failed, category: growth, major: true }
+  - { template: exit_complete, category: growth, major: true }
   - { template: agency_attention, category: agency }  # the December target choices, as warned
   - { template: case_discovered, category: agency }
   - { template: case_dropped, category: agency }

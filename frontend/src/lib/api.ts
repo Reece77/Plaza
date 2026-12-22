@@ -83,6 +83,7 @@ export function useAdvance(slug: string) {
       for (const key of ['research', 'research-explain']) {
         void client.invalidateQueries({ queryKey: [key, slug] }); // PL-M11
       }
+      invalidateLegitimacy(client, slug); // PL-M19
     },
   });
 }
@@ -1376,6 +1377,85 @@ export function useResearchAction(slug: string) {
         void client.invalidateQueries({ queryKey: [key, slug] });
       }
       invalidateSupply(client, slug); // a researcher leaves a crew
+    },
+  });
+}
+
+// --- PL-M19: the legitimacy exit ----------------------------------------------------------------
+// The lawful group, the exit's conditions with Explain, its result and the score. The actions use
+// the same immediate-action endpoint. Shown facts and bands only: no hidden value reaches here.
+
+export type LegitimacyData = Schemas['LegitimacyOut'];
+export type ExitCondition = Schemas['ConditionOut'];
+export type GroupBusiness = Schemas['BusinessOut'];
+export type GroupCandidate = Schemas['GroupCandidateOut'];
+export type ExitResultData = Schemas['ExitResultOut'];
+export type ExitAttempt = Schemas['ExitAttemptOut'];
+export type ScoreData = Schemas['ScoreOut'];
+export type LegitimacyActionBody =
+  | Schemas['FoundGroupIn']
+  | Schemas['JoinGroupIn']
+  | Schemas['LeaveGroupIn']
+  | Schemas['ExpandBusinessIn']
+  | Schemas['DeclareExitIn']
+  | Schemas['WithdrawExitIn'];
+
+/** Invalidated after a month and after every legitimacy action. */
+export function invalidateLegitimacy(client: ReturnType<typeof useQueryClient>, slug: string) {
+  for (const key of ['legitimacy', 'legitimacy-explain', 'exit', 'score']) {
+    void client.invalidateQueries({ queryKey: [key, slug] });
+  }
+}
+
+export const useLegitimacy = (slug: string) =>
+  useQuery({
+    queryKey: ['legitimacy', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/legitimacy', { params: { path: { slug } } })),
+    refetchOnMount: 'always', // an action on another screen (the books, a loan) moves it too
+  });
+
+export const useLegitimacyExplain = (slug: string, subject: string | null) =>
+  useQuery({
+    queryKey: ['legitimacy-explain', slug, subject],
+    enabled: subject !== null,
+    retry: false,
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/api/saves/{slug}/legitimacy/explain/{subject}', {
+          params: { path: { slug, subject: subject ?? '' } },
+        }),
+      ),
+  });
+
+export const useExitResult = (slug: string) =>
+  useQuery({
+    queryKey: ['exit', slug],
+    retry: false,
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/exit', { params: { path: { slug } } })),
+  });
+
+export const useScore = (slug: string, enabled = true) =>
+  useQuery({
+    queryKey: ['score', slug],
+    enabled,
+    retry: false,
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/score', { params: { path: { slug } } })),
+  });
+
+export function useLegitimacyAction(slug: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: LegitimacyActionBody) =>
+      unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
+    onSettled: () => {
+      invalidateLegitimacy(client, slug);
+      invalidateBooks(client, slug); // expansions are paid from clean cash
+      for (const key of ['state', 'inbox']) {
+        void client.invalidateQueries({ queryKey: [key, slug] });
+      }
     },
   });
 }

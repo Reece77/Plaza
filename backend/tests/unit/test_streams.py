@@ -38,6 +38,7 @@ PL_0009 = {
     "automation": 42,  # PL-M17 (ADR PL-0017 section 4)
     "rival_research": 43,  # PL-M11 (ADR PL-0014, stream row 43)
     "influence": 44,  # PL-M16 (ADR PL-0016; 43 is PL-M11's)
+    "asset_trace": 60,  # PL-M19 (ADR PL-0018)
     "leader_life": 50,  # PL-M18 (ADR PL-0021 section 2; 43-49 left to the other lanes)
     "family": 51,  # PL-M18
 }

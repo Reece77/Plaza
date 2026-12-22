@@ -46,6 +46,7 @@ from plaza.sim.books import CLEAN, CLEAN_CASH, DIRTY, DIRTY_CASH
 from plaza.sim.books_data import BP, FrontType
 from plaza.sim.books_state import Books, Front
 from plaza.sim.data_models import GameData
+from plaza.sim.legitimacy.factors import front_factors
 from plaza.sim.research.modifiers import player_factor_bp, scale
 from plaza.sim.state import PLAYER_ORG_ID, Organisation
 from plaza.sim.supply import log_item
@@ -238,7 +239,8 @@ def fronts_month(
         noise = round(float(gen.normal(0.0, ftype.revenue_noise_sd_bp)))
         u = float(gen.random())
         dims = _dims(front.id)
-        revenue = max(0, ftype.revenue_cents * (BP + noise) // BP)
+        group = front_factors(state, data.balance.legitimacy, front.id)  # PL-M19
+        revenue = max(0, scale(ftype.revenue_cents, group.revenue_bp) * (BP + noise) // BP)
         costs = revenue * ftype.cost_bp // BP
         if revenue > 0:
             entries.append(
@@ -259,8 +261,11 @@ def fronts_month(
         cash -= t.taken
         delta = exposure_delta_bp(data, taken, plausible, r_exposure)
         exposure = min(BP, max(0, front.exposure_bp + delta))
-        chance = audit_chance_bp(ftype, exposure)
-        audited = u * BP < chance
+        chance = min(BP, scale(audit_chance_bp(ftype, exposure), group.audit_bp))
+        examined = u * BP < chance
+        audited = u * BP < chance * group.finding_bp / BP  # PL-M19: a clean record finds less
+        if examined and not audited:
+            logs.append(log_item(turn, "front_audit_clear", "front", front.id, front=front.id))
         penalty = 0
         frozen_until = front.frozen_until
         if audited:

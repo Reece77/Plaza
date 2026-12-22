@@ -40,6 +40,7 @@ from plaza.sim.heat_data import HeatBalance
 from plaza.sim.imports_data import ImportsBalance
 from plaza.sim.influence_data import InfluenceBalance, InfluenceFile
 from plaza.sim.leader.config import DynastyBalance, LeaderBalance, LeaderFile
+from plaza.sim.legitimacy.config import LegitimacyBalance
 from plaza.sim.logistics_data import LogisticsBalance
 from plaza.sim.org_data import (
     AuthorityBalance,
@@ -331,6 +332,7 @@ class Balance(_Strict):
     family: FamilyBalance  # PL-M18: the leader's family, pressure points, heirs
     dynasty: DynastyBalance  # PL-M18: the campaign's length after December 2035
     research: ResearchBalance  # PL-M11: projects, speed, decay, caps and rivals' research
+    legitimacy: LegitimacyBalance  # PL-M19: the group, scrutiny, tracing, the exit, the score
 
 
 # --- skills.yaml, personality.yaml, interests.yaml, names.yaml, roles.yaml ---------------

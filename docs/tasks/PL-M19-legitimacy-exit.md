@@ -1,6 +1,6 @@
 # PL-M19: the legitimacy exit (brief)
 
-Dec 22, 2026 · drafted by the PL-M19 session from Reece's instructions of 2026-12-22; **awaiting Reece's approval** (ten questions, each with a default; the brief is written to the defaults)
+Dec 22, 2026 · drafted by the PL-M19 session from Reece's instructions of 2026-12-22; **approved by Reece on 2026-12-22 with all ten defaults**
 
 **Goal:** the leader can win by leaving. Fronts and clean-book businesses grow into a **lawful group**: businesses that launder nothing, stand on their own revenue and build a clean record. When enough clean wealth has stood in businesses that have run clean for long enough, with organisation heat in the low band and no open case on the leader, the player declares the **exit** and spends a year under review. Scrutiny of the group's businesses and the risk of asset tracing rise as the exit nears, and the exit can fail. A successful exit ends the campaign as a win with its own result screen. The score adds clean wealth retained and years since the last case. The **Legitimacy** screen shows progress against each condition, with Explain. **Every v1 target keeps its verdict.**
 
@@ -151,7 +151,16 @@ Computed at the end of a campaign by a pure function and never read by the simul
 
 ## Decisions made
 
-(Filled in as the milestone runs.)
+1. **Two of the conditions read the same businesses from two sides.** *Wealth* counts seasoned book value whatever its record; *clean years* asks that the businesses holding the threshold, longest records first, have each run clean for 60 months. Both are met exactly when businesses with a full record hold the threshold, and each can break alone, which acceptance criterion 3 needs.
+2. **An audit finding reuses the audit's own uniform**, so no v1 draw moved. An audit that finds nothing adds no press heat and is logged on its own line.
+3. **Levels sit in `C1200_legitimate_assets`** (already in the chart, unused until now). Leaving the group sells them at book value; a front lost another way writes them off to `C5500_losses` in that month's phase.
+4. **Yearly marks are kept in every game**, with or without a group, so that the traceable share can look back ten years. Only the `legitimacy` sub-state changes; an older save's marks start when it is next played.
+5. **Withdrawing carries no wait.** Only a failed review does. A review still open in December 2035 stays unfinished, and the campaign completes as usual.
+6. **Books still shows a front's audit chance as v1 does.** The trace's chance is hidden and shown as a band.
+7. **The score keeps spec §3's clean wealth as "clean income, all time"**, beside clean wealth retained at the end, so the two are not counted twice. The units were widened once, because three parts sat at their caps in most games.
+8. **The trace's base chance went from 200 to 600 bp** in sub-task 10: at 200 almost no trace landed in 30 years.
+9. **`launderer-to-exit` winds its dirty side down for the last year of the clean record**, as `cautious` does when heat is raised. Without it the exit was reached and lost to heat more often than not.
+10. **Two practice saves, `exit-ready` and `exit-fails`**, come from the same tool as the others. The browser tests build the same positions in memory, which takes seconds rather than over a minute.
 
 ## Follow-ups
 

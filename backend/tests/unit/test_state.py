@@ -82,6 +82,7 @@ def test_state_round_trips_through_the_codec(data: GameData) -> None:
         "organisation",
         "recruitment",
         "research",  # PL-M11
+        "legitimacy",  # PL-M19
         "rivals",  # PL-M7a
         "save",
         "supply",

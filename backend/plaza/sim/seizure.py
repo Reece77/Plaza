@@ -11,6 +11,7 @@ no money. The log line is an outcome, never a scene (ADR PL-0008 section 4). Not
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+from typing import Final
 
 from simcore.kernel.ledger import LedgerBalances, LedgerEntry
 from simcore.kernel.log import LogItem
@@ -30,8 +31,12 @@ from plaza.sim.fronts import (
     entry,
 )
 from plaza.sim.inventory import money_text
+from plaza.sim.legitimacy.state import Legitimacy
 from plaza.sim.supply import log_item
 from plaza.sim.supply_state import Supply
+
+BP: Final = 10_000  # tunable-exempt: basis points in one
+BUSINESS_ASSETS: Final = "C1200_legitimate_assets"
 
 
 @dataclass(frozen=True, slots=True)
@@ -122,3 +127,32 @@ def seize(
         value_cents=cost,
     )
     return Seizure(state.with_sub(supply), (), (item,), lots)
+
+
+def seize_business(state: CoreState, front_id: int, share_bp: int) -> Seizure:
+    """PL-M19: a trace takes `share_bp` of a group business's book value, from its price
+    (`C1100_fronts`) and from each of its levels (`C1200_legitimate_assets`) alike, with a
+    court record. The business stays open."""
+    books, group = state.sub(Books), state.sub(Legitimacy)
+    front, business = books.front(front_id), group.business(front_id)
+    if front is None or business is None:
+        raise FrontNotFoundError(f"no business {front_id}")
+    turn = state.turn
+    price = front.book_value_cents * share_bp // BP
+    levels = tuple(
+        replace(lv, cost_cents=lv.cost_cents - lv.cost_cents * share_bp // BP)
+        for lv in business.levels
+    )
+    built = business.built_cents - sum(lv.cost_cents for lv in levels)
+    dims = ((FRONT_DIM, str(front_id)),)
+    entries = tuple(
+        entry(turn, "Business traced", CLEAN_LOSSES, account, cents, CLEAN, dims)
+        for account, cents in ((FRONTS, price), (BUSINESS_ASSETS, built))
+        if cents > 0
+    )
+    taken = price + built
+    books = books.put_front(replace(front, book_value_cents=front.book_value_cents - price))
+    books = _record(books, turn, "business", front_id, taken)
+    item = log_item(turn, "business_traced", "front", front_id, front=front_id, amount=taken)
+    changed = state.with_sub(books).with_sub(group.put(replace(business, levels=levels)))
+    return Seizure(changed, entries, (item,), taken)

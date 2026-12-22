@@ -1317,3 +1317,20 @@ Plaza's `research` sub-state (`plaza.sim.research.state.Research`; ADR PL-0014) 
 | record_json | text | The record: `known` (the player's nodes, each with the month its project completed; founding nodes known by date are not stored), `projects` (the player's, each with its node, branch, start month, progress in bp of the node's months × 10,000, cents paid, researcher id and whether it runs), and `rival_known` and `rival_projects` (the same for each rival, keyed by rival id; hidden values, never shown: the Rival screen reads bands) |
 
 A research instalment the dirty cash cannot pay is an `unpaid_cost` row of kind `research` (target: the node's id), with no schema change. Research payments go to the dirty-book account `D5980_research` (`accounts.yaml`).
+
+## The legitimacy exit (schema v23, migration 0023, PL-M19)
+
+`0023_legitimacy` on PL-M11's `0022_research`. A save made before v23 gains an empty table and reads as no group founded; its yearly marks start when it is next played. No draw and no data read.
+
+### legitimacy (PL-M19)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer; key | Always 1 |
+| record_json | text | sim-core's canonical `Legitimacy` (`plaza.sim.legitimacy.state`; ADR PL-0018): the founding month, `businesses` (front id, joining month, clean months, levels with their cost and finishing month, the last reset and its cause), the review (first month, who declared it), the wait, `attempts` (months, outcome, broken conditions), `marks` (each December's laundered and lawful totals in the clean book, the last 11), nearness, the traceable share, the last trace and the exit month. **Hidden:** `trace_chance_bp` |
+
+### Changed values (PL-M19)
+
+- `save_meta.status` gains `lawful_exit`: the campaign ended in a lawful exit, with `ended_turn` its last month.
+- `court_record.kind` gains `business`: a trace took part of a business in the lawful group (`target` is the front's id).
+- `C1200_legitimate_assets` holds the levels of the group's businesses. No new account.

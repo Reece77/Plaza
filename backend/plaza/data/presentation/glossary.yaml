@@ -609,3 +609,27 @@ terms:
       the level, the rating and the share kept.
     screens: [research]
     related: [research_node, agency]
+  - key: lawful_group # PL-M19
+    term: Lawful group
+    definition: >-
+      The businesses the leader means to leave with. A front that joins launders nothing more
+      and starts a clean record. When the group holds enough value with a long enough record,
+      heat is low and no case is open on the leader, the exit can be declared; a year's review
+      follows, and it can fail.
+    screens: [legitimacy, exit]
+    related: [clean_record, asset_trace, clean_book]
+  - key: clean_record
+    term: Clean record
+    definition: >-
+      The months a business in the lawful group has run with no audit finding, freeze, open
+      case or asset trace. Any of them sets it back to 0.
+    screens: [legitimacy]
+    related: [lawful_group, asset_trace]
+  - key: asset_trace
+    term: Asset trace
+    definition: >-
+      The agency linking part of a lawful business to laundered money and seizing it. The risk
+      rises as the exit nears, with the agency's financial intelligence and with the share of
+      recent clean income that was laundered.
+    screens: [legitimacy]
+    related: [lawful_group, clean_record, agency]

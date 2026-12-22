@@ -47,6 +47,7 @@ from plaza.sim.heat_state import Heat
 from plaza.sim.imports import refuses
 from plaza.sim.imports_actions import BuyImport
 from plaza.sim.imports_state import Imports
+from plaza.sim.legitimacy.state import Legitimacy
 from plaza.sim.logistics import CASH_AWAY, method_of, route_def
 from plaza.sim.logistics_actions import CloseRoute, SetRouteCash
 from plaza.sim.logistics_state import Logistics
@@ -309,11 +310,12 @@ def laundering(look: Look) -> list[Move]:
     state, data = look.state, look.data
     bal = data.balance.automation
     books = state.sub(Books)
+    group = state.sub(Legitimacy)  # PL-M19: its businesses launder nothing
     out: list[Move] = []
     wrong = not look.right  # the mistake: one front, the first, a step above plausible
     for front in sorted(books.fronts, key=lambda f: f.id):
         ftype = data.front_types.by_key(front.type)
-        if ftype is None or front.frozen_until > state.turn:
+        if ftype is None or front.frozen_until > state.turn or group.business(front.id):
             continue
         share = bal.over_plausible_bp if wrong else look.rail("plausible_share_bp")
         wrong = False
