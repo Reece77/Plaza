@@ -231,6 +231,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{slug}/supply-chain/{node}/explain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Explain Precursor
+         * @description PL-M12: explain a precursor's cost, scheduling risk and tracking (the base, each
+         *     control in force, the cap), or a substitution family's lead.
+         */
+        get: operations["explainPrecursor"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saves/{slug}/sites": {
         parameters: {
             query?: never;
@@ -2668,6 +2689,33 @@ export interface components {
              */
             kind: "continue_dynasty";
         };
+        /**
+         * ControlOut
+         * @description PL-M12: one announced control on a precursor and what it adds.
+         */
+        ControlOut: {
+            /** Title */
+            title: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "shown" | "listing" | "tightening";
+            /** Announced Label */
+            announced_label: string;
+            /** Lands Label */
+            lands_label: string;
+            /** In Force */
+            in_force: boolean;
+            /** Generated */
+            generated: boolean;
+            /** Cost Bp */
+            cost_bp: number;
+            /** Risk Bp */
+            risk_bp: number;
+            /** Tracking */
+            tracking: number;
+        };
         /** CouncilExplainLineOut */
         CouncilExplainLineOut: {
             /** Label */
@@ -3189,6 +3237,15 @@ export interface components {
             defaults: number;
             /** Last Default Label */
             last_default_label: string | null;
+        };
+        /** FirstOut */
+        FirstOut: {
+            /** Name */
+            name: string;
+            /** You */
+            you: boolean;
+            /** Date Label */
+            date_label: string;
         };
         /** FitOut */
         FitOut: {
@@ -4790,6 +4847,24 @@ export interface components {
             /** News */
             news: components["schemas"]["MoveOut"][];
         };
+        /** NodeEraOut */
+        NodeEraOut: {
+            /**
+             * Era
+             * @enum {string}
+             */
+            era: "unlisted" | "listed" | "tightened";
+            /** Named */
+            named: boolean;
+            /** Base Cost Cents */
+            base_cost_cents: number;
+            /** Base Risk Bp */
+            base_risk_bp: number;
+            /** Base Tracking */
+            base_tracking: number;
+            /** Controls */
+            controls: components["schemas"]["ControlOut"][];
+        };
         /** NodeOut */
         NodeOut: {
             /** Id */
@@ -5398,6 +5473,36 @@ export interface components {
             unit: "lots" | "pct" | "points" | "tier" | "band";
             /** Text */
             text: string;
+        };
+        /** RaceOut */
+        RaceOut: {
+            /** Product */
+            product: string;
+            /** Name */
+            name: string;
+            /** Rows */
+            rows: components["schemas"]["RaceRowOut"][];
+        };
+        /** RaceRowOut */
+        RaceRowOut: {
+            /** Family */
+            family: string;
+            /** Name */
+            name: string;
+            /** Node */
+            node: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "open" | "researching" | "can_start" | "not_yet";
+            /** Reason */
+            reason: string;
+            /** Opens Label */
+            opens_label: string;
+            first: components["schemas"]["FirstOut"] | null;
+            /** Lead Months */
+            lead_months: number;
         };
         /** RangeOut */
         RangeOut: {
@@ -6907,6 +7012,8 @@ export interface components {
             last_ordered: number;
             /** Last Delivered */
             last_delivered: number;
+            /** Left */
+            left: boolean;
         };
         /** SupplyChainOut */
         SupplyChainOut: {
@@ -6918,6 +7025,8 @@ export interface components {
             nodes: components["schemas"]["SupplyNodeOut"][];
             /** Edges */
             edges: components["schemas"]["GraphEdgeOut"][];
+            /** Race */
+            race: components["schemas"]["RaceOut"][];
         };
         /** SupplyExplainLineOut */
         SupplyExplainLineOut: {
@@ -6935,7 +7044,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "output" | "quality" | "margin";
+            kind: "output" | "quality" | "margin" | "cost" | "risk" | "tracking" | "lead";
             /** Total */
             total: number;
             unit: components["schemas"]["plaza__api__supply_routes__Unit"];
@@ -6976,6 +7085,7 @@ export interface components {
             available_label: string;
             /** Suppliers */
             suppliers: components["schemas"]["SupplierOut"][];
+            era: components["schemas"]["NodeEraOut"] | null;
         };
         /**
          * SuspicionOut
@@ -8033,6 +8143,65 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SupplyChainOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explainPrecursor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                node: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplyExplainOut"][];
                 };
             };
             /** @description Bad Request */

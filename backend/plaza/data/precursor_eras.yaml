@@ -1,0 +1,66 @@
+# Precursor eras (PL-M12; ADR PL-0022; ADR PL-0008). Dated controls on precursors, the names the
+# game may show, and the families that controls prompt. After 2025 PL-M13's generated precursor
+# controls (world_cycles.yaml) carry the same effects (plaza.sim.precursors.timeline).
+#
+# Tags: [S] sourced (the dossier's listing), [A] assumed. The sizes of the steps are in
+# balance.yaml `eras`. Nothing here says how one precursor stands in for another: nodes are
+# grouped and ordered by the dates on which public lists named them, and by nothing else.
+#
+# controls: each names a dated entry of policy_shocks.yaml by id. It is announced in that
+# entry's month and lands in its `in_force_ym` (else the same month; `lands` overrides).
+#   step   shown: on the timeline with no effect (before 2017 the constants already hold it);
+#          listing: a list names the nodes; tightening: a control on nodes already listed
+#   nodes  the nodes it reaches; or `scope: listed`, every synthetic precursor on a list when it
+#          lands, with `region` only those whose suppliers sit there
+controls:
+  - { entry: mx_precursor_import_limits_2005, step: shown, nodes: [ephedrine, pseudoephedrine] }  # [S]
+  - { entry: us_cmea_2006, step: shown, nodes: [ephedrine, pseudoephedrine] }  # [S]
+  - { entry: mx_precursor_ban_2007, step: shown, nodes: [ephedrine, pseudoephedrine] }  # [S]
+  - { entry: un_fentanyl_precursors_2017, step: listing, nodes: [npp, anpp] }  # [S]
+  - { entry: un_ats_precursors_2019, step: listing, nodes: [meth_3a] }  # [S]
+  - { entry: un_ats_precursors_2019, step: tightening, nodes: [p2p] }  # [A] the dossier's game effect
+  - { entry: un_meth_precursor_2020, step: listing, nodes: [meth_3b] }  # [S]
+  - { entry: un_fentanyl_precursors_2022, step: listing, nodes: [fentanyl_2a, fentanyl_2b, fentanyl_2c] }  # [S]
+  - { entry: mx_precursor_law_2023, step: tightening, scope: listed }  # [A]
+  - { entry: us_cn_cooperation_2023, step: tightening, scope: listed, region: East Asia }  # [A]
+  - { entry: cn_export_licence_catalogue_2024, step: tightening, scope: listed, region: East Asia }  # [A]
+  - { entry: un_precursor_family_2024, step: listing, nodes: [fentanyl_3a, fentanyl_3b, meth_4] }  # [S]
+  - { entry: cn_domestic_listing_2025, step: tightening, nodes: [fentanyl_3a, fentanyl_3b] }  # [S]
+  - { entry: cn_precursor_export_licences_2025, step: tightening, scope: listed, region: East Asia }  # [A]
+  - { entry: mx_health_law_reform_2025, step: tightening, scope: listed, lands: [2026, 6] }  # [A] six months after approval
+# nodes: the name shown until the entry in `listed_by` is announced. A node listed by a
+# generated control is generic for good ("Precursors listed in 2028, generated"). A node of
+# precursors.yaml not listed here was on a list before 2006 or before fentanyl's market, and
+# always shows its name.
+nodes:
+  - { node: fentanyl_2a, unlisted: Unlisted fentanyl precursor 1, listed_by: un_fentanyl_precursors_2022 }  # [S]
+  - { node: fentanyl_2b, unlisted: Unlisted fentanyl precursor 2, listed_by: un_fentanyl_precursors_2022 }  # [S]
+  - { node: fentanyl_2c, unlisted: Unlisted fentanyl precursor 3, listed_by: un_fentanyl_precursors_2022 }  # [S]
+  - { node: fentanyl_3a, unlisted: Unlisted fentanyl precursor 4, listed_by: un_precursor_family_2024 }  # [S]
+  - { node: fentanyl_3b, unlisted: Unlisted fentanyl precursor 5, listed_by: un_precursor_family_2024 }  # [S]
+  - { node: fentanyl_4, unlisted: Unlisted fentanyl precursor 6, listed_by: generated }  # [A]
+  - { node: meth_3a, unlisted: Unlisted methamphetamine precursor 1, listed_by: un_ats_precursors_2019 }  # [S]
+  - { node: meth_3b, unlisted: Unlisted methamphetamine precursor 2, listed_by: un_meth_precursor_2020 }  # [S]
+  - { node: meth_4, unlisted: Unlisted methamphetamine precursor 3, listed_by: un_precursor_family_2024 }  # [S]
+  - { node: meth_5, unlisted: Unlisted methamphetamine precursor 4, listed_by: generated }  # [A]
+  - { node: fentanyl_5, unlisted: Unlisted fentanyl precursor 7, listed_by: generated }  # [A]
+  - { node: fentanyl_6, unlisted: Unlisted fentanyl precursor 8, listed_by: generated }  # [A]
+  - { node: fentanyl_7, unlisted: Unlisted fentanyl precursor 9, listed_by: generated }  # [A]
+  - { node: meth_6, unlisted: Unlisted methamphetamine precursor 5, listed_by: generated }  # [A]
+  - { node: meth_7, unlisted: Unlisted methamphetamine precursor 6, listed_by: generated }  # [A]
+  - { node: meth_8, unlisted: Unlisted methamphetamine precursor 7, listed_by: generated }  # [A]
+# families: the substitution families of each product, oldest first, and the control that prompts
+# each. `generated`: the product's next generated control does.
+families:
+  - { family: fentanyl_era_2, prompted_by: un_fentanyl_precursors_2017 }  # [A]
+  - { family: fentanyl_era_3, prompted_by: un_fentanyl_precursors_2022 }  # [A]
+  - { family: fentanyl_era_4, prompted_by: un_precursor_family_2024 }  # [A]
+  - { family: meth_era_3, prompted_by: un_ats_precursors_2019 }  # [A]
+  - { family: meth_era_4, prompted_by: un_meth_precursor_2020 }  # [A]
+  - { family: meth_era_5, prompted_by: un_precursor_family_2024 }  # [A]
+  - { family: fentanyl_era_5, prompted_by: generated }  # [A]
+  - { family: fentanyl_era_6, prompted_by: generated }  # [A]
+  - { family: fentanyl_era_7, prompted_by: generated }  # [A]
+  - { family: meth_era_6, prompted_by: generated }  # [A]
+  - { family: meth_era_7, prompted_by: generated }  # [A]
+  - { family: meth_era_8, prompted_by: generated }  # [A]

@@ -18,6 +18,8 @@ from plaza import loader
 from plaza.config import get_settings
 from plaza.db import saves
 from plaza.sim import supply_actions as acts
+from plaza.sim.precursors.explain import explain_era
+from plaza.sim.precursors.views import NodeEra, RaceView
 from plaza.sim.supply_views import (
     FamilyNode,
     SiteView,
@@ -41,6 +43,10 @@ TEMPLATES: Final[dict[str, str]] = {
     "site_closed": "Site {site} is closed and written off.",
     "supplier_short": "{supplier} delivered {delivered} of the {ordered} units ordered.",
     "site_undermanned": "Site {site} has under half the crew it needs.",
+    "control_landed": "A control on {node} is in force: it costs more, arrives less surely and is easier to trace.",  # noqa: E501  PL-M12
+    "supplier_left": "{supplier} no longer supplies {node}.",
+    "site_supplier_moved": "Site {site} now buys its precursor from {supplier}.",
+    "first_through": 'Your organisation is first through to "{family}".',
     "first_sale": "The first {product} has been sold.",
 }
 
@@ -64,6 +70,53 @@ class SupplierOut(BaseModel):
     delivered_bp: int | None
     last_ordered: int
     last_delivered: int
+    left: bool  # PL-M12: stopped trading when a control landed
+
+
+class ControlOut(BaseModel):
+    """PL-M12: one announced control on a precursor and what it adds."""
+
+    title: str
+    kind: Literal["shown", "listing", "tightening"]
+    announced_label: str
+    lands_label: str
+    in_force: bool
+    generated: bool
+    cost_bp: int
+    risk_bp: int
+    tracking: int
+
+
+class NodeEraOut(BaseModel):
+    era: Literal["unlisted", "listed", "tightened"]
+    named: bool
+    base_cost_cents: int
+    base_risk_bp: int
+    base_tracking: int
+    controls: list[ControlOut]
+
+
+class FirstOut(BaseModel):
+    name: str
+    you: bool
+    date_label: str
+
+
+class RaceRowOut(BaseModel):
+    family: str
+    name: str
+    node: str | None
+    state: Literal["open", "researching", "can_start", "not_yet"]
+    reason: str
+    opens_label: str
+    first: FirstOut | None
+    lead_months: int
+
+
+class RaceOut(BaseModel):
+    product: str
+    name: str
+    rows: list[RaceRowOut]
 
 
 class ProductNodeOut(BaseModel):
@@ -104,6 +157,7 @@ class SupplyNodeOut(BaseModel):
     substitutes: list[str]
     available_label: str
     suppliers: list[SupplierOut]
+    era: NodeEraOut | None  # PL-M12: a precursor's era
 
 
 class GraphEdgeOut(BaseModel):
@@ -117,6 +171,7 @@ class SupplyChainOut(BaseModel):
     families: list[FamilyNodeOut]
     nodes: list[SupplyNodeOut]
     edges: list[GraphEdgeOut]
+    race: list[RaceOut]  # PL-M12: the substitution race, by product
 
 
 # --- sites -----------------------------------------------------------------------------------
@@ -240,7 +295,7 @@ class SupplyExplainLineOut(BaseModel):
 
 class SupplyExplainOut(BaseModel):
     subject: str
-    kind: Literal["output", "quality", "margin"]
+    kind: Literal["output", "quality", "margin", "cost", "risk", "tracking", "lead"]
     total: int
     unit: Unit
     how: Literal["multiply", "add", "subtract"]
@@ -356,6 +411,55 @@ def _supplier(v: SupplierView) -> SupplierOut:
         delivered_bp=v.delivered_bp,
         last_ordered=v.last_ordered,
         last_delivered=v.last_delivered,
+        left=v.left,
+    )
+
+
+def _era(v: NodeEra) -> NodeEraOut:
+    return NodeEraOut(
+        era=v.era,
+        named=v.named,
+        base_cost_cents=v.base_cost_cents,
+        base_risk_bp=v.base_risk_bp,
+        base_tracking=v.base_tracking,
+        controls=[
+            ControlOut(
+                title=c.title,
+                kind=c.kind,
+                announced_label=c.announced_label,
+                lands_label=c.lands_label,
+                in_force=c.in_force,
+                generated=c.generated,
+                cost_bp=c.cost_bp,
+                risk_bp=c.risk_bp,
+                tracking=c.tracking,
+            )
+            for c in v.controls
+        ],
+    )
+
+
+def _race(v: RaceView) -> RaceOut:
+    return RaceOut(
+        product=v.product,
+        name=v.name,
+        rows=[
+            RaceRowOut(
+                family=r.family,
+                name=r.name,
+                node=r.node,
+                state=r.state,
+                reason=r.reason,
+                opens_label=r.opens_label,
+                first=(
+                    None
+                    if r.first is None
+                    else FirstOut(name=r.first.name, you=r.first.you, date_label=r.first.date_label)
+                ),
+                lead_months=r.lead_months,
+            )
+            for r in v.rows
+        ],
     )
 
 
@@ -488,11 +592,25 @@ def register(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
                     substitutes=list(n.substitutes),
                     available_label=n.available_label,
                     suppliers=[_supplier(s) for s in n.suppliers],
+                    era=None if n.era is None else _era(n.era),
                 )
                 for n in v.nodes
             ],
             edges=[GraphEdgeOut(source=e.source, target=e.target, kind=e.kind) for e in v.edges],
+            race=[_race(r) for r in v.race],
         )
+
+    @router.get(
+        "/api/saves/{slug}/supply-chain/{node}/explain",
+        response_model=list[SupplyExplainOut],
+        responses=errors,
+        operation_id="explainPrecursor",
+    )
+    def explain_precursor(slug: str, node: str) -> list[SupplyExplainOut]:
+        """PL-M12: explain a precursor's cost, scheduling risk and tracking (the base, each
+        control in force, the cap), or a substitution family's lead."""
+        _, state, data = _read(slug)
+        return [_explain(x) for x in explain_era(state, data, node)]
 
     @router.get(
         "/api/saves/{slug}/sites",

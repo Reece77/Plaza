@@ -57,11 +57,12 @@ class Precursor(_Strict):
     scheduling_risk_bp: int = Field(ge=0, le=BP)
     tracking: int = Field(ge=RATING_MIN, le=RATING_MAX)  # stored for PL-M5
     substitutes: tuple[str, ...] = ()
-    available_from: tuple[int, int]
+    available_from: tuple[int, int] | None  # None: dated by a generated control (PL-M12)
 
     @model_validator(mode="after")
     def _check(self) -> Self:
-        _check_month(self.available_from, f"precursor {self.key}")
+        if self.available_from is not None:
+            _check_month(self.available_from, f"precursor {self.key}")
         if self.key in self.substitutes:
             raise ValueError(f"precursor {self.key} cannot substitute for itself")
         return self
@@ -119,7 +120,7 @@ class ProcessFamily(_Strict):
     name: str
     product: str
     era: str = Field(min_length=1)  # one news-level line
-    available_from: tuple[int, int]
+    available_from: tuple[int, int] | None  # None: dated by a generated control (PL-M12)
     accepts: tuple[str, ...] = ()  # precursor keys
     cost_bp: int = Field(gt=0)
     quality_ceiling_bp: int = Field(gt=0, le=BP)
@@ -127,7 +128,8 @@ class ProcessFamily(_Strict):
 
     @model_validator(mode="after")
     def _check(self) -> Self:
-        _check_month(self.available_from, f"family {self.key}")
+        if self.available_from is not None:
+            _check_month(self.available_from, f"family {self.key}")
         _unique(f"precursors accepted by {self.key}", list(self.accepts))
         return self
 

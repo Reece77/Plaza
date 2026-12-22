@@ -395,7 +395,7 @@ def test_a_clean_review_ends_the_campaign_as_a_lawful_exit(cool: GameData) -> No
     assert game.state.sub(SaveInfo).ended_turn == group(game).exit_turn
     with pytest.raises(SimError):
         game.advance()
-    refuse(game, ContinueDynasty(), "")
+    refuse(game, ContinueDynasty(), "the game is over")
     result = exit_result(game.state, cool, game.balances)
     assert result.wealth_retained_cents == wealth_retained_cents(game.state, game.balances)
     assert {x.label for x in result.left_behind} >= {"Dirty cash", "Members", "Plazas"}
@@ -430,7 +430,7 @@ def test_a_deposed_player_cannot_act_and_a_review_ends(calm: GameData) -> None:
     game = group_game(calm)
     game.attempt(DeclareExit())
     game.state = game.state.with_sub(replace(game.state.sub(Council), standing="holder"))
-    refuse(game, WithdrawExit(), "")
+    refuse(game, WithdrawExit(), "act only on your own plaza")
     game.month()
     assert group(game).attempts[-1].causes == ("leader",)
 

@@ -77,3 +77,168 @@ precursors:
     tracking: 2  # [A]
     substitutes: []  # [A]
     available_from: [2006, 1]  # [A]
+  # PL-M12 (ADR PL-0022): the precursors of the substitution families. A key is neutral, and
+  # the game shows a name only from the month a public control list names the precursor
+  # (precursor_eras.yaml `nodes`); until then, and for good where no list the dossier cites
+  # names one, it is generic. They are ordered by listing date and by nothing else, and none
+  # is linked to another. Each starts at the price of the precursors its family replaces.
+  - id: 7
+    key: fentanyl_2a
+    name: Norfentanyl
+    control_list: "UN 1988 Convention, Table I (2022)"  # [S]
+    source_region: East Asia  # [A]
+    cost_cents: 90000  # [A]
+    scheduling_risk_bp: 2000  # [A]
+    tracking: 2  # [A]
+    substitutes: []  # [A]
+    available_from: [2017, 3]  # [A] when its family can first be researched
+  - id: 8
+    key: fentanyl_2b
+    name: 4-AP
+    control_list: "UN 1988 Convention, Table I (2022)"  # [S]
+    source_region: East Asia  # [A]
+    cost_cents: 100000  # [A]
+    scheduling_risk_bp: 2000  # [A]
+    tracking: 2  # [A]
+    substitutes: []  # [A]
+    available_from: [2017, 3]  # [A] when its family can first be researched
+  - id: 9
+    key: fentanyl_2c
+    name: 1-boc-4-AP
+    control_list: "UN 1988 Convention, Table I (2022)"  # [S]
+    source_region: East Asia  # [A]
+    cost_cents: 110000  # [A]
+    scheduling_risk_bp: 2500  # [A]
+    tracking: 2  # [A]
+    substitutes: []  # [A]
+    available_from: [2017, 3]  # [A] when its family can first be researched
+  - id: 10
+    key: fentanyl_3a
+    name: 4-Piperidone
+    control_list: "UN 1988 Convention, Table I (2024)"  # [S]
+    source_region: East Asia  # [A]
+    cost_cents: 90000  # [A]
+    scheduling_risk_bp: 2000  # [A]
+    tracking: 2  # [A]
+    substitutes: []  # [A]
+    available_from: [2022, 3]  # [A] when its family can first be researched
+  - id: 11
+    key: fentanyl_3b
+    name: 1-boc-4-piperidone
+    control_list: "UN 1988 Convention, Table I (2024)"  # [S]
+    source_region: East Asia  # [A]
+    cost_cents: 110000  # [A]
+    scheduling_risk_bp: 2500  # [A]
+    tracking: 2  # [A]
+    substitutes: []  # [A]
+    available_from: [2022, 3]  # [A] when its family can first be researched
+  - id: 12
+    key: fentanyl_4
+    name: Fentanyl precursors listed in the generated years, group 1
+    control_list: "Generated years: a later addition to the lists under the UN 1988 Convention"  # [A]
+    source_region: South Asia  # [A]
+    cost_cents: 100000  # [A]
+    scheduling_risk_bp: 2000  # [A]
+    tracking: 2  # [A]
+    substitutes: []  # [A]
+    available_from: [2024, 3]  # [A] when its family can first be researched
+  - id: 13
+    key: meth_3a
+    name: APAA
+    control_list: "UN 1988 Convention, Table I (2019)"  # [S]
+    source_region: East Asia  # [A]
+    cost_cents: 30000  # [A]
+    scheduling_risk_bp: 3000  # [A]
+    tracking: 3  # [A]
+    substitutes: []  # [A]
+    available_from: [2019, 3]  # [A] when its family can first be researched
+  - id: 14
+    key: meth_3b
+    name: MAPA
+    control_list: "UN 1988 Convention, Table I (2020)"  # [S]
+    source_region: East Asia  # [A]
+    cost_cents: 30000  # [A]
+    scheduling_risk_bp: 3000  # [A]
+    tracking: 3  # [A]
+    substitutes: []  # [A]
+    available_from: [2019, 3]  # [A] when its family can first be researched
+  - id: 15
+    key: meth_4
+    name: Precursors listed in 2024
+    control_list: "UN 1988 Convention, Table I (2024)"  # [S]
+    source_region: South Asia  # [A]
+    cost_cents: 30000  # [A]
+    scheduling_risk_bp: 3000  # [A]
+    tracking: 3  # [A]
+    substitutes: []  # [A]
+    available_from: [2020, 3]  # [A] when its family can first be researched
+  - id: 16
+    key: meth_5
+    name: Methamphetamine precursors listed in the generated years, group 1
+    control_list: "Generated years: a later addition to the lists under the UN 1988 Convention"  # [A]
+    source_region: East Asia  # [A]
+    cost_cents: 30000  # [A]
+    scheduling_risk_bp: 3000  # [A]
+    tracking: 3  # [A]
+    substitutes: []  # [A]
+    available_from: [2024, 3]  # [A] when its family can first be researched
+  - id: 17
+    key: fentanyl_5
+    name: Fentanyl precursors listed in the generated years, group 2
+    control_list: "Generated years: a later addition to the lists under the UN 1988 Convention"  # [A]
+    source_region: East Asia  # [A]
+    cost_cents: 100000  # [A]
+    scheduling_risk_bp: 2000  # [A]
+    tracking: 2  # [A]
+    substitutes: []  # [A]
+    available_from: null  # [A] when its family can first be researched (a generated control)
+  - id: 18
+    key: fentanyl_6
+    name: Fentanyl precursors listed in the generated years, group 3
+    control_list: "Generated years: a later addition to the lists under the UN 1988 Convention"  # [A]
+    source_region: South Asia  # [A]
+    cost_cents: 100000  # [A]
+    scheduling_risk_bp: 2000  # [A]
+    tracking: 2  # [A]
+    substitutes: []  # [A]
+    available_from: null  # [A] when its family can first be researched (a generated control)
+  - id: 19
+    key: fentanyl_7
+    name: Fentanyl precursors listed in the generated years, group 4
+    control_list: "Generated years: a later addition to the lists under the UN 1988 Convention"  # [A]
+    source_region: East Asia  # [A]
+    cost_cents: 100000  # [A]
+    scheduling_risk_bp: 2000  # [A]
+    tracking: 2  # [A]
+    substitutes: []  # [A]
+    available_from: null  # [A] when its family can first be researched (a generated control)
+  - id: 20
+    key: meth_6
+    name: Methamphetamine precursors listed in the generated years, group 2
+    control_list: "Generated years: a later addition to the lists under the UN 1988 Convention"  # [A]
+    source_region: South Asia  # [A]
+    cost_cents: 30000  # [A]
+    scheduling_risk_bp: 3000  # [A]
+    tracking: 3  # [A]
+    substitutes: []  # [A]
+    available_from: null  # [A] when its family can first be researched (a generated control)
+  - id: 21
+    key: meth_7
+    name: Methamphetamine precursors listed in the generated years, group 3
+    control_list: "Generated years: a later addition to the lists under the UN 1988 Convention"  # [A]
+    source_region: South Asia  # [A]
+    cost_cents: 30000  # [A]
+    scheduling_risk_bp: 3000  # [A]
+    tracking: 3  # [A]
+    substitutes: []  # [A]
+    available_from: null  # [A] when its family can first be researched (a generated control)
+  - id: 22
+    key: meth_8
+    name: Methamphetamine precursors listed in the generated years, group 4
+    control_list: "Generated years: a later addition to the lists under the UN 1988 Convention"  # [A]
+    source_region: East Asia  # [A]
+    cost_cents: 30000  # [A]
+    scheduling_risk_bp: 3000  # [A]
+    tracking: 3  # [A]
+    substitutes: []  # [A]
+    available_from: null  # [A] when its family can first be researched (a generated control)

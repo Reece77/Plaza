@@ -1126,6 +1126,25 @@ research: # PL-M11 the research tree (ADR PL-0014; spec 15.1; nodes in research.
   rival_need_heat_bp: 10000 # concealment's weight x (1 + heat x this / 10,000^2): a hot rival hides
   rival_cash_months: 12 # a rival starts a project only with this many months of its costs in cash; 6 before PL-M11's calibration (at 6, T-M10-4 and T-M7c-3 fell a seed or two below their bands; brief, Decisions made)
   rival_band_lines: [1, 3] # nodes a rival knows in a branch at which the Rival screen reads "some", then "much" (below the first: "none")
+eras: # PL-M12 precursor controls and substitution (ADR PL-0022; dates and nodes in precursor_eras.yaml); nothing here acts before 2017
+  enabled: true # off: no control changes a precursor, no substitution family opens and no supplier joins or leaves (PL-M11's game exactly)
+  listing: # a control list names the precursor
+    cost_bp: 5000 # share of the base cost added
+    risk_bp: 3000 # scheduling risk added (it cuts suppliers' delivery chance)
+    tracking: 1 # tracking points added (1-5; heat reads it)
+    drop_bp: 5000 # each of its suppliers' chance to stop trading in it, the month the control lands
+  tightening: # a further control on a precursor already listed
+    cost_bp: 2000 # as above
+    risk_bp: 1500
+    tracking: 0
+    drop_bp: 2500
+  cost_cap_bp: 30000 # the most a precursor's cost reaches, as a share of its base (3x)
+  risk_cap_bp: 9000 # the most its scheduling risk reaches
+  generated_lands_months: 6 # months from a generated control's entry to the month it lands
+  opens_months: 24 # months from the landing of a family's prompting control until it opens to everyone
+  rival_start_bp: 2000 # a rival's monthly chance to start a substitution it may research and can pay for in full
+  lead_output_bp: 2000 # output the first organisation through a substitution adds in that product (+20%)
+  lead_months: 24 # how long that lead lasts, at most (it ends when the family opens to everyone)
 legitimacy: # PL-M19 the legitimacy exit (ADR PL-0018); with no group founded no key here changes a game
   threshold_cents: 300000000 # cents of book value the group's businesses must hold ($3,000,000)
   clean_months: 60 # months a business must have run clean to count

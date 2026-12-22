@@ -84,15 +84,17 @@ class Founding(_Strict):
 
 
 class Early(_Strict):
-    """A founding family that can be researched before its v1 date."""
+    """A founding family that can be researched before it opens to everyone. PL-M12: with no
+    date, from the month a generated control prompts it."""
 
-    available_from: tuple[int, int]
+    available_from: tuple[int, int] | None = None
     cost_cents: int = Field(gt=0)
     months: int = Field(ge=1)
 
     @model_validator(mode="after")
     def _month(self) -> Early:
-        _check_month(self.available_from, "early")
+        if self.available_from is not None:
+            _check_month(self.available_from, "early")
         return self
 
 
