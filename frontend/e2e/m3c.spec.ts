@@ -27,7 +27,7 @@ test('logistics: routes on the map, Explain, route actions and Shipments', async
     await page.keyboard.press('Escape');
   }
   await page.getByTestId('routes-toggle').getByText('All').click();
-  await expect(page.getByTestId('map-route')).toHaveCount(11); // v1's nine and PL-M14's two
+  await expect(page.getByTestId('map-route')).toHaveCount(20); // v1's nine and PL-M14's eleven
 
   // A crew unit to work a second route (made through the actions endpoint).
   const made = await page.request.post(`/api/saves/${slug}/actions`, {

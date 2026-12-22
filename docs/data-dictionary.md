@@ -1349,3 +1349,18 @@ A region's rivals are ordinary `rivals` rows of kind `regional` or `producer`, w
 - `save_meta.status` gains `lawful_exit`: the campaign ended in a lawful exit, with `ended_turn` its last month.
 - `court_record.kind` gains `business`: a trace took part of a business in the lawful group (`target` is the front's id).
 - `C1200_legitimate_assets` holds the levels of the group's businesses. No new account.
+
+## Markets abroad (schema v25, migration 0025, PL-M14b)
+
+`0025_abroad` on PL-M19's `0024_legitimacy`. A save made before v25 gains an empty table: no market but the US Southwest is open, and its prices start walking in January 2026 like any other's. No draw and no data read in the migration.
+
+### abroad
+
+One row (id 1) holding the `abroad` sub-state (ADR PL-0015) as sim-core's canonical encoding (SC-0003), synced whole when it changes.
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | INTEGER | Always 1 |
+| record_json | TEXT | `opened`: (market id, turn), in the order opened; `cash`: (market id, cents) of sales waiting there; `sell_caps`: (market id, product, lots); `prices`: (market id, product, basis points of the still price), from January 2026; `agency`: the Continental Narcotics Office's record, as `agency`'s, null until Europe opens (its budget and pressure figures are hidden) |
+
+Stock, sales, rivals' shares, reputation and harm of an export market are ordinary rows of the existing tables, with its market id (2 US Midwest, 3 US East, 4 Europe). The ledger's `D1050_cash_away` stays one account: the total over every market and the road.

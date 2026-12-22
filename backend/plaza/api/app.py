@@ -377,6 +377,7 @@ class MapPlazaOut(BaseModel):
     state: str
     country: str
     zone: str
+    zone_name: str  # PL-M14b: a market plaza abroad names its own market
     kind: str
     lat: float  # drawing position only
     lon: float
@@ -574,6 +575,8 @@ def _map(state: CoreState) -> MapOut:
     world = data.world  # PL-M14: every region's plazas
     ids = {p.key: p.id for p in world.plazas}
     neighbours = world.neighbours()
+    zones = {z.id: z.name for z in world.zones}
+    abroad = {key: f"{m.name} market" for m in data.export_markets.markets for key in m.plazas}
     live = territory_view(state, data)
     by_id = {v.plaza_id: v for v in live.plazas}
     council = state.sub(Council)  # PL-M6
@@ -593,6 +596,7 @@ def _map(state: CoreState) -> MapOut:
                 state=p.state,
                 country=p.country,
                 zone=p.zone,
+                zone_name=abroad.get(p.key, zones[p.zone]),
                 kind=p.kind,
                 lat=p.lat,
                 lon=p.lon,

@@ -39,6 +39,7 @@ from plaza.sim.books_state import Books
 from plaza.sim.conflict_actions import ProposeTruce, SetWarIntensity, SetWarSpending
 from plaza.sim.conflict_state import Conflict, War
 from plaza.sim.conflict_views import player_cost
+from plaza.sim.corridors import live_data
 from plaza.sim.data_models import GameData
 from plaza.sim.heat import BAND_NAMES
 from plaza.sim.heat_views import organisation_view
@@ -133,11 +134,12 @@ class Planned(Game):
         are paid whatever the plan), from the Markets screen's Explain: price less supply less
         haul and tolls a lot. The first market that sold it."""
         out: dict[str, int] = {}
+        data = live_data(self.state, self.data)  # PL-M14b: the markets the save has open
         for m in self.state.sub(Supply).markets:
             if m.product in out or m.turn != self.state.turn - 1 or m.sold_lots == 0:
                 continue
-            market = next(x for x in self.data.markets.markets if x.id == m.market_id)
-            ex = explain_margin(self.state, self.data, market.key, m.product)
+            market = next(x for x in data.markets.markets if x.id == m.market_id)
+            ex = explain_margin(self.state, data, market.key, m.product)
             running = next(ln.value for ln in ex.lines if ln.label == "Running cost a lot")
             out[m.product] = ex.total + running
         return out
@@ -618,7 +620,7 @@ class ImportsPlayer(Labs):
         passed = {
             k
             for r in state.sub(LogisticsState).routes
-            for k in data.routes.route(r.route_id).path[1:]  # type: ignore[union-attr]
+            for k in data.catalogue.route(r.route_id).path[1:]  # type: ignore[union-attr]
         }
         choices = []
         for lane in data.routes.import_lanes:

@@ -87,6 +87,68 @@ regions:
       holders:
         - { size: medium, home: veracruz, share_bp: 3500 }  # [A]
         - { size: small, home: colon, share_bp: 2000 }  # [A]
+  # PL-M14b: the market regions, where `export_markets.yaml`'s demand is met. The two US ones
+  # are the FND's as the northern corridor is; Europe is the CNO's (agencies_abroad.yaml), and
+  # the FND has no presence there.
+  - id: 5
+    key: us_midwest
+    name: US Midwest
+    kind: market
+    plazas:
+      - { id: 45, key: kansas_city, name: Kansas City, state: Missouri, country: US, zone: consumer_market, kind: district, lat: 39.1, lon: -94.6, trade_bp: 14000 }  # [A] kind, position, trade
+      - { id: 46, key: chicago, name: Chicago, state: Illinois, country: US, zone: consumer_market, kind: district, lat: 41.9, lon: -87.6, trade_bp: 20000 }  # [A] kind, position, trade
+      - { id: 47, key: detroit, name: Detroit, state: Michigan, country: US, zone: consumer_market, kind: district, lat: 42.3, lon: -83.0, trade_bp: 14000 }  # [A] kind, position, trade
+    edges:
+      - { a: kansas_city, b: chicago }  # [A]
+      - { a: chicago, b: detroit }  # [A]
+    flow:
+      traffic_income_cents: 2500000  # [A] $25,000 a month to a rival for each plaza it holds
+      toll_factor_bp: 12000  # [A]
+      presence: { base_bp: 10000 }  # [A] as the northern corridor
+      holders:
+        - { size: medium, home: chicago, share_bp: 3500 }  # [A]
+  - id: 6
+    key: us_east
+    name: US East
+    kind: market
+    plazas:
+      - { id: 48, key: miami, name: Miami, state: Florida, country: US, zone: consumer_market, kind: port, lat: 25.8, lon: -80.2, trade_bp: 20000 }  # [A] kind, position, trade
+      - { id: 49, key: atlanta, name: Atlanta, state: Georgia, country: US, zone: consumer_market, kind: district, lat: 33.7, lon: -84.4, trade_bp: 16000 }  # [A] kind, position, trade
+      - { id: 50, key: baltimore, name: Baltimore, state: Maryland, country: US, zone: consumer_market, kind: port, lat: 39.3, lon: -76.6, trade_bp: 16000 }  # [A] kind, position, trade
+      - { id: 51, key: new_york, name: New York, state: New York, country: US, zone: consumer_market, kind: port, lat: 40.7, lon: -74.0, trade_bp: 22000 }  # [A] kind, position, trade
+    edges:
+      - { a: miami, b: atlanta }  # [A]
+      - { a: atlanta, b: baltimore }  # [A]
+      - { a: baltimore, b: new_york }  # [A]
+    flow:
+      traffic_income_cents: 2500000  # [A] $25,000 a month to a rival for each plaza it holds
+      toll_factor_bp: 12000  # [A]
+      presence: { base_bp: 11000 }  # [A] a little heavier than the northern corridor
+      holders:
+        - { size: medium, home: new_york, share_bp: 3000 }  # [A]
+        - { size: small, home: miami, share_bp: 2500 }  # [A]
+  - id: 7
+    key: europe
+    name: Europe
+    kind: market
+    plazas:
+      - { id: 52, key: algeciras, name: Algeciras, state: Andalusia, country: ES, zone: consumer_market, kind: port, lat: 36.1, lon: -5.4, trade_bp: 16000 }  # [A] kind, position, trade
+      - { id: 53, key: madrid, name: Madrid, state: Madrid, country: ES, zone: consumer_market, kind: district, lat: 40.4, lon: -3.7, trade_bp: 16000 }  # [A] kind, position, trade
+      - { id: 54, key: antwerp, name: Antwerp, state: Flanders, country: BE, zone: consumer_market, kind: port, lat: 51.2, lon: 4.4, trade_bp: 20000 }  # [A] kind, position, trade
+      - { id: 55, key: rotterdam, name: Rotterdam, state: South Holland, country: NL, zone: consumer_market, kind: port, lat: 51.9, lon: 4.5, trade_bp: 20000 }  # [A] kind, position, trade
+      - { id: 56, key: ruhr, name: the Ruhr, state: North Rhine-Westphalia, country: DE, zone: consumer_market, kind: district, lat: 51.5, lon: 7.2, trade_bp: 16000 }  # [A] kind, position, trade
+    edges:
+      - { a: algeciras, b: madrid }  # [A]
+      - { a: madrid, b: antwerp }  # [A]
+      - { a: antwerp, b: rotterdam }  # [A]
+      - { a: rotterdam, b: ruhr }  # [A]
+    flow:
+      traffic_income_cents: 2500000  # [A] $25,000 a month to a rival for each plaza it holds
+      toll_factor_bp: 12500  # [A]
+      presence: { base_bp: 10000 }  # [A] of the CNO, never the FND
+      holders:
+        - { size: medium, home: antwerp, share_bp: 3000 }  # [A]
+        - { size: small, home: algeciras, share_bp: 2500 }  # [A]
 
 # Edges between regions. A sea join links two ports; a land join is a road.
 joins:
@@ -96,15 +158,35 @@ joins:
   - { a: callao, b: guayaquil, by: sea }  # [A]
   - { a: cartagena, b: colon, by: sea }  # [A]
   - { a: cartagena, b: santo_domingo, by: sea }  # [A]
+  - { a: kansas_city, b: albuquerque, by: land }  # [A]
+  - { a: chicago, b: baltimore, by: land }  # [A]
+  - { a: kingston, b: miami, by: sea }  # [A]
+  - { a: san_juan, b: new_york, by: sea }  # [A]
+  - { a: colon, b: antwerp, by: sea }  # [A]
+  - { a: santo_domingo, b: algeciras, by: sea }  # [A]
+  - { a: guayaquil, b: rotterdam, by: sea }  # [A]
 
 # Routes through the regions, numbered on from routes.yaml's 9. One whose head is not in the
 # northern producing region loads only import stock waiting on its path, never home stock.
 routes:
   - { id: 10, key: pacific_coast_road, name: "Pacific coast to Nogales", method: cross_border_trucking, path: [manzanillo, mazatlan, culiacan, highway_15_sinaloa, los_mochis, highway_15_sonora, ciudad_obregon, hermosillo, nogales, interstate_19, tucson], cash: true, direct: false }  # [A]
   - { id: 11, key: gulf_to_juarez, name: "Gulf to Juárez", method: cross_border_trucking, path: [veracruz, durango, chihuahua, ciudad_juarez, el_paso], cash: true, direct: false }  # [A]
+  # PL-M14b: into the market regions. Maritime carries product only, so the sea markets each
+  # have a cash run; a trucking route brings its own cash home.
+  - { id: 12, key: north_to_chicago, name: "Juárez to Chicago", method: cross_border_trucking, path: [sierra_sinaloa, sierra_chihuahua, chihuahua, ciudad_juarez, el_paso, albuquerque, kansas_city, chicago], cash: true, direct: false }  # [A]
+  - { id: 13, key: north_to_new_york, name: "Juárez to New York", method: cross_border_trucking, path: [sierra_sinaloa, sierra_chihuahua, chihuahua, ciudad_juarez, el_paso, albuquerque, kansas_city, chicago, baltimore, new_york], cash: true, direct: false }  # [A]
+  - { id: 14, key: caribbean_to_miami, name: "Colón to Miami", method: maritime, path: [colon, kingston, miami], cash: false, direct: false }  # [A]
+  - { id: 15, key: gulf_to_antwerp, name: "Gulf to Antwerp", method: maritime, path: [sierra_durango, durango, veracruz, puerto_cortes, colon, antwerp], cash: false, direct: false }  # [A]
+  - { id: 16, key: caribbean_to_algeciras, name: "Santo Domingo to Algeciras", method: maritime, path: [santo_domingo, algeciras], cash: false, direct: false }  # [A]
+  - { id: 17, key: pacific_to_rotterdam, name: "Guayaquil to Rotterdam", method: maritime, path: [guayaquil, rotterdam], cash: false, direct: false }  # [A]
+  - { id: 18, key: cash_from_miami, name: "Cash run, Miami to Colón", method: cash_smuggling, path: [colon, kingston, miami], cash: true, direct: false }  # [A]
+  - { id: 19, key: cash_from_antwerp, name: "Cash run, Antwerp to the Gulf", method: cash_smuggling, path: [durango, veracruz, puerto_cortes, colon, antwerp], cash: true, direct: false }  # [A]
+  - { id: 20, key: cash_from_algeciras, name: "Cash run, Algeciras to Santo Domingo", method: cash_smuggling, path: [santo_domingo, algeciras], cash: true, direct: false }  # [A]
 
 # Import lanes to the regions' ports, numbered on from routes.yaml's 103.
 lanes:
   - { id: 104, key: pacific_ports, name: "Pacific ports, maritime", method: maritime, plazas: [manzanillo, lazaro_cardenas] }  # [A]
   - { id: 105, key: pacific_ports_semi, name: "Pacific ports, semi-submersible", method: semi_submersible, plazas: [manzanillo] }  # [A]
   - { id: 106, key: gulf_ports, name: "Gulf ports, maritime", method: maritime, plazas: [veracruz] }  # [A]
+  - { id: 107, key: caribbean_ports, name: "Caribbean ports, maritime", method: maritime, plazas: [colon, santo_domingo] }  # [A] PL-M14b
+  - { id: 108, key: guayaquil_port, name: "Guayaquil, maritime", method: maritime, plazas: [guayaquil] }  # [A] PL-M14b

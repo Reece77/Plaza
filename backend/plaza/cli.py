@@ -24,7 +24,7 @@ from plaza.llm.kinds import adapter as llm_adapter
 from plaza.llm.kinds import llm_settings
 from plaza.presentation import starts
 from plaza.presentation.data import presentation
-from plaza.sim.agency_views import agency_view, discovered_cases
+from plaza.sim.agency_views import agency_abroad_view, agency_view, discovered_cases
 from plaza.sim.books import cash
 from plaza.sim.books_views import books_view
 from plaza.sim.council_views import council_view
@@ -247,6 +247,12 @@ def _agency(state: CoreState) -> None:
     caps = ", ".join(f"{c.label.lower()} {c.level}" for c in v.capabilities)
     typer.echo(f"Agency: budget {v.budget} ({v.budget_trend}); pressure {v.pressure}; {caps}")
     typer.echo(f"Agency warnings: {len(v.warnings)}; era {v.era.lower()}")
+    office = agency_abroad_view(state, data)  # PL-M14b
+    if office is not None:
+        typer.echo(
+            f"{office.name}: budget {office.budget} ({office.budget_trend});"
+            f" pressure {office.pressure}; warnings {len(office.warnings)}"
+        )
     for c in discovered_cases(state, data):
         if c.outcome is None:
             typer.echo(

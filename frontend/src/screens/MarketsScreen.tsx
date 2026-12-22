@@ -3,6 +3,7 @@
 // last twelve months' sales. Every number comes from the API; this screen only formats it.
 // PL-M7d: the cut level per product (applied from the next month's sales), the reputation
 // band and the market's harm band, each with Explain; bands only, never a value.
+// PL-M14b: one market at a time, by a selector once a second is open.
 import {
   Alert,
   Badge,
@@ -341,7 +342,12 @@ function MarketCard({
               product={current}
               busy={action.isPending}
               onSet={(lots) =>
-                action.mutate({ kind: 'set_sell_cap', product: current.product, lots })
+                action.mutate({
+                  kind: 'set_sell_cap',
+                  product: current.product,
+                  lots,
+                  market: market.key,
+                })
               }
             />
           </Stack>
@@ -373,22 +379,33 @@ export function MarketsScreen() {
   const { slug = '' } = useParams();
   const markets = useMarkets(slug);
   const quality = useMarketQuality(slug); // PL-M7d
+  const [chosen, setChosen] = useState<string | null>(null); // PL-M14b
   if (markets.isPending) return <Loading />;
   if (!markets.data) return <LoadError title="Markets" error={markets.error} />;
+  const market = markets.data.find((m) => m.key === chosen) ?? markets.data[0];
+  if (!market) return <LoadError title="Markets" error={markets.error} />;
   return (
     <>
       <Title order={2} mb="md">
         Markets
       </Title>
       <Stack gap="md">
-        {markets.data.map((m) => (
-          <MarketCard
-            key={m.key}
-            slug={slug}
-            market={m}
-            quality={quality.data?.find((q) => q.market === m.key)}
+        {markets.data.length > 1 && (
+          <SegmentedControl
+            value={market.key}
+            onChange={setChosen}
+            data={markets.data.map((m) => ({ value: m.key, label: m.name }))}
+            aria-label="Market"
+            data-testid="market-select"
+            style={{ alignSelf: 'flex-start' }}
           />
-        ))}
+        )}
+        <MarketCard
+          key={market.key}
+          slug={slug}
+          market={market}
+          quality={quality.data?.find((q) => q.market === market.key)}
+        />
       </Stack>
     </>
   );

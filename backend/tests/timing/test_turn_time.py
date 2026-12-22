@@ -41,6 +41,10 @@ YEAR_30 = 348  # tunable-exempt: January 2035, the campaign's 30th year
 SEED = 7  # tunable-exempt
 RIVALS_UNGATED_FROM = 240  # tunable-exempt: January 2026, PL-M11's research timing gate
 REGIONS_ENTERED_ON = 240  # tunable-exempt: January 2026, PL-M14's corridors timing gate
+# PL-M14b: with all six other regions, the export markets and the CNO live from January 2026, seed
+# 7's load ends on turn 351. Of seeds 1-20, 1, 5, 9, 12 and 19 play all 360 months this way; the
+# lowest is used, as `SEED` was chosen.
+REGIONS_SEED = 1  # tunable-exempt
 TEMPLATES = Meter(LLMSettings(adapter="templates"))  # PL-M8: the default adapter, no meter file
 
 
@@ -194,12 +198,14 @@ def test_year_30_turns_stay_under_500_ms_with_every_corridor_live(
     save_dir: Path, data: GameData, player_save_settings: None
 ) -> None:
     """PL-M14 (Reece's gate): the same load with every region entered in January 2026, so all
-    44 plazas and their organisations have been live for nine years when year 30 is timed."""
+    56 plazas and their organisations, the four markets and Europe's agency (PL-M14b) have been
+    live for nine years when year 30 is timed."""
+    from plaza.sim.abroad_state import Abroad
     from plaza.sim.corridors_state import Corridors
     from plaza.sim.rivals_state import Rivals
 
     source = written_save(
-        save_dir, data, "regions29", YEAR_30, seed=SEED, enter_all=REGIONS_ENTERED_ON
+        save_dir, data, "regions29", YEAR_30, seed=REGIONS_SEED, enter_all=REGIONS_ENTERED_ON
     )
     runs: list[list[float]] = []
     rivals = 0
@@ -208,6 +214,7 @@ def test_year_30_turns_stay_under_500_ms_with_every_corridor_live(
         copy = saves.open_save(save_dir, f"regions{run}")
         state, _ = saves.read_state(copy)
         assert not state.sub(Corridors).flows and state.meta.status == "active"
+        assert state.sub(Abroad).opened_ids() == {2, 3, 4} and state.sub(Abroad).agency
         rivals = len(state.sub(Rivals).active())
         times = []
         for _ in range(12):

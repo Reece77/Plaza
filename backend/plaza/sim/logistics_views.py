@@ -15,6 +15,9 @@ from typing import Literal
 from simcore.kernel.calendar import format_turn
 from simcore.state import CoreState
 
+from plaza.sim.abroad import home_cash_cents
+from plaza.sim.abroad_data import HOME_MARKET
+from plaza.sim.abroad_state import Abroad
 from plaza.sim.books_state import Books
 from plaza.sim.custody import LEADER_IN_CUSTODY, custody_note_bp
 from plaza.sim.data_models import GameData
@@ -251,6 +254,7 @@ class ShipmentsView:
     cash_threshold_cents: int | None
     flat_seizure_bp: int
     cash_away_cents: int
+    cash_by_market: tuple[tuple[str, int], ...]  # PL-M14b: (market, cash waiting there)
     cash_in_transit_cents: int
     in_transit: tuple[ConsignmentView, ...]
     results: tuple[ResultView, ...]
@@ -307,6 +311,15 @@ def result_view(state: CoreState, data: GameData, r: ShipmentResult) -> ResultVi
     )
 
 
+def cash_by_market(state: CoreState, data: GameData, waiting: int) -> tuple[tuple[str, int], ...]:
+    """PL-M14b: the cash waiting in each open market, `waiting` being all of it."""
+    ab = state.sub(Abroad)
+    home = home_cash_cents(state, waiting)
+    return tuple(
+        (m.name, home if m.id == HOME_MARKET else ab.cash_in(m.id)) for m in data.markets.markets
+    )
+
+
 def shipments_view(state: CoreState, data: GameData, cash_away_cents: int) -> ShipmentsView:
     logistics = state.sub(Logistics)
     month = logistics.month
@@ -331,6 +344,7 @@ def shipments_view(state: CoreState, data: GameData, cash_away_cents: int) -> Sh
         cash_threshold_cents=threshold_cents(data, stage_no, "cash"),
         flat_seizure_bp=data.balance.logistics.outcomes.seizure_bp,
         cash_away_cents=cash_away_cents,
+        cash_by_market=cash_by_market(state, data, cash_away_cents - logistics.cash_in_transit()),
         cash_in_transit_cents=logistics.cash_in_transit(),
         in_transit=tuple(consignment_view(state, data, c) for c in logistics.in_transit),
         results=tuple(

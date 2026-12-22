@@ -28,6 +28,7 @@ from simcore.kernel.rng import RngFactory
 from simcore.state import CoreState
 
 from plaza.sim import world
+from plaza.sim.abroad import targets_abroad
 from plaza.sim.agency_data import BP
 from plaza.sim.agency_state import (
     NONE,
@@ -64,6 +65,11 @@ TERMS: Final = ("own_heat", "org_heat", "press", "size", "priority", "political"
 def agency_def(data: GameData) -> Agency:
     """The v1 agency (PL-0011 question 3: one)."""
     return data.agencies.agencies[0]
+
+
+def _who(data: GameData) -> dict[str, str]:
+    """PL-M14b: Europe's agency names itself in its lines; the FND's lines stay v1's."""
+    return {"agency": agency_def(data).name} if data.is_abroad else {}
 
 
 def ym_of(state: CoreState, turn: int | None = None) -> tuple[int, int]:
@@ -162,7 +168,11 @@ def apply_shocks(
                 response.era,
             ),
         )
-        logs.append(log_item(state.turn, "agency_shock", "agency", ag.agency_id, shock=shock.id))
+        logs.append(
+            log_item(
+                state.turn, "agency_shock", "agency", ag.agency_id, shock=shock.id, **_who(data)
+            )
+        )
     if rng is not None:
         for e in world.entries_due(rng, data, state.meta.start_ym, now):
             if ag.applied(e.id) or not (e.budget_bp or e.pressure_bp or e.points or e.levels):
@@ -279,6 +289,7 @@ def december_budget(
                     ag.agency_id,
                     capability=c.key,
                     level=level,
+                    **_who(data),
                 )
             )
         caps.append(replace(c, points=pts, level=level))
@@ -391,6 +402,8 @@ def candidates(state: CoreState, data: GameData) -> list[Candidate]:
     for r in state.sub(Rivals).active():  # PL-M7a: each active rival, appended
         rows.append(("rival", r.id, best(tuple(p for p, _ in r.capacity))))
         rival_size[r.id] = min(BP, r.members * BP // terms.rival_size_ref_members)  # PL-M10
+    abroad = targets_abroad(state, data)  # PL-M14b: what stands in Europe is its office's
+    rows = [r for r in rows if ((r[0], r[1]) in abroad) == data.is_abroad]
     out = []
     for kind, tid, priority in rows:
         intel = enf.intel_on(kind, tid)
@@ -455,7 +468,13 @@ def case_capacity(state: CoreState, data: GameData) -> int:
     """The open cases the year's budget carries, less those already open."""
     per = data.balance.agency.targets.cases_per_100_budget
     carried = effective_budget_c(state, data) * per // (HUNDREDTHS * HUNDREDTHS)
-    return max(0, carried - len(state.sub(Enforcement).open_cases()))
+    abroad = targets_abroad(state, data)  # PL-M14b: each agency carries its own cases
+    mine = [
+        c
+        for c in state.sub(Enforcement).open_cases()
+        if ((c.kind, c.target_id) in abroad) == data.is_abroad
+    ]
+    return max(0, carried - len(mine))
 
 
 def target_table(
@@ -525,7 +544,8 @@ class AgencyMonth:
 def agency_month(state: CoreState, rng: RngFactory, data: GameData) -> AgencyMonth:
     """Shocks, pressure, and in December the budget, research and target table."""
     state = ensure_agency(state, data)
-    state, logs = apply_shocks(state, data, rng)
+    # PL-M14b: the generated entries after 2025 are the FND's; Europe's office has no share
+    state, logs = apply_shocks(state, data, None if data.is_abroad else rng)
     state = pressure_month(state, data)
     opened: tuple[TargetRow, ...] = ()
     year, month = ym_of(state)
@@ -545,6 +565,7 @@ def agency_month(state: CoreState, rng: RngFactory, data: GameData) -> AgencyMon
                         r.kind,
                         r.target_id,
                         subject=target_name(state, data, r.kind, r.target_id),
+                        **_who(data),
                     )
                 )
         state = state.with_sub(replace(state.sub(AgencyState), targets=rows, targets_year=year))

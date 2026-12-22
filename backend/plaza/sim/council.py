@@ -171,7 +171,7 @@ def plaza_key(data: GameData, plaza_id: int) -> str | None:
 
 
 def plaza_name(data: GameData, plaza_id: int) -> str:
-    return next((p.name for p in data.plazas.plazas if p.id == plaza_id), str(plaza_id))
+    return next((p.name for p in data.world.plazas if p.id == plaza_id), str(plaza_id))
 
 
 def year_of(state: CoreState, turn: int | None = None) -> int:

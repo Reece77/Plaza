@@ -16,8 +16,9 @@ from dataclasses import dataclass
 
 from simcore.state import CoreState
 
+from plaza.sim.abroad import agency_on_path
 from plaza.sim.agency_data import BP
-from plaza.sim.agency_state import AgencyState, Enforcement
+from plaza.sim.agency_state import Enforcement
 from plaza.sim.corridors import presence_bp
 from plaza.sim.data_models import GameData
 from plaza.sim.heat_state import Heat
@@ -60,7 +61,7 @@ def seizure_factors(
     risk = min(terms.risk_max_bp, max(terms.risk_min_bp, risk_bp * BP // terms.ref_risk_bp))
     heat = state.sub(Heat).value("route", route_id) if heat_bp is None else heat_bp
     band = bisect_right(data.balance.heat.bands, heat)
-    ag = state.sub(AgencyState)
+    ag = agency_on_path(state, data, plaza_ids or route_plaza_ids(data, route_id))  # PL-M14b
     level = ag.level("interdiction")
     priority = BP if product is None else terms.priority_floor_bp + ag.priority(product)
     return SeizureFactors(

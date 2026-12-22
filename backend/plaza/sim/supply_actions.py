@@ -25,6 +25,8 @@ from simcore.org.actions import find_active_unit
 from simcore.org.models import OrgState
 from simcore.state import CoreState
 
+from plaza.sim.abroad_data import HOME_MARKET
+from plaza.sim.abroad_state import Abroad
 from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.corridors import region_of
 from plaza.sim.corridors_data import BASE_REGION
@@ -108,6 +110,7 @@ class SetSellCap:
 
     product: str
     lots: int | None
+    market: str | None = None  # PL-M14b: an export market's key; None is the home market
     kind: Literal["set_sell_cap"] = "set_sell_cap"
 
 
@@ -303,6 +306,13 @@ def set_sell_cap(state: CoreState, action: SetSellCap, data: GameData, cash: int
     limit = data.balance.supply.max_sell_cap_lots
     if action.lots is not None and not 0 <= action.lots <= limit:
         raise InvalidActionError(f"a sell cap is 0 to {limit} lots")
+    if action.market is not None:  # PL-M14b
+        market = data.markets.market(action.market)
+        if market is None:
+            raise InvalidActionError(f"no open market {action.market!r}")
+        if market.id != HOME_MARKET:
+            ab = state.sub(Abroad).with_sell_cap(market.id, action.product, action.lots)
+            return state.with_sub(ab), (), ()
     supply = state.sub(Supply).with_sell_cap(action.product, action.lots)
     return state.with_sub(supply), (), ()
 

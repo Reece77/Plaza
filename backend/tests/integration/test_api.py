@@ -68,7 +68,7 @@ def test_the_map_serves_plazas_yaml(save_dir: Path, data: GameData) -> None:
     assert client.get("/api/saves/api/map").status_code == 404
     client.post("/api/saves", json=NEW)
     body = client.get("/api/saves/api/map").json()
-    assert len(body["plazas"]) == len(data.world.plazas) == 44  # PL-M14
+    assert len(body["plazas"]) == len(data.world.plazas) == 56  # PL-M14
     here = [p for p in body["plazas"] if p["region_id"] == 1]
     assert [p["id"] for p in here] == [p.id for p in data.plazas.plazas]  # v1's map
     assert all(p["entered"] == (p["region_id"] == 1) for p in body["plazas"])
@@ -94,6 +94,7 @@ def test_the_map_serves_plazas_yaml(save_dir: Path, data: GameData) -> None:
         "org_id", "org_name", "org_kind", "rival_claim_id", "rival_claim_name",  # PL-M7a
         "can_attack",  # PL-M7b
         "region_id", "entered",  # PL-M14
+        "zone_name",  # PL-M14b
     }  # fmt: skip
     start = data.plazas.plaza(data.balance.territory.start_plaza)
     assert start is not None and body["home_plaza_id"] == start.id

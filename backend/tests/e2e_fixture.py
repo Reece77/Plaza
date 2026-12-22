@@ -168,6 +168,20 @@ def _exit(data: GameData, slug: str) -> PureGame:
     raise SystemExit(f"{slug}: the position was not reached within the limit")
 
 
+def _europe(data: GameData) -> PureGame:
+    """PL-M14b: the practice save `pt-europe`'s position, played on its pinned seed."""
+    from tests.imports_reference import ImportsGame
+    from tests.practice import SCENARIOS, europe_ready, to_europe
+
+    game = ImportsGame(data, SCENARIOS["pt-europe"].seeds[0])
+    while not europe_ready(game.state, data):
+        if game.state.turn >= SCENARIOS["pt-europe"].limit:
+            raise SystemExit("nothing sold in Europe within the limit")
+        to_europe(game)
+        game.month()
+    return game
+
+
 def build(save_dir: Path, slug: str) -> Path:
     data = game_data()
     if slug == "war":
@@ -180,6 +194,8 @@ def build(save_dir: Path, slug: str) -> Path:
         game = _coast(data)  # PL-M14
     elif slug in ("exit-ready", "exit-fails"):
         game = _exit(data, slug)  # PL-M19
+    elif slug == "europe":
+        game = _europe(data)  # PL-M14b
     else:
         game = _cases(data) if slug == "cases" else _named(data)
     path = saves.save_path(save_dir, slug)

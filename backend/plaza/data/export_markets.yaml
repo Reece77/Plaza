@@ -1,0 +1,129 @@
+# PL-M14b (ADR PL-0015 section 5): the markets beyond the US Southwest, whose demand stays in
+# markets.yaml. A market opens for a save when the player first opens a route into it or enters
+# its region; until then nothing about it is drawn or computed.
+# Tags: [S] sourced, [D] derived from sourced figures, [A] assumed (a balance-tuned fiction).
+#
+# The two US markets take the Southwest's demand indexes (the dossier has no regional split)
+# at the ratio of their 2010 population to the Southwest's assumed 17.5% of national demand:
+# Midwest 66,927,001 and US East 115,094,277 (the Northeast and the South Atlantic states) of
+# 308,745,538 (Census Bureau, C2010BR-01, Table 1) [S], so x1.24 and x2.13 [D].
+# Europe's indexes run between the EU retail estimates for 2013, 2017 and 2021 (dossier v2
+# 2.1; the editions differ in method and coverage), 2013 = 100. 2006-2012 has no source and is
+# held at 100 [A]; 2022-2025 holds 2021 [A].
+# `price_bp`: the market's price for the product against products.yaml's reference [A].
+# `supplied_bp`: the share of demand the region's own holders meet, at the whole of its
+# ground [A]. `demand_scale_bp`: the size of a `demand_like` market against the one it follows.
+markets:
+  - id: 2
+    key: us_midwest
+    name: US Midwest
+    region: us_midwest
+    plazas: [kansas_city, chicago, detroit]  # [A] where demand is met
+    national_share_bp: 2168  # [D] its share of the 2010 population
+    supplied_bp: 9000  # [A]
+    demand_like: us_southwest
+    demand_scale_bp: 12400  # [D] its population share over 17.5%
+    price_bp: { cannabis: 10500, methamphetamine: 10500, fentanyl: 10500, cocaine: 10500, heroin: 10500 }  # [A]
+    quality_preference_bp: { cannabis: 6000, methamphetamine: 8000, fentanyl: 4000, cocaine: 6000, heroin: 7000 }  # [A] as the Southwest's
+  - id: 3
+    key: us_east
+    name: US East
+    region: us_east
+    plazas: [miami, atlanta, baltimore, new_york]  # [A] where demand is met
+    national_share_bp: 3728  # [D] its share of the 2010 population
+    supplied_bp: 9000  # [A]
+    demand_like: us_southwest
+    demand_scale_bp: 21300  # [D] its population share over 17.5%
+    price_bp: { cannabis: 11000, methamphetamine: 11000, fentanyl: 11000, cocaine: 11000, heroin: 11000 }  # [A]
+    quality_preference_bp: { cannabis: 6000, methamphetamine: 8000, fentanyl: 4000, cocaine: 6000, heroin: 7000 }  # [A] as the Southwest's
+  - id: 4
+    key: europe
+    name: Europe
+    region: europe
+    plazas: [algeciras, madrid, antwerp, rotterdam, ruhr]  # [A] where demand is met
+    national_share_bp: 10000  # [A] the whole of the EU estimate
+    supplied_bp: 9000  # [A]
+    price_bp: { cannabis: 10000, cocaine: 13000, heroin: 11000 }  # [A]
+    quality_preference_bp: { cannabis: 6000, cocaine: 6000, heroin: 7000 }  # [A]
+    demand:
+      - product: cannabis
+        base_year: 2013  # [D]
+        base_lots: 41000  # [A] a month's demand in lots at index 100: the EU's EUR 9.3bn against RAND's US figure for 2013
+        saturation_bp: 6000  # [A]
+        points:
+          - { year: 2006, index: 100 }  # [A] no source before 2013
+          - { year: 2007, index: 100 }  # [A] no source before 2013
+          - { year: 2008, index: 100 }  # [A] no source before 2013
+          - { year: 2009, index: 100 }  # [A] no source before 2013
+          - { year: 2010, index: 100 }  # [A] no source before 2013
+          - { year: 2011, index: 100 }  # [A] no source before 2013
+          - { year: 2012, index: 100 }  # [A] no source before 2013
+          - { year: 2013, index: 100 }  # [D] EUR 9.3bn
+          - { year: 2014, index: 106 }  # [D] between the estimates
+          - { year: 2015, index: 112 }  # [D] between the estimates
+          - { year: 2016, index: 119 }  # [D] between the estimates
+          - { year: 2017, index: 125 }  # [D] EUR 11.6bn
+          - { year: 2018, index: 126 }  # [D] between the estimates
+          - { year: 2019, index: 128 }  # [D] between the estimates
+          - { year: 2020, index: 129 }  # [D] between the estimates
+          - { year: 2021, index: 130 }  # [D] EUR 12.1bn
+          - { year: 2022, index: 130 }  # [A] holds 2021
+          - { year: 2023, index: 130 }  # [A] holds 2021
+          - { year: 2024, index: 130 }  # [A] holds 2021
+          - { year: 2025, index: 130 }  # [A] holds 2021
+      - product: cocaine
+        base_year: 2013  # [D]
+        base_lots: 2000  # [A] a month's demand in lots at index 100: the EU's EUR 5.7bn against RAND's US figure for 2013
+        saturation_bp: 6000  # [A]
+        points:
+          - { year: 2006, index: 100 }  # [A] no source before 2013
+          - { year: 2007, index: 100 }  # [A] no source before 2013
+          - { year: 2008, index: 100 }  # [A] no source before 2013
+          - { year: 2009, index: 100 }  # [A] no source before 2013
+          - { year: 2010, index: 100 }  # [A] no source before 2013
+          - { year: 2011, index: 100 }  # [A] no source before 2013
+          - { year: 2012, index: 100 }  # [A] no source before 2013
+          - { year: 2013, index: 100 }  # [D] EUR 5.7bn
+          - { year: 2014, index: 115 }  # [D] between the estimates
+          - { year: 2015, index: 130 }  # [D] between the estimates
+          - { year: 2016, index: 145 }  # [D] between the estimates
+          - { year: 2017, index: 160 }  # [D] EUR 9.1bn
+          - { year: 2018, index: 171 }  # [D] between the estimates
+          - { year: 2019, index: 182 }  # [D] between the estimates
+          - { year: 2020, index: 193 }  # [D] between the estimates
+          - { year: 2021, index: 204 }  # [D] EUR 11.6bn
+          - { year: 2022, index: 204 }  # [A] holds 2021
+          - { year: 2023, index: 204 }  # [A] holds 2021
+          - { year: 2024, index: 204 }  # [A] holds 2021
+          - { year: 2025, index: 204 }  # [A] holds 2021
+      - product: heroin
+        base_year: 2013  # [D]
+        base_lots: 2000  # [A] a month's demand in lots at index 100: the EU's EUR 6.8bn against RAND's US figure for 2013
+        saturation_bp: 6000  # [A]
+        points:
+          - { year: 2006, index: 100 }  # [A] no source before 2013
+          - { year: 2007, index: 100 }  # [A] no source before 2013
+          - { year: 2008, index: 100 }  # [A] no source before 2013
+          - { year: 2009, index: 100 }  # [A] no source before 2013
+          - { year: 2010, index: 100 }  # [A] no source before 2013
+          - { year: 2011, index: 100 }  # [A] no source before 2013
+          - { year: 2012, index: 100 }  # [A] no source before 2013
+          - { year: 2013, index: 100 }  # [D] EUR 6.8bn
+          - { year: 2014, index: 102 }  # [D] between the estimates
+          - { year: 2015, index: 104 }  # [D] between the estimates
+          - { year: 2016, index: 107 }  # [D] between the estimates
+          - { year: 2017, index: 109 }  # [D] EUR 7.4bn
+          - { year: 2018, index: 101 }  # [D] between the estimates
+          - { year: 2019, index: 93 }  # [D] between the estimates
+          - { year: 2020, index: 84 }  # [D] between the estimates
+          - { year: 2021, index: 76 }  # [D] EUR 5.2bn
+          - { year: 2022, index: 76 }  # [A] holds 2021
+          - { year: 2023, index: 76 }  # [A] holds 2021
+          - { year: 2024, index: 76 }  # [A] holds 2021
+          - { year: 2025, index: 76 }  # [A] holds 2021
+
+sources:
+  - { key: census_c2010br01, title: "US Census Bureau, Population Distribution and Change: 2000 to 2010 (C2010BR-01, 2011)", url: "https://www.census.gov/content/dam/Census/library/publications/2011/dec/c2010br-01.pdf" }
+  - { key: eu_markets_2016, title: "EMCDDA-Europol, EU Drug Markets Report 2016: Strategic Overview", url: "https://www.europol.europa.eu/sites/default/files/documents/strategic_overview_eu_drug_markets_report_2016_0.pdf" }
+  - { key: eu_markets_2019, title: "EMCDDA-Europol, EU Drug Markets Report 2019", url: "https://www.drugsandalcohol.ie/31354/1/EU%20drug%20markets%20report%202019.pdf" }
+  - { key: eu_markets_2024, title: "EMCDDA-Europol, EU Drug Markets Analysis 2024: Key insights", url: "https://www.europol.europa.eu/cms/sites/default/files/documents/EU%20Drug%20Markets%20Analysis%202024.pdf" }

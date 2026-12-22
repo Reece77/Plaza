@@ -428,7 +428,7 @@
     96433860
    ]
   ],
-  "digest": "4d8191e056264f7253a8647f6554153f9ab288990e308d0a1c6ab301bf477e00",
+  "digest": "4797687c81164fcc495c690b0251abc40bc22739ecda2b094e2d6eb6dcbe4a2a",
   "kpis": [
    [
     1,
@@ -713,12 +713,13 @@
    ]
   ],
   "subs": {
+   "abroad": "1731010ed3518ba498497f1bcd2eebe4c539634d49bfd9ad0b758cb0956fcfa0",
    "agency": "ee8a7b360dd284d35826212502643f3d20e94622c38ac62beba6fbed6dd58a49",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
    "books": "ef8fc10b183b3885bde10fc95b19476859af06fafbe1e6dd030cc151c3fe02b4",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "5049934449460410814e7ce4e0e7b92a58e1be2e2a1667da7548ce9bcb5655bb",
-   "corridors": "061a2b06e513114bbe43826af27fe89ff169da675a90b4404d94eb7bd00470f0",
+   "corridors": "a31c0debe1de91630f3e04e0e211410dbccbb011a2c150587743be7c541c3390",
    "council": "67ba5abe56cf2a3a09993190b7af90eda52a06f09e6f47d2d46a6602d65cea78",
    "enforcement": "f20ed17c49ddc84763037bfa844a89c0896ce23424c41ff55239cb1375cbcb03",
    "event_notes": "64782dafc6a454705206d54f91db3061c6c68141e660e9a8a33f5d5f0f326fa7",
@@ -1185,7 +1186,7 @@
     3000000
    ]
   ],
-  "digest": "344e4e4cc733528660fdb65ab0b6684f43bc6d75bf27cddc28df823113f8c6a4",
+  "digest": "6cfef1d70de614bfcc89dec88d4bbf7621ada625f8269eb2c2aab76d7ec59e7a",
   "kpis": [
    [
     1,
@@ -1470,12 +1471,13 @@
    ]
   ],
   "subs": {
+   "abroad": "1731010ed3518ba498497f1bcd2eebe4c539634d49bfd9ad0b758cb0956fcfa0",
    "agency": "5c00ae7dff2bde7c21206a61fefb80cd72f03dcd15be6b719fba25cec199c7f3",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
    "books": "83bff431e02a1e13415940ae4142c21c21b0385b5fff003acf2790f8f946ca4c",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "af9fd4063bc3fe56a78da9aeffbd7a2904dc74e702046ed5210d37097919e5cd",
-   "corridors": "b66b73a122e65cd349eabe26116e33f0e78d906c34a962155917aee40f19f679",
+   "corridors": "56b26174b8fee574ed62e07a09a1441c5e0be4d47323092a50c2dd412bd6729f",
    "council": "cbf810a5ee2f17330fc415d887858421fad0b9fe90907493171b47e9d5d0c743",
    "enforcement": "45745965990f5f71e62733e02b3536c1503b0695e49c6824ac77e7dac6f8a3bf",
    "event_notes": "5f27f482ada5382d167f7a988c5e0ec3b7feefcc9fd8403040947fcd31da85b7",
@@ -1948,7 +1950,7 @@
     74800000
    ]
   ],
-  "digest": "aab8639135cf56534fca5ce9240a01067042f9fe957e49cef03add7f5aa19755",
+  "digest": "1e03a709aec06c78a5ce66cdd706c0bbb535175ec2034f36a0d4c59068b78f48",
   "kpis": [
    [
     1,
@@ -2233,12 +2235,13 @@
    ]
   ],
   "subs": {
+   "abroad": "1731010ed3518ba498497f1bcd2eebe4c539634d49bfd9ad0b758cb0956fcfa0",
    "agency": "b65012df9be0cce7617376d49a7034d7635acbfb9b51a01622f6f3483125e1fa",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
    "books": "a00a40aad6c45f51a14f6b29bee5ed6aba23ac7fc8de8c8b2663d39fd54c8004",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "9f81a54861a75fd9d6e5dac3727716481e492dd15fe329f4a73b96b3ebfd782a",
-   "corridors": "8d6992a9098cf1b10e57cf00169a644247ef11dc3a8b028f3da0a657ef20ff5b",
+   "corridors": "28d5fe4f6d37cfc65f3b63d8e0c4054a1f0f7feea095319ac0296cea9f33e2c0",
    "council": "44aaa160a909853c51140c5ec995d45fac3b9c0fa6e71933b06f4d63ca06a348",
    "enforcement": "a387d37b8572700092ae0180b4b5589e2c309f443add89f2a044e62ad3684b76",
    "event_notes": "de70a262d13f57cecb560ae91525993bc70ebfc7e003818ca99cb4a00c2bb302",
@@ -2711,7 +2714,7 @@
     200100000
    ]
   ],
-  "digest": "d9ffb4fdcc09b5e4408ffdb4f401820628904c84c9a8ebef2a0f86da891d6e9b",
+  "digest": "ada9e3ae99f9c74ed37cb030c3a68cdfea89f2be0b0c18a3e08b45917adaf378",
   "kpis": [
    [
     1,
@@ -2996,12 +2999,13 @@
    ]
   ],
   "subs": {
+   "abroad": "1731010ed3518ba498497f1bcd2eebe4c539634d49bfd9ad0b758cb0956fcfa0",
    "agency": "cca42118a04d95723c71b6b7062b7464d9b5685b6b89edee62d82e0e1de8d820",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
    "books": "1487ab9c545702cb0b258eb28bd2b879df1d5b2cfbdab94e4ca9d5891b14ba9a",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "bdd2dca3455ec97f871233d9e7bf316d5c366a41f0ad9f0bd7c986a1f7bfc5ff",
-   "corridors": "41623866403cb6b396ee64a2651fe8dfbff22ff7ee133ddb19577befb03ef8a7",
+   "corridors": "37123061f437c5394455d326e5c0b7a16ba065531e589da9d150f6cf0dd96dd9",
    "council": "beeede9061ebdc1107460fd902de0954189a21f9272d4b7eebf7cbccc548c12e",
    "enforcement": "7ce4feee28d5f098e5a4ebbd770199ed945cb4603bd0ba13673e86d86510aae2",
    "event_notes": "5ddcea0710630aad973e7302fd17b7768d5118c27356a930d812cc77e5497548",
@@ -3474,7 +3478,7 @@
     363900000
    ]
   ],
-  "digest": "fd0d97353b50f210f5637db9ebab59c747b3a66937bdab9eb28b2b043ec6ca1e",
+  "digest": "02d82acce26183230f4fd42f40cb0591613d9c239be76cdf76b42031befd0b51",
   "kpis": [
    [
     1,
@@ -3759,12 +3763,13 @@
    ]
   ],
   "subs": {
+   "abroad": "1731010ed3518ba498497f1bcd2eebe4c539634d49bfd9ad0b758cb0956fcfa0",
    "agency": "cf53e8cf1e1b79af2a52e6c0c28b7e2f60604a3ee4a3112b1ed6021c251efbd5",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
    "books": "cc5fb186d4bf756c15c8e255d4d2c5b150ae49e46715122917783ae3a3171a9e",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "7f34a37a2191b93000a4313b68fd2e9a4e3e68b15c56938a38b174602a3b6263",
-   "corridors": "fd3b768f96275b22d8dcd1ab9d01cbcf7623db98c02feb0a88c69468ceb3f8cc",
+   "corridors": "cd315f00736b5131e8f9b84122b39a5496a3c7702f522ea00569361f1947b426",
    "council": "beeede9061ebdc1107460fd902de0954189a21f9272d4b7eebf7cbccc548c12e",
    "enforcement": "bbc340b4e933617be0fddf36a71150d9d3e5d27b4359a60166eed95f00565684",
    "event_notes": "1ad72b18e4ec858eecf2ef6149504a5975c65764986c6dbd08c4e388575a5b8b",
@@ -4237,7 +4242,7 @@
     532100000
    ]
   ],
-  "digest": "ed9c07a6cd7dbf1253b78d578088815cb47cacaa6dadb9f1eddc3f0e95dda775",
+  "digest": "6f030534652ffcb4db2a74069386c952db06cee4fdb80a97ee4d736d54699e50",
   "kpis": [
    [
     1,
@@ -4522,12 +4527,13 @@
    ]
   ],
   "subs": {
+   "abroad": "1731010ed3518ba498497f1bcd2eebe4c539634d49bfd9ad0b758cb0956fcfa0",
    "agency": "c309f4a3f7f60fd3b5ecf5eb51de1195c87cc7d11014176e252eb53d50a47e71",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
    "books": "61d43993280dd29eee1bbbf9d636e5bc0ae0d49bf20f9b475c91457f67a41c13",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "9e0d69c8bffa41bf9ffc1a3aa7e8de49f664ce48252c6fdea46e610b9d8d9809",
-   "corridors": "8f9f8a02daac48a2a399b01f567c5dfa42debe823bf0200c04053c15b21a4960",
+   "corridors": "20044815322647f07177605591b4da52b7239509a94bb72ac8ec0c9d1e3946e1",
    "council": "66d40f8a2e6686b1b2af51afbd02736c1ee00caa2904901f7abf9152f33e7c13",
    "enforcement": "bcc610f5d930fdc56763f7172da02ba2003cfd25ed6384d35e172111b8bc589e",
    "event_notes": "f96dd15013e2b3423d34fac3ea8c2b0ea10afd20bfab842745e3d0f6e5aead76",
@@ -5006,7 +5012,7 @@
     660500000
    ]
   ],
-  "digest": "889b76870ad5e0f8ae7dcb6b730fef4b87937632e3a2947b59843add597c99e0",
+  "digest": "42ad33c072ec63d5c4a8590f7c5100c5b8d413f902980822925cd398afc46d19",
   "kpis": [
    [
     1,
@@ -5291,12 +5297,13 @@
    ]
   ],
   "subs": {
+   "abroad": "1731010ed3518ba498497f1bcd2eebe4c539634d49bfd9ad0b758cb0956fcfa0",
    "agency": "c458fd74a03adcc03a066527d8ef814edc648f1a8858a262246f9bf5a51bc043",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
    "books": "9cff5e13978c5eb356bacf572359e4f4d55515d94c35331213d128bbfaa50897",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "169c26655ede335021d19bf50efce6705e30b09a55459532b5d2b0eb68fb1e42",
-   "corridors": "e21f422d43f0bd14ab07057be5b63b6183482f89d2bffd6081a9136bc71a357c",
+   "corridors": "f67dff144011e9aa2c39f43cfe1607574b92600deafdf6a1d755b4f9cbf8ad43",
    "council": "399bb19f0dc807fa29973c9472b39ce8f0e077324b2ae5ba905251900dd27868",
    "enforcement": "c61de2e696155e8249feedfb93fc6a26adfecf26b4b4e6b4b9ef21f7cca746c6",
    "event_notes": "d71b0928c8c10f024373221f990e8d7097dea1bc63150651d5300e8bc011d8b1",
@@ -5781,7 +5788,7 @@
     662900000
    ]
   ],
-  "digest": "b50402d5751d9eb23866664a1892c2f14bfbdc7618d3617dce0bb418fc081fd2",
+  "digest": "551c009bc4efb14b5f77aa700d7dad0e3b40a222361465abe29327e49d7928ea",
   "kpis": [
    [
     1,
@@ -6090,12 +6097,13 @@
    ]
   ],
   "subs": {
+   "abroad": "1731010ed3518ba498497f1bcd2eebe4c539634d49bfd9ad0b758cb0956fcfa0",
    "agency": "01a1fb5b8e5c9a9e5f01e721682f1daa2f6da6be5951334a8b718a820f3ddee7",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
    "books": "641ce111d4e8a15fe98ccb9b0e6168e6243deae05b7a234bc541228dfc218205",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "29dfe2fce951aa9aac0199df614b57bc4d5a0cab4954e77a1e98e9376811af80",
-   "corridors": "87789fdca9adcc67b141b118c1c3cb8d183b58f0682687fc14b719f4d73764eb",
+   "corridors": "477dd4516cf2526cc09d0871ae19f84dc0abf07fe320fea8e38c81d0347ae841",
    "council": "399bb19f0dc807fa29973c9472b39ce8f0e077324b2ae5ba905251900dd27868",
    "enforcement": "5dda092829ecd0a663625006c90fad2c2d747eaac2bdeb364ed38770e79ecd25",
    "event_notes": "c3ef2e3db95af8c555f57d1acccd81ebf445058468ac4e841272ea0c78071760",
@@ -6580,7 +6588,7 @@
     694100000
    ]
   ],
-  "digest": "5150703820407b3d8e88521ef857ac4fe58cf6d1c63c7e4bb10c3e3df3eecf84",
+  "digest": "19a095b3a750f6201118fda356a015599f8273262e46ee8cb383aae9e1caaac5",
   "kpis": [
    [
     1,
@@ -6889,12 +6897,13 @@
    ]
   ],
   "subs": {
+   "abroad": "1731010ed3518ba498497f1bcd2eebe4c539634d49bfd9ad0b758cb0956fcfa0",
    "agency": "4dadd6a0672a00b25627a74bbe540163b315ad8f4faaf7e3c3428e5e9443fc97",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
    "books": "5100b2beddaf159f9ac73e9313848a35a81545555f6ac32874ff7036e161c197",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "6c5338ff11bcaedcb3c3238b4b8b8b974141327383684173a056968cae170c43",
-   "corridors": "1775fb8b3ebad4c0b38663569ad1c18c59736b328944de81f4d6e1efc15d1f3b",
+   "corridors": "2170ebea1df85e23882f6254dbc22f7a35c109e87f128ba0bb5cdc90b4f5f085",
    "council": "399bb19f0dc807fa29973c9472b39ce8f0e077324b2ae5ba905251900dd27868",
    "enforcement": "8d9638fe3ceae8aea91352c567bbf72260c42cd852f0d04c4e3b2d9265f14a81",
    "event_notes": "0386f508159491649eab075273576187768ae78ef4e8b1b9b415034e02c5aacc",
@@ -7379,7 +7388,7 @@
     862100000
    ]
   ],
-  "digest": "45748aaa27f31097f6a7fa5825894db513f21cc5f3f2a509e4410467833f1b6b",
+  "digest": "58d42cb774374866b22e7b3e4f9bb5b920b6782bb86014b3f963ff95d0f4e8a7",
   "kpis": [
    [
     1,
@@ -7688,12 +7697,13 @@
    ]
   ],
   "subs": {
+   "abroad": "1731010ed3518ba498497f1bcd2eebe4c539634d49bfd9ad0b758cb0956fcfa0",
    "agency": "715147f6dc4464008f86194707e76d193a0b51ca13ede3da4109918d4823354c",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
    "books": "abd7db09a910c3825c06f4c15ee2e948811620c2dab794a603c2708552feeafa",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "f1568f790545e72428e5db573c6721ffb130a33eee67a7b19fba6055fcc57fdb",
-   "corridors": "744998b173892ca69ee7d129ff88b0d997115dfe5029eb39d38abfcee9512e7e",
+   "corridors": "557bafe424da3c14175c5d0d4f40f7c41e2801b1d5d08a0181d410bb08cf7df2",
    "council": "399bb19f0dc807fa29973c9472b39ce8f0e077324b2ae5ba905251900dd27868",
    "enforcement": "5ae33fbfd5030e73383b391b3132c81cac06d134f62cea940fad1e59ca619225",
    "event_notes": "94dd3f1009a140992ccfda5c43185cc3bea013134ae215a971d702b4b86a1dc2",
@@ -8178,7 +8188,7 @@
     959400000
    ]
   ],
-  "digest": "751870e4cb7c912d44e6e6506e5280943081c596d1af17e15a76f458a38d4c45",
+  "digest": "4b5ef940644f2731d05598d9c51ada63502fe0f91a420fb2bd0968613d7d7e73",
   "kpis": [
    [
     1,
@@ -8487,12 +8497,13 @@
    ]
   ],
   "subs": {
+   "abroad": "1731010ed3518ba498497f1bcd2eebe4c539634d49bfd9ad0b758cb0956fcfa0",
    "agency": "276278f15defbff9f91257ad2082e47fcdd4f5a448e505ceeb110c7cae05bf66",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
    "books": "bb3aa57fc69cd084ddcec13a8ca2817c1ff2b8a0520878da08a2f44968f05f04",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "9a30155d1a72d92a9d379b3f211c7904ea623085be34cf21eacbc91f1bc436a6",
-   "corridors": "40c94a91cba546b152e828072aa51c8ab5477826783313b6648a719f3ecb98ed",
+   "corridors": "00987e3e11b0c20a342f3aa868bce830eb6a71ad6a0a00f3b179497610573c4b",
    "council": "399bb19f0dc807fa29973c9472b39ce8f0e077324b2ae5ba905251900dd27868",
    "enforcement": "237eebbdf63c938fe622f53bbb551236b2a5ecd8a5fef35eb1c79ef66b501eeb",
    "event_notes": "c990813b96c9613f9f840064663c5ea10f9c1fc5e37c633f9a0647785574ae7a",
@@ -8989,7 +9000,7 @@
     995800000
    ]
   ],
-  "digest": "368cd302f466c3d983b1ab49fe16dd06b669bbe1c98323efba65ec807c5f30b3",
+  "digest": "79337d77d8e901acee14ae739bba4bebe0ee6202e8cce474ff40799be8340273",
   "kpis": [
    [
     1,
@@ -9298,12 +9309,13 @@
    ]
   ],
   "subs": {
+   "abroad": "1731010ed3518ba498497f1bcd2eebe4c539634d49bfd9ad0b758cb0956fcfa0",
    "agency": "cbc9af426b8dec9d2b66cb0a0ea92281fa1fcdd52e99f9d6f21464fc68623620",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
    "books": "f27290332dcce0b3cb8e82c1a31caa57f6934b44df40bd12a53007ba613852f4",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "9e71e9f32bdb15aaa5c07bc04c86307a69b7dbd22c06130ce3070f2695832afa",
-   "corridors": "ecf04065009bc9229d075ad69c3f54392837d45afc097e8274703ab2edccb0f7",
+   "corridors": "40d1024f9e7e8319bc23d3509ed114337cb26529c03230c3e3b6981acac18b16",
    "council": "399bb19f0dc807fa29973c9472b39ce8f0e077324b2ae5ba905251900dd27868",
    "enforcement": "86831ead8f3e22d291505c206e6af25dd4360f35ae4179bc33be32d1cf79a725",
    "event_notes": "23cc94aa4662251e27d33737992a5a256276fe1b5ce6e6df321970d78e864dd6",
@@ -9806,7 +9818,7 @@
     997800000
    ]
   ],
-  "digest": "39a5e8f6baadccd9fa0704ff507392b0514fdff0652d94a3861f62e5be45debc",
+  "digest": "45648b75bc4ef835f6ac72d3e1ea6af722ae84ff4180902a98bfc8fec2ea0245",
   "kpis": [
    [
     1,
@@ -10115,12 +10127,13 @@
    ]
   ],
   "subs": {
+   "abroad": "1731010ed3518ba498497f1bcd2eebe4c539634d49bfd9ad0b758cb0956fcfa0",
    "agency": "335e54251747f5a4eb0f3254d4d9914163d965a3640210643943d4389668d96f",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
    "books": "ef61db948675724c510bac981ff08af880c5b689fa51956b27880a9c28c08874",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "6e353e4daa7ab9beaae570b0845e74bae04e476e216c3adcf651c5b6a7db6506",
-   "corridors": "0c79b6825c938a57e888f16ad52fd473d6bcd7b54a64fe6c28c73e0511ca2c6d",
+   "corridors": "64257605470db4accd1534efc7ba0ad1b61cbaa775e710905a06c4b1d7fed781",
    "council": "399bb19f0dc807fa29973c9472b39ce8f0e077324b2ae5ba905251900dd27868",
    "enforcement": "62ff1ffdd728c8791b3fab050ca12bad0ac27018ba12cef836e410fa48978bed",
    "event_notes": "792a0c1fb2615c4c11dab682db45501df1a10ba69fcc2e111cfce940538e17d1",
@@ -10635,7 +10648,7 @@
     4500000
    ]
   ],
-  "digest": "d4f1967391a9ac5663c4d912e7dcd009316d50e3279e7cfc3c0fb06c0deb7167",
+  "digest": "05d5b3869a00440c9fd246506a5da8859a6efc03c21eede65cd331a755da2b5e",
   "kpis": [
    [
     1,
@@ -10944,12 +10957,13 @@
    ]
   ],
   "subs": {
+   "abroad": "1731010ed3518ba498497f1bcd2eebe4c539634d49bfd9ad0b758cb0956fcfa0",
    "agency": "d7400cbf6a02ec535d2ead33d45d76086748ae184e50d1ee611643a209f57584",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
    "books": "5f95d17c7ea4427e92d12bc672d3ffd25cec304f39ceb5d1a7f89dadd85f19be",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "f66b4cef0b6e71b5c1f88be2b10eb48540012152e79716b8e211d9e8ac168342",
-   "corridors": "14eee316b2b804ef197efcf6ef3ded24e4d2fdd49b2c3a8c03442437344a6560",
+   "corridors": "5ffde9eac7995abb93fef3710d8cd3398de59af4181488aee703f946a387cd3f",
    "council": "399bb19f0dc807fa29973c9472b39ce8f0e077324b2ae5ba905251900dd27868",
    "enforcement": "23a6d90c3bbdd3b8a824c488bd630f867174b227c8c8dfd56f52e68d49171a7d",
    "event_notes": "020a32ba479873585779c10067dca4f0c084a7ad0bf249a2f1454879e0247295",
@@ -11464,7 +11478,7 @@
     11250000
    ]
   ],
-  "digest": "07758aca6c4854e7d2da16c73379087c686bfb5596cc5c339514ceabe358804f",
+  "digest": "84a330ae143b6e818ec5cb12e5a9ffb3b815b8f2bd3485016009eedc584bc011",
   "kpis": [
    [
     1,
@@ -11773,12 +11787,13 @@
    ]
   ],
   "subs": {
+   "abroad": "1731010ed3518ba498497f1bcd2eebe4c539634d49bfd9ad0b758cb0956fcfa0",
    "agency": "7ddbb71bf18088e262f05fc81fc59e66aac54709cea110d91795f01767a40a82",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
    "books": "6e832408c90e284540ab3f42ad80280c35d69e54e77804db081fa658b1766e9e",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "93c7897a572051eba4f74edc7328e31086551763e5f0be47ea5a48e2704e9742",
-   "corridors": "c9d69d54a50156da9b3d2b6a1df6a99ed28fb9bae83091fadd10f7b6d916b880",
+   "corridors": "93540b9572b6d592fcd852d2100fedf06b7c36e7df35cc3722082dcffdc8aeee",
    "council": "399bb19f0dc807fa29973c9472b39ce8f0e077324b2ae5ba905251900dd27868",
    "enforcement": "3a1fd7451b1da5c33612404496050cc6bb408587a43eaea3f7de960b32fd7658",
    "event_notes": "ee5a2bcae5670c8297cb1c8cc42b54641f524c7976fdec912c46319bae4bf4d6",
@@ -12293,7 +12308,7 @@
     12000000
    ]
   ],
-  "digest": "4cada24051de9512116672cf1fc9e0383ee143da4cb3886d8af1c7610dfc7796",
+  "digest": "056307ad2eae8ffc75e7429751fa5dfd7045c6127bd24007eb999bc8c9304854",
   "kpis": [
    [
     1,
@@ -12602,12 +12617,13 @@
    ]
   ],
   "subs": {
+   "abroad": "1731010ed3518ba498497f1bcd2eebe4c539634d49bfd9ad0b758cb0956fcfa0",
    "agency": "5a1c1e388131f1c0189e8b08b2299ff6329095fac4225a4f4aa5b3cb8897e555",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
    "books": "23e23c4d765cf700e4297356fa3808dcb8c054d317831e981763e532d3408794",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "17eb34df2ec3d6e5e4c0cf774342fce8b85c348598b568aa605ed768529ccd6b",
-   "corridors": "4d9f35b908d6e355ca9fd04979c6050c5c3324aad8923cb1e78de02ab6867231",
+   "corridors": "a054eb439a59948a71207cf0a19ac4999e017f9db7344d60338b12262f8eeea2",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
    "enforcement": "aecc74066c009e482e45c6f4b0635e607942a39754fd39069e0bd6f8d2a9d115",
    "event_notes": "13d3f425137150bdd95d4279a710e7ca2e924c9ebd1ec8995444684efe30dba3",
@@ -13116,7 +13132,7 @@
     12000000
    ]
   ],
-  "digest": "8c3775541e91900062886148732ebd3fbdec6efd8c4cc30a9bc1fc5acdf59f5f",
+  "digest": "22bab0e03e6baf795ab98967cd1cf831106d96f6087ffee09cc8817b65045058",
   "kpis": [
    [
     1,
@@ -13425,12 +13441,13 @@
    ]
   ],
   "subs": {
+   "abroad": "1731010ed3518ba498497f1bcd2eebe4c539634d49bfd9ad0b758cb0956fcfa0",
    "agency": "b94a7478d77f168d6c8a422735898ed9a1fdb37c737dc6b5a0b46b1801d154c5",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
    "books": "da8b235d22fa7b8b2c7a7b465d83b87f108cffda489db0b43583648336225c78",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "365a3f35a2d108d84dabf750d0a8cd3a57fef37d76486e009f346fa1800bd770",
-   "corridors": "bdbda29e619abb8e594934dca313947b4c3623a8d0d3d78fb5ae2c8fbe791a6b",
+   "corridors": "3a1856f26f19c5258220a9e61d4ee642d4b6ab547ef13c95053f36fbf2504a4a",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
    "enforcement": "9bf91534027b8ca085569b066013724805f8782918d7ea6821014da6f5f50a6b",
    "event_notes": "38f353ccdf4a546adf5728a642efd8ac60b3c3c066e40e9e0ca6896576e64b48",
@@ -13939,7 +13956,7 @@
     12000000
    ]
   ],
-  "digest": "a15984a53e9a84d8f24ffeea1b132c9fe0be9d3a9b3129b8a1b58a61d2f7d519",
+  "digest": "b993c3485454ce6a1a2182550c78767963734f7a694bc7c1b1f9fc662ce3538b",
   "kpis": [
    [
     1,
@@ -14248,12 +14265,13 @@
    ]
   ],
   "subs": {
+   "abroad": "1731010ed3518ba498497f1bcd2eebe4c539634d49bfd9ad0b758cb0956fcfa0",
    "agency": "cdf91a12e7d47fcaaa8cc0a1087a94e168fcbcd7177b798282a3b6c4d2c9a00e",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
    "books": "85241dc00ce09d1aea9c07279c2f6684685596397cfcec20f0b86e270e319c76",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "6ab5ec7df35d021b1209e8f28152e4e8dfc1c15d1d61c2f8261f053da17baaf2",
-   "corridors": "76ad17b11f847bfb55585b01950bfe48a9cdf571189a1030ada7c76517741d13",
+   "corridors": "02a482aea97d045c79af7522625fd68b16e85488b5ec101a2249389f64cd416a",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
    "enforcement": "9b0982e99579593158b71c693e7c5a35f6e7518b8db16ad0c79ea7988de7bbdf",
    "event_notes": "d6e8279626ca1b9e871b6f053a40307c9f4db5ca02c8c94ea4ced02f705c1691",
@@ -14762,7 +14780,7 @@
     17250000
    ]
   ],
-  "digest": "964ddafea8d49fdd1cc1c59be1241f42cb4a5da14dd616527cb0914cb21ce419",
+  "digest": "9788682033e05ea3ec4b7434181b06ecd84912ffa42aeefd3a431eadb504fab8",
   "kpis": [
    [
     1,
@@ -15071,12 +15089,13 @@
    ]
   ],
   "subs": {
+   "abroad": "1731010ed3518ba498497f1bcd2eebe4c539634d49bfd9ad0b758cb0956fcfa0",
    "agency": "c6f164dd9654adb6346208d0b5f9517847b401db2ef6f98bdc271be60d7144d9",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
    "books": "850ef4f8d7cd73139a595f4815f4e76bef258fafc0d277e63b62716416de2c0e",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "64d48b3c6e79bed1f925ec572b590c9bb4e9610a0483718da5c63390108f23d2",
-   "corridors": "7d7d149f2af8d3406b0453a91663a9f4b61f67b878ccc3ffab232cb872371bb9",
+   "corridors": "8f73572fd5c66a483a297641d8eae6079261b99986285c23eb154ee3505d8410",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
    "enforcement": "0a67608ba25c6514a8bd7aa36fb48ff3c159eff95e042d733b78bdc1e47509d9",
    "event_notes": "882ec7afc7a94dce72c9200e4f90273a603a242e0f0619f8be9dacbe85d6af3d",
@@ -15585,7 +15604,7 @@
     18000000
    ]
   ],
-  "digest": "c0fcee50b2769333c3b8a338556dc57c472c2c78f8f96374e93d9c2338bf5334",
+  "digest": "4df5816fd754adb25cd9c2ca4e066e9a6d69c244e92ca55924635839f9fd5abc",
   "kpis": [
    [
     1,
@@ -15894,12 +15913,13 @@
    ]
   ],
   "subs": {
+   "abroad": "1731010ed3518ba498497f1bcd2eebe4c539634d49bfd9ad0b758cb0956fcfa0",
    "agency": "791e8649a8e5cad4fc0d4c7b4a2127c836fc6f1668e2e90016094e0363d36fbf",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
    "books": "757146260f15d7de342c9733ff3fdaaa83aa29dff4a1fb97e342f6e04a541ae6",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "a856d662bcd45ed8cdaa5e563a8f7d0d4d714e23f631d6012d68f92f7efe8c7c",
-   "corridors": "243c8e1af4c279609a04a418d2539aa64ed44da8bb8b37f9604e8f52cce67a4b",
+   "corridors": "2428ec3728ba61ada82351395348f2aff3f4d75e1d1f11d51ea921c2a087a015",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
    "enforcement": "2b319a155a272c3148544557342312bab09d8c7c27e8ea32672bef9a1ac94b5a",
    "event_notes": "56ea51586db7bb6573f0eff90331f7539784cc8929d7f5aa30d85eb55877c209",
@@ -16027,7 +16047,7 @@
     100,
     "D1000_cash",
     "USD",
-    -3752935999
+    -3771195896
    ],
    [
     100,
@@ -16039,7 +16059,7 @@
     100,
     "D4000_sales",
     "USD",
-    -40748098969
+    -40729839072
    ],
    [
     100,
@@ -16087,7 +16107,7 @@
     101,
     "C1000_cash",
     "USD",
-    4493379218
+    4492004086
    ],
    [
     101,
@@ -16099,13 +16119,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -4483379218
+    -4482004086
    ],
    [
     101,
     "D1000_cash",
     "USD",
-    150279955
+    148405627
    ],
    [
     101,
@@ -16117,7 +16137,7 @@
     101,
     "D4000_sales",
     "USD",
-    -20130436013
+    -20126728174
    ],
    [
     101,
@@ -16153,7 +16173,7 @@
     101,
     "D5900_laundered_out",
     "USD",
-    5977838969
+    5976005458
    ],
    [
     101,
@@ -16189,7 +16209,7 @@
     102,
     "D1000_cash",
     "USD",
-    -6632656815
+    -6637447048
    ],
    [
     102,
@@ -16201,7 +16221,7 @@
     102,
     "D4000_sales",
     "USD",
-    -13976097305
+    -13971307072
    ],
    [
     102,
@@ -16261,7 +16281,7 @@
     103,
     "D1000_cash",
     "USD",
-    -436744246
+    -439847980
    ],
    [
     103,
@@ -16273,7 +16293,7 @@
     103,
     "D4000_sales",
     "USD",
-    -9337674797
+    -9334571063
    ],
    [
     103,
@@ -16321,13 +16341,13 @@
     104,
     "C1000_cash",
     "USD",
-    1285648134
+    1283626292
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -1448340962
+    -1446319120
    ],
    [
     104,
@@ -16339,7 +16359,7 @@
     104,
     "D1000_cash",
     "USD",
-    138070189
+    133655133
    ],
    [
     104,
@@ -16351,7 +16371,7 @@
     104,
     "D4000_sales",
     "USD",
-    -13562772389
+    -13555661548
    ],
    [
     104,
@@ -16393,7 +16413,7 @@
     104,
     "D5900_laundered_out",
     "USD",
-    1931121271
+    1928425486
    ],
    [
     104,
@@ -16408,7 +16428,7 @@
     18000000
    ]
   ],
-  "digest": "2105f7353784f5d4e5f22b78d91351b5a3c32ce85caa8e5e3e470529d4788292",
+  "digest": "a2199a130024378008416889747b3e9587c1013f5fd815b0c163c4a11fe1ee68",
   "kpis": [
    [
     1,
@@ -16627,23 +16647,23 @@
      ],
      [
       "price_cents.cannabis",
-      8063
+      8290
      ],
      [
       "price_cents.cocaine",
-      129876
+      126135
      ],
      [
       "price_cents.fentanyl",
-      348480
+      358237
      ],
      [
       "price_cents.heroin",
-      122680
+      120398
      ],
      [
       "price_cents.methamphetamine",
-      82900
+      85719
      ],
      [
       "reputation_band.cannabis",
@@ -16717,12 +16737,13 @@
    ]
   ],
   "subs": {
+   "abroad": "71bc88a83e0227e5c26f14432fcd26ca6625b7de7e995faaaa4f2513502bef43",
    "agency": "02b454a20b7f452e957675136f37e4e677485e131509fb39e1af4c31052642d7",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
    "books": "40b20743d43427efd6709a36188cc4702f367cd71b069a5f7f19daf5456dcb3c",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "870131076907434abf9399ec811971ba134d0caaad34a422687ffe6ca5a9d02b",
-   "corridors": "cf5753599f3874562f8ff9647d4c5fa14769070ab36bff11acffb2bab759b547",
+   "corridors": "7e35776264edc61a8e17c4f01c54a3f2544cf81c79280e48f8795434479cefad",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
    "enforcement": "fbf3f01b3b15edc235e5cfa19800f895d377129f1d30a47afeba66960b90f724",
    "event_notes": "c0ef2f99645e363fa8a3a7bb447017e7cafdc7f41acadec33ea52cecb59b9fd5",
@@ -16735,15 +16756,15 @@
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "legitimacy": "1f875af923efc6dea73cd22012e0449a5e19570cc03814ab9a7190cc679bd03d",
    "logistics": "7d647d2ba6a6cb14e004bb4465132319e3b022c4a571ed77388121add6fea942",
-   "market_quality": "74643b220d743ac003651549b4c3dc051ba946b9c63ff2afcbd1479636c59945",
+   "market_quality": "460d96e35e97844858cd58d2cfc66fff5067cb43f4631d99520c280bc2f58f54",
    "members": "54a694283f7f24568cfaa14a6669f97fe877876cff2a546fc8b76a5cf287d460",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "5ae6494a86c488035329407a0f1ec1f8bf42da9daf320de9f8d311fa6030a0b6",
    "research": "d9ff9e57424ba28ca5d7c5f93e3e84f3ecff06e8eec0400423e692bc16335031",
-   "rivals": "eb4eb0d21a3ea25c287ce04e14d2d90b5ebba676f35a1cdd6711e33964841a73",
+   "rivals": "ee191eec8491e9f2d541438852dc04010f04131ed24df1b194c5af9a37f5cd2e",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "3f3c99ca8dce445131a038fe32fd5dc7968f98006b2da381b653d5fdd4d17c61",
+   "supply": "26f7b3b1a212042f6aa6e97cf5e98f886971a643da77d3721e16aee50c3e8a60",
    "territory": "fe4714ef253176ec432feb1d55e519f27c20de70ef40cc4bbc8b808b3bda63e3"
   },
   "turn": 251
@@ -16850,7 +16871,7 @@
     100,
     "D1000_cash",
     "USD",
-    -4191513604
+    -4194861945
    ],
    [
     100,
@@ -16862,7 +16883,7 @@
     100,
     "D4000_sales",
     "USD",
-    -42424228326
+    -42420879985
    ],
    [
     100,
@@ -16910,7 +16931,7 @@
     101,
     "C1000_cash",
     "USD",
-    4586683963
+    4589798560
    ],
    [
     101,
@@ -16922,13 +16943,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -4576683963
+    -4579798560
    ],
    [
     101,
     "D1000_cash",
     "USD",
-    156183884
+    174681160
    ],
    [
     101,
@@ -16940,7 +16961,7 @@
     101,
     "D4000_sales",
     "USD",
-    -20880989481
+    -20903639550
    ],
    [
     101,
@@ -16976,7 +16997,7 @@
     101,
     "D5900_laundered_out",
     "USD",
-    6102245296
+    6106398089
    ],
    [
     101,
@@ -17012,7 +17033,7 @@
     102,
     "D1000_cash",
     "USD",
-    -7088906125
+    -7087211993
    ],
    [
     102,
@@ -17024,7 +17045,7 @@
     102,
     "D4000_sales",
     "USD",
-    -14511410535
+    -14513104667
    ],
    [
     102,
@@ -17084,7 +17105,7 @@
     103,
     "D1000_cash",
     "USD",
-    -513472900
+    -508779334
    ],
    [
     103,
@@ -17096,7 +17117,7 @@
     103,
     "D4000_sales",
     "USD",
-    -9641106599
+    -9645800165
    ],
    [
     103,
@@ -17144,13 +17165,13 @@
     104,
     "C1000_cash",
     "USD",
-    1372186131
+    1365655927
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -1534878959
+    -1528348755
    ],
    [
     104,
@@ -17162,7 +17183,7 @@
     104,
     "D1000_cash",
     "USD",
-    152975292
+    149016888
    ],
    [
     104,
@@ -17174,7 +17195,7 @@
     104,
     "D4000_sales",
     "USD",
-    -14236316197
+    -14223650857
    ],
    [
     104,
@@ -17216,7 +17237,7 @@
     104,
     "D5900_laundered_out",
     "USD",
-    2046505268
+    2037798332
    ],
    [
     104,
@@ -17231,7 +17252,7 @@
     18000000
    ]
   ],
-  "digest": "036e1b091668f1b4112cecc581df981039ab4577e803f39a79f18f7654e34e55",
+  "digest": "aeb760a30015f01e383b1a79cfd85d224334e53711a768039f4816e145e72ec2",
   "kpis": [
    [
     1,
@@ -17450,23 +17471,23 @@
      ],
      [
       "price_cents.cannabis",
-      8063
+      8405
      ],
      [
       "price_cents.cocaine",
-      124425
+      121998
      ],
      [
       "price_cents.fentanyl",
-      348339
+      372130
      ],
      [
       "price_cents.heroin",
-      118867
+      121541
      ],
      [
       "price_cents.methamphetamine",
-      83821
+      91676
      ],
      [
       "reputation_band.cannabis",
@@ -17540,12 +17561,13 @@
    ]
   ],
   "subs": {
+   "abroad": "1c6b6e6d5d157ec98cf3fffc4ab9daed95f34496db7912104b0bc7c9900309f6",
    "agency": "ee3783c95f158e66fb3d8187fd64428ef66112e74dcc2820665de16e12e229e9",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
    "books": "47913979555a3662b67682ab3d9cefbbbfe707575f2c72edc9ee92437fb103d4",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "c5cac2a35f46186f133da9e7cddf2b9eca374e6643f9a3a0eb73b333a5d6c79f",
-   "corridors": "63981767dbb1ddd3aa17b965d49621391f296a83fa5791c45176a39f5de11c66",
+   "corridors": "a65491d25c1812edcef216ee9f0e3c1158dc80fc2add87ccdbc5e47dd537f341",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
    "enforcement": "c439e471a1c70033248ed71f28a3726eae67ab466fd06107be3554bcd3fbb3c7",
    "event_notes": "81a77f1f9b0c7fb6bd8c5e388f1b235ee8f517723036053b43d5f9d9d1c4ea9e",
@@ -17558,15 +17580,15 @@
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "legitimacy": "ddd576af3b43afe245594cbd4457d72e622aba0b34c5f87502b7d2a1e967938b",
    "logistics": "6de6272a83227462f528d7c41b0c6b47ab7e330dd7fef882476fe775ad4181b9",
-   "market_quality": "c7cfa062402bd3d371ec7baff9cebc6ce13b9fb60e7f6ebb0ffc25bed97a2490",
+   "market_quality": "479616da6974f7c367e553172076aa8dd6b9958b065b07eedca53f6ba0f53e65",
    "members": "8940fdddb68ac7341ecf6f86846fde4fb82c8c0a48eb5b9d9ee96245d48d3afa",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "5ae6494a86c488035329407a0f1ec1f8bf42da9daf320de9f8d311fa6030a0b6",
    "research": "d9ff9e57424ba28ca5d7c5f93e3e84f3ecff06e8eec0400423e692bc16335031",
-   "rivals": "08a95c04ddc7287bf03ddae7552f62bccbcafbce287f0d230579ad94ca278d01",
+   "rivals": "9a092f431aa76a4431637c9fb1bc8a4342e3df4da9b2839da0f50d8d9fb2c79c",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "ad91c2c4336d694c9a360753a1cafeb874bc1a224078e3b6f58030062a8d1c13",
+   "supply": "8be30d40f56ac2481d1d562cd59b6be78b367d63570768a6c231a83e8c743fd5",
    "territory": "fe4714ef253176ec432feb1d55e519f27c20de70ef40cc4bbc8b808b3bda63e3"
   },
   "turn": 263
@@ -17673,7 +17695,7 @@
     100,
     "D1000_cash",
     "USD",
-    -4625168597
+    -4607110422
    ],
    [
     100,
@@ -17685,7 +17707,7 @@
     100,
     "D4000_sales",
     "USD",
-    -44090854659
+    -44108912834
    ],
    [
     100,
@@ -17733,7 +17755,7 @@
     101,
     "C1000_cash",
     "USD",
-    4683132809
+    4703627467
    ],
    [
     101,
@@ -17745,13 +17767,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -4673132809
+    -4693627467
    ],
    [
     101,
     "D1000_cash",
     "USD",
-    146406278
+    171191015
    ],
    [
     101,
@@ -17763,7 +17785,7 @@
     101,
     "D4000_sales",
     "USD",
-    -21594910016
+    -21647020959
    ],
    [
     101,
@@ -17799,7 +17821,7 @@
     101,
     "D5900_laundered_out",
     "USD",
-    6230843757
+    6258169963
    ],
    [
     101,
@@ -17835,7 +17857,7 @@
     102,
     "D1000_cash",
     "USD",
-    -7534135638
+    -7526545053
    ],
    [
     102,
@@ -17847,7 +17869,7 @@
     102,
     "D4000_sales",
     "USD",
-    -15032671362
+    -15040261947
    ],
    [
     102,
@@ -17907,7 +17929,7 @@
     103,
     "D1000_cash",
     "USD",
-    -590161106
+    -573735826
    ],
    [
     103,
@@ -17919,7 +17941,7 @@
     103,
     "D4000_sales",
     "USD",
-    -9958801273
+    -9975226553
    ],
    [
     103,
@@ -17967,13 +17989,13 @@
     104,
     "C1000_cash",
     "USD",
-    1466647939
+    1456348873
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -1629340767
+    -1619041701
    ],
    [
     104,
@@ -17985,7 +18007,7 @@
     104,
     "D1000_cash",
     "USD",
-    155226793
+    152944610
    ],
    [
     104,
@@ -17997,7 +18019,7 @@
     104,
     "D4000_sales",
     "USD",
-    -14894328236
+    -14878313968
    ],
    [
     104,
@@ -18039,7 +18061,7 @@
     104,
     "D5900_laundered_out",
     "USD",
-    2172454346
+    2158722261
    ],
    [
     104,
@@ -18054,7 +18076,7 @@
     18000000
    ]
   ],
-  "digest": "7b8e9c833a2373396c27aeb364b6fde837a57f54fd8232a10e75ca24e62ad4bf",
+  "digest": "8dce3ff4a324f49d38b21a8d003e2cabe0ea944ccc93ccee32d97887e0508033",
   "kpis": [
    [
     1,
@@ -18273,23 +18295,23 @@
      ],
      [
       "price_cents.cannabis",
-      8063
+      8521
      ],
      [
       "price_cents.cocaine",
-      125590
+      129973
      ],
      [
       "price_cents.fentanyl",
-      349113
+      364369
      ],
      [
       "price_cents.heroin",
-      134906
+      145240
      ],
      [
       "price_cents.methamphetamine",
-      82444
+      81208
      ],
      [
       "reputation_band.cannabis",
@@ -18363,12 +18385,13 @@
    ]
   ],
   "subs": {
+   "abroad": "6a168888360443cf9dc76f5bb24b87de607d4f73d6225992b26d98b331aca279",
    "agency": "faf3ffd4bd284ad57ce37b9c7914791a7daf6d5a391625e5377a9b7d0ed64b54",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
    "books": "593c55d28b4e30691aa59a1714e747a04d836160c8fbdff966a347b5495af9d0",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "3457a316b491af5993224d6652dad03d9d4e211b7fd3d1fabae3cfb21f89311d",
-   "corridors": "f363dc5cbac2b5f208d371a184ec843010eda1133ad85430658ea243719dea7e",
+   "corridors": "33ecb62e076b6fcaead4e69df56d23ef42a0cfd270d5af9f231fe82219ef88a2",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
    "enforcement": "99421a0a9abb8e1a163ac51646734b1c605158dc7c00dd48859e146666e9c1ad",
    "event_notes": "1996ff15d1eafae24d317e92197947ec9e9a8fb0c5b021558ff59ffd06a8d26f",
@@ -18381,15 +18404,15 @@
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "legitimacy": "fba30732acf9c1e00b71700d0a7a7a25e20852b026fb68be7a14442ce08e0bfd",
    "logistics": "827dc2fe8825395a9b9d085db50d8d7770d731d40330bf0a9768521d3a2f1265",
-   "market_quality": "477e6624495a465701c69dd31eaf0b86f1e55a383245e259c7afd37dc8bf6cd4",
+   "market_quality": "bd6b5c8b6cde1c466481d4a3cc95e206f8ad22966747b7f85b0b48dcea5be586",
    "members": "0929fd51772727b5081810a450dac62fc736691d58d374afdbde4c89a1186325",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "5ae6494a86c488035329407a0f1ec1f8bf42da9daf320de9f8d311fa6030a0b6",
    "research": "d9ff9e57424ba28ca5d7c5f93e3e84f3ecff06e8eec0400423e692bc16335031",
-   "rivals": "0fcb1eae27524afb7f2bac1df8bf99bca1d250570d06a804903543d2d85feba8",
+   "rivals": "51c53aa221f45e51ea47906cee1fd4dacca1325ed7e2dad939d1410f566c66cc",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "a171f3be91d4e484950963ebac17ed37d93b33110e5ae20a49c467683922bc88",
+   "supply": "6bca41d02b17f2b06f674a44ff7e06aad6cf834bb66e440bf35d6d363e2ce23c",
    "territory": "fe4714ef253176ec432feb1d55e519f27c20de70ef40cc4bbc8b808b3bda63e3"
   },
   "turn": 275
@@ -18400,7 +18423,7 @@
     1,
     "D1000_cash",
     "USD",
-    82833814
+    82834182
    ],
    [
     1,
@@ -18424,7 +18447,7 @@
     1,
     "D4000_sales",
     "USD",
-    -50803489
+    -50804001
    ],
    [
     1,
@@ -18454,13 +18477,13 @@
     1,
     "D5200_logistics",
     "USD",
-    31086933
+    31087055
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    150675702
+    150675724
    ],
    [
     1,
@@ -18496,7 +18519,7 @@
     100,
     "D1000_cash",
     "USD",
-    -4981995218
+    -4965727046
    ],
    [
     100,
@@ -18508,7 +18531,7 @@
     100,
     "D4000_sales",
     "USD",
-    -45497126844
+    -45513394964
    ],
    [
     100,
@@ -18520,7 +18543,7 @@
     100,
     "D4200_tolls_received",
     "USD",
-    -4011715300
+    -4011715352
    ],
    [
     100,
@@ -18556,7 +18579,7 @@
     101,
     "C1000_cash",
     "USD",
-    4768777143
+    4806424452
    ],
    [
     101,
@@ -18568,13 +18591,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -4758777143
+    -4796424452
    ],
    [
     101,
     "D1000_cash",
     "USD",
-    125471283
+    147269675
    ],
    [
     101,
@@ -18586,7 +18609,7 @@
     101,
     "D4000_sales",
     "USD",
-    -22310515866
+    -22382510645
    ],
    [
     101,
@@ -18598,7 +18621,7 @@
     101,
     "D4200_tolls_received",
     "USD",
-    -807320892
+    -807320908
    ],
    [
     101,
@@ -18622,7 +18645,7 @@
     101,
     "D5900_laundered_out",
     "USD",
-    6345036203
+    6395232606
    ],
    [
     101,
@@ -18658,7 +18681,7 @@
     102,
     "D1000_cash",
     "USD",
-    -7992431744
+    -7990322318
    ],
    [
     102,
@@ -18670,7 +18693,7 @@
     102,
     "D4000_sales",
     "USD",
-    -15574923982
+    -15577033384
    ],
    [
     102,
@@ -18682,7 +18705,7 @@
     102,
     "D4200_tolls_received",
     "USD",
-    -451653422
+    -451653446
    ],
    [
     102,
@@ -18730,7 +18753,7 @@
     103,
     "D1000_cash",
     "USD",
-    -655495933
+    -627034264
    ],
    [
     103,
@@ -18742,7 +18765,7 @@
     103,
     "D4000_sales",
     "USD",
-    -10278276294
+    -10306737963
    ],
    [
     103,
@@ -18790,13 +18813,13 @@
     104,
     "C1000_cash",
     "USD",
-    1561601739
+    1548422513
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -1724294567
+    -1711115341
    ],
    [
     104,
@@ -18808,7 +18831,7 @@
     104,
     "D1000_cash",
     "USD",
-    155953180
+    147768936
    ],
    [
     104,
@@ -18820,7 +18843,7 @@
     104,
     "D4000_sales",
     "USD",
-    -15561741720
+    -15535985168
    ],
    [
     104,
@@ -18832,7 +18855,7 @@
     104,
     "D4200_tolls_received",
     "USD",
-    -1708532
+    -1708542
    ],
    [
     104,
@@ -18862,7 +18885,7 @@
     104,
     "D5900_laundered_out",
     "USD",
-    2299059412
+    2281487114
    ],
    [
     104,
@@ -18877,7 +18900,7 @@
     18000000
    ]
   ],
-  "digest": "127ecfc8867b499247d8530fd94c5227e5eedf42b9666e6a6f58ec926d6fa76c",
+  "digest": "b14d18f076aa36ac2964cefda786cc39d9e7275d91c4e7521dfb3010dc29c41e",
   "kpis": [
    [
     1,
@@ -18936,7 +18959,7 @@
      ],
      [
       "dirty_cash_cents",
-      82833814
+      82834182
      ],
      [
       "fees_and_leakage_cents",
@@ -19096,23 +19119,23 @@
      ],
      [
       "price_cents.cannabis",
-      8062
+      8401
      ],
      [
       "price_cents.cocaine",
-      133134
+      130525
      ],
      [
       "price_cents.fentanyl",
-      348867
+      348762
      ],
      [
       "price_cents.heroin",
-      128608
+      137791
      ],
      [
       "price_cents.methamphetamine",
-      83484
+      83267
      ],
      [
       "reputation_band.cannabis",
@@ -19186,16 +19209,17 @@
    ]
   ],
   "subs": {
+   "abroad": "1ecadea36effed02dead55c7caf9d7daf899169910a1352fd3e523ea34d5e852",
    "agency": "6b1c0cdd9cc4f0ba8926fe6f818ce9d7e1c3386a4a7894adb15779f93bbfd569",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
-   "books": "3a8eeb205167ba1a0782783d17cd8822c6aa02293a42c588861f5b4800886ed6",
+   "books": "37033791e68039637a64b981361672b529ebae13e73247f9255524fba0d0799e",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "182a7d2cfe98205ecf35b7cb5a3b6c9ad6b76857c2ae9bf87c3658fa094583f0",
-   "corridors": "744a210171054963fed6d57bb2f2382c83cc8935bafc7ec25817e41ef393ef38",
+   "corridors": "912aabb6228944afd65dda9821fb7f07965d32e2665e7824fd6e71373447bdef",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
    "enforcement": "3d09e8bd8a9af7b1a708e33b2423afbbfba6a04004dcccd968b74706d67e2279",
    "event_notes": "69b90d551b216fdb96a9daa18ffa917b92aed284d525c78f1af9b4503341750d",
-   "events": "2697f09b30734f7811bc5f5e56b0590d7aded312a5418d89ac8737440fb1a82f",
+   "events": "a44233bb702b44f365b4f05bea6d2b2cd9325fc0a64e28a3fbdb124c9f84aeee",
    "family": "e99f06d894f3e586816f3c6ff8da90f616b246dcad837f08de7712f9a4d7b9b1",
    "heat": "1803ad2b6e47592623fb736a17dbe6b345bb86a46581bd263bac3c020457fdb8",
    "imports": "7309b737bb1b74631aebc882778d111f7ad7c6eb2af2af0013ce09982103debf",
@@ -19204,15 +19228,15 @@
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "legitimacy": "ebf457080c27da19e4945c62a7857d4f280fddd801d830f2d830805af94efb7e",
    "logistics": "316f03e4d55443361b73cb84db60cef1bf669369c2beec93e3cb769d3492a3b0",
-   "market_quality": "344ee86def76a553e40aab5e0dcaaffbfa9fd28c326a5464213fefeb6d93fe56",
+   "market_quality": "1bdda895883df45d7d5643addc43dd83b7272b9f44655c0e5465faec45a090d9",
    "members": "dd7c72c37413d256fde68a3ccb4685428f84185102d81b553ac79368e7659646",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "5ae6494a86c488035329407a0f1ec1f8bf42da9daf320de9f8d311fa6030a0b6",
    "research": "00c5333e0877fe56eb7260ae6ffa7ee1dee463e4b75fe8214207d551c814b086",
-   "rivals": "8a6d45fe29522190d9f749f8dd76f1cf14b7713a90269af7f687d549d5ffbb94",
+   "rivals": "4255d580e31b7610af9dc3ff9af01ea540001acd38bda26608ee1f669c212052",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "72cffed7b5d3eb65345e5fa77b887951d25f94e0770e59a8f1db6c0134ecf98c",
+   "supply": "1c279a6dc40624729d5fd212c37e24b9febd03aff7b69a424857f62e1fb9c289",
    "territory": "fe4714ef253176ec432feb1d55e519f27c20de70ef40cc4bbc8b808b3bda63e3"
   },
   "turn": 287
@@ -19223,7 +19247,7 @@
     1,
     "D1000_cash",
     "USD",
-    77050433
+    77050764
    ],
    [
     1,
@@ -19247,7 +19271,7 @@
     1,
     "D4000_sales",
     "USD",
-    -50803489
+    -50804001
    ],
    [
     1,
@@ -19277,13 +19301,13 @@
     1,
     "D5200_logistics",
     "USD",
-    31086933
+    31087055
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    156459083
+    156459142
    ],
    [
     1,
@@ -19319,7 +19343,7 @@
     100,
     "D1000_cash",
     "USD",
-    -5420652490
+    -5369531062
    ],
    [
     100,
@@ -19331,7 +19355,7 @@
     100,
     "D4000_sales",
     "USD",
-    -47190543720
+    -47241665096
    ],
    [
     100,
@@ -19343,7 +19367,7 @@
     100,
     "D4200_tolls_received",
     "USD",
-    -4180333900
+    -4180333952
    ],
    [
     100,
@@ -19379,7 +19403,7 @@
     101,
     "C1000_cash",
     "USD",
-    4853466081
+    4908402249
    ],
    [
     101,
@@ -19391,13 +19415,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -4843466081
+    -4898402249
    ],
    [
     101,
     "D1000_cash",
     "USD",
-    149081315
+    181958315
    ],
    [
     101,
@@ -19409,7 +19433,7 @@
     101,
     "D4000_sales",
     "USD",
-    -23065528452
+    -23171653650
    ],
    [
     101,
@@ -19421,7 +19445,7 @@
     101,
     "D4200_tolls_received",
     "USD",
-    -857077992
+    -857078008
    ],
    [
     101,
@@ -19445,7 +19469,7 @@
     101,
     "D5900_laundered_out",
     "USD",
-    6457954789
+    6531203003
    ],
    [
     101,
@@ -19481,7 +19505,7 @@
     102,
     "D1000_cash",
     "USD",
-    -8479095023
+    -8471305215
    ],
    [
     102,
@@ -19493,7 +19517,7 @@
     102,
     "D4000_sales",
     "USD",
-    -16125721211
+    -16133510995
    ],
    [
     102,
@@ -19505,7 +19529,7 @@
     102,
     "D4200_tolls_received",
     "USD",
-    -469208846
+    -469208870
    ],
    [
     102,
@@ -19553,7 +19577,7 @@
     103,
     "D1000_cash",
     "USD",
-    -732320875
+    -686645626
    ],
    [
     103,
@@ -19565,7 +19589,7 @@
     103,
     "D4000_sales",
     "USD",
-    -10591688176
+    -10637363425
    ],
    [
     103,
@@ -19613,13 +19637,13 @@
     104,
     "C1000_cash",
     "USD",
-    1654992944
+    1637885355
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -1817685772
+    -1800578183
    ],
    [
     104,
@@ -19631,7 +19655,7 @@
     104,
     "D1000_cash",
     "USD",
-    155696088
+    157988040
    ],
    [
     104,
@@ -19643,7 +19667,7 @@
     104,
     "D4000_sales",
     "USD",
-    -16121501935
+    -16100983761
    ],
    [
     104,
@@ -19655,7 +19679,7 @@
     104,
     "D4200_tolls_received",
     "USD",
-    -1708532
+    -1708542
    ],
    [
     104,
@@ -19685,7 +19709,7 @@
     104,
     "D5900_laundered_out",
     "USD",
-    2423581019
+    2400770903
    ],
    [
     104,
@@ -19700,7 +19724,7 @@
     18000000
    ]
   ],
-  "digest": "b27bad9ea9041b8aabc418178147ee13f205225f51442213be9f77ba0527ba56",
+  "digest": "df7a4f5833cb865c3e812917bbf3f15527c5accea1c2e17e6087f9563e18ef86",
   "kpis": [
    [
     1,
@@ -19759,7 +19783,7 @@
      ],
      [
       "dirty_cash_cents",
-      77050433
+      77050764
      ],
      [
       "fees_and_leakage_cents",
@@ -19919,23 +19943,23 @@
      ],
      [
       "price_cents.cannabis",
-      8062
+      8720
      ],
      [
       "price_cents.cocaine",
-      131495
+      135492
      ],
      [
       "price_cents.fentanyl",
-      348444
+      373497
      ],
      [
       "price_cents.heroin",
-      138645
+      156932
      ],
      [
       "price_cents.methamphetamine",
-      82946
+      83535
      ],
      [
       "reputation_band.cannabis",
@@ -20009,16 +20033,17 @@
    ]
   ],
   "subs": {
+   "abroad": "79c9df14ec9bd28e4aee654e02824e0bac447020d56ca57e39bc5243f310b8a3",
    "agency": "5f0da2340c6b993cfadd5d76350efa885e187133565ca093c915a50d0b286b43",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
-   "books": "e0605a4b5f8e2e1b3f169816586c716a0e9ef911f37bd0e4220f3c9caac6af62",
+   "books": "175e4f24fcea7aea0bda51d6f9f08f104158970185265b437f57f4b7d0fc97a5",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "e0668c6b64bbe3e7fafdbbb915af6bce64db0f9b0a2c7439ff5576dc9338268a",
-   "corridors": "bc89ec8c871d76cd7632299edd0eae01ea6fcfeb7638de8b56035e8488afe685",
+   "corridors": "9a5a6294472dd822878b522e4755f7b460d03850f31ccd1cf3b9fb37755cf995",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
    "enforcement": "a00dfd44173f18d7540a61d67c91cfb3658cb3a44676ae4c6898654c2d31c3ca",
    "event_notes": "6040028aff849a847ccb7260193195831f4a229bff870105c29afcf9a1dab5ca",
-   "events": "2bb79abd46c65ff68cc895f4a1a665221999c6a9463c496be27f8f5e07734343",
+   "events": "9ee7d24e134eff2e7877f4d20b818f5186fddf1c752e41172038db051643cec1",
    "family": "e99f06d894f3e586816f3c6ff8da90f616b246dcad837f08de7712f9a4d7b9b1",
    "heat": "688229613b8fc7b4e49dd608d3e462213626f3c1794e82b26b4191595f663ad8",
    "imports": "42586ef149f11a77d64e92c5235aee0acbfae529a2eba7c1faa86a0295f87388",
@@ -20027,15 +20052,15 @@
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "legitimacy": "70c9c373fc4954e46e6439614b6b8d382f5820ce0af41cd7f64be0a9f7f1f854",
    "logistics": "27203cbbf35a426f84e543cbd9a7121d61a5f3276cd24cdf969bbd4546b14972",
-   "market_quality": "4c64a5be3b52457a87795d6d350e968fcc94694b1101bcfd599b6b197646d3a0",
+   "market_quality": "87531bb7c2f79b8ce0e6250d49883c4b11ea65b8d7ea4d88d52ac6e94ef93605",
    "members": "f5eec3a3f7b53e8c2314c1bb6f5028439d78d66bc20421ea476793f85f094c9e",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "5ae6494a86c488035329407a0f1ec1f8bf42da9daf320de9f8d311fa6030a0b6",
    "research": "00c5333e0877fe56eb7260ae6ffa7ee1dee463e4b75fe8214207d551c814b086",
-   "rivals": "d9a17ca42108b83d6497fc21179d7f4b1026acf674bef509a427efb8974dd823",
+   "rivals": "e7fb07638c620aa034ba266463c5bf53f3ba6413720164df1d5609943dbd71bf",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "377a30e14fa01cd3af19f98791b9fac5048aae0bc97986d443ffa3619f9d62da",
+   "supply": "c3da185e0312d13a660da9eb0c34b2abb374608eb2345d2176c75618785907bc",
    "territory": "fe4714ef253176ec432feb1d55e519f27c20de70ef40cc4bbc8b808b3bda63e3"
   },
   "turn": 299
@@ -20046,7 +20071,7 @@
     1,
     "D1000_cash",
     "USD",
-    77050433
+    77050764
    ],
    [
     1,
@@ -20070,7 +20095,7 @@
     1,
     "D4000_sales",
     "USD",
-    -50803489
+    -50804001
    ],
    [
     1,
@@ -20100,13 +20125,13 @@
     1,
     "D5200_logistics",
     "USD",
-    31086933
+    31087055
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    156459083
+    156459142
    ],
    [
     1,
@@ -20142,7 +20167,7 @@
     100,
     "D1000_cash",
     "USD",
-    -5808535368
+    -5686513530
    ],
    [
     100,
@@ -20154,7 +20179,7 @@
     100,
     "D4000_sales",
     "USD",
-    -48845759052
+    -48967780838
    ],
    [
     100,
@@ -20166,7 +20191,7 @@
     100,
     "D4200_tolls_received",
     "USD",
-    -4354175900
+    -4354175952
    ],
    [
     100,
@@ -20202,7 +20227,7 @@
     101,
     "C1000_cash",
     "USD",
-    4956452141
+    5041783259
    ],
    [
     101,
@@ -20214,13 +20239,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -4946452141
+    -5031783259
    ],
    [
     101,
     "D1000_cash",
     "USD",
-    181377210
+    231169430
    ],
    [
     101,
@@ -20232,7 +20257,7 @@
     101,
     "D4000_sales",
     "USD",
-    -23798713191
+    -23962280209
    ],
    [
     101,
@@ -20244,7 +20269,7 @@
     101,
     "D4200_tolls_received",
     "USD",
-    -910402752
+    -910402768
    ],
    [
     101,
@@ -20268,7 +20293,7 @@
     101,
     "D5900_laundered_out",
     "USD",
-    6595269537
+    6709044351
    ],
    [
     101,
@@ -20304,7 +20329,7 @@
     102,
     "D1000_cash",
     "USD",
-    -8941387777
+    -8916984734
    ],
    [
     102,
@@ -20316,7 +20341,7 @@
     102,
     "D4000_sales",
     "USD",
-    -16672672297
+    -16697075316
    ],
    [
     102,
@@ -20328,7 +20353,7 @@
     102,
     "D4200_tolls_received",
     "USD",
-    -488295326
+    -488295350
    ],
    [
     102,
@@ -20376,7 +20401,7 @@
     103,
     "D1000_cash",
     "USD",
-    -811103249
+    -737410528
    ],
    [
     103,
@@ -20388,7 +20413,7 @@
     103,
     "D4000_sales",
     "USD",
-    -10901609426
+    -10975302147
    ],
    [
     103,
@@ -20436,13 +20461,13 @@
     104,
     "C1000_cash",
     "USD",
-    1753089404
+    1741253770
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -1915782232
+    -1903946598
    ],
    [
     104,
@@ -20454,7 +20479,7 @@
     104,
     "D1000_cash",
     "USD",
-    166711662
+    178272079
    ],
    [
     104,
@@ -20466,7 +20491,7 @@
     104,
     "D4000_sales",
     "USD",
-    -16788112225
+    -16783891788
    ],
    [
     104,
@@ -20478,7 +20503,7 @@
     104,
     "D4200_tolls_received",
     "USD",
-    -1708532
+    -1708542
    ],
    [
     104,
@@ -20508,7 +20533,7 @@
     104,
     "D5900_laundered_out",
     "USD",
-    2554376301
+    2538595457
    ],
    [
     104,
@@ -20523,7 +20548,7 @@
     18000000
    ]
   ],
-  "digest": "d0c2afbee667653239f6525ac3356a9483ef9bd0bf1e2c7266763e7da50fb811",
+  "digest": "97244437085f839d910d75c19cf86436593778e52daadf79bec2599582e1d2f1",
   "kpis": [
    [
     1,
@@ -20582,7 +20607,7 @@
      ],
      [
       "dirty_cash_cents",
-      77050433
+      77050764
      ],
      [
       "fees_and_leakage_cents",
@@ -20742,23 +20767,23 @@
      ],
      [
       "price_cents.cannabis",
-      8062
+      8347
      ],
      [
       "price_cents.cocaine",
-      136492
+      142593
      ],
      [
       "price_cents.fentanyl",
-      348550
+      365036
      ],
      [
       "price_cents.heroin",
-      129789
+      146441
      ],
      [
       "price_cents.methamphetamine",
-      83046
+      84250
      ],
      [
       "reputation_band.cannabis",
@@ -20832,16 +20857,17 @@
    ]
   ],
   "subs": {
+   "abroad": "f360df047a4b5e0911a5f0e5272cf4dcbe726df7f81a4a74cacbf25d3e46c04b",
    "agency": "5c811639dec5b7a6669fc4b094984ebcbbf0c49a427aa40caa5ceb6c6942ad35",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
-   "books": "ad4bdc38c3111fc77e6f9087644ab7ab8ed24216eae4ceea4d646ec3f9d5fb2a",
+   "books": "70557e854debb64a42729e238cc08315abd273256559b4812b79703aee5bdf65",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "1c0c38f60c93bf19027e287921f9558204b9adc9a7e63151c2573e540ec83532",
-   "corridors": "2eeb6e2c05c6bc8b4923110c0220b1d707d0deae92fdcefbd8bc241a958ff16d",
+   "corridors": "f6a5524bf2da4e33e9169f3e7f641d863b9e5c4837ed4db0e1b4abdee026520d",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
    "enforcement": "c8bfa4ee21a3fb33430ced3bc6ec4de69918641ab55e498a7ab9eb72c893be15",
    "event_notes": "223e6cc67f10bb3a1f616cb98964e1e873cf72f8f3399f9f5f1e661ea8cad4bf",
-   "events": "3a4bb77b8b3f193c71da42dc5323bbb01f03f9e76525493dcc9d1223377073e4",
+   "events": "83ae85587dedb1be91f015027b2a2de4bc2637e70182aeabdb02602f14addaa3",
    "family": "e99f06d894f3e586816f3c6ff8da90f616b246dcad837f08de7712f9a4d7b9b1",
    "heat": "50a0626aaed73c4dc2cbf16e5cbd9b1f93087e8fa5ac71f636c3f5bb37a24b07",
    "imports": "f242a548b1fe3e1bd149abc05b6f7137f75701ce43f230f3e665b7666b468527",
@@ -20850,15 +20876,15 @@
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "legitimacy": "5d92e16e597c53618a309fa19ad1b7da3556a36ef4ed7e2ea4661e2e4cbd3e4f",
    "logistics": "5ae48e99ad45dc4663507e3cec39df429478f1adbb830858140cd4515996a1a5",
-   "market_quality": "72885029b40361c93baff5ba4ac5716810fe284aa1d3d9c11184c64806bcd344",
+   "market_quality": "6fe0728160749273c1df8139f329a125dcd3f5cbc73e480d88f7ebde4c10b7af",
    "members": "b522254e87ee71c706149efcf0f4cb0c69a43efb6f0c75c8f4ab6a207058d6d3",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "5ae6494a86c488035329407a0f1ec1f8bf42da9daf320de9f8d311fa6030a0b6",
    "research": "00c5333e0877fe56eb7260ae6ffa7ee1dee463e4b75fe8214207d551c814b086",
-   "rivals": "5cd1e872440f28679289fc3d69aae57a27bef671bb16d979a5fadf0c353f12d2",
+   "rivals": "ab22aedee742aa5d44262d9806eed828374420bc8e97c4febb6c3099f120abef",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "0c6aceb1649f59fee658e3680b92e4964892934c7afae690a8c479f594a3851b",
+   "supply": "8b330c39cbf7fe9fdbee21537535d4a151f34a4ea66af049f725bc8b23120994",
    "territory": "fe4714ef253176ec432feb1d55e519f27c20de70ef40cc4bbc8b808b3bda63e3"
   },
   "turn": 311
@@ -20869,7 +20895,7 @@
     1,
     "D1000_cash",
     "USD",
-    71845390
+    71845688
    ],
    [
     1,
@@ -20893,7 +20919,7 @@
     1,
     "D4000_sales",
     "USD",
-    -50803489
+    -50804001
    ],
    [
     1,
@@ -20923,13 +20949,13 @@
     1,
     "D5200_logistics",
     "USD",
-    31086933
+    31087055
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    161664126
+    161664218
    ],
    [
     1,
@@ -20965,7 +20991,7 @@
     100,
     "D1000_cash",
     "USD",
-    -6223867911
+    -6081208821
    ],
    [
     100,
@@ -20977,7 +21003,7 @@
     100,
     "D4000_sales",
     "USD",
-    -50480561719
+    -50623220757
    ],
    [
     100,
@@ -20989,7 +21015,7 @@
     100,
     "D4200_tolls_received",
     "USD",
-    -4526603800
+    -4526603852
    ],
    [
     100,
@@ -21025,7 +21051,7 @@
     101,
     "C1000_cash",
     "USD",
-    5081058679
+    5198632991
    ],
    [
     101,
@@ -21037,13 +21063,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -5071058679
+    -5188632991
    ],
    [
     101,
     "D1000_cash",
     "USD",
-    199144456
+    234341986
    ],
    [
     101,
@@ -21055,7 +21081,7 @@
     101,
     "D4000_sales",
     "USD",
-    -24530194913
+    -24722158164
    ],
    [
     101,
@@ -21067,7 +21093,7 @@
     101,
     "D4200_tolls_received",
     "USD",
-    -963478602
+    -963478618
    ],
    [
     101,
@@ -21091,7 +21117,7 @@
     101,
     "D5900_laundered_out",
     "USD",
-    6761411587
+    6918177324
    ],
    [
     101,
@@ -21127,7 +21153,7 @@
     102,
     "D1000_cash",
     "USD",
-    -9401135086
+    -9374827896
    ],
    [
     102,
@@ -21139,7 +21165,7 @@
     102,
     "D4000_sales",
     "USD",
-    -17198395570
+    -17224702736
    ],
    [
     102,
@@ -21151,7 +21177,7 @@
     102,
     "D4200_tolls_received",
     "USD",
-    -507462494
+    -507462518
    ],
    [
     102,
@@ -21199,7 +21225,7 @@
     103,
     "D1000_cash",
     "USD",
-    -881821165
+    -793469548
    ],
    [
     103,
@@ -21211,7 +21237,7 @@
     103,
     "D4000_sales",
     "USD",
-    -11218472846
+    -11306824463
    ],
    [
     103,
@@ -21259,13 +21285,13 @@
     104,
     "C1000_cash",
     "USD",
-    1852941947
+    1848052521
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -2015634775
+    -2010745349
    ],
    [
     104,
@@ -21277,7 +21303,7 @@
     104,
     "D1000_cash",
     "USD",
-    156594135
+    157754992
    ],
    [
     104,
@@ -21289,7 +21315,7 @@
     104,
     "D4000_sales",
     "USD",
-    -17442049736
+    -17436691352
    ],
    [
     104,
@@ -21301,7 +21327,7 @@
     104,
     "D4200_tolls_received",
     "USD",
-    -1708532
+    -1708542
    ],
    [
     104,
@@ -21331,7 +21357,7 @@
     104,
     "D5900_laundered_out",
     "USD",
-    2687513023
+    2680993792
    ],
    [
     104,
@@ -21346,7 +21372,7 @@
     18000000
    ]
   ],
-  "digest": "1fa930c1c0a6f86c5b82adccd7eb8d0e32f61637ea5622bef45a92b141faac9a",
+  "digest": "a16c00950af5d31e0bedd3fbe925060df652d4abfe1d84f08fe337cb80190831",
   "kpis": [
    [
     1,
@@ -21405,7 +21431,7 @@
      ],
      [
       "dirty_cash_cents",
-      71845390
+      71845688
      ],
      [
       "fees_and_leakage_cents",
@@ -21565,23 +21591,23 @@
      ],
      [
       "price_cents.cannabis",
-      8062
+      8055
      ],
      [
       "price_cents.cocaine",
-      129007
+      123911
      ],
      [
       "price_cents.fentanyl",
-      348515
+      361514
      ],
      [
       "price_cents.heroin",
-      119998
+      125254
      ],
      [
       "price_cents.methamphetamine",
-      84068
+      83563
      ],
      [
       "reputation_band.cannabis",
@@ -21641,7 +21667,7 @@
      ],
      [
       "theft_cents",
-      5205043
+      5205076
      ],
      [
       "tribute_cents",
@@ -21655,16 +21681,17 @@
    ]
   ],
   "subs": {
+   "abroad": "f38e03f5c65040928cfc1f7082c34393f9d1210c8735db32e80108a935759c1c",
    "agency": "cc1de1af522d3be7aa936e2a5bd8883172192c478c0ca80a379d43d09f43607c",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
-   "books": "91fab73b858ec18337bcca37af87e053e353973b506cdf295b7dc9847c0be52f",
+   "books": "be14cb25fc9324c76e4580b0607f209da962bf5a7d44ba2dfbceac391202f09a",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "12f78c24c0bc5613e6a16ca3b38a74775f5e22be5d8526a101f379c58818e3ea",
-   "corridors": "e6ae0142d3122af4b8e1e9c4bd6082a7c059dc9e2c6ae6a153b2f144d87e2797",
+   "corridors": "3fe35196dce03604fa9294a2360403aa9e9dd8add502d2f4e72f26c2c33a4dc3",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
    "enforcement": "12d195c6cdcf5dbc1327b8217b16a65153d6d2ab43586750faa80c3bec326d4b",
    "event_notes": "5bbe7416f8baf2d6a623f93484f3baf1f4b8d9839bfdd557f304db6672ec9273",
-   "events": "5c5d473d63a20bc0ba1311ea640c6c94d865ef8f0bcef83bf1de61899c227a35",
+   "events": "e1626a8fe680410918c480aa0ecd687b6426a9981ca706ffe30d221f4577c82d",
    "family": "e99f06d894f3e586816f3c6ff8da90f616b246dcad837f08de7712f9a4d7b9b1",
    "heat": "6b8d8170ac42f4e6001f61408c1113153886801b16d56d6b062dfae0ba989d60",
    "imports": "59ed6e6b4d9aadeaf0997dcf15e4f7d3dddf38a3a2cc38f135c34a487b3089a2",
@@ -21673,15 +21700,15 @@
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "legitimacy": "3b9e88b66b5781512bb5808ce79f7939a77bf6f66cedaf1632f51d868aa9479e",
    "logistics": "e4e50d34c81c99127970377a7213902cd6d614cdc396ec0a5dc702d6efad7003",
-   "market_quality": "cba16239e21f8393876dca6c7fc3b424e7b2e35dbb198b825179c067495005f8",
+   "market_quality": "0b34a2d091add02cab8c1ffca8ebdf69ad86341efb3a05c45055c1d87343030a",
    "members": "80c26d39d60a0edd06166436bd580fc96807cec5520a69c9de90ebcbb8016fa1",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "5ae6494a86c488035329407a0f1ec1f8bf42da9daf320de9f8d311fa6030a0b6",
    "research": "00c5333e0877fe56eb7260ae6ffa7ee1dee463e4b75fe8214207d551c814b086",
-   "rivals": "251f45d5a0dd3aac2e90ff6323f060be9a12ce33ae504630606325ec409f213e",
+   "rivals": "95a2b763f30773be4966d4eeaf6a1e5db2168e966cb4f2e0fceb1d44c2abe4a4",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "bf0e6bb868f12ae3b821d9923eeab4e2e908707cf6c2517d82ff49ec318b2fa4",
+   "supply": "f73e3961e5f638e0cbc63c43d7a3669b5863e39158dd013acb547728de5320a9",
    "territory": "fe4714ef253176ec432feb1d55e519f27c20de70ef40cc4bbc8b808b3bda63e3"
   },
   "turn": 323
@@ -21692,7 +21719,7 @@
     1,
     "D1000_cash",
     "USD",
-    67160851
+    67161120
    ],
    [
     1,
@@ -21716,7 +21743,7 @@
     1,
     "D4000_sales",
     "USD",
-    -50803489
+    -50804001
    ],
    [
     1,
@@ -21746,13 +21773,13 @@
     1,
     "D5200_logistics",
     "USD",
-    31086933
+    31087055
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    166348665
+    166348786
    ],
    [
     1,
@@ -21788,7 +21815,7 @@
     100,
     "D1000_cash",
     "USD",
-    -6651651832
+    -6548575537
    ],
    [
     100,
@@ -21800,7 +21827,7 @@
     100,
     "D4000_sales",
     "USD",
-    -52150397280
+    -52253473523
    ],
    [
     100,
@@ -21812,7 +21839,7 @@
     100,
     "D4200_tolls_received",
     "USD",
-    -4698621200
+    -4698621252
    ],
    [
     100,
@@ -21848,7 +21875,7 @@
     101,
     "C1000_cash",
     "USD",
-    5206155593
+    5349291779
    ],
    [
     101,
@@ -21860,13 +21887,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -5196155593
+    -5339291779
    ],
    [
     101,
     "D1000_cash",
     "USD",
-    188828891
+    221355506
    ],
    [
     101,
@@ -21878,7 +21905,7 @@
     101,
     "D4000_sales",
     "USD",
-    -25250839625
+    -25474214461
    ],
    [
     101,
@@ -21890,7 +21917,7 @@
     101,
     "D4200_tolls_received",
     "USD",
-    -1016042562
+    -1016042578
    ],
    [
     101,
@@ -21914,7 +21941,7 @@
     101,
     "D5900_laundered_out",
     "USD",
-    6928207472
+    7119055709
    ],
    [
     101,
@@ -21950,7 +21977,7 @@
     102,
     "D1000_cash",
     "USD",
-    -9856487020
+    -9844770153
    ],
    [
     102,
@@ -21962,7 +21989,7 @@
     102,
     "D4000_sales",
     "USD",
-    -17737225012
+    -17748941855
    ],
    [
     102,
@@ -21974,7 +22001,7 @@
     102,
     "D4200_tolls_received",
     "USD",
-    -526322078
+    -526322102
    ],
    [
     102,
@@ -22022,7 +22049,7 @@
     103,
     "D1000_cash",
     "USD",
-    -953234524
+    -853383343
    ],
    [
     103,
@@ -22034,7 +22061,7 @@
     103,
     "D4000_sales",
     "USD",
-    -11535175783
+    -11635026964
    ],
    [
     103,
@@ -22082,13 +22109,13 @@
     104,
     "C1000_cash",
     "USD",
-    1931330993
+    1919565738
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -2094023821
+    -2082258566
    ],
    [
     104,
@@ -22100,7 +22127,7 @@
     104,
     "D1000_cash",
     "USD",
-    114169150
+    89241363
    ],
    [
     104,
@@ -22112,7 +22139,7 @@
     104,
     "D4000_sales",
     "USD",
-    -18084952346
+    -18044337547
    ],
    [
     104,
@@ -22124,7 +22151,7 @@
     104,
     "D4200_tolls_received",
     "USD",
-    -1708532
+    -1708542
    ],
    [
     104,
@@ -22154,7 +22181,7 @@
     104,
     "D5900_laundered_out",
     "USD",
-    2792031750
+    2776344748
    ],
    [
     104,
@@ -22169,7 +22196,7 @@
     18000000
    ]
   ],
-  "digest": "0ef6061aa54bbbbc3947b30143f70ac84be4903524f58ec7c409c7274f44c313",
+  "digest": "dd2d844fab0d0859b7a381c422153f7847c5909505cf89a5bc8974500ba3692e",
   "kpis": [
    [
     1,
@@ -22228,7 +22255,7 @@
      ],
      [
       "dirty_cash_cents",
-      67160851
+      67161120
      ],
      [
       "fees_and_leakage_cents",
@@ -22388,23 +22415,23 @@
      ],
      [
       "price_cents.cannabis",
-      8062
+      7302
      ],
      [
       "price_cents.cocaine",
-      128078
+      115808
      ],
      [
       "price_cents.fentanyl",
-      348480
+      391517
      ],
      [
       "price_cents.heroin",
-      121425
+      122251
      ],
      [
       "price_cents.methamphetamine",
-      83320
+      83895
      ],
      [
       "reputation_band.cannabis",
@@ -22478,16 +22505,17 @@
    ]
   ],
   "subs": {
+   "abroad": "3394e213d19db929b110e242557080c4231311fce5196ce2723d0c2015882ab0",
    "agency": "a8a9f87992dcd9416f24efd2689047479a3dca20e63d5402ac776bf131c45811",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
-   "books": "5f3a5f7e9c3bbcc4f61d5bd0e4075f9f3345cdd137247aae0d94d2e9e54718a8",
+   "books": "6e55f0f77c7e061c9d85147ac968eb4fa705f30883fe66b98aa477503a6dfdf8",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "ea8e04cc9b2e1658204cd53838cd0486744aa3ec80482ff1a2aced1b3f70c194",
-   "corridors": "8cf6d58ec8c3b7cee2aa0c26bd096bea2b0b8029219dcff59258979fd840efee",
+   "corridors": "856cc40a4814be139d58a8b108d45f748efc24943d5f13e4aaecad3531dc350f",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
    "enforcement": "296c0b1357325f539eaa6c588d5f2fdee5db1fe04b8b1b1ed1040b0c638e9b06",
    "event_notes": "c77a17d363559b9f9e1b166ddcc02f0cfa61d3177725297dc4c9363cb6f5bde1",
-   "events": "9c019bdeb05f264e40b06e32f5118e4aeea86741e3c3ea5eb87e59b6b08cc95d",
+   "events": "ef06ae3ca6351e1262db3cd9465ed119f7452a26eb67d3e7270874afe056201e",
    "family": "e99f06d894f3e586816f3c6ff8da90f616b246dcad837f08de7712f9a4d7b9b1",
    "heat": "d4cc2b91fd4665528f8a92f58632484a6260cfda1d331c3583518057dcf0c523",
    "imports": "4c4119f1257f8454ad348c2f77198f645a82c9ac0a88f2e1fcfbba3878a6093a",
@@ -22496,15 +22524,15 @@
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "legitimacy": "99f2c418563840dad6e50aae4ba86a4ab9fe2021df629f87536616316180adee",
    "logistics": "079c5e93903af513e917117d3b38b2da233ecd6152e2cf1acfdfd3de0a08fd7c",
-   "market_quality": "6f4072d8f0295f76739b28709fb5a2a53d11fd7f9e01eacc95ebec93ec9379a4",
+   "market_quality": "698e807c64654a8a254bf9902f8bf187f7bfbadab4f9d736e398100d81984f43",
    "members": "81b7c7939e48991f06349da781a93501571748f5afd66431f01597e317a8cfcd",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "5ae6494a86c488035329407a0f1ec1f8bf42da9daf320de9f8d311fa6030a0b6",
    "research": "00c5333e0877fe56eb7260ae6ffa7ee1dee463e4b75fe8214207d551c814b086",
-   "rivals": "14f195c14c721ff8054566b8b99b34737c51af5b326097956541b4d50e26cee9",
+   "rivals": "4913eec97a9d356c1958d7a12877b0d0acaf523019e41fd263ace683e281a08d",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "bf3dbebab2a6f020a95eaa5aec178d3937ddc9e832a03de3da73ed4d50b88cbd",
+   "supply": "cf4f82241c078d68cfddec4fd446adcb423adffd916f00a3ea37a501d69cf273",
    "territory": "fe4714ef253176ec432feb1d55e519f27c20de70ef40cc4bbc8b808b3bda63e3"
   },
   "turn": 335
@@ -22515,7 +22543,7 @@
     1,
     "D1000_cash",
     "USD",
-    67166656
+    67166447
    ],
    [
     1,
@@ -22539,7 +22567,7 @@
     1,
     "D4000_sales",
     "USD",
-    -50811551
+    -50811394
    ],
    [
     1,
@@ -22569,13 +22597,13 @@
     1,
     "D5200_logistics",
     "USD",
-    31088847
+    31088807
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    166349008
+    166349100
    ],
    [
     1,
@@ -22611,7 +22639,7 @@
     100,
     "D1000_cash",
     "USD",
-    -6896464822
+    -6816983238
    ],
    [
     100,
@@ -22623,7 +22651,7 @@
     100,
     "D4000_sales",
     "USD",
-    -53576637158
+    -53656118758
    ],
    [
     100,
@@ -22635,7 +22663,7 @@
     100,
     "D4200_tolls_received",
     "USD",
-    -4864549804
+    -4864549788
    ],
    [
     100,
@@ -22671,7 +22699,7 @@
     101,
     "C1000_cash",
     "USD",
-    5325106520
+    5486266795
    ],
    [
     101,
@@ -22683,13 +22711,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -5315106520
+    -5476266795
    ],
    [
     101,
     "D1000_cash",
     "USD",
-    189766900
+    206020450
    ],
    [
     101,
@@ -22701,7 +22729,7 @@
     101,
     "D4000_sales",
     "USD",
-    -25871112462
+    -26102246372
    ],
    [
     101,
@@ -22713,7 +22741,7 @@
     101,
     "D4200_tolls_received",
     "USD",
-    -1065170443
+    -1065170439
    ],
    [
     101,
@@ -22737,7 +22765,7 @@
     101,
     "D5900_laundered_out",
     "USD",
-    7086808709
+    7301689065
    ],
    [
     101,
@@ -22773,7 +22801,7 @@
     102,
     "D1000_cash",
     "USD",
-    -10289036339
+    -10290590680
    ],
    [
     102,
@@ -22785,7 +22813,7 @@
     102,
     "D4000_sales",
     "USD",
-    -18301617667
+    -18300063334
    ],
    [
     102,
@@ -22797,7 +22825,7 @@
     102,
     "D4200_tolls_received",
     "USD",
-    -543864544
+    -543864536
    ],
    [
     102,
@@ -22845,7 +22873,7 @@
     103,
     "D1000_cash",
     "USD",
-    -1003431018
+    -902991352
    ],
    [
     103,
@@ -22857,7 +22885,7 @@
     103,
     "D4000_sales",
     "USD",
-    -11872403945
+    -11972843611
    ],
    [
     103,
@@ -22905,13 +22933,13 @@
     104,
     "C1000_cash",
     "USD",
-    2011432121
+    1981442113
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -2174124949
+    -2144134941
    ],
    [
     104,
@@ -22923,7 +22951,7 @@
     104,
     "D1000_cash",
     "USD",
-    152572902
+    130399546
    ],
    [
     104,
@@ -22935,7 +22963,7 @@
     104,
     "D4000_sales",
     "USD",
-    -18666154101
+    -18603994076
    ],
    [
     104,
@@ -22947,7 +22975,7 @@
     104,
     "D4200_tolls_received",
     "USD",
-    -1708693
+    -1708689
    ],
    [
     104,
@@ -22977,7 +23005,7 @@
     104,
     "D5900_laundered_out",
     "USD",
-    2898833254
+    2858846581
    ],
    [
     104,
@@ -22992,7 +23020,7 @@
     18000000
    ]
   ],
-  "digest": "9dce22b1b5d14d24f523b0573cd66d35817f706b7c7c941e75f609fdf497de36",
+  "digest": "196d411f4309995ef932c5583d734df2c168e1bab6a6092fdb769dd7394ed213",
   "kpis": [
    [
     1,
@@ -23051,7 +23079,7 @@
      ],
      [
       "dirty_cash_cents",
-      67166656
+      67166447
      ],
      [
       "fees_and_leakage_cents",
@@ -23211,23 +23239,23 @@
      ],
      [
       "price_cents.cannabis",
-      8060
+      7419
      ],
      [
       "price_cents.cocaine",
-      143207
+      145341
      ],
      [
       "price_cents.fentanyl",
-      348620
+      371490
      ],
      [
       "price_cents.heroin",
-      136456
+      137234
      ],
      [
       "price_cents.methamphetamine",
-      81952
+      77117
      ],
      [
       "reputation_band.cannabis",
@@ -23301,16 +23329,17 @@
    ]
   ],
   "subs": {
+   "abroad": "e4e5d69b4f040ef69d5ede0f8b39b5c0cacfef7b3ad879b9bb312e541ced7f32",
    "agency": "916b77566a79d9d98dcc7863e99b8f3ad12bc5423900b587512cceae28f63568",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
-   "books": "4a59d6c439c40f665538a9255f4ff23d675bd182dcf0f0a2456017d7090c7fe1",
+   "books": "7bf20fbe77711d4f08a3de431e01af2a46ef21ac4eec8aa5d8ba00a32b2a61dd",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "b3fdb2b648b5a552fb91fa55078c3b20887ba83f0a061492e7ecb424ec976cf7",
-   "corridors": "3e1b314c2079f5b3f506263e4a85457ea248facc04466058101e1e853c9dc6af",
+   "corridors": "15d7808e63d808234970f2e1d64aceee3b3ead5d1d603566178fc926c13b2148",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
    "enforcement": "3075e6ed34e703b71783fdf168cefc85467a265a8ea55c2b0b5fb9593c49b52d",
    "event_notes": "a575308d2a88eea61dfe14f067b2073e2b3777d3e95c269ad10292efbeeaa3b2",
-   "events": "9c0dcd5309ca1269e4069a5ea0aa8696ea47c756bc0d1d3bb58ba3ad6723f5c4",
+   "events": "f2cbe229bad05b7d75bce72fff0d03da5a073020d6dffd1e1a747181997d29b3",
    "family": "e99f06d894f3e586816f3c6ff8da90f616b246dcad837f08de7712f9a4d7b9b1",
    "heat": "526ebf8c06ca9f7c421105514526461f8b046b6a8032ae2806a01bc849206409",
    "imports": "dc56fe6e7dd4929fca849d68ea909479db90d9a7d15180482fbb734f4c24aae6",
@@ -23319,15 +23348,15 @@
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "legitimacy": "24a44fb7ef243caff316be032ec3a4296dd153c43b7df07380980cd9ff5e3662",
    "logistics": "333cb822eb68408bea5ef311db26fa48a89089ec132f814c2bf73158ea6201e3",
-   "market_quality": "be9bc1cfaadcf544d1cbb6a4a8585637d249d0adfe8c0b81dffaa7806b16cf58",
+   "market_quality": "a7a994be9f948138290abe4b49fed436a6896fe98a522a186abacc8c3b1092d5",
    "members": "5f8415bee5c1db68251ba9bc84e175daae6f7fef81fc2fe45021847ee52c48b0",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "5ae6494a86c488035329407a0f1ec1f8bf42da9daf320de9f8d311fa6030a0b6",
    "research": "00c5333e0877fe56eb7260ae6ffa7ee1dee463e4b75fe8214207d551c814b086",
-   "rivals": "d968ae6cf4e8e92aba83543471d2069f22c0f84dcb5472d6bdce1263efb715e9",
+   "rivals": "f63daf66bab1bddeb3b0bc89e30bde59eec9ff42b3228b95464c063f7eef452b",
    "save": "4cd718188b1719ca85c9e6c38c014469bf1ff2614dd82c2891adafe75f638a1c",
-   "supply": "b3eaa06147209f45c42a269154606374097a033cda0e5f3552fe2183168cae33",
+   "supply": "79e4f07714040f7e6d0344741f814d10ea7ac3f367ba98a87512603067379e9d",
    "territory": "fe4714ef253176ec432feb1d55e519f27c20de70ef40cc4bbc8b808b3bda63e3"
   },
   "turn": 347
@@ -23338,7 +23367,7 @@
     1,
     "D1000_cash",
     "USD",
-    67166656
+    67166447
    ],
    [
     1,
@@ -23362,7 +23391,7 @@
     1,
     "D4000_sales",
     "USD",
-    -50811551
+    -50811394
    ],
    [
     1,
@@ -23392,13 +23421,13 @@
     1,
     "D5200_logistics",
     "USD",
-    31088847
+    31088807
    ],
    [
     1,
     "D5500_losses",
     "USD",
-    166349008
+    166349100
    ],
    [
     1,
@@ -23434,7 +23463,7 @@
     100,
     "D1000_cash",
     "USD",
-    -7316896671
+    -7250015177
    ],
    [
     100,
@@ -23446,7 +23475,7 @@
     100,
     "D4000_sales",
     "USD",
-    -55201577733
+    -55268459243
    ],
    [
     100,
@@ -23458,7 +23487,7 @@
     100,
     "D4200_tolls_received",
     "USD",
-    -5028342404
+    -5028342388
    ],
    [
     100,
@@ -23494,7 +23523,7 @@
     101,
     "C1000_cash",
     "USD",
-    5434719668
+    5600077772
    ],
    [
     101,
@@ -23506,13 +23535,13 @@
     101,
     "C4900_laundered_in",
     "USD",
-    -5424719668
+    -5590077772
    ],
    [
     101,
     "D1000_cash",
     "USD",
-    152352769
+    148722847
    ],
    [
     101,
@@ -23524,7 +23553,7 @@
     101,
     "D4000_sales",
     "USD",
-    -26570990041
+    -26787837583
    ],
    [
     101,
@@ -23536,7 +23565,7 @@
     101,
     "D4200_tolls_received",
     "USD",
-    -1112932603
+    -1112932599
    ],
    [
     101,
@@ -23560,7 +23589,7 @@
     101,
     "D5900_laundered_out",
     "USD",
-    7232959574
+    7453437034
    ],
    [
     101,
@@ -23596,7 +23625,7 @@
     102,
     "D1000_cash",
     "USD",
-    -10746056777
+    -10749886910
    ],
    [
     102,
@@ -23608,7 +23637,7 @@
     102,
     "D4000_sales",
     "USD",
-    -18841447262
+    -18837617137
    ],
    [
     102,
@@ -23620,7 +23649,7 @@
     102,
     "D4200_tolls_received",
     "USD",
-    -561267184
+    -561267176
    ],
    [
     102,
@@ -23668,7 +23697,7 @@
     103,
     "D1000_cash",
     "USD",
-    -1088769855
+    -1002047562
    ],
    [
     103,
@@ -23680,7 +23709,7 @@
     103,
     "D4000_sales",
     "USD",
-    -12190604829
+    -12277327122
    ],
    [
     103,
@@ -23728,13 +23757,13 @@
     104,
     "C1000_cash",
     "USD",
-    2085023369
+    2043693280
    ],
    [
     104,
     "C4900_laundered_in",
     "USD",
-    -2247716197
+    -2206386108
    ],
    [
     104,
@@ -23746,7 +23775,7 @@
     104,
     "D1000_cash",
     "USD",
-    101709568
+    89033907
    ],
    [
     104,
@@ -23758,7 +23787,7 @@
     104,
     "D4000_sales",
     "USD",
-    -19206547589
+    -19138765147
    ],
    [
     104,
@@ -23770,7 +23799,7 @@
     104,
     "D4200_tolls_received",
     "USD",
-    -1708693
+    -1708689
    ],
    [
     104,
@@ -23800,7 +23829,7 @@
     104,
     "D5900_laundered_out",
     "USD",
-    2996954921
+    2941848136
    ],
    [
     104,
@@ -23815,7 +23844,7 @@
     24000000
    ]
   ],
-  "digest": "a5fb8421086603f031443d95491651805a47d4e38e78dbf3e2bbf1da726a1586",
+  "digest": "7e85858727c7b4aca4ad4cb2ee4d7ad11515fa0703d999dc64dc994c1c84422b",
   "kpis": [
    [
     1,
@@ -23874,7 +23903,7 @@
      ],
      [
       "dirty_cash_cents",
-      67166656
+      67166447
      ],
      [
       "fees_and_leakage_cents",
@@ -24034,23 +24063,23 @@
      ],
      [
       "price_cents.cannabis",
-      8060
+      7449
      ],
      [
       "price_cents.cocaine",
-      117729
+      115681
      ],
      [
       "price_cents.fentanyl",
-      348972
+      394025
      ],
      [
       "price_cents.heroin",
-      131905
+      126985
      ],
      [
       "price_cents.methamphetamine",
-      84515
+      79841
      ],
      [
       "reputation_band.cannabis",
@@ -24124,16 +24153,17 @@
    ]
   ],
   "subs": {
+   "abroad": "938b5e7da0050cffc3b120da7a8a850846b45d9163fd1b27c735c4e53da76bc5",
    "agency": "6abb0b6aa6babe1c9e30a4b83f61597b8655b82296e4cce647e59efdbb851ab2",
    "automation": "f5622384162d54827233f93d78474e66982959cdbecee4be8e039b606066113e",
-   "books": "e4a80c4f53f8bb4237e3e5d4abddfd9a5dc678c3570ecfa72a7cdadd8409e1eb",
+   "books": "d1cb2026c1da4e28914c1afcbd3b000b43e7f0538ed01df8cce2b7abd7e8ef80",
    "cell_levels": "7665ab1435841f9a8b3d79e466175008d4264e28cc1a7aa31a797461f67a832f",
    "conflict": "5d6d1ce7914bfc8dd396389390366b67670132bfee26e4ed7140d0a8b5d01c05",
-   "corridors": "1dc34b6e1fb0932dd6e71bf4d84b0086bc6d7d2ef0b8ff647598dff9b348a452",
+   "corridors": "a9f5b30f5623c86dc2d58507cc2cc15137381ef8f8474d8d4542aff59df3f50e",
    "council": "35fd9db3e1faccfc5c8d4186b878203706ca3ddb3d67764910e486029cf29406",
    "enforcement": "2b0e2b1b1370edb0868a3b8c2fefddd81025eb7f05420650abfc55b5c4d0a2bb",
    "event_notes": "011287895d2cffb607eae7a43614f97bb21ff35019da9abf87c4ecf6c10e3639",
-   "events": "82122936c5b4c3383a9243149ed44551f6e3a4b60e8a8fe6c77f273949c30c97",
+   "events": "f8bccff69b1681fda925ad95d29490059d3fe72b16bf6c08ed9aa54504330afe",
    "family": "e99f06d894f3e586816f3c6ff8da90f616b246dcad837f08de7712f9a4d7b9b1",
    "heat": "093ec5c531845a4c90031ca5318ea6aaba1f400ccaff6e5e95ef2becc29d7c1f",
    "imports": "502a777050b54556b19d0a06ba89c4773f397cf5d1f847f2108786cdecf90514",
@@ -24142,22 +24172,22 @@
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
    "legitimacy": "c0c054ca2211079fa9ada1aad54e1ef08fe9b79b52eeb29eaf5810145857daa2",
    "logistics": "275979e85c99b58fe1e63ccda543464d1a1cdee9a1016fe6261c3d2e77c67624",
-   "market_quality": "fee751d49c20c80956f89a6661d41d78aff18caf8fdfeab4486c2d83f8fdbe4b",
+   "market_quality": "bd7b56cd113060959c71094fe365f913610b05647a92052d8b7787cbd21e1295",
    "members": "364d506338068487a134dfa0bdb7a750dfe9be08dd83662a5b9e1084bbd5e6da",
    "org": "849b5ade147f1878d21774e2d24c7661a2984c18225eb48d20a21b2752d0137f",
    "organisation": "441145382d9fb819e618fea69c3b747880cdca657b0577edf4d0d890b00df849",
    "recruitment": "5ae6494a86c488035329407a0f1ec1f8bf42da9daf320de9f8d311fa6030a0b6",
    "research": "4ccb201c7f55466c68c041ce744dda720320b10d2c9373d97d3ad8684b1433d6",
-   "rivals": "041923b7319ead22e69598c2fbd56b5b0db4522c25e7bf2b7d48f5f347327830",
+   "rivals": "92679f79fa7fedf686952eb41fa8b7b4bcb00bdc7c51b7e8b9436f70a4734046",
    "save": "2997f41c60bc943d3bbec08e0b876712aa8e888935fc06ba792d9a4b66bf3e96",
-   "supply": "38c76aa34331d19bc470f72bf6fa8cfe8e30ee947a310e2edfbc3fba986cabe8",
+   "supply": "7bdd197ea1308e39c872f318bab5009cb3e14bc686c162e672ada4438943ef0e",
    "territory": "fe4714ef253176ec432feb1d55e519f27c20de70ef40cc4bbc8b808b3bda63e3"
   },
   "turn": 359
  },
  {
   "final_turn": 360,
-  "sha256": "164d7859711a67837fb12e52c658047ec7378682557ee0d5cfd45c8117d5e7f4",
+  "sha256": "cae101857666082ff99315e580461fd21bdb5b30470f4a7f9002e762119621eb",
   "status": "campaign_complete"
  }
 ]

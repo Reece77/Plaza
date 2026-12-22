@@ -129,7 +129,14 @@ def test_a_flow_draws_the_same_number_every_month(
         for turn in range(1, 25):
             start = flow_month(replace(start, turn=turn), rng, data)
     per = {r: {n for k, n in zip(keyed, tally, strict=True) if k == r} for r in set(keyed)}
-    assert per == {ANDEAN: {5}, PACIFIC: {3}, CARIBBEAN: {3}}  # one, and one a holder
+    assert per == {
+        ANDEAN: {5},
+        PACIFIC: {3},
+        CARIBBEAN: {3},
+        5: {2},
+        6: {3},
+        7: {3},
+    }  # one, and one a holder
 
 
 def test_a_war_across_two_regions_opens_moves_and_ends(data: GameData) -> None:

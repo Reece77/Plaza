@@ -30,6 +30,7 @@ from simcore.state import CoreState
 from sqlalchemy import Table, and_, bindparam, delete, insert, select, update
 from sqlalchemy.orm import Session
 
+from plaza.db.abroad_io import abroad_row
 from plaza.db.agency_io import agency_tables, case_row, enforcement_tables
 from plaza.db.automation_io import automation_row
 from plaza.db.books_io import meta_row
@@ -50,6 +51,7 @@ from plaza.db.logistics_io import meta_row as logistics_meta_row
 from plaza.db.logistics_io import route_row
 from plaza.db.members_io import ATTR_SETS
 from plaza.db.models import (
+    AbroadRow,
     AgencyCapabilityRow,
     AgencyMetaRow,
     AgencyShockRow,
@@ -152,6 +154,7 @@ from plaza.db.rivals_io import history_row, news_row, rival_row
 from plaza.db.rivals_io import meta_row as rivals_meta_row
 from plaza.db.supply_io import SUPPLY_META_ID
 from plaza.db.territory_io import TERRITORY_ID
+from plaza.sim.abroad_state import Abroad
 from plaza.sim.agency_state import AgencyState, Enforcement
 from plaza.sim.automation.state import Automation
 from plaza.sim.books_state import Books
@@ -276,6 +279,7 @@ _MODELS: Final[tuple[Any, ...]] = (
     ColleaguePairRow,
     InfluenceRow,  # PL-M16
     CorridorsRow,  # PL-M14
+    AbroadRow,  # PL-M14b
     LeaderRow,  # PL-M18
     FamilyRow,
     ResearchRow,  # PL-M11
@@ -895,6 +899,13 @@ SECTIONS: Final[tuple[Section, ...]] = (
         lambda s: (((), s.sub(Corridors)),),
         lambda _k, c: {"corridors": [corridors_row(c)]},
         {"corridors": _whole},
+    ),
+    # PL-M14b's abroad record, as `abroad_io.write_abroad` writes it
+    Section(
+        "abroad",
+        lambda s: (((), s.sub(Abroad)),),
+        lambda _k, a: {"abroad": [abroad_row(a)]},
+        {"abroad": _whole},
     ),
     # PL-M10c: the month's unpaid costs, as `books_io.write_books` writes them
     _items("unpaid_costs", "unpaid_cost", lambda s: _books(s).unpaid, lambda x: (x.kind, x.target)),

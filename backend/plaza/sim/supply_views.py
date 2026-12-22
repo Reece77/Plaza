@@ -19,6 +19,8 @@ from simcore.kernel.calendar import format_turn
 from simcore.kernel.hidden import view
 from simcore.state import CoreState
 
+from plaza.sim.abroad import market_price_bp, sell_cap, walk_bp
+from plaza.sim.abroad_data import HOME_MARKET
 from plaza.sim.books_state import Books, UnpaidKind
 from plaza.sim.custody import LEADER_IN_CUSTODY, custody_note_bp
 from plaza.sim.data_models import GameData
@@ -46,6 +48,7 @@ from plaza.sim.supply import (
     price_terms,
     product_of,
     quality_ceiling_bp,
+    quality_preference,
     tier_of,
     unit_cost_cents,
     unlocked,
@@ -56,6 +59,7 @@ from plaza.sim.supply_data import BP, product_site_kinds
 from plaza.sim.supply_state import PRECURSOR_SLOT, ROOT_CREW, Site, Supplier, Supply
 from plaza.sim.territory import plaza_by_id
 from plaza.sim.territory_state import Territory
+from plaza.sim.world_data import Market
 
 type Unit = Literal["bp", "cents", "lots", "count"]
 ROOT_LABEL: Final = "The root (members in no unit)"
@@ -541,10 +545,10 @@ def markets_view(state: CoreState, data: GameData) -> tuple[MarketView, ...]:
                     transit_cents=month.transit_cents if month else 0,
                     quality_bp=quality,
                     quality_tier=data.balance.supply.tier_of(quality).label,
-                    quality_preference_bp=product.quality_preference_bp.get(market.key, 0),
+                    quality_preference_bp=quality_preference(product, market),
                     stock_lots=stock.lots,
                     stock_quality_bp=stock.quality_bp,
-                    sell_cap=supply.sell_cap(product.key),
+                    sell_cap=sell_cap(state, market.id, product.key),
                     rivals_share_bp=shown_share_bp(
                         theirs := rivals_sold(state, data, market.id, product.key) if month else 0,
                         sold + theirs,
@@ -733,7 +737,8 @@ def explain_margin(
         raise SupplyRuleError(f"{product.name} has not been traded here yet")
     theirs = rivals_sold(state, data, market.id, product.key)  # PL-M7a: saturation reads all
     total = month.sold_lots + theirs
-    terms = price_terms(data, product, market, month.quality_bp, total, month.demand_lots)
+    level = market_price_bp(state, market, product.key)  # PL-M14b
+    terms = price_terms(data, product, market, month.quality_bp, total, month.demand_lots, level)
     sites = [
         s for s in state.sub(Supply).sites if s.product == product.key and s.last_turn == month.turn
     ]
@@ -753,7 +758,8 @@ def explain_margin(
         SupplyExplainLine("Haul and tolls a lot shipped", transit_per, "cents"),
     )
     notes = (
-        SupplyExplainLine("Reference price", terms.ref_cents, "cents"),
+        SupplyExplainLine("Reference price", product.ref_price_cents, "cents"),
+        *_level_notes(state, data, market, product.key),  # PL-M14b
         SupplyExplainLine(f"Quality factor ({terms.tier_key})", terms.quality_factor_bp, "bp"),
         SupplyExplainLine("Left after the market's supply", terms.saturation_bp, "bp"),
         SupplyExplainLine("Reputation price factor", factor, "bp"),  # PL-M7d
@@ -768,6 +774,20 @@ def explain_margin(
     return SupplyExplain(
         f"{product.name} in {market.name}", "margin", margin, "cents", "subtract", lines, notes
     )
+
+
+def _level_notes(
+    state: CoreState, data: GameData, market: Market, product: str
+) -> tuple[SupplyExplainLine, ...]:
+    """PL-M14b: an export market's price level, and every market's price walk from 2026."""
+    out = []
+    if market.id != HOME_MARKET:
+        level = market.price_bp.get(product, BP)
+        out.append(SupplyExplainLine("Price level in this market", level, "bp"))
+    if ym(state)[0] >= data.balance.abroad.price_walk.from_year:
+        walk = walk_bp(state, market.id, product)
+        out.append(SupplyExplainLine("Market price this month (against the norm)", walk, "bp"))
+    return tuple(out)
 
 
 def _cut_notes(sale: SaleMonth | None) -> tuple[SupplyExplainLine, ...]:

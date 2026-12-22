@@ -44,6 +44,7 @@ from simcore.kernel.log import LogItem
 from simcore.kernel.rng import RngFactory
 from simcore.state import CoreState
 
+from plaza.sim.abroad import target_rows
 from plaza.sim.agency import difficulty_terms, member_jobs
 from plaza.sim.agency_data import BP, SUSPICION_STEPS
 from plaza.sim.agency_state import AgencyState, Enforcement, Informant, PlazaCase, Suspicion
@@ -333,7 +334,7 @@ def informants_month(state: CoreState, rng: RngFactory, data: GameData) -> Infor
     ]
     if live:
         wanted = {(pc.kind, pc.target_id) for pc in enf.open_cases()}
-        wanted |= {(t.kind, t.target_id) for t in state.sub(AgencyState).targets}
+        wanted |= {(t.kind, t.target_id) for t in target_rows(state)}
         if wanted:
             view = org_view(state)
             exposure = exposure_bp(state, data, view)

@@ -3,7 +3,8 @@ every sub-state but `influence`, the ledger balances and the month's log lines e
 before PL-M16 (`b501301`): `tests/fixtures/no_reach.json` holds each game's row (the
 sub-digests, a books digest and a log digest) hashed at each year's end and at its last month.
 PL-M11 re-recorded it for rivals' research (CHANGELOG.md); with that research off, the
-record is unchanged.
+record is unchanged. PL-M14b's price walk moves every game from January 2026, so the games are
+played with it switched off, and one is played with it on up to then.
 
 The default suite plays the empty game on seeds 1-3 and the cautious strategy on seed 1, for
 360 months; the nightly plays the five strategies on seeds 1-3 as well. A later milestone that
@@ -31,6 +32,7 @@ from plaza.sim.influence_state import Influence
 from plaza.sim.setup import new_game
 from plaza.sim.streams import rng_factory
 from plaza.sim.turn import advance_turn
+from tests.support import prices_still
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "no_reach.json"
 MONTHS = 360
@@ -96,7 +98,7 @@ def _check(data: GameData, games: tuple[str, ...], request: pytest.FixtureReques
     recorded: dict[str, Any] = json.loads(FIXTURE.read_text(encoding="utf-8"))
     for game in games:
         want = recorded["games"][game]
-        months, rows = play_rows(data, game, want["subs"])
+        months, rows = play_rows(prices_still(data), game, want["subs"])
         if request.config.getoption("--update-no-reach"):
             recorded["games"][game] = {**want, "months": months, "rows": rows}
             continue
@@ -110,6 +112,13 @@ def _check(data: GameData, games: tuple[str, ...], request: pytest.FixtureReques
 @pytest.mark.parametrize("game", FAST)
 def test_no_reach_no_change(data: GameData, game: str, request: pytest.FixtureRequest) -> None:
     _check(data, (game,), request)
+
+
+def test_the_price_walk_changes_nothing_before_2026(data: GameData) -> None:
+    want = json.loads(FIXTURE.read_text(encoding="utf-8"))["games"]["empty/1"]
+    _months, rows = play_rows(data, "empty/1", want["subs"])
+    known = [t for t in want["rows"] if int(t) <= 240]
+    assert len(known) == 20 and all(rows[t] == want["rows"][t] for t in known)
 
 
 NIGHTLY = tuple(

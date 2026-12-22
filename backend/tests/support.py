@@ -197,6 +197,19 @@ class Game:
         return result
 
 
+def prices_still(data: GameData) -> GameData:
+    """The same data with PL-M14b's price walk never starting (every price as before it)."""
+    from simcore.data import DataSet
+
+    abroad = data.balance.abroad
+    walk = abroad.price_walk.model_copy(update={"from_year": 9999})
+    sections = dict(data._set._sections)
+    sections["balance"] = data.balance.model_copy(
+        update={"abroad": abroad.model_copy(update={"price_walk": walk})}
+    )
+    return GameData(DataSet(sections))  # type: ignore[arg-type]
+
+
 def agency_disabled(data: GameData) -> GameData:
     """The game's data with `agency.enabled: false` (PL-M5b's equivalence switch: no agency
     phase, PL-M3c's flat seizure rates, no informants or people feeds)."""

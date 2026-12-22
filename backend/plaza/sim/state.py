@@ -31,6 +31,7 @@ from simcore.org.models import EMPTY_ORG, OrgState
 from simcore.org.seat_models import EMPTY_LEADERSHIP, LeadershipState
 from simcore.state import CoreState, SaveMeta, SubStateRegistry, SubStateSpec
 
+from plaza.sim.abroad_state import Abroad
 from plaza.sim.agency_state import AgencyState, Enforcement
 from plaza.sim.automation.state import Automation
 from plaza.sim.books_state import Books
@@ -128,6 +129,7 @@ SPECS: Final = (
     SubStateSpec("research", Research, Research()),  # PL-M11: known nodes, projects
     SubStateSpec("corridors", Corridors, Corridors()),  # PL-M14: regions entered, and flows
     SubStateSpec("legitimacy", Legitimacy, Legitimacy()),  # PL-M19: the lawful group, the exit
+    SubStateSpec("abroad", Abroad, Abroad()),  # PL-M14b: export markets, prices, Europe's agency
 )
 
 REGISTRY: Final = SubStateRegistry(SPECS).freeze()

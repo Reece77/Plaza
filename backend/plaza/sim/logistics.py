@@ -50,6 +50,9 @@ from simcore.kernel.rng import RngFactory
 from simcore.org.rules import OrgView
 from simcore.state import CoreState
 
+from plaza.sim.abroad import home_cash_cents
+from plaza.sim.abroad_data import HOME_MARKET
+from plaza.sim.abroad_state import Abroad
 from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.books_state import Unpaid
 from plaza.sim.corridors import ally_toll_bp, flow_toll_bp, region_of
@@ -127,7 +130,7 @@ def hops(route: RouteDef) -> int:
 def market_of(data: GameData, route: RouteDef) -> int:
     """The id of the market whose plazas the route ends in."""
     end = route.path[-1]
-    return next(m.id for m in data.markets.markets if end in m.plazas)
+    return next(m.id for m in data.all_markets.markets if end in m.plazas)
 
 
 def plaza_status(state: CoreState, data: GameData, key: str) -> str:
@@ -371,6 +374,8 @@ def capacity_lots(
 def cash_capacity_cents(data: GameData, route: RouteDef, crew_bp: int, coord_bp: int) -> int:
     lb = data.balance.logistics
     base = _rating(lb.cash_capacity_cents, method_of(data, route).capacity)
+    if market_of(data, route) != HOME_MARKET:  # PL-M14b
+        base = base * data.balance.abroad.cash_capacity_bp // BP
     return base * crew_term_bp(lb, crew_bp) * coord_bp // (BP * BP)
 
 
@@ -574,6 +579,9 @@ def logistics_month(
     crews = crew_by_route(state, data, view)
     coord = org_coordination_bp(state, data, view)
     away = account_balance(balances, PLAYER_ORG_ID, CASH_AWAY) - logistics.cash_in_transit()
+    abroad = state.sub(Abroad)  # PL-M14b: what waits in each export market
+    waiting_in = dict(abroad.cash)
+    waiting_in[HOME_MARKET] = home_cash_cents(state, away)
     next_id = logistics.next_shipment_id
     pending: list[Consignment] = list(logistics.in_transit)
     tolls_to: dict[int, int] = {}  # PL-M7a: tolls paid to each rival holder this month
@@ -752,9 +760,12 @@ def logistics_month(
             supply = supply.put_stock(replace(home, lots=home.lots - lots))
             depart(product, lots, home.quality_bp, terms)
         # --- cash home
+        away = waiting_in.get(market_id, 0)
         if route.cash and away > 0 and cash_cap > 0:
             cents = min(away, cash_cap)
-            away -= cents
+            waiting_in[market_id] = away - cents
+            if market_id != HOME_MARKET:
+                abroad = abroad.with_cash(market_id, away - cents)
             cash_moved = cents
             cash_cost = cash_cost_cents(data, cents) + toll_cents(data, terms, cents)
             if cash is not None:  # not gated: paid from what it carries (plaza.sim.unpaid)
@@ -934,7 +945,7 @@ def logistics_month(
         next_shipment_id=next_id,
         ever_cash_home=logistics.ever_cash_home or first_cash,
     )
-    state = state.with_sub(supply).with_sub(logistics)
+    state = state.with_sub(supply).with_sub(logistics).with_sub(abroad)
     if waiting:
         state = state.with_sub(imports)  # PL-M7c
     state = credit_tolls(state, tolls_to)  # PL-M7a: into each rival's month

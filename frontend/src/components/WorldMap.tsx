@@ -13,6 +13,7 @@ const HEIGHT = 420;
 const MARGIN = 60;
 const NODE_R = 16;
 const LABEL_PX_PER_CHAR = 6.6;
+const LABEL_GAP = NODE_R + 8; // from a region's centre to its name
 const COLOUR: Readonly<Record<Region['status'], string>> = {
   entered: 'var(--tst-good)',
   trading: 'var(--tst-warn)',
@@ -50,7 +51,10 @@ export function WorldMap({
   );
   const at = useMemo(() => new Map(placed.map((p) => [p.id, p])), [placed]);
   const sides = labelSides(
-    placed.map((p, i) => ({ ...p, labelWidth: world.regions[i].name.length * LABEL_PX_PER_CHAR })),
+    placed.map((p, i) => ({
+      ...p,
+      labelWidth: LABEL_GAP + world.regions[i].name.length * LABEL_PX_PER_CHAR,
+    })),
     WIDTH,
   );
   const current = world.regions.find((r) => r.id === picked) ?? world.regions[0];
@@ -137,7 +141,7 @@ export function WorldMap({
                   strokeWidth={r.wars > 0 ? 4 : 2}
                 />
                 <text
-                  x={sides.get(r.id) === 'end' ? pos.x - NODE_R - 8 : pos.x + NODE_R + 8}
+                  x={sides.get(r.id) === 'end' ? pos.x - LABEL_GAP : pos.x + LABEL_GAP}
                   textAnchor={sides.get(r.id)}
                   y={pos.y + 4}
                   fontSize={12}

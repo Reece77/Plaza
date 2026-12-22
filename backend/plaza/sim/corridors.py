@@ -30,6 +30,7 @@ from simcore.people.models import Familiarity, Person, RevealRecord, RevealState
 from simcore.people.reveal import fam_key
 from simcore.state import CoreState
 
+from plaza.sim.abroad_state import Abroad
 from plaza.sim.conflict_state import Conflict
 from plaza.sim.corridors_data import BASE_REGION, BP, FlowTerms, Region
 from plaza.sim.corridors_state import (
@@ -61,7 +62,7 @@ UNKNOWN_PLACE: Final = 1.0  # tunable-exempt: familiarity with a place never wor
 
 def live_data(state: CoreState, data: GameData) -> GameData:
     """The data with this save's live map: the same object while no region is entered."""
-    return data.live(state.sub(Corridors).entered_ids())
+    return data.live(state.sub(Corridors).entered_ids(), state.sub(Abroad).opened_ids())
 
 
 def corridor_gen(rng: RngFactory, turn: int, key: int) -> np.random.Generator:
@@ -313,7 +314,10 @@ def enter_region(
         entered=(*corridors.entered, (region_id, state.turn)),
         flows=tuple(f for f in corridors.flows if f.region_id != region_id),
     )
+    from plaza.sim.abroad import open_region_market
+
     state = _know_places(state.with_sub(corridors), region)
+    state = open_region_market(state, data, region.key)  # PL-M14b
     item = inbox_item(state.turn, PLAYER_ORG_ID, "region_entered", region=region.name)
     return state, tuple(entries), (item,)
 

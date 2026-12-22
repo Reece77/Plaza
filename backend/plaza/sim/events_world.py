@@ -27,8 +27,9 @@ from simcore.events.models import EventsState
 from simcore.kernel.log import LogItem
 from simcore.state import CoreState
 
+from plaza.sim.abroad import target_rows
 from plaza.sim.agency import target_name
-from plaza.sim.agency_state import WATCHED, AgencyState, Enforcement
+from plaza.sim.agency_state import WATCHED, Enforcement
 from plaza.sim.cases import ACTION
 from plaza.sim.colleagues import label_of, working_pairs
 from plaza.sim.conflict_data import BP
@@ -403,10 +404,10 @@ class PlazaWorld:
         """Attention warnings that rose this month (the December target table)."""
         if self.start is None:
             return []
-        before = {(r.kind, r.target_id): r.attention for r in self.start.sub(AgencyState).targets}
+        before = {(r.kind, r.target_id): r.attention for r in target_rows(self.start)}
         return [
             TriggerHit("heat_warning", self._fixed("heat_warning"), area=f"{r.kind}:{r.target_id}")
-            for r in self.state.sub(AgencyState).targets
+            for r in target_rows(self.state)
             if r.attention >= WATCHED
             and r.kind != RIVAL
             and r.attention > before.get((r.kind, r.target_id), 0)
