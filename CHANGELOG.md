@@ -17,10 +17,25 @@ Brief `docs/tasks/PL-M14-corridors-and-markets.md` (approved by Reece with all e
 - **What the player sees:** the Territory screen's region selector and world view (unentered figures as estimates: ten-point ranges and words); `GET /api/saves/{slug}/world`; region lines in `plaza inspect`.
 - **Schema v23** (`0023_corridors`): `corridors`, one record.
 - **Golden snapshots** (`tests/golden/snapshots/seed_1-3.json`), **the state cache** (`tests/fixtures/state_cache.json`) and **the v1 window** (`tests/fixtures/v1_window.json`) are re-recorded once, because every state gains the `corridors` sub-state. In every December of the golden snapshots and the window, each other sub-state's digest, the ledger balances and the KPIs are as before, and the rolling hash of every month's snapshot, entries and log is the same. The no-reach record passes as recorded: with no region entered, 360 months equal `main`'s.
+- **Re-recorded again after merging PL-M12** (`main` `1cf823a`): the golden snapshots and the state cache. Against `main`'s, only the `corridors` sub-state and the whole-state digests that cover it differ, in every December to 2035 on seeds 1-3. PL-M12's no-reach record passes as recorded.
 - **Timing** (`make check-timing` alone): the new `test_year_30_turns_stay_under_500_ms_with_every_corridor_live` reads mean 197 ms, max 255 ms on seed 7 with 44 plazas and 13 organisations live; the existing year-30 loads read means of 150-195 ms and at most 291 ms.
 - **Faster timing tests:** the five year-30 tests replayed the same campaign from January 2006 each. `tests/load.py` now keeps its position every 240 months and plays on from there (the same states, entries and log), so they replay 564 months instead of 1740. One push run of `check` had passed its 30-minute limit on a slow runner.
 - **Calibration** (seeds 1-40, `--guard` exit 0; 1470 games): every v1 verdict and reading is as recorded after PL-M11's merge (`docs/balance-targets.md`, "Not moved at PL-M14a").
 - **Practice save** `pt-coast` (seed 28, December 2008): Mazatlán held, next to Manzanillo and the unentered Pacific corridor. `docs/playtest.md` lists eleven positions.
+
+### PL-M12, precursor eras and substitution
+
+Brief `docs/tasks/PL-M12-precursor-eras.md` (approved by Reece with all seven defaults); ADR PL-0022. Built on sim-core v1.0.0, in Plaza's own `plaza/sim/precursors/` package.
+
+- **Scheduling timelines** (`plaza/data/precursor_eras.yaml`): each dated control names the precursors it reaches and a step (shown, listing, tightening); from 2026 PL-M13's generated precursor controls land six months after their entry on the newest group in trade. From 2017 a listing adds 50% to the base cost, 30 points of scheduling risk and 1 tracking, and half the node's suppliers stop; a tightening adds 20%, 15 points, 0 and a quarter (caps 3x, 90%, 5; `eras.*` in `balance.yaml`). A node always keeps one supplier, and a site whose supplier stops moves to the next.
+- **Substitution families:** six dated and six generated, as founding nodes of PL-M11's tree ($60,000 over 8 months), researchable from the control's announcement and open to everyone 24 months after it lands.
+- **The race:** each month a rival that makes the product, has no project and holds the whole cost starts the newest substitution with a 20% chance (new stream row 45 `precursor`). The first through makes 20% more in that family for up to 24 months. World news names it.
+- **What the player sees:** on the Supply chain screen, each precursor's era, controls and values against base, and the **Substitution race** panel, both with Explain; `GET /supply-chain` gains `era` and `race`, and `GET /supply-chain/{node}/explain` is new; `plaza inspect` prints both. A precursor is named only once a public list names it, and a family appears only once its control is announced (ADR PL-0008).
+- **No schema change.** `eras.enabled: false` reproduces PL-M11's state cache on seeds 1-3 at December 2015, 2025 and 2035.
+- **Golden snapshots** (`tests/golden/snapshots/seed_1-3.json`), **the state cache** (`tests/fixtures/state_cache.json`) and **the no-reach record** (`tests/fixtures/no_reach.json`) are re-recorded once: from January 2017 controls change costs, deliveries and suppliers, and rivals research substitutions. No row to December 2016 moved in any of them, and **the v1 window** (`tests/fixtures/v1_window.json`) passes without being re-recorded.
+- **Balance:** a `substituter` player (`plaza/balance/substitution.py`) and readings T-M12-1 to T-M12-4 for PL-M20 (`docs/balance-targets.md`, "Moved at PL-M12").
+- **Practice save** `pt-substitution` (seed 3, June 2017). `docs/playtest.md` lists eleven positions.
+- **Timing:** a fifth year-30 test, with 7 families prompted, the player through all of them and rivals racing: mean 146 ms, max 193 ms, run alone. The four existing year-30 budgets hold too (max 226 ms).
 
 ### PL-M11, the research tree
 

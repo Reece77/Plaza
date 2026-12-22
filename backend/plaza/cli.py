@@ -45,7 +45,7 @@ from plaza.sim.recruitment import Recruitment, monthly_payroll_cents
 from plaza.sim.rivals_views import rivals_view
 from plaza.sim.state import PLAYER_ORG_ID, Organisation, SaveInfo, is_active
 from plaza.sim.supply import demand_series, unlocked, ym
-from plaza.sim.supply_views import markets_view, sites_view
+from plaza.sim.supply_views import markets_view, sites_view, supply_chain_view
 from plaza.sim.territory import pct
 from plaza.sim.territory_views import territory_view
 
@@ -408,6 +408,26 @@ def _supply(state: CoreState) -> None:
                     f" {format_money(p.price_cents)} ({format_money(p.revenue_cents)});"
                     f" {p.stock_lots} lots in stock"
                 )
+    _eras(state, data)  # PL-M12
+
+
+def _eras(state: CoreState, data: GameData) -> None:
+    """Each precursor's era and terms, and each substitution's state (PL-M12)."""
+    chain = supply_chain_view(state, data)
+    for n in chain.nodes:
+        if n.era is not None:
+            typer.echo(
+                f"Precursor: {n.name} ({n.era.era}; {format_money(n.cost_cents)} a unit, base"
+                f" {format_money(n.era.base_cost_cents)}; scheduling risk"
+                f" {pct(n.scheduling_risk_bp)}; tracking {n.tracking})"
+            )
+    for race in chain.race:
+        for r in race.rows:
+            first = f"; first through {r.first.name}, {r.first.date_label}" if r.first else ""
+            typer.echo(
+                f"Substitution: {r.name} ({r.state.replace('_', ' ')};"
+                f" open to all {r.opens_label}{first})"
+            )
 
 
 def _logistics(state: CoreState, balances: Any) -> None:

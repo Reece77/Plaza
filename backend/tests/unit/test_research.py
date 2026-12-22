@@ -67,8 +67,10 @@ def test_the_tree_has_six_branches_and_its_founding_nodes(data: GameData) -> Non
     assert {n.founding.tier for n in founding if n.founding and n.founding.tier} == {
         t.key for t in data.equipment_tiers.tiers
     }
-    # only the P2P era can be researched early (default 1)
-    assert [n.key for n in founding if n.researchable] == ["family_p2p_era"]
+    # only the P2P era (default 1) and PL-M12's substitution families can be researched early
+    eras = [f"family_{f.family}" for f in data.precursor_eras.families]
+    early = [n.key for n in founding if n.researchable]
+    assert early[0] == "family_p2p_era" and sorted(early[1:]) == sorted(eras)
     assert len(tree.nodes) == len({n.id for n in tree.nodes}) == len({n.key for n in tree.nodes})
 
 
@@ -335,7 +337,11 @@ def test_rivals_research_from_their_first_december(data: GameData) -> None:
 
 def test_with_research_untaken_each_family_opens_on_its_v1_date(data: GameData) -> None:
     g = Game(data)
+    eras = {f.family for f in data.precursor_eras.families}  # PL-M12: test_precursor_eras.py
     for fam in data.process_families.families:
+        if fam.key in eras:
+            continue
+        assert fam.available_from is not None
         turn = (fam.available_from[0] - 2006) * 12 + fam.available_from[1] - 1
         for t, want in ((turn - 1, False), (turn, True)):
             if t < 0:

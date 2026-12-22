@@ -36,11 +36,13 @@ def _by_id(tid: str) -> Target:
 
 
 def test_the_thirty_year_mode_plays_the_five_strategies_and_reads_only_t_m13() -> None:
-    assert set(runs_for(30)) == {f"{name}/30y" for name in STRATEGIES}
+    five = {f"{name}/30y" for name in STRATEGIES}
+    assert set(runs_for(30)) == five | {"substituter/30y"}  # PL-M12: read only by T-M12 rows
     assert all(run.years_of(30) == 30 and run.off == () for run in THIRTY_RUNS.values())
     assert [t.id for t in targets_for(30)] == [f"T-M13-{n}" for n in range(1, 6)] + [
         "T-M11-2",  # PL-M11: concealment decay by 2020
         "T-M11-3",  # PL-M11: rivals' nodes at 2016 and 2035
+        *(f"T-M12-{n}" for n in range(1, 5)),  # PL-M12: the substitution race
     ]
     assert runs_for(11) is RUNS and targets_for(11) is TARGETS
     assert not set(THIRTY_RUNS) & {key for key, _s, _y in jobs_for((1, 2), 11)}

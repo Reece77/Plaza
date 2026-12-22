@@ -57,6 +57,7 @@ from plaza.sim.org_data import (
     Seats,
     SeatsBalance,
 )
+from plaza.sim.precursors.config import GENERATED, ErasBalance, ErasFile
 from plaza.sim.quality_data import QualityBalance
 from plaza.sim.recruit_data import (
     ChannelDef,
@@ -339,6 +340,7 @@ class Balance(_Strict):
     family: FamilyBalance  # PL-M18: the leader's family, pressure points, heirs
     dynasty: DynastyBalance  # PL-M18: the campaign's length after December 2035
     research: ResearchBalance  # PL-M11: projects, speed, decay, caps and rivals' research
+    eras: ErasBalance  # PL-M12: precursor controls and substitution
     corridors: CorridorsBalance  # PL-M14: flows, entry, producers, projection, offers
 
 
@@ -510,6 +512,7 @@ SECTIONS: Final = (
     ("leader", LeaderFile),  # PL-M18: traits, their sources and effects, lifestyles, protection
     ("family", FamilyFile),  # PL-M18: New game's family settings, relations, outcome lines
     ("research", ResearchFile),  # PL-M11: the six branches and their nodes
+    ("precursor_eras", ErasFile),  # PL-M12: controls, names and substitution families
     ("corridors", CorridorsFile),  # PL-M14: regions, joins, corridor routes and lanes
 )
 
@@ -659,6 +662,10 @@ class GameData:
     @property
     def research(self) -> ResearchFile:  # PL-M11
         return self._set.section("research", ResearchFile)
+
+    @property
+    def precursor_eras(self) -> ErasFile:  # PL-M12
+        return self._set.section("precursor_eras", ErasFile)
 
     # --- the supply graph (PL-M3b) ---
 
@@ -845,6 +852,7 @@ def check_consistency(data: GameData) -> None:
     problems += _influence_problems(data)  # PL-M16
     problems += _leader_problems(data)  # PL-M18
     problems += _research_problems(data)  # PL-M11
+    problems += _eras_problems(data)  # PL-M12
     problems += _corridor_problems(data)  # PL-M14
     if sorted(bal.reveal.strength) != sorted(REVEAL_ACTIONS):  # also checked by sim-core
         problems.append("reveal.strength must define every knowledge action")
@@ -978,7 +986,7 @@ def _supply_problems(data: GameData) -> list[str]:
             for k in family.accepts
             if k not in precursors
         ]
-        if family.available_from < made.unlock_ym:
+        if family.available_from is not None and family.available_from < made.unlock_ym:
             problems.append(f"family {family.key}: available before its product unlocks")
     for kind_key, terms in sb.site_kinds.items():
         problems += [
@@ -1395,7 +1403,12 @@ def _research_problems(data: GameData) -> list[str]:
                 problems.append(f"research node {n.key}: unknown family {n.founding.family!r}")
             elif n.available_from != fam.available_from:
                 problems.append(f"research node {n.key}: dated unlike its family")
-            elif n.early is not None and n.early.available_from >= fam.available_from:
+            elif (
+                n.early is not None
+                and n.early.available_from is not None
+                and fam.available_from is not None
+                and n.early.available_from >= fam.available_from
+            ):
                 problems.append(f"research node {n.key}: early must come before the family")
     problems += [f"equipment tier {t} has no research node" for t in tiers - founded_tiers]
     problems += [
@@ -1408,4 +1421,77 @@ def _research_problems(data: GameData) -> list[str]:
             for b in p.research_bp
             if b not in branches
         ]
+    return problems
+
+
+FIRST_ERA_YEAR: Final = 2017  # tunable-exempt: v1's window ends in December 2016
+
+
+def _eras_problems(data: GameData) -> list[str]:
+    """PL-M12 (ADR PL-0022): every control names a dated entry and known precursors, none acts
+    before 2017, and each substitution family's dates agree across the files."""
+    eras, bal = data.precursor_eras, data.balance.eras
+    problems: list[str] = []
+    precursors = {p.key: p for p in data.precursors.precursors}
+    lands: dict[str, tuple[int, int]] = {}
+    for control in eras.controls:
+        shock = data.policy_shocks.shock(control.entry)
+        if shock is None:
+            problems.append(f"precursor control: unknown entry {control.entry!r}")
+            continue
+        month = control.lands or shock.in_force_ym or shock.ym
+        lands[control.entry] = month
+        if month < shock.ym:
+            problems.append(f"precursor control {control.entry}: lands before it is announced")
+        if control.step != "shown" and shock.ym[0] < FIRST_ERA_YEAR:
+            problems.append(f"precursor control {control.entry}: acts before {FIRST_ERA_YEAR}")
+        problems += [
+            f"precursor control {control.entry}: unknown precursor {k!r}"
+            for k in control.nodes
+            if k not in precursors
+        ]
+    listing = {
+        node: c.entry for c in eras.controls if c.step == "listing" for node in reversed(c.nodes)
+    }
+    for naming in eras.nodes:
+        if naming.node not in precursors:
+            problems.append(f"precursor eras: unknown precursor {naming.node!r}")
+        elif naming.listed_by != listing.get(naming.node, GENERATED):
+            problems.append(f"precursor eras: {naming.node} is not listed by {naming.listed_by}")
+        elif precursors[naming.node].substitutes:
+            problems.append(f"precursor eras: {naming.node} must name no substitute (PL-0008)")
+    era_nodes = {n.node for n in eras.nodes}
+    accepted: set[str] = set()
+    for row in eras.families:
+        family = data.process_families.by_key(row.family)
+        node = data.research.founding_family(row.family)
+        if family is None or node is None or node.early is None:
+            problems.append(f"precursor eras: {row.family!r} is not a family with a project")
+            continue
+        accepted |= set(family.accepts)
+        first = data.process_families.of_product(family.product)
+        if all(f.key in {r.family for r in eras.families} for f in first):
+            problems.append(f"family {row.family}: {family.product} has no family to replace")
+        dated = [family.available_from, node.early.available_from]
+        dated += [precursors[k].available_from for k in family.accepts if k in precursors]
+        if row.prompted_by == GENERATED:
+            if any(d is not None for d in dated):
+                problems.append(f"family {row.family}: a generated control dates it, not the data")
+            continue
+        shock = data.policy_shocks.shock(row.prompted_by)
+        if shock is None or row.prompted_by not in lands:
+            problems.append(f"family {row.family}: {row.prompted_by!r} is no precursor control")
+            continue
+        index = lands[row.prompted_by][0] * MONTHS_PER_YEAR + lands[row.prompted_by][1] - 1
+        index += bal.opens_months
+        opens = (index // MONTHS_PER_YEAR, index % MONTHS_PER_YEAR + 1)
+        if dated != [opens, *(shock.ym for _ in dated[1:])]:
+            problems.append(
+                f"family {row.family}: dates must be {shock.ym} (research, suppliers) and {opens}"
+            )
+    if accepted != era_nodes:
+        problems.append("precursor eras: `nodes` must name exactly what the era families accept")
+    undated = {f.key for f in data.process_families.families if f.available_from is None}
+    if undated - {f.family for f in eras.families if f.prompted_by == GENERATED}:
+        problems.append("a process family with no date must be prompted by a generated control")
     return problems

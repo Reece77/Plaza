@@ -31,6 +31,7 @@ from plaza.sim.corridors_data import BASE_REGION
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import SiteNotFoundError, SupplyRuleError
 from plaza.sim.logistics_state import Logistics
+from plaza.sim.precursors.month import has_left
 from plaza.sim.quality_data import CUT_LEVELS, CutLevel
 from plaza.sim.quality_state import MarketQuality
 from plaza.sim.research.projects import family_open
@@ -286,7 +287,8 @@ def set_site_plan(state: CoreState, action: SetSitePlan, data: GameData, cash: i
         if supplier is None or supplier.node not in slot_accepts(data, family, slot):
             raise SupplyRuleError(f"supplier {sid} does not supply that input")
         if not available(supplier, state.turn):
-            raise SupplyRuleError(f"{supplier.name} is not trading yet")
+            why = "no longer supplies it" if has_left(supplier) else "is not trading yet"  # PL-M12
+            raise SupplyRuleError(f"{supplier.name} {why}")
         suppliers[slot] = sid
     new = replace(
         site, plan_pct=action.plan_pct, family=family, suppliers=tuple(sorted(suppliers.items()))

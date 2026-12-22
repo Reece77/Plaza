@@ -15,6 +15,9 @@ but not yet sent (`e2e/m7b.spec.ts` sends it, and a war opens).
 PL-M16: the slug `reach` builds PL-M5b's `cases` save, then buys reach in the plaza where its
 route case begins (`e2e/m16.spec.ts`).
 
+PL-M12: the slug `race` builds the load player in November 2017, the first fentanyl precursor
+listing in force and its substitution race open (`e2e/m12.spec.ts`).
+
 PL-M14: the slug `coast` is a new game that holds Mazatlán, next to the Pacific region's
 Manzanillo, with a crew of one that works no plaza (`e2e/m14a.spec.ts` sends it).
 """
@@ -40,6 +43,7 @@ LIMIT = 240  # tunable-exempt: months to look for a named result before giving u
 CASE_LIMIT = 120  # tunable-exempt: months to look for a discovered case (PL-M5b)
 WAR_SEED = 10  # tunable-exempt: the war fixture's seed (its war opens in month 14)
 WAR_LIMIT = 60  # tunable-exempt: months to look for a rival neighbour (PL-M7b)
+RACE_TURN = 142  # tunable-exempt: November 2017 (PL-M12)
 REACH_PLAZA = 1  # tunable-exempt: where the reach fixture buys reach (PL-M16)
 
 
@@ -126,6 +130,17 @@ def _reach(data: GameData) -> PureGame:
     return game
 
 
+def _race(data: GameData) -> PureGame:
+    """PL-M12: the load player in November 2017, after the first fentanyl precursor listing
+    lands and while its substitution race is open (the agency off to that month, as `_named`)."""
+    from tests.support import agency_disabled
+
+    game = PureGame(agency_disabled(data), SEED)
+    while game.state.turn < RACE_TURN:
+        game.month()
+    return game
+
+
 def _coast(data: GameData) -> PureGame:
     """PL-M14: the hold is given, not won, so the spec starts at the region's edge."""
     from tests.unit.test_corridors import at_the_coast
@@ -142,6 +157,8 @@ def build(save_dir: Path, slug: str) -> Path:
         game: PureGame = war_ready(data)[0]
     elif slug == "reach":
         game = _reach(data)  # PL-M16
+    elif slug == "race":
+        game = _race(data)  # PL-M12
     elif slug == "coast":
         game = _coast(data)  # PL-M14
     else:

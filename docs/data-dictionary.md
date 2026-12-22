@@ -413,7 +413,7 @@ Current state. The mapper (`plaza.db.supply_io`) writes only rows that change: i
 | source_region | string | The node's source region |
 | price_bp | integer | Its price factor on the node's cost |
 | reliability_bp | integer | **Hidden** (SC-0008): the chance it delivers an order in full. Stored, never served |
-| available_turn | integer | The first turn it trades (its node's month) |
+| available_turn | integer | The first turn it trades (its node's month); 1,000,000 once it stopped supplying the node when a control landed (PL-M12) |
 | months_ordered | integer | Months the organisation has ordered from it |
 | units_ordered | bigint | Supply units ordered, all months |
 | units_delivered | bigint | Supply units delivered, all months |
