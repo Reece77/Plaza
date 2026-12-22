@@ -3,6 +3,13 @@ import { expect, test } from '@playwright/test';
 // PL-M2: the Organisation screen. Make a crew, move a member into it and give it a leader,
 // appoint a second-in-command with authority, press Continue and see the structure again.
 test('organisation: cells diagram, units and seats', async ({ page }) => {
+  // New game draws a random seed; on about 1 in 75 the delegate finds no one to look for in the
+  // first month, so the last line below had nothing to read. The spec plays seed 1.
+  await page.route('**/api/saves', async (route) => {
+    if (route.request().method() !== 'POST') return route.fallback();
+    const body = route.request().postDataJSON() as Record<string, unknown>;
+    return route.continue({ postData: JSON.stringify({ ...body, seed: 1 }) });
+  });
   await page.goto('/');
   await page.getByRole('link', { name: 'New game' }).click();
   await page.getByLabel('Organisation name').fill('Structure Test Org');
