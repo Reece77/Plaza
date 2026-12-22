@@ -21,6 +21,8 @@ Brief `docs/tasks/PL-M14-corridors-and-markets.md`; ADR PL-0015, points 8-12. Bu
 - **Golden snapshots**, **the state cache** and **the v1 window** are re-recorded once: every state gains the `abroad` sub-state, the `corridors` sub-state holds three more unentered regions, and prices walk from January 2026. In every December to 2025 each other sub-state's digest, the ledger balances and the KPIs are as PL-M14a recorded them, on all three golden seeds and in every December of the window; from December 2026 supply, books and what follows from money move with the price walk alone. The no-reach record is not re-recorded: with the walk switched off, 360 months equal `main`'s.
 - **Fixed on the way:** war, council and cargo lines named a plaza outside v1's map by its number or as "a plaza"; they now give its name. The world view cut a region's name at the map's edge, and a market plaza abroad was badged "US Southwest market"; the map now serves `zone_name`, each plaza's own market.
 - **`e2e/m2.spec.ts` plays a fixed seed.** It started a random game each run, and on 2 of 150 seeds (the same two on `main`) its delegate opens no search in the first month, which its last line needs.
+- **Timing** (`make check-timing` alone): year 30 with every region, four markets and the CNO live reads mean 314 ms, max 388 ms (56 plazas, 18 rivals; the load plays seed 1, as seed 7's ends on turn 351); the other year-30 loads read means of 179-200 ms and at most 260 ms.
+- **Calibration** (seeds 1-40): 11 years, `--guard` exit 0, every reading as after PL-M12; 30 years, 320 games, readings in `docs/reports/PL-M14-readings.md`.
 
 ### PL-M14a, corridors and the world map
 

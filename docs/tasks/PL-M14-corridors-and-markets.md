@@ -153,12 +153,12 @@ Places are named at region, port and crossing level. Routes are v1's method cate
 ## Acceptance criteria
 
 **Both parts**
-- [ ] **Unentered means unchanged.** With no new corridor entered or traded in, every v1 sub-state, ledger balance and log line equals `main`'s: 360 months for the empty game (seeds 1-3) and `cautious` (seed 1), and the five strategies on seeds 1-3 nightly. PL-M14b runs this with the price walk switched off, and to December 2025 with it on.
-- [ ] `v1_window.json`'s sub-state digests do not move. Its whole-state digest moves only because sub-states were added, and is re-recorded once per part with that reason.
-- [ ] Every v1 target in `docs/balance-targets.md` keeps its verdict on seeds 1-40.
-- [ ] **Year 30 is under 500 ms every month with every corridor entered**, run alone on a load that plays all 360 months. The existing timing tests still pass.
-- [ ] No hidden value (a producer's reliability and base price, a flow's true shares, either agency's budget and odds) reaches the API or a prompt.
-- [ ] `make check` and `make e2e` pass; CI's `check`, `e2e` and `determinism` are green; the content-rules guard passes unweakened.
+- [x] **Unentered means unchanged.** With no new corridor entered or traded in, every v1 sub-state, ledger balance and log line equals `main`'s: 360 months for the empty game (seeds 1-3) and `cautious` (seed 1), and the five strategies on seeds 1-3 nightly. PL-M14b runs this with the price walk switched off, and to December 2025 with it on.
+- [x] `v1_window.json`'s sub-state digests do not move. Its whole-state digest moves only because sub-states were added, and is re-recorded once per part with that reason.
+- [x] Every v1 target in `docs/balance-targets.md` keeps its verdict on seeds 1-40.
+- [x] **Year 30 is under 500 ms every month with every corridor entered**, run alone on a load that plays all 360 months. The existing timing tests still pass.
+- [x] No hidden value (a producer's reliability and base price, a flow's true shares, either agency's budget and odds) reaches the API or a prompt.
+- [x] `make check` and `make e2e` pass; CI's `check`, `e2e` and `determinism` are green; the content-rules guard passes unweakened.
 
 **PL-M14a**
 - [x] A test enters each of the three corridors by claim and by war, and reloads the save on both sides of the entry.
@@ -167,7 +167,7 @@ Places are named at region, port and crossing level. Routes are v1's method cate
 - [x] A war between organisations of two corridors opens, shifts control and ends; an alliance offer to the player can be accepted, refused and left to lapse.
 - [x] The corridor selector and world view work by keyboard and are covered by an e2e test.
 
-**PL-M14a's reading of the "both parts" criteria** (ticked when PL-M14b has read them too):
+**PL-M14a's reading of the "both parts" criteria** (before PL-M14b):
 - Unentered means unchanged: `tests/unit/test_no_reach.py`, the record taken on `main` untouched; the empty game on seeds 1-3, `cautious` on seed 1, and the five strategies on seeds 1-3 nightly, all 360 months.
 - `v1_window.json`: only the new sub-state and the whole-state digests moved.
 - v1 targets: every verdict and reading unchanged on seeds 1-40 (`docs/balance-targets.md`, "Not moved at PL-M14a").
@@ -175,9 +175,17 @@ Places are named at region, port and crossing level. Routes are v1's method cate
 - Hidden values: `tests/integration/test_api_corridors.py`.
 
 **PL-M14b**
-- [ ] One organisation sells in all four markets in one month, with separate stock, caps, prices and cash, and the books balance (a Hypothesis property).
-- [ ] The European agency never opens a case outside Europe, and draws nothing until it starts.
-- [ ] The price walk draws nothing before January 2026, stays in its bounds and repeats by seed.
+- [x] One organisation sells in all four markets in one month, with separate stock, caps, prices and cash, and the books balance (a Hypothesis property).
+- [x] The European agency never opens a case outside Europe, and draws nothing until it starts.
+- [x] The price walk draws nothing before January 2026, stays in its bounds and repeats by seed.
+
+**PL-M14b's reading of the criteria**
+- Unentered means unchanged: `tests/unit/test_no_reach.py` with the walk off for 360 months, and to December 2025 with it on (`test_the_price_walk_changes_nothing_before_2026`); the five strategies on seeds 1-3 with the nightly marker.
+- `v1_window.json`: only `abroad` (new), `corridors` (three more unentered regions) and the whole-state digests moved.
+- v1 targets: every verdict and reading unchanged on seeds 1-40 (`docs/balance-targets.md`, "Moved at PL-M14b"; the 30-year report is `docs/reports/PL-M14-readings.md`).
+- Year 30 with every region, all four markets and the CNO live: 56 plazas and 18 rivals, mean 314 ms, max 388 ms, run alone. This load now plays seed 1 (decision 21).
+- Hidden values: `tests/integration/test_api_abroad.py` and `test_api_corridors.py`.
+- Four markets in one month, the CNO's reach and the walk's bounds: `tests/unit/test_abroad.py`.
 
 ## Manual check (Reece)
 
@@ -228,6 +236,7 @@ Places are named at region, port and crossing level. Routes are v1's method cate
 18. **No Supply screen change** (sub-task 21): that screen shows supplies, not markets, so it has nothing a market selector could choose.
 19. **The balance players** (sub-task 22). `corridors` is the importer with one crew sent plaza by plaza toward Manzanillo, Guayaquil and Callao. Without war spending, no version of it (importer, warlord, growth or cautious base; crews of 6 to 40; agency on or off) entered a region in more than 1 of 8 games by December 2016; with a sixth of its cash a month spent on its wars it enters the Pacific in 3 of 8. `exporter` is the importer landing its cocaine at Santo Domingo and shipping it to Algeciras. Both are played by `make calibrate-30` only.
 20. **Names of far places.** War, council and cargo lines looked a plaza up in v1's map alone, so a place beyond it read as a number or "a plaza". They now read the whole map.
+21. **The corridors timing load plays seed 1.** With all six other regions, the markets and the CNO live from January 2026, seed 7's load ends on turn 351, before year 30 is over. Of seeds 1-20, 1, 5, 9, 12 and 19 play all 360 months; the lowest is used, as PL-M13 chose seed 7.
 
 ## Follow-ups
 
