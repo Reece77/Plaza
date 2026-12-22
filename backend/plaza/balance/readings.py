@@ -21,6 +21,7 @@ from simcore.kernel.ledger import account_balance
 from simcore.state import CoreState
 
 from plaza.balance.game import Game
+from plaza.balance.substitution import RaceLog
 from plaza.sim.agency_state import AgencyState, Enforcement
 from plaza.sim.agency_views import agency_bands
 from plaza.sim.automation.state import Automation
@@ -55,6 +56,7 @@ BP: Final = 10_000  # tunable-exempt: basis points in one
 RAISED_POINTS: Final = 20  # tunable-exempt: heat points where "raised" begins (PL-M5a's bands)
 LEADER_LEVELS: Final = ("lieutenant", "council", "leader")  # tunable-exempt: leader-level ranks
 INSOLVENT_RUN: Final = 3  # tunable-exempt: the solvency target's run of months (brief Q6)
+RACE_FROM: Final = 120  # tunable-exempt: January 2016, a year before any control acts (PL-M12)
 LOOKBACK: Final = 3  # tunable-exempt: months before a run read for its cause (decisions)
 
 
@@ -147,6 +149,11 @@ class GameReading:
     # knowing a node, live rivals)
     interdiction: list[int] = field(default_factory=list)  # the agency's interdiction level
     # each December (T-M11-2: Concealment I is rated against level 2)
+    # PL-M12's readings (`substitution.RaceLog`): the races opened, each one's first through
+    # and shares, and the player's lots around each control
+    races_opened: list[str] = field(default_factory=list)
+    races: list[dict[str, object]] = field(default_factory=list)
+    controls: list[dict[str, object]] = field(default_factory=list)
 
     @property
     def survived(self) -> bool:
@@ -241,6 +248,7 @@ def play(
     bought: set[int] = set()  # import consignments whose toll is counted
     billed: set[int] = set()  # and whose producer's bill is
     product_of: dict[int, str] = {}
+    race = RaceLog(data)  # PL-M12
     for _ in range(years * MONTHS_PER_YEAR):
         if game.state.meta.status != "active":
             break
@@ -259,6 +267,8 @@ def play(
         turn = state.turn - 1
         year = year_of(turn)
         r.months += 1
+        if turn >= RACE_FROM:
+            race.watch(state)
         # enforcement (PL-M5b's reading)
         enf = state.sub(Enforcement)
         mine = [c for c in enf.cases if c.kind != "rival"]
@@ -454,6 +464,7 @@ def play(
     r.over_cap = sum(1 for n in drawn.values() if n > caps.max_slots)
     crises = sorted(e.turn for e in shown if e.severity == "critical" and e.template_id in CRISES)
     r.gap_breaches = sum(1 for a, b in pairwise(crises) if b - a < caps.critical_gap_turns)
+    r.races_opened, r.races, r.controls = race.announced(), race.races(), race.controls()
     r.year_end_reports = sum(1 for n in state.sub(EventNotes).texts if n.kind == "year_end_report")
     return r
 

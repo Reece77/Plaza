@@ -129,8 +129,12 @@ def test_a_producer_starts_at_small_lab(data: GameData) -> None:
 def test_suppliers_are_generated_per_node_with_a_hidden_reliability(data: GameData) -> None:
     supply = started(data).sub(Supply)
     terms = data.balance.supply.suppliers
+    later = {n.node for n in data.precursor_eras.nodes}  # PL-M12: they join from 2017
     for p in data.precursors.precursors:
         n = sum(1 for s in supply.suppliers if s.node == p.key)
+        if p.key in later:
+            assert n == 0, p.key
+            continue
         assert terms.per_precursor[0] <= n <= terms.per_precursor[1]
     for c in data.reagent_categories.categories:
         n = sum(1 for s in supply.suppliers if s.node == c.key)

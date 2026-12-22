@@ -54,6 +54,7 @@ from plaza.sim.influence_relief import CORRUPTION, CorruptionRelief  # PL-M16
 from plaza.sim.logistics import route_def, route_of_members
 from plaza.sim.logistics_state import Logistics, OpenRoute, ShipmentResult
 from plaza.sim.members import Members
+from plaza.sim.precursors.timeline import EraNow, era_now
 from plaza.sim.quality import harm_press_bp, harm_site_heat
 from plaza.sim.recruitment import market_pay_cents
 from plaza.sim.research.modifiers import player_factor_bp, scale
@@ -213,6 +214,7 @@ def site_sources(state: CoreState, data: GameData, adds: _Adds) -> dict[int, int
     terms = data.balance.heat.site
     supply = state.sub(Supply)
     month: dict[int, int] = {}
+    now = era_now(state, data)  # PL-M12
     r_heat = player_factor_bp(state, data, "site.heat")  # PL-M11, untouched at 10,000
     for site in supply.sites:
         tier = tier_of(data, site.tier)
@@ -231,7 +233,7 @@ def site_sources(state: CoreState, data: GameData, adds: _Adds) -> dict[int, int
                 scale(volume // (tier.capacity_lots * RATING_MID**3), r_heat),
             )
             slots = input_slots(data, site.product, site.family)
-            tracking = [_tracking(data, supply, site.supplier_for(s)) for s in slots]
+            tracking = [_tracking(data, supply, site.supplier_for(s), now) for s in slots]
             if tracking:
                 supplied = terms.supply_bp * sum(tracking) * site.last_supplied_bp
                 adds.add("site", site.id, "supply", scale(supplied // (len(tracking) * BP), r_heat))
@@ -242,13 +244,12 @@ def site_sources(state: CoreState, data: GameData, adds: _Adds) -> dict[int, int
     return month
 
 
-def _tracking(data: GameData, supply: Supply, supplier_id: int | None) -> int:
+def _tracking(data: GameData, supply: Supply, supplier_id: int | None, now: EraNow) -> int:
     supplier = None if supplier_id is None else supply.supplier(supplier_id)
     if supplier is None:
         return 0
     if supplier.node_kind == "precursor":
-        node = data.precursors.by_key(supplier.node)
-        return 0 if node is None else node.tracking
+        return now.terms(supplier.node).tracking  # PL-M12: the month's, after its controls
     cat = data.reagent_categories.by_key(supplier.node)
     return 0 if cat is None else cat.tracking
 

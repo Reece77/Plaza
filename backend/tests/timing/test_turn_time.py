@@ -50,6 +50,22 @@ def player_save_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv(live.CHECK_ENV, raising=False)
 
 
+@pytest.fixture(scope="module")
+def played_29_years(tmp_path_factory: pytest.TempPathFactory, data: GameData) -> Path:
+    """The load played to December 2034, once: the tests that start from the same 29 years
+    (the plain load, everything automated, reach everywhere) each time their own copy."""
+    return written_save(tmp_path_factory.mktemp("year29"), data, "year29", YEAR_30, seed=SEED)
+
+
+@pytest.fixture
+def year_29(played_29_years: Path, save_dir: Path) -> Path:
+    """This test's own copy of the 29-year save, in its own save folder."""
+    save_dir.mkdir(parents=True, exist_ok=True)
+    target = saves.save_path(save_dir, "year29")
+    shutil.copyfile(played_29_years, target)
+    return target
+
+
 def _copy(source: Path, slug: str) -> Path:
     target = saves.save_path(source.parent, slug)
     shutil.copyfile(source, target)  # the writer's connection is closed: no WAL to copy
@@ -58,9 +74,9 @@ def _copy(source: Path, slug: str) -> Path:
 
 @pytest.mark.timing
 def test_year_30_turns_stay_under_500_ms(
-    save_dir: Path, data: GameData, player_save_settings: None
+    save_dir: Path, data: GameData, player_save_settings: None, year_29: Path
 ) -> None:
-    source = written_save(save_dir, data, "year29", YEAR_30, seed=SEED)
+    source = year_29
     runs: list[list[float]] = []
     for run in range(RUNS):
         _copy(source, f"run{run}")
@@ -84,7 +100,7 @@ def test_year_30_turns_stay_under_500_ms(
 
 @pytest.mark.timing
 def test_year_30_turns_stay_under_500_ms_with_everything_automated(
-    save_dir: Path, data: GameData, player_save_settings: None
+    save_dir: Path, data: GameData, player_save_settings: None, year_29: Path
 ) -> None:
     """PL-M17: the same load, every seat filled and every area automated at the end of year
     29 (brief sub-task 15), then year 30 timed as above."""
@@ -92,7 +108,7 @@ def test_year_30_turns_stay_under_500_ms_with_everything_automated(
     from plaza.sim.automation.state import Automation
     from tests.practice import AUTO_SEATS
 
-    source = written_save(save_dir, data, "auto29", YEAR_30, seed=SEED)
+    source = year_29
     runs: list[list[float]] = []
     automated: list[str] = []
     for run in range(RUNS):
@@ -253,7 +269,7 @@ def test_the_campaign_averages_under_250_ms(
 
 @pytest.mark.timing
 def test_year_30_turns_stay_under_500_ms_with_reach_everywhere(
-    save_dir: Path, data: GameData, player_save_settings: None
+    save_dir: Path, data: GameData, player_save_settings: None, year_29: Path
 ) -> None:
     """PL-M16: the same load with reach set to the top level on every line the organisation may
     buy at the end of year 29 (brief sub-task 11), then year 30 timed as above. The load cannot
@@ -263,7 +279,7 @@ def test_year_30_turns_stay_under_500_ms_with_reach_everywhere(
     from plaza.sim.influence import eligible_plazas, institutions_at, plaza_of
     from plaza.sim.influence_actions import SetReach, check_reach
 
-    source = written_save(save_dir, data, "reach29", YEAR_30, seed=SEED)
+    source = year_29
     top = data.balance.influence.max_level
     runs: list[list[float]] = []
     lines = held = left = 0
@@ -310,3 +326,58 @@ def _at_target(reach: Influence, data: GameData) -> Influence:
     for line in reach.lines:
         reach = reach.put(dataclasses.replace(line, points=line.target * per))
     return reach
+
+
+@pytest.mark.timing
+def test_year_30_turns_stay_under_500_ms_with_every_era_live(
+    save_dir: Path, data: GameData, player_save_settings: None
+) -> None:
+    """PL-M12: the same load with every rival that makes a synthetic racing (the monthly chance
+    at one from January 2026, so each starts whatever it can pay for; at one from 2017 the load
+    ends in 2032 on this seed, as PL-M11's gate did when lifted from the start), the player
+    through every family a control has prompted by the end of year 29, and every control since
+    2017 in force. Each month then reads every node's terms, each rival's squeeze and lead,
+    and the calendar."""
+    from plaza.sim.precursors.timeline import era_now
+    from plaza.sim.research.state import Known, Research
+    from plaza.sim.state import PLAYER_ORG_ID
+    from tests.support import with_eras
+
+    sure = with_eras(data, rival_start_bp=10_000)
+    source = written_save(
+        save_dir, data, "eras29", YEAR_30, seed=SEED, switch=(RIVALS_UNGATED_FROM, sure)
+    )
+    data = sure
+    runs: list[list[float]] = []
+    prompted: list[str] = []
+    rivals_through = 0
+    for run in range(RUNS):
+        _copy(source, f"eras{run}")
+        copy = saves.open_save(save_dir, f"eras{run}")
+        state, _ = saves.read_state(copy)
+        now = era_now(state, data)
+        prompted = [k for k in now.line.windows if now.line.announced(k, now.ym)]
+        research = state.sub(Research)
+        rivals_through = len(research.rival_known)
+        for key in prompted:
+            node = data.research.founding_family(key)
+            assert node is not None
+            research = research.with_known(Known(PLAYER_ORG_ID, node.key, state.turn - 1), False)
+        saves.update_state(copy, lambda _s, st, r=research: st.with_sub(r))  # type: ignore[misc]
+        times = []
+        for _ in range(12):
+            save_month(copy, data)
+            start = time.perf_counter()
+            saves.run_turn(copy, data)
+            write_month(copy, data, TemplateAdapter(), TEMPLATES)
+            times.append(time.perf_counter() - start)
+        runs.append(times)
+    assert len(prompted) >= 6 and rivals_through > 0  # the six dated families at least
+    fastest = [min(month) for month in zip(*runs, strict=True)]
+    print(
+        f"\nyear 30, {len(prompted)} substitution families prompted, {rivals_through} rows of"
+        f" rivals' research (fastest of {RUNS} a month): "
+        + ", ".join(f"{t * 1000:.0f}" for t in fastest)
+        + f" ms; mean {statistics.mean(fastest) * 1000:.0f} ms, max {max(fastest) * 1000:.0f} ms"
+    )
+    assert max(fastest) < YEAR_30_BUDGET_S

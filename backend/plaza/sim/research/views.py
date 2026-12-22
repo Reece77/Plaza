@@ -20,6 +20,7 @@ from plaza.sim.data_models import GameData
 from plaza.sim.errors import ResearchRuleError
 from plaza.sim.member_views import full_name
 from plaza.sim.members import Members
+from plaza.sim.precursors.timeline import timeline, ym_of
 from plaza.sim.research.config import Node
 from plaza.sim.research.keys import LABELS
 from plaza.sim.research.modifiers import decay_share_bp, factor_bp
@@ -150,6 +151,13 @@ def _effects(state: CoreState, data: GameData, node: Node) -> tuple[EffectView, 
     )
 
 
+def prompted(state: CoreState, data: GameData, node: Node) -> bool:
+    """PL-M12: a substitution family is shown once a control has prompted it."""
+    if node.founding is None or node.founding.family is None:
+        return True
+    return timeline(state, data).announced(node.founding.family, ym_of(state))
+
+
 def _toward_zero(num: int) -> int:
     q = abs(num) // BP
     return q if num >= 0 else -q
@@ -238,7 +246,9 @@ def research_view(state: CoreState, data: GameData, spent_cents: int = 0) -> Res
             label=b.label,
             skill=b.skill,
             running=None if (p := research.active_in(PLAYER_ORG_ID, b.key)) is None else p.node,
-            nodes=tuple(node_view(state, data, n) for n in tree.of_branch(b.key)),
+            nodes=tuple(
+                node_view(state, data, n) for n in tree.of_branch(b.key) if prompted(state, data, n)
+            ),
         )
         for b in tree.branches
     )
@@ -270,7 +280,7 @@ def explain_node(state: CoreState, data: GameData, key: str) -> ResearchExplain:
     """A node's effect: each modifier's base, the decay (the agency's level against the
     rating, both levels), what it adds now, the key's cap and the organisation's total."""
     node = data.research.by_key(key)
-    if node is None:
+    if node is None or not prompted(state, data, node):
         raise ResearchRuleError(f"no research node {key!r}")
     lines: list[ResearchExplainLine] = []
     notes: list[ResearchExplainLine] = []

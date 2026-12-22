@@ -17,6 +17,7 @@ from tests.unit.test_world_data import _untagged
 
 DATA = Path(__file__).resolve().parents[2] / "plaza" / "data"
 SUPPLY_FILES = (
+    "precursor_eras.yaml",  # PL-M12
     "precursors.yaml",
     "reagent_categories.yaml",
     "process_families.yaml",

@@ -5,12 +5,15 @@
 // its suppliers with their delivery record (reliability is never shown: it is hidden).
 // PL-M7c: a plant input sits with the precursors; an imported product's "Imports" node opens
 // the producers panel (record, offer, lane and plaza, landed cost, Buy).
+// PL-M12: a precursor shows its era and the controls on it; the Substitution race panel lists
+// each product's families once a control has prompted one.
 import { Badge, Card, Group, Stack, Text, Title } from '@mantine/core';
 import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo, useState, type KeyboardEvent } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { ImportsPanel } from '../components/ImportsPanel';
+import { NodeEra, SubstitutionRace } from '../components/PrecursorEras';
 import { LoadError, Loading } from '../core/components/ScreenState';
 import { formatMoney } from '../core/lib/format';
 import { useSupplyChain, type SupplyChain } from '../lib/api';
@@ -75,7 +78,8 @@ function Suppliers({ suppliers }: { suppliers: Supplier[] }) {
         }),
         helper.accessor('trading', {
           header: 'Trading',
-          cell: ({ getValue }) => (getValue() ? 'Yes' : 'Not yet'),
+          cell: ({ getValue, row }) =>
+            getValue() ? 'Yes' : row.original.left ? 'Stopped' : 'Not yet',
         }),
       ]),
     [],
@@ -163,6 +167,7 @@ function Panel({ slug, chain, nodeKey }: { slug: string; chain: SupplyChain; nod
         {input.substitutes.length > 0 && (
           <Row label="Substitutes" value={input.substitutes.map(name).join(', ')} />
         )}
+        {input.era && <NodeEra slug={slug} node={input} era={input.era} />}
         <Text size="sm" fw={600} mt="sm">
           Suppliers
         </Text>
@@ -273,6 +278,7 @@ export function SupplyChainScreen() {
           <Card withBorder data-testid="chain-panel">
             <Panel slug={slug} chain={chain.data} nodeKey={current} />
           </Card>
+          {chain.data.race.length > 0 && <SubstitutionRace slug={slug} race={chain.data.race} />}
           <Card withBorder>
             <Text size="xs" c="dimmed">
               A solid line is &quot;requires&quot;; a dashed line is a precursor a family accepts.

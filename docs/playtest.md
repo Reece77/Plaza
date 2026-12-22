@@ -1,6 +1,6 @@
 # Playtesting Plaza: practice saves
 
-PL-M5c, with two more from PL-M9a, one from PL-M17, one from PL-M18 and one from PL-M11. Ten prepared positions, each an ordinary save reached by play: a reference player makes its moves through the same save path the game uses (every action, then Continue), and stops at the scenario's position. Nothing is edited by hand. Playing a practice save changes it; rebuild it to start again.
+PL-M5c, with two more from PL-M9a, one from PL-M17, one from PL-M18, one from PL-M11 and one from PL-M12. Eleven prepared positions, each an ordinary save reached by play: a reference player makes its moves through the same save path the game uses (every action, then Continue), and stops at the scenario's position. Nothing is edited by hand. Playing a practice save changes it; rebuild it to start again.
 
 | Save | Position | Seed | Reached |
 | --- | --- | --- | --- |
@@ -14,13 +14,14 @@ PL-M5c, with two more from PL-M9a, one from PL-M17, one from PL-M18 and one from
 | `pt-auto` | Stage 2 (21 members), three sites, four routes and a retail front; **every seat filled** and someone who may own each area, but **nothing automated** yet. | 1 | August 2007 |
 | `pt-family` | A leader with **a partner and children** (accountant background), played until the **first adult heir has just come of age** and has not yet been brought in. | 15 | July 2010 |
 | `pt-research` | Stage 2 (32 members), three sites, four routes and a retail front, with **two research projects running** (Lean supply I in production, Throughput I in logistics, each half done with a researcher) and no war. Heat is raised and the agency has surveillance open. | 1 | August 2009 |
+| `pt-substitution` | Mid-2017, with **a fentanyl lab running** and the **first substitution race open** since March: its research can start, its whole cost is in cash, and NPP and 4-ANPP are controlled from October. No war. | 3 | June 2017 |
 
 ## Building the saves
 
 From the repository's root folder:
 
 ```bash
-make practice-saves                                                   # all ten, replacing older copies
+make practice-saves                                                   # all eleven, replacing older copies
 uv run --project backend python tools/practice_save.py --all --replace            # the same, without make
 uv run --project backend python tools/practice_save.py pt-heat pt-heat --replace   # one
 uv run --project backend python tools/practice_save.py pt-council my-council       # under another name
@@ -52,6 +53,7 @@ From a terminal instead: `make dev`, then open http://localhost:5173 and go to *
 - **`pt-war`**: the war report and its Explain (strength and the month's shift; the rival's side as ranges), the cost against your months of cash, and the Territory and Shipments screens under war. Raise spending, or go all-out and watch the cost and heat; or call a truce sit-down (propose a truce) and read the answer. The rival decides once, at once; a truce freezes the holdings and bars a new war between the two for a year.
 - **`pt-import`**: the Imports panel: the producers' records, the lot on its way (due this month) and the offers open. Buy the second producer's offer or let it lapse, then Continue and read the arrival; pay what is owed on time, or late and watch that producer's price rise.
 - **`pt-research`**: the Research screen. Read each branch's nodes, what they need and what they cost; open a node's Explain (a concealment node's shows the agency level it is rated against). Start a project in another branch with a researcher, stop one and start it again (progress is kept), Continue and watch the instalments in Books and the progress in tenths. The Rival screen shows how much each rival has researched, as a band.
+- **`pt-substitution`**: the Supply chain screen. Select NPP and read its era: the control lands in October. In the Substitution race panel, follow Research to the second precursor era and start it, then Continue. In October read NPP's Explain (cost, scheduling risk, tracking), and the Inbox for suppliers that stopped. World news names whoever is first through. When your research completes, change the lab's family on the Sites screen and compare its output Explain. Or research nothing: the family opens to everyone in October 2019.
 - **`pt-auto`**: the Automation screen. Give each area an owner (or press Automate everything), set a limit, Continue and read the digest at the top of the Inbox; answer a proposal; take an area back from its screen's header. Press H for Holiday and read the summary when it stops.
 - **`pt-family`**: the Family screen: the partner, the relationship and family time, and the heir just come of age with their readiness band. Bring the heir in (it costs the leader's energy), then read the Leader screen (stress and its causes, energy, the persona, lifestyle and protection) and the council's succession panel under the Council screen's seats. Minors never appear: the younger children show only when they come of age.
 
