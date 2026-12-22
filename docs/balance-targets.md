@@ -291,3 +291,7 @@ At `rival_cash_months` 6 (`c2c32a9`) two rows left their bands: T-M10-4 (warlord
 
 - **30 years (T-M13, readings; `--years 30` on the branch, against PL-M10c's figures above):** survival at 2025 / 2035 cautious 34/33 (34/34), aggressive 7/3 (8/3), launderer 28/27 (unchanged), warlord 9/2 (9/3), importer 9/3 (unchanged); the calendar unchanged (9.5 entries, 7-12); events a year cautious 6.4, launderer 6.2, aggressive 9.4, warlord 9.3, importer 10.0, within 0.5 of PL-M13's.
 - **Rivals research little in these years.** With twelve months of costs required, 64 of 955 live rivals know a node at December 2016, and 38 of 600 at December 2035 (T-M11-3). That is the price of holding the v1 rows; PL-M20 may let rivals research more once their v2 economies grow (Follow-ups).
+
+## Not moved at PL-M14a: corridors, with none entered
+
+PL-M14a (brief `docs/tasks/PL-M14-corridors-and-markets.md`; ADR PL-0015) adds three regions that no scripted player enters or trades in. The calibration runner ran seeds 1-40 with `--guard` on the branch at `d6e52c2` (1470 games, exit 0, no error). Every verdict is as after PL-M11's merge, every reading listed there reads the same, and the band-edge rows hold (T-M7b-1 24/40, T-M10-5 24/40, T-M7c-1 38/40, T-M5b-2 26/40, T-M7d-1 35/40, T-M10-2 37/40, T-M5a-1 35/40). `tests/unit/test_no_reach.py` shows why: with no region entered, 360 months equal `main`'s.

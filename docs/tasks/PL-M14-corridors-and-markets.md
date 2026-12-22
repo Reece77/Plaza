@@ -161,11 +161,18 @@ Places are named at region, port and crossing level. Routes are v1's method cate
 - [ ] `make check` and `make e2e` pass; CI's `check`, `e2e` and `determinism` are green; the content-rules guard passes unweakened.
 
 **PL-M14a**
-- [ ] A test enters each of the three corridors by claim and by war, and reloads the save on both sides of the entry.
-- [ ] An unentered corridor draws the same number of values every month, whatever happens elsewhere.
-- [ ] Producers' offers are identical to `main` until the Andean corridor is entered, and fall when a producer loses territory.
-- [ ] A war between organisations of two corridors opens, shifts control and ends; an alliance offer to the player can be accepted, refused and left to lapse.
-- [ ] The corridor selector and world view work by keyboard and are covered by an e2e test.
+- [x] A test enters each of the three corridors by claim and by war, and reloads the save on both sides of the entry.
+- [x] An unentered corridor draws the same number of values every month, whatever happens elsewhere.
+- [x] Producers' offers are identical to `main` until the Andean corridor is entered, and fall when a producer loses territory.
+- [x] A war between organisations of two corridors opens, shifts control and ends; an alliance offer to the player can be accepted, refused and left to lapse.
+- [x] The corridor selector and world view work by keyboard and are covered by an e2e test.
+
+**PL-M14a's reading of the "both parts" criteria** (ticked when PL-M14b has read them too):
+- Unentered means unchanged: `tests/unit/test_no_reach.py`, the record taken on `main` untouched; the empty game on seeds 1-3, `cautious` on seed 1, and the five strategies on seeds 1-3 nightly, all 360 months.
+- `v1_window.json`: only the new sub-state and the whole-state digests moved.
+- v1 targets: every verdict and reading unchanged on seeds 1-40 (`docs/balance-targets.md`, "Not moved at PL-M14a").
+- Year 30 with every corridor entered: mean 197 ms, max 255 ms, run alone.
+- Hidden values: `tests/integration/test_api_corridors.py`.
 
 **PL-M14b**
 - [ ] One organisation sells in all four markets in one month, with separate stock, caps, prices and cash, and the books balance (a Hypothesis property).

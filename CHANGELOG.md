@@ -17,6 +17,8 @@ Brief `docs/tasks/PL-M14-corridors-and-markets.md` (approved by Reece with all e
 - **What the player sees:** the Territory screen's region selector and world view (unentered figures as estimates: ten-point ranges and words); `GET /api/saves/{slug}/world`; region lines in `plaza inspect`.
 - **Schema v23** (`0023_corridors`): `corridors`, one record.
 - **Golden snapshots** (`tests/golden/snapshots/seed_1-3.json`), **the state cache** (`tests/fixtures/state_cache.json`) and **the v1 window** (`tests/fixtures/v1_window.json`) are re-recorded once, because every state gains the `corridors` sub-state. In every December of the golden snapshots and the window, each other sub-state's digest, the ledger balances and the KPIs are as before, and the rolling hash of every month's snapshot, entries and log is the same. The no-reach record passes as recorded: with no region entered, 360 months equal `main`'s.
+- **Timing** (`make check-timing` alone): the new `test_year_30_turns_stay_under_500_ms_with_every_corridor_live` reads mean 197 ms, max 255 ms on seed 7 with 44 plazas and 13 organisations live; the existing year-30 loads read means of 150-195 ms and at most 291 ms.
+- **Calibration** (seeds 1-40, `--guard` exit 0; 1470 games): every v1 verdict and reading is as recorded after PL-M11's merge (`docs/balance-targets.md`, "Not moved at PL-M14a").
 - **Practice save** `pt-coast` (seed 28, December 2008): Mazatlán held, next to Manzanillo and the unentered Pacific corridor. `docs/playtest.md` lists eleven positions.
 
 ### PL-M11, the research tree
