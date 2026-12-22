@@ -30,3 +30,4 @@ One brief per milestone, in roadmap order (`docs/roadmap.md`). The session named
 | [PL-M11-research-tree.md](PL-M11-research-tree.md) | PL-M11, the research tree | merged (`pl-m11-done`) |
 | [PL-M16-influence.md](PL-M16-influence.md) | PL-M16, influence and corruption | approved, in progress |
 | [PL-M18-leader-life.md](PL-M18-leader-life.md) | PL-M18, the leader's life and succession | merged (`pl-m18-done`) |
+| [PL-M19-legitimacy-exit.md](PL-M19-legitimacy-exit.md) | PL-M19, the legitimacy exit | awaiting Reece's approval |
