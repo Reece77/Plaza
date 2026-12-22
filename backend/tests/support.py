@@ -234,6 +234,17 @@ def rival_research_ungated(data: GameData) -> GameData:
     return GameData(DataSet(sections))  # type: ignore[arg-type]
 
 
+def with_eras(data: GameData, **update: object) -> GameData:
+    """The game's data with PL-M12's `eras` keys changed (`enabled=False` is its equivalence
+    switch: PL-M11's game exactly)."""
+    from simcore.data import DataSet
+
+    eras = data.balance.eras.model_copy(update=update)
+    sections = dict(data._set._sections)
+    sections["balance"] = data.balance.model_copy(update={"eras": eras})
+    return GameData(DataSet(sections))  # type: ignore[arg-type]
+
+
 def rivals_disabled(data: GameData) -> GameData:
     """The game's data with `rivals.enabled: false` (PL-M7a's equivalence switch: no rival is
     generated or acts, so every earlier sub-state runs as on `main`)."""

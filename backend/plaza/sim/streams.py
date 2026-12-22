@@ -50,6 +50,7 @@ OWN_ROWS: Final[Mapping[str, int]] = MappingProxyType(
         "automation": 42,  # (area_index, entity_id): an area owner's month (PL-M17; run_areas)
         "rival_research": 43,  # (rival_id,): a rival's December research choice (PL-M11)
         "influence": 44,  # (plaza_id, institution_index): a line's turn and expose (PL-M16)
+        "precursor": 45,  # (0, supplier_id) a drop; (1, rival_id) a rival's start (PL-M12)
         # 43-49 are left to the lanes running beside PL-M18 (PL-0021 section 2).
         "leader_life": 50,  # (person_id, 0, year) death of age; (person_id, 1, turn) risk (PL-M18)
         "family": 51,  # (head_id, 0, turn) the family's month; (head_id, 1, index) an heir (PL-M18)

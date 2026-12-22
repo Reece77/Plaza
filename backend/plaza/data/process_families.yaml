@@ -68,3 +68,128 @@ families:
     cost_bp: 10000  # [A]
     quality_ceiling_bp: 8000  # [A]
     heat: 4  # [A]
+  # PL-M12 (ADR PL-0022): the substitution families, in the order controls prompt them and in no
+  # other order. Each may be researched from the month its prompting control is announced and
+  # opens to everyone 24 months after that control lands (precursor_eras.yaml `families`); a
+  # family prompted by a generated control has no date here. Each starts at the price and
+  # quality of the family it replaces.
+  - id: 7
+    key: fentanyl_era_2
+    name: "Fentanyl: second precursor era"
+    product: fentanyl
+    era: "The era that follows a further round of precursor controls"  # [A]
+    available_from: [2019, 10]  # [A] 24 months after its control lands
+    accepts: [fentanyl_2a, fentanyl_2b, fentanyl_2c]  # [A]
+    cost_bp: 8000  # [A] as the family it replaces
+    quality_ceiling_bp: 9000  # [A] as the family it replaces
+    heat: 5  # [A]
+  - id: 8
+    key: fentanyl_era_3
+    name: "Fentanyl: third precursor era"
+    product: fentanyl
+    era: "The era that follows a further round of precursor controls"  # [A]
+    available_from: [2024, 11]  # [A] 24 months after its control lands
+    accepts: [fentanyl_3a, fentanyl_3b]  # [A]
+    cost_bp: 8000  # [A] as the family it replaces
+    quality_ceiling_bp: 9000  # [A] as the family it replaces
+    heat: 5  # [A]
+  - id: 9
+    key: fentanyl_era_4
+    name: "Fentanyl: fourth precursor era"
+    product: fentanyl
+    era: "The era that follows a further round of precursor controls"  # [A]
+    available_from: [2026, 12]  # [A] 24 months after its control lands
+    accepts: [fentanyl_4]  # [A]
+    cost_bp: 8000  # [A] as the family it replaces
+    quality_ceiling_bp: 9000  # [A] as the family it replaces
+    heat: 5  # [A]
+  - id: 10
+    key: meth_era_3
+    name: "Methamphetamine: third precursor era"
+    product: methamphetamine
+    era: "The era that follows a further round of precursor controls"  # [A]
+    available_from: [2021, 11]  # [A] 24 months after its control lands
+    accepts: [meth_3a, meth_3b]  # [A]
+    cost_bp: 5600  # [A] as the family it replaces
+    quality_ceiling_bp: 7500  # [A] as the family it replaces
+    heat: 3  # [A]
+  - id: 11
+    key: meth_era_4
+    name: "Methamphetamine: fourth precursor era"
+    product: methamphetamine
+    era: "The era that follows a further round of precursor controls"  # [A]
+    available_from: [2022, 11]  # [A] 24 months after its control lands
+    accepts: [meth_4]  # [A]
+    cost_bp: 5600  # [A] as the family it replaces
+    quality_ceiling_bp: 7500  # [A] as the family it replaces
+    heat: 3  # [A]
+  - id: 12
+    key: meth_era_5
+    name: "Methamphetamine: fifth precursor era"
+    product: methamphetamine
+    era: "The era that follows a further round of precursor controls"  # [A]
+    available_from: [2026, 12]  # [A] 24 months after its control lands
+    accepts: [meth_5]  # [A]
+    cost_bp: 5600  # [A] as the family it replaces
+    quality_ceiling_bp: 7500  # [A] as the family it replaces
+    heat: 3  # [A]
+  - id: 13
+    key: fentanyl_era_5
+    name: "Fentanyl: fifth precursor era"
+    product: fentanyl
+    era: "The era that follows a further round of precursor controls"  # [A]
+    available_from: null  # [A] dated by a generated control
+    accepts: [fentanyl_5]  # [A]
+    cost_bp: 8000  # [A] as the family it replaces
+    quality_ceiling_bp: 9000  # [A] as the family it replaces
+    heat: 5  # [A]
+  - id: 14
+    key: fentanyl_era_6
+    name: "Fentanyl: sixth precursor era"
+    product: fentanyl
+    era: "The era that follows a further round of precursor controls"  # [A]
+    available_from: null  # [A] dated by a generated control
+    accepts: [fentanyl_6]  # [A]
+    cost_bp: 8000  # [A] as the family it replaces
+    quality_ceiling_bp: 9000  # [A] as the family it replaces
+    heat: 5  # [A]
+  - id: 15
+    key: fentanyl_era_7
+    name: "Fentanyl: seventh precursor era"
+    product: fentanyl
+    era: "The era that follows a further round of precursor controls"  # [A]
+    available_from: null  # [A] dated by a generated control
+    accepts: [fentanyl_7]  # [A]
+    cost_bp: 8000  # [A] as the family it replaces
+    quality_ceiling_bp: 9000  # [A] as the family it replaces
+    heat: 5  # [A]
+  - id: 16
+    key: meth_era_6
+    name: "Methamphetamine: sixth precursor era"
+    product: methamphetamine
+    era: "The era that follows a further round of precursor controls"  # [A]
+    available_from: null  # [A] dated by a generated control
+    accepts: [meth_6]  # [A]
+    cost_bp: 5600  # [A] as the family it replaces
+    quality_ceiling_bp: 7500  # [A] as the family it replaces
+    heat: 3  # [A]
+  - id: 17
+    key: meth_era_7
+    name: "Methamphetamine: seventh precursor era"
+    product: methamphetamine
+    era: "The era that follows a further round of precursor controls"  # [A]
+    available_from: null  # [A] dated by a generated control
+    accepts: [meth_7]  # [A]
+    cost_bp: 5600  # [A] as the family it replaces
+    quality_ceiling_bp: 7500  # [A] as the family it replaces
+    heat: 3  # [A]
+  - id: 18
+    key: meth_era_8
+    name: "Methamphetamine: eighth precursor era"
+    product: methamphetamine
+    era: "The era that follows a further round of precursor controls"  # [A]
+    available_from: null  # [A] dated by a generated control
+    accepts: [meth_8]  # [A]
+    cost_bp: 5600  # [A] as the family it replaces
+    quality_ceiling_bp: 7500  # [A] as the family it replaces
+    heat: 3  # [A]

@@ -15,6 +15,7 @@ from simcore.turn import TurnContext
 from plaza.sim.books_month import dirty_cash_of
 from plaza.sim.books_state import Books, Unpaid
 from plaza.sim.data_models import GameData
+from plaza.sim.precursors.race import first_item, newly_first, rival_start
 from plaza.sim.research.projects import tidy_researchers, work_month
 from plaza.sim.research.rivals import choose, start
 from plaza.sim.research.state import Research
@@ -76,6 +77,10 @@ def research_phase(ctx: TurnContext) -> TurnContext:
                 )
                 if node is not None:
                     research = start(research, rival.id, node, state.turn)
+            # PL-M12: a substitution needs only its own cost in cash, any month (row 45)
+            node = rival_start(state.with_sub(research), ctx.rng, data, rival, cash)
+            if node is not None:
+                research = start(research, rival.id, node, state.turn)
         for rid, branch in news:  # World news: the branch, never the node (SC-0008)
             label = data.research.branch(branch).label.lower()
             state = _news(
@@ -83,4 +88,10 @@ def research_phase(ctx: TurnContext) -> TurnContext:
             )
     if research != state.sub(Research):
         state = state.with_sub(research)
+        for org_id, family in newly_first(state, data):  # PL-M12: the first through is news
+            if org_id == PLAYER_ORG_ID:
+                logs.append(first_item(state.turn, family))
+            else:
+                text = f'{{name}} was first to work under "{family.name}".'
+                state = _news(state, org_id, "research", "", 0, text)
     return ctx.with_state(state).post(*entries).log(*logs)

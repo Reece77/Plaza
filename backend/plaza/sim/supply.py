@@ -58,6 +58,9 @@ from plaza.sim.inventory import add_cost
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.org_views import shown_bp
+from plaza.sim.precursors.month import joining, land_controls
+from plaza.sim.precursors.race import lead_bp
+from plaza.sim.precursors.timeline import EraNow, era_now
 from plaza.sim.research.modifiers import player_factor_bp, scale
 from plaza.sim.research.state import Research
 from plaza.sim.rivals_market import first_market, offers, record_sales
@@ -139,8 +142,11 @@ def slot_accepts(data: GameData, family: str, slot: str) -> tuple[str, ...]:
     return family_of(data, family).accepts if slot == PRECURSOR_SLOT else (slot,)
 
 
-def node_cost_cents(data: GameData, supplier: Supplier) -> int:
+def node_cost_cents(data: GameData, supplier: Supplier, now: EraNow | None = None) -> int:
+    """The node's cost: from PL-M12 a precursor's in the month `now` (None: its constant)."""
     if supplier.node_kind == "precursor":
+        if now is not None:
+            return now.terms(supplier.node).cost_cents
         node = data.precursors.by_key(supplier.node)
         assert node is not None
         return node.cost_cents
@@ -149,18 +155,27 @@ def node_cost_cents(data: GameData, supplier: Supplier) -> int:
     return cat.cost_cents
 
 
-def unit_cost_cents(data: GameData, supplier: Supplier, family: str, research_bp: int = BP) -> int:
-    """One supply unit's price: the node's cost x the supplier's factor x the family's; from
-    PL-M11 x research's `supply.cost` factor (untouched at 10,000)."""
+def unit_cost_cents(
+    data: GameData,
+    supplier: Supplier,
+    family: str,
+    research_bp: int = BP,
+    now: EraNow | None = None,
+) -> int:
+    """One supply unit's price: the node's cost (PL-M12: in the month `now`) x the supplier's
+    factor x the family's; from PL-M11 x research's `supply.cost` factor (untouched at
+    10,000)."""
     price = (
-        node_cost_cents(data, supplier) * supplier.price_bp * family_of(data, family).cost_bp
+        node_cost_cents(data, supplier, now) * supplier.price_bp * family_of(data, family).cost_bp
     ) // (BP * BP)
     return scale(price, research_bp)
 
 
-def scheduling_risk_bp(data: GameData, supplier: Supplier) -> int:
+def scheduling_risk_bp(data: GameData, supplier: Supplier, now: EraNow | None = None) -> int:
     if supplier.node_kind != "precursor":
         return 0
+    if now is not None:  # PL-M12
+        return now.terms(supplier.node).risk_bp
     node = data.precursors.by_key(supplier.node)
     assert node is not None
     return node.scheduling_risk_bp
@@ -183,20 +198,22 @@ def _uniform_int(gen: np.random.Generator, lo: int, hi: int) -> int:
 
 
 def generate_suppliers(
-    rng: RngFactory, data: GameData, start: tuple[int, int]
+    rng: RngFactory, data: GameData, start: tuple[int, int], eras: bool = False
 ) -> tuple[Supplier, ...]:
     """The suppliers of every supply node (Reece's decision 7), drawn at the turn before the
     first month: the roster (key 0) draws each node's count, in node order (precursors by id,
     then reagent categories by id); each supplier (key its id) draws its price factor, its
-    hidden reliability and its name."""
+    hidden reliability and its name. `eras` adds the substitution families' precursors
+    (PL-M12), whose month is set as they join."""
     terms = data.balance.supply.suppliers
     gen_turn = -1  # the month before turn 0: the breakaway's contacts
     roster = _supplier_draws(rng, gen_turn, ROSTER_KEY)
     by_id = sorted(data.precursors.precursors, key=lambda p: p.id)
-    nodes: list[tuple[str, str, str, tuple[int, int], tuple[int, int]]] = [
+    era = {n.node for n in data.precursor_eras.nodes}  # PL-M12
+    nodes: list[tuple[str, str, str, tuple[int, int] | None, tuple[int, int]]] = [
         ("precursor", p.key, p.source_region, p.available_from, terms.per_precursor)
         for p in by_id
-        if p.kind == "precursor"
+        if p.kind == "precursor" and p.key not in era
     ]
     nodes += [
         ("category", c.key, c.source_region, start, terms.per_category)
@@ -209,6 +226,15 @@ def generate_suppliers(
         for p in by_id
         if p.kind == "plant_input"
     ]
+    # PL-M12: the substitution families' precursors come last, for the same reason; they join
+    # a game when their family can first be researched (`ensure_suppliers`), so New game leaves
+    # them out
+    if eras:
+        nodes += [
+            ("precursor", p.key, p.source_region, None, terms.per_precursor)
+            for p in by_id
+            if p.key in era
+        ]
     out: list[Supplier] = []
     names: set[str] = set()
     for node_kind, key, region, ym_from, count_range in nodes:
@@ -235,7 +261,9 @@ def generate_suppliers(
                     source_region=region,
                     price_bp=price,
                     reliability_bp=reliability,
-                    available_turn=max(0, ym_to_turn(ym_from[0], ym_from[1], start)),
+                    available_turn=(
+                        0 if ym_from is None else max(0, ym_to_turn(ym_from[0], ym_from[1], start))
+                    ),
                 )
             )
     return tuple(out)
@@ -264,17 +292,20 @@ def ensure_suppliers(state: CoreState, rng: RngFactory, data: GameData) -> CoreS
     supply = state.sub(Supply)
     if supply.suppliers:
         # PL-M7c: a save from before a node was added gains that node's suppliers, which New
-        # game's generation lists after every earlier one (the same ids and draws)
+        # game's generation lists after every earlier one (the same ids and draws). PL-M12: a
+        # substitution family's precursors gain theirs the month it can first be researched
         have = {s.node for s in supply.suppliers}
-        top = max(s.id for s in supply.suppliers)
-        extra = [
-            s
-            for s in generate_suppliers(rng, data, state.meta.start_ym)
-            if s.id > top and s.node not in have
-        ]
-        if not extra:
+        missing = joining(state, data, have)
+        if not missing:
             return state
-        return state.with_sub(replace(supply, suppliers=(*supply.suppliers, *extra)))
+        taken = {s.id for s in supply.suppliers}
+        extra = [
+            s if missing[s.node] is None else replace(s, available_turn=state.turn)
+            for s in generate_suppliers(rng, data, state.meta.start_ym, eras=True)
+            if s.node in missing and s.id not in taken
+        ]
+        everyone = sorted((*supply.suppliers, *extra), key=lambda s: s.id)
+        return state.with_sub(replace(supply, suppliers=tuple(everyone)))
     supply = replace(supply, suppliers=generate_suppliers(rng, data, state.meta.start_ym))
     for site in supply.sites:
         if not site.suppliers:
@@ -370,14 +401,14 @@ class SupplyMonth:
     log: tuple[LogItem, ...]
 
 
-def delivery_chance_bp(data: GameData, supplier: Supplier) -> int:
+def delivery_chance_bp(data: GameData, supplier: Supplier, now: EraNow | None = None) -> int:
     """Hidden (it carries the reliability): the chance an order is delivered in full."""
-    cut = scheduling_risk_bp(data, supplier) * data.balance.supply.scheduling_weight_bp // BP
+    cut = scheduling_risk_bp(data, supplier, now) * data.balance.supply.scheduling_weight_bp // BP
     return supplier.reliability_bp * (BP - cut) // BP
 
 
 def supplier_month(
-    rng: RngFactory, data: GameData, supply: Supply, turn: int
+    rng: RngFactory, data: GameData, supply: Supply, turn: int, now: EraNow | None = None
 ) -> dict[int, Delivery]:
     """Every available supplier's month, in id order: a uniform against its full-delivery
     chance, then a uniform for the share delivered otherwise (both drawn always)."""
@@ -389,7 +420,7 @@ def supplier_month(
         gen = _supplier_draws(rng, turn, supplier.id)
         u = float(gen.random())
         share = lo + round(float(gen.random()) * (hi - lo))
-        out[supplier.id] = Delivery(u * BP < delivery_chance_bp(data, supplier), share)
+        out[supplier.id] = Delivery(u * BP < delivery_chance_bp(data, supplier, now), share)
     return out
 
 
@@ -509,16 +540,18 @@ def production_month(
     still covers and makes what it bought. What went unpaid is recorded, not owed."""
     sb = data.balance.supply
     state = tidy_sites(ensure_suppliers(state, rng, data))
+    now = era_now(state, data)  # PL-M12: each precursor's terms this month
+    state, landed = land_controls(state, rng, data, now)
     supply = state.sub(Supply)
     logistics_now, imports_now = state.sub(Logistics), state.sub(Imports)  # PL-M10c
     turn = state.turn
-    deliveries = supplier_month(rng, data, supply, turn)
+    deliveries = supplier_month(rng, data, supply, turn, now)
     crews = crew_by_site(state, data, view)
     coord = org_coordination_bp(state, data, view)
     held = set(state.sub(Territory).held_ids())
     enforcement = state.sub(Enforcement)
     entries: list[LedgerEntry] = []
-    logs: list[LogItem] = []
+    logs: list[LogItem] = list(landed)
     memory: dict[int, tuple[int, int]] = {}  # supplier id -> (ordered, delivered) this month
     cash = dirty_cash
     unpaid: list[Unpaid] = []
@@ -544,7 +577,7 @@ def production_month(
                 unpaid.append(Unpaid("site_running", site.id, turn, running))
                 running, wanted = 0, 0
             cash -= running
-            unit = sum(unit_cost_cents(data, x, site.family, r_cost) for x in chosen or ())
+            unit = sum(unit_cost_cents(data, x, site.family, r_cost, now) for x in chosen or ())
             paid = affordable_lots(tier, wanted, unit, cash)
             if paid < wanted:
                 short = (order_units(tier, wanted) - order_units(tier, paid)) * unit
@@ -559,7 +592,7 @@ def production_month(
                 before = memory.get(supplier.id, (0, 0))
                 memory[supplier.id] = (before[0] + order, before[1] + got)
                 supplied_bp = min(supplied_bp, got * BP // order)
-                cost = got * unit_cost_cents(data, supplier, site.family, r_cost)
+                cost = got * unit_cost_cents(data, supplier, site.family, r_cost, now)
                 if cost > 0:
                     supply_cents += cost
                     if cash is not None:
@@ -578,8 +611,10 @@ def production_month(
                             delivered=got,
                         )
                     )
+        lead = lead_bp(state, data, PLAYER_ORG_ID, site.family)  # PL-M12: first through
         made = scale(wanted * supplied_bp // BP, r_output)  # PL-M11: `site.output`
-        cap = scale(tier.capacity_lots, r_output)
+        made = scale(made, lead)
+        cap = scale(scale(tier.capacity_lots, r_output), lead)
         output = min(cap, max(0, made * (BP + out_noise) // BP)) if made else 0
         ceiling = quality_ceiling_bp(data, site, r_ceiling)
         target = quality_target_bp(data, site, crew_bp, r_ceiling)

@@ -24,10 +24,15 @@ from plaza.sim.custody import LEADER_IN_CUSTODY, custody_note_bp
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import SiteNotFoundError, SupplyRuleError
 from plaza.sim.logistics_state import Logistics
+from plaza.sim.precursors.month import has_left
+from plaza.sim.precursors.race import lead_bp
+from plaza.sim.precursors.timeline import era_now, shown_name
+from plaza.sim.precursors.views import NodeEra, RaceView, month_label, node_era, race_view
 from plaza.sim.quality_state import MarketQuality, SaleMonth
 from plaza.sim.research.modifiers import player_factor_bp, research_parts
 from plaza.sim.research.projects import family_open
 from plaza.sim.rivals_market import rivals_sold, shown_share_bp
+from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.structure import active_units, org_view
 from plaza.sim.supply import (
     CREW_HUNDREDTHS,
@@ -75,6 +80,7 @@ class SupplierView:
     delivered_bp: int | None  # share of everything ordered that arrived; None before any order
     last_ordered: int
     last_delivered: int
+    left: bool  # PL-M12: stopped trading when a control landed
 
 
 @dataclass(frozen=True, slots=True)
@@ -120,6 +126,7 @@ class SupplyNode:
     substitutes: tuple[str, ...]
     available_label: str
     suppliers: tuple[SupplierView, ...]
+    era: NodeEra | None = None  # PL-M12: a precursor's era; None for the rest
 
 
 @dataclass(frozen=True, slots=True)
@@ -138,6 +145,7 @@ class SupplyChainView:
     families: tuple[FamilyNode, ...]
     nodes: tuple[SupplyNode, ...]
     edges: tuple[GraphEdge, ...]
+    race: tuple[RaceView, ...] = ()  # PL-M12
 
 
 def _label(year_month: tuple[int, int]) -> str:
@@ -160,11 +168,28 @@ def supplier_view(s: Supplier, turn: int) -> SupplierView:
         delivered_bp=(s.units_delivered * BP // s.units_ordered) if s.units_ordered else None,
         last_ordered=s.last_ordered,
         last_delivered=s.last_delivered,
+        left=has_left(s),
     )
 
 
 def supply_chain_view(state: CoreState, data: GameData) -> SupplyChainView:
+    """The graph. PL-M12: a substitution family and its precursors appear once a control has
+    prompted the family, under the names `shown_name` allows."""
     now = ym(state)
+    eras = era_now(state, data)
+
+    def opens_label(family: str, dated: tuple[int, int] | None) -> str:
+        window = eras.line.windows.get(family)
+        opens = dated if window is None else window.opens
+        assert opens is not None, family
+        return month_label(opens)
+
+    def from_label(node: str, dated: tuple[int, int] | None) -> str:
+        window = eras.line.window_of.get(node)
+        start = dated if window is None else window.research_from
+        assert start is not None, node
+        return month_label(start)
+
     supply = state.sub(Supply)
 
     def suppliers_of(key: str) -> tuple[SupplierView, ...]:
@@ -192,29 +217,32 @@ def supply_chain_view(state: CoreState, data: GameData) -> SupplyChainView:
             product=f.product,
             era=f.era,
             open=family_open(state, data, f.key),  # PL-M11
-            available_label=_label(f.available_from),
+            available_label=opens_label(f.key, f.available_from),
             accepts=f.accepts,
             cost_bp=f.cost_bp,
             quality_ceiling_bp=f.quality_ceiling_bp,
             heat=f.heat,
         )
         for f in sorted(data.process_families.families, key=lambda f: f.id)
+        if eras.line.announced(f.key, now)
     )
     nodes = [
         SupplyNode(
             key=p.key,
-            name=p.name,
+            name=shown_name(data, eras.line, p.key, now),
             node_kind=p.kind,
-            control_list=p.control_list,
+            control_list=p.control_list if (era := node_era(eras, p.key)).named else None,
             source_region=p.source_region,
-            cost_cents=p.cost_cents,
-            scheduling_risk_bp=p.scheduling_risk_bp,
-            tracking=p.tracking,
+            cost_cents=(terms := eras.terms(p.key)).cost_cents,
+            scheduling_risk_bp=terms.risk_bp,
+            tracking=terms.tracking,
             substitutes=p.substitutes,
-            available_label=_label(p.available_from),
+            available_label=from_label(p.key, p.available_from),
             suppliers=suppliers_of(p.key),
+            era=era if p.kind == "precursor" else None,
         )
         for p in sorted(data.precursors.precursors, key=lambda p: p.id)
+        if eras.line.in_trade(p.key, now)
     ]
     nodes += [
         SupplyNode(
@@ -235,7 +263,9 @@ def supply_chain_view(state: CoreState, data: GameData) -> SupplyChainView:
     edges = [GraphEdge(p.key, r, "requires") for p in products for r in p.requires]
     edges += [GraphEdge(f.key, f.product, "requires") for f in families]
     edges += [GraphEdge(f.key, a, "accepts") for f in families for a in f.accepts]
-    return SupplyChainView(products, families, tuple(nodes), tuple(edges))
+    return SupplyChainView(
+        products, families, tuple(nodes), tuple(edges), race_view(state, data, eras)
+    )
 
 
 # --- sites -----------------------------------------------------------------------------------
@@ -351,7 +381,9 @@ def site_view(state: CoreState, data: GameData, site: Site) -> SiteView:
                 supplier_id=sid,
                 supplier_name=None if supplier is None else supplier.name,
                 unit_cost_cents=(
-                    None if supplier is None else unit_cost_cents(data, supplier, site.family)
+                    None
+                    if supplier is None
+                    else unit_cost_cents(data, supplier, site.family, now=era_now(state, data))
                 ),
             )
         )
@@ -541,7 +573,7 @@ class SupplyExplain:
     `subtract` (the first line less the others). `notes` are shown beside them."""
 
     subject: str
-    kind: Literal["output", "quality", "margin"]
+    kind: Literal["output", "quality", "margin", "cost", "risk", "tracking", "lead"]
     total: int
     unit: Unit
     how: Literal["multiply", "add", "subtract"]
@@ -601,6 +633,11 @@ def explain_output(state: CoreState, data: GameData, site_id: int) -> SupplyExpl
         *(  # PL-M11: research's output factor, shown only once it counts
             (SupplyExplainLine("Research", r_output, "bp"),)
             if (r_output := player_factor_bp(state, data, "site.output")) != BP
+            else ()
+        ),
+        *(  # PL-M12: first through the site's substitution family
+            (SupplyExplainLine("First through", lead, "bp"),)
+            if (lead := lead_bp(state, data, PLAYER_ORG_ID, site.family)) != BP
             else ()
         ),
     )

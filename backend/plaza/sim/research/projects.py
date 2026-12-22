@@ -22,6 +22,7 @@ from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import ResearchRuleError
 from plaza.sim.members import Members
+from plaza.sim.precursors.timeline import open_to_all, timeline
 from plaza.sim.research.config import Node
 from plaza.sim.research.state import BP, Known, Project, Research
 from plaza.sim.state import PLAYER_ORG_ID
@@ -38,8 +39,12 @@ def known_now(
     state: CoreState, data: GameData, org_id: int, node: Node, rival: bool = False
 ) -> bool:
     """Whether the organisation knows the node this month: a founding node whose date has come,
-    or a node whose project completed before this month."""
-    if node.kind == "founding" and (
+    or a node whose project completed before this month. PL-M12: a family's date is its
+    window's (`plaza.sim.precursors.timeline`), v1's for v1's families."""
+    if node.founding is not None and node.founding.family is not None:
+        if open_to_all(state, data, node.founding.family):
+            return True
+    elif node.kind == "founding" and (
         node.available_from is None or now_ym(state) >= node.available_from
     ):
         return True
@@ -51,11 +56,11 @@ def known_now(
 
 def family_open(state: CoreState, data: GameData, family: str) -> bool:
     """PL-M11: a process family is open to the player at its v1 date, or once researched early.
-    With research untaken this is exactly v1's date check."""
-    fam = data.process_families.by_key(family)
-    if fam is None:
+    With research untaken this is exactly v1's date check. PL-M12: a substitution family opens
+    24 months after the control that prompts it lands."""
+    if data.process_families.by_key(family) is None:
         return False
-    if now_ym(state) >= fam.available_from:
+    if open_to_all(state, data, family):
         return True
     node = data.research.founding_family(family)
     return node is not None and known_now(state, data, PLAYER_ORG_ID, node)
@@ -80,6 +85,10 @@ def can_start(
     if known_now(state, data, org_id, node, rival) or research.knows(org_id, node.key, rival):
         return Startable(False, f"{node.name} is already known")
     ym = now_ym(state)
+    if node.founding is not None and node.founding.family is not None:  # PL-M12
+        family = node.founding.family
+        if not timeline(state, data).announced(family, ym):
+            return Startable(False, f"no control has prompted {node.name} yet")
     start = node.start_from()
     if start is not None and ym < start:
         return Startable(False, f"{node.name} cannot be started before {start[1]:02d}/{start[0]}")

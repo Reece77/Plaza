@@ -36,6 +36,8 @@ from simcore.state import CoreState
 from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.conflict_state import Conflict
 from plaza.sim.data_models import GameData
+from plaza.sim.precursors.race import rival_terms
+from plaza.sim.precursors.timeline import era_now
 from plaza.sim.research.modifiers import scale, scale_float
 from plaza.sim.research.rivals import rival_factor_bp
 from plaza.sim.rivals_ai import _news, decide
@@ -233,19 +235,25 @@ def _month(
     factor = min(rival.members / template_members(data, rival), 1.0)
     live = unlocked_products(data, year, month)
     offered: list[tuple[str, int]] = []
+    now = era_now(state, data)  # PL-M12: what controls did to the family it works in
+    eras = {p: rival_terms(state, data, now, rival.id, p) for p, _ in rival.capacity}
     for product, z in zip(data.products.products, noise, strict=True):
         cap = rival.capacity_of(product.key)
         if cap <= 0 or product.key not in live:
             continue
         sd = flows.output_noise_sd_bp
         lots = scale_float(cap * factor * (BP + z * sd // 10_000) / BP, r_cap)
+        lots = scale_float(lots, eras[product.key][0])
         if quiet:
             lots = lots * bal.quiet.output_bp / BP
         if (n := max(int(lots), 0)) > 0:
             offered.append((product.key, n))
     by_key = {p.key: p for p in data.products.products}
     supply = scale(
-        sum(n * by_key[p].ref_price_cents * flows.cost_bp.get(p, 0) // BP for p, n in offered),
+        sum(
+            scale(n * by_key[p].ref_price_cents * flows.cost_bp.get(p, 0) // BP, eras[p][1])
+            for p, n in offered
+        ),
         r_costs,
     )
     payroll = rival.members * flows.pay_cents
