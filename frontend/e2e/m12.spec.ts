@@ -17,7 +17,10 @@ test('a control lands, the race opens, and a substitution starts', async ({ page
   execFileSync('uv', ['run', 'python', '-m', 'tests.e2e_fixture', saveDir, 'race'], {
     cwd: '../backend',
   });
+  // the first read of a fixture save is cold: wait for its answer, as m16.spec.ts does
+  const loaded = page.waitForResponse((r) => r.url().endsWith('/api/saves/race/supply-chain'));
   await page.goto('/game/race/supply');
+  expect((await loaded).ok()).toBe(true);
   await expect(page.getByTestId('chain-graph')).toBeVisible();
 
   await page.locator('[data-testid="chain-node"][data-key="npp"]').click();
