@@ -311,14 +311,15 @@ def _add_intel(
 def turned_intel(state: CoreState, data: GameData) -> CoreState:
     """Each turned line feeds the agency intel on the organisation and on every wanted target
     (an open case's, or a row of the year's table) venued in its plaza, under the cap."""
-    from plaza.sim.agency_state import AgencyState, Enforcement
+    from plaza.sim.abroad import target_rows
+    from plaza.sim.agency_state import Enforcement
 
     turned = [ln for ln in state.sub(Influence).lines if ln.turned]
     if not turned:
         return state
     enf = state.sub(Enforcement)
     wanted = {(pc.kind, pc.target_id) for pc in enf.open_cases()}
-    wanted |= {(t.kind, t.target_id) for t in state.sub(AgencyState).targets}
+    wanted |= {(t.kind, t.target_id) for t in target_rows(state)}
     wanted.add(("organisation", PLAYER_ORG_ID))
     gain = data.balance.influence.turn.intel_bp
     for ln in sorted(turned, key=lambda x: _order(data, x)):

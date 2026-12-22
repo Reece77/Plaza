@@ -1,0 +1,36 @@
+# Europe's agency (PL-M14b; ADR PL-0015): fictional, its name belongs to no real body
+# (PL-0006 section 6). It works by the FND's rules (agencies.yaml, balance.yaml `agency`),
+# starts when the European market opens for a save, and pursues only what stands in Europe.
+# Tags: [S] sourced, [D] derived, [A] assumed (a balance-tuned fiction).
+agencies:
+  - id: 2
+    key: cno
+    name: Continental Narcotics Office
+    short_name: CNO
+    jurisdiction: Europe, cross-border  # [A] Reece, 2026-12-22
+    country: NL  # [A] where its office is
+    fictional: true  # [A] PL-0006 section 6
+    budget_index: 80  # [A] smaller than the FND's 100 at its start
+    priorities:
+      - { product: cannabis, level_bp: 3000 }  # [A]
+      - { product: methamphetamine, level_bp: 1000 }  # [A] no market for it there in the game
+      - { product: fentanyl, level_bp: 1000 }  # [A] no market for it there in the game
+      - { product: heroin, level_bp: 4500 }  # [A] the EU's second market in 2013 (dossier v2 2.1)
+      - { product: cocaine, level_bp: 5000 }  # [A] the fastest-growing one (dossier v2 2.1)
+    capabilities:
+      - { key: surveillance, start_level: 1, weight_bp: 3000 }  # [A]
+      - { key: informant_programmes, start_level: 1, weight_bp: 1500 }  # [A] fewer sources than the FND
+      - { key: financial_intelligence, start_level: 1, weight_bp: 2500 }  # [A]
+      - { key: interdiction, start_level: 1, weight_bp: 3000 }  # [A] port work
+    # An abstract political cycle: no election, office or party is named.
+    cycle:
+      years: 5  # [A] the cycle's length
+      anchor_year: 2005  # [A] the cycle's year 0
+      last_year_pressure_bp: 500  # [A] pressure added through the cycle's last year
+      first_year_budget_bp: 200  # [A] extra budget growth in the cycle's first December
+    # Dated shocks it answers, by policy_shocks.yaml id. One dated before it starts is
+    # answered in its first month.
+    responses:
+      - { shock: eu_encrypted_network_2020, budget_bp: 500, points: { surveillance: 300 } }  # [A] the police side of the European network cases
+      - { shock: eu_encrypted_service_2021, points: { surveillance: 200 } }  # [A]
+      - { shock: eu_encrypted_platforms_2024, points: { surveillance: 150 } }  # [A]

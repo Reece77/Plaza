@@ -16,6 +16,7 @@ from typing import Final
 from simcore.state import CoreState
 
 from plaza.sim.data_models import GameData
+from plaza.sim.quality_state import MarketQuality
 from plaza.sim.rivals_state import Rivals
 
 SALES: Final = "D4000_sales"
@@ -67,10 +68,12 @@ def offers(state: CoreState, product: str) -> tuple[tuple[int, int], ...]:
 
 
 def rivals_sold(state: CoreState, data: GameData, market_id: int, product: str) -> int:
-    """Rivals' lots sold of a product in a market this month (only the first market has
-    rivals' supply in PL-M7a). For the price's saturation and the 5% share; never shown."""
-    if market_id != first_market(data):
-        return 0
+    """Rivals' lots sold of a product in a market this month (in an export market,
+    its background seller's: PL-M14b). For the price's saturation and the 5% share; never
+    shown."""
+    if market_id != first_market(data):  # PL-M14b: the background seller's, as recorded
+        sale = state.sub(MarketQuality).sale(market_id, product)
+        return 0 if sale is None else sum(r.sold_lots for r in sale.rivals)
     return sum(n for r in state.sub(Rivals).rivals for p, n in r.last_sold if p == product)
 
 

@@ -1900,6 +1900,7 @@ export interface components {
             custody: boolean;
             /** Death Note */
             death_note: string;
+            abroad?: components["schemas"]["AgencyOut"] | null;
         };
         /** AllianceOfferOut */
         AllianceOfferOut: {
@@ -4141,6 +4142,8 @@ export interface components {
             country: string;
             /** Zone */
             zone: string;
+            /** Zone Name */
+            zone_name: string;
             /** Kind */
             kind: string;
             /** Lat */
@@ -4251,6 +4254,13 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+        };
+        /** MarketCashOut */
+        MarketCashOut: {
+            /** Market */
+            market: string;
+            /** Cents */
+            cents: number;
         };
         /** MarketMonthOut */
         MarketMonthOut: {
@@ -6208,6 +6218,8 @@ export interface components {
             product: string;
             /** Lots */
             lots: number | null;
+            /** Market */
+            market?: string | null;
         };
         /** SetSitePlanIn */
         SetSitePlanIn: {
@@ -6299,6 +6311,8 @@ export interface components {
             flat_seizure_bp: number;
             /** Cash Away Cents */
             cash_away_cents: number;
+            /** Cash By Market */
+            cash_by_market: components["schemas"]["MarketCashOut"][];
             /** Cash In Transit Cents */
             cash_in_transit_cents: number;
             /** Home Stock */

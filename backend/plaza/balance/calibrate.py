@@ -15,8 +15,9 @@ exits 1 when a game raised. With `--guard` (the nightly job, PL-M10 sub-task 18)
 when a row in `targets.GUARDED`, met at PL-M10's merge, misses.
 
 `--years 30` (PL-M13 sub-task 9) is the 30-year mode: it plays only `targets.THIRTY_RUNS`, the
-five strategies to December 2035 with events on, and reads only T-M13-1 to T-M13-5, readings
-for PL-M20. It is a manual run (`make calibrate-30`), not the nightly job's.
+five strategies to December 2035 with events on, and `targets.WORLD_RUNS` (PL-M14b), and reads
+only the T-M13, T-M11 30-year and T-M14 rows, readings for PL-M20. It is a manual run
+(`make calibrate-30`), not the nightly job's.
 """
 
 from __future__ import annotations
@@ -40,13 +41,14 @@ from plaza.balance.targets import (
     THIRTY_RUNS,
     THIRTY_TARGETS,
     THIRTY_YEARS,
+    WORLD_RUNS,
     Run,
     Target,
     guard_failures,
     strategy_table,
 )
 
-ALL_RUNS: dict[str, Run] = {**RUNS, **THIRTY_RUNS}
+ALL_RUNS: dict[str, Run] = {**RUNS, **THIRTY_RUNS, **WORLD_RUNS}
 
 
 def thirty(years: int) -> bool:
@@ -55,7 +57,7 @@ def thirty(years: int) -> bool:
 
 
 def runs_for(years: int) -> dict[str, Run]:
-    return THIRTY_RUNS if thirty(years) else RUNS
+    return {**THIRTY_RUNS, **WORLD_RUNS} if thirty(years) else RUNS
 
 
 def targets_for(years: int) -> tuple[Target, ...]:
@@ -152,7 +154,7 @@ def render(
         lines.append(f"| {t.id} | {t.text} | {', '.join(t.runs)} | {reading} | {verdict} |")
     out["targets"] = verdicts
     tables: dict[str, object] = {}
-    for key in tuple(THIRTY_RUNS) if thirty(years) else STRATEGY_RUNS:
+    for key in tuple(runs_for(years)) if thirty(years) else STRATEGY_RUNS:
         rows = readings.get(key, [])
         if not rows:
             continue

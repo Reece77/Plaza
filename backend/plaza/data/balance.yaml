@@ -1145,6 +1145,13 @@ eras: # PL-M12 precursor controls and substitution (ADR PL-0022; dates and nodes
   rival_start_bp: 2000 # a rival's monthly chance to start a substitution it may research and can pay for in full
   lead_output_bp: 2000 # output the first organisation through a substitution adds in that product (+20%)
   lead_months: 24 # how long that lead lasts, at most (it ends when the family opens to everyone)
+abroad: # the markets beyond the US Southwest and every market's price after 2025 (PL-M14b; ADR PL-0015)
+  cash_capacity_bp: 100000 # a route home from an export market carries 10 times logistics.cash_capacity_cents a month: farther, fewer and larger; at 1x a cash run's $15,000 a month could not bring home one market's sales
+  price_walk: # one draw a month a market and product, on stream row 35
+    from_year: 2026 # the first year without a known history; nothing is drawn before it
+    noise_bp: 250 # the price factor moves at most 2.5 points of 100 a month either way (uniform)
+    pull_bp: 300 # and closes 3% of its gap to 1 (10,000)
+    range_bp: [7000, 13000] # never below 70% or above 130% of the reference
 corridors: # regions beyond the northern corridor (PL-M14; ADR PL-0015); every number a balance-tuned fiction (A) unless tagged
   flow: # the month of a region the player has not entered, on stream row 47
     traffic_noise_bp: 600 # the traffic index moves at most 6 points of 100 a month either way (uniform)

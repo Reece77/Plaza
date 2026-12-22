@@ -68,7 +68,7 @@ def test_the_map_serves_plazas_yaml(save_dir: Path, data: GameData) -> None:
     assert client.get("/api/saves/api/map").status_code == 404
     client.post("/api/saves", json=NEW)
     body = client.get("/api/saves/api/map").json()
-    assert len(body["plazas"]) == len(data.world.plazas) == 44  # PL-M14
+    assert len(body["plazas"]) == len(data.world.plazas) == 56  # PL-M14
     here = [p for p in body["plazas"] if p["region_id"] == 1]
     assert [p["id"] for p in here] == [p.id for p in data.plazas.plazas]  # v1's map
     assert all(p["entered"] == (p["region_id"] == 1) for p in body["plazas"])

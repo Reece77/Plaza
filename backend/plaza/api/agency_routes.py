@@ -21,9 +21,11 @@ from plaza.sim import enforcement_actions as acts
 from plaza.sim.agency_views import (
     CAPABILITY_LABELS,
     RESPONSE_LABELS,
+    AgencyView,
     PlazaCaseView,
     TermBand,
     WarningView,
+    agency_abroad_view,
     agency_view,
     cases_summary,
     discovered_cases,
@@ -32,11 +34,11 @@ from plaza.sim.agency_views import (
 )
 
 TEMPLATES: Final[dict[str, str]] = {
-    "agency_shock": "The agency answered a policy change: {shock}.",
+    "agency_shock": "{who} answered a policy change: {shock}.",
     "world_entry": "{generated}World news: {title}.",  # PL-M13: every dated or generated entry
     "world_notice": "{notice}",  # PL-M13: January 2026, the generated years begin
-    "agency_capability": "The agency's {capability} rose to level {level}.",
-    "agency_attention": "Warning: the agency's attention is on {subject}.",
+    "agency_capability": "{who}'s {capability} rose to level {level}.",
+    "agency_attention": "Warning: {whose} attention is on {subject}.",
     "case_discovered": "A case on {subject} has come to light, at {stage}.",
     "case_stage": "The case on {subject} has moved to {stage}.",
     "case_dropped": "The case on {subject} was dropped.",
@@ -74,6 +76,11 @@ WORTH_TEMPLATES: Final = frozenset({"route_interdicted", "product_seized"})  # P
 
 def render_params(template: str | None, params: dict[str, Any]) -> dict[str, Any]:
     """Keys in Plaza's words."""
+    if template in ("agency_shock", "agency_capability", "agency_attention"):
+        office = params.get("agency")  # PL-M14b: Europe's agency names itself
+        who = "The agency" if office is None else f"The {office}"
+        whose = "the agency's" if office is None else f"the {office}'s"
+        params = {**params, "who": who, "whose": whose}
     if template in WORTH_TEMPLATES:  # PL-M10c: product lost names its value at cost
         worth = f", worth {params['value']} at cost" if "value" in params else ""
         return {**params, "worth": worth}
@@ -152,6 +159,7 @@ class AgencyOut(BaseModel):
     warnings_year: int
     custody: bool
     death_note: str
+    abroad: AgencyOut | None = None  # PL-M14b: Europe's agency, once Europe is open
 
 
 class CaseOut(BaseModel):
@@ -191,6 +199,32 @@ class CaseExplainOut(BaseModel):
 
 def _terms(items: tuple[TermBand, ...]) -> list[TermBandOut]:
     return [TermBandOut(key=t.key, label=t.label, band=t.band) for t in items]
+
+
+def agency_out(v: AgencyView) -> AgencyOut:
+    return AgencyOut(
+        name=v.name,
+        budget=v.budget,
+        budget_trend="rising"
+        if v.budget_trend == "rising"
+        else ("falling" if v.budget_trend == "falling" else "steady"),
+        pressure=v.pressure,
+        priorities=[
+            PriorityOut(product=p.product, name=p.name, level=p.level) for p in v.priorities
+        ],
+        capabilities=[
+            CapabilityOut(key=c.key, label=c.label, level=c.level) for c in v.capabilities
+        ],
+        era=v.era,
+        shocks=[
+            ShockOut(year=s.year, month=s.month, title=s.title, generated=s.generated)
+            for s in v.shocks
+        ],
+        warnings=[warning_out(w) for w in v.warnings],
+        warnings_year=v.warnings_year,
+        custody=v.custody,
+        death_note=v.death_note,
+    )
 
 
 def warning_out(v: WarningView) -> WarningOut:
@@ -282,30 +316,9 @@ def register(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
     def get_agency(slug: str) -> AgencyOut:
         """The agency by band: budget, pressure, priorities, capabilities, shocks, warnings."""
         state, data = _read(slug)
-        v = agency_view(state, data)
-        return AgencyOut(
-            name=v.name,
-            budget=v.budget,
-            budget_trend="rising"
-            if v.budget_trend == "rising"
-            else ("falling" if v.budget_trend == "falling" else "steady"),
-            pressure=v.pressure,
-            priorities=[
-                PriorityOut(product=p.product, name=p.name, level=p.level) for p in v.priorities
-            ],
-            capabilities=[
-                CapabilityOut(key=c.key, label=c.label, level=c.level) for c in v.capabilities
-            ],
-            era=v.era,
-            shocks=[
-                ShockOut(year=s.year, month=s.month, title=s.title, generated=s.generated)
-                for s in v.shocks
-            ],
-            warnings=[warning_out(w) for w in v.warnings],
-            warnings_year=v.warnings_year,
-            custody=v.custody,
-            death_note=v.death_note,
-        )
+        out = agency_out(agency_view(state, data))
+        office = agency_abroad_view(state, data)  # PL-M14b
+        return out if office is None else out.model_copy(update={"abroad": agency_out(office)})
 
     @router.get(
         "/api/saves/{slug}/agency/explain/{kind}/{target_id}",

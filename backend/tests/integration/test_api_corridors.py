@@ -43,7 +43,7 @@ def test_the_world_view_and_entry(save_dir: Path, data: GameData) -> None:
     client = _client()
     world = client.get("/api/saves/co/world").json()
     assert [r["key"] for r in world["regions"]] == [r.key for r in data.corridors.regions]
-    assert [r["status"] for r in world["regions"]] == ["entered"] + ["unentered"] * 3
+    assert [r["status"] for r in world["regions"]] == ["entered"] + ["unentered"] * 6
     assert len(world["joins"]) == len(data.corridors.joins) and world["offers"] == []
     for r in world["regions"][1:]:
         assert r["estimated"] and r["traffic"] is not None
@@ -70,6 +70,12 @@ def test_the_world_view_and_entry(save_dir: Path, data: GameData) -> None:
     )
     assert port["entered"] and port["org_kind"] == "rival"
     assert client.post("/api/saves/co/advance").status_code == 200
+
+
+def test_a_market_plaza_abroad_names_its_own_market(save_dir: Path) -> None:
+    named = {p["key"]: p["zone_name"] for p in _client().get("/api/saves/co/map").json()["plazas"]}
+    assert named["algeciras"] == "Europe market" and named["chicago"] == "US Midwest market"
+    assert named["tucson"] == "US Southwest market" and named["callao"] == "Producing region"
 
 
 def test_no_true_flow_figure_in_any_response(save_dir: Path, data: GameData) -> None:

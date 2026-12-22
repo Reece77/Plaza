@@ -104,7 +104,9 @@ def respond_case(
             raise EnforcementRuleError("not enough dirty cash to retain counsel")
         entries = (entry(state.turn, "Legal costs", LEGAL_COSTS, DIRTY_CASH, cost, None),)
     try:
-        case = respond(kind_of(state, data, pc.kind), pc.case, action.response, state.turn)
+        case = respond(
+            kind_of(state, data, pc.kind, pc.target_id), pc.case, action.response, state.turn
+        )
     except InvalidCaseError as exc:
         raise EnforcementRuleError(str(exc)) from exc
     state = state.with_sub(enf.put_case(replace(pc, case=case)))

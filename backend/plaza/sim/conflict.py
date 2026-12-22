@@ -35,8 +35,9 @@ from simcore.kernel.rng import RngFactory
 from simcore.org.seats import shown_score
 from simcore.state import CoreState
 
+from plaza.sim.abroad import target_rows
 from plaza.sim.agency_data import STAGES
-from plaza.sim.agency_state import TARGETED, AgencyState, Enforcement
+from plaza.sim.agency_state import TARGETED, Enforcement
 from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.conflict_data import BP, ConflictBalance
 from plaza.sim.conflict_effects import MEMBER_LOSS, WAR_SHIFT, conflict_effects
@@ -370,7 +371,7 @@ def org_name(state: CoreState, org_id: int) -> str:
 
 
 def plaza_name(data: GameData, plaza_id: int) -> str:
-    plaza = next((p for p in data.plazas.plazas if p.id == plaza_id), None)
+    plaza = next((p for p in data.world.plazas if p.id == plaza_id), None)
     return "a plaza" if plaza is None else plaza.name
 
 
@@ -854,7 +855,7 @@ def _agency_pressure(state: CoreState, data: GameData, war: War) -> bool:
                 return True
     if "all_out" not in (war.attacker_intensity, war.defender_intensity):
         return False
-    rows = {(r.kind, r.target_id): r.attention for r in state.sub(AgencyState).targets}
+    rows = {(r.kind, r.target_id): r.attention for r in target_rows(state)}
 
     def targeted(org: int) -> bool:
         key = ("organisation", org) if org == PLAYER_ORG_ID else ("rival", org)

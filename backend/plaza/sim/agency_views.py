@@ -18,6 +18,8 @@ from simcore.cases import case_view
 from simcore.kernel.hidden import view
 from simcore.state import CoreState
 
+from plaza.sim.abroad import as_abroad
+from plaza.sim.abroad_state import Abroad
 from plaza.sim.agency import KIND_ORDER, agency_def, target_name
 from plaza.sim.agency_data import BP, STAGES
 from plaza.sim.agency_state import (
@@ -173,6 +175,9 @@ def warnings(state: CoreState, data: GameData) -> tuple[WarningView, ...]:
 
 def explain_warning(state: CoreState, data: GameData, kind: str, target_id: int) -> WarningView:
     row = state.sub(AgencyState).target(kind, target_id)
+    office = state.sub(Abroad).agency
+    if office is not None and (row is None or row.attention < WATCHED):  # PL-M14b
+        row = office.target(kind, target_id)
     if row is None or row.attention < WATCHED or row.kind == "rival":
         raise CaseNotFoundError(f"no warning on {kind} {target_id}")
     return warning_view(state, data, row)
@@ -219,6 +224,14 @@ def agency_view(state: CoreState, data: GameData) -> AgencyView:
     )
 
 
+def agency_abroad_view(state: CoreState, data: GameData) -> AgencyView | None:
+    """PL-M14b: Europe's agency beside the FND, by the same bands; None until it starts."""
+    office = state.sub(Abroad).agency
+    if office is None or not office.started:
+        return None
+    return agency_view(as_abroad(state), data.abroad)
+
+
 # --- cases -----------------------------------------------------------------------------------
 
 
@@ -243,7 +256,7 @@ class PlazaCaseView:
 
 
 def plaza_case_view(state: CoreState, data: GameData, pc: PlazaCase) -> PlazaCaseView:
-    cv = case_view(kind_of(state, data, pc.kind), pc.case, state.turn)
+    cv = case_view(kind_of(state, data, pc.kind, pc.target_id), pc.case, state.turn)
     return PlazaCaseView(
         id=pc.id,
         kind=pc.kind,

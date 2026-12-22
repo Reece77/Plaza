@@ -17,9 +17,9 @@ test('the world view, and a first crew enters a region', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Territory map' })).toBeVisible();
   await expect(page.locator('[data-testid="map-plaza"]')).toHaveCount(24);
 
-  // The world view: four regions, by keyboard.
+  // The world view: seven regions (four until PL-M14b), by keyboard.
   await page.getByTestId('region-select').getByText('World', { exact: true }).click();
-  await expect(page.getByTestId('world-region')).toHaveCount(4);
+  await expect(page.getByTestId('world-region')).toHaveCount(7);
   await page.getByTestId('world-map').focus();
   await page.keyboard.press('Home');
   await expect(page.getByTestId('region-status')).toHaveText('Present');

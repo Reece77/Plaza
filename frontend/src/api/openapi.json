@@ -7477,6 +7477,16 @@
           "death_note": {
             "type": "string",
             "title": "Death Note"
+          },
+          "abroad": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgencyOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -13541,6 +13551,10 @@
             "type": "string",
             "title": "Zone"
           },
+          "zone_name": {
+            "type": "string",
+            "title": "Zone Name"
+          },
           "kind": {
             "type": "string",
             "title": "Kind"
@@ -13815,6 +13829,7 @@
           "state",
           "country",
           "zone",
+          "zone_name",
           "kind",
           "lat",
           "lon",
@@ -13918,6 +13933,24 @@
           "name"
         ],
         "title": "MapZoneOut"
+      },
+      "MarketCashOut": {
+        "properties": {
+          "market": {
+            "type": "string",
+            "title": "Market"
+          },
+          "cents": {
+            "type": "integer",
+            "title": "Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "market",
+          "cents"
+        ],
+        "title": "MarketCashOut"
       },
       "MarketMonthOut": {
         "properties": {
@@ -19059,6 +19092,17 @@
               }
             ],
             "title": "Lots"
+          },
+          "market": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market"
           }
         },
         "type": "object",
@@ -19283,6 +19327,13 @@
             "type": "integer",
             "title": "Cash Away Cents"
           },
+          "cash_by_market": {
+            "items": {
+              "$ref": "#/components/schemas/MarketCashOut"
+            },
+            "type": "array",
+            "title": "Cash By Market"
+          },
           "cash_in_transit_cents": {
             "type": "integer",
             "title": "Cash In Transit Cents"
@@ -19348,6 +19399,7 @@
           "cash_threshold_cents",
           "flat_seizure_bp",
           "cash_away_cents",
+          "cash_by_market",
           "cash_in_transit_cents",
           "home_stock",
           "in_transit",

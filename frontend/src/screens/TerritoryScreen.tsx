@@ -278,7 +278,6 @@ function PlazaPanel({
   slug,
   plaza,
   byId,
-  zoneName,
   homeId,
   taxLevels,
   maxSpend,
@@ -290,7 +289,6 @@ function PlazaPanel({
   slug: string;
   plaza: MapPlaza;
   byId: Map<number, MapPlaza>;
-  zoneName: Map<string, string>;
   homeId: number;
   taxLevels: string[];
   maxSpend: [number, number];
@@ -316,7 +314,7 @@ function PlazaPanel({
           {KIND_LABEL[plaza.kind] ?? plaza.kind}
         </Badge>
         <Badge variant="light" style={{ color: ZONE_COLOUR[plaza.zone] }}>
-          {zoneName.get(plaza.zone) ?? plaza.zone}
+          {plaza.zone_name}
         </Badge>
         {plaza.id === homeId && (
           <Badge variant="light" color="teal" data-testid="plaza-home">
@@ -575,10 +573,6 @@ export function TerritoryScreen() {
       if (p.org_kind === 'rival' && p.org_id != null && p.org_name) seen.set(p.org_id, p.org_name);
     return [...seen.entries()].sort((a, b) => a[0] - b[0]);
   }, [plazas]);
-  const zoneName = useMemo(
-    () => new Map((map.data?.zones ?? []).map((z) => [z.id, z.name])),
-    [map.data],
-  );
   const unitName = useMemo(
     () => new Map((org.data?.units ?? []).map((u) => [u.id, u.name])),
     [org.data],
@@ -588,10 +582,7 @@ export function TerritoryScreen() {
       helper.columns([
         helper.accessor('name', { header: 'Plaza' }),
         helper.accessor('kind', { header: 'Kind', cell: ({ getValue }) => KIND_LABEL[getValue()] }),
-        helper.accessor('zone', {
-          header: 'Zone',
-          cell: ({ getValue }) => zoneName.get(getValue()) ?? getValue(),
-        }),
+        helper.accessor('zone_name', { header: 'Zone' }),
         helper.accessor((p) => holderLabel(p), { id: 'holder', header: 'Holder' }),
         helper.accessor('control_bp', {
           header: 'Control',
@@ -614,7 +605,7 @@ export function TerritoryScreen() {
           header: 'Units',
         }),
       ]),
-    [zoneName, unitName],
+    [unitName],
   );
   const table = useTable({
     features: gameTableFeatures,
@@ -862,7 +853,6 @@ export function TerritoryScreen() {
                     slug={slug}
                     plaza={current}
                     byId={byId}
-                    zoneName={zoneName}
                     homeId={m.home_plaza_id}
                     taxLevels={m.tax_levels}
                     maxSpend={[m.max_upkeep_cents, m.max_patronage_cents]}

@@ -20,6 +20,7 @@ from simcore.state import CoreState
 from simcore.turn import Phase, PhaseRegistry, TurnContext, TurnResult
 from simcore.turn import advance_turn as run_phases
 
+from plaza.sim.abroad import agency_abroad_month
 from plaza.sim.agency import agency_month
 from plaza.sim.automation.run import delegates_phase
 from plaza.sim.books import chart, check_declared
@@ -90,7 +91,8 @@ def agency(ctx: TurnContext) -> TurnContext:
     out = agency_month(ctx.state, ctx.rng, data)
     cm = cases_month(out.state, ctx.rng, data, ctx.balances)
     state = open_cases(cm.state, ctx.rng, data, out.opened)
-    return ctx.with_state(state).post(*cm.entries).log(*out.log, *cm.log)
+    state, abroad = agency_abroad_month(state, ctx.rng, data)  # PL-M14b: Europe's agency
+    return ctx.with_state(state).post(*cm.entries).log(*out.log, *cm.log, *abroad)
 
 
 def rivals(ctx: TurnContext) -> TurnContext:

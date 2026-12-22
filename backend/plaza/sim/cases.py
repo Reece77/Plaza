@@ -32,6 +32,7 @@ from simcore.kernel.log import LogItem
 from simcore.kernel.rng import RngFactory
 from simcore.state import CoreState
 
+from plaza.sim.abroad import agency_for
 from plaza.sim.agency import own_heat_bp, target_name
 from plaza.sim.agency_data import BP, STAGES
 from plaza.sim.agency_state import (
@@ -114,8 +115,9 @@ def case_kind(data: GameData, kind: str, era: str = "") -> CaseKind:
     )
 
 
-def kind_of(state: CoreState, data: GameData, kind: str) -> CaseKind:
-    return case_kind(data, kind, state.sub(AgencyState).era)
+def kind_of(state: CoreState, data: GameData, kind: str, target_id: int) -> CaseKind:
+    """The case kind in the era of the agency whose target it is (PL-M14b)."""
+    return case_kind(data, kind, agency_for(state, data, kind, target_id).era)
 
 
 def case_gen(rng: RngFactory, turn: int, case_id: int) -> np.random.Generator:
@@ -186,7 +188,7 @@ def odds_terms(
     state: CoreState, data: GameData, kind: str, target_id: int, case: Case | None
 ) -> OddsTerms:
     terms = data.balance.agency.cases
-    ag = state.sub(AgencyState)
+    ag = agency_for(state, data, kind, target_id)
     caps = CAPABILITY_OF[kind]
     level = sum(ag.level(c) for c in caps) // len(caps)
     exists = target_exists(state, kind, target_id)
@@ -197,7 +199,9 @@ def odds_terms(
         intel=state.sub(Enforcement).intel_on(kind, target_id),
         counter=0 if kind == "rival" else round(terms.counter_max_bp * counter_effect(state, data)),
         gone=0 if exists else terms.gone_shift_bp,
-        responses=0 if case is None else response_shift_bp(kind_of(state, data, kind), case),
+        responses=0
+        if case is None
+        else response_shift_bp(kind_of(state, data, kind, target_id), case),
         reach=case_reach_bp(state, data, kind, target_id, 0 if case is None else case.stage_index),
     )
     factor = BP if kind == "rival" else player_factor_bp(state, data, "case.odds")
@@ -247,7 +251,7 @@ def open_cases(
         gen = case_gen(rng, state.turn, cid)
         odds = true_odds_bp(state, data, row.kind, row.target_id)
         case = open_case(
-            kind_of(state, data, row.kind),
+            kind_of(state, data, row.kind, row.target_id),
             case_id=cid,
             entity_id=PLAYER_ORG_ID,
             subject_id=row.target_id,
@@ -635,7 +639,7 @@ def process_case(m: _Month, rng: RngFactory, pc: PlazaCase) -> PlazaCase:
     turn = m.state.turn
     gen = case_gen(rng, turn, pc.id)
     u_discovery = float(gen.random())
-    kind = kind_of(m.state, data, pc.kind)
+    kind = kind_of(m.state, data, pc.kind, pc.target_id)
     case = with_odds(pc.case, true_odds_bp(m.state, data, pc.kind, pc.target_id, pc.case))
     pc = replace(pc, case=case)
     stage = STAGES[case.stage_index]

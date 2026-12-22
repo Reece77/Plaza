@@ -18,6 +18,7 @@ from plaza import loader
 from plaza.config import get_settings
 from plaza.db import saves
 from plaza.sim import supply_actions as acts
+from plaza.sim.abroad import kpi_suffix
 from plaza.sim.precursors.explain import explain_era
 from plaza.sim.precursors.views import NodeEra, RaceView
 from plaza.sim.supply_views import (
@@ -349,6 +350,7 @@ class SetSellCapIn(BaseModel):
     kind: Literal["set_sell_cap"]
     product: str
     lots: int | None
+    market: str | None = None  # PL-M14b: an export market's key; none is the home market
 
 
 class SetCutIn(BaseModel):  # PL-M7d
@@ -684,18 +686,19 @@ def register(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
         start = state.meta.start_ym
         out = []
         for m in markets_view(state, data):
+            tag = kpi_suffix(data, m.id)  # PL-M14b
             products = []
             for p in m.products:
                 months = [
                     MarketMonthOut(
                         turn=turn,
                         date_label=format_turn(turn, start),
-                        lots_sold=_int(k.get(f"lots_sold.{p.product}")),
-                        sales_cents=_int(k.get(f"sales_cents.{p.product}")),
-                        price_cents=_int(k.get(f"price_cents.{p.product}")),
+                        lots_sold=_int(k.get(f"lots_sold.{p.product}{tag}")),
+                        sales_cents=_int(k.get(f"sales_cents.{p.product}{tag}")),
+                        price_cents=_int(k.get(f"price_cents.{p.product}{tag}")),
                     )
                     for turn, k in history
-                    if f"price_cents.{p.product}" in k
+                    if f"price_cents.{p.product}{tag}" in k
                 ]
                 products.append(
                     MarketProductOut(

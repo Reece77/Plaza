@@ -29,6 +29,7 @@ from simcore.people.config import (
     check_bands,
 )
 
+from plaza.sim.abroad_data import HOME_MARKET, AbroadBalance, ExportMarkets
 from plaza.sim.agency_data import AgencyBalance
 from plaza.sim.automation.config import AutomationBalance, AutomationFile, HolidayBalance
 from plaza.sim.books_data import BOOKS_SECTIONS, BooksBalance, FrontTypes
@@ -341,6 +342,7 @@ class Balance(_Strict):
     dynasty: DynastyBalance  # PL-M18: the campaign's length after December 2035
     research: ResearchBalance  # PL-M11: projects, speed, decay, caps and rivals' research
     eras: ErasBalance  # PL-M12: precursor controls and substitution
+    abroad: AbroadBalance  # PL-M14b: export markets and the price walk
     corridors: CorridorsBalance  # PL-M14: flows, entry, producers, projection, offers
 
 
@@ -514,6 +516,8 @@ SECTIONS: Final = (
     ("research", ResearchFile),  # PL-M11: the six branches and their nodes
     ("precursor_eras", ErasFile),  # PL-M12: controls, names and substitution families
     ("corridors", CorridorsFile),  # PL-M14: regions, joins, corridor routes and lanes
+    ("export_markets", ExportMarkets),  # PL-M14b: the markets beyond the US Southwest
+    ("agencies_abroad", Agencies),  # PL-M14b: Europe's agency
 )
 
 
@@ -530,25 +534,80 @@ class GameData:
     PL-M14 (ADR PL-0015): `plazas` is the live map, v1's until a region is entered; `live`
     gives the data as a save with those regions entered reads it, `world` the whole map."""
 
-    __slots__ = ("_catalogue", "_entered", "_regions", "_set", "_views")
+    __slots__ = (
+        "_all_markets",
+        "_catalogue",
+        "_entered",
+        "_foreign",
+        "_markets",
+        "_open",
+        "_regions",
+        "_set",
+        "_views",
+    )
 
-    def __init__(self, data: DataSet, entered: frozenset[int] = frozenset()) -> None:
+    def __init__(
+        self,
+        data: DataSet,
+        entered: frozenset[int] = frozenset(),
+        opened: frozenset[int] = frozenset(),
+        foreign: bool = False,
+    ) -> None:
         self._set = data
-        self._entered = entered
+        self._entered, self._open, self._foreign = entered, opened, foreign
+        self._all_markets: Markets | None = None
+        self._markets: Markets | None = None
         self._regions: RegionMap | None = None
         self._catalogue: Routes | None = None
-        self._views: dict[frozenset[int], GameData] = {entered: self}
+        self._views: dict[tuple[frozenset[int], frozenset[int], bool], GameData] = {
+            (entered, opened, foreign): self
+        }
 
-    def live(self, entered: frozenset[int]) -> GameData:
-        """This data with the live map of `entered` (region ids, never the base); the same
-        object for the same regions, so a game that enters none runs on this very data."""
-        view = self._views.get(entered)
+    def live(
+        self,
+        entered: frozenset[int],
+        opened: frozenset[int] = frozenset(),
+        foreign: bool = False,
+    ) -> GameData:
+        """This data with the live map of `entered` (region ids, never the base) and the export
+        markets `opened` (PL-M14b); the same object for the same ones, so a game that enters and
+        opens none runs on this very data. `foreign`: see `abroad`."""
+        key = (entered, opened, foreign)
+        view = self._views.get(key)
         if view is None:
-            view = GameData(self._set, entered)
+            view = GameData(self._set, entered, opened, foreign)
             view._views = self._views
             view._regions, view._catalogue = self.regions, self.catalogue
-            self._views[entered] = view
+            view._all_markets = self.all_markets
+            self._views[key] = view
         return view
+
+    @property
+    def abroad(self) -> GameData:
+        """PL-M14b: this data as Europe's agency reads it: `agencies` is that agency's file."""
+        return self.live(self._entered, self._open, True)
+
+    @property
+    def is_abroad(self) -> bool:
+        return self._foreign
+
+    @property
+    def export_markets(self) -> ExportMarkets:  # PL-M14b
+        return self._set.section("export_markets", ExportMarkets)
+
+    @property
+    def all_markets(self) -> Markets:
+        """PL-M14b: v1's market and every export market, open or not."""
+        if self._all_markets is None:
+            home = self._set.section("markets", Markets)
+            more = tuple(m.market(home) for m in self.export_markets.markets)
+            self._all_markets = Markets(
+                first_year=home.first_year,
+                last_year=home.last_year,
+                markets=(*home.markets, *more),
+                sources=(*home.sources, *self.export_markets.sources),
+            )
+        return self._all_markets
 
     @property
     def corridors(self) -> CorridorsFile:  # PL-M14
@@ -597,7 +656,19 @@ class GameData:
 
     @property
     def markets(self) -> Markets:
-        return self._set.section("markets", Markets)
+        """The open markets: v1's, and each export market the save has opened (PL-M14b)."""
+        if not self._open:
+            return self._set.section("markets", Markets)
+        if self._markets is None:
+            every = self.all_markets
+            self._markets = every.model_copy(
+                update={
+                    "markets": tuple(
+                        m for m in every.markets if m.id == HOME_MARKET or m.id in self._open
+                    )
+                }
+            )
+        return self._markets
 
     @property
     def routes(self) -> Routes:
@@ -605,6 +676,8 @@ class GameData:
 
     @property
     def agencies(self) -> Agencies:
+        if self._foreign:  # PL-M14b
+            return self._set.section("agencies_abroad", Agencies)
         return self._set.section("agencies", Agencies)
 
     @property
@@ -1109,7 +1182,7 @@ def _logistics_problems(data: GameData) -> list[str]:
     plazas = data.world  # PL-M14: v1's routes and the regions'
     region_of = {p.key: data.regions.region_of.get(p.id, BASE_REGION) for p in plazas.plazas}
     neighbours = plazas.neighbours()
-    market_plazas = {k for m in data.markets.markets for k in m.plazas}
+    market_plazas = {k for m in data.all_markets.markets for k in m.plazas}
     problems: list[str] = []
     for route in data.catalogue.routes:
         missing = [k for k in route.path if plazas.plaza(k) is None]

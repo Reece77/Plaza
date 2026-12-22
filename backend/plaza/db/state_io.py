@@ -18,6 +18,7 @@ from simcore.state import CoreState, SaveMeta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from plaza.db.abroad_io import load_abroad, write_abroad
 from plaza.db.agency_io import load_agency, load_enforcement, write_agency
 from plaza.db.automation_io import load_automation, write_automation
 from plaza.db.books_io import load_books, write_books
@@ -47,6 +48,7 @@ from plaza.db.rivals_io import load_rivals, write_rival_orgs, write_rivals
 from plaza.db.rows import RowCache, SyncStats, sync
 from plaza.db.supply_io import load_supply, write_supply
 from plaza.db.territory_io import load_territory, write_territory
+from plaza.sim.abroad_state import Abroad
 from plaza.sim.agency_state import AgencyState, Enforcement
 from plaza.sim.automation.state import Automation
 from plaza.sim.books import CLEAN
@@ -143,6 +145,7 @@ def write_people(session: Session, state: CoreState) -> None:
     write_leader(session, state.sub(Leader), state.sub(Family))  # PL-M18: one row each
     write_research(session, state.sub(Research))  # PL-M11: the one row, when it changed
     write_corridors(session, state.sub(Corridors))  # PL-M14: the one row, when it changed
+    write_abroad(session, state.sub(Abroad))  # PL-M14b: the one row, when it changed
 
 
 def write_log(session: Session, log_items: Iterable[LogItem]) -> None:
@@ -215,6 +218,7 @@ def load_state(session: Session) -> CoreState:
     state = state.with_sub(load_leader(session)).with_sub(load_family(session))  # PL-M18
     state = state.with_sub(load_research(session))  # PL-M11
     state = state.with_sub(load_corridors(session))  # PL-M14
+    state = state.with_sub(load_abroad(session))  # PL-M14b
     events, notes = load_events(session)  # PL-M8
     return state.with_sub(events).with_sub(notes)
 

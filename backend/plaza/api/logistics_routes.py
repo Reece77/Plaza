@@ -149,6 +149,11 @@ class HomeStockOut(BaseModel):
     lots: int
 
 
+class MarketCashOut(BaseModel):  # PL-M14b
+    market: str
+    cents: int
+
+
 class ShipmentsOut(BaseModel):
     turn: int
     stage: int
@@ -156,6 +161,7 @@ class ShipmentsOut(BaseModel):
     cash_threshold_cents: int | None
     flat_seizure_bp: int
     cash_away_cents: int
+    cash_by_market: list[MarketCashOut]  # PL-M14b: what waits in each open market
     cash_in_transit_cents: int
     home_stock: list[HomeStockOut]
     in_transit: list[ConsignmentOut]
@@ -351,6 +357,7 @@ def register(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
             cash_threshold_cents=v.cash_threshold_cents,
             flat_seizure_bp=v.flat_seizure_bp,
             cash_away_cents=v.cash_away_cents,
+            cash_by_market=[MarketCashOut(market=n, cents=c) for n, c in v.cash_by_market],
             cash_in_transit_cents=v.cash_in_transit_cents,
             home_stock=home,
             in_transit=[ConsignmentOut(**vars_of(c)) for c in v.in_transit],

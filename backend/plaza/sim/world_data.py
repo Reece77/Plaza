@@ -18,7 +18,9 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 type Zone = Literal["producing_region", "transit_corridor", "consumer_market"]
 type PlazaKind = Literal["district", "crossing", "port", "corridor"]
 # PL-M14: the countries of the corridors beside Mexico and the US, by ISO 3166 code.
-type Country = Literal["MX", "US", "CO", "PE", "BO", "EC", "CR", "GT", "PA", "HN", "JM", "DO"]
+type Country = Literal[
+    "MX", "US", "CO", "PE", "BO", "EC", "CR", "GT", "PA", "HN", "JM", "DO", "ES", "BE", "NL", "DE"
+]
 type ProductKind = Literal["plant_based", "synthetic", "emerging_synthetic"]
 type SupplyKind = Literal["produced", "imported"]  # PL-M7c: imported products have no sites
 type Carries = Literal["product", "cash"]
@@ -241,6 +243,11 @@ class Market(_Strict):
     national_share_bp: int = Field(gt=0, le=10_000)  # the market's share of national demand
     demand: tuple[DemandSeries, ...]
     legalisation_waves: tuple[LegalisationWave, ...] = ()
+    # PL-M14b, set for an export market only (`plaza.sim.abroad_data`): its price for a product
+    # against the reference, its quality preferences, and the demand its region's holders meet.
+    price_bp: dict[str, int] = Field(default_factory=dict)
+    quality_preference_bp: dict[str, int] = Field(default_factory=dict)
+    supplied_bp: int = Field(default=0, ge=0, le=10_000)
 
     @model_validator(mode="after")
     def _series(self) -> Self:

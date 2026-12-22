@@ -35,8 +35,10 @@ from plaza.sim.council_actions import AppointHolder
 from plaza.sim.council_state import LEADER, Council
 from plaza.sim.data_models import GameData
 from plaza.sim.heat_views import organisation_view
+from plaza.sim.imports_actions import BuyImport
 from plaza.sim.imports_state import ImportConsignment, Imports
 from plaza.sim.logistics import stage
+from plaza.sim.logistics_actions import OpenRouteAction
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.org_actions import AppointSeat, CreateUnit, MoveMember
@@ -67,6 +69,10 @@ WAR_OPEN_TURN: Final = 48  # tunable-exempt: pt-war's player moves from January 
 WAR_LEVEL: Final = "open_conflict"  # tunable-exempt: pt-war's intensity (Reece, PL-M9a)
 COAST_TURN: Final = 1  # tunable-exempt: pt-coast forms its crew from February 2006 (PL-M14)
 COAST_CREW: Final = (4, 10)  # tunable-exempt: free members to start pt-coast's crew, and its size
+EUROPE_MEMBERS: Final = 20  # tunable-exempt: pt-europe's members before it opens a route (PL-M14b)
+EUROPE_ROUTES: Final = ("gulf_to_antwerp", "cash_from_antwerp")  # tunable-exempt
+EUROPE_LANE: Final = "caribbean_ports"  # tunable-exempt: corridors.yaml's lane
+EUROPE_LANDING: Final = "colon"  # tunable-exempt: where pt-europe's cocaine lands
 IMPORT_KINDS: Final = ("port", "crossing")  # tunable-exempt: pt-import's delivery plazas
 SUSPECT_ABOVE: Final = 1  # tunable-exempt: a reading's lower step above "none" (shown only)
 
@@ -296,6 +302,37 @@ def coast_ready(state: CoreState, data: GameData) -> bool:
 
     port = next(p.id for p in data.plazas.plazas if p.key == "mazatlan")
     return port in state.sub(Territory).held_ids() and not state.sub(Corridors).entered
+
+
+def to_europe(game: PureGame) -> None:
+    """PL-M14b, `pt-europe`: once it can crew them, opens the maritime route to Antwerp and the
+    cash run back, and has each month's cheapest cocaine offer landed at Colón, on that route."""
+    state = game.state
+    if len(state.sub(Members).active_ids(PLAYER_ORG_ID)) < EUROPE_MEMBERS:
+        return
+    ids = {r.key: r.id for r in game.data.catalogue.routes}
+    for key in EUROPE_ROUTES:
+        if state.sub(Logistics).route(ids[key]) is None:
+            _try(game, OpenRouteAction(ids[key]))
+    if game.state.sub(Logistics).route(ids[EUROPE_ROUTES[0]]) is None:
+        return
+    port = next(p.id for p in game.data.world.plazas if p.key == EUROPE_LANDING)
+    offers = [o for o in state.sub(Imports).offers if o.turn == state.turn]
+    for offer in sorted(offers, key=lambda o: (o.price_cents, o.producer_id))[:1]:
+        _try(game, BuyImport(offer.producer_id, EUROPE_LANE, port))
+
+
+def europe_ready(state: CoreState, data: GameData) -> bool:
+    """Cocaine sold in Europe, more of it there or on the way, and cash to bring home."""
+    from plaza.sim.abroad_state import Abroad
+
+    market = next(m.id for m in data.export_markets.markets if m.key == "europe")
+    route = next(r.id for r in data.catalogue.routes if r.key == EUROPE_ROUTES[0])
+    log = state.sub(Logistics)
+    more = log.stock_at(market, "cocaine").lots > 0 or any(
+        c.route_id == route for c in log.in_transit
+    )
+    return state.sub(Abroad).cash_in(market) > 0 and more
 
 
 # --- the positions -------------------------------------------------------------------------------
@@ -751,6 +788,16 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             71,  # December 2011
             to_the_coast,
             lambda state, data, _balances: coast_ready(state, data),
+        ),
+        Scenario(
+            "pt-europe",
+            "cocaine selling in Europe through Antwerp, with cash there to bring home",
+            "accountant",
+            ImportsGame,
+            (1, 2, 3, 4),  # PL-M14b
+            71,  # December 2011
+            to_europe,
+            lambda state, data, _balances: europe_ready(state, data),
         ),
     )
 }

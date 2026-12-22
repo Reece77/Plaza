@@ -22,12 +22,14 @@ from simcore.state import CoreState
 
 from plaza.balance.game import Game
 from plaza.balance.substitution import RaceLog
+from plaza.sim.abroad_state import Abroad
 from plaza.sim.agency_state import AgencyState, Enforcement
 from plaza.sim.agency_views import agency_bands
 from plaza.sim.automation.state import Automation
 from plaza.sim.books import cash, totals_by_type
 from plaza.sim.books_state import Books
 from plaza.sim.conflict_state import Conflict
+from plaza.sim.corridors_state import Corridors
 from plaza.sim.council_state import Council
 from plaza.sim.data_models import GameData
 from plaza.sim.events_catalog import CRISES, ENGINE_QUEUED
@@ -154,6 +156,14 @@ class GameReading:
     races_opened: list[str] = field(default_factory=list)
     races: list[dict[str, object]] = field(default_factory=list)
     controls: list[dict[str, object]] = field(default_factory=list)
+
+    # PL-M14b's readings (corridors and markets)
+    regions_entered: dict[int, int] = field(default_factory=dict)  # region id: year entered
+    markets_opened: dict[int, int] = field(default_factory=dict)  # market id: year opened
+    revenue_by_market: Counter[int] = field(default_factory=Counter)  # cents, the whole game
+    cash_abroad: int = 0  # cents held in the export markets at the game's end
+    price_walk: list[tuple[int, str, int]] = field(default_factory=list)  # (market id, product,
+    # price) at the game's end, in bp of what the still price (hidden; scored only)
 
     @property
     def survived(self) -> bool:
@@ -353,6 +363,7 @@ def play(
             if m.turn == turn:
                 year_rev[m.product] += m.revenue_cents
                 r.line_revenue[m.product] += m.revenue_cents
+                r.revenue_by_market[m.market_id] += m.revenue_cents
                 r.line_lots[m.product] += m.sold_lots
         for site in state.sub(Supply).sites:  # PL-M10: each line's costs (the books' lines)
             if site.last_turn == turn:
@@ -426,6 +437,11 @@ def play(
             r.utility_priority += priority_u
     state = game.state
     r.research_spent = account_balance(game.balances, PLAYER_ORG_ID, RESEARCH_ACCOUNT)
+    ab = state.sub(Abroad)  # PL-M14b
+    r.regions_entered = {rid: year_of(t) for rid, t in state.sub(Corridors).entered}
+    r.markets_opened = {mid: year_of(t) for mid, t in ab.opened}
+    r.cash_abroad = sum(cents for _mid, cents in ab.cash)
+    r.price_walk = list(ab.prices)
     r.granted = list(getattr(game, "granted", []))
     r.status = state.meta.status
     enf = state.sub(Enforcement)

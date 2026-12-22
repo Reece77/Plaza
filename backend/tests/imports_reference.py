@@ -97,7 +97,7 @@ class ImportsGame(ReferenceGame):
         passed = {
             k
             for r in state.sub(Logistics).routes
-            for k in data.routes.route(r.route_id).path[1:]  # type: ignore[union-attr]
+            for k in data.catalogue.route(r.route_id).path[1:]  # type: ignore[union-attr]
         }
         for offer in offers:
             choices = []

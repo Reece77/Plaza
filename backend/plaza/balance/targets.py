@@ -39,6 +39,7 @@ from plaza.balance.readings import GameReading
 from plaza.balance.research import Researcher
 from plaza.balance.strategies import STRATEGIES, LaundererOver
 from plaza.balance.substitution import Substituter
+from plaza.balance.world_players import WORLD_PLAYERS
 from plaza.sim.data_models import GameData
 
 MONTHS_PER_YEAR: Final = 12  # tunable-exempt: the calendar
@@ -139,6 +140,13 @@ THIRTY_RUNS: Final[dict[str, Run]] = {
 SUBSTITUTER: Final = "substituter/30y"
 FIVE_30: Final[tuple[str, ...]] = tuple(THIRTY_RUNS)
 THIRTY_RUNS[SUBSTITUTER] = Run(Substituter, (), THIRTY_YEARS)
+# PL-M14b: the two players of the wider world, played by `--years 30` beside the others and read
+# only by the T-M14 rows (the earlier rows read `FIVE_30` and the substituter)
+ANDEAN: Final = 2  # tunable-exempt: corridors.yaml's region id
+EUROPE: Final = 4  # tunable-exempt: export_markets.yaml's market id
+WORLD_RUNS: Final[dict[str, Run]] = {
+    f"{name}/30y": Run(cls, (), THIRTY_YEARS) for name, cls in WORLD_PLAYERS.items()
+}
 
 type Readings = dict[str, list[GameReading]]
 
@@ -1179,7 +1187,97 @@ M12_TARGETS: Final[tuple[Target, ...]] = (
 )
 
 
+# --- PL-M14b: corridors and markets (readings for PL-M20) -----------------------------------
+
+CORRIDORS_30: Final = "corridors/30y"
+EXPORTER_30: Final = "exporter/30y"
+
+
+def _by_year(rows: list[GameReading], pick: Callable[[GameReading], int], year: int) -> str:
+    return f"{sum(1 for r in rows if 0 < pick(r) <= year)}/{len(rows)}"
+
+
+def _survivors(rows: list[GameReading]) -> str:
+    n = sum(1 for r in rows if survived_to(r, THIRTY_YEARS))
+    return f"survive to December 2035 {n}/{len(rows)}"
+
+
+def _corridors_entered(rs: Readings) -> tuple[str, str]:
+    """T-M14-1: the regions the corridors player enters, and when."""
+    rows = _of(rs, CORRIDORS_30)
+    if not rows:
+        return NOT_THIRTY, "not read"
+
+    def first(r: GameReading) -> int:
+        return min(r.regions_entered.values(), default=0)
+
+    def andean(r: GameReading) -> int:
+        return r.regions_entered.get(ANDEAN, 0)
+
+    return (
+        f"a first region by December 2016 {_by_year(rows, first, V1_YEAR)}, by December 2035"
+        f" {_by_year(rows, first, THIRTY_YEARS)}; the Andean region by December 2035"
+        f" {_by_year(rows, andean, THIRTY_YEARS)}; {_survivors(rows)}",
+        "reading",
+    )
+
+
+def _exports(rs: Readings) -> tuple[str, str]:
+    """T-M14-2: what the exporter sells in Europe, and the cash it cannot bring home."""
+    rows = _of(rs, EXPORTER_30)
+    if not rows:
+        return NOT_THIRTY, "not read"
+    shares = [r.revenue_by_market[EUROPE] / max(1, r.revenue_by_market.total()) for r in rows]
+    left = [r.cash_abroad // 100 for r in rows]
+    return (
+        f"Europe opened by December 2016"
+        f" {_by_year(rows, lambda r: r.markets_opened.get(EUROPE, 0), V1_YEAR)}; its share of"
+        f" sales median {statistics.median(shares):.0%} ({min(shares):.0%}-{max(shares):.0%});"
+        f" cash left in Europe at the end median ${statistics.median(left):,.0f};"
+        f" {_survivors(rows)}",
+        "reading",
+    )
+
+
+def _price_walks(rs: Readings) -> tuple[str, str]:
+    """T-M14-3: how far each market's prices, all products together, have walked by December
+    2035."""
+    rows = [
+        r
+        for key in (*THIRTY_RUNS, *WORLD_RUNS)
+        for r in _of(rs, key)
+        if r.months >= THIRTY_YEARS * MONTHS_PER_YEAR
+    ]
+    parts = []
+    for mid in sorted({m for r in rows for m, _p, _bp in r.price_walk}):
+        at = [bp / 100 for r in rows for m, _p, bp in r.price_walk if m == mid]
+        parts.append(
+            f"market {mid} median {statistics.median(at):.0f}% ({min(at):.0f}-{max(at):.0f}%)"
+        )
+    return ("; ".join(parts), "reading") if parts else (NOT_THIRTY, "not read")
+
+
 THIRTY_TARGETS: Final[tuple[Target, ...]] = (
+    Target(
+        "T-M14-1",
+        "corridors: the seeds on which the corridors player enters a new region, and the"
+        " Andean one (a reading)",
+        (CORRIDORS_30,),
+        _corridors_entered,
+    ),
+    Target(
+        "T-M14-2",
+        "markets: Europe's share of the exporter's sales, and the cash left there (a reading)",
+        (EXPORTER_30,),
+        _exports,
+    ),
+    Target(
+        "T-M14-3",
+        "the price walk: each market's price at December 2035 against the price without it"
+        " (a reading)",
+        (*THIRTY_RUNS, *WORLD_RUNS),
+        _price_walks,
+    ),
     Target(
         "T-M13-1",
         "the generated calendar: entries by kind a game, 2026-2035 (mean, range)",

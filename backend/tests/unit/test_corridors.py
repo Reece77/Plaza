@@ -54,6 +54,8 @@ from tests.support import Game, make_save, play, started
 
 RAW = Path(__file__).resolve().parents[2] / "plaza" / "data" / "corridors.yaml"
 ANDEAN, PACIFIC, CARIBBEAN = 2, 3, 4
+CORRIDORS = (ANDEAN, PACIFIC, CARIBBEAN)
+MARKETS = (5, 6, 7)  # PL-M14b: US Midwest, US East, Europe
 
 
 def _pid(data: GameData, key: str) -> int:
@@ -88,7 +90,7 @@ def at_the_coast(data: GameData, seed: int = 7) -> tuple[Game, int]:
 
 def test_the_world_map_and_v1s_live_map(data: GameData) -> None:
     assert len(data.plazas.plazas) == 24 and data.live(frozenset()) is data
-    assert [p.id for p in data.world.plazas] == list(range(1, 45))
+    assert [p.id for p in data.world.plazas] == list(range(1, 57))
     pacific = data.live(frozenset({PACIFIC}))
     assert len(pacific.plazas.plazas) == 30 and data.live(frozenset({PACIFIC})) is pacific
     assert len(data.plazas.plazas) == 24
@@ -138,13 +140,13 @@ def test_a_sea_join_needs_two_ports(data: GameData) -> None:
 def test_new_game_starts_a_flow_per_region(data: GameData) -> None:
     state = started(data)
     c = state.sub(Corridors)
-    assert c.started and [f.region_id for f in c.flows] == [ANDEAN, PACIFIC, CARIBBEAN]
+    assert c.started and [f.region_id for f in c.flows] == [*CORRIDORS, *MARKETS]
     names = [h.name for f in c.flows for h in f.holders] + [
         r.name for r in state.sub(Rivals).rivals
     ]
     assert len(set(names)) == len(names)
     assert live_data(state, data) is data
-    for region in (ANDEAN, PACIFIC, CARIBBEAN):
+    for region in (*CORRIDORS, *MARKETS):
         assert region_status(state, data, region) == UNENTERED
 
 
@@ -301,7 +303,7 @@ def test_entry_is_the_same_whichever_order(data: GameData) -> None:
 def test_a_save_keeps_its_regions(data: GameData, save_dir: Path) -> None:
     path = make_save(save_dir, data)
     fresh, _ = saves.read_state(path)
-    assert [f.region_id for f in fresh.sub(Corridors).flows] == [ANDEAN, PACIFIC, CARIBBEAN]
+    assert [f.region_id for f in fresh.sub(Corridors).flows] == [*CORRIDORS, *MARKETS]
 
     def enter(_session: object, state: CoreState) -> CoreState:
         return holding(state, data, "mazatlan")
@@ -323,6 +325,7 @@ def test_a_save_keeps_its_regions(data: GameData, save_dir: Path) -> None:
     assert [f.region_id for f in back.sub(Corridors).flows] == [
         ANDEAN,
         CARIBBEAN,
+        *MARKETS,
     ]
 
 

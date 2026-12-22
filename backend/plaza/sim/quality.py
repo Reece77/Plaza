@@ -30,6 +30,7 @@ from simcore.kernel.log import LogItem
 from simcore.state import CoreState
 from simcore.turn import TurnContext
 
+from plaza.sim.abroad import BACKGROUND, kpi_suffix
 from plaza.sim.agency_state import AgencyState
 from plaza.sim.data_models import GameData
 from plaza.sim.quality_data import BP, CUT_LEVELS, HEAVY, NO_CUT, CutLevel, CutTerms, QualityBalance
@@ -320,6 +321,8 @@ def quality_month(state: CoreState, data: GameData) -> QualityOutcome:
                     )
                 )
         for rs in sale.rivals:
+            if rs.rival_id == BACKGROUND:  # PL-M14b: no organisation, so no reputation
+                continue
             rb, _ = _drift(state, data, rs.rival_id, sale.market_id, sale.product, rs.quality_bp)
             state = state.with_sub(state.sub(MarketQuality).put_brand(rb))
     for market in sorted(data.markets.markets, key=lambda m: m.id):
@@ -534,9 +537,10 @@ class MarketQualityKpis:
             if sale.turn != state.turn:
                 continue
             value = brand_value(state, data, PLAYER, sale.market_id, sale.product)
-            out[f"reputation_band.{sale.product}"] = band_of(t.reputation.bands, value)
-            out[f"cut_level.{sale.product}"] = CUT_LEVELS.index(sale.level)
-            out[f"lots_delivered_sold.{sale.product}"] = sale.stock_used_lots
+            tag = f"{sale.product}{kpi_suffix(data, sale.market_id)}"
+            out[f"reputation_band.{tag}"] = band_of(t.reputation.bands, value)
+            out[f"cut_level.{tag}"] = CUT_LEVELS.index(sale.level)
+            out[f"lots_delivered_sold.{tag}"] = sale.stock_used_lots
         for market in data.markets.markets:
             out[f"harm_band.{market.key}"] = band_of(t.harm.bands, mq.harm_of(market.id).value())
         return out

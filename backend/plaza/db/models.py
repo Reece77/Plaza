@@ -1338,3 +1338,12 @@ class CorridorsRow(Base):
     __tablename__ = "corridors"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     record_json: Mapped[str] = mapped_column(Text)
+
+
+class AbroadRow(Base):
+    """Plaza's `abroad` sub-state (PL-M14b, schema v24: export markets, cash and sell caps in
+    each, price factors, Europe's agency): one row, as `CorridorsRow`."""
+
+    __tablename__ = "abroad"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    record_json: Mapped[str] = mapped_column(Text)

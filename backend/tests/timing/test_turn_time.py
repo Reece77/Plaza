@@ -194,7 +194,9 @@ def test_year_30_turns_stay_under_500_ms_with_every_corridor_live(
     save_dir: Path, data: GameData, player_save_settings: None
 ) -> None:
     """PL-M14 (Reece's gate): the same load with every region entered in January 2026, so all
-    44 plazas and their organisations have been live for nine years when year 30 is timed."""
+    56 plazas and their organisations, the four markets and Europe's agency (PL-M14b) have been
+    live for nine years when year 30 is timed."""
+    from plaza.sim.abroad_state import Abroad
     from plaza.sim.corridors_state import Corridors
     from plaza.sim.rivals_state import Rivals
 
@@ -208,6 +210,7 @@ def test_year_30_turns_stay_under_500_ms_with_every_corridor_live(
         copy = saves.open_save(save_dir, f"regions{run}")
         state, _ = saves.read_state(copy)
         assert not state.sub(Corridors).flows and state.meta.status == "active"
+        assert state.sub(Abroad).opened_ids() == {2, 3, 4} and state.sub(Abroad).agency
         rivals = len(state.sub(Rivals).active())
         times = []
         for _ in range(12):

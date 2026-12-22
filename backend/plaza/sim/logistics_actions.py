@@ -23,9 +23,10 @@ from simcore.org.actions import find_active_unit
 from simcore.org.models import OrgState
 from simcore.state import CoreState
 
+from plaza.sim.abroad import open_market
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import LogisticsRuleError, RouteNotFoundError
-from plaza.sim.logistics import method_of, new_route, route_def
+from plaza.sim.logistics import market_of, method_of, new_route, route_def
 from plaza.sim.logistics_state import Logistics, OpenRoute
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.supply import log_item
@@ -97,7 +98,8 @@ def open_route(state: CoreState, action: OpenRouteAction, data: GameData) -> Out
         raise LogisticsRuleError(f"{rdef.name} is already open")
     opened = logistics.put_route(new_route(data, rdef.id, state.turn))
     item = log_item(state.turn, "route_opened", "route", rdef.id, route=rdef.name)
-    return state.with_sub(opened), (), (item,)
+    state = open_market(state.with_sub(opened), market_of(data, rdef))  # PL-M14b
+    return state, (), (item,)
 
 
 def close_route(state: CoreState, action: CloseRoute, data: GameData) -> Outcome:

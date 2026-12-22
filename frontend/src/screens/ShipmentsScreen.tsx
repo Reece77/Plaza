@@ -213,6 +213,15 @@ export function ShipmentsSummary({ data }: { data: ShipmentsData }) {
       <Figure label="Cash lost" value={formatMoney(data.cash_lost_cents)} />
       <Figure label="Cash away from home" value={formatMoney(data.cash_away_cents)} />
       <Figure label="Of which on the road" value={formatMoney(data.cash_in_transit_cents)} />
+      {data.cash_by_market.length > 1 && // PL-M14b
+        data.cash_by_market.map((m) => (
+          <Figure
+            key={m.market}
+            label={`Waiting in ${m.market}`}
+            value={formatMoney(m.cents)}
+            testId="shipments-market-cash"
+          />
+        ))}
       <Figure
         label="Home stock"
         value={

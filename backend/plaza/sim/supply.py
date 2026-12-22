@@ -48,6 +48,16 @@ from simcore.state import CoreState
 
 from plaza.sim import quality as mq
 from plaza.sim import world
+from plaza.sim.abroad import (
+    BACKGROUND,
+    background_offer,
+    kpi_suffix,
+    market_price_bp,
+    sell_cap,
+    walk_prices,
+)
+from plaza.sim.abroad_data import HOME_MARKET
+from plaza.sim.abroad_state import Abroad
 from plaza.sim.agency_state import Enforcement
 from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.books_state import Unpaid
@@ -692,22 +702,35 @@ class PriceTerms:
         return self.ref_cents * self.quality_factor_bp * self.saturation_bp // (BP * BP)
 
 
+def quality_preference(product: Product, market: Market) -> int:
+    """How far quality moves the product's price in the market (an export market's own)."""
+    own = market.quality_preference_bp.get(product.key)
+    return product.quality_preference_bp.get(market.key, 0) if own is None else own
+
+
 def quality_factor_bp(data: GameData, product: Product, market: Market, quality_bp: int) -> int:
     """The quality tier's price factor, scaled by the market's preference for the product:
     10,000 + (tier factor - 10,000) x preference."""
     tier = data.balance.supply.tier_of(quality_bp)
-    pref = product.quality_preference_bp.get(market.key, 0)
+    pref = quality_preference(product, market)
     return BP + (tier.price_bp - BP) * pref // BP
 
 
 def price_terms(
-    data: GameData, product: Product, market: Market, quality_bp: int, sold: int, demand: int
+    data: GameData,
+    product: Product,
+    market: Market,
+    quality_bp: int,
+    sold: int,
+    demand: int,
+    level_bp: int = BP,
 ) -> PriceTerms:
+    """`level_bp` (PL-M14b): the market's price against the reference (`market_price_bp`)."""
     series = demand_series(market, product.key)
     sat = 0 if series is None else series.saturation_bp
     left = BP - (sat * sold // demand if demand > 0 else 0)
     return PriceTerms(
-        ref_cents=product.ref_price_cents,
+        ref_cents=product.ref_price_cents * level_bp // BP,
         quality_bp=quality_bp,
         tier_key=data.balance.supply.tier_of(quality_bp).key,
         quality_factor_bp=quality_factor_bp(data, product, market, quality_bp),
@@ -722,6 +745,7 @@ def demand_lots(series: DemandSeries, index: int, noise_bp: int) -> int:
 def sales_month(state: CoreState, rng: RngFactory, data: GameData) -> SupplyMonth:
     """The markets and sales phase's body (module docstring)."""
     sb = data.balance.supply
+    state = walk_prices(state, rng, data)  # PL-M14b
     supply = state.sub(Supply)
     logistics = state.sub(Logistics)
     turn = state.turn
@@ -746,10 +770,14 @@ def sales_month(state: CoreState, rng: RngFactory, data: GameData) -> SupplyMont
             demand = demand_lots(series, index, noise)
             stock = logistics.stock_at(market.id, product.key)  # PL-M3c: what has arrived
             home = supply.stock_of(product.key)
-            cap = supply.sell_cap(product.key)
+            cap = sell_cap(state, market.id, product.key)
             offer = min(stock.lots, stock.lots if cap is None else cap)
             # PL-M7a: demand is shared with rivals' lots, and saturation reads the total sold
             rival_offers = offers(state, product.key) if market.id == first_market(data) else ()
+            if market.id != HOME_MARKET:  # PL-M14b: the region's holders, as one seller
+                away = background_offer(state, data, market, demand)
+                rival_offers = ((BACKGROUND, away),) if away > 0 else ()
+            level = market_price_bp(state, market, product.key)
             # PL-M7d: each seller's cut and reputation (plaza.sim.quality); at none and
             # neutral this is PL-M7a's share and PL-M3b's price exactly
             sale = mq.share(
@@ -757,7 +785,7 @@ def sales_month(state: CoreState, rng: RngFactory, data: GameData) -> SupplyMont
             )
             sold, rival_sold = sale.sold, sale.rival_sold
             total = sold + sum(rival_sold.values())
-            terms = price_terms(data, product, market, sale.quality_bp, total, demand)
+            terms = price_terms(data, product, market, sale.quality_bp, total, demand, level)
             own = mq.brand_value(state, data, PLAYER_ORG_ID, market.id, product.key)
             factor = mq.price_factor_bp(data, own)
             price = terms.price_cents * factor // BP
@@ -766,7 +794,7 @@ def sales_month(state: CoreState, rng: RngFactory, data: GameData) -> SupplyMont
             for rid, lots in sorted(rival_sold.items()):
                 rcut = mq.terms_of(data).cut(sale.rival_levels[rid])
                 rp = price_terms(
-                    data, product, market, mq.quality_sold(rq, rcut), total, demand
+                    data, product, market, mq.quality_sold(rq, rcut), total, demand, level
                 ).price_cents
                 rp = rp * sale.rival_factors[rid][0] // BP
                 state = record_sales(state, product.key, {rid: lots}, rp)
@@ -785,6 +813,10 @@ def sales_month(state: CoreState, rng: RngFactory, data: GameData) -> SupplyMont
             dims = tuple(sorted({MARKET_DIM: market.key, PRODUCT_DIM: product.key}.items()))
             if revenue > 0:  # paid in the market: cash away from home until it travels (PL-M3c)
                 entries.append(_entry(turn, "Sales", CASH_AWAY, SALES, revenue, dims))
+                if market.id != HOME_MARKET:  # PL-M14b
+                    ab = state.sub(Abroad)
+                    cash = ab.cash_in(market.id) + revenue
+                    state = state.with_sub(ab.with_cash(market.id, cash))
             if sold > 0 and not home.ever_sold:
                 logs.append(
                     log_item(turn, "first_sale", "product", product.id, product=product.name)
@@ -843,7 +875,8 @@ class ProductionKpis:
             SITES_KPI: len(supply.sites),
         }
         for m in this:
-            out[f"{SOLD_KPI}.{m.product}"] = m.sold_lots
-            out[f"{SALES_KPI}.{m.product}"] = m.revenue_cents
-            out[f"price_cents.{m.product}"] = m.price_cents
+            tag = f"{m.product}{kpi_suffix(self._data, m.market_id)}"  # PL-M14b
+            out[f"{SOLD_KPI}.{tag}"] = m.sold_lots
+            out[f"{SALES_KPI}.{tag}"] = m.revenue_cents
+            out[f"price_cents.{tag}"] = m.price_cents
         return out

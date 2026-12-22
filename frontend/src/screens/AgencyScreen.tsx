@@ -2,14 +2,25 @@
 // and pressure, its priority levels, its capability levels, the era and the policy shocks
 // it has answered, and the year's warnings (what it is watching or targeting) with Explain by
 // band. Nothing here is an exact value; every band comes from the API.
-import { Badge, Button, Card, Group, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core';
+import {
+  Badge,
+  Button,
+  Card,
+  Group,
+  SegmentedControl,
+  SimpleGrid,
+  Stack,
+  Table,
+  Text,
+  Title,
+} from '@mantine/core';
 import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { WarningExplainDrawer } from '../components/AgencyExplain';
 import { DataTable } from '../components/DataTable';
 import { LoadError, Loading } from '../core/components/ScreenState';
-import { useAgency, type AgencyWarning, type TargetKind } from '../lib/api';
+import { useAgency, type AgencyData, type AgencyWarning, type TargetKind } from '../lib/api';
 import { GENERATED_HINT, kindLabel, shockMark } from '../lib/agency';
 import { monthName } from '../lib/council';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
@@ -85,17 +96,15 @@ function WarningTable({
   );
 }
 
-export function AgencyScreen() {
-  const { slug = '' } = useParams();
-  const agency = useAgency(slug);
+/** One agency by band (PL-M14b: the FND, or Europe's once Europe is open). */
+function AgencyPanel({ slug, agency: a }: { slug: string; agency: AgencyData }) {
   const [opened, setOpened] = useState<Opened | null>(null);
   const onExplain = useMemo(() => (o: Opened) => setOpened(o), []);
-  if (agency.isPending) return <Loading />;
-  if (!agency.data) return <LoadError title="Agency" error={agency.error} />;
-  const a = agency.data;
   return (
-    <Stack gap="md" data-testid="agency-screen">
-      <Title order={2}>{a.name}</Title>
+    <Stack gap="md">
+      <Title order={2} data-testid="agency-name">
+        {a.name}
+      </Title>
       <SimpleGrid cols={{ base: 1, md: 3 }}>
         <Card withBorder data-testid="agency-budget">
           <Text fw={600}>Budget</Text>
@@ -185,6 +194,34 @@ export function AgencyScreen() {
           onClose={() => setOpened(null)}
         />
       )}
+    </Stack>
+  );
+}
+
+export function AgencyScreen() {
+  const { slug = '' } = useParams();
+  const agency = useAgency(slug);
+  const [shown, setShown] = useState('home');
+  if (agency.isPending) return <Loading />;
+  if (!agency.data) return <LoadError title="Agency" error={agency.error} />;
+  const { abroad } = agency.data;
+  const a = shown === 'abroad' && abroad ? abroad : agency.data;
+  return (
+    <Stack gap="md" data-testid="agency-screen">
+      {abroad && (
+        <SegmentedControl
+          value={shown}
+          onChange={setShown}
+          data={[
+            { value: 'home', label: agency.data.name },
+            { value: 'abroad', label: abroad.name },
+          ]}
+          aria-label="Agency"
+          data-testid="agency-select"
+          style={{ alignSelf: 'flex-start' }}
+        />
+      )}
+      <AgencyPanel key={a.name} slug={slug} agency={a} />
     </Stack>
   );
 }

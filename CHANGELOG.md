@@ -6,6 +6,21 @@ v2 work is listed under [Unreleased] until 2.0.0 (PL-M20). 1.0.x releases carry 
 
 ## [Unreleased] — v2, toward 2.0.0
 
+### PL-M14b, markets, Europe's agency and the price walk
+
+Brief `docs/tasks/PL-M14-corridors-and-markets.md`; ADR PL-0015, points 8-12. Built on PL-M14a.
+
+- **Three more markets** (`plaza/data/export_markets.yaml`): US Midwest, US East and Europe, each with its own demand, prices, quality preference, stock, sales caps, reputation, harm and cash away; three market regions with 12 plazas, seven joins, routes 12-20 and import lanes 107-108 (`corridors.yaml`). A market opens with the first route into it, or the first claim or attack in its region.
+- **Cash home from each market:** a cash run brings back only its own market's cash. A route home from an export market carries `abroad.cash_capacity_bp` (10x) of v1's capacity.
+- **The Continental Narcotics Office** (`agencies_abroad.yaml`): a fictional European agency with its own budget, capabilities and priorities, which starts when Europe opens and opens cases on European targets only.
+- **The price walk** (`abroad.price_walk`; PL-M13's follow-up 1): from January 2026 every market's prices drift month by month, on stream row 35. Before 2026 nothing is drawn.
+- **What the player sees:** a market selector on Markets, an agency selector on Agency, cash by market on Shipments, the walk's line in the price's Explain; `market` on the sales-cap action; the CNO in `plaza inspect`.
+- **Schema v24** (`0024_abroad`): `abroad`, one record.
+- **Balance players** `corridors` and `exporter` (`plaza/balance/world_players.py`), played by `make calibrate-30` only, and readings T-M14-1 to T-M14-3 for PL-M20.
+- **Practice save** `pt-europe` (seed 1, December 2007). `docs/playtest.md` lists thirteen positions.
+- **Golden snapshots**, **the state cache** and **the v1 window** are re-recorded once: every state gains the `abroad` sub-state, the `corridors` sub-state holds three more unentered regions, and prices walk from January 2026. In every December to 2025 each other sub-state's digest, the ledger balances and the KPIs are as PL-M14a recorded them, on all three golden seeds and in every December of the window; from December 2026 supply, books and what follows from money move with the price walk alone. The no-reach record is not re-recorded: with the walk switched off, 360 months equal `main`'s.
+- **Fixed on the way:** war, council and cargo lines named a plaza outside v1's map by its number or as "a plaza"; they now give its name. The world view cut a region's name at the map's edge, and a market plaza abroad was badged "US Southwest market"; the map now serves `zone_name`, each plaza's own market.
+
 ### PL-M14a, corridors and the world map
 
 Brief `docs/tasks/PL-M14-corridors-and-markets.md` (approved by Reece with all eight defaults and the split); ADR PL-0015. Built on sim-core v1.0.0. PL-M14b (markets, the European agency and the price walk) follows.
@@ -21,7 +36,7 @@ Brief `docs/tasks/PL-M14-corridors-and-markets.md` (approved by Reece with all e
 - **Timing** (`make check-timing` alone): the new `test_year_30_turns_stay_under_500_ms_with_every_corridor_live` reads mean 197 ms, max 255 ms on seed 7 with 44 plazas and 13 organisations live; the existing year-30 loads read means of 150-195 ms and at most 291 ms.
 - **Faster timing tests:** the five year-30 tests replayed the same campaign from January 2006 each. `tests/load.py` now keeps its position every 240 months and plays on from there (the same states, entries and log), so they replay 564 months instead of 1740. One push run of `check` had passed its 30-minute limit on a slow runner.
 - **Calibration** (seeds 1-40, `--guard` exit 0; 1470 games): every v1 verdict and reading is as recorded after PL-M11's merge (`docs/balance-targets.md`, "Not moved at PL-M14a").
-- **Practice save** `pt-coast` (seed 28, December 2008): Mazatlán held, next to Manzanillo and the unentered Pacific corridor. `docs/playtest.md` lists eleven positions.
+- **Practice save** `pt-coast` (seed 28, December 2008): Mazatlán held, next to Manzanillo and the unentered Pacific corridor. `docs/playtest.md` lists twelve positions with it.
 
 ### PL-M12, precursor eras and substitution
 
@@ -34,7 +49,7 @@ Brief `docs/tasks/PL-M12-precursor-eras.md` (approved by Reece with all seven de
 - **No schema change.** `eras.enabled: false` reproduces PL-M11's state cache on seeds 1-3 at December 2015, 2025 and 2035.
 - **Golden snapshots** (`tests/golden/snapshots/seed_1-3.json`), **the state cache** (`tests/fixtures/state_cache.json`) and **the no-reach record** (`tests/fixtures/no_reach.json`) are re-recorded once: from January 2017 controls change costs, deliveries and suppliers, and rivals research substitutions. No row to December 2016 moved in any of them, and **the v1 window** (`tests/fixtures/v1_window.json`) passes without being re-recorded.
 - **Balance:** a `substituter` player (`plaza/balance/substitution.py`) and readings T-M12-1 to T-M12-4 for PL-M20 (`docs/balance-targets.md`, "Moved at PL-M12").
-- **Practice save** `pt-substitution` (seed 3, June 2017). `docs/playtest.md` lists eleven positions.
+- **Practice save** `pt-substitution` (seed 3, June 2017). `docs/playtest.md` lists twelve positions with it.
 - **Timing:** a fifth year-30 test, with 7 families prompted, the player through all of them and rivals racing: mean 146 ms, max 193 ms, run alone. The four existing year-30 budgets hold too (max 226 ms).
 
 ### PL-M11, the research tree

@@ -217,6 +217,20 @@ Places are named at region, port and crossing level. Routes are v1's method cate
 11. **Alliance offers to the player** come each January, from any active rival on good terms, once a region has been entered, on row 47 (key 0). None is drawn before an entry, so v1's draws do not move.
 12. **Unentered regions in the world view** show ten-point ranges for shares and words for traffic and presence. The true figures are served nowhere.
 
+
+**PL-M14b**
+
+13. **When a market opens.** With the player's first open route into it, or the first claim or attack in its region; never by itself, and for good. Until then it has no supply, sale or draw.
+14. **The background seller.** The part of an export market's demand no organisation in the game serves is met by a seller with id 0: no name, no reputation, never shown. The player and entered rivals take share from it.
+15. **Whose case it is.** The CNO's targets are plazas, sites and rivals in Europe, and routes that end there. Organisation-level cases, every other target and the generated world entries stay the FND's; the CNO answers only its own three dated European shocks. The informant and influence rules keep reading the FND's capability levels, and harm moves the FND's priorities only. The CNO draws on the FND's stream rows with key 2, so the FND's draws do not move.
+16. **Cash routes from abroad carry ten times v1's** (`abroad.cash_capacity_bp` 100,000). At v1's capacity a cash run brings home at most $15,000 a month at full crew, and the exporter's sales in Europe piled up there ($2.5 to $5.5 million on seeds 1-3 by December 2016); at ten times, $0.07 to $1.6 million on seeds 1-4. v1's own routes are untouched.
+17. **The price walk's shape.** Each month a factor moves by at most 2.5 points either way, closes 3% of its gap to 1, and stays in 70%-130% (`abroad.price_walk`).
+18. **No Supply screen change** (sub-task 21): that screen shows supplies, not markets, so it has nothing a market selector could choose.
+19. **The balance players** (sub-task 22). `corridors` is the importer with one crew sent plaza by plaza toward Manzanillo, Guayaquil and Callao. Without war spending, no version of it (importer, warlord, growth or cautious base; crews of 6 to 40; agency on or off) entered a region in more than 1 of 8 games by December 2016; with a sixth of its cash a month spent on its wars it enters the Pacific in 3 of 8. `exporter` is the importer landing its cocaine at Santo Domingo and shipping it to Algeciras. Both are played by `make calibrate-30` only.
+20. **Names of far places.** War, council and cargo lines looked a plaza up in v1's map alone, so a place beyond it read as a number or "a plaza". They now read the whole map.
+
 ## Follow-ups
 
-None yet.
+1. **The nightly calibration job runs out of time.** Its limit is 45 minutes; `main`'s scheduled run of 2026-12-21 was cancelled at it, as was this branch's. It needs shards or a faster runner (a CI task, not this milestone's).
+2. **`check` is near its 30-minute limit** on a slow runner (one push run passed it). Sharing the timing tests' campaign helped; a split job, as Tech Startup Tycoon has, would settle it.
+3. **For PL-M20:** entering a region by force is slow for a scripted player (decision 19). If T-M14-1 stays low, the levers are the war rules' (`conflict`), not this milestone's keys.
