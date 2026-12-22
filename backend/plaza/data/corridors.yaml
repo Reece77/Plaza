@@ -1,0 +1,110 @@
+# PL-M14: the regions of the world map (ADR PL-0015; plaza/sim/corridors_data.py). The northern
+# corridor is v1's map: its plazas and edges are plazas.yaml's, its routes and lanes routes.yaml's.
+# Every other region lists its plazas (ids from 25), the edges inside it, and its flow: what it
+# does while the player is not there. Real geography at region, port and crossing level only
+# (ADR PL-0008 section 3); positions are for drawing. No holder is named here: every
+# organisation is generated.
+# Tags: S sourced, D derived from sourced figures, A assumption (a balance-tuned fiction).
+regions:
+  - { id: 1, key: northern, name: Northern corridor, kind: corridor }  # [A] v1's map
+  - id: 2
+    key: andean
+    name: Andean corridor
+    kind: corridor
+    plazas:
+      - { id: 25, key: cauca_narino, name: Cauca and Nariño, state: Cauca–Nariño, country: CO, zone: producing_region, kind: district, lat: 2.0, lon: -77.5, trade_bp: 6000 }  # [A] kind, position, trade
+      - { id: 26, key: catatumbo, name: Catatumbo, state: Norte de Santander, country: CO, zone: producing_region, kind: district, lat: 8.6, lon: -73.0, trade_bp: 5000 }  # [A] kind, position, trade
+      - { id: 27, key: buenaventura, name: Buenaventura, state: Valle del Cauca, country: CO, zone: producing_region, kind: port, lat: 3.9, lon: -77.0, trade_bp: 14000 }  # [A] kind, position, trade
+      - { id: 28, key: cartagena, name: Cartagena, state: Bolívar, country: CO, zone: producing_region, kind: port, lat: 10.4, lon: -75.5, trade_bp: 16000 }  # [A] kind, position, trade
+      - { id: 29, key: upper_huallaga, name: Upper Huallaga, state: Huánuco–San Martín, country: PE, zone: producing_region, kind: district, lat: -8.8, lon: -76.0, trade_bp: 5000 }  # [A] kind, position, trade
+      - { id: 30, key: apurimac_ene, name: Apurímac-Ene valleys, state: Ayacucho–Cusco, country: PE, zone: producing_region, kind: district, lat: -12.6, lon: -73.8, trade_bp: 5000 }  # [A] kind, position, trade
+      - { id: 31, key: callao, name: Callao, state: Callao, country: PE, zone: producing_region, kind: port, lat: -12.0, lon: -77.1, trade_bp: 16000 }  # [A] kind, position, trade
+      - { id: 32, key: chapare, name: Chapare, state: Cochabamba, country: BO, zone: producing_region, kind: district, lat: -16.9, lon: -65.4, trade_bp: 5000 }  # [A] kind, position, trade
+    edges:
+      - { a: cauca_narino, b: buenaventura }  # [A]
+      - { a: catatumbo, b: cartagena }  # [A]
+      - { a: cauca_narino, b: catatumbo }  # [A]
+      - { a: cauca_narino, b: upper_huallaga }  # [A]
+      - { a: upper_huallaga, b: apurimac_ene }  # [A]
+      - { a: upper_huallaga, b: callao }  # [A]
+      - { a: apurimac_ene, b: callao }  # [A]
+      - { a: apurimac_ene, b: chapare }  # [A]
+    flow:
+      traffic_income_cents: 1500000  # [A] $15,000 a month to a rival for each plaza it holds
+      toll_factor_bp: 11000  # [A] times logistics.toll_bp, at each plaza a cargo passes
+      presence: { base_bp: 6000 }  # [A] the agency's reach, against the northern corridor's 10,000
+      holders:
+        - { size: medium, home: cartagena, share_bp: 2500 }  # [A]
+      producers:  # PL-M7c's three, by id, each in its own country
+        - { producer_id: 1, country: CO, size: medium, personality: trader, home: cauca_narino, share_bp: 3000 }  # [A]
+        - { producer_id: 2, country: PE, size: medium, personality: cautious, home: upper_huallaga, share_bp: 2500 }  # [A]
+        - { producer_id: 3, country: BO, size: small, personality: trader, home: chapare, share_bp: 1250 }  # [A]
+  - id: 3
+    key: pacific
+    name: Pacific corridor
+    kind: corridor
+    plazas:
+      - { id: 33, key: guayaquil, name: Guayaquil, state: Guayas, country: EC, zone: transit_corridor, kind: port, lat: -2.2, lon: -79.9, trade_bp: 18000 }  # [A] kind, position, trade
+      - { id: 34, key: puntarenas, name: Puntarenas, state: Puntarenas, country: CR, zone: transit_corridor, kind: port, lat: 10.0, lon: -84.8, trade_bp: 10000 }  # [A] kind, position, trade
+      - { id: 35, key: puerto_quetzal, name: Puerto Quetzal, state: Escuintla, country: GT, zone: transit_corridor, kind: port, lat: 13.9, lon: -90.8, trade_bp: 10000 }  # [A] kind, position, trade
+      - { id: 36, key: tecun_uman, name: Tecún Umán crossing, state: San Marcos–Chiapas, country: GT, zone: transit_corridor, kind: crossing, lat: 14.7, lon: -92.1, trade_bp: 12000 }  # [A] kind, position, trade
+      - { id: 37, key: lazaro_cardenas, name: Lázaro Cárdenas, state: Michoacán, country: MX, zone: transit_corridor, kind: port, lat: 18.0, lon: -102.2, trade_bp: 14000 }  # [A] kind, position, trade
+      - { id: 38, key: manzanillo, name: Manzanillo, state: Colima, country: MX, zone: transit_corridor, kind: port, lat: 19.1, lon: -104.3, trade_bp: 16000 }  # [A] kind, position, trade
+    edges:
+      - { a: guayaquil, b: puntarenas }  # [A]
+      - { a: puntarenas, b: puerto_quetzal }  # [A]
+      - { a: puerto_quetzal, b: tecun_uman }  # [A]
+      - { a: tecun_uman, b: lazaro_cardenas }  # [A]
+      - { a: lazaro_cardenas, b: manzanillo }  # [A]
+    flow:
+      traffic_income_cents: 2000000  # [A] $20,000 a month to a rival for each plaza it holds
+      toll_factor_bp: 12000  # [A]
+      presence: { base_bp: 8500, years: { 2016: 8500, 2017: 8980, 2018: 8680, 2019: 8640, 2020: 7160, 2021: 7910, 2022: 7470, 2023: 6280, 2024: 6490, 2025: 9130 } }  # [D] from 2016: half the yearly move of the US Coast Guard's removals (dossier v2 4.2) on the [A] base
+      holders:
+        - { size: medium, home: manzanillo, share_bp: 3500 }  # [A]
+        - { size: small, home: guayaquil, share_bp: 2000 }  # [A]
+  - id: 4
+    key: caribbean
+    name: Caribbean corridor
+    kind: corridor
+    plazas:
+      - { id: 39, key: colon, name: Colón, state: Colón, country: PA, zone: transit_corridor, kind: port, lat: 9.4, lon: -79.9, trade_bp: 16000 }  # [A] kind, position, trade
+      - { id: 40, key: puerto_cortes, name: Puerto Cortés, state: Cortés, country: HN, zone: transit_corridor, kind: port, lat: 15.8, lon: -87.9, trade_bp: 10000 }  # [A] kind, position, trade
+      - { id: 41, key: kingston, name: Kingston, state: Kingston, country: JM, zone: transit_corridor, kind: port, lat: 18.0, lon: -76.8, trade_bp: 12000 }  # [A] kind, position, trade
+      - { id: 42, key: santo_domingo, name: Santo Domingo, state: Distrito Nacional, country: DO, zone: transit_corridor, kind: port, lat: 18.5, lon: -69.9, trade_bp: 14000 }  # [A] kind, position, trade
+      - { id: 43, key: san_juan, name: San Juan, state: Puerto Rico, country: US, zone: transit_corridor, kind: port, lat: 18.5, lon: -66.1, trade_bp: 14000 }  # [A] kind, position, trade
+      - { id: 44, key: veracruz, name: Veracruz, state: Veracruz, country: MX, zone: transit_corridor, kind: port, lat: 19.2, lon: -96.1, trade_bp: 14000 }  # [A] kind, position, trade
+    edges:
+      - { a: colon, b: puerto_cortes }  # [A]
+      - { a: colon, b: kingston }  # [A]
+      - { a: kingston, b: santo_domingo }  # [A]
+      - { a: santo_domingo, b: san_juan }  # [A]
+      - { a: puerto_cortes, b: veracruz }  # [A]
+    flow:
+      traffic_income_cents: 2000000  # [A] $20,000 a month to a rival for each plaza it holds
+      toll_factor_bp: 11500  # [A]
+      presence: { base_bp: 8000, years: { 2016: 8000, 2017: 8450, 2018: 8160, 2019: 8130, 2020: 6730, 2021: 7450, 2022: 7030, 2023: 5910, 2024: 6110, 2025: 8590 } }  # [D] from 2016: half the yearly move of the US Coast Guard's removals (dossier v2 4.2) on the [A] base
+      holders:
+        - { size: medium, home: veracruz, share_bp: 3500 }  # [A]
+        - { size: small, home: colon, share_bp: 2000 }  # [A]
+
+# Edges between regions. A sea join links two ports; a land join is a road.
+joins:
+  - { a: manzanillo, b: mazatlan, by: land }  # [A] the Pacific coast road
+  - { a: veracruz, b: durango, by: land }  # [A]
+  - { a: buenaventura, b: puerto_quetzal, by: sea }  # [A]
+  - { a: callao, b: guayaquil, by: sea }  # [A]
+  - { a: cartagena, b: colon, by: sea }  # [A]
+  - { a: cartagena, b: santo_domingo, by: sea }  # [A]
+
+# Routes through the regions, numbered on from routes.yaml's 9. One whose head is not in the
+# northern producing region loads only import stock waiting on its path, never home stock.
+routes:
+  - { id: 10, key: pacific_coast_road, name: "Pacific coast to Nogales", method: cross_border_trucking, path: [manzanillo, mazatlan, culiacan, highway_15_sinaloa, los_mochis, highway_15_sonora, ciudad_obregon, hermosillo, nogales, interstate_19, tucson], cash: true, direct: false }  # [A]
+  - { id: 11, key: gulf_to_juarez, name: "Gulf to Juárez", method: cross_border_trucking, path: [veracruz, durango, chihuahua, ciudad_juarez, el_paso], cash: true, direct: false }  # [A]
+
+# Import lanes to the regions' ports, numbered on from routes.yaml's 103.
+lanes:
+  - { id: 104, key: pacific_ports, name: "Pacific ports, maritime", method: maritime, plazas: [manzanillo, lazaro_cardenas] }  # [A]
+  - { id: 105, key: pacific_ports_semi, name: "Pacific ports, semi-submersible", method: semi_submersible, plazas: [manzanillo] }  # [A]
+  - { id: 106, key: gulf_ports, name: "Gulf ports, maritime", method: maritime, plazas: [veracruz] }  # [A]

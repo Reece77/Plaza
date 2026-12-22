@@ -254,7 +254,7 @@ def _imports(look: Look) -> list[Move]:
     bought = [(r.departed_turn, r.id, r.lane_id, r.plaza_id) for r in imp.results]
     bought += [(c.departed_turn, c.id, c.lane_id, c.plaza_id) for c in imp.in_transit]
     _turn, _id, lane_id, plaza_id = max(bought)
-    lane = next((ln for ln in data.routes.import_lanes if ln.id == lane_id), None)
+    lane = next((ln for ln in data.catalogue.import_lanes if ln.id == lane_id), None)
     if lane is None:
         return []
     offers = [

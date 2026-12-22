@@ -35,6 +35,7 @@ from simcore.state import CoreState
 
 from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.conflict_state import Conflict
+from plaza.sim.corridors import traffic_income_cents
 from plaza.sim.data_models import GameData
 from plaza.sim.precursors.race import rival_terms
 from plaza.sim.precursors.timeline import era_now
@@ -266,6 +267,14 @@ def _month(
     )
     rival = replace(rival, offered=tuple(offered), last_sold=())
     rival = rival.add_pending(SUPPLY, supply).add_pending(PAYROLL, payroll).add_pending(TAX, tax)
+    # PL-M14: a plaza outside the northern corridor earns its holder the region's traffic
+    traffic = sum(
+        traffic_income_cents(data, h.plaza_id) * h.control_bp // BP
+        for h in rival.holdings
+        if not h.claim
+    )
+    rival = rival.add_pending(TOLLS_IN, traffic)
+    tax += traffic  # its income, for morale
     # morale follows pay against cash
     costs = supply + payroll
     target = flows.morale_paid if cash + tax >= costs else flows.morale_short

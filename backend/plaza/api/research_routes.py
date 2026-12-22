@@ -169,7 +169,7 @@ def register(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
         path = saves.open_save(get_settings().resolved_save_dir(), slug)
         state, balances = saves.read_state(path)
         spent = account_balance(balances, PLAYER_ORG_ID, RESEARCH_ACCOUNT)
-        v = research_view(state, loader.game_data(), spent)
+        v = research_view(state, loader.data_for(state), spent)
         return ResearchOut.model_validate(
             {
                 "enabled": v.enabled,
@@ -216,7 +216,7 @@ def register(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
         """Explain a node: its effect as researched and now, decay, caps and cost."""
         path = saves.open_save(get_settings().resolved_save_dir(), slug)
         state, _ = saves.read_state(path)
-        return _explain(explain_node(state, loader.game_data(), node))
+        return _explain(explain_node(state, loader.data_for(state), node))
 
     return router
 

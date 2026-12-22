@@ -39,6 +39,7 @@ from plaza.api import (
     automation_routes,
     books_routes,
     conflict_routes,
+    corridors_routes,
     council_routes,
     events_routes,
     heat_routes,
@@ -66,9 +67,11 @@ from plaza.sim.books import CLEAN_CASH, DIRTY_CASH, cash
 from plaza.sim.books_state import Books
 from plaza.sim.books_views import books_view
 from plaza.sim.colleagues import relationships_of
+from plaza.sim.corridors import is_live, region_of
 from plaza.sim.council import name_of, penalised_plazas
 from plaza.sim.council_state import Council
 from plaza.sim.council_views import council_view
+from plaza.sim.data_models import GameData
 from plaza.sim.errors import (
     AutomationRuleError,
     BooksRuleError,
@@ -404,6 +407,8 @@ class MapPlazaOut(BaseModel):
     rival_claim_id: int | None = None
     rival_claim_name: str | None = None
     can_attack: bool = False  # PL-M7b: sending a crew or cell here opens a war
+    region_id: int = 1  # PL-M14: the region it lies in
+    entered: bool = True  # PL-M14: false in a region not entered: its holders are not simulated
 
 
 class MapEdgeOut(BaseModel):
@@ -480,10 +485,10 @@ def _state(slug: str) -> StateOut:
     status = state.meta.status
     territory = TerritoryKpis().kpis(state, org.id)  # PL-M3a
     supply = state.sub(Supply)  # PL-M3b: the last month played
-    books = books_view(state, loader.game_data(), balances, state.turn - 1)  # PL-M4
-    council = council_view(state, loader.game_data())  # PL-M6
-    heat = heat_summary(state, loader.game_data(), balances)  # PL-M5a
-    cases = cases_summary(state, loader.game_data())  # PL-M5b
+    books = books_view(state, loader.data_for(state), balances, state.turn - 1)  # PL-M4
+    council = council_view(state, loader.data_for(state))  # PL-M6
+    heat = heat_summary(state, loader.data_for(state), balances)  # PL-M5a
+    cases = cases_summary(state, loader.data_for(state))  # PL-M5b
     month = max((m.turn for m in supply.markets), default=-1)
     worked = [x for x in supply.sites if x.last_turn == month]
     sales = sum(m.revenue_cents for m in supply.markets if m.turn == month)
@@ -556,10 +561,10 @@ def _org_of(state: CoreState, plaza_id: int) -> dict[str, Any]:
 
 
 def _map(state: CoreState) -> MapOut:
-    """The v1 map from plazas.yaml (PL-M0b) with each plaza's holder and public values
-    (PL-M3a; `plaza.sim.territory_views`)."""
-    data = loader.game_data()
-    world = data.plazas
+    """The map (PL-M0b; every region's plazas from PL-M14) with each plaza's holder and public
+    values (PL-M3a; `plaza.sim.territory_views`)."""
+    data = loader.data_for(state)
+    world = data.world  # PL-M14: every region's plazas
     ids = {p.key: p.id for p in world.plazas}
     neighbours = world.neighbours()
     live = territory_view(state, data)
@@ -615,6 +620,8 @@ def _map(state: CoreState) -> MapOut:
                 heat_band=bands.get(p.id),  # PL-M5a
                 **_org_of(state, p.id),  # PL-M7a
                 can_attack=v.can_attack,  # PL-M7b
+                region_id=region_of(data, p.id),  # PL-M14
+                entered=is_live(state, region_of(data, p.id)),
             )
         )
     return MapOut(
@@ -634,7 +641,7 @@ def _map(state: CoreState) -> MapOut:
                 if running.route(r.id) is None
                 else band_of_record(state, data, "route", r.id),  # PL-M5a
             )
-            for r in data.routes.routes
+            for r in data.catalogue.routes
         ],
         home_plaza_id=live.home_plaza_id,
         tax_levels=list(terms.tax_levels),
@@ -674,10 +681,16 @@ def _summary(v: MemberSummaryView, start: YearMonth) -> MemberSummaryOut:
     )
 
 
-def _members(slug: str) -> tuple[Members, int, YearMonth, Recruitment]:
+def _members(slug: str) -> tuple[Members, int, YearMonth, Recruitment, GameData]:
     path = saves.open_save(get_settings().resolved_save_dir(), slug)
     state, _ = saves.read_state(path)
-    return state.sub(Members), _shown_turn(state), state.meta.start_ym, state.sub(Recruitment)
+    return (
+        state.sub(Members),
+        _shown_turn(state),
+        state.meta.start_ym,
+        state.sub(Recruitment),
+        loader.data_for(state),
+    )
 
 
 def _shown_turn(state: CoreState) -> int:
@@ -797,7 +810,7 @@ def create_app() -> FastAPI:
         path = saves.open_save(folder, slug)
         state, _balances = saves.read_state(path)
         check_continue(state.sub(EventsState), PLAYER_ORG_ID)  # PL-M8: a critical event waits
-        data = loader.game_data()
+        data = loader.data_for(state)
         saves.run_turn(path, data)
         write_month(path, data, llm_adapter(), Meter(llm_settings(folder), folder))  # PL-M8
         out = _state(slug)
@@ -855,8 +868,7 @@ def create_app() -> FastAPI:
     )
     def list_people(slug: str) -> list[MemberSummaryOut]:
         """The organisation's members as it knows them: revealed ranges only (SC-0008)."""
-        members, turn, start, rec = _members(slug)
-        data = loader.game_data()
+        members, turn, start, rec, data = _members(slug)
         return [_summary(v, start) for v in roster_view(members, PLAYER_ORG_ID, turn, data, rec)]
 
     @app.get(
@@ -875,7 +887,7 @@ def create_app() -> FastAPI:
             state.meta.start_ym,
             state.sub(Recruitment),
         )
-        data = loader.game_data()
+        data = loader.data_for(state)
         v = detail_view(members, PLAYER_ORG_ID, person_id, turn, data, rec)
         mine = person_heat(state, data, person_id)  # PL-M5a
         return MemberDetailOut(
@@ -912,6 +924,7 @@ def create_app() -> FastAPI:
     app.include_router(rivals_routes.register(errors))  # PL-M7a: rivals, World news, History
     app.include_router(events_routes.register(errors))  # PL-M8: Inbox, texts, storylines
     app.include_router(conflict_routes.register(errors))  # PL-M7b: wars and alliances
+    app.include_router(corridors_routes.register(errors))  # PL-M14: the world's regions
     app.include_router(imports_routes.register(errors))  # PL-M7c: producers and imports
     app.include_router(quality_routes.register(errors))  # PL-M7d: cut and quality
     app.include_router(presentation_routes.register(errors))  # PL-M9d: presentation

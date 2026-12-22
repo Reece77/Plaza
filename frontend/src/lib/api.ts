@@ -65,6 +65,7 @@ export function useAdvance(slug: string) {
       void client.invalidateQueries({ queryKey: ['organisation', slug] });
       void client.invalidateQueries({ queryKey: ['seats', slug] });
       void client.invalidateQueries({ queryKey: ['map', slug] }); // PL-M3a
+      void client.invalidateQueries({ queryKey: ['world', slug] }); // PL-M14
       void client.invalidateQueries({ queryKey: ['plaza-explain', slug] });
       invalidateSupply(client, slug); // PL-M3b
       invalidateBooks(client, slug); // PL-M4
@@ -141,6 +142,7 @@ export function useTerritoryAction(slug: string) {
       invalidateCouncil(client, slug); // PL-M6: claims, losses and promotions move it
       for (const key of [
         'map',
+        'world', // PL-M14
         'plaza-explain',
         'organisation',
         'state',
@@ -646,7 +648,7 @@ export function useLogisticsAction(slug: string) {
       unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
     onSettled: () => {
       invalidateCouncil(client, slug); // PL-M6: the council's KPIs move with the dirty cash
-      for (const key of [...LOGISTICS_KEYS, 'map', 'state', 'organisation', 'sites']) {
+      for (const key of [...LOGISTICS_KEYS, 'map', 'world', 'state', 'organisation', 'sites']) {
         void client.invalidateQueries({ queryKey: [key, slug] });
       }
     },
@@ -992,6 +994,7 @@ export type ConflictActionBody =
   | Schemas['ProposeTruceIn']
   | Schemas['AnswerTruceIn']
   | Schemas['ProposeAllianceIn']
+  | Schemas['AnswerAllianceIn'] // PL-M14
   | Schemas['BreakAllianceIn'];
 
 export const useWars = (slug: string) =>
@@ -1050,6 +1053,16 @@ export const useAlliances = (slug: string) =>
       unwrap(await api.GET('/api/saves/{slug}/alliances', { params: { path: { slug } } })),
   });
 
+// PL-M14: the world's regions, the joins between them and alliances offered.
+export type World = Schemas['WorldOut'];
+export type Region = Schemas['WorldRegionOut'];
+export const useWorld = (slug: string) =>
+  useQuery({
+    queryKey: ['world', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/world', { params: { path: { slug } } })),
+  });
+
 export function useConflictAction(slug: string) {
   const client = useQueryClient();
   return useMutation({
@@ -1057,7 +1070,16 @@ export function useConflictAction(slug: string) {
       unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
     onSettled: () => {
       invalidateCouncil(client, slug);
-      for (const key of ['wars', 'war', 'war-explain', 'alliances', 'rivals', 'rival', 'map']) {
+      for (const key of [
+        'wars',
+        'war',
+        'war-explain',
+        'alliances',
+        'rivals',
+        'rival',
+        'map',
+        'world',
+      ]) {
         void client.invalidateQueries({ queryKey: [key, slug] });
       }
     },

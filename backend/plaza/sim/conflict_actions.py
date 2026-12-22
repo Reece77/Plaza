@@ -41,6 +41,7 @@ from plaza.sim.conflict import (
 )
 from plaza.sim.conflict_data import BP
 from plaza.sim.conflict_state import TRUCE, Conflict, War
+from plaza.sim.corridor_politics import answer_offer
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import ConflictRuleError, RivalNotFoundError, WarNotFoundError
 from plaza.sim.rivals_data import INTENSITIES
@@ -89,8 +90,23 @@ class BreakAlliance:
     kind: Literal["break_alliance"] = "break_alliance"
 
 
+@dataclass(frozen=True, slots=True)
+class AnswerAlliance:
+    """PL-M14: the answer to a rival's offer of alliance (`plaza.sim.corridor_politics`)."""
+
+    rival_id: int
+    accept: bool
+    kind: Literal["answer_alliance"] = "answer_alliance"
+
+
 type ConflictAction = (
-    SetWarIntensity | SetWarSpending | ProposeTruce | AnswerTruce | ProposeAlliance | BreakAlliance
+    SetWarIntensity
+    | SetWarSpending
+    | ProposeTruce
+    | AnswerTruce
+    | ProposeAlliance
+    | BreakAlliance
+    | AnswerAlliance
 )
 type Outcome = tuple[CoreState, tuple[LogItem, ...]]
 type Handler = Callable[[CoreState, ConflictAction, GameData, RngFactory, int], Outcome]
@@ -230,6 +246,15 @@ def break_alliance_action(
     return state.with_sub(council), (item,)
 
 
+def answer_alliance(
+    state: CoreState, action: ConflictAction, data: GameData, rng: RngFactory, seq: int
+) -> Outcome:
+    assert isinstance(action, AnswerAlliance)
+    if state.sub(Rivals).rival(action.rival_id) is None:
+        raise RivalNotFoundError(f"no rival {action.rival_id}")
+    return answer_offer(state, data, action.rival_id, action.accept)
+
+
 _KINDS: Final[tuple[tuple[str, type[ConflictAction], Handler], ...]] = (
     ("set_war_intensity", SetWarIntensity, set_war_intensity),
     ("set_war_spending", SetWarSpending, set_war_spending),
@@ -237,6 +262,7 @@ _KINDS: Final[tuple[tuple[str, type[ConflictAction], Handler], ...]] = (
     ("answer_truce", AnswerTruce, answer_truce),
     ("propose_alliance", ProposeAlliance, propose_alliance),
     ("break_alliance", BreakAlliance, break_alliance_action),
+    ("answer_alliance", AnswerAlliance, answer_alliance),  # PL-M14
 )
 
 

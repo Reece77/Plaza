@@ -17,7 +17,8 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 type Zone = Literal["producing_region", "transit_corridor", "consumer_market"]
 type PlazaKind = Literal["district", "crossing", "port", "corridor"]
-type Country = Literal["MX", "US"]
+# PL-M14: the countries of the corridors beside Mexico and the US, by ISO 3166 code.
+type Country = Literal["MX", "US", "CO", "PE", "BO", "EC", "CR", "GT", "PA", "HN", "JM", "DO"]
 type ProductKind = Literal["plant_based", "synthetic", "emerging_synthetic"]
 type SupplyKind = Literal["produced", "imported"]  # PL-M7c: imported products have no sites
 type Carries = Literal["product", "cash"]
@@ -106,8 +107,8 @@ class PlazaMap(_Strict):
         for plaza in self.plazas:
             if plaza.kind == "crossing":
                 countries = {by_key[n].country for n in neighbours[plaza.key]}
-                if countries != {"MX", "US"}:
-                    raise ValueError(f"crossing {plaza.key} must join a Mexican and a US plaza")
+                if len(countries) < 2:  # tunable-exempt: a border has two sides
+                    raise ValueError(f"crossing {plaza.key} must join plazas of two countries")
         if self.plazas and len(_reachable(self.plazas[0].key, neighbours)) != len(self.plazas):
             raise ValueError("the map is not connected")
         return self

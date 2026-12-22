@@ -65,6 +65,7 @@ def test_state_round_trips_through_the_codec(data: GameData) -> None:
         "books",  # PL-M4
         "cell_levels",
         "conflict",  # PL-M7b
+        "corridors",  # PL-M14
         "council",  # PL-M6
         "enforcement",  # PL-M5b
         "event_notes",  # PL-M8

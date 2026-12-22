@@ -26,6 +26,7 @@ TEMPLATES: Final[dict[str, str]] = {
     "plaza_contested": "{plaza} is contested: control has fallen below the threshold.",
     "plaza_secure": "{plaza} is secure again.",
     "plaza_released": "{plaza} has been released and is unaligned.",
+    "region_entered": "The organisation is now present in the {region}.",
     "claim_blocked": "{unit} has left {plaza}: the war there ended, and no claim could be made.",
 }
 
@@ -123,7 +124,7 @@ def register(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
         """Explain a held or claimed plaza's control (the target's terms) or its yield."""
         path = saves.open_save(get_settings().resolved_save_dir(), slug)
         state, _ = saves.read_state(path)
-        data = loader.game_data()
+        data = loader.data_for(state)
         fn = explain_control if what == "control" else explain_yield
         return _explain(fn(state, data, plaza_id))
 

@@ -314,3 +314,7 @@ For PL-M20:
 - **The squeeze reaches the player mostly as cost.** After the October 2017 listing a lab's precursor costs 50% more, but on the same draws its scarcest input falls only from 73.5% to 70.4%: `scheduling_weight_bp` is 3,000, a short order still brings a part, and other inputs are often scarcer. A rival's output falls by the whole 10%.
 - **Being first does not help a player who then loses the lab.** In 22 of the 56 races the substituter won it sold nothing in the year after.
 - **The third methamphetamine era is briefly worse than the P2P era**, from November 2020 until its successor opens in November 2022 (deliveries -10% against -5%, input cost +34% against +14%). A rival works in its newest family, so one that got through early and has no later family is worse off for up to two years. "The least squeezed family" is the alternative.
+
+## Not moved at PL-M14a: corridors, with none entered
+
+PL-M14a (brief `docs/tasks/PL-M14-corridors-and-markets.md`; ADR PL-0015) adds three regions that no scripted player enters or trades in. The calibration runner ran seeds 1-40 with `--guard` on the branch at `d6e52c2` (1470 games, exit 0, no error). Every verdict is as after PL-M11's merge, every reading listed there reads the same, and the band-edge rows hold (T-M7b-1 24/40, T-M10-5 24/40, T-M7c-1 38/40, T-M5b-2 26/40, T-M7d-1 35/40, T-M10-2 37/40, T-M5a-1 35/40). `tests/unit/test_no_reach.py` shows why: with no region entered, 360 months equal `main`'s.

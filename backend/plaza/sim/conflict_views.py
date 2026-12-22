@@ -33,6 +33,7 @@ from plaza.sim.conflict import (
 )
 from plaza.sim.conflict_data import BP
 from plaza.sim.conflict_state import ATTACKER, DEFENDER, Conflict, Front, War
+from plaza.sim.corridor_politics import projection_bp
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import PlazaNotFoundError, WarNotFoundError
 from plaza.sim.rivals_holdings import BANDS
@@ -253,10 +254,13 @@ def alliances_view(state: CoreState) -> tuple[AllianceView, ...]:
 # --- a rival's shown strength ---------------------------------------------------------------------
 
 
-def shown_range(state: CoreState, data: GameData, war: War, side: str) -> tuple[int, int]:
+def shown_range(
+    state: CoreState, data: GameData, war: War, side: str, plaza_id: int | None = None
+) -> tuple[int, int]:
     """A rival side's strength on one plaza as (low, high) hundredths, from shown values only:
     its members' band, the plazas it holds, its intensity's committed share and allies'
-    count; never its pools, morale or intel."""
+    count; never its pools, morale or intel. With a plaza, PL-M14's projection factor too
+    (it follows from holdings the player sees)."""
     org = war.attacker if side == ATTACKER else war.defender
     rival = state.sub(Rivals).rival(org)
     terms = data.balance.conflict.strength
@@ -267,6 +271,8 @@ def shown_range(state: CoreState, data: GameData, war: War, side: str) -> tuple[
     per = terms.rival_share_bp / BP / held * terms.shown_member_strength
     intel = 0  # the player gathers no intel on rivals in PL-M7 (question 9): the widest range
     width = terms.shown_width_bp - (terms.shown_width_bp - terms.shown_narrow_bp) * intel // BP
+    if plaza_id is not None:
+        per = per * projection_bp(state, data, org, plaza_id) / BP
     low = lo_m * per * (BP - width) / BP
     high = hi_m * per * (BP + width) / BP
     return (_h(low), _h(high))
@@ -302,7 +308,7 @@ def explain_strength(
     if org_id != PLAYER_ORG_ID:
         rival = state.sub(Rivals).rival(org_id)
         assert rival is not None
-        low, high = shown_range(state, data, war, side)
+        low, high = shown_range(state, data, war, side, plaza_id)
         lo_m, hi_m = _band_members(data, rival)
         held = len(rival.held_ids())
         lines = (
@@ -329,6 +335,10 @@ def explain_strength(
         )
         for m in s.members
     ]
+    if s.projection_bp != BP:  # PL-M14
+        lost = _h(s.members_term) - sum(line.value for line in out)
+        away = f"Fighting outside the home region: members count {s.projection_bp // 100}%"
+        out.append(ExplainLine(away, lost, "strength"))
     if not s.members:
         out.append(ExplainLine("No one works the plaza", 0, "strength"))
     out.append(ExplainLine("Spending", _h(s.spending_term), "strength"))
@@ -373,7 +383,7 @@ def explain_shift(state: CoreState, data: GameData, war_id: int, plaza_id: int) 
         if org == PLAYER_ORG_ID:
             shown[side] = front.attacker_strength if side == ATTACKER else front.defender_strength
         else:
-            low, high = shown_range(state, data, war, side)
+            low, high = shown_range(state, data, war, side, plaza_id)
             shown[side] = (low + high) / 2 / HUNDREDTHS
             exact = False
     expected = shift_bp(terms, factor, shown[ATTACKER], shown[DEFENDER], 0)

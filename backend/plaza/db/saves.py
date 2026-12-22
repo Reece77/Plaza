@@ -52,6 +52,7 @@ from plaza.db.presentation_io import (
     write_start,
 )
 from plaza.db.recruitment_io import append_action, next_seq
+from plaza.db.rivals_io import write_rival_orgs
 from plaza.db.rows import sync
 from plaza.db.state_io import (
     META_ID,
@@ -67,9 +68,11 @@ from plaza.db.state_io import (
 )
 from plaza.sim.actions import Action, ActionResult, apply_action
 from plaza.sim.books import cash, chart
+from plaza.sim.corridors import live_data
 from plaza.sim.data_models import GameData
 from plaza.sim.decisions import Decisions
 from plaza.sim.errors import InvalidSaveNameError, SaveExistsError, SaveNotFoundError
+from plaza.sim.rivals_state import Rivals
 from plaza.sim.setup import new_game
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.streams import rng_factory
@@ -162,7 +165,7 @@ def create_save(
         insert_new(session, game.state, game.ledger_entries)
         # PL-M9d: how the save began, and the first month's rivals as the screen shows them
         write_start(session, SaveStart(STANDARD, 0, seed, master_seed, new_token()))
-        write_rival_shown(session, game.state, data)
+        write_rival_shown(session, game.state, live_data(game.state, data))
 
     run_in_transaction(_sessions(path), persist)
     live.forget(path)  # a new file at this path: nothing kept from an earlier one applies
@@ -238,7 +241,7 @@ def run_turn(path: Path, data: GameData, decisions: Decisions | None = None) -> 
             result.snapshot,
             start.rows,
         )
-        write_rival_shown(session, result.new_state, data)  # PL-M9d: Statistics' rival record
+        write_rival_shown(session, result.new_state, live_data(result.new_state, data))  # PL-M9d
         return result, live.Live(
             result.new_state, live.normal_balances(result.balances), rows, stats
         )
@@ -279,6 +282,7 @@ def run_action(path: Path, data: GameData, action: Action) -> ActionResult:
             dirty_cash,
             balances=start.balances,
         )
+        write_rival_orgs(session, out.state.sub(Rivals))  # PL-M14: a region's rivals' stakes
         write_entries(session, out.entries)
         rows, stats = sync(session, out.state, start.rows)
         write_log(session, out.log)

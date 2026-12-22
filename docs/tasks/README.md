@@ -31,3 +31,4 @@ One brief per milestone, in roadmap order (`docs/roadmap.md`). The session named
 | [PL-M16-influence.md](PL-M16-influence.md) | PL-M16, influence and corruption | approved, in progress |
 | [PL-M18-leader-life.md](PL-M18-leader-life.md) | PL-M18, the leader's life and succession | merged (`pl-m18-done`) |
 | [PL-M12-precursor-eras.md](PL-M12-precursor-eras.md) | PL-M12, precursor eras and substitution | merged (`pl-m12-done`) |
+| [PL-M14-corridors-and-markets.md](PL-M14-corridors-and-markets.md) | PL-M14, corridors and markets | approved, in progress |

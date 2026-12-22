@@ -29,12 +29,15 @@ import { DataTable } from '../components/DataTable';
 import { HeatBand, HeatExplainDrawer } from '../components/HeatExplain';
 import { RoutePanel } from '../components/RoutePanel';
 import { PlazaHolder } from '../components/PlazaHolder';
+import { WorldMap } from '../components/WorldMap';
 import { LoadError, Loading } from '../core/components/ScreenState';
 import { formatMoney } from '../core/lib/format';
 import {
   useAlliances,
+  useConflictAction,
   useMap,
   useWars,
+  useWorld,
   useOrganisation,
   usePlazaExplain,
   useRoutes,
@@ -45,6 +48,7 @@ import {
   type TerritoryActionBody,
 } from '../lib/api';
 import { bandFill } from '../lib/heat';
+import { countryName } from '../lib/regions';
 import { labelSides, moveSelection, placePoints } from '../lib/mapNav';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 
@@ -67,6 +71,7 @@ const ZONE_COLOUR: Readonly<Record<string, string>> = {
 };
 const CONTESTED = 'var(--mantine-color-red-6)';
 const AT_WAR = 'var(--mantine-color-orange-6)'; // PL-M7b: a plaza an active war is fought over
+const WORLD = 'world';
 const helper = createColumnHelper<GameTableFeatures, MapPlaza>();
 
 /** Basis points shown as a whole number 0-100. */
@@ -79,6 +84,7 @@ const rivalColour = (id: number) =>
 
 function holderLabel(p: MapPlaza): string {
   if (p.org_kind === 'rival' && p.org_name) return p.org_name; // PL-M7a
+  if (!p.entered) return 'Held by the region’s organisations'; // PL-M14: not simulated
   if (p.holder === 'unaligned') {
     if (p.splinter_name) return `Splinter (${p.splinter_name})`;
     return p.rival_claim_name ? `Unaligned (claimed by ${p.rival_claim_name})` : 'Unaligned';
@@ -319,7 +325,7 @@ function PlazaPanel({
         )}
       </Group>
       <Text size="sm" c="dimmed">
-        {plaza.state}, {plaza.country === 'US' ? 'United States' : 'Mexico'}
+        {plaza.state}, {countryName(plaza.country)}
       </Text>
       {plaza.site_ids.length > 0 && (
         <Text size="sm" data-testid="plaza-sites">
@@ -426,9 +432,11 @@ function PlazaPanel({
             label={
               ours
                 ? 'Assign a crew or cell'
-                : plaza.can_attack
-                  ? 'Send a crew or cell (opens a war)'
-                  : 'Claim with a crew or cell'
+                : !plaza.entered
+                  ? 'Send a crew or cell (enters the region, and may open a war)'
+                  : plaza.can_attack
+                    ? 'Send a crew or cell (opens a war)'
+                    : 'Claim with a crew or cell'
             }
             placeholder="Crew or cell"
             data={assignable.map((u) => ({ value: String(u.id), label: u.name }))}
@@ -445,7 +453,13 @@ function PlazaPanel({
               act({ kind: 'assign_unit', unit_id: Number(unitPick), plaza_id: plaza.id })
             }
           >
-            {ours ? 'Assign' : plaza.can_attack ? 'Open a war' : 'Start claim'}
+            {ours
+              ? 'Assign'
+              : !plaza.entered
+                ? 'Enter the region'
+                : plaza.can_attack
+                  ? 'Open a war'
+                  : 'Start claim'}
           </Button>
         </Group>
       )}
@@ -528,7 +542,14 @@ export function TerritoryScreen() {
   const [allRoutes, setAllRoutes] = useState<'open' | 'all'>('open');
   const [shade, setShade] = useState<'holders' | 'heat'>('holders'); // PL-M5a: the heat view
   const [routeHeatOpen, setRouteHeatOpen] = useState(false);
-  const plazas = useMemo(() => map.data?.plazas ?? [], [map.data]);
+  const world = useWorld(slug); // PL-M14
+  const conflict = useConflictAction(slug);
+  const [region, setRegion] = useState<string>('1'); // PL-M14: a region's id, or the world view
+  const everyPlaza = useMemo(() => map.data?.plazas ?? [], [map.data]);
+  const plazas = useMemo(
+    () => everyPlaza.filter((p) => String(p.region_id) === region),
+    [everyPlaza, region],
+  );
   const placed = useMemo(() => placePoints(plazas, WIDTH, HEIGHT, MARGIN), [plazas]);
   const at = useMemo(() => new Map(placed.map((p) => [p.id, p])), [placed]);
   const sides = useMemo(
@@ -539,7 +560,7 @@ export function TerritoryScreen() {
       ),
     [placed, plazas],
   );
-  const byId = useMemo(() => new Map(plazas.map((p) => [p.id, p])), [plazas]);
+  const byId = useMemo(() => new Map(everyPlaza.map((p) => [p.id, p])), [everyPlaza]);
   const warAt = useMemo(() => {
     const out = new Map<number, { id: number; sides: string }>(); // PL-M7b: plaza -> its war
     for (const w of wars.data?.wars ?? [])
@@ -605,7 +626,12 @@ export function TerritoryScreen() {
   if (map.isPending) return <Loading />;
   if (!map.data) return <LoadError title="Territory map" error={map.error} />;
   const m = map.data;
-  const current = byId.get(selected ?? plazas[0]?.id ?? -1);
+  const current = plazas.find((p) => p.id === selected) ?? plazas[0];
+  const select = (id: number) => {
+    const to = byId.get(id); // PL-M14: a neighbour across a join lies on another region's map
+    if (to) setRegion(String(to.region_id));
+    setSelected(id);
+  };
   const act: Act = (body) => action.mutate(body);
   const shownRoutes = m.routes.filter((r) => allRoutes === 'all' || r.open || r.id === routeId);
   const currentRoute = (routes.data ?? []).find(
@@ -629,6 +655,26 @@ export function TerritoryScreen() {
       <Title order={2} mb="md">
         Territory map
       </Title>
+      {world.data && (
+        <SegmentedControl
+          size="xs"
+          mb="xs"
+          mr="md"
+          data={[
+            ...world.data.regions.map((r) => ({ value: String(r.id), label: r.name })),
+            { value: WORLD, label: 'World' },
+          ]}
+          value={region}
+          onChange={setRegion}
+          aria-label="Region"
+          data-testid="region-select"
+        />
+      )}
+      {conflict.error && (
+        <Alert color="red" mb="sm" withCloseButton onClose={() => conflict.reset()}>
+          {conflict.error.message}
+        </Alert>
+      )}
       {action.error && (
         <Alert
           color="red"
@@ -640,316 +686,340 @@ export function TerritoryScreen() {
           {action.error.message}
         </Alert>
       )}
-      <SegmentedControl
-        size="xs"
-        mb="xs"
-        data={[
-          { value: 'holders', label: 'Holders' },
-          { value: 'heat', label: 'Heat' },
-        ]}
-        value={shade}
-        onChange={(v) => setShade(v as 'holders' | 'heat')}
-        aria-label="Map view"
-        data-testid="map-view-toggle"
-      />
-      <Group align="flex-start" wrap="wrap" gap="md">
-        <Card withBorder p={0}>
-          <svg
-            width={WIDTH}
-            height={HEIGHT}
-            viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-            tabIndex={0}
-            role="listbox"
-            aria-label="Territory map: arrow keys move between plazas"
-            aria-activedescendant={current ? `plaza-${current.id}` : undefined}
-            onKeyDown={onKeyDown}
-            data-testid="territory-map"
-            style={{ display: 'block', background: 'var(--tst-bg)', outlineOffset: -2 }}
-          >
-            {m.edges.map((e) => {
-              const a = at.get(e.a);
-              const b = at.get(e.b);
-              if (!a || !b) return null;
-              const lit = current !== undefined && (e.a === current.id || e.b === current.id);
-              return (
-                <line
-                  key={`${e.a}-${e.b}`}
-                  x1={a.x}
-                  y1={a.y}
-                  x2={b.x}
-                  y2={b.y}
-                  stroke={lit ? 'var(--tst-text-2)' : 'var(--tst-border)'}
-                  strokeWidth={lit ? 2 : 1.5}
-                  data-testid="map-edge"
-                />
-              );
-            })}
-            {shownRoutes.map((r) => {
-              const pts = r.path.map((id) => at.get(id)).filter((x) => x !== undefined);
-              const bold = currentRoute?.id === r.id;
-              return (
-                <polyline
-                  key={`route-${r.id}`}
-                  points={pts.map((q) => `${q.x},${q.y}`).join(' ')}
-                  fill="none"
-                  stroke={r.open ? 'var(--tst-accent)' : 'var(--tst-muted)'}
-                  strokeOpacity={bold ? 1 : 0.6}
-                  strokeWidth={bold ? 4 : 2.5}
-                  strokeDasharray={r.direct || !r.open ? '6 4' : undefined}
-                  strokeLinejoin="round"
-                  onClick={() => setRouteId(r.id)}
-                  style={{ cursor: 'pointer' }}
-                  data-testid="map-route"
-                  data-route-id={r.id}
-                  data-open={r.open}
-                >
-                  <title>{r.name}</title>
-                </polyline>
-              );
-            })}
-            {plazas.map((p) => {
-              const pos = at.get(p.id);
-              if (!pos) return null;
-              const isSelected = current?.id === p.id;
-              const share = (p.control_bp ?? 0) / 10000;
-              return (
-                <g
-                  key={p.id}
-                  id={`plaza-${p.id}`}
-                  role="option"
-                  aria-selected={isSelected}
-                  aria-label={`${p.name}, ${KIND_LABEL[p.kind] ?? p.kind}, ${holderLabel(p)}`}
-                  data-testid="map-plaza"
-                  data-plaza-key={p.key}
-                  data-holder={p.org_kind === 'rival' ? 'rival' : p.claim ? 'claim' : p.holder}
-                  data-contested={p.contested}
-                  data-heat-band={p.heat_band ?? 'none'}
-                  onClick={() => setSelected(p.id)}
-                  style={{ cursor: 'pointer' }}
-                >
-                  {p.holder === 'player' && (
-                    <circle
-                      cx={pos.x}
-                      cy={pos.y}
-                      r={RING_R}
-                      fill="none"
-                      stroke={holderColour(p)}
-                      strokeWidth={3}
-                      strokeDasharray={`${share * RING} ${RING}`}
-                      transform={`rotate(-90 ${pos.x} ${pos.y})`}
-                      data-testid="control-ring"
-                    />
-                  )}
-                  {p.contested && (
-                    <circle
-                      cx={pos.x}
-                      cy={pos.y}
-                      r={RING_R + 4}
-                      fill="none"
-                      stroke={CONTESTED}
-                      strokeWidth={1.5}
-                      strokeDasharray="3 2"
-                      data-testid="contested-mark"
-                    />
-                  )}
-                  {warAt.has(p.id) && (
-                    <circle
-                      cx={pos.x}
-                      cy={pos.y}
-                      r={RING_R + 6}
-                      fill="none"
-                      stroke={AT_WAR}
-                      strokeWidth={2.5}
-                      data-testid="war-mark"
-                    >
-                      <title>{warAt.get(p.id)?.sides}</title>
-                    </circle>
-                  )}
-                  {isSelected && (
-                    <circle
-                      cx={pos.x}
-                      cy={pos.y}
-                      r={RING_R + 8}
-                      fill="none"
-                      stroke="var(--tst-text)"
-                      strokeWidth={1.5}
-                    />
-                  )}
-                  <Marker
-                    kind={p.kind}
-                    x={pos.x}
-                    y={pos.y}
-                    colour={shade === 'heat' ? bandFill(p.heat_band) : holderColour(p)}
-                  />
-                  <text
-                    x={sides.get(p.id) === 'end' ? pos.x - 14 : pos.x + 14}
-                    textAnchor={sides.get(p.id)}
-                    y={pos.y + 4}
-                    fontSize={10}
-                    fontWeight={isSelected ? 700 : 400}
-                    fill={isSelected ? 'var(--tst-text)' : 'var(--tst-muted)'}
-                  >
-                    {p.name}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
-        </Card>
-        <Stack gap="md" w={320}>
-          <Card withBorder data-testid="plaza-panel">
-            {current && (
-              <PlazaPanel
-                slug={slug}
-                plaza={current}
-                byId={byId}
-                zoneName={zoneName}
-                homeId={m.home_plaza_id}
-                taxLevels={m.tax_levels}
-                maxSpend={[m.max_upkeep_cents, m.max_patronage_cents]}
-                units={(org.data?.units ?? []).map((u) => ({
-                  id: u.id,
-                  name: u.name,
-                  kind: u.kind,
-                  plaza_id: u.plaza_id,
-                }))}
-                act={act}
-                busy={action.isPending}
-                onSelect={setSelected}
-              />
-            )}
-            {current && warAt.has(current.id) && (
-              <Anchor
-                component={Link}
-                to={`/game/${slug}/wars/${warAt.get(current.id)?.id}`}
-                size="sm"
-                mt="xs"
-                display="block"
-                data-testid="plaza-war-link"
-              >
-                At war: {warAt.get(current.id)?.sides}
-              </Anchor>
-            )}
-          </Card>
-          <Card withBorder>
-            <Group justify="space-between" mb="xs">
-              <Text size="sm" fw={600}>
-                Routes
-              </Text>
-              <SegmentedControl
-                size="xs"
-                data={[
-                  { value: 'open', label: 'Open' },
-                  { value: 'all', label: 'All' },
-                ]}
-                value={allRoutes}
-                onChange={(v) => setAllRoutes(v as 'open' | 'all')}
-                data-testid="routes-toggle"
-              />
-            </Group>
-            <Select
-              comboboxProps={{ keepMounted: false }}
-              size="xs"
-              mb="xs"
-              aria-label="Route"
-              data={m.routes.map((r) => ({
-                value: String(r.id),
-                label: `${r.name}${r.open ? ' (open)' : ''}`,
-              }))}
-              value={currentRoute ? String(currentRoute.id) : null}
-              onChange={(v) => v !== null && setRouteId(Number(v))}
-              allowDeselect={false}
-              data-testid="route-select"
-            />
-            {currentRoute ? (
-              <>
-                {routeHeat && (
-                  <Group justify="space-between" mb="xs" data-testid="route-heat">
-                    <Text size="sm">
-                      Heat{' '}
-                      <ExplainButton
-                        label="route heat"
-                        testId="explain-route-heat"
-                        onClick={() => setRouteHeatOpen(true)}
-                      />
-                    </Text>
-                    <HeatBand band={routeHeat} testId="route-heat-band" />
-                  </Group>
-                )}
-                {routeHeatOpen && routeHeat && (
-                  <HeatExplainDrawer
-                    slug={slug}
-                    target={{ kind: 'route', id: currentRoute.id }}
-                    title={`Heat: ${currentRoute.name}`}
-                    onClose={() => setRouteHeatOpen(false)}
-                  />
-                )}
-                <RoutePanel key={currentRoute.id} slug={slug} route={currentRoute} crews={crews} />
-              </>
-            ) : (
-              <Text size="sm" c="dimmed">
-                {routes.isPending ? 'Loading…' : 'No route selected.'}
-              </Text>
-            )}
-          </Card>
-          <Card withBorder>
-            <Text size="sm" fw={600} mb={6}>
-              Legend
-            </Text>
-            <Text size="xs" style={{ color: 'var(--tst-good)' }}>
-              ● yours (the ring is control, 0-100)
-            </Text>
-            <Text size="xs" style={{ color: 'var(--tst-warn)' }}>
-              ● your claim, contested until control passes the threshold
-            </Text>
-            <Text size="xs" c="dimmed">
-              ● unaligned
-            </Text>
-            <Text size="xs" style={{ color: CONTESTED }}>
-              ◌ contested
-            </Text>
-            <Text size="xs" style={{ color: AT_WAR }} data-testid="legend-war">
-              ○ fought over in a war
-            </Text>
-            {rivalsOnMap.map(([id, name]) => (
-              <Text
-                key={id}
-                size="xs"
-                style={{ color: rivalColour(id) }}
-                data-testid="legend-rival"
-              >
-                ● {name}
-              </Text>
-            ))}
-            {(alliances.data?.alliances ?? []).map((a) => (
-              <Text key={a.id} size="xs" c="dimmed" data-testid="legend-alliance">
-                ⚭ {a.a} and {a.b} are allied
-              </Text>
-            ))}
-            <Text size="xs" c="dimmed" mt={6}>
-              ● district · ◆ crossing · ■ port · ○ corridor segment
-            </Text>
-            <Text size="xs" style={{ color: 'var(--tst-accent)' }} mt={6}>
-              ━ open route · ╍ direct (air) or not run
-            </Text>
-            <Text size="xs" c="dimmed" mt={6}>
-              Heat view: plazas you hold or claim shaded by heat band, low to extreme.
-            </Text>
-            <Text size="xs" c="dimmed" mt={6}>
-              Focus the map, then use the arrow keys; Home and End jump to the first and last plaza.
-            </Text>
-          </Card>
-        </Stack>
-      </Group>
-      <Card withBorder mt="md" p={0}>
-        <DataTable
-          table={table}
-          label="Plazas"
-          rowTestId="plaza-row"
-          selectedRowId={current ? String(current.id) : undefined}
-          rowProps={(row) => ({ onClick: () => setSelected(row.id), style: { cursor: 'pointer' } })}
+      {region === WORLD && world.data && (
+        <WorldMap
+          world={world.data}
+          plazas={everyPlaza}
+          onOpen={(id) => setRegion(String(id))}
+          onAnswer={(rival_id, accept) =>
+            conflict.mutate({ kind: 'answer_alliance', rival_id, accept })
+          }
+          busy={conflict.isPending}
         />
-      </Card>
+      )}
+      {region !== WORLD && (
+        <>
+          <SegmentedControl
+            size="xs"
+            mb="xs"
+            data={[
+              { value: 'holders', label: 'Holders' },
+              { value: 'heat', label: 'Heat' },
+            ]}
+            value={shade}
+            onChange={(v) => setShade(v as 'holders' | 'heat')}
+            aria-label="Map view"
+            data-testid="map-view-toggle"
+          />
+          <Group align="flex-start" wrap="wrap" gap="md">
+            <Card withBorder p={0}>
+              <svg
+                width={WIDTH}
+                height={HEIGHT}
+                viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+                tabIndex={0}
+                role="listbox"
+                aria-label="Territory map: arrow keys move between plazas"
+                aria-activedescendant={current ? `plaza-${current.id}` : undefined}
+                onKeyDown={onKeyDown}
+                data-testid="territory-map"
+                style={{ display: 'block', background: 'var(--tst-bg)', outlineOffset: -2 }}
+              >
+                {m.edges.map((e) => {
+                  const a = at.get(e.a);
+                  const b = at.get(e.b);
+                  if (!a || !b) return null;
+                  const lit = current !== undefined && (e.a === current.id || e.b === current.id);
+                  return (
+                    <line
+                      key={`${e.a}-${e.b}`}
+                      x1={a.x}
+                      y1={a.y}
+                      x2={b.x}
+                      y2={b.y}
+                      stroke={lit ? 'var(--tst-text-2)' : 'var(--tst-border)'}
+                      strokeWidth={lit ? 2 : 1.5}
+                      data-testid="map-edge"
+                    />
+                  );
+                })}
+                {shownRoutes.map((r) => {
+                  const pts = r.path.map((id) => at.get(id)).filter((x) => x !== undefined);
+                  const bold = currentRoute?.id === r.id;
+                  return (
+                    <polyline
+                      key={`route-${r.id}`}
+                      points={pts.map((q) => `${q.x},${q.y}`).join(' ')}
+                      fill="none"
+                      stroke={r.open ? 'var(--tst-accent)' : 'var(--tst-muted)'}
+                      strokeOpacity={bold ? 1 : 0.6}
+                      strokeWidth={bold ? 4 : 2.5}
+                      strokeDasharray={r.direct || !r.open ? '6 4' : undefined}
+                      strokeLinejoin="round"
+                      onClick={() => setRouteId(r.id)}
+                      style={{ cursor: 'pointer' }}
+                      data-testid="map-route"
+                      data-route-id={r.id}
+                      data-open={r.open}
+                    >
+                      <title>{r.name}</title>
+                    </polyline>
+                  );
+                })}
+                {plazas.map((p) => {
+                  const pos = at.get(p.id);
+                  if (!pos) return null;
+                  const isSelected = current?.id === p.id;
+                  const share = (p.control_bp ?? 0) / 10000;
+                  return (
+                    <g
+                      key={p.id}
+                      id={`plaza-${p.id}`}
+                      role="option"
+                      aria-selected={isSelected}
+                      aria-label={`${p.name}, ${KIND_LABEL[p.kind] ?? p.kind}, ${holderLabel(p)}`}
+                      data-testid="map-plaza"
+                      data-plaza-key={p.key}
+                      data-holder={p.org_kind === 'rival' ? 'rival' : p.claim ? 'claim' : p.holder}
+                      data-contested={p.contested}
+                      data-heat-band={p.heat_band ?? 'none'}
+                      onClick={() => setSelected(p.id)}
+                      style={{ cursor: 'pointer' }}
+                    >
+                      {p.holder === 'player' && (
+                        <circle
+                          cx={pos.x}
+                          cy={pos.y}
+                          r={RING_R}
+                          fill="none"
+                          stroke={holderColour(p)}
+                          strokeWidth={3}
+                          strokeDasharray={`${share * RING} ${RING}`}
+                          transform={`rotate(-90 ${pos.x} ${pos.y})`}
+                          data-testid="control-ring"
+                        />
+                      )}
+                      {p.contested && (
+                        <circle
+                          cx={pos.x}
+                          cy={pos.y}
+                          r={RING_R + 4}
+                          fill="none"
+                          stroke={CONTESTED}
+                          strokeWidth={1.5}
+                          strokeDasharray="3 2"
+                          data-testid="contested-mark"
+                        />
+                      )}
+                      {warAt.has(p.id) && (
+                        <circle
+                          cx={pos.x}
+                          cy={pos.y}
+                          r={RING_R + 6}
+                          fill="none"
+                          stroke={AT_WAR}
+                          strokeWidth={2.5}
+                          data-testid="war-mark"
+                        >
+                          <title>{warAt.get(p.id)?.sides}</title>
+                        </circle>
+                      )}
+                      {isSelected && (
+                        <circle
+                          cx={pos.x}
+                          cy={pos.y}
+                          r={RING_R + 8}
+                          fill="none"
+                          stroke="var(--tst-text)"
+                          strokeWidth={1.5}
+                        />
+                      )}
+                      <Marker
+                        kind={p.kind}
+                        x={pos.x}
+                        y={pos.y}
+                        colour={shade === 'heat' ? bandFill(p.heat_band) : holderColour(p)}
+                      />
+                      <text
+                        x={sides.get(p.id) === 'end' ? pos.x - 14 : pos.x + 14}
+                        textAnchor={sides.get(p.id)}
+                        y={pos.y + 4}
+                        fontSize={10}
+                        fontWeight={isSelected ? 700 : 400}
+                        fill={isSelected ? 'var(--tst-text)' : 'var(--tst-muted)'}
+                      >
+                        {p.name}
+                      </text>
+                    </g>
+                  );
+                })}
+              </svg>
+            </Card>
+            <Stack gap="md" w={320}>
+              <Card withBorder data-testid="plaza-panel">
+                {current && (
+                  <PlazaPanel
+                    slug={slug}
+                    plaza={current}
+                    byId={byId}
+                    zoneName={zoneName}
+                    homeId={m.home_plaza_id}
+                    taxLevels={m.tax_levels}
+                    maxSpend={[m.max_upkeep_cents, m.max_patronage_cents]}
+                    units={(org.data?.units ?? []).map((u) => ({
+                      id: u.id,
+                      name: u.name,
+                      kind: u.kind,
+                      plaza_id: u.plaza_id,
+                    }))}
+                    act={act}
+                    busy={action.isPending}
+                    onSelect={select}
+                  />
+                )}
+                {current && warAt.has(current.id) && (
+                  <Anchor
+                    component={Link}
+                    to={`/game/${slug}/wars/${warAt.get(current.id)?.id}`}
+                    size="sm"
+                    mt="xs"
+                    display="block"
+                    data-testid="plaza-war-link"
+                  >
+                    At war: {warAt.get(current.id)?.sides}
+                  </Anchor>
+                )}
+              </Card>
+              <Card withBorder>
+                <Group justify="space-between" mb="xs">
+                  <Text size="sm" fw={600}>
+                    Routes
+                  </Text>
+                  <SegmentedControl
+                    size="xs"
+                    data={[
+                      { value: 'open', label: 'Open' },
+                      { value: 'all', label: 'All' },
+                    ]}
+                    value={allRoutes}
+                    onChange={(v) => setAllRoutes(v as 'open' | 'all')}
+                    data-testid="routes-toggle"
+                  />
+                </Group>
+                <Select
+                  comboboxProps={{ keepMounted: false }}
+                  size="xs"
+                  mb="xs"
+                  aria-label="Route"
+                  data={m.routes.map((r) => ({
+                    value: String(r.id),
+                    label: `${r.name}${r.open ? ' (open)' : ''}`,
+                  }))}
+                  value={currentRoute ? String(currentRoute.id) : null}
+                  onChange={(v) => v !== null && setRouteId(Number(v))}
+                  allowDeselect={false}
+                  data-testid="route-select"
+                />
+                {currentRoute ? (
+                  <>
+                    {routeHeat && (
+                      <Group justify="space-between" mb="xs" data-testid="route-heat">
+                        <Text size="sm">
+                          Heat{' '}
+                          <ExplainButton
+                            label="route heat"
+                            testId="explain-route-heat"
+                            onClick={() => setRouteHeatOpen(true)}
+                          />
+                        </Text>
+                        <HeatBand band={routeHeat} testId="route-heat-band" />
+                      </Group>
+                    )}
+                    {routeHeatOpen && routeHeat && (
+                      <HeatExplainDrawer
+                        slug={slug}
+                        target={{ kind: 'route', id: currentRoute.id }}
+                        title={`Heat: ${currentRoute.name}`}
+                        onClose={() => setRouteHeatOpen(false)}
+                      />
+                    )}
+                    <RoutePanel
+                      key={currentRoute.id}
+                      slug={slug}
+                      route={currentRoute}
+                      crews={crews}
+                    />
+                  </>
+                ) : (
+                  <Text size="sm" c="dimmed">
+                    {routes.isPending ? 'Loading…' : 'No route selected.'}
+                  </Text>
+                )}
+              </Card>
+              <Card withBorder>
+                <Text size="sm" fw={600} mb={6}>
+                  Legend
+                </Text>
+                <Text size="xs" style={{ color: 'var(--tst-good)' }}>
+                  ● yours (the ring is control, 0-100)
+                </Text>
+                <Text size="xs" style={{ color: 'var(--tst-warn)' }}>
+                  ● your claim, contested until control passes the threshold
+                </Text>
+                <Text size="xs" c="dimmed">
+                  ● unaligned
+                </Text>
+                <Text size="xs" style={{ color: CONTESTED }}>
+                  ◌ contested
+                </Text>
+                <Text size="xs" style={{ color: AT_WAR }} data-testid="legend-war">
+                  ○ fought over in a war
+                </Text>
+                {rivalsOnMap.map(([id, name]) => (
+                  <Text
+                    key={id}
+                    size="xs"
+                    style={{ color: rivalColour(id) }}
+                    data-testid="legend-rival"
+                  >
+                    ● {name}
+                  </Text>
+                ))}
+                {(alliances.data?.alliances ?? []).map((a) => (
+                  <Text key={a.id} size="xs" c="dimmed" data-testid="legend-alliance">
+                    ⚭ {a.a} and {a.b} are allied
+                  </Text>
+                ))}
+                <Text size="xs" c="dimmed" mt={6}>
+                  ● district · ◆ crossing · ■ port · ○ corridor segment
+                </Text>
+                <Text size="xs" style={{ color: 'var(--tst-accent)' }} mt={6}>
+                  ━ open route · ╍ direct (air) or not run
+                </Text>
+                <Text size="xs" c="dimmed" mt={6}>
+                  Heat view: plazas you hold or claim shaded by heat band, low to extreme.
+                </Text>
+                <Text size="xs" c="dimmed" mt={6}>
+                  Focus the map, then use the arrow keys; Home and End jump to the first and last
+                  plaza.
+                </Text>
+              </Card>
+            </Stack>
+          </Group>
+          <Card withBorder mt="md" p={0}>
+            <DataTable
+              table={table}
+              label="Plazas"
+              rowTestId="plaza-row"
+              selectedRowId={current ? String(current.id) : undefined}
+              rowProps={(row) => ({
+                onClick: () => setSelected(row.id),
+                style: { cursor: 'pointer' },
+              })}
+            />
+          </Card>
+        </>
+      )}
     </>
   );
 }

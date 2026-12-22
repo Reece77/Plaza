@@ -1113,6 +1113,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{slug}/world": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get World
+         * @description Every region: entered, traded through or not, with its holders and wars.
+         */
+        get: operations["getWorld"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saves/{slug}/imports": {
         parameters: {
             query?: never;
@@ -1881,6 +1901,15 @@ export interface components {
             /** Death Note */
             death_note: string;
         };
+        /** AllianceOfferOut */
+        AllianceOfferOut: {
+            /** Rival Id */
+            rival_id: number;
+            /** Rival */
+            rival: string;
+            /** Until Label */
+            until_label: string;
+        };
         /** AllianceOut */
         AllianceOut: {
             /** Id */
@@ -1902,6 +1931,18 @@ export interface components {
         AlliancesOut: {
             /** Alliances */
             alliances: components["schemas"]["AllianceOut"][];
+        };
+        /** AnswerAllianceIn */
+        AnswerAllianceIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "answer_alliance";
+            /** Rival Id */
+            rival_id: number;
+            /** Accept */
+            accept: boolean;
         };
         /** AnswerIn */
         AnswerIn: {
@@ -4170,6 +4211,16 @@ export interface components {
              * @default false
              */
             can_attack?: boolean;
+            /**
+             * Region Id
+             * @default 1
+             */
+            region_id?: number;
+            /**
+             * Entered
+             * @default true
+             */
+            entered?: boolean;
         };
         /**
          * MapRouteOut
@@ -5378,6 +5429,33 @@ export interface components {
             offers: components["schemas"]["OfferOut"][];
             /** Recent */
             recent: components["schemas"]["EventOut"][];
+        };
+        /** RegionHolderOut */
+        RegionHolderOut: {
+            /** Org Id */
+            org_id: number | null;
+            /** Name */
+            name: string;
+            /** Share Low Bp */
+            share_low_bp: number;
+            /** Share High Bp */
+            share_high_bp: number;
+        };
+        /** RegionJoinOut */
+        RegionJoinOut: {
+            /** A */
+            a: number;
+            /** B */
+            b: number;
+            /** A Region */
+            a_region: number;
+            /** B Region */
+            b_region: number;
+            /**
+             * By
+             * @enum {string}
+             */
+            by: "sea" | "land";
         };
         /** RegionOut */
         RegionOut: {
@@ -7091,6 +7169,52 @@ export interface components {
             kind: "withdraw_offer";
             /** Offer Id */
             offer_id: number;
+        };
+        /** WorldOut */
+        WorldOut: {
+            /** Regions */
+            regions: components["schemas"]["WorldRegionOut"][];
+            /** Joins */
+            joins: components["schemas"]["RegionJoinOut"][];
+            /** Offers */
+            offers: components["schemas"]["AllianceOfferOut"][];
+        };
+        /** WorldRegionOut */
+        WorldRegionOut: {
+            /** Id */
+            id: number;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "corridor" | "market";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "entered" | "trading" | "unentered";
+            /** Entered Label */
+            entered_label: string | null;
+            /** Plazas */
+            plazas: number;
+            /** Held */
+            held: number;
+            /** Claims */
+            claims: number;
+            /** Holders */
+            holders: components["schemas"]["RegionHolderOut"][];
+            /** Estimated */
+            estimated: boolean;
+            /** Traffic */
+            traffic: string | null;
+            /** Presence */
+            presence: string;
+            /** Wars */
+            wars: number;
         };
         /** ExplainLineOut */
         plaza__api__app__ExplainLineOut: {
@@ -10438,6 +10562,64 @@ export interface operations {
             };
         };
     };
+    getWorld: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorldOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     getImports: {
         parameters: {
             query?: never;
@@ -12292,7 +12474,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"] | components["schemas"]["OpenSiteIn"] | components["schemas"]["UpgradeSiteIn"] | components["schemas"]["CloseSiteIn"] | components["schemas"]["AssignSiteCrewIn"] | components["schemas"]["SetSitePlanIn"] | components["schemas"]["SetSellCapIn"] | components["schemas"]["SetCutIn"] | components["schemas"]["BuyFrontIn"] | components["schemas"]["SellFrontIn"] | components["schemas"]["SetLaunderingIn"] | components["schemas"]["PayLeaderIn"] | components["schemas"]["PayBackIn"] | components["schemas"]["BorrowIn"] | components["schemas"]["RepayIn"] | components["schemas"]["OpenRouteIn"] | components["schemas"]["CloseRouteIn"] | components["schemas"]["AssignRouteCrewIn"] | components["schemas"]["SetRouteLoadIn"] | components["schemas"]["SetRouteCashIn"] | components["schemas"]["AppointHolderIn"] | components["schemas"]["RemoveHolderIn"] | components["schemas"]["ProposeIn"] | components["schemas"]["LobbyIn"] | components["schemas"]["CastVoteIn"] | components["schemas"]["RespondCaseIn"] | components["schemas"]["ReassignSuspectIn"] | components["schemas"]["CutOutIn"] | components["schemas"]["ExpelIn"] | components["schemas"]["SetWarIntensityIn"] | components["schemas"]["SetWarSpendingIn"] | components["schemas"]["ProposeTruceIn"] | components["schemas"]["AnswerTruceIn"] | components["schemas"]["ProposeAllianceIn"] | components["schemas"]["BreakAllianceIn"] | components["schemas"]["BuyImportIn"] | components["schemas"]["SetAreaOwnerIn"] | components["schemas"]["AutomateAllIn"] | components["schemas"]["SetAreaLimitIn"] | components["schemas"]["SetAreaPriorityIn"] | components["schemas"]["SetAreaOptionsIn"] | components["schemas"]["SetGuardrailIn"] | components["schemas"]["AnswerProposalIn"] | components["schemas"]["SetOwnerTemperIn"] | components["schemas"]["SetLifestyleIn"] | components["schemas"]["SetProtectionIn"] | components["schemas"]["SetFamilyTimeIn"] | components["schemas"]["BringInHeirIn"] | components["schemas"]["RestIn"] | components["schemas"]["PushOnIn"] | components["schemas"]["GoToGroundIn"] | components["schemas"]["ContinueDynastyIn"] | components["schemas"]["EndCampaignIn"] | components["schemas"]["SetReachIn"] | components["schemas"]["StartResearchIn"] | components["schemas"]["StopResearchIn"] | components["schemas"]["AssignResearcherIn"];
+                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"] | components["schemas"]["OpenSiteIn"] | components["schemas"]["UpgradeSiteIn"] | components["schemas"]["CloseSiteIn"] | components["schemas"]["AssignSiteCrewIn"] | components["schemas"]["SetSitePlanIn"] | components["schemas"]["SetSellCapIn"] | components["schemas"]["SetCutIn"] | components["schemas"]["BuyFrontIn"] | components["schemas"]["SellFrontIn"] | components["schemas"]["SetLaunderingIn"] | components["schemas"]["PayLeaderIn"] | components["schemas"]["PayBackIn"] | components["schemas"]["BorrowIn"] | components["schemas"]["RepayIn"] | components["schemas"]["OpenRouteIn"] | components["schemas"]["CloseRouteIn"] | components["schemas"]["AssignRouteCrewIn"] | components["schemas"]["SetRouteLoadIn"] | components["schemas"]["SetRouteCashIn"] | components["schemas"]["AppointHolderIn"] | components["schemas"]["RemoveHolderIn"] | components["schemas"]["ProposeIn"] | components["schemas"]["LobbyIn"] | components["schemas"]["CastVoteIn"] | components["schemas"]["RespondCaseIn"] | components["schemas"]["ReassignSuspectIn"] | components["schemas"]["CutOutIn"] | components["schemas"]["ExpelIn"] | components["schemas"]["SetWarIntensityIn"] | components["schemas"]["SetWarSpendingIn"] | components["schemas"]["ProposeTruceIn"] | components["schemas"]["AnswerTruceIn"] | components["schemas"]["ProposeAllianceIn"] | components["schemas"]["BreakAllianceIn"] | components["schemas"]["AnswerAllianceIn"] | components["schemas"]["BuyImportIn"] | components["schemas"]["SetAreaOwnerIn"] | components["schemas"]["AutomateAllIn"] | components["schemas"]["SetAreaLimitIn"] | components["schemas"]["SetAreaPriorityIn"] | components["schemas"]["SetAreaOptionsIn"] | components["schemas"]["SetGuardrailIn"] | components["schemas"]["AnswerProposalIn"] | components["schemas"]["SetOwnerTemperIn"] | components["schemas"]["SetLifestyleIn"] | components["schemas"]["SetProtectionIn"] | components["schemas"]["SetFamilyTimeIn"] | components["schemas"]["BringInHeirIn"] | components["schemas"]["RestIn"] | components["schemas"]["PushOnIn"] | components["schemas"]["GoToGroundIn"] | components["schemas"]["ContinueDynastyIn"] | components["schemas"]["EndCampaignIn"] | components["schemas"]["SetReachIn"] | components["schemas"]["StartResearchIn"] | components["schemas"]["StopResearchIn"] | components["schemas"]["AssignResearcherIn"];
             };
         };
         responses: {

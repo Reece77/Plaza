@@ -407,7 +407,7 @@ def register(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
     def _open(slug: str) -> tuple[Path, CoreState, GameData, Any]:
         path = saves.open_save(get_settings().resolved_save_dir(), slug)
         state, balances = saves.read_state(path)
-        return path, state, loader.game_data(), balances
+        return path, state, loader.data_for(state), balances
 
     @router.get(
         "/api/saves/{slug}/leader",

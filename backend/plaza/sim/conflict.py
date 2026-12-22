@@ -58,6 +58,7 @@ from plaza.sim.conflict_state import (
     TruceRecord,
     War,
 )
+from plaza.sim.corridor_politics import projection_bp
 from plaza.sim.data_models import GameData
 from plaza.sim.effects import PLAZA_LOYALTY, heat_effect
 from plaza.sim.heat_state import PRESS_ID, Heat
@@ -125,6 +126,7 @@ class Strength:
     committed: int
     working: tuple[int, ...] = ()  # the player's members working it, ascending
     members: tuple[MemberTerm, ...] = ()
+    projection_bp: int = BP  # PL-M14: already in `members_term`; under 10,000 far from home
 
     @property
     def base(self) -> float:
@@ -249,6 +251,10 @@ def _ally_term(state: CoreState, data: GameData, org_id: int, enemy: int) -> flo
     return out
 
 
+def _projected(members: float, away_bp: int) -> float:
+    return members if away_bp == BP else members * away_bp / BP
+
+
 def strength(state: CoreState, data: GameData, war: War, side: str, plaza_id: int) -> Strength:
     """One side's strength on one contested plaza (the module docstring)."""
     terms = data.balance.conflict
@@ -257,12 +263,13 @@ def strength(state: CoreState, data: GameData, war: War, side: str, plaza_id: in
     # money-exact: ratio, the side's extra spending in units of `spending_unit_cents` a plaza
     spending = war.spending(side) / terms.strength.spending_unit_cents / max(1, len(war.plazas))
     allies = _ally_term(state, data, org, enemy)
+    away = projection_bp(state, data, org, plaza_id)  # PL-M14
     if org == PLAYER_ORG_ID:
         rows = _player_members(state, data, plaza_id)
         return Strength(
             org_id=org,
             plaza_id=plaza_id,
-            members_term=sum(m.value for m in rows),
+            members_term=_projected(sum(m.value for m in rows), away),
             spending_term=spending,
             allies_term=allies,
             counter_intel=counter_intel(state, data),
@@ -270,6 +277,7 @@ def strength(state: CoreState, data: GameData, war: War, side: str, plaza_id: in
             committed=len(rows),
             working=tuple(m.person_id for m in rows),
             members=rows,
+            projection_bp=away,
         )
     rival = state.sub(Rivals).rival(org)
     if rival is None or not rival.active:
@@ -277,12 +285,13 @@ def strength(state: CoreState, data: GameData, war: War, side: str, plaza_id: in
     return Strength(
         org_id=org,
         plaza_id=plaza_id,
-        members_term=rival_members_term(terms, rival),
+        members_term=_projected(rival_members_term(terms, rival), away),
         spending_term=spending,
         allies_term=allies,
         counter_intel=0.0,
         intel=terms.strength.intel_weight * rival.intel_on(enemy) / BP,
         committed=round(rival_committed(terms, rival)),
+        projection_bp=away,
     )
 
 

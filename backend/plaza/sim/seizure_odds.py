@@ -18,6 +18,7 @@ from simcore.state import CoreState
 
 from plaza.sim.agency_data import BP
 from plaza.sim.agency_state import AgencyState, Enforcement
+from plaza.sim.corridors import presence_bp
 from plaza.sim.data_models import GameData
 from plaza.sim.heat_state import Heat
 from plaza.sim.influence_relief import customs_factor_bp, route_plaza_ids  # PL-M16
@@ -34,11 +35,12 @@ class SeizureFactors:
     priority: int
     interdicted: bool
     reach: int = BP  # PL-M16: customs reach on the path or at the arrival plaza
+    presence: int = BP  # PL-M14: the agency's presence over the path's regions
 
     def total(self) -> int:
         return (
             self.risk * self.heat // BP * self.interdiction // BP * self.priority // BP
-            * self.reach // BP
+            * self.reach // BP * self.presence // BP
         )  # fmt: skip
 
 
@@ -69,6 +71,7 @@ def seizure_factors(
         interdicted=heat_bp is None
         and state.sub(Enforcement).interdicted_route(route_id, state.turn),
         reach=customs_factor_bp(state, _reach_plazas(data, route_id, heat_bp, plaza_ids)),
+        presence=presence_bp(state, data, plaza_ids or route_plaza_ids(data, route_id)),
     )
 
 

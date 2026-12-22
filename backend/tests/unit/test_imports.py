@@ -98,7 +98,7 @@ def test_every_other_sub_state_is_unchanged_at_turn_0_when_producers_exist(
 ) -> None:
     on, off = started(data), _new(_imports_disabled(data))
     for name in on.subs:
-        if name != "imports":
+        if name not in ("imports", "corridors"):  # PL-M14: the flows name the producers
             assert on.subs[name] == off.subs[name], name
 
 

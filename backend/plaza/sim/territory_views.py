@@ -28,7 +28,6 @@ from plaza.sim.territory import (
     drift,
     loyalty_target,
     months_to_held,
-    neighbour_ids,
     plaza_by_id,
     plaza_of_members,
     weights_by_plaza,
@@ -106,7 +105,7 @@ def territory_view(state: CoreState, data: GameData) -> TerritoryView:
     rivals = {pid: p.bp for pid, p in rival_pressure(state, data).items()}  # PL-M7a
     held = set(terr.held_ids())
     out = []
-    for plaza in data.plazas.plazas:
+    for plaza in data.world.plazas:
         hold = terr.hold(plaza.id)
         if hold is None:
             out.append(
@@ -124,11 +123,11 @@ def territory_view(state: CoreState, data: GameData) -> TerritoryView:
                     patronage_cents=0,
                     unit_ids=(),
                     members=0,
-                    can_claim=bool(held.intersection(neighbour_ids(data, plaza.id)))
+                    can_claim=bool(held.intersection(data.regions.neighbours(plaza.id)))
                     and holder_of(state, plaza.id) == UNALIGNED  # PL-M6, PL-M7a: no one's
                     and claimant_of(state, plaza.id) == UNALIGNED,
                     months_to_held=None,
-                    can_attack=bool(held.intersection(neighbour_ids(data, plaza.id)))
+                    can_attack=bool(held.intersection(data.regions.neighbours(plaza.id)))
                     and can_attack(state, data, plaza.id),
                 )
             )

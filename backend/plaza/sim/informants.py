@@ -181,7 +181,7 @@ def nameable(state: CoreState, data: GameData) -> dict[int, frozenset[tuple[str,
     for r in state.sub(Logistics).routes:
         ids = set()
         for key in route_def(data, r.route_id).path:
-            plaza = data.plazas.plaza(key)
+            plaza = data.world.plaza(key)
             if plaza is not None:
                 ids.add(plaza.id)
         route_plazas[r.route_id] = ids
