@@ -1,6 +1,6 @@
 # PL-M12: precursor eras and substitution (brief)
 
-Dec 22, 2026 · drafted by the PL-M12 session from Reece's instructions of 2026-12-22; **awaiting Reece's approval: no code is written until then**
+Dec 22, 2026 · drafted by the PL-M12 session from Reece's instructions of 2026-12-22; **approved by Reece on 2026-12-22: all seven defaults accepted**
 
 **Goal:** controls on precursors land on dates and change the supply chain. Each named precursor carries a scheduling timeline: the dossier's entries to 2025, then PL-M13's seeded precursor controls. When a control lands, that precursor's cost, scheduling risk and tracking rise and some of its suppliers drop it. A process family whose precursors are squeezed is replaced by the next one, and research (PL-M11's tree) opens the next one early. Rivals research too. The first organisation through a substitution holds a lead in that product for two years. The Supply chain screen shows each precursor's era and the race, with Explain. **Every record up to December 2016 stays byte-identical, so the v1 targets hold in the v1 window by construction.** 30-year readings are recorded for PL-M20. Year-30 turns stay under 500 ms.
 
@@ -141,7 +141,7 @@ Research costs $60,000 over 8 months, one project in the production branch as no
 
 ## Decisions made
 
-None yet.
+Reece approved this brief with every default (2026-12-22). Engineering decisions the brief and the ADRs did not settle:
 
 ## Follow-ups
 
