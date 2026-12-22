@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import re
+from dataclasses import replace
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -13,9 +14,12 @@ from simcore_db.turns import run_in_transaction
 from plaza.api.app import create_app
 from plaza.db import saves
 from plaza.db.state_io import insert_new, write_log
+from plaza.sim.books_state import Books
+from plaza.sim.corridors import enter_region, live_data
 from plaza.sim.data_models import GameData
 from plaza.sim.legitimacy.state import Attempt, Legitimacy
 from tests.exit_support import group_game, leader_case, restoring_entries
+from tests.unit.test_corridors import PACIFIC
 
 HIDDEN = re.compile(r"chance|discovered|undiscovered_case|true_odds|draw", re.IGNORECASE)
 
@@ -99,3 +103,21 @@ def test_the_record_round_trips(save_dir: Path, data: GameData) -> None:
     _save(save_dir, game)
     state, _ = saves.read_state(saves.save_path(save_dir, "x"))
     assert state.sub(Legitimacy) == game.state.sub(Legitimacy)
+
+
+def test_a_business_in_an_entered_region_reads_from_the_live_map(
+    save_dir: Path, data: GameData
+) -> None:
+    """PL-M14a: a region's plazas are in the data only once it is entered, so every read here
+    goes through the save's live map."""
+    game = group_game(data)
+    state, _entries, _log = enter_region(game.state, game.rng, data, PACIFIC)
+    live = live_data(state, data)
+    base = {p.id for p in data.plazas.plazas}
+    plaza = next(p for p in live.plazas.plazas if p.id not in base)
+    books = state.sub(Books)
+    game.state = state.with_sub(books.put_front(replace(books.fronts[0], plaza_id=plaza.id)))
+    client = _save(save_dir, game)
+    out = client.get("/api/saves/x/legitimacy")
+    assert out.status_code == 200, out.text
+    assert plaza.name in [b["plaza"] for b in out.json()["businesses"]]
