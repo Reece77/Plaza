@@ -16,6 +16,7 @@ Brief `docs/tasks/PL-M14-corridors-and-markets.md` (approved by Reece with all e
 - **War and alliances across regions:** a side fighting outside its home region counts its members at a projection factor, and rivals may offer the player an alliance each January after an entry (`answer_alliance`).
 - **What the player sees:** the Territory screen's region selector and world view (unentered figures as estimates: ten-point ranges and words); `GET /api/saves/{slug}/world`; region lines in `plaza inspect`.
 - **Schema v23** (`0023_corridors`): `corridors`, one record.
+- **Golden snapshots** (`tests/golden/snapshots/seed_1-3.json`), **the state cache** (`tests/fixtures/state_cache.json`) and **the v1 window** (`tests/fixtures/v1_window.json`) are re-recorded once, because every state gains the `corridors` sub-state. In every December of the golden snapshots and the window, each other sub-state's digest, the ledger balances and the KPIs are as before, and the rolling hash of every month's snapshot, entries and log is the same. The no-reach record passes as recorded: with no region entered, 360 months equal `main`'s.
 - **Practice save** `pt-coast` (seed 28, December 2008): Mazatlán held, next to Manzanillo and the unentered Pacific corridor. `docs/playtest.md` lists eleven positions.
 
 ### PL-M11, the research tree
