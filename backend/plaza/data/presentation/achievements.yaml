@@ -113,3 +113,8 @@ achievements:
     title: Organisation to 2018
     description: Take charge of the 2013 organisation and stay active to December 2018.
     condition: { kind: active_at, ym: [2018, 12], start: organisation_2013 }
+  - key: lawful_exit # PL-M19
+    title: Out
+    description: Make a lawful exit.
+    hidden: true
+    condition: { kind: status, status: lawful_exit }

@@ -1249,6 +1249,27 @@ INFLUENCE_TARGETS: Final[tuple[Target, ...]] = (
 )
 
 
+# --- PL-M19's readings (T-M19-1 to T-M19-4): read by their own runner, for PL-M20 ----------
+
+NOT_EXIT = "read by uv run python -m plaza.balance.exit_readings (PL-M19-readings.md)"
+EXIT_TARGETS: Final[tuple[Target, ...]] = (
+    Target(
+        "T-M19-1",
+        "lawful exits by December 2035, and the median year, by strategy",
+        (),
+        _not_read(NOT_EXIT),
+    ),
+    Target("T-M19-2", "failed reviews, by the condition that broke", (), _not_read(NOT_EXIT)),
+    Target(
+        "T-M19-3",
+        "clean wealth retained at the end, median of the games that exit",
+        (),
+        _not_read(NOT_EXIT),
+    ),
+    Target("T-M19-4", "the score, median by strategy", (), _not_read(NOT_EXIT)),
+)
+
+
 TARGETS: Final[tuple[Target, ...]] = (
     # Bands as Reece approved them for PL-M10 (2026-12-12; brief docs/tasks/PL-M10-v1-balance.md)
     Target(
@@ -1570,6 +1591,7 @@ TARGETS: Final[tuple[Target, ...]] = (
     ),
     *THIRTY_TARGETS,
     *INFLUENCE_TARGETS,  # PL-M16
+    *EXIT_TARGETS,  # PL-M19
 )
 
 

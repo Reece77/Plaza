@@ -67,6 +67,7 @@ describe('nav', () => {
       'leader', // PL-M18, appended after Automation
       'family',
       'research', // PL-M11, appended after Automation
+      'legitimacy', // PL-M19, appended after Research
     ]);
   });
 });

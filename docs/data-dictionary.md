@@ -1332,3 +1332,20 @@ One row (id 1) holding the `corridors` sub-state (ADR PL-0015) as sim-core's can
 | record_json | TEXT | `entered`: (region id, turn) in the order entered; `flows`: one record per region not entered (its traffic index and each holder's kind, ordinal, name and share; the figures are hidden); `offers`: alliance offers from rivals (rival id, turn, last month open); `started` |
 
 A region's rivals are ordinary `rivals` rows of kind `regional` or `producer`, written when it is entered.
+
+## The legitimacy exit (schema v24, migration 0024, PL-M19)
+
+`0024_legitimacy` on PL-M14a's `0023_corridors`. A save made before v24 gains an empty table and reads as no group founded; its yearly marks start when it is next played. No draw and no data read.
+
+### legitimacy (PL-M19)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | integer; key | Always 1 |
+| record_json | text | sim-core's canonical `Legitimacy` (`plaza.sim.legitimacy.state`; ADR PL-0018): the founding month, `businesses` (front id, joining month, clean months, levels with their cost and finishing month, the last reset and its cause), the review (first month, who declared it), the wait, `attempts` (months, outcome, broken conditions), `marks` (each December's laundered and lawful totals in the clean book, the last 11), nearness, the traceable share, the last trace and the exit month. **Hidden:** `trace_chance_bp` |
+
+### Changed values (PL-M19)
+
+- `save_meta.status` gains `lawful_exit`: the campaign ended in a lawful exit, with `ended_turn` its last month.
+- `court_record.kind` gains `business`: a trace took part of a business in the lawful group (`target` is the front's id).
+- `C1200_legitimate_assets` holds the levels of the group's businesses. No new account.

@@ -19,7 +19,10 @@ NEVER: Final = -1  # tunable-exempt: a turn field that has not happened
 
 type LoanStatus = Literal["open", "repaid", "defaulted"]
 # PL-M18: "leader_account", a share of the leader's account (the agency's trace; ADR PL-0021)
-type SeizureKind = Literal["dirty_cash", "product", "front", "clean_cash", "leader_account"]
+# PL-M19: "business", part of a lawful group business (a trace; ADR PL-0018)
+type SeizureKind = Literal[
+    "dirty_cash", "product", "front", "clean_cash", "leader_account", "business"
+]
 
 
 @dataclass(frozen=True, slots=True)

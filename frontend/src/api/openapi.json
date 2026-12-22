@@ -6265,6 +6265,295 @@
         }
       }
     },
+    "/api/saves/{slug}/legitimacy": {
+      "get": {
+        "summary": "Get Legitimacy",
+        "description": "The lawful group, the exit's four conditions with progress, the scrutiny and tracing\nbands, the review and past attempts.",
+        "operationId": "getLegitimacy",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegitimacyOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/legitimacy/explain/{subject}": {
+      "get": {
+        "summary": "Explain Legitimacy",
+        "description": "A condition (wealth, clean_years, heat, case), the scrutiny or the trace, by term.",
+        "operationId": "explainLegitimacy",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "subject",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Subject"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegitimacyExplainOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/exit": {
+      "get": {
+        "summary": "Get Exit Result",
+        "description": "The lawful exit's result (409 `no_result_yet` before one).",
+        "operationId": "getExitResult",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExitResultOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/score": {
+      "get": {
+        "summary": "Get Score",
+        "description": "The campaign's score by part (409 `no_result_yet` while it runs).",
+        "operationId": "getScore",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoreOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/saves/{slug}/leader": {
       "get": {
         "summary": "Get Leader",
@@ -7033,6 +7322,24 @@
                   },
                   {
                     "$ref": "#/components/schemas/AssignResearcherIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/FoundGroupIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/JoinGroupIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/LeaveGroupIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ExpandBusinessIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DeclareExitIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/WithdrawExitIn"
                   }
                 ],
                 "discriminator": {
@@ -7119,7 +7426,13 @@
                     "set_reach": "#/components/schemas/SetReachIn",
                     "start_research": "#/components/schemas/StartResearchIn",
                     "stop_research": "#/components/schemas/StopResearchIn",
-                    "assign_researcher": "#/components/schemas/AssignResearcherIn"
+                    "assign_researcher": "#/components/schemas/AssignResearcherIn",
+                    "found_group": "#/components/schemas/FoundGroupIn",
+                    "join_group": "#/components/schemas/JoinGroupIn",
+                    "leave_group": "#/components/schemas/LeaveGroupIn",
+                    "expand_business": "#/components/schemas/ExpandBusinessIn",
+                    "declare_exit": "#/components/schemas/DeclareExitIn",
+                    "withdraw_exit": "#/components/schemas/WithdrawExitIn"
                   }
                 },
                 "title": "Body"
@@ -8448,6 +8761,110 @@
         ],
         "title": "BringInHeirIn"
       },
+      "BusinessOut": {
+        "properties": {
+          "front_id": {
+            "type": "integer",
+            "title": "Front Id"
+          },
+          "type_name": {
+            "type": "string",
+            "title": "Type Name"
+          },
+          "plaza": {
+            "type": "string",
+            "title": "Plaza"
+          },
+          "level": {
+            "type": "integer",
+            "title": "Level"
+          },
+          "max_level": {
+            "type": "integer",
+            "title": "Max Level"
+          },
+          "building_until": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Building Until"
+          },
+          "value_cents": {
+            "type": "integer",
+            "title": "Value Cents"
+          },
+          "seasoned_cents": {
+            "type": "integer",
+            "title": "Seasoned Cents"
+          },
+          "clean_months": {
+            "type": "integer",
+            "title": "Clean Months"
+          },
+          "clean_needed": {
+            "type": "integer",
+            "title": "Clean Needed"
+          },
+          "revenue_cents": {
+            "type": "integer",
+            "title": "Revenue Cents"
+          },
+          "costs_cents": {
+            "type": "integer",
+            "title": "Costs Cents"
+          },
+          "frozen": {
+            "type": "boolean",
+            "title": "Frozen"
+          },
+          "last_reset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Reset"
+          },
+          "expand_cost_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expand Cost Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "front_id",
+          "type_name",
+          "plaza",
+          "level",
+          "max_level",
+          "building_until",
+          "value_cents",
+          "seasoned_cents",
+          "clean_months",
+          "clean_needed",
+          "revenue_cents",
+          "costs_cents",
+          "frozen",
+          "last_reset",
+          "expand_cost_cents"
+        ],
+        "title": "BusinessOut"
+      },
       "BuyFrontIn": {
         "properties": {
           "kind": {
@@ -9210,6 +9627,53 @@
         ],
         "title": "CompareYearOut"
       },
+      "ConditionOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "met": {
+            "type": "boolean",
+            "title": "Met"
+          },
+          "value": {
+            "type": "integer",
+            "title": "Value"
+          },
+          "needed": {
+            "type": "integer",
+            "title": "Needed"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/plaza__api__legitimacy_routes__Unit"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "progress_pct": {
+            "type": "integer",
+            "title": "Progress Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "met",
+          "value",
+          "needed",
+          "unit",
+          "text",
+          "progress_pct"
+        ],
+        "title": "ConditionOut"
+      },
       "ConsignmentOut": {
         "properties": {
           "id": {
@@ -9968,6 +10432,20 @@
         ],
         "title": "CutOutIn"
       },
+      "DeclareExitIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "declare_exit",
+            "title": "Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "DeclareExitIn"
+      },
       "DigestAreaOut": {
         "properties": {
           "key": {
@@ -10330,6 +10808,127 @@
           "text"
         ],
         "title": "EventOut"
+      },
+      "ExitAttemptOut": {
+        "properties": {
+          "started": {
+            "type": "string",
+            "title": "Started"
+          },
+          "ended": {
+            "type": "string",
+            "title": "Ended"
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          },
+          "causes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Causes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "started",
+          "ended",
+          "outcome",
+          "causes"
+        ],
+        "title": "ExitAttemptOut"
+      },
+      "ExitResultOut": {
+        "properties": {
+          "date_label": {
+            "type": "string",
+            "title": "Date Label"
+          },
+          "founded_label": {
+            "type": "string",
+            "title": "Founded Label"
+          },
+          "years_from_founding": {
+            "type": "integer",
+            "title": "Years From Founding"
+          },
+          "businesses": {
+            "items": {
+              "$ref": "#/components/schemas/BusinessOut"
+            },
+            "type": "array",
+            "title": "Businesses"
+          },
+          "attempts": {
+            "items": {
+              "$ref": "#/components/schemas/ExitAttemptOut"
+            },
+            "type": "array",
+            "title": "Attempts"
+          },
+          "wealth_retained_cents": {
+            "type": "integer",
+            "title": "Wealth Retained Cents"
+          },
+          "group_value_cents": {
+            "type": "integer",
+            "title": "Group Value Cents"
+          },
+          "clean_cash_cents": {
+            "type": "integer",
+            "title": "Clean Cash Cents"
+          },
+          "leader_account_cents": {
+            "type": "integer",
+            "title": "Leader Account Cents"
+          },
+          "left_behind": {
+            "items": {
+              "$ref": "#/components/schemas/ResultLineOut"
+            },
+            "type": "array",
+            "title": "Left Behind"
+          },
+          "score": {
+            "$ref": "#/components/schemas/ScoreOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date_label",
+          "founded_label",
+          "years_from_founding",
+          "businesses",
+          "attempts",
+          "wealth_retained_cents",
+          "group_value_cents",
+          "clean_cash_cents",
+          "leader_account_cents",
+          "left_behind",
+          "score"
+        ],
+        "title": "ExitResultOut"
+      },
+      "ExpandBusinessIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "expand_business",
+            "title": "Kind"
+          },
+          "front_id": {
+            "type": "integer",
+            "title": "Front Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "front_id"
+        ],
+        "title": "ExpandBusinessIn"
       },
       "ExpelIn": {
         "properties": {
@@ -10738,6 +11337,20 @@
           "cost_cents"
         ],
         "title": "FlowRowOut"
+      },
+      "FoundGroupIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "found_group",
+            "title": "Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "FoundGroupIn"
       },
       "FrontOut": {
         "properties": {
@@ -11191,6 +11804,44 @@
           "kind"
         ],
         "title": "GraphEdgeOut"
+      },
+      "GroupCandidateOut": {
+        "properties": {
+          "front_id": {
+            "type": "integer",
+            "title": "Front Id"
+          },
+          "type_name": {
+            "type": "string",
+            "title": "Type Name"
+          },
+          "plaza": {
+            "type": "string",
+            "title": "Plaza"
+          },
+          "value_cents": {
+            "type": "integer",
+            "title": "Value Cents"
+          },
+          "planned_cents": {
+            "type": "integer",
+            "title": "Planned Cents"
+          },
+          "frozen": {
+            "type": "boolean",
+            "title": "Frozen"
+          }
+        },
+        "type": "object",
+        "required": [
+          "front_id",
+          "type_name",
+          "plaza",
+          "value_cents",
+          "planned_cents",
+          "frozen"
+        ],
+        "title": "GroupCandidateOut"
       },
       "GuardrailIn": {
         "properties": {
@@ -12679,6 +13330,25 @@
         ],
         "title": "JobOut"
       },
+      "JoinGroupIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "join_group",
+            "title": "Kind"
+          },
+          "front_id": {
+            "type": "integer",
+            "title": "Front Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "front_id"
+        ],
+        "title": "JoinGroupIn"
+      },
       "KpiOut": {
         "properties": {
           "key": {
@@ -13141,6 +13811,254 @@
           "manager_label"
         ],
         "title": "LeaderOut"
+      },
+      "LeaveGroupIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "leave_group",
+            "title": "Kind"
+          },
+          "front_id": {
+            "type": "integer",
+            "title": "Front Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "front_id"
+        ],
+        "title": "LeaveGroupIn"
+      },
+      "LegitimacyExplainLineOut": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "integer",
+            "title": "Value"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/plaza__api__legitimacy_routes__Unit"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "value",
+          "unit",
+          "text"
+        ],
+        "title": "LegitimacyExplainLineOut"
+      },
+      "LegitimacyExplainOut": {
+        "properties": {
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "met": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Met"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/LegitimacyExplainLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "subject",
+          "title",
+          "met",
+          "lines",
+          "note"
+        ],
+        "title": "LegitimacyExplainOut"
+      },
+      "LegitimacyOut": {
+        "properties": {
+          "founded": {
+            "type": "boolean",
+            "title": "Founded"
+          },
+          "founded_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Founded Label"
+          },
+          "can_act": {
+            "type": "boolean",
+            "title": "Can Act"
+          },
+          "can_found": {
+            "type": "boolean",
+            "title": "Can Found"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "none",
+              "building",
+              "ready",
+              "waiting",
+              "review",
+              "complete"
+            ],
+            "title": "Status"
+          },
+          "in_review": {
+            "type": "boolean",
+            "title": "In Review"
+          },
+          "review_months_done": {
+            "type": "integer",
+            "title": "Review Months Done"
+          },
+          "review_months": {
+            "type": "integer",
+            "title": "Review Months"
+          },
+          "can_declare": {
+            "type": "boolean",
+            "title": "Can Declare"
+          },
+          "wait_until": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wait Until"
+          },
+          "conditions": {
+            "items": {
+              "$ref": "#/components/schemas/ConditionOut"
+            },
+            "type": "array",
+            "title": "Conditions"
+          },
+          "businesses": {
+            "items": {
+              "$ref": "#/components/schemas/BusinessOut"
+            },
+            "type": "array",
+            "title": "Businesses"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/GroupCandidateOut"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "group_value_cents": {
+            "type": "integer",
+            "title": "Group Value Cents"
+          },
+          "clean_cash_cents": {
+            "type": "integer",
+            "title": "Clean Cash Cents"
+          },
+          "leader_account_cents": {
+            "type": "integer",
+            "title": "Leader Account Cents"
+          },
+          "nearness_pct": {
+            "type": "integer",
+            "title": "Nearness Pct"
+          },
+          "scrutiny_band": {
+            "type": "string",
+            "title": "Scrutiny Band"
+          },
+          "trace_band": {
+            "type": "string",
+            "title": "Trace Band"
+          },
+          "last_trace": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Trace"
+          },
+          "last_trace_cents": {
+            "type": "integer",
+            "title": "Last Trace Cents"
+          },
+          "attempts": {
+            "items": {
+              "$ref": "#/components/schemas/ExitAttemptOut"
+            },
+            "type": "array",
+            "title": "Attempts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "founded",
+          "founded_label",
+          "can_act",
+          "can_found",
+          "status",
+          "in_review",
+          "review_months_done",
+          "review_months",
+          "can_declare",
+          "wait_until",
+          "conditions",
+          "businesses",
+          "candidates",
+          "group_value_cents",
+          "clean_cash_cents",
+          "leader_account_cents",
+          "nearness_pct",
+          "scrutiny_band",
+          "trace_band",
+          "last_trace",
+          "last_trace_cents",
+          "attempts"
+        ],
+        "title": "LegitimacyOut"
       },
       "LevelOut": {
         "properties": {
@@ -17643,6 +18561,28 @@
         ],
         "title": "RestIn"
       },
+      "ResultLineOut": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "integer",
+            "title": "Value"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/plaza__api__legitimacy_routes__Unit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "value",
+          "unit"
+        ],
+        "title": "ResultLineOut"
+      },
       "ResultOut": {
         "properties": {
           "id": {
@@ -18388,6 +19328,64 @@
           "status"
         ],
         "title": "SaveOut"
+      },
+      "ScoreLineOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "integer",
+            "title": "Value"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/plaza__api__legitimacy_routes__Unit"
+          },
+          "points": {
+            "type": "integer",
+            "title": "Points"
+          },
+          "cap": {
+            "type": "integer",
+            "title": "Cap"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "value",
+          "unit",
+          "points",
+          "cap"
+        ],
+        "title": "ScoreLineOut"
+      },
+      "ScoreOut": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ScoreLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "lines"
+        ],
+        "title": "ScoreOut"
       },
       "SeatDecisionOut": {
         "properties": {
@@ -20196,7 +21194,8 @@
             "enum": [
               "active",
               "campaign_complete",
-              "game_over"
+              "game_over",
+              "lawful_exit"
             ],
             "title": "Status"
           },
@@ -21767,6 +22766,20 @@
         ],
         "title": "WarsOut"
       },
+      "WithdrawExitIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "withdraw_exit",
+            "title": "Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "WithdrawExitIn"
+      },
       "WithdrawOfferIn": {
         "properties": {
           "kind": {
@@ -22004,6 +23017,16 @@
           "count",
           "months",
           "level",
+          "label"
+        ]
+      },
+      "plaza__api__legitimacy_routes__Unit": {
+        "type": "string",
+        "enum": [
+          "cents",
+          "months",
+          "pct",
+          "count",
           "label"
         ]
       },

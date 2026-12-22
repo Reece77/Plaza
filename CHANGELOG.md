@@ -6,6 +6,22 @@ v2 work is listed under [Unreleased] until 2.0.0 (PL-M20). 1.0.x releases carry 
 
 ## [Unreleased] — v2, toward 2.0.0
 
+### PL-M19, the legitimacy exit
+
+Brief `docs/tasks/PL-M19-legitimacy-exit.md` (approved by Reece with all ten defaults); ADR PL-0018. Built on sim-core v1.0.0, in Plaza's own `plaza/sim/legitimacy/` package.
+
+- **The lawful group:** the leader founds it and moves fronts in. A business in it launders nothing, whoever owns the area, keeps a clean record in months, and expands in five levels from clean cash, each earning less than the last. An audit finding, a freeze, a known case or a trace sets its record back to 0.
+- **The exit:** $3,000,000 of seasoned businesses, 60 clean months behind it, heat in the low band and no known open case on the leader. The player declares it and spends 12 months under review. A condition that breaks, a change of leader, or a case that comes to light at the end fails it and bars another for 24 months. Success ends the campaign with the new status `lawful_exit`.
+- **Scrutiny and tracing** rise as the exit nears: more audits of the group, by nearness and era; and a monthly asset trace that takes a quarter of one business, on the new stream row 60 `asset_trace`. The chance is hidden; the screen shows a band and its terms.
+- **The score,** in seven parts, on every end screen (the exit, a completed campaign, the downfall). The simulation never reads it.
+- **One front of each type in a plaza** for new purchases (question 3, a v1 rule). Existing saves keep what they have. Two tests that bought two of a type now buy different types.
+- **Schema v24** (`0024_legitimacy`, on PL-M14a's `0023_corridors`): `legitimacy`, one record. `court_record.kind` gains `business`.
+- **Screens:** Legitimacy (conditions with progress, Explain, businesses, bands, past attempts) and the exit's result. An achievement, help entries, three glossary terms and Chronicle lines. The API: `/legitimacy`, `/legitimacy/explain/{subject}`, `/exit`, `/score`.
+- **Golden snapshots** (`tests/golden/snapshots/seed_1-3.json`), **the state cache** (`tests/fixtures/state_cache.json`) and **the v1 window** (`tests/fixtures/v1_window.json`) are re-recorded once, because every record gains the `legitimacy` sub-state, which keeps each December's clean-book totals. Compared field by field with `main` `c3998ba`, the only differences in the goldens (90 records) and the v1 window (33 Decembers) are the `legitimacy` digest and the total that includes it. The no-reach record (`tests/fixtures/no_reach.json`), which hashes each earlier sub-state, the balances and the log lines, passes **unchanged**. They are re-recorded again after merging PL-M12 and PL-M14a: against `main` `e5ab141` the same two fields are the only differences in the goldens and the v1 window, and `tests/fixtures/no_reach.json` is `main`'s unchanged.
+- **Balance:** `plaza/balance/exit_reference.py` (the exit overlay and `launderer-to-exit`), `exit_readings.py` and readings T-M19-1 to T-M19-4 for PL-M20 (`docs/balance-targets.md`).
+- **Calibration** (seeds 1-40, `--guard` exit 0; 1470 games): identical to `main` `c3998ba` in every verdict and every game (`docs/balance-targets.md`, "Not moved at PL-M19").
+- **Practice saves** `exit-ready` (seed 8) and `exit-fails` (seed 18), both February 2019. `docs/playtest.md` lists fourteen positions.
+
 ### PL-M14a, corridors and the world map
 
 Brief `docs/tasks/PL-M14-corridors-and-markets.md` (approved by Reece with all eight defaults and the split); ADR PL-0015. Built on sim-core v1.0.0. PL-M14b (markets, the European agency and the price walk) follows.

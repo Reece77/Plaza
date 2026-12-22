@@ -1637,6 +1637,87 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{slug}/legitimacy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Legitimacy
+         * @description The lawful group, the exit's four conditions with progress, the scrutiny and tracing
+         *     bands, the review and past attempts.
+         */
+        get: operations["getLegitimacy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/legitimacy/explain/{subject}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Explain Legitimacy
+         * @description A condition (wealth, clean_years, heat, case), the scrutiny or the trace, by term.
+         */
+        get: operations["explainLegitimacy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/exit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Exit Result
+         * @description The lawful exit's result (409 `no_result_yet` before one).
+         */
+        get: operations["getExitResult"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/score": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Score
+         * @description The campaign's score by part (409 `no_result_yet` while it runs).
+         */
+        get: operations["getScore"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saves/{slug}/leader": {
         parameters: {
             query?: never;
@@ -2266,6 +2347,39 @@ export interface components {
             /** Heir Index */
             heir_index: number;
         };
+        /** BusinessOut */
+        BusinessOut: {
+            /** Front Id */
+            front_id: number;
+            /** Type Name */
+            type_name: string;
+            /** Plaza */
+            plaza: string;
+            /** Level */
+            level: number;
+            /** Max Level */
+            max_level: number;
+            /** Building Until */
+            building_until: string | null;
+            /** Value Cents */
+            value_cents: number;
+            /** Seasoned Cents */
+            seasoned_cents: number;
+            /** Clean Months */
+            clean_months: number;
+            /** Clean Needed */
+            clean_needed: number;
+            /** Revenue Cents */
+            revenue_cents: number;
+            /** Costs Cents */
+            costs_cents: number;
+            /** Frozen */
+            frozen: boolean;
+            /** Last Reset */
+            last_reset: string | null;
+            /** Expand Cost Cents */
+            expand_cost_cents: number | null;
+        };
         /** BuyFrontIn */
         BuyFrontIn: {
             /**
@@ -2557,6 +2671,24 @@ export interface components {
             /** Rivals */
             rivals: components["schemas"]["CompareRivalOut"][];
         };
+        /** ConditionOut */
+        ConditionOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Met */
+            met: boolean;
+            /** Value */
+            value: number;
+            /** Needed */
+            needed: number;
+            unit: components["schemas"]["plaza__api__legitimacy_routes__Unit"];
+            /** Text */
+            text: string;
+            /** Progress Pct */
+            progress_pct: number;
+        };
         /** ConsignmentOut */
         ConsignmentOut: {
             /** Id */
@@ -2845,6 +2977,14 @@ export interface components {
             /** Person Id */
             person_id: number;
         };
+        /** DeclareExitIn */
+        DeclareExitIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "declare_exit";
+        };
         /** DigestAreaOut */
         DigestAreaOut: {
             /** Key */
@@ -2978,6 +3118,51 @@ export interface components {
             date_label: string;
             /** Text */
             text: string;
+        };
+        /** ExitAttemptOut */
+        ExitAttemptOut: {
+            /** Started */
+            started: string;
+            /** Ended */
+            ended: string;
+            /** Outcome */
+            outcome: string;
+            /** Causes */
+            causes: string[];
+        };
+        /** ExitResultOut */
+        ExitResultOut: {
+            /** Date Label */
+            date_label: string;
+            /** Founded Label */
+            founded_label: string;
+            /** Years From Founding */
+            years_from_founding: number;
+            /** Businesses */
+            businesses: components["schemas"]["BusinessOut"][];
+            /** Attempts */
+            attempts: components["schemas"]["ExitAttemptOut"][];
+            /** Wealth Retained Cents */
+            wealth_retained_cents: number;
+            /** Group Value Cents */
+            group_value_cents: number;
+            /** Clean Cash Cents */
+            clean_cash_cents: number;
+            /** Leader Account Cents */
+            leader_account_cents: number;
+            /** Left Behind */
+            left_behind: components["schemas"]["ResultLineOut"][];
+            score: components["schemas"]["ScoreOut"];
+        };
+        /** ExpandBusinessIn */
+        ExpandBusinessIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "expand_business";
+            /** Front Id */
+            front_id: number;
         };
         /** ExpelIn */
         ExpelIn: {
@@ -3131,6 +3316,14 @@ export interface components {
             cash_cents: number;
             /** Cost Cents */
             cost_cents: number;
+        };
+        /** FoundGroupIn */
+        FoundGroupIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "found_group";
         };
         /** FrontOut */
         FrontOut: {
@@ -3301,6 +3494,21 @@ export interface components {
              * @enum {string}
              */
             kind: "requires" | "accepts";
+        };
+        /** GroupCandidateOut */
+        GroupCandidateOut: {
+            /** Front Id */
+            front_id: number;
+            /** Type Name */
+            type_name: string;
+            /** Plaza */
+            plaza: string;
+            /** Value Cents */
+            value_cents: number;
+            /** Planned Cents */
+            planned_cents: number;
+            /** Frozen */
+            frozen: boolean;
         };
         /** GuardrailIn */
         GuardrailIn: {
@@ -3818,6 +4026,16 @@ export interface components {
             /** Message */
             message: string | null;
         };
+        /** JoinGroupIn */
+        JoinGroupIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "join_group";
+            /** Front Id */
+            front_id: number;
+        };
         /** KpiOut */
         KpiOut: {
             /** Key */
@@ -3973,6 +4191,89 @@ export interface components {
             over_span: boolean;
             /** Manager Label */
             manager_label: string | null;
+        };
+        /** LeaveGroupIn */
+        LeaveGroupIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "leave_group";
+            /** Front Id */
+            front_id: number;
+        };
+        /** LegitimacyExplainLineOut */
+        LegitimacyExplainLineOut: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: number;
+            unit: components["schemas"]["plaza__api__legitimacy_routes__Unit"];
+            /** Text */
+            text: string;
+        };
+        /** LegitimacyExplainOut */
+        LegitimacyExplainOut: {
+            /** Subject */
+            subject: string;
+            /** Title */
+            title: string;
+            /** Met */
+            met: boolean | null;
+            /** Lines */
+            lines: components["schemas"]["LegitimacyExplainLineOut"][];
+            /** Note */
+            note: string;
+        };
+        /** LegitimacyOut */
+        LegitimacyOut: {
+            /** Founded */
+            founded: boolean;
+            /** Founded Label */
+            founded_label: string | null;
+            /** Can Act */
+            can_act: boolean;
+            /** Can Found */
+            can_found: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "none" | "building" | "ready" | "waiting" | "review" | "complete";
+            /** In Review */
+            in_review: boolean;
+            /** Review Months Done */
+            review_months_done: number;
+            /** Review Months */
+            review_months: number;
+            /** Can Declare */
+            can_declare: boolean;
+            /** Wait Until */
+            wait_until: string | null;
+            /** Conditions */
+            conditions: components["schemas"]["ConditionOut"][];
+            /** Businesses */
+            businesses: components["schemas"]["BusinessOut"][];
+            /** Candidates */
+            candidates: components["schemas"]["GroupCandidateOut"][];
+            /** Group Value Cents */
+            group_value_cents: number;
+            /** Clean Cash Cents */
+            clean_cash_cents: number;
+            /** Leader Account Cents */
+            leader_account_cents: number;
+            /** Nearness Pct */
+            nearness_pct: number;
+            /** Scrutiny Band */
+            scrutiny_band: string;
+            /** Trace Band */
+            trace_band: string;
+            /** Last Trace */
+            last_trace: string | null;
+            /** Last Trace Cents */
+            last_trace_cents: number;
+            /** Attempts */
+            attempts: components["schemas"]["ExitAttemptOut"][];
         };
         /** LevelOut */
         LevelOut: {
@@ -5634,6 +5935,14 @@ export interface components {
              */
             kind: "rest";
         };
+        /** ResultLineOut */
+        ResultLineOut: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: number;
+            unit: components["schemas"]["plaza__api__legitimacy_routes__Unit"];
+        };
         /** ResultOut */
         ResultOut: {
             /** Id */
@@ -5893,6 +6202,27 @@ export interface components {
             date_label: string;
             /** Status */
             status: string;
+        };
+        /** ScoreLineOut */
+        ScoreLineOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Value */
+            value: number;
+            unit: components["schemas"]["plaza__api__legitimacy_routes__Unit"];
+            /** Points */
+            points: number;
+            /** Cap */
+            cap: number;
+        };
+        /** ScoreOut */
+        ScoreOut: {
+            /** Total */
+            total: number;
+            /** Lines */
+            lines: components["schemas"]["ScoreLineOut"][];
         };
         /** SeatDecisionOut */
         SeatDecisionOut: {
@@ -6634,7 +6964,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "active" | "campaign_complete" | "game_over";
+            status: "active" | "campaign_complete" | "game_over" | "lawful_exit";
             /** Critical Event Id */
             critical_event_id?: number | null;
             /**
@@ -7160,6 +7490,14 @@ export interface components {
             /** Wars */
             wars: components["schemas"]["WarOut"][];
         };
+        /** WithdrawExitIn */
+        WithdrawExitIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "withdraw_exit";
+        };
         /** WithdrawOfferIn */
         WithdrawOfferIn: {
             /**
@@ -7244,6 +7582,8 @@ export interface components {
         plaza__api__imports_routes__Unit: "cents" | "bp" | "lots" | "months" | "count";
         /** @enum {string} */
         plaza__api__influence_routes__Unit: "cents" | "bp" | "count" | "months" | "level" | "label";
+        /** @enum {string} */
+        plaza__api__legitimacy_routes__Unit: "cents" | "months" | "pct" | "count" | "label";
         /** @enum {string} */
         plaza__api__logistics_routes__Unit: "bp" | "cents" | "lots" | "count" | "months";
         /** OptionOut */
@@ -12058,6 +12398,239 @@ export interface operations {
             };
         };
     };
+    getLegitimacy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegitimacyOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explainLegitimacy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                subject: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegitimacyExplainOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getExitResult: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitResultOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getScore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoreOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     getLeader: {
         parameters: {
             query?: never;
@@ -12474,7 +13047,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"] | components["schemas"]["OpenSiteIn"] | components["schemas"]["UpgradeSiteIn"] | components["schemas"]["CloseSiteIn"] | components["schemas"]["AssignSiteCrewIn"] | components["schemas"]["SetSitePlanIn"] | components["schemas"]["SetSellCapIn"] | components["schemas"]["SetCutIn"] | components["schemas"]["BuyFrontIn"] | components["schemas"]["SellFrontIn"] | components["schemas"]["SetLaunderingIn"] | components["schemas"]["PayLeaderIn"] | components["schemas"]["PayBackIn"] | components["schemas"]["BorrowIn"] | components["schemas"]["RepayIn"] | components["schemas"]["OpenRouteIn"] | components["schemas"]["CloseRouteIn"] | components["schemas"]["AssignRouteCrewIn"] | components["schemas"]["SetRouteLoadIn"] | components["schemas"]["SetRouteCashIn"] | components["schemas"]["AppointHolderIn"] | components["schemas"]["RemoveHolderIn"] | components["schemas"]["ProposeIn"] | components["schemas"]["LobbyIn"] | components["schemas"]["CastVoteIn"] | components["schemas"]["RespondCaseIn"] | components["schemas"]["ReassignSuspectIn"] | components["schemas"]["CutOutIn"] | components["schemas"]["ExpelIn"] | components["schemas"]["SetWarIntensityIn"] | components["schemas"]["SetWarSpendingIn"] | components["schemas"]["ProposeTruceIn"] | components["schemas"]["AnswerTruceIn"] | components["schemas"]["ProposeAllianceIn"] | components["schemas"]["BreakAllianceIn"] | components["schemas"]["AnswerAllianceIn"] | components["schemas"]["BuyImportIn"] | components["schemas"]["SetAreaOwnerIn"] | components["schemas"]["AutomateAllIn"] | components["schemas"]["SetAreaLimitIn"] | components["schemas"]["SetAreaPriorityIn"] | components["schemas"]["SetAreaOptionsIn"] | components["schemas"]["SetGuardrailIn"] | components["schemas"]["AnswerProposalIn"] | components["schemas"]["SetOwnerTemperIn"] | components["schemas"]["SetLifestyleIn"] | components["schemas"]["SetProtectionIn"] | components["schemas"]["SetFamilyTimeIn"] | components["schemas"]["BringInHeirIn"] | components["schemas"]["RestIn"] | components["schemas"]["PushOnIn"] | components["schemas"]["GoToGroundIn"] | components["schemas"]["ContinueDynastyIn"] | components["schemas"]["EndCampaignIn"] | components["schemas"]["SetReachIn"] | components["schemas"]["StartResearchIn"] | components["schemas"]["StopResearchIn"] | components["schemas"]["AssignResearcherIn"];
+                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"] | components["schemas"]["OpenSiteIn"] | components["schemas"]["UpgradeSiteIn"] | components["schemas"]["CloseSiteIn"] | components["schemas"]["AssignSiteCrewIn"] | components["schemas"]["SetSitePlanIn"] | components["schemas"]["SetSellCapIn"] | components["schemas"]["SetCutIn"] | components["schemas"]["BuyFrontIn"] | components["schemas"]["SellFrontIn"] | components["schemas"]["SetLaunderingIn"] | components["schemas"]["PayLeaderIn"] | components["schemas"]["PayBackIn"] | components["schemas"]["BorrowIn"] | components["schemas"]["RepayIn"] | components["schemas"]["OpenRouteIn"] | components["schemas"]["CloseRouteIn"] | components["schemas"]["AssignRouteCrewIn"] | components["schemas"]["SetRouteLoadIn"] | components["schemas"]["SetRouteCashIn"] | components["schemas"]["AppointHolderIn"] | components["schemas"]["RemoveHolderIn"] | components["schemas"]["ProposeIn"] | components["schemas"]["LobbyIn"] | components["schemas"]["CastVoteIn"] | components["schemas"]["RespondCaseIn"] | components["schemas"]["ReassignSuspectIn"] | components["schemas"]["CutOutIn"] | components["schemas"]["ExpelIn"] | components["schemas"]["SetWarIntensityIn"] | components["schemas"]["SetWarSpendingIn"] | components["schemas"]["ProposeTruceIn"] | components["schemas"]["AnswerTruceIn"] | components["schemas"]["ProposeAllianceIn"] | components["schemas"]["BreakAllianceIn"] | components["schemas"]["AnswerAllianceIn"] | components["schemas"]["BuyImportIn"] | components["schemas"]["SetAreaOwnerIn"] | components["schemas"]["AutomateAllIn"] | components["schemas"]["SetAreaLimitIn"] | components["schemas"]["SetAreaPriorityIn"] | components["schemas"]["SetAreaOptionsIn"] | components["schemas"]["SetGuardrailIn"] | components["schemas"]["AnswerProposalIn"] | components["schemas"]["SetOwnerTemperIn"] | components["schemas"]["SetLifestyleIn"] | components["schemas"]["SetProtectionIn"] | components["schemas"]["SetFamilyTimeIn"] | components["schemas"]["BringInHeirIn"] | components["schemas"]["RestIn"] | components["schemas"]["PushOnIn"] | components["schemas"]["GoToGroundIn"] | components["schemas"]["ContinueDynastyIn"] | components["schemas"]["EndCampaignIn"] | components["schemas"]["SetReachIn"] | components["schemas"]["StartResearchIn"] | components["schemas"]["StopResearchIn"] | components["schemas"]["AssignResearcherIn"] | components["schemas"]["FoundGroupIn"] | components["schemas"]["JoinGroupIn"] | components["schemas"]["LeaveGroupIn"] | components["schemas"]["ExpandBusinessIn"] | components["schemas"]["DeclareExitIn"] | components["schemas"]["WithdrawExitIn"];
             };
         };
         responses: {

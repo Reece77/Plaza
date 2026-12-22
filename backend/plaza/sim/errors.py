@@ -215,3 +215,18 @@ class LeaderRuleError(SimError):  # PL-M18
     warning to answer, or a campaign choice that is not open."""
 
     code = "leader_rule"
+
+
+class LegitimacyRuleError(SimError):  # PL-M19
+    """A legitimacy action breaks a rule: no group founded, a front already in or not in the
+    group, a frozen business, one building or at its highest level, too little clean cash, a
+    condition not yet met, or a review already running or not running."""
+
+    code = "legitimacy_rule"
+
+
+class ExitResultError(SimError):  # PL-M19
+    """A result was asked for before there is one: no lawful exit made, or (for the score) the
+    campaign still running."""
+
+    code = "no_result_yet"

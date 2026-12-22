@@ -45,6 +45,7 @@ from plaza.db.imports_io import consignment_row, producer_row, result_row
 from plaza.db.imports_io import meta_row as imports_meta_row
 from plaza.db.influence_io import influence_row
 from plaza.db.leader_io import family_row, leader_row
+from plaza.db.legitimacy_io import legitimacy_row
 from plaza.db.logistics_io import meta_row as logistics_meta_row
 from plaza.db.logistics_io import route_row
 from plaza.db.members_io import ATTR_SETS
@@ -93,6 +94,7 @@ from plaza.db.models import (
     ImportsMetaRow,
     InfluenceRow,
     LeaderRow,
+    LegitimacyRow,
     LoanRow,
     LogisticsMetaRow,
     MarketMonthRow,
@@ -162,6 +164,7 @@ from plaza.sim.heat_state import Heat
 from plaza.sim.imports_state import Imports
 from plaza.sim.influence_state import Influence
 from plaza.sim.leader.state import Leader
+from plaza.sim.legitimacy.state import Legitimacy
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.quality_state import MarketQuality
@@ -276,6 +279,7 @@ _MODELS: Final[tuple[Any, ...]] = (
     LeaderRow,  # PL-M18
     FamilyRow,
     ResearchRow,  # PL-M11
+    LegitimacyRow,  # PL-M19
 )
 TABLES: Final[tuple[Table, ...]] = tuple(m.__table__ for m in _MODELS)
 _BY_NAME: Final = {t.name: t for t in TABLES}
@@ -907,6 +911,13 @@ SECTIONS: Final[tuple[Section, ...]] = (
         lambda s: (((), s.sub(Influence)),),
         lambda _k, a: {"influence": [influence_row(a)]},
         {"influence": _whole},
+    ),
+    # PL-M19's legitimacy record, as `legitimacy_io.write_legitimacy` writes it
+    Section(
+        "legitimacy",
+        lambda s: (((), s.sub(Legitimacy)),),
+        lambda _k, g: {"legitimacy": [legitimacy_row(g)]},
+        {"legitimacy": _whole},
     ),
 )
 

@@ -428,7 +428,7 @@
     96433860
    ]
   ],
-  "digest": "c9608f145e3f272af1b67d8a72ea2fff2b2da41296b68858e20a7c8d4fccaa9c",
+  "digest": "4d8191e056264f7253a8647f6554153f9ab288990e308d0a1c6ab301bf477e00",
   "kpis": [
    [
     1,
@@ -729,6 +729,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "634993824e1729f016aa8df5f460f3c72f92a03e910103eff633b72ab9a5b4e7",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "4fef27029f67f7a70cd9af78722d4b5ec6528ce36612cdcdc741e0ac56e6c49b",
    "logistics": "828f2e7df0e13716387c43f37921a983da8b8c949a30d549f36ae55221155e15",
    "market_quality": "4ff7f3c061112745e1cf92767bdc8cb7c9ff1d597bb6e289a2f2d7c3149904ae",
    "members": "e0f85f59db87d99d6573ce26da0f772a43fe2c7642e44141e5f12f09b32cad7f",
@@ -1184,7 +1185,7 @@
     3000000
    ]
   ],
-  "digest": "adb5bd1ca3db914863832c24d3ff0b6896395744a399b0e7c1a538e423ccce36",
+  "digest": "344e4e4cc733528660fdb65ab0b6684f43bc6d75bf27cddc28df823113f8c6a4",
   "kpis": [
    [
     1,
@@ -1485,6 +1486,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "eda955884313da3efa8913053854e635a8ef58c4385e54c361701482d20db49c",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "6f7ab21088db78307d9c861d849c4519ed82c453d252c9a0a73feabb8539a2c8",
    "logistics": "fc627f9641eb08b963dcb9ebf9f2ece5745cf8a6d14ba50135621818fc61483a",
    "market_quality": "a8c53df805139200bbc9bc7eddcb9d895d8b869cb1926cb0621679890dfbb837",
    "members": "2f042f901eb6751a1e959e817b3402e3333e0bd41feffee682266041c0c14fa3",
@@ -1946,7 +1948,7 @@
     74800000
    ]
   ],
-  "digest": "1a94789736ab4eb77262dbd6cabef08e08c1b1b33da5ce3e1e3d07aea6d1b24f",
+  "digest": "aab8639135cf56534fca5ce9240a01067042f9fe957e49cef03add7f5aa19755",
   "kpis": [
    [
     1,
@@ -2247,6 +2249,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "e9de228b436ca8cc3cc719e9ddb167f1b3ef4e443fb2d16fb367d232e2f16f4f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "2d735d81722f4ee795075e52a990bbeac34db0a05b8f30693743a857b33c474a",
    "logistics": "91cbe21f138aeb65956dd7ced38b08163e8a2c788c7fe00e9a3ae00f9e537b36",
    "market_quality": "142ab26c543deb71bbc4fcd562f98d437b5d6f9068a508bcb089652b7084973e",
    "members": "7893609eca04d155b24813992c84b2b429a43f9ca1a356f32cc756f6b81e9970",
@@ -2708,7 +2711,7 @@
     200100000
    ]
   ],
-  "digest": "b4667fe3d77fd582ffb67b17c75c64a64c65cd5a8bab69b4fe9fe2a5ef881723",
+  "digest": "d9ffb4fdcc09b5e4408ffdb4f401820628904c84c9a8ebef2a0f86da891d6e9b",
   "kpis": [
    [
     1,
@@ -3009,6 +3012,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "e6f1242b4ff42f5f8ddbb4511597a0592f773f1c52dc6ab1e5118c36e777ca9a",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "4ff69a510f7b8bd15e039c4b662b9f142ee54eddeee20c7addbced5e38c66998",
    "logistics": "7d0ae6ec95162698c8d6dd04db4b045caef63f0961553e6d29a69ee5d2d5338f",
    "market_quality": "98c089f9e72dbabf9dd19cf9a76a86c8049d216a4f8a7d87dac57f96314830c5",
    "members": "cd5887300fb4471e821d40195d475ed93273b3bc5b9b365a940d0411dc260377",
@@ -3470,7 +3474,7 @@
     363900000
    ]
   ],
-  "digest": "df358b510d15a68a3cd2a4e48b12d4c9e1e649fc493223e4e9caa925a22f0eec",
+  "digest": "fd0d97353b50f210f5637db9ebab59c747b3a66937bdab9eb28b2b043ec6ca1e",
   "kpis": [
    [
     1,
@@ -3771,6 +3775,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "c2a441c74412a00cfb3d6a63b9f5b0d7ec8de38b18c5efe6f7f0d81bf4158edd",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "a1191afa38de3e093b451088619005f7b8acfff3a459e617ceff60fd65f82c42",
    "logistics": "b6a51c2822894af0a2285b045c74644479c86efcf263a739328a079c5ac230f4",
    "market_quality": "337fd1033517f98ba17ba8e5775f1abdeac0a727f6ebb97a0f4146b6f42b582c",
    "members": "64bf876b1f34d2592ab7b18d19403c2042e544db79216ccc614713a53eeb3787",
@@ -4232,7 +4237,7 @@
     532100000
    ]
   ],
-  "digest": "13140338f997e1d905cd0302f7c03851a2116e3842677bcc4697db7361f1da9f",
+  "digest": "ed9c07a6cd7dbf1253b78d578088815cb47cacaa6dadb9f1eddc3f0e95dda775",
   "kpis": [
    [
     1,
@@ -4533,6 +4538,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "a56bb831fa2b34e0a235cc6266f6670799a6f2d8a0d6911157b5fbc9e62280aa",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "78d0bd2073dbc2456c56a3325edb5eca1411ac902a2f1af3a4db7ed058521014",
    "logistics": "1a5a332ff102ab25a5530aa6d5e3ecf3224164a3c05a4eb1b5e8d50d199cb01f",
    "market_quality": "fabcaa52281a5f941fbe06dacfe65dd6e770f0102d03560b3ff1ff94de6b0ecb",
    "members": "e13410746a00a9275f81906282fbe8b288059ace6ec1fe706cdf91d7cff36276",
@@ -5000,7 +5006,7 @@
     660500000
    ]
   ],
-  "digest": "df13b65cf8ffb7e8b1f183e2694238b1d4d3b9d6f15f58274694a1f4920502cd",
+  "digest": "889b76870ad5e0f8ae7dcb6b730fef4b87937632e3a2947b59843add597c99e0",
   "kpis": [
    [
     1,
@@ -5301,6 +5307,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "a82754bd072aa65663a35908c147366aa02cbe2f203c40b6aa4352cb70645ea0",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "31022d258d9f965a6372fc35a7db0f33478be576d9df601420179ac58045f12d",
    "logistics": "f7932246a779ca2e746a0906b144055ddd91c666ae247adf7243b37f6ec84395",
    "market_quality": "e8f631c230a4f9d74794c983553097087cdadc24c5de1e5f1a4ff77d0b418a65",
    "members": "921b48a41d702d24789f02db0a9bad3451b3839c2ff56418fc923c830653c8c3",
@@ -5774,7 +5781,7 @@
     662900000
    ]
   ],
-  "digest": "e7bd603aec9af67c30cccc7f39101315b3cd58f671fad5f66fc8c8d37edc7dd7",
+  "digest": "b50402d5751d9eb23866664a1892c2f14bfbdc7618d3617dce0bb418fc081fd2",
   "kpis": [
    [
     1,
@@ -6099,6 +6106,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "7ff522affc96dfb8eb17993efb219619a53754aa7aa2260bb8394ab39df60e04",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "7f3373e8775cdd124ca1a132ed070f1ca25e6d576270ef1d14a26d77c20c0a3b",
    "logistics": "1842f4517ba5e81ae0e02d475a415ca0199caccace6ef760ae18e2ddcd8ed640",
    "market_quality": "e5bbd7098d38e9a7ea275eb6659b810d09cee10a6c39c0d924fb023a146783cd",
    "members": "3de49eaa69cec61b9a9130c615ebea11a3bc5c22f8cd4ebd4c26e6f6479c25fa",
@@ -6572,7 +6580,7 @@
     694100000
    ]
   ],
-  "digest": "40c8345e19dafed031e9aaedaeb0e62bf5adb13a325e0e02c7887ed0bf0149a9",
+  "digest": "5150703820407b3d8e88521ef857ac4fe58cf6d1c63c7e4bb10c3e3df3eecf84",
   "kpis": [
    [
     1,
@@ -6897,6 +6905,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "7d240635a4f2b4785f17a2342d704f8fe2f671011155f0707bac1bcfa1fb8484",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "b12b29cba4678a93ab512adee7f22aff8bd8e0bb028c6e75ac62fa3af7ad5f80",
    "logistics": "1ce883b708edbadc19490f2bbfd3e1264d8f78a5d8e94643840269991db81aa6",
    "market_quality": "e7d731da48b988613e655e16ec7fa3cf6de63f487b6eebcf2ebc6872e897e9f7",
    "members": "3091ea7eb4cceecca77b8448033a2669eccbc8c84e790e7c896fe1210f029fa9",
@@ -7370,7 +7379,7 @@
     862100000
    ]
   ],
-  "digest": "1a1951eefe55ac80f13e4af08b069341fc0c78cbf195217a58381719e68603ed",
+  "digest": "45748aaa27f31097f6a7fa5825894db513f21cc5f3f2a509e4410467833f1b6b",
   "kpis": [
    [
     1,
@@ -7695,6 +7704,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "fab84b2b08769936cd8b5ecba7e1396c2a12a304957d39a6e1a444a06199b122",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "41ed091f7b38b5a30bd3990acfdd20112844c7a0564a35ed09cf2d01ef11d450",
    "logistics": "3f8f1fe5be5f761ae12ea300e26d1b09654937d6a2c816ae8de5b761953ce4bc",
    "market_quality": "c2d79e2e3a2bd79bbbf37b7f25f32c7f600500f959c52f1f4f0fcd6552426036",
    "members": "2990577fb371f1f97c6eef04ab47070ad9e3d82f39882109616d0766e842cfe9",
@@ -8168,7 +8178,7 @@
     959400000
    ]
   ],
-  "digest": "d36603d06bad33322e5419df10f39db2c2761e3dbebdf50cdff1a148a40a8639",
+  "digest": "751870e4cb7c912d44e6e6506e5280943081c596d1af17e15a76f458a38d4c45",
   "kpis": [
    [
     1,
@@ -8493,6 +8503,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "9ad80ecf5f3ecfcba42ef0ed458d71d7f48eb9a28f520f06fc30a41a334b131d",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "2cc32bb3b475150e876b6b267f9a7e314459b14694fa0e648faace75e9d588d8",
    "logistics": "7ebf47104f31cc208149c723ebd9f273947e5eee85226219a6692c36e17e8c85",
    "market_quality": "7a9bb76755d59095942136be95f8b3f5bedcabf84953d42f7c28f1e9295275f9",
    "members": "4545f7cb0ce03aee75747f772ba57928395c7464e7e5994025b6f6279c736e0b",
@@ -8978,7 +8989,7 @@
     995800000
    ]
   ],
-  "digest": "7f36b1b95d8ff1994aa82ed3641b6b7593ddf71f0b513322d376a7f5858d1385",
+  "digest": "368cd302f466c3d983b1ab49fe16dd06b669bbe1c98323efba65ec807c5f30b3",
   "kpis": [
    [
     1,
@@ -9303,6 +9314,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "cff23b7055114657e883580d945e20f9a178dcc429291965544e78c185628a8e",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "27b1f82ddfbf3d9a1dd7baf169b4be992af015b8832a86ca07aac740fdf49f7a",
    "logistics": "1ac02dbf74f0071aa63690b871cde60599a77acd3aae304c2b36283f734e037e",
    "market_quality": "d4603b12ad5acedc984ce1042a3e484fd41fe508b13205728a56ab484898eb28",
    "members": "862933b6f0126ce2fbd8fa7515ad8142663f9c46b7b3dc1aa09858456e474975",
@@ -9794,7 +9806,7 @@
     997800000
    ]
   ],
-  "digest": "90e23033be878cb28193951ff8d3cde860b7ffa8870720ad72cbfd33eddfeeb6",
+  "digest": "39a5e8f6baadccd9fa0704ff507392b0514fdff0652d94a3861f62e5be45debc",
   "kpis": [
    [
     1,
@@ -10119,6 +10131,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "154d3b7914758cabc4476780a73ef94ae5ac58c021a05eb38effd80deb8ebf0f",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "7bc527084e92f29a04575e56d9a8b44bab8379f5d590306834288cea8306c4ac",
    "logistics": "957634a7b0bc995dfd3042d3c5268496bb436a8c00ecaabc79f81be25f5050b3",
    "market_quality": "68ee915e072d2b9112e270ec73b95c9f5f9a8f617ab5b1e488d792e6fcd32084",
    "members": "15c2c0c927b97076141a731b3f5477e1f317cf1d3992f576ca5658d473ce0a09",
@@ -10622,7 +10635,7 @@
     4500000
    ]
   ],
-  "digest": "935f88b735da8f84795dcaadaed5e9b7fca4a31606957a69b1f2c9f754839905",
+  "digest": "d4f1967391a9ac5663c4d912e7dcd009316d50e3279e7cfc3c0fb06c0deb7167",
   "kpis": [
    [
     1,
@@ -10947,6 +10960,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "278e693cae730d0cefd430893c76b9967ee43a96d6330094a30ba2283b7146ac",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "4a9a7c06baf75f8913216f69df9b97f9c8aecda2f5aa1fbb84dda5cee03e6ce3",
    "logistics": "61ccc8e95dd7d5ab75fee9788348b3af4e3e057fe8a26f356934bdaa162f6a94",
    "market_quality": "246ceaa76d99bc65dd67a3b04c96c385c7833fc208ddd01df7b474ccece0ec6b",
    "members": "3f174160e3dd6b9e5fc150a5d32bbb11eb6a7d9aec64d15d536e5cb8b71cc9d2",
@@ -11450,7 +11464,7 @@
     11250000
    ]
   ],
-  "digest": "8af19a4a8f3bd363339c91777ae0814616e3760fee7d7dd2565eec6229ecdf74",
+  "digest": "07758aca6c4854e7d2da16c73379087c686bfb5596cc5c339514ceabe358804f",
   "kpis": [
    [
     1,
@@ -11775,6 +11789,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "03b754774b31514f10e27ccdcd80f04f68574a58d7a4be597fdce100f4483ee3",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "fd249474e89c574f6deb6df996020131a72138ebdbd0593d719453c7b989e656",
    "logistics": "b576b27b9f3f35ffdcb7ffb6dd5498caaf5afce8ba12bde9cc4a88e250ba9129",
    "market_quality": "bcbe47c976780047fe6cc20f7585cca9a60399096c8d1e13cc400708bae830fd",
    "members": "5612597dbe72e3310c28a5ecda36d9a7797e38d56c8f952cf644614fd6546ad2",
@@ -12278,7 +12293,7 @@
     12000000
    ]
   ],
-  "digest": "2ddbd80eda9a8c48151da3a37a0e88be8a6758bbf939e97e679298f2fca599cd",
+  "digest": "4cada24051de9512116672cf1fc9e0383ee143da4cb3886d8af1c7610dfc7796",
   "kpis": [
    [
     1,
@@ -12603,6 +12618,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "d49a96b282ecb8170abe220c943126615df2108033aabc6edf4eb6a14f28da45",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "fb3c478f97cfd0f90a88660d27bba483fd79ac1ac637779699a2bd3affd77762",
    "logistics": "0f39c52eaf2791ec295e01cc2f57d47374e340c0fa12e1e47e7512deef10b55d",
    "market_quality": "bc90e4730fc51bfd9e02579b34feccec4521c0f2cec7731c588345483f2989d3",
    "members": "09192f58ccf68ff6b5cb42433ce0f5df33a50fffc5e4dbe76a858bc7fb9cb051",
@@ -13100,7 +13116,7 @@
     12000000
    ]
   ],
-  "digest": "8969a9ddbadce2449dcb46f8f57ffcd41babf1980f3eb67a1c656e241b41acf4",
+  "digest": "8c3775541e91900062886148732ebd3fbdec6efd8c4cc30a9bc1fc5acdf59f5f",
   "kpis": [
    [
     1,
@@ -13425,6 +13441,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "b4166a7477aaf83d0a544c388fbeac1996e45a144b45ac15929e42cc29288e43",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "522ac59cf1e653422882c33d4b6dac6916c51c811756ecc11a28ba9d129fcda6",
    "logistics": "aa026e9b32cfd06d9d4431082ee131603b693c5ae158e561683d0c193ab1c598",
    "market_quality": "525223b7209781ff99d3d8fc6114aa0ba73ba885273ecbfa4d8c44e2b8e659e4",
    "members": "28b85beca99bfa37c5642c61c99a104ba7c5289119010af56684a2dcf3586c3d",
@@ -13922,7 +13939,7 @@
     12000000
    ]
   ],
-  "digest": "80906b6842318cc1fa36ac2f97331c21befadfab67fe995753af7c8bd4dc96b9",
+  "digest": "a15984a53e9a84d8f24ffeea1b132c9fe0be9d3a9b3129b8a1b58a61d2f7d519",
   "kpis": [
    [
     1,
@@ -14247,6 +14264,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "1f558c4249669330c970310198091003b93634af51666739fd83d1a810fdc8ae",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "d43f44d2a81d418ddc7fbd8897cc5504a60631058ace9ee570486bae5b520806",
    "logistics": "5b7c71db45945146c1dc588fae3c376866f58ddfc3d116e73b9fd982d7d7388b",
    "market_quality": "3962974ecf3101f2b2cac5f51ab3b5eb1a0769f140a72ead5ee8555297129271",
    "members": "ec907aeb8db0ffd69d3b33c647f4ebce798b6903b831acca3b3bc320f7fd3932",
@@ -14744,7 +14762,7 @@
     17250000
    ]
   ],
-  "digest": "3add9e9e270860166273f5c62a21f6447429f3bfa666118e0400d6e9a7a153e6",
+  "digest": "964ddafea8d49fdd1cc1c59be1241f42cb4a5da14dd616527cb0914cb21ce419",
   "kpis": [
    [
     1,
@@ -15069,6 +15087,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "aebc3215540b539a3c90fea50cd49e3d2a990f231b044a3ccdb4b5f3d93ebec5",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "16b2bbf50d5179aaa466ea2027f8e50009aaedfc11c98a69d6bc215c7c29a1d9",
    "logistics": "c1022d75e3e54d90da26acb9ea27de41bba03cc02cd81f187581b701584a812c",
    "market_quality": "e69e6183829b204f3356f40d3f779125f865cf3143d71810c11b43829dc8756e",
    "members": "97a416a2eb3346c35dd1d166a56c9c7253afcd79c99ec1ac74b4ac9167b39615",
@@ -15566,7 +15585,7 @@
     18000000
    ]
   ],
-  "digest": "5cf78943023030540caac3f6d439d5223eb4bd715aaac1459c0bb7ae5b1d8b8e",
+  "digest": "c0fcee50b2769333c3b8a338556dc57c472c2c78f8f96374e93d9c2338bf5334",
   "kpis": [
    [
     1,
@@ -15891,6 +15910,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "2bd313344a3fb7bfeb205dcc3ff80997301160e975d70f806f08a96e2d87bd9a",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "1db96f7933b431ae79b9905902f685daab15c681d7914a2bd6784447de233625",
    "logistics": "01bb9347ccc8b58b590b5dc75990868e40fc1d4e45ff7d7897f4fb3a3edbd1e2",
    "market_quality": "a8ee8e6cb0955245d8ef003ad052176fc822ad02daab63a4063ec28a00edfdcc",
    "members": "4560a7bd2f7a1d6f465b57ace513e2510455f30e2f101e65443e2a04f999ee95",
@@ -16388,7 +16408,7 @@
     18000000
    ]
   ],
-  "digest": "cab1c8e49a5c205d7f0823a7e4912f97292240bad83f079839afcbdb47b95614",
+  "digest": "2105f7353784f5d4e5f22b78d91351b5a3c32ce85caa8e5e3e470529d4788292",
   "kpis": [
    [
     1,
@@ -16713,6 +16733,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "7531aaf029103533f54da63798ffe1e359a44f14c8aa60666454602059e500de",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "1f875af923efc6dea73cd22012e0449a5e19570cc03814ab9a7190cc679bd03d",
    "logistics": "7d647d2ba6a6cb14e004bb4465132319e3b022c4a571ed77388121add6fea942",
    "market_quality": "74643b220d743ac003651549b4c3dc051ba946b9c63ff2afcbd1479636c59945",
    "members": "54a694283f7f24568cfaa14a6669f97fe877876cff2a546fc8b76a5cf287d460",
@@ -17210,7 +17231,7 @@
     18000000
    ]
   ],
-  "digest": "e81fabe4840c8abf7911d79b6d710b1252a965c93ee0163370e652f2340203de",
+  "digest": "036e1b091668f1b4112cecc581df981039ab4577e803f39a79f18f7654e34e55",
   "kpis": [
    [
     1,
@@ -17535,6 +17556,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "e6d8c79fc926841eac267a1b950fb5e2039238fb83bb40fb57d4f5f14c577713",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "ddd576af3b43afe245594cbd4457d72e622aba0b34c5f87502b7d2a1e967938b",
    "logistics": "6de6272a83227462f528d7c41b0c6b47ab7e330dd7fef882476fe775ad4181b9",
    "market_quality": "c7cfa062402bd3d371ec7baff9cebc6ce13b9fb60e7f6ebb0ffc25bed97a2490",
    "members": "8940fdddb68ac7341ecf6f86846fde4fb82c8c0a48eb5b9d9ee96245d48d3afa",
@@ -18032,7 +18054,7 @@
     18000000
    ]
   ],
-  "digest": "64d11ce16cf4e1aed184f7fa00fe64b9d12ef5845ec1dd166ef06491fc11db28",
+  "digest": "7b8e9c833a2373396c27aeb364b6fde837a57f54fd8232a10e75ca24e62ad4bf",
   "kpis": [
    [
     1,
@@ -18357,6 +18379,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "314c5cce1955941188de973f615391272c8094ad80134766813d23cd86620dc9",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "fba30732acf9c1e00b71700d0a7a7a25e20852b026fb68be7a14442ce08e0bfd",
    "logistics": "827dc2fe8825395a9b9d085db50d8d7770d731d40330bf0a9768521d3a2f1265",
    "market_quality": "477e6624495a465701c69dd31eaf0b86f1e55a383245e259c7afd37dc8bf6cd4",
    "members": "0929fd51772727b5081810a450dac62fc736691d58d374afdbde4c89a1186325",
@@ -18854,7 +18877,7 @@
     18000000
    ]
   ],
-  "digest": "30c1b57abfffc90eafcd88c5621344f5b94b9df20afe7b7243ea58f64e7e9d8d",
+  "digest": "127ecfc8867b499247d8530fd94c5227e5eedf42b9666e6a6f58ec926d6fa76c",
   "kpis": [
    [
     1,
@@ -19179,6 +19202,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "588ae5a4d00c1f0cc133a04f0d94131ec657ce2d48f573193acfe0cb14811d4a",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "ebf457080c27da19e4945c62a7857d4f280fddd801d830f2d830805af94efb7e",
    "logistics": "316f03e4d55443361b73cb84db60cef1bf669369c2beec93e3cb769d3492a3b0",
    "market_quality": "344ee86def76a553e40aab5e0dcaaffbfa9fd28c326a5464213fefeb6d93fe56",
    "members": "dd7c72c37413d256fde68a3ccb4685428f84185102d81b553ac79368e7659646",
@@ -19676,7 +19700,7 @@
     18000000
    ]
   ],
-  "digest": "1b3bdae61331b0399ad6caa076793061d917d21ad3ceb62a8182a76931c480d8",
+  "digest": "b27bad9ea9041b8aabc418178147ee13f205225f51442213be9f77ba0527ba56",
   "kpis": [
    [
     1,
@@ -20001,6 +20025,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "82fe8426b354f6e023f7363f8d34823df480be502c682957876e0d6fcd1859ad",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "70c9c373fc4954e46e6439614b6b8d382f5820ce0af41cd7f64be0a9f7f1f854",
    "logistics": "27203cbbf35a426f84e543cbd9a7121d61a5f3276cd24cdf969bbd4546b14972",
    "market_quality": "4c64a5be3b52457a87795d6d350e968fcc94694b1101bcfd599b6b197646d3a0",
    "members": "f5eec3a3f7b53e8c2314c1bb6f5028439d78d66bc20421ea476793f85f094c9e",
@@ -20498,7 +20523,7 @@
     18000000
    ]
   ],
-  "digest": "82a54cc354ad534fa38f6641a6d4e322bc50947a57afde9e840d7dc8606ce7d9",
+  "digest": "d0c2afbee667653239f6525ac3356a9483ef9bd0bf1e2c7266763e7da50fb811",
   "kpis": [
    [
     1,
@@ -20823,6 +20848,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "7b7baa16690af0498f609236d2ac3ae3cd2ffb32374057b255ca046cce1f223c",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "5d92e16e597c53618a309fa19ad1b7da3556a36ef4ed7e2ea4661e2e4cbd3e4f",
    "logistics": "5ae48e99ad45dc4663507e3cec39df429478f1adbb830858140cd4515996a1a5",
    "market_quality": "72885029b40361c93baff5ba4ac5716810fe284aa1d3d9c11184c64806bcd344",
    "members": "b522254e87ee71c706149efcf0f4cb0c69a43efb6f0c75c8f4ab6a207058d6d3",
@@ -21320,7 +21346,7 @@
     18000000
    ]
   ],
-  "digest": "9582810cb58a2edbd359328e9c378db176404ff92bf61748ea77e8fba6ba0ecb",
+  "digest": "1fa930c1c0a6f86c5b82adccd7eb8d0e32f61637ea5622bef45a92b141faac9a",
   "kpis": [
    [
     1,
@@ -21645,6 +21671,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "32ea25694a183b74a4546f28c30578a158e024c4496fa427c4ad62790a71d3d8",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "3b9e88b66b5781512bb5808ce79f7939a77bf6f66cedaf1632f51d868aa9479e",
    "logistics": "e4e50d34c81c99127970377a7213902cd6d614cdc396ec0a5dc702d6efad7003",
    "market_quality": "cba16239e21f8393876dca6c7fc3b424e7b2e35dbb198b825179c067495005f8",
    "members": "80c26d39d60a0edd06166436bd580fc96807cec5520a69c9de90ebcbb8016fa1",
@@ -22142,7 +22169,7 @@
     18000000
    ]
   ],
-  "digest": "5dbea4e4535671d18986c5c51c2dcb5ee70ae8aca19c8e0f1bc9bf868b186a94",
+  "digest": "0ef6061aa54bbbbc3947b30143f70ac84be4903524f58ec7c409c7274f44c313",
   "kpis": [
    [
     1,
@@ -22467,6 +22494,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "aaf132a2f1c74880507321dbc393c1d4bc38015728be7783522b4f38d4eab27b",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "99f2c418563840dad6e50aae4ba86a4ab9fe2021df629f87536616316180adee",
    "logistics": "079c5e93903af513e917117d3b38b2da233ecd6152e2cf1acfdfd3de0a08fd7c",
    "market_quality": "6f4072d8f0295f76739b28709fb5a2a53d11fd7f9e01eacc95ebec93ec9379a4",
    "members": "81b7c7939e48991f06349da781a93501571748f5afd66431f01597e317a8cfcd",
@@ -22964,7 +22992,7 @@
     18000000
    ]
   ],
-  "digest": "6d91c66f8211993cc32575157d4f59c0360856079e599369e36f1c4808a64b94",
+  "digest": "9dce22b1b5d14d24f523b0573cd66d35817f706b7c7c941e75f609fdf497de36",
   "kpis": [
    [
     1,
@@ -23289,6 +23317,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "66a9a2cdd9949d6b93e85ae72f8dc4fe4feff226bbd1e47b87da643f2cf48466",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "24a44fb7ef243caff316be032ec3a4296dd153c43b7df07380980cd9ff5e3662",
    "logistics": "333cb822eb68408bea5ef311db26fa48a89089ec132f814c2bf73158ea6201e3",
    "market_quality": "be9bc1cfaadcf544d1cbb6a4a8585637d249d0adfe8c0b81dffaa7806b16cf58",
    "members": "5f8415bee5c1db68251ba9bc84e175daae6f7fef81fc2fe45021847ee52c48b0",
@@ -23786,7 +23815,7 @@
     24000000
    ]
   ],
-  "digest": "4babdf66586fb07d9bb9bb5dea4ae561426a1bb372a380bf1949f79c22d81900",
+  "digest": "a5fb8421086603f031443d95491651805a47d4e38e78dbf3e2bbf1da726a1586",
   "kpis": [
    [
     1,
@@ -24111,6 +24140,7 @@
    "influence": "02ef628328e06e40eee29e530538dbba16ec07e00e67d55a17038c10f0269779",
    "leader": "d1232a2eb79f31079b8b63c07ebd658c5a43050a9410841cb36bea886273551e",
    "leadership": "648a94256f14ef6baa2e1cd8df832c13b0ffa38fdb5b69b4e4d2fdabdbf3ba6a",
+   "legitimacy": "c0c054ca2211079fa9ada1aad54e1ef08fe9b79b52eeb29eaf5810145857daa2",
    "logistics": "275979e85c99b58fe1e63ccda543464d1a1cdee9a1016fe6261c3d2e77c67624",
    "market_quality": "fee751d49c20c80956f89a6661d41d78aff18caf8fdfeab4486c2d83f8fdbe4b",
    "members": "364d506338068487a134dfa0bdb7a750dfe9be08dd83662a5b9e1084bbd5e6da",

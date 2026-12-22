@@ -78,9 +78,11 @@ export function GameLayout() {
             >
               {game.data?.status === 'game_over'
                 ? 'Game over'
-                : ended
-                  ? 'Campaign complete'
-                  : 'Continue'}
+                : game.data?.status === 'lawful_exit'
+                  ? 'Lawful exit'
+                  : ended
+                    ? 'Campaign complete'
+                    : 'Continue'}
             </Button>
           </Group>
         </Group>
@@ -107,6 +109,11 @@ export function GameLayout() {
         {game.data?.status === 'game_over' && (
           <Alert color="red" mb="md" data-testid="game-over-banner">
             The game is over. <Link to={`/game/${slug}/downfall`}>What brought us down</Link>
+          </Alert>
+        )}
+        {game.data?.status === 'lawful_exit' && ( // PL-M19
+          <Alert color="teal" mb="md" data-testid="lawful-exit-banner">
+            The organisation made a lawful exit. <Link to={`/game/${slug}/exit`}>The result</Link>
           </Alert>
         )}
         {critical !== null && (

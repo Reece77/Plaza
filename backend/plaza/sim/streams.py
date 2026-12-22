@@ -55,6 +55,7 @@ OWN_ROWS: Final[Mapping[str, int]] = MappingProxyType(
         # 43-49 are left to the lanes running beside PL-M18 (PL-0021 section 2).
         "leader_life": 50,  # (person_id, 0, year) death of age; (person_id, 1, turn) risk (PL-M18)
         "family": 51,  # (head_id, 0, turn) the family's month; (head_id, 1, index) an heir (PL-M18)
+        "asset_trace": 60,  # (entity_id,): a month's trace of the lawful group (PL-M19)
     }
 )
 

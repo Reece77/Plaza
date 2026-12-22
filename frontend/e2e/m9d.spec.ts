@@ -90,7 +90,7 @@ test('the guide, help, the glossary, an achievement, the Chronicle and Statistic
   await page.goto(`/game/${slug}/achievements`);
   await expect(page.getByTestId('achievement-first_sale')).toContainText('First sale');
   await page.goto('/');
-  await expect(page.getByTestId('menu-achievements')).toContainText('of 26');
+  await expect(page.getByTestId('menu-achievements')).toContainText('of 27');
 
   // A year on: the Chronicle and Statistics.
   for (let i = 0; i < 12; i++) {
