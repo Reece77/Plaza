@@ -320,7 +320,8 @@ def test_year_30_turns_stay_under_500_ms_with_every_era_live(
     at one from January 2026, so each starts whatever it can pay for; at one from 2017 the load
     ends in 2032 on this seed, as PL-M11's gate did when lifted from the start), the player
     through every family a control has prompted by the end of year 29, and every control since
-    2017 in force. Each month then reads every node's terms, each rival's squeeze and lead, and the calendar."""
+    2017 in force. Each month then reads every node's terms, each rival's squeeze and lead,
+    and the calendar."""
     from plaza.sim.precursors.timeline import era_now
     from plaza.sim.research.state import Known, Research
     from plaza.sim.state import PLAYER_ORG_ID
