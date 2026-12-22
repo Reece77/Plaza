@@ -94,6 +94,7 @@ def test_the_map_serves_plazas_yaml(save_dir: Path, data: GameData) -> None:
         "org_id", "org_name", "org_kind", "rival_claim_id", "rival_claim_name",  # PL-M7a
         "can_attack",  # PL-M7b
         "region_id", "entered",  # PL-M14
+        "zone_name",  # PL-M14b
     }  # fmt: skip
     start = data.plazas.plaza(data.balance.territory.start_plaza)
     assert start is not None and body["home_plaza_id"] == start.id
