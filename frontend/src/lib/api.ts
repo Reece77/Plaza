@@ -349,6 +349,19 @@ export const useSupplyChain = (slug: string) =>
       unwrap(await api.GET('/api/saves/{slug}/supply-chain', { params: { path: { slug } } })),
   });
 
+/** PL-M12: a precursor's cost, risk and tracking explained, or a substitution family's lead. */
+export const usePrecursorExplain = (slug: string, node: string) =>
+  useQuery({
+    queryKey: ['supply-explain', slug, 'precursor', node],
+    retry: false,
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/api/saves/{slug}/supply-chain/{node}/explain', {
+          params: { path: { slug, node } },
+        }),
+      ),
+  });
+
 export const useSites = (slug: string) =>
   useQuery({
     queryKey: ['sites', slug],
@@ -1372,7 +1385,7 @@ export function useResearchAction(slug: string) {
     mutationFn: async (body: ResearchActionBody) =>
       unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
     onSettled: () => {
-      for (const key of ['research', 'research-explain', 'state', 'people']) {
+      for (const key of ['research', 'research-explain', 'supply-chain', 'state', 'people']) {
         void client.invalidateQueries({ queryKey: [key, slug] });
       }
       invalidateSupply(client, slug); // a researcher leaves a crew

@@ -21,6 +21,10 @@ const TOTAL: Readonly<Record<string, string>> = {
   output: 'Lots made',
   quality: 'Quality',
   margin: 'Margin a lot',
+  cost: 'Cost a unit', // PL-M12
+  risk: 'Scheduling risk',
+  tracking: 'Tracking',
+  lead: 'Output in this family',
 };
 
 export function SupplyExplainBody({ data }: { data: SupplyExplain }) {

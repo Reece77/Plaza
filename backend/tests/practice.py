@@ -495,6 +495,55 @@ def _research_before(game: PureGame) -> None:
         start_research(game)
 
 
+RACE_TURN: Final = 132  # tunable-exempt: January 2017, when the lab opens (PL-M12)
+RACE_READY: Final = 137  # tunable-exempt: June 2017, the first race three months open (PL-M12)
+LAB_CREW: Final = 2  # tunable-exempt: members the substitution player gives its lab
+RACE_FAMILY: Final = "synthetic_opioid_era"  # tunable-exempt: the family the lab opens with
+
+
+def _lab(state: CoreState) -> bool:
+    return any(s.product == "fentanyl" for s in state.sub(Supply).sites)
+
+
+def open_lab(game: PureGame) -> None:
+    """PL-M12: from January 2017, a fentanyl lab in the home plaza worked by a crew of its own."""
+    from plaza.sim.supply_actions import AssignSiteCrew, OpenSite
+
+    if game.state.turn < RACE_TURN or _lab(game.state):
+        return
+    home = game.state.sub(Territory).home_plaza_id
+    before = {s.id for s in game.state.sub(Supply).sites}
+    if not _try(game, OpenSite(home, "small_lab", "small_lab", "fentanyl", RACE_FAMILY)):
+        return
+    site = next(s.id for s in game.state.sub(Supply).sites if s.id not in before)
+    unit_id = game.state.sub(OrgState).next_unit_id
+    if not _try(game, CreateUnit("crew", "Lab crew")):
+        return
+    in_unit = {m.person_id for m in game.state.sub(OrgState).members}
+    free = [p for p in _others(game.state) if p not in in_unit] or _others(game.state)
+    for pid in free[-LAB_CREW:]:
+        _try(game, MoveMember(pid, unit_id))
+    _try(game, AssignSiteCrew(site, unit_id))
+
+
+def substitution_ready(state: CoreState, data: GameData, balances: LedgerBalances) -> bool:
+    """June 2017 or later: a lab that made lots last month, the first substitution open to
+    start with its whole cost in cash, and no war."""
+    from simcore.kernel.ledger import account_balance
+
+    from plaza.sim.books import DIRTY_CASH
+    from plaza.sim.precursors.race import substitutions
+
+    nodes = substitutions(state, data, PLAYER_ORG_ID, rival=False)
+    return (
+        state.turn >= RACE_READY
+        and any(s.product == "fentanyl" and s.last_output_lots > 0 for s in state.sub(Supply).sites)
+        and bool(nodes)
+        and account_balance(balances, PLAYER_ORG_ID, DIRTY_CASH) > nodes[0].project_cost()[0]
+        and not player_wars(state)
+    )
+
+
 # --- the scenarios -------------------------------------------------------------------------------
 
 
@@ -644,6 +693,16 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             47,  # December 2009
             _research_before,
             lambda state, data, _balances: research_ready(state, data),
+        ),
+        Scenario(
+            "pt-substitution",
+            "mid-2017: a fentanyl lab running and the first substitution race open",
+            "accountant",
+            ReferenceGame,
+            (3, 4, 2, 1),  # PL-M12
+            143,  # December 2017
+            open_lab,
+            substitution_ready,
         ),
     )
 }

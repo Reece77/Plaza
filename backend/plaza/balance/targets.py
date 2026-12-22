@@ -38,6 +38,7 @@ from plaza.balance.players import AgencyAggressive, ImportsPlayer, LogisticsPlay
 from plaza.balance.readings import GameReading
 from plaza.balance.research import Researcher
 from plaza.balance.strategies import STRATEGIES, LaundererOver
+from plaza.balance.substitution import Substituter
 from plaza.sim.data_models import GameData
 
 MONTHS_PER_YEAR: Final = 12  # tunable-exempt: the calendar
@@ -134,6 +135,10 @@ THIRTY_YEARS: Final = 30  # tunable-exempt: the campaign's length (spec §18)
 THIRTY_RUNS: Final[dict[str, Run]] = {
     f"{name}/30y": Run(cls, (), THIRTY_YEARS) for name, cls in STRATEGIES.items()
 }
+# PL-M12: the substituter, read only by its own rows (the five strategies' rows are unchanged)
+SUBSTITUTER: Final = "substituter/30y"
+FIVE_30: Final[tuple[str, ...]] = tuple(THIRTY_RUNS)
+THIRTY_RUNS[SUBSTITUTER] = Run(Substituter, (), THIRTY_YEARS)
 
 type Readings = dict[str, list[GameReading]]
 
@@ -779,7 +784,7 @@ NOT_THIRTY: Final = "not in this run (uv run python -m plaza.balance.calibrate -
 
 
 def _thirty(rs: Readings) -> list[tuple[str, list[GameReading]]]:
-    return [(key.split("/")[0], rs[key]) for key in THIRTY_RUNS if rs.get(key)]
+    return [(key.split("/")[0], rs[key]) for key in FIVE_30 if rs.get(key)]
 
 
 def _calendar(rs: Readings) -> tuple[str, str]:
@@ -1026,7 +1031,7 @@ def _nodes_at(rows: list[GameReading], year: int) -> str:
 
 
 def _m11_rivals_30(rs: Readings) -> tuple[str, str]:
-    rows = [r for key in THIRTY_RUNS for r in _of(rs, key)]
+    rows = [r for key in FIVE_30 for r in _of(rs, key)]
     if not rows:
         return NOT_THIRTY, "not read"
     return (
@@ -1036,51 +1041,190 @@ def _m11_rivals_30(rs: Readings) -> tuple[str, str]:
     )
 
 
+# --- PL-M12's readings (T-M12-1 to T-M12-4): for PL-M20, no bands ---------------------------
+
+
+def _num(row: dict[str, object], key: str) -> int | None:
+    value = row.get(key)
+    return value if isinstance(value, int) else None
+
+
+def _mid(xs: Sequence[int | float]) -> str:
+    return f"{statistics.median(xs):g}" if xs else "-"
+
+
+def _m12_revenue(rs: Readings) -> tuple[str, str]:
+    """T-M12-1: synthetic revenue from 2017, over the years both players' games still ran."""
+    mine = {r.seed: r for r in _of(rs, SUBSTITUTER)}
+    base = {r.seed: r for r in _of(rs, "aggressive/30y")}
+    if not mine or not base:
+        return NOT_THIRTY, "not read"
+    ratios, years, totals = [], 0, [0, 0]
+    for seed in sorted(mine.keys() & base.keys()):
+        both = min(len(mine[seed].revenue_by_product), len(base[seed].revenue_by_product))
+        sums = [
+            sum(by.get(p, 0) for by in r.revenue_by_product[V1_YEARS:both] for p in SYNTHETICS)
+            for r in (mine[seed], base[seed])
+        ]
+        years += max(0, both - V1_YEARS)
+        totals = [a + b for a, b in zip(totals, sums, strict=True)]
+        if sums[1]:
+            ratios.append(sums[0] / sums[1])
+    pooled = f"{totals[0] / totals[1]:.2f}x" if totals[1] else "-"
+    return (
+        f"pooled {pooled} (${totals[0] // 100:,} against ${totals[1] // 100:,}) over {years}"
+        f" game-years from 2017; median of {len(ratios)} seeds {_mid(ratios)}x",
+        "reading",
+    )
+
+
+def _m12_share(rs: Readings) -> tuple[str, str]:
+    """T-M12-2: the first through's share of lots sold, the year before and the year after."""
+    parts = []
+    for who, keys, player in (
+        ("a rival first", FIVE_30, False),
+        ("the substituter first", (SUBSTITUTER,), True),
+    ):
+        pairs = [
+            (a, b)
+            for key in keys
+            for r in _of(rs, key)
+            for race in r.races
+            if race["first_is_player"] is player
+            and (a := _num(race, "share_before_bp")) is not None
+            and (b := _num(race, "share_after_bp")) is not None
+        ]
+        rose = sum(b > a for a, b in pairs)
+        parts.append(
+            f"{who}: {_pc([a for a, _ in pairs])} before, {_pc([b for _, b in pairs])} after"
+            f" (medians of {len(pairs)} races; rose in {rose})"
+        )
+    if not any(_of(rs, key) for key in FIVE_30):
+        return NOT_THIRTY, "not read"
+    return "; ".join(parts), "reading"
+
+
+def _pc(xs: list[int]) -> str:
+    return f"{statistics.median(xs) / 100:.1f}%" if xs else "-"
+
+
+def _m12_rivals(rs: Readings) -> tuple[str, str]:
+    """T-M12-3: over the five strategies' games, which races a rival ran and by how far."""
+    rows = [r for key in FIVE_30 for r in _of(rs, key)]
+    if not rows:
+        return NOT_THIRTY, "not read"
+    parts = []
+    for family in sorted({f for r in rows for f in r.races_opened}):
+        opened = sum(family in r.races_opened for r in rows)
+        runs = [race for r in rows for race in r.races if race["family"] == family]
+        through = [n for race in runs if (n := _num(race, "rivals_through")) is not None]
+        margins = [m for race in runs if (m := _num(race, "margin_months")) is not None]
+        parts.append(
+            f"{family}: through early in {len(runs)}/{opened} games, rivals through"
+            f" {_mid(through)}, margin {_mid(margins)} months"
+        )
+    return "; ".join(parts), "reading"
+
+
+def _m12_squeezed(rs: Readings) -> tuple[str, str]:
+    """T-M12-4: the five strategies never research a substitution: their lots around each
+    control, in the games that worked the family through both years."""
+    rows = [(r, c) for key in FIVE_30 for r in _of(rs, key) for c in r.controls]
+    if not any(_of(rs, key) for key in FIVE_30):
+        return NOT_THIRTY, "not read"
+    parts = []
+    for turn, family in sorted({(_num(c, "turn") or 0, str(c["family"])) for _r, c in rows}):
+        if turn >= HISTORY_YEARS * MONTHS_PER_YEAR:
+            continue  # the generated controls fall in other months on each seed
+        at = [c for _r, c in rows if c["turn"] == turn and c["family"] == family]
+        made = [sum(_num(c, k) or 0 for c in at) for k in ("made_before", "made_after")]
+        want = [sum(_num(c, k) or 0 for c in at) for k in ("wanted_before", "wanted_after")]
+        share = [100 * m / w if w else 0.0 for m, w in zip(made, want, strict=True)]
+        parts.append(
+            f"{2006 + turn // 12}-{turn % 12 + 1:02d} {family}: {made[0]} to {made[1]} lots,"
+            f" {share[0]:.0f}% to {share[1]:.0f}% of those set out to make ({len(at)} games)"
+        )
+    return "; ".join(parts) or "no game worked through a control", "reading"
+
+
+SYNTHETICS: Final = ("fentanyl", "methamphetamine")  # tunable-exempt: products with races
+
+M12_TARGETS: Final[tuple[Target, ...]] = (
+    Target(
+        "T-M12-1",
+        "the substituter's synthetic revenue against the aggressive strategy's, from 2017 over"
+        " the years both still play",
+        (SUBSTITUTER, "aggressive/30y"),
+        _m12_revenue,
+    ),
+    Target(
+        "T-M12-2",
+        "the first through's share of its product's lots sold, the 12 months before and after",
+        (*FIVE_30, SUBSTITUTER),
+        _m12_share,
+    ),
+    Target(
+        "T-M12-3",
+        "rivals through each substitution before it opens to all, and the leader's margin",
+        FIVE_30,
+        _m12_rivals,
+    ),
+    Target(
+        "T-M12-4",
+        "lots made by a family that does not substitute, the 12 months before and after each"
+        " dated control",
+        FIVE_30,
+        _m12_squeezed,
+    ),
+)
+
+
 THIRTY_TARGETS: Final[tuple[Target, ...]] = (
     Target(
         "T-M13-1",
         "the generated calendar: entries by kind a game, 2026-2035 (mean, range)",
-        tuple(THIRTY_RUNS),
+        FIVE_30,
         _calendar,
     ),
     Target(
         "T-M13-2",
         "each strategy's survival, neither convicted nor deposed, at December 2025 and"
         " December 2035",
-        tuple(THIRTY_RUNS),
+        FIVE_30,
         _survival_30,
     ),
     Target(
         "T-M13-3",
         "revenue share by product in 2017-2025 and 2026-2035, and fentanyl over heroin",
-        tuple(THIRTY_RUNS),
+        FIVE_30,
         _revenue_30,
     ),
     Target(
         "T-M13-4",
         "the agency's budget and pressure bands at December 2025 and December 2035 (median)",
-        tuple(THIRTY_RUNS),
+        FIVE_30,
         _bands_30,
     ),
     Target(
         "T-M13-5",
         "events a year and criticals, 2017-2035, by strategy",
-        tuple(THIRTY_RUNS),
+        FIVE_30,
         _events_30,
     ),
     Target(
         "T-M11-2",
         "concealment decays: Concealment I has lost at least half its effect by December 2020"
         " (the agency's interdiction two levels above its rating) on at least 30 of 40 seeds",
-        tuple(THIRTY_RUNS),
+        FIVE_30,
         _m11_decay,
     ),
     Target(
         "T-M11-3",
         "rivals research: nodes per live rival at December 2016 and December 2035 (a reading)",
-        tuple(THIRTY_RUNS),
+        FIVE_30,
         _m11_rivals_30,
     ),
+    *M12_TARGETS,
 )
 
 

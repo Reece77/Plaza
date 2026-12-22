@@ -857,6 +857,89 @@
         }
       }
     },
+    "/api/saves/{slug}/supply-chain/{node}/explain": {
+      "get": {
+        "summary": "Explain Precursor",
+        "description": "PL-M12: explain a precursor's cost, scheduling risk and tracking (the base, each\ncontrol in force, the cap), or a substitution family's lead.",
+        "operationId": "explainPrecursor",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "node",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SupplyExplainOut"
+                  },
+                  "title": "Response Explainprecursor"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/saves/{slug}/sites": {
       "get": {
         "summary": "Get Sites",
@@ -9110,6 +9193,65 @@
         ],
         "title": "ContinueDynastyIn"
       },
+      "ControlOut": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "shown",
+              "listing",
+              "tightening"
+            ],
+            "title": "Kind"
+          },
+          "announced_label": {
+            "type": "string",
+            "title": "Announced Label"
+          },
+          "lands_label": {
+            "type": "string",
+            "title": "Lands Label"
+          },
+          "in_force": {
+            "type": "boolean",
+            "title": "In Force"
+          },
+          "generated": {
+            "type": "boolean",
+            "title": "Generated"
+          },
+          "cost_bp": {
+            "type": "integer",
+            "title": "Cost Bp"
+          },
+          "risk_bp": {
+            "type": "integer",
+            "title": "Risk Bp"
+          },
+          "tracking": {
+            "type": "integer",
+            "title": "Tracking"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "kind",
+          "announced_label",
+          "lands_label",
+          "in_force",
+          "generated",
+          "cost_bp",
+          "risk_bp",
+          "tracking"
+        ],
+        "title": "ControlOut",
+        "description": "PL-M12: one announced control on a precursor and what it adds."
+      },
       "CouncilExplainLineOut": {
         "properties": {
           "label": {
@@ -10379,6 +10521,29 @@
           "last_default_label"
         ],
         "title": "FinancierOut"
+      },
+      "FirstOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "you": {
+            "type": "boolean",
+            "title": "You"
+          },
+          "date_label": {
+            "type": "string",
+            "title": "Date Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "you",
+          "date_label"
+        ],
+        "title": "FirstOut"
       },
       "FitOut": {
         "properties": {
@@ -14612,6 +14777,52 @@
         ],
         "title": "NewsOut"
       },
+      "NodeEraOut": {
+        "properties": {
+          "era": {
+            "type": "string",
+            "enum": [
+              "unlisted",
+              "listed",
+              "tightened"
+            ],
+            "title": "Era"
+          },
+          "named": {
+            "type": "boolean",
+            "title": "Named"
+          },
+          "base_cost_cents": {
+            "type": "integer",
+            "title": "Base Cost Cents"
+          },
+          "base_risk_bp": {
+            "type": "integer",
+            "title": "Base Risk Bp"
+          },
+          "base_tracking": {
+            "type": "integer",
+            "title": "Base Tracking"
+          },
+          "controls": {
+            "items": {
+              "$ref": "#/components/schemas/ControlOut"
+            },
+            "type": "array",
+            "title": "Controls"
+          }
+        },
+        "type": "object",
+        "required": [
+          "era",
+          "named",
+          "base_cost_cents",
+          "base_risk_bp",
+          "base_tracking",
+          "controls"
+        ],
+        "title": "NodeEraOut"
+      },
       "NodeOut": {
         "properties": {
           "id": {
@@ -16214,6 +16425,99 @@
           "text"
         ],
         "title": "QualityLineOut"
+      },
+      "RaceOut": {
+        "properties": {
+          "product": {
+            "type": "string",
+            "title": "Product"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/RaceRowOut"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "product",
+          "name",
+          "rows"
+        ],
+        "title": "RaceOut"
+      },
+      "RaceRowOut": {
+        "properties": {
+          "family": {
+            "type": "string",
+            "title": "Family"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "node": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Node"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "researching",
+              "can_start",
+              "not_yet"
+            ],
+            "title": "State"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "opens_label": {
+            "type": "string",
+            "title": "Opens Label"
+          },
+          "first": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FirstOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lead_months": {
+            "type": "integer",
+            "title": "Lead Months"
+          }
+        },
+        "type": "object",
+        "required": [
+          "family",
+          "name",
+          "node",
+          "state",
+          "reason",
+          "opens_label",
+          "first",
+          "lead_months"
+        ],
+        "title": "RaceRowOut"
       },
       "RangeOut": {
         "properties": {
@@ -20054,6 +20358,10 @@
           "last_delivered": {
             "type": "integer",
             "title": "Last Delivered"
+          },
+          "left": {
+            "type": "boolean",
+            "title": "Left"
           }
         },
         "type": "object",
@@ -20070,7 +20378,8 @@
           "units_delivered",
           "delivered_bp",
           "last_ordered",
-          "last_delivered"
+          "last_delivered",
+          "left"
         ],
         "title": "SupplierOut"
       },
@@ -20103,6 +20412,13 @@
             },
             "type": "array",
             "title": "Edges"
+          },
+          "race": {
+            "items": {
+              "$ref": "#/components/schemas/RaceOut"
+            },
+            "type": "array",
+            "title": "Race"
           }
         },
         "type": "object",
@@ -20110,7 +20426,8 @@
           "products",
           "families",
           "nodes",
-          "edges"
+          "edges",
+          "race"
         ],
         "title": "SupplyChainOut"
       },
@@ -20147,7 +20464,11 @@
             "enum": [
               "output",
               "quality",
-              "margin"
+              "margin",
+              "cost",
+              "risk",
+              "tracking",
+              "lead"
             ],
             "title": "Kind"
           },
@@ -20257,6 +20578,16 @@
             },
             "type": "array",
             "title": "Suppliers"
+          },
+          "era": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NodeEraOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -20271,7 +20602,8 @@
           "tracking",
           "substitutes",
           "available_label",
-          "suppliers"
+          "suppliers",
+          "era"
         ],
         "title": "SupplyNodeOut"
       },
