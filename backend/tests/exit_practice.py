@@ -20,6 +20,7 @@ from plaza.sim.legitimacy.actions import DeclareExit
 from plaza.sim.legitimacy.rules import broken
 from plaza.sim.legitimacy.state import Legitimacy
 from plaza.sim.state import PLAYER_ORG_ID
+from plaza.sim.streams import rng_factory
 
 
 class ReadyPlayer(LaundererToExit):
@@ -38,6 +39,13 @@ class ReadyPlayer(LaundererToExit):
         return False if isinstance(action, DeclareExit) else super().attempt(action)
 
     def _act(self, state: CoreState, action: Action) -> CoreState:
+        # The player tries moves the game may refuse, and `run_action` drops the kept state on
+        # a refusal, so that the next move reads the whole save again. A refusal is therefore
+        # found in memory (it raises here); every move the game accepts goes through the save.
+        dirty, _clean = cash(self.balances, PLAYER_ORG_ID)
+        rng = rng_factory(state.meta.master_seed)
+        seq = len(self.actions) + 1
+        apply_action(state, action, self.data, rng, seq, dirty, balances=self.balances)
         out = saves.run_action(self.path, self.data, action)
         self.actions.append((state.turn, len(self.actions) + 1, action))
         self.log.extend(out.log)

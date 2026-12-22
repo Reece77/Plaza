@@ -161,7 +161,10 @@ Computed at the end of a campaign by a pure function and never read by the simul
 8. **The trace's base chance went from 200 to 600 bp** in sub-task 10: at 200 almost no trace landed in 30 years.
 9. **`launderer-to-exit` winds its dirty side down for the last year of the clean record**, as `cautious` does when heat is raised. Without it the exit was reached and lost to heat more often than not.
 10. **Two practice saves, `exit-ready` and `exit-fails`**, come from the same tool as the others. The browser tests build the same positions in memory, which takes seconds rather than over a minute.
+11. **The practice builder checks a move in memory first.** The player tries moves the game may refuse, and a refused action drops the save's kept state, so the next one reads the whole save again. The two exit saves took 186 s and 271 s in CI against the 180 s budget; they now take about 40 s. The budget is unchanged, and every accepted move still goes through the save.
 
 ## Follow-ups
 
-(Filled in as the milestone runs.)
+- **PL-M20:** the readings T-M19-1 to T-M19-4 (`docs/reports/PL-M19-readings.md`): heat as the main reason a review fails, no exit for the strategies that own no front, and the score's cap on wealth retained.
+- **A refused action drops the save's kept state** (`plaza/db/saves.py`, `run_action`), so the player's next move in a long game waits for a full read. A refusal writes nothing, so the state could be kept. It is on `main` and outside this brief.
+- **The Accountant's fronts earn far more lawfully than they launder** in long games; PL-M20 may want to look at front revenue.
