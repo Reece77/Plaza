@@ -8,8 +8,10 @@ check: check-backend check-timing check-api check-ui check-frontend
 
 # Lint, format, types and every test except the nightly ones. The content-rules guard
 # (backend/tests/test_content_rules.py) and the tag-pin test (tests/unit/test_core_pin.py) run here.
+# `--dist worksteal`: an idle worker takes waiting tests from a busy one, so the longest tests do not
+# leave the others idle at the end.
 check-backend: check-lint
-	cd backend && uv run pytest -q -n auto -m "not nightly and not timing"
+	cd backend && uv run pytest -q -n auto --dist worksteal -m "not nightly and not timing"
 
 # Turn-time budgets run alone, after the parallel suite (Partner Track's check-timing, T12;
 # PL-M3a.1): year 30 of PL-M3a decision 18's load, every month under 500 ms.
@@ -21,7 +23,7 @@ check-lint:
 
 # For local iteration only: the same without the golden seeds.
 check-fast: check-lint
-	cd backend && uv run pytest -q -n auto -m "not nightly and not timing" --ignore=tests/golden
+	cd backend && uv run pytest -q -n auto --dist worksteal -m "not nightly and not timing" --ignore=tests/golden
 
 # The generated client must match the API (TST ADR-0009).
 check-api:
@@ -45,7 +47,7 @@ golden-twice:
 
 # The long runs (CI: nightly.yml; dispatch it on a branch for long runs).
 nightly: nightly-timing
-	cd backend && uv run pytest -q -n auto -m "nightly and not timing"
+	cd backend && uv run pytest -q -n auto --dist worksteal -m "nightly and not timing"
 
 # The 360-month turn-time reading (PL-M3a.1), alone so no other test shares its cores.
 nightly-timing:
