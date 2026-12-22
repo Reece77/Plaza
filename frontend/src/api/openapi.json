@@ -4251,6 +4251,76 @@
         }
       }
     },
+    "/api/saves/{slug}/world": {
+      "get": {
+        "summary": "Get World",
+        "description": "Every region: entered, traded through or not, with its holders and wars.",
+        "operationId": "getWorld",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorldOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/saves/{slug}/imports": {
       "get": {
         "summary": "Get Imports",
@@ -6813,6 +6883,9 @@
                     "$ref": "#/components/schemas/BreakAllianceIn"
                   },
                   {
+                    "$ref": "#/components/schemas/AnswerAllianceIn"
+                  },
+                  {
                     "$ref": "#/components/schemas/BuyImportIn"
                   },
                   {
@@ -6941,6 +7014,7 @@
                     "answer_truce": "#/components/schemas/AnswerTruceIn",
                     "propose_alliance": "#/components/schemas/ProposeAllianceIn",
                     "break_alliance": "#/components/schemas/BreakAllianceIn",
+                    "answer_alliance": "#/components/schemas/AnswerAllianceIn",
                     "buy_import": "#/components/schemas/BuyImportIn",
                     "set_area_owner": "#/components/schemas/SetAreaOwnerIn",
                     "automate_all": "#/components/schemas/AutomateAllIn",
@@ -7339,6 +7413,29 @@
         ],
         "title": "AgencyOut"
       },
+      "AllianceOfferOut": {
+        "properties": {
+          "rival_id": {
+            "type": "integer",
+            "title": "Rival Id"
+          },
+          "rival": {
+            "type": "string",
+            "title": "Rival"
+          },
+          "until_label": {
+            "type": "string",
+            "title": "Until Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rival_id",
+          "rival",
+          "until_label"
+        ],
+        "title": "AllianceOfferOut"
+      },
       "AllianceOut": {
         "properties": {
           "id": {
@@ -7397,6 +7494,30 @@
           "alliances"
         ],
         "title": "AlliancesOut"
+      },
+      "AnswerAllianceIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "answer_alliance",
+            "title": "Kind"
+          },
+          "rival_id": {
+            "type": "integer",
+            "title": "Rival Id"
+          },
+          "accept": {
+            "type": "boolean",
+            "title": "Accept"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "rival_id",
+          "accept"
+        ],
+        "title": "AnswerAllianceIn"
       },
       "AnswerIn": {
         "properties": {
@@ -13509,6 +13630,16 @@
             "type": "boolean",
             "title": "Can Attack",
             "default": false
+          },
+          "region_id": {
+            "type": "integer",
+            "title": "Region Id",
+            "default": 1
+          },
+          "entered": {
+            "type": "boolean",
+            "title": "Entered",
+            "default": true
           }
         },
         "type": "object",
@@ -16704,6 +16835,78 @@
           "recent"
         ],
         "title": "RecruitmentOut"
+      },
+      "RegionHolderOut": {
+        "properties": {
+          "org_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Org Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "share_low_bp": {
+            "type": "integer",
+            "title": "Share Low Bp"
+          },
+          "share_high_bp": {
+            "type": "integer",
+            "title": "Share High Bp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "org_id",
+          "name",
+          "share_low_bp",
+          "share_high_bp"
+        ],
+        "title": "RegionHolderOut"
+      },
+      "RegionJoinOut": {
+        "properties": {
+          "a": {
+            "type": "integer",
+            "title": "A"
+          },
+          "b": {
+            "type": "integer",
+            "title": "B"
+          },
+          "a_region": {
+            "type": "integer",
+            "title": "A Region"
+          },
+          "b_region": {
+            "type": "integer",
+            "title": "B Region"
+          },
+          "by": {
+            "type": "string",
+            "enum": [
+              "sea",
+              "land"
+            ],
+            "title": "By"
+          }
+        },
+        "type": "object",
+        "required": [
+          "a",
+          "b",
+          "a_region",
+          "b_region",
+          "by"
+        ],
+        "title": "RegionJoinOut"
       },
       "RegionOut": {
         "properties": {
@@ -21250,6 +21453,142 @@
           "offer_id"
         ],
         "title": "WithdrawOfferIn"
+      },
+      "WorldOut": {
+        "properties": {
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/WorldRegionOut"
+            },
+            "type": "array",
+            "title": "Regions"
+          },
+          "joins": {
+            "items": {
+              "$ref": "#/components/schemas/RegionJoinOut"
+            },
+            "type": "array",
+            "title": "Joins"
+          },
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/AllianceOfferOut"
+            },
+            "type": "array",
+            "title": "Offers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "regions",
+          "joins",
+          "offers"
+        ],
+        "title": "WorldOut"
+      },
+      "WorldRegionOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "corridor",
+              "market"
+            ],
+            "title": "Kind"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "entered",
+              "trading",
+              "unentered"
+            ],
+            "title": "Status"
+          },
+          "entered_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entered Label"
+          },
+          "plazas": {
+            "type": "integer",
+            "title": "Plazas"
+          },
+          "held": {
+            "type": "integer",
+            "title": "Held"
+          },
+          "claims": {
+            "type": "integer",
+            "title": "Claims"
+          },
+          "holders": {
+            "items": {
+              "$ref": "#/components/schemas/RegionHolderOut"
+            },
+            "type": "array",
+            "title": "Holders"
+          },
+          "estimated": {
+            "type": "boolean",
+            "title": "Estimated"
+          },
+          "traffic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Traffic"
+          },
+          "presence": {
+            "type": "string",
+            "title": "Presence"
+          },
+          "wars": {
+            "type": "integer",
+            "title": "Wars"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "key",
+          "name",
+          "kind",
+          "status",
+          "entered_label",
+          "plazas",
+          "held",
+          "claims",
+          "holders",
+          "estimated",
+          "traffic",
+          "presence",
+          "wars"
+        ],
+        "title": "WorldRegionOut"
       },
       "plaza__api__app__ExplainLineOut": {
         "properties": {

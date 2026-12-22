@@ -48,6 +48,7 @@ from simcore.state import CoreState
 
 from plaza.sim.books import DIRTY, DIRTY_CASH
 from plaza.sim.books_month import dirty_cash_of
+from plaza.sim.corridor_politics import landed_offer
 from plaza.sim.corridors import ally_toll_bp, flow_toll_bp, region_of
 from plaza.sim.corridors_data import BASE_REGION
 from plaza.sim.data_models import GameData
@@ -181,6 +182,7 @@ def next_offers(state: CoreState, rng: RngFactory, data: GameData) -> tuple[Offe
         offer = _offer_from(
             producer_stream(rng, state.turn, producer.id), data, producer, state.turn + 1
         )
+        offer = landed_offer(state, data, producer, offer)  # PL-M14: its territory
         if offer is not None:
             out.append(offer)
     return tuple(out)

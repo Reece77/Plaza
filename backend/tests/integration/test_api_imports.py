@@ -41,7 +41,7 @@ def test_producers_offers_and_a_purchase(save_dir: Path, data: GameData) -> None
     assert {p["region"] for p in producers} <= set(data.balance.imports.producers.regions)
     assert all(p["offer"] is not None for p in producers)  # each offers in the first month
     assert {lane["key"] for lane in imports["lanes"]} == {
-        lane.key for lane in data.routes.import_lanes
+        lane.key for lane in data.catalogue.import_lanes
     }
     pid = producers[0]["id"]
 

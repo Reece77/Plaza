@@ -234,6 +234,8 @@ class FlowMonth(_Strict):
     share_noise_bp: int = Field(ge=0)
     share_pull_bp: int = Field(ge=0, le=BP)
     share_min_bp: int = Field(ge=0)
+    traffic_lines_bp: tuple[int, int]  # the words the player reads: quiet, usual, busy
+    presence_lines_bp: tuple[int, int]  # light, usual, heavy
 
 
 class EntryTerms(_Strict):

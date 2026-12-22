@@ -268,6 +268,7 @@ type ActionIn = Annotated[
     | war.AnswerTruceIn
     | war.ProposeAllianceIn
     | war.BreakAllianceIn
+    | war.AnswerAllianceIn  # PL-M14
     | imports.BuyImportIn  # PL-M7c: buying an imported product
     | auto.SetAreaOwnerIn  # PL-M17: the Automation screen
     | auto.AutomateAllIn

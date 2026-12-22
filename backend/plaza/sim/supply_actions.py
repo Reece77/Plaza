@@ -26,6 +26,8 @@ from simcore.org.models import OrgState
 from simcore.state import CoreState
 
 from plaza.sim.books import DIRTY, DIRTY_CASH
+from plaza.sim.corridors import region_of
+from plaza.sim.corridors_data import BASE_REGION
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import SiteNotFoundError, SupplyRuleError
 from plaza.sim.logistics_state import Logistics
@@ -174,6 +176,8 @@ def open_site(state: CoreState, action: OpenSite, data: GameData, cash: int) -> 
     plaza = next((p for p in data.plazas.plazas if p.id == action.plaza_id), None)
     if product.zones and (plaza is None or plaza.zone not in product.zones):  # PL-M7c
         raise SupplyRuleError(f"{product.name} is made only in the producing region")
+    if region_of(data, action.plaza_id) != BASE_REGION:  # PL-M14
+        raise SupplyRuleError("sites are run only in the northern corridor")
     _check_family(state, data, product.key, action.family)
     tier = tier_of(data, action.tier)
     if cash < tier.setup_cents:

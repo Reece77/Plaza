@@ -26,6 +26,7 @@ from plaza.sim.books import chart, check_declared
 from plaza.sim.books_month import books_month, dirty_cash_of, dirty_costs_of
 from plaza.sim.cases import cases_month, open_cases
 from plaza.sim.conflict import conflict_month
+from plaza.sim.corridor_politics import alliance_offers_month
 from plaza.sim.corridors import flow_month, live_data
 from plaza.sim.council import CouncilKpis, council_month
 from plaza.sim.data_models import GameData
@@ -261,7 +262,9 @@ def corridors(ctx: TurnContext) -> TurnContext:
     record each, one fixed number of draws a month (stream `corridor`)."""
     data = ctx.data
     assert isinstance(data, GameData)
-    return ctx.with_state(flow_month(ctx.state, ctx.rng, data))
+    state = flow_month(ctx.state, ctx.rng, data)
+    state, logs = alliance_offers_month(state, ctx.rng, data)
+    return ctx.with_state(state).log(*logs)
 
 
 def delegates(ctx: TurnContext) -> TurnContext:

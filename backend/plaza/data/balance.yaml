@@ -1134,6 +1134,8 @@ corridors: # regions beyond the northern corridor (PL-M14; ADR PL-0015); every n
     share_noise_bp: 300 # each holder's share of the ground moves at most 3 points a month (uniform)
     share_pull_bp: 500 # and closes 5% of its gap to its starting share
     share_min_bp: 500 # a holder keeps at least 5%
+    traffic_lines_bp: [8500, 11500] # shown as quiet under 85% of the norm, busy above 115%
+    presence_lines_bp: [7500, 11000] # the agency's presence shown as light under 75% of the northern corridor's, heavy above 110%
   entry: # the flow becomes plazas and rivals when the player first claims or attacks there
     control_base_bp: 5000 # control in each plaza a holder keeps
     control_share_bp: 5000 # added in proportion to its share (at 40%: +20 points)

@@ -18,10 +18,16 @@ from simcore.state import CoreState, sub_digests
 from plaza.db import saves
 from plaza.sim import logistics as logistics_module
 from plaza.sim.books import chart
+from plaza.sim.conflict import open_war, strength
+from plaza.sim.conflict_actions import AnswerAlliance
+from plaza.sim.conflict_state import Conflict
+from plaza.sim.conflict_views import explain_strength
+from plaza.sim.corridor_politics import alliance_offers_month, landed_offer, projection_bp
 from plaza.sim.corridors import (
     ENTERED,
     TRADING,
     UNENTERED,
+    ally_toll_bp,
     enter_region,
     flow_month,
     ground,
@@ -32,12 +38,12 @@ from plaza.sim.corridors import (
 from plaza.sim.corridors_data import BP, CorridorsFile, join_problems
 from plaza.sim.corridors_state import Corridors
 from plaza.sim.data_models import GameData
-from plaza.sim.imports_state import Imports
+from plaza.sim.imports_state import Imports, Offer
 from plaza.sim.logistics import FLOW, new_route, plaza_status, route_terms
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import LEADER_ID, Members
 from plaza.sim.org_actions import CreateUnit, MoveMember
-from plaza.sim.rivals_state import PRODUCER, REGIONAL, Rivals
+from plaza.sim.rivals_state import PRODUCER, REGIONAL, Rival, Rivals
 from plaza.sim.seizure_odds import seizure_factors
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.streams import rng_factory
@@ -318,3 +324,120 @@ def test_a_save_keeps_its_regions(data: GameData, save_dir: Path) -> None:
         ANDEAN,
         CARIBBEAN,
     ]
+
+
+# --- politics across regions --------------------------------------------------------------------
+
+
+def _producer(state: CoreState, ordinal: int) -> Rival:
+    return next(r for r in state.sub(Rivals).rivals if r.kind == PRODUCER and r.ordinal == ordinal)
+
+
+def test_a_producers_supply_follows_its_ground_after_entry_only(data: GameData) -> None:
+    before = started(data)
+    producer = before.sub(Imports).producers[0]
+    offer = Offer(producer.id, 1, 20, 6000, 50_000)
+    assert landed_offer(before, data, producer, offer) is offer
+    state = everything_entered(data).state
+    assert landed_offer(state, data, producer, offer) == offer  # every district held, 2006
+    later = replace(offer, turn=17 * 12)  # January 2023: Colombia's index is 173 (dossier 3.1)
+    grown = landed_offer(state, data, producer, later)
+    assert grown is not None and grown.lots == 20 * 173 // 100
+
+    rival = _producer(state, 1)
+    half = state.with_sub(state.sub(Rivals).put(rival.drop_holding(_pid(data, "catatumbo"))))
+    less = landed_offer(half, data, producer, offer)
+    assert less is not None and less.lots == 10
+
+    landless = replace(rival, holdings=())
+    gone = state.with_sub(state.sub(Rivals).put(landless))
+    assert landed_offer(gone, data, producer, offer) is None
+    other = gone.sub(Imports).producers[1]
+    more = landed_offer(gone, data, other, replace(offer, producer_id=other.id))
+    assert more is not None and more.lots == 26  # 60% of the first's, shared by the two left
+
+
+def test_a_producer_attacked_or_hostile_makes_no_offer(data: GameData) -> None:
+    state = everything_entered(data).state
+    producer, rival = state.sub(Imports).producers[0], _producer(state, 1)
+    offer = Offer(producer.id, 1, 20, 6000, 50_000)
+    warm = state.with_sub(state.sub(Rivals).put(rival.with_relation(PLAYER_ORG_ID, 50)))
+    cheap = landed_offer(warm, data, producer, offer)
+    assert cheap is not None and cheap.price_cents == 47_500
+    cold = state.with_sub(state.sub(Rivals).put(rival.with_relation(PLAYER_ORG_ID, -40)))
+    assert landed_offer(cold, data, producer, offer) is None
+    war, _w, _i = open_war(state, data, PLAYER_ORG_ID, rival.id, rival.held_ids()[0])
+    assert landed_offer(war, data, producer, offer) is None
+
+
+def test_projection_counts_members_less_far_from_home(data: GameData) -> None:
+    game, unit = at_the_coast(data)
+    manzanillo = _pid(data, "manzanillo")
+    assert projection_bp(game.state, data, PLAYER_ORG_ID, manzanillo) == BP  # nothing entered
+    game.act(AssignUnit(unit, manzanillo))
+    state = game.state
+    assert projection_bp(state, data, PLAYER_ORG_ID, _pid(data, "mazatlan")) == BP
+    assert projection_bp(state, data, PLAYER_ORG_ID, manzanillo) == 8500  # holds Mazatlán
+    inland = state.with_sub(state.sub(Territory).drop(_pid(data, "mazatlan")))
+    assert projection_bp(inland, data, PLAYER_ORG_ID, manzanillo) == 6000
+    war = state.sub(Conflict).war_over(manzanillo)
+    assert war is not None
+    s = strength(state, data, war, "attacker", manzanillo)
+    assert s.projection_bp == 8500
+    assert s.members_term == pytest.approx(sum(m.value for m in s.members) * 0.85)
+    explained = explain_strength(state, data, war.id, manzanillo)
+    assert any("home region" in line.label for line in explained.lines)
+    assert sum(line.value for line in explained.lines) == explained.base
+    game.advance(12)  # the war runs, and control moves
+
+
+def _offered(data: GameData) -> tuple[Game, int]:
+    """Every region entered, and a rival whose relation is high enough to offer."""
+    game = everything_entered(data)
+    rivals = game.state.sub(Rivals)
+    for r in rivals.active():
+        rivals = rivals.put(r.with_relation(PLAYER_ORG_ID, 60))
+    game.state = game.state.with_sub(rivals)
+    for turn in range(0, 240, 12):
+        state = replace(game.state, turn=turn)
+        state, logs = alliance_offers_month(state, game.rng, data)
+        if logs:
+            game.state = state
+            return game, state.sub(Corridors).offers[0].rival_id
+    raise AssertionError("no rival offered in 20 Januaries")
+
+
+@pytest.mark.parametrize("accept", [True, False])
+def test_an_offer_of_alliance_is_answered(data: GameData, accept: bool) -> None:
+    game, rival_id = _offered(data)
+    game.act(AnswerAlliance(rival_id, accept))
+    allied = game.state.sub(Conflict).allied(PLAYER_ORG_ID, rival_id)
+    assert (allied is not None) == accept
+    assert game.state.sub(Corridors).offer_from(rival_id) is None
+    with pytest.raises(SimError):
+        game.act(AnswerAlliance(rival_id, True))
+    full = ally_toll_bp(game.state, data, rival_id, 10_000)
+    assert full == (5000 if accept else 10_000)
+
+
+def test_an_offer_of_alliance_lapses(data: GameData) -> None:
+    game, rival_id = _offered(data)
+    state = game.state
+    offer = state.sub(Corridors).offer_from(rival_id)
+    assert offer is not None
+    kept, logs = alliance_offers_month(replace(state, turn=offer.until_turn), game.rng, data)
+    assert kept.sub(Corridors).offer_from(rival_id) is not None and not logs
+    late, logs = alliance_offers_month(replace(state, turn=offer.until_turn + 1), game.rng, data)
+    assert late.sub(Corridors).offers == ()
+    assert {i.template for i in logs} == {"alliance_offer_lapsed"}
+
+
+def test_no_rival_offers_an_alliance_before_an_entry(data: GameData) -> None:
+    state = started(data)
+    rivals = state.sub(Rivals)
+    for r in rivals.active():
+        rivals = rivals.put(r.with_relation(PLAYER_ORG_ID, 100))
+    state = state.with_sub(rivals)
+    for turn in range(0, 120, 12):
+        out, logs = alliance_offers_month(replace(state, turn=turn), rng_factory(7), data)
+        assert not logs and not out.sub(Corridors).offers

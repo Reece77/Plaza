@@ -233,7 +233,7 @@ def flow_month(state: CoreState, rng: RngFactory, data: GameData) -> CoreState:
 def ground(region: Region, flow: Flow) -> tuple[tuple[int, ...], ...]:
     """Each holder's plazas on entry, home first: its share of the region's plazas, rounded,
     at least its home; the nearest free ones to its home by edges inside the region, then by
-    id. A producer takes only plazas of its own country."""
+    id. Producers choose first, among the plazas of their own country."""
     terms = region.flow
     assert terms is not None
     ids = {p.key: p.id for p in region.plazas}
@@ -253,8 +253,10 @@ def ground(region: Region, flow: Flow) -> tuple[tuple[int, ...], ...]:
             homes.append(terms.holders[i].home)
             own.append(None)
     taken = set(homes)
-    out = []
-    for h, home, where in zip(flow.holders, homes, own, strict=True):
+    out: dict[int, tuple[int, ...]] = {}
+    order = sorted(range(len(homes)), key=lambda i: (own[i] is None, i))
+    for i in order:
+        h, home, where = flow.holders[i], homes[i], own[i]
         want = max(1, (h.share_bp * len(ids) + BP // 2) // BP)
         got, todo, seen = [home], [home], {home}
         while todo and len(got) < want:
@@ -265,8 +267,8 @@ def ground(region: Region, flow: Flow) -> tuple[tuple[int, ...], ...]:
                     got.append(k)
                     taken.add(k)
             todo = nxt
-        out.append(tuple(ids[k] for k in got))
-    return tuple(out)
+        out[i] = tuple(ids[k] for k in got)
+    return tuple(out[i] for i in range(len(homes)))
 
 
 def enter_region(

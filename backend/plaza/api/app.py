@@ -39,6 +39,7 @@ from plaza.api import (
     automation_routes,
     books_routes,
     conflict_routes,
+    corridors_routes,
     council_routes,
     events_routes,
     heat_routes,
@@ -66,6 +67,7 @@ from plaza.sim.books import CLEAN_CASH, DIRTY_CASH, cash
 from plaza.sim.books_state import Books
 from plaza.sim.books_views import books_view
 from plaza.sim.colleagues import relationships_of
+from plaza.sim.corridors import is_live, region_of
 from plaza.sim.council import name_of, penalised_plazas
 from plaza.sim.council_state import Council
 from plaza.sim.council_views import council_view
@@ -405,6 +407,8 @@ class MapPlazaOut(BaseModel):
     rival_claim_id: int | None = None
     rival_claim_name: str | None = None
     can_attack: bool = False  # PL-M7b: sending a crew or cell here opens a war
+    region_id: int = 1  # PL-M14: the region it lies in
+    entered: bool = True  # PL-M14: false in a region not entered: its holders are not simulated
 
 
 class MapEdgeOut(BaseModel):
@@ -557,10 +561,10 @@ def _org_of(state: CoreState, plaza_id: int) -> dict[str, Any]:
 
 
 def _map(state: CoreState) -> MapOut:
-    """The v1 map from plazas.yaml (PL-M0b) with each plaza's holder and public values
-    (PL-M3a; `plaza.sim.territory_views`)."""
+    """The map (PL-M0b; every region's plazas from PL-M14) with each plaza's holder and public
+    values (PL-M3a; `plaza.sim.territory_views`)."""
     data = loader.data_for(state)
-    world = data.plazas
+    world = data.world  # PL-M14: every region's plazas
     ids = {p.key: p.id for p in world.plazas}
     neighbours = world.neighbours()
     live = territory_view(state, data)
@@ -616,6 +620,8 @@ def _map(state: CoreState) -> MapOut:
                 heat_band=bands.get(p.id),  # PL-M5a
                 **_org_of(state, p.id),  # PL-M7a
                 can_attack=v.can_attack,  # PL-M7b
+                region_id=region_of(data, p.id),  # PL-M14
+                entered=is_live(state, region_of(data, p.id)),
             )
         )
     return MapOut(
@@ -918,6 +924,7 @@ def create_app() -> FastAPI:
     app.include_router(rivals_routes.register(errors))  # PL-M7a: rivals, World news, History
     app.include_router(events_routes.register(errors))  # PL-M8: Inbox, texts, storylines
     app.include_router(conflict_routes.register(errors))  # PL-M7b: wars and alliances
+    app.include_router(corridors_routes.register(errors))  # PL-M14: the world's regions
     app.include_router(imports_routes.register(errors))  # PL-M7c: producers and imports
     app.include_router(quality_routes.register(errors))  # PL-M7d: cut and quality
     app.include_router(presentation_routes.register(errors))  # PL-M9d: presentation

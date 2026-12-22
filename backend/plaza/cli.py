@@ -236,6 +236,7 @@ def inspect(save: str = typer.Option(...)) -> None:
     _agency(state)  # PL-M5b
     _quality(state)  # PL-M7d
     _influence(state)  # PL-M16
+    _world(state)  # PL-M14
     typer.echo(f"Status: {state.meta.status}")
 
 
@@ -273,6 +274,23 @@ def _influence(state: CoreState) -> None:
             f"  {ln.label} in {p.name}: level {ln.level} ({ln.level_label}), target {ln.target},"
             f" {format_money(ln.cost_cents)} a month; exposure {ln.exposure_band},"
             f" informant risk {ln.risk_band}{cool}"
+        )
+
+
+def _world(state: CoreState) -> None:
+    """The world's regions (PL-M14): entered ones by holders, the rest as estimates."""
+    from plaza.sim.corridors_views import world_view
+
+    for r in world_view(state, loader.data_for(state)).regions:
+        top = "no holder"
+        if r.holders:
+            h = r.holders[0]
+            low, high = h.share_low_bp // 100, h.share_high_bp // 100
+            top = f"{h.name} {low}%" if low == high else f"{h.name} about {low}-{high}%"
+        traffic = "" if r.traffic is None else f"; traffic {r.traffic} (estimate)"
+        typer.echo(
+            f"Region: {r.name} ({r.status}; you hold {r.held} of {r.plazas}; {top}{traffic};"
+            f" wars {r.wars})"
         )
 
 

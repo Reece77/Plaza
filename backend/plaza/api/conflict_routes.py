@@ -63,6 +63,9 @@ TEMPLATES: Final[dict[str, str]] = {
     "war_spending_set": "War spending is set to {spending} a month.",
     "alliance_formed": "{a} and {b} are allied.",
     "alliance_broken": "{betrayer} broke its alliance with {betrayed}.",
+    "alliance_offered": "{rival} offers an alliance.",
+    "alliance_offer_declined": "The organisation declined {rival}'s offer of an alliance.",
+    "alliance_offer_lapsed": "{rival}'s offer of an alliance has lapsed.",
     "alliance_break_proposed": "The council will vote on breaking the alliance with {rival}.",
     "council_break_alliance_passed": (
         "The council voted to break the alliance ({yes} for, {no} against)."
@@ -280,6 +283,12 @@ class BreakAllianceIn(BaseModel):
     alliance_id: int
 
 
+class AnswerAllianceIn(BaseModel):  # PL-M14
+    kind: Literal["answer_alliance"]
+    rival_id: int
+    accept: bool
+
+
 CONFLICT_BODIES: Final = (
     SetWarIntensityIn,
     SetWarSpendingIn,
@@ -287,6 +296,7 @@ CONFLICT_BODIES: Final = (
     AnswerTruceIn,
     ProposeAllianceIn,
     BreakAllianceIn,
+    AnswerAllianceIn,
 )
 
 
@@ -303,6 +313,8 @@ def to_action(body: Any) -> acts.ConflictAction:
             return acts.AnswerTruce(**fields)
         case "propose_alliance":
             return acts.ProposeAlliance(**fields)
+        case "answer_alliance":
+            return acts.AnswerAlliance(**fields)
         case _:
             return acts.BreakAlliance(**fields)
 

@@ -979,6 +979,7 @@ export type ConflictActionBody =
   | Schemas['ProposeTruceIn']
   | Schemas['AnswerTruceIn']
   | Schemas['ProposeAllianceIn']
+  | Schemas['AnswerAllianceIn'] // PL-M14
   | Schemas['BreakAllianceIn'];
 
 export const useWars = (slug: string) =>
@@ -1037,6 +1038,16 @@ export const useAlliances = (slug: string) =>
       unwrap(await api.GET('/api/saves/{slug}/alliances', { params: { path: { slug } } })),
   });
 
+// PL-M14: the world's regions, the joins between them and alliances offered.
+export type World = Schemas['WorldOut'];
+export type Region = Schemas['WorldRegionOut'];
+export const useWorld = (slug: string) =>
+  useQuery({
+    queryKey: ['world', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/world', { params: { path: { slug } } })),
+  });
+
 export function useConflictAction(slug: string) {
   const client = useQueryClient();
   return useMutation({
@@ -1044,7 +1055,16 @@ export function useConflictAction(slug: string) {
       unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
     onSettled: () => {
       invalidateCouncil(client, slug);
-      for (const key of ['wars', 'war', 'war-explain', 'alliances', 'rivals', 'rival', 'map']) {
+      for (const key of [
+        'wars',
+        'war',
+        'war-explain',
+        'alliances',
+        'rivals',
+        'rival',
+        'map',
+        'world',
+      ]) {
         void client.invalidateQueries({ queryKey: [key, slug] });
       }
     },

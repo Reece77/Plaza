@@ -21,6 +21,7 @@ EXPECTED = (
     "progress.conflict",  # PL-M7b
     "progress.imports",  # PL-M7c: producers paid before production buys its inputs
     "progress.research",  # PL-M11: projects paid before production (ADR PL-0014 section 7)
+    "progress.corridors",  # PL-M14: the unentered regions' flows and alliance offers
     "operations.production",
     "revenue.logistics",
     "costs.markets_and_sales",
