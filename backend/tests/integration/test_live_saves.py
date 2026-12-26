@@ -12,10 +12,11 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from simcore.kernel.errors import SimError, UnknownPersonError
 from simcore.state import CoreState
 
 from plaza.db import live, rows, saves
-from plaza.sim.actions import Action
+from plaza.sim.actions import Action, Promote
 from plaza.sim.data_models import GameData
 from plaza.sim.members import Members
 from plaza.sim.recruitment import Recruitment
@@ -124,6 +125,59 @@ def test_a_failed_action_then_the_month_matches_a_save_that_never_failed(
     _reference_month(ref, data)
     reference_turn(ref, data)
     assert dump(new) == dump(ref)
+
+
+def test_a_refused_action_keeps_the_state_and_changes_nothing(
+    save_dir: Path, data: GameData, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """PL-M19c: a refusal writes nothing, so the kept state stays, and the next action and
+    month start from it without reading the save; the save equals one never refused."""
+    monkeypatch.delenv(live.CHECK_ENV, raising=False)  # it reads the save on purpose
+    new, ref = _pair(save_dir, data)
+    for _ in range(3):
+        saves.run_turn(new, data)
+        reference_turn(ref, data)
+    kept = live.recall(new)
+    assert kept is not None
+    before = dump(new)
+
+    def cold(_session: Any) -> Any:
+        raise AssertionError("the save was read again")
+
+    with monkeypatch.context() as m:
+        m.setattr(live, "read", cold)
+        for _ in range(2):
+            with pytest.raises(UnknownPersonError):
+                saves.run_action(new, data, Promote(999))
+            assert live.recall(new) is kept
+        assert dump(new) == before
+        saves.run_action(new, data, _an_action(ref, data))
+        saves.run_turn(new, data)
+    reference_action(ref, data, _an_action(ref, data))
+    reference_turn(ref, data)
+    assert dump(new) == dump(ref)
+
+
+def test_an_error_that_is_not_a_refusal_drops_what_was_kept(
+    save_dir: Path, data: GameData, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A rule error once writing has begun, and any other error while applying, drop it."""
+    path = make_save(save_dir, data, slug="live", seed=1)
+
+    def fail(error: Exception) -> Any:
+        def step(*_args: Any, **_kwargs: Any) -> Any:
+            raise error
+
+        return step
+
+    for name, error in (("sync", SimError("late")), ("apply_action", RuntimeError("a bug"))):
+        saves.run_turn(path, data)
+        assert live.recall(path) is not None
+        with monkeypatch.context() as m:
+            m.setattr(saves, name, fail(error))
+            with pytest.raises(type(error)):
+                saves.run_action(path, data, _an_action(path, data))
+        assert live.recall(path) is None
 
 
 def test_another_connections_commit_is_read_not_overwritten(

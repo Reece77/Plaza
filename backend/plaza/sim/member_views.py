@@ -178,11 +178,15 @@ def roster_view(
     data: GameData,
     recruitment: Recruitment = NO_RECRUITMENT,
 ) -> tuple[MemberSummaryView, ...]:
-    """Every member on the observer's books, in id order."""
-    return tuple(
-        summary_view(members, observer_id, pid, turn, data, recruitment)
-        for pid in members.active_ids(observer_id)
+    """The observer's active members, in id order. PL-M19c: a member on notice (a deserter in
+    their last month) is on the books until it ends, so `active_ids` counts them, but no action
+    may name them, so they are not listed."""
+    active = sorted(
+        e.person_id
+        for e in members.employments
+        if e.entity_id == observer_id and e.status == "active"
     )
+    return tuple(summary_view(members, observer_id, pid, turn, data, recruitment) for pid in active)
 
 
 def detail_view(

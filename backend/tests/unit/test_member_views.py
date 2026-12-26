@@ -9,13 +9,14 @@ from __future__ import annotations
 import dataclasses
 
 import pytest
-from simcore.kernel.errors import HiddenValueError
+from simcore.kernel.errors import HiddenValueError, UnknownPersonError
 from simcore.kernel.hidden import check_public, hidden_names, registered_views
 from simcore.people.models import Person
 from simcore.people.reveal import revealed_range
 from simcore_llm.prompts import PublicFacts
 
 from plaza.llm.facts import member_facts
+from plaza.sim.actions import Promote, apply_action
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import PersonNotFoundError
 from plaza.sim.member_views import (
@@ -36,6 +37,7 @@ from plaza.sim.recruitment_views import (
     RegionView,
 )
 from plaza.sim.state import PLAYER_ORG_ID
+from plaza.sim.streams import rng_factory
 from tests.support import play
 
 VIEWS = (
@@ -97,6 +99,30 @@ def test_views_show_revealed_ranges_only(data: GameData) -> None:
     leader = roster[0]
     assert leader.is_leader and leader.id == LEADER_ID
     assert leader.loyalty.lo == leader.loyalty.hi  # the leader is known exactly
+
+
+@pytest.mark.parametrize("seed", [10, 18])
+def test_the_roster_lists_only_members_an_action_may_name(seed: int, data: GameData) -> None:
+    """PL-M19c: in March 2006 a deserter on these seeds is in their last month, on notice. The
+    engine still counts them (`active_ids`); the People list does not, and every associate it
+    does list can be promoted."""
+    state = play(data, seed=seed, turns=2).state
+    members = state.sub(Members)
+    status = {e.person_id: e.status for e in members.employments if e.entity_id == PLAYER_ORG_ID}
+    leaving = {pid for pid, s in status.items() if s == "notice"}
+    assert leaving and leaving <= set(members.active_ids(PLAYER_ORG_ID))
+    roster = roster_view(members, PLAYER_ORG_ID, state.turn, data)
+    assert [m.id for m in roster] == sorted(pid for pid, s in status.items() if s == "active")
+    rng = rng_factory(state.meta.master_seed)
+    associates = [m.id for m in roster if m.rank == "associate"]
+    assert associates
+    for pid in associates:
+        after = apply_action(state, Promote(pid), data, rng, 1, 0).state
+        person = after.sub(Members).person(pid)
+        assert person is not None and person.level != "associate"
+    for pid in leaving:
+        with pytest.raises(UnknownPersonError):
+            apply_action(state, Promote(pid), data, rng, 1, 0)
 
 
 def test_an_unknown_member_is_not_found(data: GameData) -> None:

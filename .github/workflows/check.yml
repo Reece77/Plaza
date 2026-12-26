@@ -1,7 +1,8 @@
-# Runs `make check` (backend lint, types, tests including the content-rules guard and the
-# tag-pin test; API client sync; the UI shell's hash check; frontend lint, types, tests) on
-# every push and pull request. Adapted from Partner Track's check.yml: one job, no shards yet
-# (Plaza's suite is small at PL-M0).
+# What `make check` runs, on every push and pull request, in parallel jobs (PL-M19c, after Tech
+# Startup Tycoon's check.yml; docs/ci.md): the backend tests in three shards split by measured
+# time (tests/durations.json), the turn-time budgets alone on their runner, and everything else
+# (lint, types, API client sync, the UI shell's hash check, the frontend). Branch protection
+# requires the summary job, `check`. tests/unit/test_ci_shards.py holds this file to the Makefile.
 name: check
 
 on:
@@ -16,7 +17,49 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  tests:
+    name: check (tests ${{ matrix.shard }}/3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Install backend dependencies
+        run: uv sync --project backend --locked
+      - name: Backend tests, shard ${{ matrix.shard }} of 3
+        working-directory: backend
+        run: uv run pytest -q -n auto --dist worksteal -m "not nightly and not timing" --shard ${{ matrix.shard }}/3
+
+  timing:
+    name: check (timing)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Install backend dependencies
+        run: uv sync --project backend --locked
+      - name: make check-timing
+        run: make check-timing
+
+  static:
+    name: check (static)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -41,5 +84,21 @@ jobs:
       - name: Install frontend dependencies
         working-directory: frontend
         run: pnpm install --frozen-lockfile
-      - name: make check
-        run: make check
+      - name: Lint, types, API sync, UI shell, frontend
+        run: make check-lint check-api check-ui check-frontend
+
+  check:
+    name: check
+    needs: [tests, timing, static]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed
+        env:
+          TESTS: ${{ needs.tests.result }}
+          TIMING: ${{ needs.timing.result }}
+          STATIC: ${{ needs.static.result }}
+        run: |
+          echo "tests: $TESTS, timing: $TIMING, static: $STATIC"
+          test "$TESTS" = success && test "$TIMING" = success && test "$STATIC" = success

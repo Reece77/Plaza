@@ -48,7 +48,10 @@ test('a control lands, the race opens, and a substitution starts', async ({ page
   const started = page.waitForResponse((r) => r.url().endsWith('/actions') && r.ok());
   await page.getByTestId('start-family_fentanyl_era_2').click();
   await started;
+  // the Supply chain screen shows the last answer until the new one arrives: wait for it (PL-M19c)
+  const refreshed = page.waitForResponse((r) => r.url().endsWith('/api/saves/race/supply-chain'));
   await page.goBack();
+  expect((await refreshed).ok()).toBe(true);
   await expect(page.getByTestId('race-state-fentanyl_era_2')).toHaveText('Researching');
 
   const body = await (await page.request.get('/api/saves/race/supply-chain')).text();

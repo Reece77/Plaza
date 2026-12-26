@@ -7,8 +7,9 @@ per save, and a periodic backup every `backups.every_turns` months after the tur
 The open save (PL-M3a.1; `plaza.db.live`): a save is read once, at `open_save` or at the first
 turn or action, and the process keeps the state, ledger balances and current-state rows of its
 last commit, checked against the file's stamp. What is kept is replaced only after a commit,
-while the write lock is held, and dropped if the transaction raises; any other commit to the
-file makes the next turn read the save again. Turns and actions write only the rows that
+while the write lock is held, and dropped if the transaction raises (an action the rules refuse
+wrote nothing, so it drops nothing: PL-M19c); any other commit to the file makes the next turn
+read the save again. Turns and actions write only the rows that
 changed (`plaza.db.rows`).
 """
 
@@ -23,6 +24,7 @@ from pathlib import Path
 from typing import Final
 
 from simcore.kernel.calendar import format_turn
+from simcore.kernel.errors import SimError
 from simcore.kernel.ledger import apply_entries
 from simcore.kernel.rng import MAX_SEED
 from simcore.state import CoreState
@@ -266,22 +268,30 @@ def run_action(path: Path, data: GameData, action: Action) -> ActionResult:
     """Apply one immediate action in its own transaction (TST ADR-0014), from the kept state
     as `run_turn` does: apply, write the entries, the rows that changed and the log, and
     append the action to the log with the next sequence number. If anything raises, nothing
-    is written and what was kept is dropped."""
+    is written and what was kept is dropped, unless the rules refused the action (PL-M19c): a
+    `SimError` from `apply_action`, before the first write, leaves the save and what was kept
+    as they were, under the stamp of the last commit."""
+    refused = False
 
     def persist(session: Session) -> tuple[ActionResult, live.Live]:
+        nonlocal refused
         start = live.opened(session, kept)
         state = start.state
         seq = next_seq(session)
         dirty_cash, _clean = cash(start.balances, PLAYER_ORG_ID)
-        out = apply_action(
-            state,
-            action,
-            data,
-            rng_factory(state.meta.master_seed),
-            seq,
-            dirty_cash,
-            balances=start.balances,
-        )
+        try:
+            out = apply_action(
+                state,
+                action,
+                data,
+                rng_factory(state.meta.master_seed),
+                seq,
+                dirty_cash,
+                balances=start.balances,
+            )
+        except SimError:
+            refused = True
+            raise
         write_rival_orgs(session, out.state.sub(Rivals))  # PL-M14: a region's rivals' stakes
         write_entries(session, out.entries)
         rows, stats = sync(session, out.state, start.rows)
@@ -297,7 +307,8 @@ def run_action(path: Path, data: GameData, action: Action) -> ActionResult:
         try:
             out, after = run_in_transaction(_sessions(path), persist)
         except BaseException:
-            live.forget(path)
+            if not refused:
+                live.forget(path)
             raise
         live.remember(path, after)
     return out

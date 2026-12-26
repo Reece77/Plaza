@@ -1,6 +1,6 @@
 # Adapted from Partner Track's nightly.yml: the long runs, every night and on demand from the
 # Actions tab (`workflow_dispatch` on a branch). At PL-M0 the only nightly test is the
-# 360-turn headless campaign for seeds 1-10; PL-M9c adds the calibration runner.
+# 360-turn headless campaign for seeds 1-10; PL-M9c adds the calibration runner, PL-M19c its shards.
 name: nightly
 
 on:
@@ -47,13 +47,18 @@ jobs:
       - run: make nightly
 
   # PL-M9c: the calibration runner (`make calibrate`): every reference player over seeds 1-40,
-  # eleven years, events off and on. The readings are the artifact. From PL-M10 (sub-task 18) it
-  # also fails when a row met at PL-M10's merge misses (`--guard`); known misses stay readings.
-  calibration:
+  # eleven years, events off and on. PL-M19c: in five shards, each every fifth game of the one
+  # job list (docs/ci.md); `calibration` merges them.
+  calibration-shard:
+    name: calibration (shard ${{ matrix.shard }}/5)
     needs: changed
     if: needs.changed.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -64,8 +69,42 @@ jobs:
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
       - run: uv sync --project backend --locked
-      - run: uv run python -m plaza.balance.calibrate --out ../calibration --guard # make calibrate, guarded
+      - name: Play shard ${{ matrix.shard }} of 5
         working-directory: backend
+        run: uv run python -m plaza.balance.calibrate --shard ${{ matrix.shard }}/5 --out ../calibration
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: calibration-shard-${{ matrix.shard }}
+          path: calibration/
+          if-no-files-found: warn
+          retention-days: 7
+
+  # The readings are the artifact and one table on the run's summary page. From PL-M10 (sub-task
+  # 18) it also fails when a row met at PL-M10's merge misses (`--guard`); known misses stay
+  # readings. It runs after a failed shard too, to say what is missing, and then fails.
+  calibration:
+    needs: [changed, calibration-shard]
+    if: always() && needs.changed.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --project backend --locked
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: calibration-shard-*
+          path: shards
+      - name: Merge the shards, write the readings and guard them
+        working-directory: backend
+        run: uv run python -m plaza.balance.calibrate --merge ../shards --out ../calibration --guard
       - uses: actions/upload-artifact@v4
         if: always()
         with:

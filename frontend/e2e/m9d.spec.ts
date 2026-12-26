@@ -71,6 +71,9 @@ test('the guide, help, the glossary, an achievement, the Chronicle and Statistic
     await page.keyboard.press('?');
     const drawer = page.locator('[data-testid^="help-entry-"]');
     await expect(drawer, href).toBeVisible();
+    // PL-M19c: one heading, the drawer's own, with no heading inside it
+    const headings = page.getByRole('dialog').locator('h1, h2, h3, h4, h5, h6');
+    await expect(headings, href).toHaveCount(1);
     await page.keyboard.press('Escape');
     await expect(drawer).toHaveCount(0);
   }
