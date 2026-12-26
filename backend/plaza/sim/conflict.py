@@ -66,6 +66,7 @@ from plaza.sim.heat_state import PRESS_ID, Heat
 from plaza.sim.members import Members
 from plaza.sim.rivals_data import INTENSITIES
 from plaza.sim.rivals_state import COLLAPSED, Holding, Rival, RivalMove, Rivals
+from plaza.sim.sitdowns.state import TOLL, Sitdowns
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.territory_state import PlazaHold, Territory
 
@@ -874,8 +875,11 @@ def _end(m: _Month, war_id: int, reason: str) -> None:
     )  # fmt: skip
 
 
-def end_war(state: CoreState, data: GameData, war_id: int, reason: str) -> CoreState:
-    """End a war as it stands (holdings frozen); a truce also bars a new war for its months."""
+def end_war(
+    state: CoreState, data: GameData, war_id: int, reason: str, months: int | None = None
+) -> CoreState:
+    """End a war as it stands (holdings frozen); a truce also bars a new war for its months:
+    `truce.months`, or the `months` a sit-down agreed (PL-M15)."""
     conflict = state.sub(Conflict)
     war = conflict.war(war_id)
     assert war is not None
@@ -883,7 +887,7 @@ def end_war(state: CoreState, data: GameData, war_id: int, reason: str) -> CoreS
     conflict = conflict.put_war(war)
     if reason == TRUCE:
         lo, hi = min(war.attacker, war.defender), max(war.attacker, war.defender)
-        until = state.turn + data.balance.conflict.truce.months
+        until = state.turn + (data.balance.conflict.truce.months if months is None else months)
         truces = [t for t in conflict.truces if (t.a, t.b) != (lo, hi)]
         conflict = replace(
             conflict, truces=tuple(sorted((*truces, TruceRecord(lo, hi, until)),
@@ -963,6 +967,11 @@ def open_war(
         )
         conflict = replace(conflict, next_war_id=war.id + 1)
     state = state.with_sub(conflict.put_war(war))
+    if PLAYER_ORG_ID in (attacker, defender):  # PL-M15: a toll agreed with an enemy is over
+        sitdowns = state.sub(Sitdowns)
+        dropped = sitdowns.drop_term(TOLL, war.other(PLAYER_ORG_ID))
+        if dropped is not sitdowns:
+            state = state.with_sub(dropped)
     item = log_item(
         state.turn, "war_opened", war.id, attacker=org_name(state, attacker),
         defender=org_name(state, defender), plaza=plaza_name(data, plaza_id),

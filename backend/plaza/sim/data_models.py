@@ -72,6 +72,7 @@ from plaza.sim.recruit_data import (
 from plaza.sim.research.config import ResearchBalance, ResearchFile
 from plaza.sim.rivals_data import ACTIONS as RIVAL_ACTIONS
 from plaza.sim.rivals_data import INTENSITIES, RivalsBalance, RivalsFile
+from plaza.sim.sitdowns.config import SitdownsBalance
 from plaza.sim.supply_data import (
     SUPPLY_SECTIONS,
     EquipmentTiers,
@@ -346,6 +347,7 @@ class Balance(_Strict):
     abroad: AbroadBalance  # PL-M14b: export markets and the price walk
     corridors: CorridorsBalance  # PL-M14: flows, entry, producers, projection, offers
     legitimacy: LegitimacyBalance  # PL-M19: the group, scrutiny, tracing, the exit, the score
+    sitdowns: SitdownsBalance  # PL-M15: rounds, moves, steps, costs and waits
 
 
 # --- skills.yaml, personality.yaml, interests.yaml, names.yaml, roles.yaml ---------------

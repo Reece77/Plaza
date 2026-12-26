@@ -136,6 +136,7 @@ from plaza.db.models import (
     SeatPitchRow,
     SellCapRow,
     ShipmentResultRow,
+    SitdownsRow,
     SiteRow,
     SplinterRow,
     SponsorRow,
@@ -152,6 +153,7 @@ from plaza.db.quality_io import meta_row as quality_meta_row
 from plaza.db.research_io import research_row
 from plaza.db.rivals_io import history_row, news_row, rival_row
 from plaza.db.rivals_io import meta_row as rivals_meta_row
+from plaza.db.sitdowns_io import sitdowns_row
 from plaza.db.supply_io import SUPPLY_META_ID
 from plaza.db.territory_io import TERRITORY_ID
 from plaza.sim.abroad_state import Abroad
@@ -174,6 +176,7 @@ from plaza.sim.quality_state import MarketQuality
 from plaza.sim.recruitment import Recruitment
 from plaza.sim.research.state import Research
 from plaza.sim.rivals_state import Rivals
+from plaza.sim.sitdowns.state import Sitdowns
 from plaza.sim.state import PLAYER_ORG_ID, CellLevels
 from plaza.sim.supply_state import Supply
 from plaza.sim.territory_state import Territory
@@ -280,6 +283,7 @@ _MODELS: Final[tuple[Any, ...]] = (
     InfluenceRow,  # PL-M16
     CorridorsRow,  # PL-M14
     AbroadRow,  # PL-M14b
+    SitdownsRow,  # PL-M15
     LeaderRow,  # PL-M18
     FamilyRow,
     ResearchRow,  # PL-M11
@@ -906,6 +910,13 @@ SECTIONS: Final[tuple[Section, ...]] = (
         lambda s: (((), s.sub(Abroad)),),
         lambda _k, a: {"abroad": [abroad_row(a)]},
         {"abroad": _whole},
+    ),
+    # PL-M15's sit-downs record, as `sitdowns_io.write_sitdowns` writes it
+    Section(
+        "sitdowns",
+        lambda s: (((), s.sub(Sitdowns)),),
+        lambda _k, x: {"sitdowns": [sitdowns_row(x)]},
+        {"sitdowns": _whole},
     ),
     # PL-M10c: the month's unpaid costs, as `books_io.write_books` writes them
     _items("unpaid_costs", "unpaid_cost", lambda s: _books(s).unpaid, lambda x: (x.kind, x.target)),

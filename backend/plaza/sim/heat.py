@@ -58,6 +58,7 @@ from plaza.sim.precursors.timeline import EraNow, era_now
 from plaza.sim.quality import harm_press_bp, harm_site_heat
 from plaza.sim.recruitment import market_pay_cents
 from plaza.sim.research.modifiers import player_factor_bp, scale
+from plaza.sim.sitdowns.state import Sitdowns
 from plaza.sim.state import PLAYER_ORG_ID, Organisation
 from plaza.sim.supply import family_of, input_slots, log_item, product_of, tier_of
 from plaza.sim.supply_crews import site_of_members
@@ -420,6 +421,9 @@ def spending_sources(
         adds.add(
             "person", leader, "sitdowns", (used - heat.sitdowns_seen) * terms.leader.sitdown_bp
         )
+    held = state.sub(Sitdowns).opened_in(state.turn)  # PL-M15: with anyone outside the council
+    if held:
+        adds.add("person", leader, "sitdowns", held * terms.leader.sitdown_bp)
     return account
 
 

@@ -74,6 +74,8 @@ from plaza.sim.precursors.timeline import EraNow, era_now
 from plaza.sim.research.modifiers import player_factor_bp, scale
 from plaza.sim.research.state import Research
 from plaza.sim.rivals_market import first_market, offers, record_sales
+from plaza.sim.sitdowns.effects import cut, supplier_term
+from plaza.sim.sitdowns.state import Term
 from plaza.sim.state import PLAYER_ORG_ID, Organisation
 from plaza.sim.structure import active_units, coordination_bp, overhead_bp
 from plaza.sim.supply_crews import site_of_members
@@ -171,14 +173,15 @@ def unit_cost_cents(
     family: str,
     research_bp: int = BP,
     now: EraNow | None = None,
+    agreed: Term | None = None,
 ) -> int:
     """One supply unit's price: the node's cost (PL-M12: in the month `now`) x the supplier's
     factor x the family's; from PL-M11 x research's `supply.cost` factor (untouched at
-    10,000)."""
+    10,000); from PL-M15 less the cut a sit-down agreed (`agreed`)."""
     price = (
         node_cost_cents(data, supplier, now) * supplier.price_bp * family_of(data, family).cost_bp
     ) // (BP * BP)
-    return scale(price, research_bp)
+    return cut(scale(price, research_bp), agreed)
 
 
 def scheduling_risk_bp(data: GameData, supplier: Supplier, now: EraNow | None = None) -> int:
@@ -587,7 +590,10 @@ def production_month(
                 unpaid.append(Unpaid("site_running", site.id, turn, running))
                 running, wanted = 0, 0
             cash -= running
-            unit = sum(unit_cost_cents(data, x, site.family, r_cost, now) for x in chosen or ())
+            unit = sum(
+                unit_cost_cents(data, x, site.family, r_cost, now, supplier_term(state, x.id))
+                for x in chosen or ()
+            )
             paid = affordable_lots(tier, wanted, unit, cash)
             if paid < wanted:
                 short = (order_units(tier, wanted) - order_units(tier, paid)) * unit
@@ -602,7 +608,8 @@ def production_month(
                 before = memory.get(supplier.id, (0, 0))
                 memory[supplier.id] = (before[0] + order, before[1] + got)
                 supplied_bp = min(supplied_bp, got * BP // order)
-                cost = got * unit_cost_cents(data, supplier, site.family, r_cost, now)
+                term = supplier_term(state, supplier.id)  # PL-M15
+                cost = got * unit_cost_cents(data, supplier, site.family, r_cost, now, term)
                 if cost > 0:
                     supply_cents += cost
                     if cash is not None:

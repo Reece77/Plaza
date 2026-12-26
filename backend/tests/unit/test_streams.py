@@ -41,6 +41,7 @@ PL_0009 = {
     "precursor": 45,  # PL-M12 (ADR PL-0022)
     "corridor": 47,  # PL-M14 (ADR PL-0015; 46 left to PL-M19)
     "asset_trace": 60,  # PL-M19 (ADR PL-0018)
+    "sitdown": 61,  # PL-M15 (ADR PL-0023)
     "leader_life": 50,  # PL-M18 (ADR PL-0021 section 2; 43-49 left to the other lanes)
     "family": 51,  # PL-M18
 }
@@ -48,8 +49,8 @@ PL_0009 = {
 
 def test_own_rows_are_pl_0009s_table() -> None:
     assert dict(OWN_ROWS) == PL_0009
-    # PL-M11 43, PL-M16 44, PL-M12 45, PL-M14 47, PL-M19 60
-    assert sorted(OWN_ROWS.values()) == [*range(20, 46), 47, 50, 51, 60]
+    # PL-M11 43, PL-M16 44, PL-M12 45, PL-M14 47, PL-M19 60, PL-M15 61
+    assert sorted(OWN_ROWS.values()) == [*range(20, 46), 47, 50, 51, 60, 61]
     assert not set(OWN_ROWS.values()) & set(CORE_RESERVED)
 
 

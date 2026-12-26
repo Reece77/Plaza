@@ -51,6 +51,7 @@ from plaza.sim.quality_state import MarketQuality
 from plaza.sim.recruitment import Recruitment
 from plaza.sim.research.state import Research
 from plaza.sim.rivals_state import Rivals
+from plaza.sim.sitdowns.state import Sitdowns
 from plaza.sim.supply_state import Supply
 from plaza.sim.territory_state import Territory
 
@@ -130,6 +131,7 @@ SPECS: Final = (
     SubStateSpec("corridors", Corridors, Corridors()),  # PL-M14: regions entered, and flows
     SubStateSpec("legitimacy", Legitimacy, Legitimacy()),  # PL-M19: the lawful group, the exit
     SubStateSpec("abroad", Abroad, Abroad()),  # PL-M14b: export markets, prices, Europe's agency
+    SubStateSpec("sitdowns", Sitdowns, Sitdowns()),  # PL-M15: the open sit-down, terms, waits
 )
 
 REGISTRY: Final = SubStateRegistry(SPECS).freeze()

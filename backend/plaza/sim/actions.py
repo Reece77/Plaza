@@ -97,6 +97,8 @@ from plaza.sim.recruitment import (
     reprice,
 )
 from plaza.sim.research.actions import RESEARCH_ACTION_TYPES, RESEARCH_KINDS, ResearchAction
+from plaza.sim.sitdowns.actions import SITDOWN_ACTION_TYPES, SITDOWN_KINDS, SitdownAction
+from plaza.sim.sitdowns.actions import apply_action as apply_sitdown_action
 from plaza.sim.state import PLAYER_ORG_ID, is_active
 from plaza.sim.supply import tidy_sites
 from plaza.sim.supply_actions import REGISTRY as SUPPLY_ACTIONS
@@ -197,6 +199,7 @@ type Action = (
     | LeaderAction  # PL-M18
     | ResearchAction  # PL-M11
     | LegitimacyAction  # PL-M19
+    | SitdownAction  # PL-M15
 )
 
 ACTION_KINDS: Final = (
@@ -224,6 +227,7 @@ ACTION_KINDS: Final = (
     *LEADER_ACTIONS.kinds,  # PL-M18
     *RESEARCH_KINDS,  # PL-M11
     *LEGITIMACY_ACTIONS.kinds,  # PL-M19
+    *SITDOWN_KINDS,  # PL-M15
 )
 
 
@@ -346,6 +350,9 @@ def _apply(
     if isinstance(action, LEGITIMACY_ACTION_TYPES):  # PL-M19: the lawful group and the exit
         changed, entries, items = apply_legitimacy_action(state, action, data, balances or {})
         return ActionResult(changed, entries, items)
+    if isinstance(action, SITDOWN_ACTION_TYPES):  # PL-M15: sit-downs
+        changed, items = apply_sitdown_action(state, action, data, rng)
+        return ActionResult(changed, log=items)
     if isinstance(action, CONFLICT_ACTION_TYPES):  # PL-M7b: wars and alliances
         changed, items = apply_conflict_action(state, action, data, rng, seq)
         return ActionResult(changed, log=items)

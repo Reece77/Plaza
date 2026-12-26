@@ -46,6 +46,7 @@ from plaza.sim.council_state import HOLDER, LEADER, Council, FormerHolder, Plaza
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import CouncilRuleError, MotionNotFoundError, PlazaNotFoundError
 from plaza.sim.members import Members
+from plaza.sim.sitdowns.state import Sitdowns
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.structure import player_person
 from plaza.sim.territory_state import Territory
@@ -279,6 +280,8 @@ def lobby(state: CoreState, action: CouncilAction, data: GameData, dirty_cash: i
             )
     else:
         if seat.sitdown:
+            raise CouncilRuleError("you have already sat down with that member on this motion")
+        if state.sub(Sitdowns).held_on(action.motion_id, action.person_id):  # PL-M15
             raise CouncilRuleError("you have already sat down with that member on this motion")
         if council.sitdowns_used >= cb.lobby.sitdowns_per_meeting:
             raise CouncilRuleError("no sit-downs left for this meeting")

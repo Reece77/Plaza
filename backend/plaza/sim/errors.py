@@ -225,6 +225,14 @@ class LegitimacyRuleError(SimError):  # PL-M19
     code = "legitimacy_rule"
 
 
+class SitdownRuleError(SimError):  # PL-M15
+    """A sit-down breaks a rule: no one to sit down with, one already open or none open, a
+    counterpart that is waiting or refusing, a move or fact that cannot be used, or a step not
+    above the one agreed. The message names only what the player sees."""
+
+    code = "sitdown_rule"
+
+
 class ExitResultError(SimError):  # PL-M19
     """A result was asked for before there is one: no lawful exit made, or (for the score) the
     campaign still running."""

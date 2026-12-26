@@ -70,6 +70,7 @@ from plaza.sim.logistics_state import Logistics
 from plaza.sim.rivals_market import credit_tolls
 from plaza.sim.rivals_state import Rivals
 from plaza.sim.seizure_odds import seizure_rates
+from plaza.sim.sitdowns.effects import cut, producer_term, toll_term
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.supply import log_item
 from plaza.sim.supply_state import Supply
@@ -184,6 +185,9 @@ def next_offers(state: CoreState, rng: RngFactory, data: GameData) -> tuple[Offe
         )
         offer = landed_offer(state, data, producer, offer)  # PL-M14: its territory
         if offer is not None:
+            term = producer_term(state, producer.id, offer.turn)  # PL-M15
+            if term is not None:
+                offer = replace(offer, price_cents=cut(offer.price_cents, term))
             out.append(offer)
     return tuple(out)
 
@@ -230,6 +234,7 @@ def lane_terms(state: CoreState, data: GameData, lane: ImportLane, plaza_key: st
         if rival is not None:
             factor = data.rivals.personality(rival.personality).toll_factor_bp
             factor = ally_toll_bp(state, data, rival.id, factor)  # PL-M14
+            factor = cut(factor, toll_term(state, rival.id))  # PL-M15
             toll_bp, rival_id = lb.toll_bp * factor // BP, rival.id
     return LaneTerms(
         lane_id=lane.id,
