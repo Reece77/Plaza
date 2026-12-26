@@ -106,7 +106,8 @@ class SparingOverlay(SitdownOverlay):
 
 class CouncilImporter(Importer):
     """The importer with a holder in every held plaza that may have one, who lobbies for its own
-    motions by word. (`cautious` holds no plaza but its home, so it never has a council.) A holder must be of rank, so it promotes one member at a time."""
+    motions by word. (`cautious` holds no plaza but its home, so it never has a
+    council.) A holder must be of rank, so it promotes one member at a time."""
 
     def before_turn(self) -> None:
         super().before_turn()

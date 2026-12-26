@@ -163,7 +163,7 @@ def render(readings: list[dict[str, Any]]) -> str:
             f"{_dollars(_per(rs, 'import_cents', 'import_lots', 0.01))} | "
             f"{'-' if toll is None else f'{toll:.2f}%'} | "
             f"{f'{passed}/{decided} ({passed / decided:.0%})' if decided else '-'} | "
-            f"{' / '.join(str(sum(r['alive'][str(t)] for r in rs)) for t in AT)} | "
+            f"{' / '.join(str(sum(r['alive'].get(str(t), False) for r in rs)) for t in AT)} | "
             f"{(_per(rs, 'leader_heat_bp', 'months', 0.01) or 0):.1f} |"
         )
     return "\n".join(
