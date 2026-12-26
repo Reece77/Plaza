@@ -86,7 +86,20 @@ The router moves inside `register()`. The Help drawer's title becomes plain text
 ## Decisions made
 
 1. **Approval (Reece, 2026-12-26).** The brief is approved with the defaults of questions 1 and 2: the Overview's count stays as it is, and the nightly's skip rule is a follow-up.
+2. **The shard code has its own module,** `plaza/balance/shards.py`: a class pickled by `python -m plaza.balance.calibrate` would otherwise be stored under `__main__`.
+3. **CI runs `pytest --shard` directly,** not through a Makefile target, because PL-M9a's guard bars `$(` from recipes. `tests/unit/test_ci_shards.py` holds the workflow's command to the Makefile's instead.
+4. **A refusal is a `SimError` from `apply_action`.** A `SimError` raised later (while the rows are written) still drops the kept state; a test covers both.
+5. **`e2e/m12.spec.ts` waits for the refreshed answer.** It failed in the cloud session, on clean `main` too (3 of 3 on each): a full read of its 2017 save takes 4 to 5 s there, and the assertion waited 5 s. It now waits for the response, as its first step does. No assertion or time limit changed.
+
+## Readings (2026-12-26, branch at `a2fbc8c`)
+
+- **Calibration on GitHub** (run 51889095112): 1470 games, no errors, **guard passed**. Shards took 10 to 13 minutes of their 45 and the merge 1 minute; one job had needed 38 to more than 45.
+- **Against the last unsharded run** (`65891d4`, before PL-M14 was merged in): the same 1470 games in the same order. 1440 are equal in every field both runs have. The other 30 are the three `m3c` runs, whose 20 years reach 2026 and so PL-M14b's price walk. Every verdict both runs read is the same.
+- **`check` on GitHub** (run 51889096607): tests 7 to 8 minutes a shard, timing 11, static 1, in place of 18 to 30 in one job.
 
 ## Follow-ups
 
-(Recorded as the work goes.)
+- **Reads after an action are slow in long games.** The API's reads go to the save file (`saves.read_state`), not to the state the process keeps, so each screen's first read of a 2017 save takes 3 to 5 s in the cloud session.
+- **A cancelled nightly is not retried** until `main` moves again (question 2).
+- **The Overview's member count** includes a deserter in their last month; the People list does not (question 1).
+- **The `nightly` job** (28 to 41 minutes of its 60) is the next to need shards.
