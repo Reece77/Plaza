@@ -1,6 +1,6 @@
 # PL-M15: Sit-downs (brief)
 
-Dec 26, 2026 · drafted by the PL-M15 session from Reece's instructions of 2026-12-26; **awaiting Reece's approval; no code before it**
+Dec 26, 2026 · drafted by the PL-M15 session from Reece's instructions of 2026-12-26; **approved by Reece on 2026-12-26 with all six defaults**
 
 **Goal:** the leader can sit down with four kinds of counterpart and bargain: a rival at war (a truce), a supplier or an Andean producer (price), a rival whose plazas toll the organisation's cargo (the toll), and a council member before a vote (support). Each counterpart has a hidden zone and hidden patience, and a sit-down lasts a few rounds. The player chooses moves and what to ask for; the engine decides the answer. The result is a report line and a term that runs for a set time. Plaza moves from sim-core v1.0.0 to **v1.1.0** for its conversations. **A game in which nobody sits down plays exactly as on `main`.**
 
