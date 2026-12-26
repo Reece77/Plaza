@@ -90,6 +90,7 @@ The router moves inside `register()`. The Help drawer's title becomes plain text
 3. **CI runs `pytest --shard` directly,** not through a Makefile target, because PL-M9a's guard bars `$(` from recipes. `tests/unit/test_ci_shards.py` holds the workflow's command to the Makefile's instead.
 4. **A refusal is a `SimError` from `apply_action`.** A `SimError` raised later (while the rows are written) still drops the kept state; a test covers both.
 5. **`e2e/m12.spec.ts` waits for the refreshed answer.** It failed in the cloud session, on clean `main` too (3 of 3 on each): a full read of its 2017 save takes 4 to 5 s there, and the assertion waited 5 s. It now waits for the response, as its first step does. No assertion or time limit changed.
+6. **`e2e/m16.spec.ts` reads the loaded pages.** It checks that no page tells a police line has turned, but it looked before the page's data arrived, so it passed on the loading spinner. On this pull request a fast runner loaded the Inbox first, and the check met "turned down the offer to work as", a public recruitment line that is always on this fixture. No hidden value was shown. It now waits for each screen's heading and applies the same pattern to the page without that one sentence, so it is stricter than before.
 
 ## Readings (2026-12-26, branch at `a2fbc8c`)
 
