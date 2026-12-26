@@ -141,3 +141,21 @@ By the session, within the approved brief. The design ones are in ADR PL-0023.
 9. **The mood word** comes only from the refused asks and presses on the player's own screen, never from the patience left.
 10. **The council reading is played by `importer`, not `cautious`.** `cautious` never holds a plaza beyond its home, so it can seat no one and the brief's T-M15-4 would have been empty.
 11. **A second, sparing overlay was added to the readings.** The brief's overlay sits down whenever it can, up to six times a month, and the leader's heat from it ends most of those games. The sparing overlay holds at most one a quarter. That makes 680 games, not 480.
+
+## Acceptance evidence
+
+1. **Pin.** `tests/unit/test_core_pin.py`; sub-task 1 (`7469b47`) moved no golden snapshot, state cache, v1 window or no-reach record.
+2. **No sit-down, no change.** The no-reach record, taken before this milestone, passes unedited: the empty game (seeds 1-3) and `cautious` (seed 1) in `check`, and the five strategies (seeds 1-3) in the nightly (run 51897439522). The re-recorded snapshots differ only in the `sitdowns` digest and the whole-state digest.
+3. **Each kind, each end.** `tests/unit/test_sitdowns.py` (truce, supplier, producer, toll, council; agreed, closed, walked out; expiry) and `tests/unit/test_sitdown_views.py` (Explain).
+4. **PL-M7b's chance.** `test_neutral_talk_accepts_the_usual_truce_at_pl_m7bs_chance`.
+5. **Properties.** `tests/property/test_sitdowns.py`.
+6. **Hidden values.** `test_nothing_hidden_leaves`, `test_a_hostile_draft_is_refused_and_changes_no_state`, `test_the_screen_is_the_same_whatever_the_hidden_draws` and `tests/unit/test_prompts_hidden.py`.
+7. **Draws.** `test_the_same_seed_and_moves_give_the_same_sit_down` and `test_a_sit_down_moves_no_other_systems_draws_that_month`.
+8. **Targets.** The 1,470 calibration games on seeds 1-40 are identical to `main`'s (`docs/balance-targets.md`, "Not moved at PL-M15"). T-M15-1 to T-M15-5: `docs/reports/PL-M15-readings.md`.
+9. **Turn time.** `make check-timing`, alone: the slowest year-30 month is 298 ms (every region live, 18 rivals).
+10. **Checks.** `make check` and `make e2e` locally, and CI on the pull request. No term or pattern was added to the content guard, and no allow marker.
+
+## Follow-ups
+
+- **PL-M20:** the heat of a sit-down against what it saves; suppliers that nearly always agree; the council, where lobbying by word passes more motions than sitting down (report, "What PL-M20 should know").
+- A reference player that pushes for the higher steps, so that PL-M20 can read the risk side of a sit-down.
