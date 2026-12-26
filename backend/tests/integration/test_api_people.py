@@ -5,6 +5,7 @@ traits and unrevealed tags appear in no response."""
 from __future__ import annotations
 
 import json
+import warnings
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -98,3 +99,20 @@ def test_no_hidden_value_in_any_response(save_dir: Path, data: GameData) -> None
             assert repr(value) not in text
             assert f"{value:.6f}" not in text
         assert not person.tags  # no tags yet; any would be checked as unrevealed here
+
+
+def test_every_operation_id_is_served_once_however_many_apps_are_made() -> None:
+    """PL-M19c: org_routes shared one router between apps, so each app after the first served
+    its two routes twice and the schema's export warned of duplicate operation ids."""
+    create_app()
+    app = create_app()
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        schema = app.openapi()
+    ids = [
+        op["operationId"]
+        for path in schema["paths"].values()
+        for op in path.values()
+        if "operationId" in op
+    ]
+    assert len(ids) == len(set(ids)) > 90

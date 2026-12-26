@@ -34,3 +34,4 @@ One brief per milestone, in roadmap order (`docs/roadmap.md`). The session named
 | [PL-M14-corridors-and-markets.md](PL-M14-corridors-and-markets.md) | PL-M14, corridors and markets | merged (`pl-m14a-done`, `pl-m14-done`) |
 | [PL-M19-legitimacy-exit.md](PL-M19-legitimacy-exit.md) | PL-M19, the legitimacy exit | merged (`pl-m19-done`) |
 | [PL-M15-sit-downs.md](PL-M15-sit-downs.md) | PL-M15, sit-downs (sim-core v1.1.0) | approved, in progress |
+| [PL-M19c-ci-and-fixes.md](PL-M19c-ci-and-fixes.md) | PL-M19c, CI capacity and v2 fixes | merged (`pl-m19c-done`) |

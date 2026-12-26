@@ -79,7 +79,14 @@ test('influence: lines, a target through the confirm, Explain, and no hidden val
   // Before any reveal, nothing tells that the police line turned.
   for (const path of ['influence', 'investigations', 'agency', 'inbox', 'heat']) {
     await page.goto(`/game/reach/${path}`);
-    await expect(page.locator('main')).toBeVisible();
-    await expect(page.locator('body')).not.toContainText(/\bturned\b|feeding the agency/i);
+    // PL-M19c: the screen's heading comes with its data; before it there is only a spinner, on
+    // which this check passed without reading anything. A recruit who "turned down the offer to
+    // work as ..." is public news (recruitment_api's recruit_declined) and is set aside.
+    await expect(page.locator('main').getByRole('heading', { level: 2 }).first()).toBeVisible();
+    const shown = (await page.locator('body').innerText()).replaceAll(
+      'turned down the offer to work as',
+      '',
+    );
+    expect(shown, path).not.toMatch(/\bturned\b|feeding the agency/i);
   }
 });

@@ -1,7 +1,7 @@
 """PL-M9c: the calibration runner (brief sub-tasks 10-12).
 
     uv run python -m plaza.balance.calibrate [--seeds 1-40] [--years 11] [--jobs N] [--out DIR]
-        [--guard]
+        [--guard] [--shard K/N | --merge DIR]
 
 Plays every run in `targets.RUNS` (each strategy, events off and on, and each instrument
 player its targets need, on the switches its row names) over the seeds, in parallel
@@ -18,6 +18,12 @@ when a row in `targets.GUARDED`, met at PL-M10's merge, misses.
 five strategies to December 2035 with events on, and `targets.WORLD_RUNS` (PL-M14b), and reads
 only the T-M13, T-M11 30-year and T-M14 rows, readings for PL-M20. It is a manual run
 (`make calibrate-30`), not the nightly job's.
+
+`--shard K/N` (PL-M19c, the nightly's parallel jobs) plays every Nth game of the same job list,
+starting at the Kth, and writes only `shard-K-of-N.pickle`: each shard gets some seeds of every
+run, so their costs match, and the games are exactly the unsharded run's. `--merge DIR` plays
+nothing: it reads the shards there and writes, guards and exits as one run of every game would.
+It refuses a set that is not every shard and every game once, from one commit.
 """
 
 from __future__ import annotations
@@ -34,6 +40,17 @@ from dataclasses import asdict
 from pathlib import Path
 
 from plaza.balance.readings import GameReading, play
+from plaza.balance.shards import (
+    Job,
+    Result,
+    Shard,
+    ShardError,
+    load_shards,
+    merge,
+    shard_jobs,
+    shard_of,
+)
+from plaza.balance.shards import save as save_shard
 from plaza.balance.targets import (
     RUNS,
     STRATEGY_RUNS,
@@ -69,7 +86,7 @@ def _seeds(text: str) -> tuple[int, ...]:
     return tuple(range(int(lo), int(hi or lo) + 1))
 
 
-def _game(job: tuple[str, int, int]) -> tuple[str, int, GameReading | str]:
+def _game(job: Job) -> Result:
     """One game: (run key, seed, reading), or the error's traceback in place of a reading."""
     from plaza.loader import game_data
 
@@ -82,7 +99,7 @@ def _game(job: tuple[str, int, int]) -> tuple[str, int, GameReading | str]:
         return key, seed, traceback.format_exc()
 
 
-def jobs_for(seeds: tuple[int, ...], years: int) -> list[tuple[str, int, int]]:
+def jobs_for(seeds: tuple[int, ...], years: int) -> list[Job]:
     out = []
     for key, run in runs_for(years).items():
         for seed in run.seeds_of(seeds):
@@ -110,15 +127,15 @@ def _plain(obj: object) -> object:
     return obj
 
 
-def run_all(
-    seeds: tuple[int, ...], years: int, jobs: int
-) -> tuple[dict[str, list[GameReading]], list[str]]:
-    work = jobs_for(seeds, years)
+def play_jobs(work: list[Job], jobs: int) -> list[Result]:
+    """The games' results in job order, whatever the number of processes."""
     if jobs <= 1:
-        results = [_game(j) for j in work]
-    else:
-        with ProcessPoolExecutor(jobs) as ex:
-            results = list(ex.map(_game, work, chunksize=1))
+        return [_game(j) for j in work]
+    with ProcessPoolExecutor(jobs) as ex:
+        return list(ex.map(_game, work, chunksize=1))
+
+
+def gather(results: list[Result], years: int) -> tuple[dict[str, list[GameReading]], list[str]]:
     readings: dict[str, list[GameReading]] = {k: [] for k in runs_for(years)}
     errors: list[str] = []
     for key, seed, r in results:
@@ -130,6 +147,12 @@ def run_all(
         else:
             readings[key].append(r)
     return readings, errors
+
+
+def run_all(
+    seeds: tuple[int, ...], years: int, jobs: int
+) -> tuple[dict[str, list[GameReading]], list[str]]:
+    return gather(play_jobs(jobs_for(seeds, years), jobs), years)
 
 
 def render(
@@ -174,14 +197,68 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default="calibration")
     # PL-M10 sub-task 18: fail when a row met at PL-M10's merge misses (the nightly job)
     ap.add_argument("--guard", action="store_true")
+    which = ap.add_mutually_exclusive_group()
+    which.add_argument("--shard", type=shard_of, metavar="K/N")
+    which.add_argument("--merge", type=Path, metavar="DIR")
     args = ap.parse_args(argv)
-    seeds, years = _seeds(args.seeds), args.years
-    start = time.perf_counter()
-    readings, errors = run_all(seeds, years, args.jobs)
-    md, js = render(readings, seeds, years, _commit())
-    elapsed = time.perf_counter() - start
-    timing = f"timing: {len(jobs_for(seeds, years))} games in {elapsed:.0f} s on {args.jobs} jobs"
+    if args.shard and args.guard:
+        ap.error("--guard reads every game: use it with --merge")
     out = Path(args.out)
+    if args.merge is not None:
+        try:
+            shards = load_shards(args.merge)
+            results = merge(shards, jobs_for)
+        except ShardError as refused:
+            sys.stderr.write(f"merge: {refused}\n")
+            _step_summary(f"**The calibration did not merge:** {refused}\n")
+            return 1
+        seeds, years, commit = shards[0].seeds, shards[0].years, shards[0].commit
+        slowest = max(shards, key=lambda s: s.seconds)
+        timing = (
+            f"timing: {len(results)} games in {len(shards)} shards; the slowest, "
+            f"{slowest.index}, took {slowest.seconds:.0f} s on {slowest.jobs} jobs"
+        )
+        return _finish(results, seeds, years, commit, timing, out, args.guard)
+    seeds, years = _seeds(args.seeds), args.years
+    work = jobs_for(seeds, years)
+    if args.shard:
+        work = shard_jobs(work, *args.shard)
+    start = time.perf_counter()
+    results = play_jobs(work, args.jobs)
+    elapsed = time.perf_counter() - start
+    timing = f"timing: {len(work)} games in {elapsed:.0f} s on {args.jobs} jobs"
+    if not args.shard:
+        return _finish(results, seeds, years, _commit(), timing, out, args.guard)
+    index, count = args.shard
+    shard = Shard(index, count, _commit(), seeds, years, results, elapsed, args.jobs)
+    save_shard(shard, out)
+    sys.stdout.write(f"shard {index}/{count}, {timing}\n")
+    errors = gather(results, years)[1]
+    for e in errors:
+        sys.stderr.write(e + "\n")
+    return 1 if errors else 0
+
+
+def _step_summary(text: str) -> None:
+    """Add to the GitHub job's summary page, when there is one."""
+    page = os.environ.get("GITHUB_STEP_SUMMARY")
+    if page:
+        with open(page, "a", encoding="utf-8") as fh:
+            fh.write(text + "\n")
+
+
+def _finish(
+    results: list[Result],
+    seeds: tuple[int, ...],
+    years: int,
+    commit: str,
+    timing: str,
+    out: Path,
+    guard: bool,
+) -> int:
+    """Write the two files and the job's summary from every game's result; the exit code."""
+    readings, errors = gather(results, years)
+    md, js = render(readings, seeds, years, commit)
     out.mkdir(parents=True, exist_ok=True)
     (out / "calibration.md").write_text(md + f"\n{timing}\n", encoding="utf-8")
     js["timing"] = timing
@@ -190,11 +267,22 @@ def main(argv: list[str] | None = None) -> int:
     sys.stdout.write(timing + "\n")
     for e in errors:
         sys.stderr.write(e + "\n")
-    guarded = args.guard and not thirty(years)  # the guard reads the 11-year rows only
+    guarded = guard and not thirty(years)  # the guard reads the 11-year rows only
     failed = guard_failures(js["targets"]) if guarded else []  # type: ignore[arg-type]
     for line in failed:
         sys.stderr.write(f"guard: {line}\n")
+    # The heading and the one table of targets; the tables per strategy stay in the file.
+    page = [md.partition("\n## Targets\n")[0], _targets_table(md), timing]
+    page += [f"- error: {e.splitlines()[0]}" for e in errors]
+    page += [f"- guard: {line}" for line in failed]
+    if guarded:
+        page.append(f"**Guard: {'failed' if failed or errors else 'passed'}**")
+    _step_summary("\n\n".join(page))
     return 1 if errors or failed else 0
+
+
+def _targets_table(md: str) -> str:
+    return md.partition("\n## Targets\n")[2].partition("\n## ")[0].strip()
 
 
 __all__ = ["Run", "main", "render", "run_all"]
