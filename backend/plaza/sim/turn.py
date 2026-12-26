@@ -48,6 +48,7 @@ from plaza.sim.org_month import people_and_org_month
 from plaza.sim.quality import MarketQualityKpis, harm_levels_phase, market_quality_phase
 from plaza.sim.research.month import research_phase
 from plaza.sim.rivals import close_rivals_month, rivals_month
+from plaza.sim.sitdowns.engine import sitdowns_month
 from plaza.sim.state import CAMPAIGN_COMPLETE, PLAYER_ORG_ID, SaveInfo, is_active, last_turn
 from plaza.sim.structure import org_view
 from plaza.sim.supply import ProductionKpis, production_month, sales_month
@@ -287,6 +288,15 @@ def delegates(ctx: TurnContext) -> TurnContext:
     return delegates_phase(ctx)
 
 
+def sitdowns(ctx: TurnContext) -> TurnContext:
+    """1e. Sit-downs (PL-M15; `plaza.sim.sitdowns`): one left open ends on what stands, terms
+    that have run out are dropped. Nothing is drawn; with nothing held, nothing happens."""
+    data = ctx.data
+    assert isinstance(data, GameData)
+    state, logs = sitdowns_month(ctx.state, data)
+    return ctx.with_state(state).log(*logs)
+
+
 def answers(ctx: TurnContext) -> TurnContext:
     """1b. Last month's open events resolve to their first choice (PL-M8)."""
     return answers_phase(ctx)
@@ -336,6 +346,7 @@ EXTRA_PHASES: Final[tuple[tuple[str, str, Phase, tuple[str, ...]], ...]] = (
     ("world", "influence_costs", influence_costs_phase, ("territory",)),  # PL-M16: cost, build
     ("checks", "leader", leader, ("council",)),  # PL-M18: the leader's life, family, death
     ("checks", "legitimacy", legitimacy, ("leader",)),  # PL-M19: after a death or removal
+    ("decisions", "sitdowns", sitdowns, ("influence",)),  # PL-M15: before anything reads a term
 )
 
 

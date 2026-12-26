@@ -251,6 +251,9 @@ def text_facts(
     elif note.kind == "monthly_digest":  # PL-M17: shown values and counts only
         facts.update(digest_facts(state, data, month))
         names += digest_names(state, month)
+    elif note.kind == "sitdown_report":  # PL-M15: how it ended, as the Sit-downs screen says
+        facts.update(sitdown_facts(state, note.ref_id))
+        names.append(facts["counterpart"])
     elif note.kind == "year_end_report":
         year = note.ref_id if note.ref_id is not None else turn_to_ym(month, state.meta.start_ym)[0]
         first = month - 11
@@ -280,6 +283,31 @@ def text_facts(
         names += [r.name for r in state.sub(Rivals).active()]
         facts["rivals"] = ", ".join(rivals) or "none"
     return facts, names
+
+
+def sitdown_facts(state: CoreState, result_id: int | None) -> dict[str, str]:
+    """A sit-down's facts: who, over what, in how many rounds and how it ended. Never a chance,
+    a mood or how near an ask came."""
+    from plaza.sim.sitdowns.state import AGREED, COUNCIL, PRODUCER, TRUCE, Sitdowns
+    from plaza.sim.sitdowns.views import ABOUT_LABELS, result_text, subject_text
+
+    r = next((x for x in state.sub(Sitdowns).results if x.id == result_id), None)
+    if r is None:
+        return {"counterpart": "a counterpart"}
+    label = ABOUT_LABELS[r.about]
+    facts = {
+        "counterpart": r.name,
+        "about": subject_text(state, r.about, r.subject_id) or label[:1].lower() + label[1:],
+        "rounds": str(r.rounds),
+        "outcome": result_text(r),
+    }
+    if r.end == AGREED and r.about not in (COUNCIL, TRUCE):
+        facts["runs"] = (
+            "It runs for a year of offers, from the next one."
+            if r.about == PRODUCER
+            else "It runs for a year."
+        )
+    return facts
 
 
 def digest_facts(state: CoreState, data: GameData, month: int) -> dict[str, str]:

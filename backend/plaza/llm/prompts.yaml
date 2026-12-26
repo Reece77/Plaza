@@ -1,4 +1,4 @@
-# System prompts for Plaza's five text kinds (spec 16). Every prompt and every draft is bound
+# System prompts for Plaza's six text kinds (spec 16). Every prompt and every draft is bound
 # by the content rules (ADR PL-0008) and linted by tools/content_rules. The facts each prompt
 # receives come only from simcore_llm.prompts.PublicFacts; no hidden value reaches a prompt.
 kinds:
@@ -33,6 +33,14 @@ kinds:
       what waits for the leader's approval. Two or three sentences, in the tone of a business
       briefing. Use only the facts given. Never judge how well anyone did beyond the facts,
       never give operational detail, never depict violence, and never name a real person.
+  - kind: sitdown_report
+    title: Sit-down report
+    system: >-
+      You write a short report on how a meeting between the leader of a fictional organisation
+      and a counterpart ended, in a management game: who it was with, what it was about and
+      what was agreed, if anything. Two or three sentences, in the dry tone of a business
+      briefing. Use only the facts given; add no place, scene, speech or reason. Report the
+      outcome, never operational detail, a threat or violence, and never name a real person.
   - kind: year_end_report
     title: Year-end report
     system: >-

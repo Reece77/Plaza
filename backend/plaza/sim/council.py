@@ -83,6 +83,7 @@ from plaza.sim.members import Members
 from plaza.sim.org_actions import DissolveUnit
 from plaza.sim.org_actions import apply_action as apply_org_action
 from plaza.sim.recruitment import commit, holder_of
+from plaza.sim.sitdowns.effects import council_support
 from plaza.sim.state import GAME_OVER, PLAYER_ORG_ID, Organisation
 from plaza.sim.structure import active_units, org_view, player_person, tidy
 from plaza.sim.supply_state import Supply
@@ -672,6 +673,7 @@ def utility_terms(
     lobby = (cb.lobby.payment_utility if seat.paid else 0.0) + (
         cb.lobby.sitdown_utility if seat.sitdown else 0.0
     )
+    lobby += council_support(state, motion.id, seat.person_id)  # PL-M15: a sit-down's step
     influence = custody_influence(state, data)  # PL-M5b: the leader lobbies from custody
     if influence != 1.0:
         lobby *= influence

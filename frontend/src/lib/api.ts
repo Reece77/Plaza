@@ -85,6 +85,7 @@ export function useAdvance(slug: string) {
         void client.invalidateQueries({ queryKey: [key, slug] }); // PL-M11
       }
       invalidateLegitimacy(client, slug); // PL-M19
+      void client.invalidateQueries({ queryKey: ['sitdowns', slug] }); // PL-M15
     },
   });
 }
@@ -940,7 +941,12 @@ export type EventChoiceItem = Schemas['EventChoiceOut'];
 export type TextItem = Schemas['TextOut'];
 export type StorylineItem = Schemas['StorylineOut'];
 export type TextKindName =
-  'field_report' | 'council_minutes' | 'tip' | 'year_end_report' | 'monthly_digest'; // PL-M17
+  | 'field_report'
+  | 'council_minutes'
+  | 'tip'
+  | 'year_end_report'
+  | 'monthly_digest'
+  | 'sitdown_report'; // PL-M17, PL-M15
 
 export function invalidateEvents(client: ReturnType<typeof useQueryClient>, slug: string) {
   for (const key of ['inbox', 'texts', 'storylines', 'event-history']) {
@@ -1489,6 +1495,48 @@ export function useLegitimacyAction(slug: string) {
       invalidateLegitimacy(client, slug);
       invalidateBooks(client, slug); // expansions are paid from clean cash
       for (const key of ['state', 'inbox']) {
+        void client.invalidateQueries({ queryKey: [key, slug] });
+      }
+    },
+  });
+}
+
+// --- PL-M15: sit-downs ----------------------------------------------------------------------------
+// The open sit-down, who the leader can sit down with, agreements and results. The actions use the
+// same immediate-action endpoint. No chance, bar or patience reaches here.
+
+export type SitdownsData = Schemas['SitdownsOut'];
+export type OpenSitdownData = Schemas['SitdownOut'];
+export type SitdownActionBody =
+  Schemas['OpenSitdownIn'] | Schemas['SitdownRoundIn'] | Schemas['CloseSitdownIn'];
+
+export const useSitdowns = (slug: string) =>
+  useQuery({
+    queryKey: ['sitdowns', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/sitdowns', { params: { path: { slug } } })),
+    refetchOnMount: 'always', // a war, a route or a motion on another screen moves the list
+  });
+
+export function useSitdownAction(slug: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: SitdownActionBody) =>
+      unwrap(await api.POST('/api/saves/{slug}/actions', { params: { path: { slug } }, body })),
+    onSettled: () => {
+      invalidateSupply(client, slug); // an agreed price or toll
+      invalidateCouncil(client, slug);
+      invalidateLeader(client, slug); // energy
+      for (const key of [
+        'sitdowns',
+        'state',
+        'inbox',
+        'wars',
+        'war',
+        'alliances',
+        'rivals',
+        'rival',
+      ]) {
         void client.invalidateQueries({ queryKey: [key, slug] });
       }
     },

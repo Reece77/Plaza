@@ -45,6 +45,7 @@ from plaza.sim.logistics_data import BP
 from plaza.sim.logistics_state import NO_CREW, Consignment, Logistics, ShipmentResult
 from plaza.sim.research.modifiers import player_factor_bp, research_parts
 from plaza.sim.rivals_state import Rivals
+from plaza.sim.sitdowns.effects import toll_term
 from plaza.sim.structure import active_units, org_view
 from plaza.sim.supply import org_coordination_bp
 from plaza.sim.supply_state import ROOT_CREW
@@ -417,6 +418,11 @@ def explain_cost(state: CoreState, data: GameData, route_id: int) -> RouteExplai
         bp = lb.toll_bp * factor // BP
         rival_bp += bp
         notes.append(RouteExplainLine(f"Toll at {_plaza_name(data, key)} ({name})", bp, "bp"))
+    for rid in sorted({rid for _k, rid, _f in terms.rival_tolls}):  # PL-M15
+        term, rival = toll_term(state, rid), state.sub(Rivals).rival(rid)
+        if term is not None and rival is not None:
+            label = f"Agreed with {rival.name}: off its toll (in it)"
+            notes.append(RouteExplainLine(label, term.value, "bp"))
     notes.append(
         RouteExplainLine(
             "Tolls, of the cargo's value", lb.toll_bp * len(terms.toll_plazas) + rival_bp, "bp"

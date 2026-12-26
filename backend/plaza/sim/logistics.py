@@ -78,6 +78,7 @@ from plaza.sim.research.state import Research
 from plaza.sim.rivals_market import credit_tolls
 from plaza.sim.rivals_state import Rivals
 from plaza.sim.seizure_odds import seizure_rates
+from plaza.sim.sitdowns.effects import cut, toll_term
 from plaza.sim.state import PLAYER_ORG_ID, Organisation
 from plaza.sim.structure import active_units
 from plaza.sim.supply import log_item, org_coordination_bp
@@ -283,6 +284,7 @@ def _rival_tolls(
         if rival is not None:
             factor = data.rivals.personality(rival.personality).toll_factor_bp
             factor = ally_toll_bp(state, data, rival.id, factor)  # PL-M14
+            factor = cut(factor, toll_term(state, rival.id))  # PL-M15
             out.append((key, rival.id, factor))
     return tuple(out)
 

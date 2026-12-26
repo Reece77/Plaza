@@ -3629,7 +3629,8 @@
                     "council_minutes",
                     "tip",
                     "year_end_report",
-                    "monthly_digest"
+                    "monthly_digest",
+                    "sitdown_report"
                   ],
                   "type": "string"
                 },
@@ -6554,6 +6555,76 @@
         }
       }
     },
+    "/api/saves/{slug}/sitdowns": {
+      "get": {
+        "summary": "Get Sitdowns",
+        "description": "The open sit-down, who the leader can sit down with and why not, the agreements that\nrun, and past results, newest first.",
+        "operationId": "getSitdowns",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitdownsOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/saves/{slug}/leader": {
       "get": {
         "summary": "Get Leader",
@@ -7340,6 +7411,15 @@
                   },
                   {
                     "$ref": "#/components/schemas/WithdrawExitIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/OpenSitdownIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SitdownRoundIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CloseSitdownIn"
                   }
                 ],
                 "discriminator": {
@@ -7432,7 +7512,10 @@
                     "leave_group": "#/components/schemas/LeaveGroupIn",
                     "expand_business": "#/components/schemas/ExpandBusinessIn",
                     "declare_exit": "#/components/schemas/DeclareExitIn",
-                    "withdraw_exit": "#/components/schemas/WithdrawExitIn"
+                    "withdraw_exit": "#/components/schemas/WithdrawExitIn",
+                    "open_sitdown": "#/components/schemas/OpenSitdownIn",
+                    "sitdown_round": "#/components/schemas/SitdownRoundIn",
+                    "close_sitdown": "#/components/schemas/CloseSitdownIn"
                   }
                 },
                 "title": "Body"
@@ -7497,6 +7580,16 @@
   },
   "components": {
     "schemas": {
+      "About": {
+        "type": "string",
+        "enum": [
+          "truce",
+          "supplier",
+          "producer",
+          "toll",
+          "council"
+        ]
+      },
       "AccountExplainOut": {
         "properties": {
           "code": {
@@ -9520,6 +9613,20 @@
         ],
         "title": "CloseSearchIn"
       },
+      "CloseSitdownIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "close_sitdown",
+            "title": "Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "CloseSitdownIn"
+      },
       "CloseSiteIn": {
         "properties": {
           "kind": {
@@ -10300,6 +10407,58 @@
         ],
         "title": "CouncilSeatOut"
       },
+      "CounterpartOut": {
+        "properties": {
+          "about": {
+            "$ref": "#/components/schemas/About"
+          },
+          "about_label": {
+            "type": "string",
+            "title": "About Label"
+          },
+          "subject_id": {
+            "type": "integer",
+            "title": "Subject Id"
+          },
+          "member_id": {
+            "type": "integer",
+            "title": "Member Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "energy": {
+            "type": "integer",
+            "title": "Energy"
+          },
+          "open": {
+            "type": "boolean",
+            "title": "Open"
+          },
+          "why_not": {
+            "type": "string",
+            "title": "Why Not"
+          }
+        },
+        "type": "object",
+        "required": [
+          "about",
+          "about_label",
+          "subject_id",
+          "member_id",
+          "name",
+          "subject",
+          "energy",
+          "open",
+          "why_not"
+        ],
+        "title": "CounterpartOut"
+      },
       "CourtRecordOut": {
         "properties": {
           "id": {
@@ -10721,6 +10880,14 @@
           "now_bp"
         ],
         "title": "EffectOut"
+      },
+      "End": {
+        "type": "string",
+        "enum": [
+          "agreed",
+          "closed",
+          "walked"
+        ]
       },
       "EndCampaignIn": {
         "properties": {
@@ -16197,6 +16364,34 @@
         ],
         "title": "OpenSearchIn"
       },
+      "OpenSitdownIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "open_sitdown",
+            "title": "Kind"
+          },
+          "about": {
+            "$ref": "#/components/schemas/About"
+          },
+          "subject_id": {
+            "type": "integer",
+            "title": "Subject Id"
+          },
+          "member_id": {
+            "type": "integer",
+            "title": "Member Id",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "about",
+          "subject_id"
+        ],
+        "title": "OpenSitdownIn"
+      },
       "OpenSiteIn": {
         "properties": {
           "kind": {
@@ -20440,6 +20635,392 @@
         ],
         "title": "ShockOut"
       },
+      "SitdownFactOut": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "named": {
+            "type": "boolean",
+            "title": "Named"
+          }
+        },
+        "type": "object",
+        "required": [
+          "index",
+          "text",
+          "named"
+        ],
+        "title": "SitdownFactOut"
+      },
+      "SitdownMoveOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "available"
+        ],
+        "title": "SitdownMoveOut"
+      },
+      "SitdownOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "about": {
+            "$ref": "#/components/schemas/About"
+          },
+          "about_label": {
+            "type": "string",
+            "title": "About Label"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "round_no": {
+            "type": "integer",
+            "title": "Round No"
+          },
+          "rounds_in_all": {
+            "type": "integer",
+            "title": "Rounds In All"
+          },
+          "topic": {
+            "type": "string",
+            "title": "Topic"
+          },
+          "moves_a_round": {
+            "type": "integer",
+            "title": "Moves A Round"
+          },
+          "moves": {
+            "items": {
+              "$ref": "#/components/schemas/SitdownMoveOut"
+            },
+            "type": "array",
+            "title": "Moves"
+          },
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/SitdownFactOut"
+            },
+            "type": "array",
+            "title": "Facts"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/SitdownStepOut"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "mood": {
+            "type": "string",
+            "title": "Mood"
+          },
+          "rounds": {
+            "items": {
+              "$ref": "#/components/schemas/SitdownRoundOut"
+            },
+            "type": "array",
+            "title": "Rounds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "about",
+          "about_label",
+          "name",
+          "subject",
+          "round_no",
+          "rounds_in_all",
+          "topic",
+          "moves_a_round",
+          "moves",
+          "facts",
+          "steps",
+          "mood",
+          "rounds"
+        ],
+        "title": "SitdownOut"
+      },
+      "SitdownResultOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "about": {
+            "$ref": "#/components/schemas/About"
+          },
+          "about_label": {
+            "type": "string",
+            "title": "About Label"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "date_label": {
+            "type": "string",
+            "title": "Date Label"
+          },
+          "rounds": {
+            "type": "integer",
+            "title": "Rounds"
+          },
+          "end": {
+            "$ref": "#/components/schemas/End"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "about",
+          "about_label",
+          "name",
+          "date_label",
+          "rounds",
+          "end",
+          "text"
+        ],
+        "title": "SitdownResultOut"
+      },
+      "SitdownRoundIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "sitdown_round",
+            "title": "Kind"
+          },
+          "moves": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Moves",
+            "default": []
+          },
+          "fact": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fact"
+          },
+          "ask": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ask"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "SitdownRoundIn"
+      },
+      "SitdownRoundOut": {
+        "properties": {
+          "topic": {
+            "type": "string",
+            "title": "Topic"
+          },
+          "moves": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Moves"
+          },
+          "asked": {
+            "type": "string",
+            "title": "Asked"
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "topic",
+          "moves",
+          "asked",
+          "answer"
+        ],
+        "title": "SitdownRoundOut"
+      },
+      "SitdownStepOut": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "standing": {
+            "type": "boolean",
+            "title": "Standing"
+          },
+          "can_ask": {
+            "type": "boolean",
+            "title": "Can Ask"
+          }
+        },
+        "type": "object",
+        "required": [
+          "index",
+          "label",
+          "standing",
+          "can_ask"
+        ],
+        "title": "SitdownStepOut"
+      },
+      "SitdownTermOut": {
+        "properties": {
+          "about": {
+            "$ref": "#/components/schemas/About"
+          },
+          "about_label": {
+            "type": "string",
+            "title": "About Label"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "from_label": {
+            "type": "string",
+            "title": "From Label"
+          },
+          "until_label": {
+            "type": "string",
+            "title": "Until Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "about",
+          "about_label",
+          "name",
+          "subject",
+          "text",
+          "from_label",
+          "until_label"
+        ],
+        "title": "SitdownTermOut"
+      },
+      "SitdownsOut": {
+        "properties": {
+          "current": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SitdownOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "counterparts": {
+            "items": {
+              "$ref": "#/components/schemas/CounterpartOut"
+            },
+            "type": "array",
+            "title": "Counterparts"
+          },
+          "terms": {
+            "items": {
+              "$ref": "#/components/schemas/SitdownTermOut"
+            },
+            "type": "array",
+            "title": "Terms"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/SitdownResultOut"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "energy_left": {
+            "type": "integer",
+            "title": "Energy Left"
+          },
+          "wait_months": {
+            "type": "integer",
+            "title": "Wait Months"
+          },
+          "walkout_wait_months": {
+            "type": "integer",
+            "title": "Walkout Wait Months"
+          }
+        },
+        "type": "object",
+        "required": [
+          "current",
+          "counterparts",
+          "terms",
+          "results",
+          "energy_left",
+          "wait_months",
+          "walkout_wait_months"
+        ],
+        "title": "SitdownsOut"
+      },
       "SiteInputOut": {
         "properties": {
           "slot": {
@@ -20489,6 +21070,11 @@
               }
             ],
             "title": "Unit Cost Cents"
+          },
+          "agreed_bp": {
+            "type": "integer",
+            "title": "Agreed Bp",
+            "default": 0
           }
         },
         "type": "object",
@@ -22633,6 +23219,11 @@
           "truce_offered": {
             "type": "boolean",
             "title": "Truce Offered"
+          },
+          "truce_proposed": {
+            "type": "boolean",
+            "title": "Truce Proposed",
+            "default": false
           }
         },
         "type": "object",

@@ -1368,6 +1368,43 @@ EXIT_TARGETS: Final[tuple[Target, ...]] = (
 )
 
 
+# --- PL-M15's readings (T-M15-1 to T-M15-5): read by their own runner, for PL-M20 ----------
+
+NOT_SITDOWNS = "read by uv run python -m plaza.balance.sitdown_readings (PL-M15-readings.md)"
+SITDOWN_TARGETS: Final[tuple[Target, ...]] = (
+    Target(
+        "T-M15-1",
+        "sit-downs held, and how they end, by counterpart",
+        (),
+        _not_read(NOT_SITDOWNS),
+    ),
+    Target(
+        "T-M15-2",
+        "months at war a game, and the median truce agreed at a sit-down",
+        (),
+        _not_read(NOT_SITDOWNS),
+    ),
+    Target(
+        "T-M15-3",
+        "supply cost a lot, import price a lot and rivals' toll, with and without sit-downs",
+        (),
+        _not_read(NOT_SITDOWNS),
+    ),
+    Target(
+        "T-M15-4",
+        "December tribute and expansion motions passed, lobbying by word and at sit-downs",
+        (),
+        _not_read(NOT_SITDOWNS),
+    ),
+    Target(
+        "T-M15-5",
+        "survival to December 2035, and the leader's mean heat",
+        (),
+        _not_read(NOT_SITDOWNS),
+    ),
+)
+
+
 TARGETS: Final[tuple[Target, ...]] = (
     # Bands as Reece approved them for PL-M10 (2026-12-12; brief docs/tasks/PL-M10-v1-balance.md)
     Target(
@@ -1690,6 +1727,7 @@ TARGETS: Final[tuple[Target, ...]] = (
     *THIRTY_TARGETS,
     *INFLUENCE_TARGETS,  # PL-M16
     *EXIT_TARGETS,  # PL-M19
+    *SITDOWN_TARGETS,  # PL-M15
 )
 
 

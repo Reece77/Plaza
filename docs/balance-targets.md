@@ -88,6 +88,11 @@ PL-M9c (brief `docs/tasks/PL-M9c-balance-groundwork.md`, sub-tasks 7-9). Every c
 | T-M19-2 | failed reviews, by the condition that broke | PL-M19 (sub-task 10) | as T-M19-1 | - | `launderer-to-exit` heat 9, clean years 3, hidden case 2, case 1; `cautious/exit` heat 7, clean years 5; `launderer/exit` heat 25, case 7, clean years 5, hidden case 1 | reading (PL-M20) |
 | T-M19-3 | clean wealth retained at the end, median of the games that exit | PL-M19 (sub-task 10) | as T-M19-1 | - | `launderer-to-exit` $11.2M; `cautious/exit` $10.6M; `launderer/exit` $13.7M | reading (PL-M20) |
 | T-M19-4 | the score, median by strategy | PL-M19 (sub-task 10) | as T-M19-1 | - | `launderer-to-exit` 474, `cautious/exit` 470, `launderer/exit` 488; plain: cautious 328, aggressive 342, launderer 402, warlord 363, importer 370 | reading (PL-M20) |
+| T-M15-1 | sit-downs held, and how they end, by counterpart | PL-M15 (sub-task 10; ADR PL-0023) | the five strategies plain, eager (`/sitdowns`) and sparing (`/sparing`), and `importer` with a council by word or at sit-downs (`plaza/balance/sitdown_reference.py`); seeds 1-40; 30 years; events on | - | suppliers agree 97-100%, producers 97%, tolls 76-79%, council 98%; the eager overlay holds 159-413 a game, the sparing one 79-111 (report `PL-M15-readings.md`) | reading (PL-M20) |
+| T-M15-2 | months at war a game, and the median truce agreed at a sit-down | PL-M15 (sub-task 10) | as T-M15-1 | - | plain 2.7-7.8, sparing 0.5-1.8, eager 0.8-3.1; median truce 12 months | reading (PL-M20) |
+| T-M15-3 | supply cost a lot, import price a lot and rivals' toll, with and without sit-downs | PL-M15 (sub-task 10) | as T-M15-1 | - | `importer` $584, $488 and 10.8% plain; $557, $471 and 10.0% sparing; $394, $456 and 8.7% eager (shorter games) | reading (PL-M20) |
+| T-M15-4 | December tribute and expansion motions passed, lobbying by word and at sit-downs | PL-M15 (sub-task 10) | as T-M15-1 | - | 64% (927 of 1,454) by word; 54% (786 of 1,450) at sit-downs | reading (PL-M20) |
+| T-M15-5 | survival to December 2035, and the leader's mean heat | PL-M15 (sub-task 10) | as T-M15-1 | - | plain 16-38 of 40, heat 1-9; sparing 13-34, heat 7-15; eager 5-29, heat 12-54 | reading (PL-M20) |
 
 ## PL-M10's bands (Reece, 2026-12-12)
 
@@ -337,6 +342,15 @@ PL-M19 (brief `docs/tasks/PL-M19-legitimacy-exit.md`, sub-task 10) adds the `leg
 
 - **After merging PL-M12 and PL-M14a** (`main` `e5ab141`): neither moves an 11-year reading (see their sections above). On the merged branch the v1 window's Decembers to 2016 and the golden Decembers to 2035 differ from `main`'s only by the `legitimacy` digest and the total that includes it, and the no-reach record passes as recorded.
 - **PL-M19's own readings** (T-M19-1 to T-M19-4) come from `plaza.balance.exit_readings`; see `docs/reports/PL-M19-readings.md`.
+
+## Not moved at PL-M15: sit-downs, with nobody sitting down
+
+PL-M15 (brief `docs/tasks/PL-M15-sit-downs.md`; ADR PL-0023) moves Plaza to sim-core v1.1.0, adds the `sitdowns` sub-state and lets a truce be proposed by word once a month in each war. No reference strategy sits down. The nightly calibration (five shards, seeds 1-40, events off and on, `--guard`) ran on both sides:
+
+- **before:** `main` at `2e08744` (run 51895911919); 1,470 games; success;
+- **after:** the PL-M15 branch at `a54f346`, with that `main` merged (dispatched; run 51897439522); 1,470 games; success.
+
+**Nothing moved.** `calibration.md` and `calibration.json` differ only in the commit and timing lines. The no-reach record passes as recorded. PL-M15's own readings (T-M15-1 to T-M15-5) come from `plaza.balance.sitdown_readings`; see `docs/reports/PL-M15-readings.md`.
 
 ## Moved at PL-M14b: the price walk after 2025
 

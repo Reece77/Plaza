@@ -1357,3 +1357,13 @@ class AbroadRow(Base):
     __tablename__ = "abroad"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     record_json: Mapped[str] = mapped_column(Text)
+
+
+class SitdownsRow(Base):  # PL-M15
+    """Plaza's `sitdowns` sub-state (the open sit-down, terms, waits and results; schema v26): one
+    row holding sim-core's canonical encoding (SC-0003), written whole when it changes. A save
+    made before PL-M15 has no row and reads as none held. The record holds hidden values."""
+
+    __tablename__ = "sitdowns"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    record_json: Mapped[str] = mapped_column(Text)

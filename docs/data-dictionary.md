@@ -1364,3 +1364,21 @@ One row (id 1) holding the `abroad` sub-state (ADR PL-0015) as sim-core's canoni
 | record_json | TEXT | `opened`: (market id, turn), in the order opened; `cash`: (market id, cents) of sales waiting there; `sell_caps`: (market id, product, lots); `prices`: (market id, product, basis points of the still price), from January 2026; `agency`: the Continental Narcotics Office's record, as `agency`'s, null until Europe opens (its budget and pressure figures are hidden) |
 
 Stock, sales, rivals' shares, reputation and harm of an export market are ordinary rows of the existing tables, with its market id (2 US Midwest, 3 US East, 4 Europe). The ledger's `D1050_cash_away` stays one account: the total over every market and the road.
+
+## Sit-downs (schema v26, migration 0026, PL-M15)
+
+`0026_sitdowns` on PL-M14b's `0025_abroad`. A save made before v26 gains an empty table and reads as no sit-down held. No draw and no data read in the migration.
+
+### sitdowns
+
+One row (id 1) holding the `sitdowns` sub-state (ADR PL-0023) as sim-core's canonical encoding (SC-0003), synced whole when it changes.
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| id | INTEGER | Always 1 |
+| record_json | TEXT | `current`: the open sit-down, or null (what it is about, its subject and council member, the counterpart's name, the month, the rounds played with their moves, asks and answers, the facts named, the standing step); `terms`: the agreements that run (what about, subject, member, step, value, first and last month); `waits`: (rival, supplier, producer or member, id, the first month it sits down again); `results`: the last 40 that ended; `next_id`; `proposed_turn` and `proposed_wars`: the wars a truce was proposed in by word that month. **Hidden**, inside `current`: `talk` (sim-core's conversation with its draws), `bar_bp`, `patience`, `chances_bp` |
+
+### Changed values (PL-M15)
+
+- `event_text.kind` gains `sitdown_report`: the report of a sit-down that ended the month before.
+- A term's `value` is basis points off a price or toll, or hundredths of support in a council vote. A truce leaves no term: its length is in the truce's own `until_turn`.

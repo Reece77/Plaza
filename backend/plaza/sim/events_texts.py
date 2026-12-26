@@ -110,6 +110,11 @@ def queue_texts(
 
     if state.sub(Automation).months_of(turn):
         notes = notes.add_text("monthly_digest", lands)
+    from plaza.sim.sitdowns.state import Sitdowns  # PL-M15: how each sit-down ended
+
+    for r in state.sub(Sitdowns).results:
+        if r.turn == turn:
+            notes = notes.add_text("sitdown_report", lands, r.id)
     if next_month == terms.year_end_month:
         ended = year if month == DECEMBER else year - 1
         notes = notes.add_text("year_end_report", lands, ended)

@@ -185,6 +185,7 @@ class SiteInputOut(BaseModel):
     supplier_id: int | None
     supplier_name: str | None
     unit_cost_cents: int | None
+    agreed_bp: int = 0  # PL-M15: the cut agreed at a sit-down, already in the cost
 
 
 class SiteOut(BaseModel):
@@ -513,6 +514,7 @@ def _site(v: SiteView) -> SiteOut:
                 supplier_id=i.supplier_id,
                 supplier_name=i.supplier_name,
                 unit_cost_cents=i.unit_cost_cents,
+                agreed_bp=i.agreed_bp,
             )
             for i in v.inputs
         ],

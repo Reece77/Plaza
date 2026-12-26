@@ -1213,3 +1213,78 @@ legitimacy: # PL-M19 the legitimacy exit (ADR PL-0018); with no group founded no
     legacy: { points: 1, per: 1, cap: 100 } # a point of the leader's respect (0-100)
     wealth_retained: { points: 5, per: 20000000, cap: 250 } # $200,000 of clean wealth held at the end
     since_last_case: { points: 10, per: 12, cap: 100 } # 12 months since the last known case closed
+sitdowns: # PL-M15 sit-downs (ADR PL-0023); every number is a first value for PL-M20 (A); with no sit-down held no key here changes a game
+  energy: 10 # energy points a sit-down takes; a council member's takes leader.energy.sitdown and counts to council.lobby.sitdowns_per_meeting
+  wait_months: 6 # months before the same counterpart sits down again
+  walkout_wait_months: 12 # the same after it has left the table
+  walkout_relation: 5 # points off a rival's relation with the player when it leaves
+  results_kept: 40 # ended sit-downs the save remembers
+  patience: [2, 4] # hidden: drawn at the opening, whole numbers
+  refused_cost: 1 # patience a refused ask takes, one step outside the zone
+  far_cost: 2 # patience an ask further outside takes
+  press_cost: 1 # patience the press move takes
+  speaker: { negotiation: 0.5, charisma: 0.3, judgement: 0.2 } # the leader's skills behind the speaker's factor; sums to 1
+  rival_traits: # a rival's traits at the table, 1-20, by personality (rivals.yaml); a trait not listed is the middle
+    expansionist: { ego: 15, professionalism: 9 }
+    trader: { professionalism: 16, ego: 8, temperament: 14 }
+    hardline: { ego: 17, temperament: 6, loyalty: 13 }
+    cautious: { temperament: 14, ego: 7, loyalty: 13 }
+    opportunist: { greed: 16, loyalty: 6 }
+    aggrieved: { ego: 15, temperament: 5, sociability: 7 }
+  talks: # sim-core simcore.talks (SC-0023)
+    skill: [0.8, 1.2] # the speaker's factor at skill 1 and at 20
+    trait_band: [0.7, 1.3] # bounds of a counterpart's factor on a move
+    receptiveness: [0.7, 1.3] # hidden: drawn for each round
+    delegate_noise: 0.0 # nobody sits down for the leader
+    max_moves: 2 # moves a round
+    kinds:
+      sitdown:
+        moves: [respect, reason, reassure, common_ground, press, neutral]
+        requires: { common_ground: common_ground } # a shared enemy, an alliance or a clean payment record
+        cites: [reason] # a reason names a shown fact
+        effects: { respect: 0.3, reason: 0.4, reassure: 0.3, common_ground: 0.4, press: 0.2, neutral: 0.0 } # strength in -1..1
+        topic_effects: # where a round's topic changes a move's strength
+          standing: { respect: 0.6, reason: 0.1, reassure: 0.2, common_ground: 0.3, press: -0.5 } # where they stand with the player
+          terms: { respect: 0.1, reason: 0.6, reassure: 0.1, common_ground: 0.2, press: 0.5 } # the terms themselves
+          doubt: { respect: 0.2, reason: 0.4, reassure: 0.6, common_ground: 0.3, press: -0.4 } # whether it will hold
+          interest: { respect: 0.1, reason: 0.4, reassure: 0.2, common_ground: 0.6, press: 0.2 } # what is in it for them
+        trait_weights: # a move's factor: 1 + weight x (trait - 10.5) / 9.5
+          respect: [ego, 0.3]
+          reason: [professionalism, 0.3]
+          reassure: [loyalty, 0.3]
+          common_ground: [sociability, 0.3]
+          press: [temperament, 0.3]
+        prompts: [2, 4] # rounds, drawn at the opening
+        outputs:
+          goodwill: { points: 1000, step: 2500 } # bp of chance a full-strength round earns, and the most a sit-down moves it either way
+  truce: # a truce in a war with the player
+    values: [6, 12, 18, 24] # months of truce asked for
+    chance_bp: [12500, 10000, 7000, 4500] # multiplies PL-M7b's own chance (conflict.truce): 12 months is the usual truce, at that chance
+    months: 0 # the step is the length itself
+  supplier: # a supplier's price
+    values: [300, 600, 900, 1200] # bp off the price
+    chance_bp: [8000, 6000, 3500, 1500] # before anything is said
+    months: 12 # months the cut runs
+    per_month_bp: 50 # added for each month the player has ordered from it
+    record_cap_bp: 1500 # the most the record adds
+    clean_months: 6 # months ordered that count as a clean payment record
+  producer: # a producer's price, on its offers from the next month
+    values: [400, 800, 1200, 1600] # bp off the price
+    chance_bp: [8000, 6000, 3500, 1500]
+    months: 12
+    on_time_bp: 100 # added for each month paid on time
+    late_bp: 300 # taken for each month paid late
+    record_cap_bp: 2000 # the most the record moves it either way
+    home_region: andean # corridors.yaml's region key
+    present_bp: 1000 # added while the player holds a plaza there
+  toll: # a rival's toll on the player's cargo, after an ally's cut (corridors.diplomacy)
+    values: [1500, 3000, 4500, 6000] # bp off the toll
+    chance_bp: [7000, 5000, 3000, 1200]
+    months: 12
+    temper_weight_bp: 2000 # moved by the personality's truce_bp, from its middle to either end
+    relation_weight_bp: 3000 # moved by the relation, from 0 to 100 either way
+  council: # a member's support on one open motion
+    values: [15, 30, 45, 60] # hundredths added to the member's vote (council.lobby.sitdown_utility is 30)
+    chance_bp: [9500, 7500, 4500, 2000]
+    months: 0 # as long as the motion is open
+    confidence_weight_bp: 2500 # moved by confidence, from 50 to 0 or 100

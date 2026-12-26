@@ -178,7 +178,7 @@ def test_the_new_printouts_read_no_hidden_value(
     assert ("research:" in text) == (key == "pt-research")
 
 
-def test_fifteen_scenarios_each_with_a_pin_and_three_fallbacks() -> None:
+def test_sixteen_scenarios_each_with_a_pin_and_three_fallbacks() -> None:
     assert list(SCENARIOS) == [
         "pt-start", "pt-growth", "pt-heat", "pt-council", "pt-captured", "pt-war", "pt-import",
         "pt-auto",  # PL-M17
@@ -189,6 +189,7 @@ def test_fifteen_scenarios_each_with_a_pin_and_three_fallbacks() -> None:
         "exit-ready",  # PL-M19
         "exit-fails",
         "pt-europe",  # PL-M14b
+        "pt-sitdown",  # PL-M15
     ]  # fmt: skip
     assert all(len(s.seeds) == 4 for s in SCENARIOS.values() if s.key != "pt-start")
 

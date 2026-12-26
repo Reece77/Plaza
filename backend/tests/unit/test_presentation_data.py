@@ -49,6 +49,7 @@ def templates() -> set[str]:
         legitimacy_routes,
         logistics_routes,
         quality_routes,
+        sitdowns_routes,
         supply_routes,
         territory_routes,
     )  # fmt: skip
@@ -56,7 +57,7 @@ def templates() -> set[str]:
 
     mods = (r, territory_routes, supply_routes, books_routes, logistics_routes,
             council_routes, heat_routes, agency_routes, conflict_routes, imports_routes,
-            quality_routes, legitimacy_routes)  # fmt: skip
+            quality_routes, legitimacy_routes, sitdowns_routes)  # fmt: skip
     return {k for m in mods for k in m.TEMPLATES}
 
 

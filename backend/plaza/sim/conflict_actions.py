@@ -7,7 +7,7 @@ immediate actions).
   term (`spending_unit_cents` of it a plaza is one unit), paid in the conflict phase.
 - `propose_truce(war_id)`: the rival answers at once with one uniform on `war`, keyed
   `(war_id, TRUCE_KEY, sequence)`, against `truce_chance_bp`; accepted, the war ends as it
-  stands and a truce holds for `truce.months`.
+  stands and a truce holds for `truce.months`. Once a month in each war (PL-M15).
 - `answer_truce(war_id, accept)`: the player's answer to a rival's pending offer.
 - `propose_alliance(rival_id)`: the rival answers by relation and shared enemies (no draw).
 - `break_alliance(alliance_id)`: a council matter (question 16). With a council of
@@ -46,6 +46,7 @@ from plaza.sim.data_models import GameData
 from plaza.sim.errors import ConflictRuleError, RivalNotFoundError, WarNotFoundError
 from plaza.sim.rivals_data import INTENSITIES
 from plaza.sim.rivals_state import Rivals
+from plaza.sim.sitdowns.state import Sitdowns
 from plaza.sim.state import PLAYER_ORG_ID
 
 BREAK_MOTION: Final = "break_alliance"
@@ -172,12 +173,24 @@ def _ended(state: CoreState, war: War, reason: str) -> LogItem:
     )  # fmt: skip
 
 
+def _once_a_month(state: CoreState, war_id: int) -> CoreState:
+    """PL-M15: a truce is proposed by word once a month in each war, so asking again for a new
+    draw is not a way to one (ADR PL-0023 section 6)."""
+    sitdowns = state.sub(Sitdowns)
+    asked = sitdowns.proposed_wars if sitdowns.proposed_turn == state.turn else ()
+    if sitdowns.proposed_in(war_id, state.turn):
+        raise ConflictRuleError("a truce has already been proposed in this war this month")
+    wars = tuple(sorted((*asked, war_id)))
+    return state.with_sub(replace(sitdowns, proposed_turn=state.turn, proposed_wars=wars))
+
+
 def propose_truce(
     state: CoreState, action: ConflictAction, data: GameData, rng: RngFactory, seq: int
 ) -> Outcome:
     assert isinstance(action, ProposeTruce)
     war = player_war(state, action.war_id)
     rival = war.other(PLAYER_ORG_ID)
+    state = _once_a_month(state, war.id)
     chance = truce_chance_bp(state, data, war, rival)
     u = float(war_gen(rng, state.turn, war.id, TRUCE_KEY, seq).random())
     if u * BP < chance:

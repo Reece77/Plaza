@@ -68,6 +68,7 @@ describe('nav', () => {
       'family',
       'research', // PL-M11, appended after Automation
       'legitimacy', // PL-M19, appended after Research
+      'sitdowns', // PL-M15, appended after Legitimacy
     ]);
   });
 });

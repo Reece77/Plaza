@@ -47,6 +47,7 @@ from plaza.db.recruitment_io import clear_recruitment, load_recruitment, write_r
 from plaza.db.research_io import load_research, write_research
 from plaza.db.rivals_io import load_rivals, write_rival_orgs, write_rivals
 from plaza.db.rows import RowCache, SyncStats, sync
+from plaza.db.sitdowns_io import load_sitdowns, write_sitdowns
 from plaza.db.supply_io import load_supply, write_supply
 from plaza.db.territory_io import load_territory, write_territory
 from plaza.sim.abroad_state import Abroad
@@ -70,6 +71,7 @@ from plaza.sim.quality_state import MarketQuality
 from plaza.sim.recruitment import Recruitment
 from plaza.sim.research.state import Research
 from plaza.sim.rivals_state import Rivals
+from plaza.sim.sitdowns.state import Sitdowns
 from plaza.sim.state import PLAYER_ORG_ID, CellLevels, Organisation, SaveInfo, new_state
 from plaza.sim.supply_state import Supply
 from plaza.sim.territory_state import Territory
@@ -149,6 +151,7 @@ def write_people(session: Session, state: CoreState) -> None:
     write_corridors(session, state.sub(Corridors))  # PL-M14: the one row, when it changed
     write_legitimacy(session, state.sub(Legitimacy))  # PL-M19: the one row, when it changed
     write_abroad(session, state.sub(Abroad))  # PL-M14b: the one row, when it changed
+    write_sitdowns(session, state.sub(Sitdowns))  # PL-M15: the one row, when it changed
 
 
 def write_log(session: Session, log_items: Iterable[LogItem]) -> None:
@@ -223,6 +226,7 @@ def load_state(session: Session) -> CoreState:
     state = state.with_sub(load_corridors(session))  # PL-M14
     state = state.with_sub(load_legitimacy(session))  # PL-M19
     state = state.with_sub(load_abroad(session))  # PL-M14b
+    state = state.with_sub(load_sitdowns(session))  # PL-M15
     events, notes = load_events(session)  # PL-M8
     return state.with_sub(events).with_sub(notes)
 

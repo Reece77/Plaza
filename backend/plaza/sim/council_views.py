@@ -39,6 +39,8 @@ from plaza.sim.data_models import GameData
 from plaza.sim.errors import CouncilRuleError, MotionNotFoundError, PersonNotFoundError
 from plaza.sim.heat import council_heat_band
 from plaza.sim.members import Members
+from plaza.sim.sitdowns.effects import council_support
+from plaza.sim.sitdowns.state import Sitdowns
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.structure import player_person
 from plaza.sim.territory_state import Territory
@@ -219,6 +221,7 @@ def motion_view(state: CoreState, data: GameData, m: CouncilMotion) -> MotionVie
         low = high = passing = 0
         chances = tuple(0 for _ in seats)
         confidences = tuple(CONFIDENCE_NEUTRAL for _ in seats)
+    sitdowns = state.sub(Sitdowns)
     return MotionView(
         id=m.id,
         kind=m.kind,
@@ -242,7 +245,7 @@ def motion_view(state: CoreState, data: GameData, m: CouncilMotion) -> MotionVie
                 weight=s.weight,
                 confidence=conf,
                 paid=s.paid,
-                sitdown=s.sitdown,
+                sitdown=s.sitdown or sitdowns.held_on(m.id, s.person_id),  # PL-M15
                 fixed=s.fixed,
                 vote=s.vote,
                 chance_bp=chance,
@@ -451,6 +454,11 @@ def explain_motion(state: CoreState, data: GameData, motion_id: int) -> CouncilE
         _line("Yes share, high (90th percentile)", pred.high_bp, "bp"),
         _line("Needed to pass", m.threshold_bp, "bp"),
         _line("Ballot noise sd", data.balance.council.vote.sd, "points"),
+        *(  # PL-M15: already in the member's lobbying
+            _line(f"Agreed with {name_of(state, t.person_id)} at a sit-down", support, "points")
+            for t in pred.terms
+            if (support := council_support(state, m.id, t.person_id))
+        ),
     )
     return CouncilExplain(
         f"Motion {m.id}: {m.kind}", "motion", pred.pass_bp, "bp", "none", tuple(lines), notes
