@@ -209,6 +209,7 @@ function MotionCard({
   busy: boolean;
   explain: (e: Explain) => void;
 }) {
+  const { slug = '' } = useParams();
   const leader = council.standing === 'leader';
   const open = motion.status === 'open';
   const mySeat = motion.seats.find((s) => s.person_id === playerId);
@@ -339,6 +340,16 @@ function MotionCard({
                       })
                     }
                     data-testid={`lobby-sit-${motion.id}-${s.person_id}`}
+                  >
+                    Send word
+                  </Button>
+                  <Button
+                    component={Link}
+                    to={`/game/${slug}/sitdowns?about=council`}
+                    size="compact-xs"
+                    variant="subtle"
+                    aria-label={`Sit down with ${s.name}`}
+                    data-testid={`council-sitdown-${motion.id}-${s.person_id}`}
                   >
                     Sit down
                   </Button>

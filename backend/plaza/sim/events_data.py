@@ -25,6 +25,7 @@ TEXT_KINDS: Final = (
     "field_report",
     "informant_tip",
     "monthly_digest",  # PL-M17
+    "sitdown_report",  # PL-M15
     "year_end_report",
 )
 

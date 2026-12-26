@@ -7,10 +7,10 @@
 // the producers panel (record, offer, lane and plaza, landed cost, Buy).
 // PL-M12: a precursor shows its era and the controls on it; the Substitution race panel lists
 // each product's families once a control has prompted one.
-import { Badge, Card, Group, Stack, Text, Title } from '@mantine/core';
+import { Badge, Button, Card, Group, Stack, Text, Title } from '@mantine/core';
 import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo, useState, type KeyboardEvent } from 'react';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { ImportsPanel } from '../components/ImportsPanel';
 import { NodeEra, SubstitutionRace } from '../components/PrecursorEras';
@@ -203,9 +203,18 @@ export function SupplyChainScreen() {
   return (
     <>
       <AreaOwner slug={slug} area="production" /> {/* PL-M17 */}
-      <Title order={2} mb="md">
-        Supply chain
-      </Title>
+      <Group justify="space-between" mb="md">
+        <Title order={2}>Supply chain</Title>
+        <Button
+          component={Link}
+          to={`/game/${slug}/sitdowns?about=supplier`}
+          size="xs"
+          variant="light"
+          data-testid="supply-sitdown"
+        >
+          Sit down over a price
+        </Button>
+      </Group>
       <Group align="flex-start" wrap="nowrap">
         <Card withBorder p="xs" style={{ overflowX: 'auto' }}>
           <svg

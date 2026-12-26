@@ -43,6 +43,7 @@ from plaza.sim.org_views import organisation_view, seats_view
 from plaza.sim.quality_views import harm_view, reputation_view
 from plaza.sim.recruitment import Recruitment, monthly_payroll_cents
 from plaza.sim.rivals_views import rivals_view
+from plaza.sim.sitdowns.views import sitdowns_view
 from plaza.sim.state import PLAYER_ORG_ID, Organisation, SaveInfo, is_active
 from plaza.sim.supply import demand_series, unlocked, ym
 from plaza.sim.supply_views import markets_view, sites_view, supply_chain_view
@@ -237,7 +238,19 @@ def inspect(save: str = typer.Option(...)) -> None:
     _quality(state)  # PL-M7d
     _influence(state)  # PL-M16
     _world(state)  # PL-M14
+    _sitdowns(state)  # PL-M15
     typer.echo(f"Status: {state.meta.status}")
+
+
+def _sitdowns(state: CoreState) -> None:
+    """The open sit-down and the agreements that run (PL-M15); nothing if there are none."""
+    v = sitdowns_view(state, loader.data_for(state))
+    if v.current is not None:
+        c = v.current
+        typer.echo(f"Sit-down with {c.name}: {c.about_label.lower()}, round {c.round_no}")
+    for t in v.terms:
+        until = f"until {t.until_label}" if t.until_label else "until the vote"
+        typer.echo(f"Agreed with {t.name}: {t.text.lower()}, {until}")
 
 
 def _agency(state: CoreState) -> None:

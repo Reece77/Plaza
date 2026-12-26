@@ -38,6 +38,7 @@ from plaza.sim.data_models import GameData
 from plaza.sim.errors import PlazaNotFoundError, WarNotFoundError
 from plaza.sim.rivals_holdings import BANDS
 from plaza.sim.rivals_state import Rival, Rivals
+from plaza.sim.sitdowns.state import Sitdowns
 from plaza.sim.state import PLAYER_ORG_ID
 
 type ExplainUnit = Literal["strength", "bp", "factor", "cents", "count", "months"]
@@ -94,6 +95,7 @@ class WarView:
     monthly_cost_cents: int | None  # the player's, at its intensity and spending
     months_of_cash: int | None
     truce_offered: bool
+    truce_proposed: bool = False  # PL-M15: by word, this month
 
 
 @dataclass(frozen=True, slots=True)
@@ -213,6 +215,7 @@ def war_view(
         monthly_cost_cents=cost,
         months_of_cash=cash_months,
         truce_offered=any(o.war_id == war.id for o in state.sub(Conflict).offers),
+        truce_proposed=state.sub(Sitdowns).proposed_in(war.id, state.turn),
     )
 
 

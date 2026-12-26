@@ -399,6 +399,15 @@ def council_ready(state: CoreState, data: GameData) -> bool:
     )
 
 
+def sitdown_ready(state: CoreState, data: GameData) -> bool:
+    """A month in which the leader may sit down with a rival at war, a supplier and a council
+    member, by the same rule the Sit-downs screen lists them with."""
+    from plaza.sim.sitdowns.table import counterparts, refusal
+
+    free = {c.about for c in counterparts(state, data) if refusal(state, data, c) is None}
+    return {"truce", "supplier", "council"} <= free
+
+
 def war_ready(state: CoreState, data: GameData) -> bool:
     """A war the player is in, fought at least a month, its side at open conflict; a truce
     may be proposed (the war active, conflict on: `propose_truce` is legal; question 1)."""
@@ -657,6 +666,12 @@ def _captured_before(game: PureGame) -> None:
     lieutenant(game)  # a successor candidate; no holders, whose confidence would depose
 
 
+def _sitdown_before(game: PureGame) -> None:
+    """PL-M15, `pt-sitdown`: a council, then PL-M9a's war; no one has been sat down with."""
+    appoint_holders(game)
+    go_to_war(game)
+
+
 def _war_before(game: PureGame) -> None:
     go_to_war(game)
 
@@ -819,6 +834,16 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             71,  # December 2011
             to_europe,
             lambda state, data, _balances: europe_ready(state, data),
+        ),
+        Scenario(
+            "pt-sitdown",
+            "an open war, a council motion before the vote and suppliers, to sit down over",
+            "smuggler",
+            AggressiveGame,
+            (3, 15, 9, 8),  # PL-M15: the four of seeds 1-16 that reach it
+            83,  # December 2012
+            _sitdown_before,
+            lambda state, data, _balances: sitdown_ready(state, data),
         ),
     )
 }

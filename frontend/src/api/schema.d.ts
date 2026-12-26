@@ -1718,6 +1718,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{slug}/sitdowns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Sitdowns
+         * @description The open sit-down, who the leader can sit down with and why not, the agreements that
+         *     run, and past results, newest first.
+         */
+        get: operations["getSitdowns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saves/{slug}/leader": {
         parameters: {
             query?: never;
@@ -1880,6 +1901,8 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @enum {string} */
+        About: "truce" | "supplier" | "producer" | "toll" | "council";
         /** AccountExplainOut */
         AccountExplainOut: {
             /** Code */
@@ -2630,6 +2653,14 @@ export interface components {
             /** Search Id */
             search_id: number;
         };
+        /** CloseSitdownIn */
+        CloseSitdownIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "close_sitdown";
+        };
         /** CloseSiteIn */
         CloseSiteIn: {
             /**
@@ -2922,6 +2953,26 @@ export interface components {
             /** Chance Bp */
             chance_bp: number;
         };
+        /** CounterpartOut */
+        CounterpartOut: {
+            about: components["schemas"]["About"];
+            /** About Label */
+            about_label: string;
+            /** Subject Id */
+            subject_id: number;
+            /** Member Id */
+            member_id: number;
+            /** Name */
+            name: string;
+            /** Subject */
+            subject: string;
+            /** Energy */
+            energy: number;
+            /** Open */
+            open: boolean;
+            /** Why Not */
+            why_not: string;
+        };
         /** CourtRecordOut */
         CourtRecordOut: {
             /** Id */
@@ -3083,6 +3134,8 @@ export interface components {
             /** Now Bp */
             now_bp: number;
         };
+        /** @enum {string} */
+        End: "agreed" | "closed" | "walked";
         /** EndCampaignIn */
         EndCampaignIn: {
             /**
@@ -5050,6 +5103,22 @@ export interface components {
             /** Channel */
             channel: string;
         };
+        /** OpenSitdownIn */
+        OpenSitdownIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "open_sitdown";
+            about: components["schemas"]["About"];
+            /** Subject Id */
+            subject_id: number;
+            /**
+             * Member Id
+             * @default 0
+             */
+            member_id?: number;
+        };
         /** OpenSiteIn */
         OpenSiteIn: {
             /**
@@ -6680,6 +6749,142 @@ export interface components {
              */
             generated?: boolean;
         };
+        /** SitdownFactOut */
+        SitdownFactOut: {
+            /** Index */
+            index: number;
+            /** Text */
+            text: string;
+            /** Named */
+            named: boolean;
+        };
+        /** SitdownMoveOut */
+        SitdownMoveOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Available */
+            available: boolean;
+        };
+        /** SitdownOut */
+        SitdownOut: {
+            /** Id */
+            id: number;
+            about: components["schemas"]["About"];
+            /** About Label */
+            about_label: string;
+            /** Name */
+            name: string;
+            /** Subject */
+            subject: string;
+            /** Round No */
+            round_no: number;
+            /** Rounds In All */
+            rounds_in_all: number;
+            /** Topic */
+            topic: string;
+            /** Moves A Round */
+            moves_a_round: number;
+            /** Moves */
+            moves: components["schemas"]["SitdownMoveOut"][];
+            /** Facts */
+            facts: components["schemas"]["SitdownFactOut"][];
+            /** Steps */
+            steps: components["schemas"]["SitdownStepOut"][];
+            /** Mood */
+            mood: string;
+            /** Rounds */
+            rounds: components["schemas"]["SitdownRoundOut"][];
+        };
+        /** SitdownResultOut */
+        SitdownResultOut: {
+            /** Id */
+            id: number;
+            about: components["schemas"]["About"];
+            /** About Label */
+            about_label: string;
+            /** Name */
+            name: string;
+            /** Date Label */
+            date_label: string;
+            /** Rounds */
+            rounds: number;
+            end: components["schemas"]["End"];
+            /** Text */
+            text: string;
+        };
+        /** SitdownRoundIn */
+        SitdownRoundIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "sitdown_round";
+            /**
+             * Moves
+             * @default []
+             */
+            moves?: string[];
+            /** Fact */
+            fact?: number | null;
+            /** Ask */
+            ask?: number | null;
+        };
+        /** SitdownRoundOut */
+        SitdownRoundOut: {
+            /** Topic */
+            topic: string;
+            /** Moves */
+            moves: string[];
+            /** Asked */
+            asked: string;
+            /** Answer */
+            answer: string;
+        };
+        /** SitdownStepOut */
+        SitdownStepOut: {
+            /** Index */
+            index: number;
+            /** Label */
+            label: string;
+            /** Standing */
+            standing: boolean;
+            /** Can Ask */
+            can_ask: boolean;
+        };
+        /** SitdownTermOut */
+        SitdownTermOut: {
+            about: components["schemas"]["About"];
+            /** About Label */
+            about_label: string;
+            /** Name */
+            name: string;
+            /** Subject */
+            subject: string;
+            /** Text */
+            text: string;
+            /** From Label */
+            from_label: string;
+            /** Until Label */
+            until_label: string;
+        };
+        /** SitdownsOut */
+        SitdownsOut: {
+            current: components["schemas"]["SitdownOut"] | null;
+            /** Counterparts */
+            counterparts: components["schemas"]["CounterpartOut"][];
+            /** Terms */
+            terms: components["schemas"]["SitdownTermOut"][];
+            /** Results */
+            results: components["schemas"]["SitdownResultOut"][];
+            /** Energy Left */
+            energy_left: number;
+            /** Wait Months */
+            wait_months: number;
+            /** Walkout Wait Months */
+            walkout_wait_months: number;
+        };
         /** SiteInputOut */
         SiteInputOut: {
             /** Slot */
@@ -6694,6 +6899,11 @@ export interface components {
             supplier_name: string | null;
             /** Unit Cost Cents */
             unit_cost_cents: number | null;
+            /**
+             * Agreed Bp
+             * @default 0
+             */
+            agreed_bp?: number;
         };
         /** SiteKindOut */
         SiteKindOut: {
@@ -7449,6 +7659,11 @@ export interface components {
             months_of_cash: number | null;
             /** Truce Offered */
             truce_offered: boolean;
+            /**
+             * Truce Proposed
+             * @default false
+             */
+            truce_proposed?: boolean;
         };
         /** WarSideOut */
         WarSideOut: {
@@ -10385,7 +10600,7 @@ export interface operations {
     getTexts: {
         parameters: {
             query?: {
-                kind?: ("field_report" | "council_minutes" | "tip" | "year_end_report" | "monthly_digest") | null;
+                kind?: ("field_report" | "council_minutes" | "tip" | "year_end_report" | "monthly_digest" | "sitdown_report") | null;
             };
             header?: never;
             path: {
@@ -12645,6 +12860,64 @@ export interface operations {
             };
         };
     };
+    getSitdowns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SitdownsOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     getLeader: {
         parameters: {
             query?: never;
@@ -13061,7 +13334,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"] | components["schemas"]["OpenSiteIn"] | components["schemas"]["UpgradeSiteIn"] | components["schemas"]["CloseSiteIn"] | components["schemas"]["AssignSiteCrewIn"] | components["schemas"]["SetSitePlanIn"] | components["schemas"]["SetSellCapIn"] | components["schemas"]["SetCutIn"] | components["schemas"]["BuyFrontIn"] | components["schemas"]["SellFrontIn"] | components["schemas"]["SetLaunderingIn"] | components["schemas"]["PayLeaderIn"] | components["schemas"]["PayBackIn"] | components["schemas"]["BorrowIn"] | components["schemas"]["RepayIn"] | components["schemas"]["OpenRouteIn"] | components["schemas"]["CloseRouteIn"] | components["schemas"]["AssignRouteCrewIn"] | components["schemas"]["SetRouteLoadIn"] | components["schemas"]["SetRouteCashIn"] | components["schemas"]["AppointHolderIn"] | components["schemas"]["RemoveHolderIn"] | components["schemas"]["ProposeIn"] | components["schemas"]["LobbyIn"] | components["schemas"]["CastVoteIn"] | components["schemas"]["RespondCaseIn"] | components["schemas"]["ReassignSuspectIn"] | components["schemas"]["CutOutIn"] | components["schemas"]["ExpelIn"] | components["schemas"]["SetWarIntensityIn"] | components["schemas"]["SetWarSpendingIn"] | components["schemas"]["ProposeTruceIn"] | components["schemas"]["AnswerTruceIn"] | components["schemas"]["ProposeAllianceIn"] | components["schemas"]["BreakAllianceIn"] | components["schemas"]["AnswerAllianceIn"] | components["schemas"]["BuyImportIn"] | components["schemas"]["SetAreaOwnerIn"] | components["schemas"]["AutomateAllIn"] | components["schemas"]["SetAreaLimitIn"] | components["schemas"]["SetAreaPriorityIn"] | components["schemas"]["SetAreaOptionsIn"] | components["schemas"]["SetGuardrailIn"] | components["schemas"]["AnswerProposalIn"] | components["schemas"]["SetOwnerTemperIn"] | components["schemas"]["SetLifestyleIn"] | components["schemas"]["SetProtectionIn"] | components["schemas"]["SetFamilyTimeIn"] | components["schemas"]["BringInHeirIn"] | components["schemas"]["RestIn"] | components["schemas"]["PushOnIn"] | components["schemas"]["GoToGroundIn"] | components["schemas"]["ContinueDynastyIn"] | components["schemas"]["EndCampaignIn"] | components["schemas"]["SetReachIn"] | components["schemas"]["StartResearchIn"] | components["schemas"]["StopResearchIn"] | components["schemas"]["AssignResearcherIn"] | components["schemas"]["FoundGroupIn"] | components["schemas"]["JoinGroupIn"] | components["schemas"]["LeaveGroupIn"] | components["schemas"]["ExpandBusinessIn"] | components["schemas"]["DeclareExitIn"] | components["schemas"]["WithdrawExitIn"];
+                "application/json": components["schemas"]["OpenSearchIn"] | components["schemas"]["CloseSearchIn"] | components["schemas"]["MeetIn"] | components["schemas"]["CheckIn"] | components["schemas"]["MakeOfferIn"] | components["schemas"]["WithdrawOfferIn"] | components["schemas"]["SetPayPolicyIn"] | components["schemas"]["PromoteIn"] | components["schemas"]["ChangeRoleIn"] | components["schemas"]["CreateUnitIn"] | components["schemas"]["RenameUnitIn"] | components["schemas"]["DissolveUnitIn"] | components["schemas"]["SetUnitLeaderIn"] | components["schemas"]["MoveMemberIn"] | components["schemas"]["SetCompartmentIn"] | components["schemas"]["AppointSeatIn"] | components["schemas"]["VacateSeatIn"] | components["schemas"]["SetAuthorityIn"] | components["schemas"]["OpenPlanIn"] | components["schemas"]["ClosePlanIn"] | components["schemas"]["AssignUnitIn"] | components["schemas"]["ReleasePlazaIn"] | components["schemas"]["SetPlazaSpendingIn"] | components["schemas"]["SetTaxLevelIn"] | components["schemas"]["SetHomePlazaIn"] | components["schemas"]["OpenSiteIn"] | components["schemas"]["UpgradeSiteIn"] | components["schemas"]["CloseSiteIn"] | components["schemas"]["AssignSiteCrewIn"] | components["schemas"]["SetSitePlanIn"] | components["schemas"]["SetSellCapIn"] | components["schemas"]["SetCutIn"] | components["schemas"]["BuyFrontIn"] | components["schemas"]["SellFrontIn"] | components["schemas"]["SetLaunderingIn"] | components["schemas"]["PayLeaderIn"] | components["schemas"]["PayBackIn"] | components["schemas"]["BorrowIn"] | components["schemas"]["RepayIn"] | components["schemas"]["OpenRouteIn"] | components["schemas"]["CloseRouteIn"] | components["schemas"]["AssignRouteCrewIn"] | components["schemas"]["SetRouteLoadIn"] | components["schemas"]["SetRouteCashIn"] | components["schemas"]["AppointHolderIn"] | components["schemas"]["RemoveHolderIn"] | components["schemas"]["ProposeIn"] | components["schemas"]["LobbyIn"] | components["schemas"]["CastVoteIn"] | components["schemas"]["RespondCaseIn"] | components["schemas"]["ReassignSuspectIn"] | components["schemas"]["CutOutIn"] | components["schemas"]["ExpelIn"] | components["schemas"]["SetWarIntensityIn"] | components["schemas"]["SetWarSpendingIn"] | components["schemas"]["ProposeTruceIn"] | components["schemas"]["AnswerTruceIn"] | components["schemas"]["ProposeAllianceIn"] | components["schemas"]["BreakAllianceIn"] | components["schemas"]["AnswerAllianceIn"] | components["schemas"]["BuyImportIn"] | components["schemas"]["SetAreaOwnerIn"] | components["schemas"]["AutomateAllIn"] | components["schemas"]["SetAreaLimitIn"] | components["schemas"]["SetAreaPriorityIn"] | components["schemas"]["SetAreaOptionsIn"] | components["schemas"]["SetGuardrailIn"] | components["schemas"]["AnswerProposalIn"] | components["schemas"]["SetOwnerTemperIn"] | components["schemas"]["SetLifestyleIn"] | components["schemas"]["SetProtectionIn"] | components["schemas"]["SetFamilyTimeIn"] | components["schemas"]["BringInHeirIn"] | components["schemas"]["RestIn"] | components["schemas"]["PushOnIn"] | components["schemas"]["GoToGroundIn"] | components["schemas"]["ContinueDynastyIn"] | components["schemas"]["EndCampaignIn"] | components["schemas"]["SetReachIn"] | components["schemas"]["StartResearchIn"] | components["schemas"]["StopResearchIn"] | components["schemas"]["AssignResearcherIn"] | components["schemas"]["FoundGroupIn"] | components["schemas"]["JoinGroupIn"] | components["schemas"]["LeaveGroupIn"] | components["schemas"]["ExpandBusinessIn"] | components["schemas"]["DeclareExitIn"] | components["schemas"]["WithdrawExitIn"] | components["schemas"]["OpenSitdownIn"] | components["schemas"]["SitdownRoundIn"] | components["schemas"]["CloseSitdownIn"];
             };
         };
         responses: {

@@ -53,6 +53,7 @@ from plaza.api import (
     quality_routes,
     research_routes,
     rivals_routes,
+    sitdowns_routes,
     supply_routes,
     territory_routes,
 )
@@ -102,6 +103,7 @@ from plaza.sim.errors import (
     RouteNotFoundError,
     SaveExistsError,
     SaveNotFoundError,
+    SitdownRuleError,
     SiteNotFoundError,
     SupplyRuleError,
     TerritoryRuleError,
@@ -173,6 +175,7 @@ _STATUS: dict[type[SimError], int] = {
     ResearchRuleError: 400,  # PL-M11
     InfluenceRuleError: 400,  # PL-M16
     LegitimacyRuleError: 400,  # PL-M19
+    SitdownRuleError: 400,  # PL-M15
     ExitResultError: 409,  # PL-M19
     LeaderRuleError: 400,  # PL-M18
     CriticalEventOpenError: 409,  # PL-M8
@@ -943,6 +946,7 @@ def create_app() -> FastAPI:
     app.include_router(research_routes.register(errors))  # PL-M11: research
     app.include_router(influence_routes.register(errors))  # PL-M16: reach
     app.include_router(legitimacy_routes.register(errors))  # PL-M19: the lawful group, the exit
+    app.include_router(sitdowns_routes.register(errors))  # PL-M15: sit-downs
     app.include_router(leader_routes.register(errors))  # PL-M18: the leader and the family
 
     @app.get("/api/settings/llm", response_model=LlmSettingsOut, operation_id="getLlmSettings")

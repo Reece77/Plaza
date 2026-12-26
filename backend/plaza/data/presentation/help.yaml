@@ -302,6 +302,17 @@ screens:
       Found the group, move fronts in or out, expand a business from clean cash, and declare
       the exit when every condition is met. Explain on each condition and risk gives its terms.
     terms: [lawful_group, clean_record, asset_trace, clean_book, heat_band]
+  - key: sitdowns # PL-M15
+    title: Sit-downs
+    path: /game/:slug/sitdowns
+    shows: >-
+      Who the leader can sit down with and over what: a truce, a supplier's or producer's price,
+      a rival's toll, or a member's vote. While one is open, the round, their question, what
+      stands and how they take it. Below, the agreements that run and past sit-downs.
+    decide: >-
+      Each round, choose up to two moves and whether to ask for a step; then ask for more, or
+      close on what stands. If they leave the table, what stands is lost.
+    terms: [sitdown, patience, truce]
   - key: exit
     title: The exit
     path: /game/:slug/exit

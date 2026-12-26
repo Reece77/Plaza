@@ -145,6 +145,10 @@ class Sitdowns:
         rest.append(wait)
         return replace(self, waits=tuple(sorted(rest, key=lambda w: (w.who, w.target_id))))
 
+    def proposed_in(self, war_id: int, turn: int) -> bool:
+        """Whether a truce was already proposed by word in the war this month."""
+        return self.proposed_turn == turn and war_id in self.proposed_wars
+
     def held_on(self, motion_id: int, member_id: int) -> bool:
         """Whether the leader sat, or is sitting, with the member over the motion."""
         s = self.current

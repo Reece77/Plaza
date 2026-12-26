@@ -33,6 +33,13 @@ texts:
       - "Between them, your people made {decisions} decision(s) and answered {events} routine event(s)."
       - "Waiting for your approval: {proposals}."
       - "No time this month for: {no_time}."
+  - kind: sitdown_report # PL-M15
+    title: "A sit-down with {counterpart}"
+    lines:
+      - "The leader sat down with {counterpart} in {month}, over {about}."
+      - "It took {rounds} round(s)."
+      - "{outcome}"
+      - "{runs}"
   - kind: year_end_report
     title: "Year-end report, {year}"
     lines:

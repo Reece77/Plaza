@@ -25,10 +25,12 @@ from simcore.state import CoreState
 from plaza.events.context import NO_LEDGER, event_prompt, text_prompt
 from plaza.loader import load_game_data
 from plaza.sim.data_models import GameData
-from plaza.sim.events_state import EventNotes
+from plaza.sim.events_state import EventNotes, TextNote
 from plaza.sim.heat_state import Heat
+from plaza.sim.sitdowns.state import Sitdowns
 from plaza.sim.state import REGISTRY
-from tests.support import Game
+from tests.sitdown_support import first_producer, first_supplier, leave, sit, talk
+from tests.support import Game, started
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "plaza" / "data"
 SHOWN_BANDS = (Heat,)  # sub-states whose hidden figures are shown as bands
@@ -99,6 +101,20 @@ def played(data: GameData) -> CoreState:
 
 def test_the_redraw_moves_hidden_values(played: CoreState) -> None:
     assert redraw_state(played, 1) != played
+
+
+def test_no_sit_down_report_changes_when_hidden_values_change(data: GameData) -> None:
+    """PL-M15: the report of a sit-down, and one still open, against re-drawn hidden values."""
+    state = started(data)
+    sid = first_supplier(state)
+    state = leave(talk(sit(state, data, "supplier", sid), data, "respect", ask=0), data)
+    state = sit(state, data, "producer", first_producer(state))
+    note = TextNote(1, "sitdown_report", state.turn + 1, 1)
+    for salt in (1, 7):
+        other = redraw_state(state, salt)
+        assert other.sub(Sitdowns) != state.sub(Sitdowns)
+        a, b = (text_prompt(note, s, data, (), NO_LEDGER) for s in (state, other))
+        assert (a.prompt, a.title, a.names) == (b.prompt, b.title, b.names)
 
 
 @settings(max_examples=5, deadline=None)

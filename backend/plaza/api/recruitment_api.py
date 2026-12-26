@@ -32,6 +32,7 @@ from plaza.api import logistics_routes as lg
 from plaza.api import org_routes as org
 from plaza.api import quality_routes as quality
 from plaza.api import research_routes as research
+from plaza.api import sitdowns_routes as sits  # PL-M15
 from plaza.api import supply_routes as sup
 from plaza.api import territory_routes as terr
 from plaza.config import get_settings
@@ -297,7 +298,10 @@ type ActionIn = Annotated[
     | legit.LeaveGroupIn
     | legit.ExpandBusinessIn
     | legit.DeclareExitIn
-    | legit.WithdrawExitIn,
+    | legit.WithdrawExitIn
+    | sits.OpenSitdownIn  # PL-M15: sit-downs
+    | sits.SitdownRoundIn
+    | sits.CloseSitdownIn,
     Field(discriminator="kind"),
 ]
 
@@ -335,6 +339,8 @@ def _action(body: Any) -> act.Action:
         return research.to_action(body)
     if isinstance(body, legit.LEGITIMACY_BODIES):  # PL-M19
         return legit.to_action(body)
+    if isinstance(body, sits.SITDOWN_BODIES):  # PL-M15
+        return sits.to_action(body)
     fields = body.model_dump(exclude={"kind"})
     match body.kind:
         case "open_search":
@@ -375,6 +381,7 @@ def render(template: str | None, params: dict[str, Any]) -> str | None:
         | life.TEMPLATES  # PL-M18
         | research.TEMPLATES  # PL-M11
         | legit.TEMPLATES  # PL-M19
+        | sits.TEMPLATES  # PL-M15
     )
     text = None if template is None else every.get(template)
     if text is None:
@@ -385,6 +392,7 @@ def render(template: str | None, params: dict[str, Any]) -> str | None:
     params = auto.render_params(template, params)  # PL-M17
     params = life.render_params(template, params)  # PL-M18
     params = legit.render_params(template, params)  # PL-M19
+    params = sits.render_params(template, params)  # PL-M15
     return text.format_map({k: str(v) for k, v in params.items()})
 
 

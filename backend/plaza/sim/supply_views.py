@@ -34,6 +34,7 @@ from plaza.sim.quality_state import MarketQuality, SaleMonth
 from plaza.sim.research.modifiers import player_factor_bp, research_parts, scale
 from plaza.sim.research.projects import family_open
 from plaza.sim.rivals_market import rivals_sold, shown_share_bp
+from plaza.sim.sitdowns.effects import supplier_term
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.structure import active_units, org_view
 from plaza.sim.supply import (
@@ -283,6 +284,7 @@ class SiteInputView:
     supplier_id: int | None
     supplier_name: str | None
     unit_cost_cents: int | None
+    agreed_bp: int = 0  # PL-M15: the cut agreed at a sit-down, already in the cost
 
 
 @dataclass(frozen=True, slots=True)
@@ -376,6 +378,7 @@ def site_view(state: CoreState, data: GameData, site: Site) -> SiteView:
         accepts = family.accepts if slot == PRECURSOR_SLOT else (slot,)
         sid = site.supplier_for(slot)
         supplier = None if sid is None else supply.supplier(sid)
+        term = None if supplier is None else supplier_term(state, supplier.id)  # PL-M15
         cat = data.reagent_categories.by_key(slot)
         inputs.append(
             SiteInputView(
@@ -387,8 +390,11 @@ def site_view(state: CoreState, data: GameData, site: Site) -> SiteView:
                 unit_cost_cents=(
                     None
                     if supplier is None
-                    else unit_cost_cents(data, supplier, site.family, now=era_now(state, data))
+                    else unit_cost_cents(
+                        data, supplier, site.family, now=era_now(state, data), agreed=term
+                    )
                 ),
+                agreed_bp=0 if term is None else term.value,
             )
         )
     tiers = data.balance.supply.site_kinds[site.kind].tiers  # type: ignore[index]
@@ -664,6 +670,12 @@ def explain_output(state: CoreState, data: GameData, site_id: int) -> SupplyExpl
                     "count",
                 )
             )
+            if (term := supplier_term(state, supplier.id)) is not None:  # PL-M15
+                inputs.append(
+                    SupplyExplainLine(
+                        f"Agreed with {supplier.name}: off the price (in it)", term.value, "bp"
+                    )
+                )
     notes = (
         SupplyExplainLine("Set out to make", site.last_wanted_lots, "lots"),
         SupplyExplainLine("Units of each input ordered", ordered, "count"),

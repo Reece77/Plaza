@@ -21,6 +21,7 @@ import { RecruitmentScreen } from './screens/RecruitmentScreen';
 import { SavesScreen } from './screens/SavesScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { ShipmentsScreen } from './screens/ShipmentsScreen';
+import { SitdownsScreen } from './screens/SitdownsScreen';
 import { SitesScreen } from './screens/SitesScreen';
 import { SupplyChainScreen } from './screens/SupplyChainScreen';
 import { TerritoryScreen } from './screens/TerritoryScreen';
@@ -78,6 +79,7 @@ export default function App() {
           <Route path="family" element={<FamilyScreen />} /> {/* PL-M18 */}
           <Route path="legitimacy" element={<LegitimacyScreen />} /> {/* PL-M19 */}
           <Route path="exit" element={<ExitScreen />} />
+          <Route path="sitdowns" element={<SitdownsScreen />} /> {/* PL-M15 */}
           <Route path="downfall" element={<DownfallScreen />} />
           <Route path="glossary" element={<GlossaryScreen />} />
           <Route path="achievements" element={<AchievementsScreen />} />

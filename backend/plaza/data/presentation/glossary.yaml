@@ -633,3 +633,19 @@ terms:
       recent clean income that was laundered.
     screens: [legitimacy]
     related: [lawful_group, clean_record, agency]
+  - key: sitdown # PL-M15
+    term: Sit-down
+    definition: >-
+      A few rounds of bargaining between the leader and one counterpart over one term. Steps
+      are agreed or refused, and the best one agreed stands when the leader closes. It takes
+      energy, draws some heat, and the same counterpart then waits months before another.
+    screens: [sitdowns, war, council, supply, shipments]
+    related: [patience, truce, supplier]
+  - key: patience
+    term: Patience
+    definition: >-
+      How much refusing a counterpart will sit through. A refused ask takes some, one far too
+      high takes more, and so does pressing. When it runs out they leave the table, what stood
+      is lost, and they wait longer before the next sit-down.
+    screens: [sitdowns]
+    related: [sitdown]

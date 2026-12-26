@@ -10,6 +10,7 @@ from simcore.talks.config import NEUTRAL, Band, TalksConfig
 
 BP: Final = 10_000  # tunable-exempt: basis points in one
 TALK: Final = "sitdown"  # the one conversation kind: who is across the table changes its factors
+HUNDREDTHS: Final = 100  # tunable-exempt: basis points in one percent, hundredths in one
 GOODWILL: Final = "goodwill"  # its one output, in basis points of chance
 TOPICS: Final = ("standing", "terms", "doubt", "interest")
 MOVES: Final = ("respect", "reason", "reassure", "common_ground", "press", NEUTRAL)

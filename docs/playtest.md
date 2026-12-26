@@ -1,6 +1,6 @@
 # Playtesting Plaza: practice saves
 
-PL-M5c, with two more from PL-M9a, one from PL-M17, one from PL-M18, one from PL-M11, one from PL-M12, two from PL-M14 and two from PL-M19. Fifteen prepared positions, each an ordinary save reached by play: a reference player makes its moves through the same save path the game uses (every action, then Continue), and stops at the scenario's position. Nothing is edited by hand. Playing a practice save changes it; rebuild it to start again.
+PL-M5c, with two more from PL-M9a, one from PL-M17, one from PL-M18, one from PL-M11, one from PL-M12, two from PL-M14, two from PL-M19 and one from PL-M15. Sixteen prepared positions, each an ordinary save reached by play: a reference player makes its moves through the same save path the game uses (every action, then Continue), and stops at the scenario's position. Nothing is edited by hand. Playing a practice save changes it; rebuild it to start again.
 
 | Save | Position | Seed | Reached |
 | --- | --- | --- | --- |
@@ -19,13 +19,14 @@ PL-M5c, with two more from PL-M9a, one from PL-M17, one from PL-M18, one from PL
 | `exit-ready` | A **lawful group** with every exit condition met and nothing declared. Declared at once and played on with Continue alone, the review ends in a **lawful exit**. | 8 | February 2019 |
 | `exit-fails` | The same position on another seed. Declared at once and played on, the review **fails**. | 18 | February 2019 |
 | `pt-europe` | **Cocaine selling in Europe**: bought from an Andean producer, landed at Colón and shipped to **Antwerp**, with its cash waiting there and a cash run open to bring it home. Four products still sell in the US Southwest. | 1 | December 2007 |
+| `pt-sitdown` | **Three people to sit down with**: a rival in an open war, a council member before the December vote, and the suppliers. No one has been sat down with. | 3 | December 2008 |
 
 ## Building the saves
 
 From the repository's root folder:
 
 ```bash
-make practice-saves                                                   # all fifteen, replacing older copies
+make practice-saves                                                   # all sixteen, replacing older copies
 uv run --project backend python tools/practice_save.py --all --replace            # the same, without make
 uv run --project backend python tools/practice_save.py pt-heat pt-heat --replace   # one
 uv run --project backend python tools/practice_save.py pt-council my-council       # under another name
@@ -64,6 +65,7 @@ From a terminal instead: `make dev`, then open http://localhost:5173 and go to *
 - **`pt-family`**: the Family screen: the partner, the relationship and family time, and the heir just come of age with their readiness band. Bring the heir in (it costs the leader's energy), then read the Leader screen (stress and its causes, energy, the persona, lifestyle and protection) and the council's succession panel under the Council screen's seats. Minors never appear: the younger children show only when they come of age.
 - **`pt-coast`**: the Territory screen. Choose **World** in the region selector and read the Pacific corridor: its shares are ranges and its traffic a word. Open its map, choose Manzanillo and send the Coast crew there: this enters the region for good, and its plazas and organisations appear. A rival that holds the port means a war. Return to the world view: the Pacific corridor now reads as present, with exact shares.
 - **`pt-europe`**: the Markets screen. Choose **Europe** in the market selector and compare its cocaine price, demand and preference with the US Southwest's; set a sales cap there. On Shipments, read the cash waiting in each market and the cash run from Antwerp. On the Agency screen, read the **Continental Narcotics Office** beside the FND. To open the route yourself, close Gulf to Antwerp on the Territory screen and open it again.
+- **`pt-sitdown`**: the Sit-downs screen. Sit down with the rival, ask for 12 months, then push for 18 and read the answer: does a refusal tell you enough to go on? Sit down with a supplier, close on a cut, and find it in the site's inputs on the Sites screen. Sit down with a council member and watch the motion's predicted range move on the Council screen. Push one of them until they leave, and next month read the report in History.
 
 ## When a build fails
 

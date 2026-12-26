@@ -227,10 +227,19 @@ export function WarScreen() {
               <Button
                 variant="outline"
                 color="gray"
+                disabled={w.truce_proposed}
                 onClick={() => act.mutate({ kind: 'propose_truce', war_id: w.id })}
                 data-testid="war-propose-truce"
               >
-                Propose a truce
+                {w.truce_proposed ? 'Truce proposed this month' : 'Send word: propose a truce'}
+              </Button>
+              <Button
+                component={Link}
+                to={`/game/${slug}/sitdowns?about=truce`}
+                variant="outline"
+                data-testid="war-sitdown"
+              >
+                Sit down over a truce
               </Button>
               {w.truce_offered && (
                 <>

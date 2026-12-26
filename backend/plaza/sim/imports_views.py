@@ -32,6 +32,7 @@ from plaza.sim.logistics import (
 )
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.rivals_state import Rivals
+from plaza.sim.sitdowns.effects import producer_term, toll_term
 
 type Unit = Literal["cents", "bp", "lots", "months", "count"]
 
@@ -352,6 +353,15 @@ def explain_landed_cost(
         LandedLine("Expected loss on the lane, high", high, "bp"),
         LandedLine("Lost lots are not paid for", 0, "count"),
     ]
+    price_cut = producer_term(state, producer.id, state.turn)  # PL-M15
+    if price_cut is not None:
+        label = f"Agreed with {producer.name}: off the price (in it)"
+        notes.append(LandedLine(label, price_cut.value, "bp"))
+    toll_cut = None if rival is None else toll_term(state, rival.id)
+    if rival is not None and toll_cut is not None:
+        notes.append(
+            LandedLine(f"Agreed with {rival.name}: off its toll (in it)", toll_cut.value, "bp")
+        )
     if onward is not None:
         notes.append(LandedLine(f"Onward a lot, indicative: {onward[0]}", onward[1], "cents"))
     return LandedCostExplain(

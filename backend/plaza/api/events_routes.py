@@ -35,7 +35,9 @@ from plaza.sim.state import PLAYER_ORG_ID
 SEVERITY_ORDER: Final = {"critical": 0, "major": 1, "minor": 2}
 # The API's names for the text kinds: the tip kind is called `tip` on the wire, so no schema or
 # response names the informant machinery (the hidden-words guard, `test_api_people`).
-TextKind = Literal["field_report", "council_minutes", "tip", "year_end_report", "monthly_digest"]
+TextKind = Literal[
+    "field_report", "council_minutes", "tip", "year_end_report", "monthly_digest", "sitdown_report"
+]
 API_KIND: Final = {"informant_tip": "tip"}
 STORED_KIND: Final = {v: k for k, v in API_KIND.items()}
 

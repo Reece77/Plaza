@@ -134,6 +134,7 @@ class WarOut(BaseModel):
     monthly_cost_cents: int | None
     months_of_cash: int | None
     truce_offered: bool
+    truce_proposed: bool = False  # PL-M15: by word, this month
 
 
 class WarsOut(BaseModel):
@@ -216,6 +217,7 @@ def war_out(v: WarView, start: tuple[int, int]) -> WarOut:
         monthly_cost_cents=v.monthly_cost_cents,
         months_of_cash=v.months_of_cash,
         truce_offered=v.truce_offered,
+        truce_proposed=v.truce_proposed,
     )
 
 

@@ -2,10 +2,10 @@
 // results once due (latest first), the month's flow by route, home stock, and dirty cash away
 // from home. A shipment's outcome is not served before it is due; every number comes from the
 // API and this screen only formats it.
-import { Badge, Card, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core';
+import { Badge, Button, Card, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core';
 import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo } from 'react';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { ImportShipmentsCard } from '../components/ImportsPanel';
 import { LoadError, Loading } from '../core/components/ScreenState';
@@ -245,9 +245,18 @@ export function ShipmentsScreen() {
   return (
     <>
       <AreaOwner slug={slug} area="logistics" /> {/* PL-M17 */}
-      <Title order={2} mb="md">
-        Shipments
-      </Title>
+      <Group justify="space-between" mb="md">
+        <Title order={2}>Shipments</Title>
+        <Button
+          component={Link}
+          to={`/game/${slug}/sitdowns?about=toll`}
+          size="xs"
+          variant="light"
+          data-testid="shipments-sitdown"
+        >
+          Sit down over a toll
+        </Button>
+      </Group>
       <Stack gap="md">
         <Card withBorder>
           <ShipmentsSummary data={data} />

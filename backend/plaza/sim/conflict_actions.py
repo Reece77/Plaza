@@ -178,7 +178,7 @@ def _once_a_month(state: CoreState, war_id: int) -> CoreState:
     draw is not a way to one (ADR PL-0023 section 6)."""
     sitdowns = state.sub(Sitdowns)
     asked = sitdowns.proposed_wars if sitdowns.proposed_turn == state.turn else ()
-    if war_id in asked:
+    if sitdowns.proposed_in(war_id, state.turn):
         raise ConflictRuleError("a truce has already been proposed in this war this month")
     wars = tuple(sorted((*asked, war_id)))
     return state.with_sub(replace(sitdowns, proposed_turn=state.turn, proposed_wars=wars))

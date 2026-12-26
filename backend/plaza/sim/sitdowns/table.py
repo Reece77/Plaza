@@ -126,7 +126,8 @@ def counterparts(state: CoreState, data: GameData) -> tuple[Counterpart, ...]:
     tolling = set(tolling_rivals(state, data))
     keys: list[tuple[str, int, int]] = []
     keys += [(TRUCE, r.id, 0) for r in state.sub(Rivals).active() if war_with(state, r.id)]
-    keys += [(SUPPLIER, s.id, 0) for s in state.sub(Supply).suppliers]
+    known = sorted(state.sub(Supply).suppliers, key=lambda s: (-s.months_ordered, s.id))
+    keys += [(SUPPLIER, s.id, 0) for s in known]  # those the player orders from first
     keys += [(PRODUCER, p.id, 0) for p in state.sub(Imports).producers]
     keys += [(TOLL, rid, 0) for rid in sorted(tolling)]
     council = state.sub(Council)
@@ -134,6 +135,11 @@ def counterparts(state: CoreState, data: GameData) -> tuple[Counterpart, ...]:
         keys += [(COUNCIL, m.id, s.person_id) for s in council.seats_of(m.id)]
     found = (counterpart(state, data, *key) for key in keys)
     return tuple(c for c in found if c is not None)
+
+
+def not_yet(c: Counterpart) -> str:
+    """The refusal of a counterpart whose wait runs."""
+    return f"{c.name} will not sit down again yet"
 
 
 def refusal(state: CoreState, data: GameData, c: Counterpart) -> str | None:
@@ -159,7 +165,7 @@ def refusal(state: CoreState, data: GameData, c: Counterpart) -> str | None:
         if producer is not None and refuses(data, producer):
             return f"{c.name} refuses to deal until it is paid"
     if state.turn < sitdowns.wait(c.who, c.target_id):
-        return f"{c.name} will not sit down again yet"
+        return not_yet(c)
     return None
 
 
@@ -275,7 +281,7 @@ def common_ground(state: CoreState, data: GameData, c: Counterpart) -> bool:
     return holder is not None and holder.months_counted > 0 and holder.owed == 0
 
 
-def _months(n: int) -> str:
+def months_text(n: int) -> str:
     return "1 month" if n == 1 else f"{n} months"
 
 
@@ -287,7 +293,7 @@ def facts(state: CoreState, data: GameData, c: Counterpart) -> tuple[str, ...]:
         assert war is not None
         side = war.side_of(PLAYER_ORG_ID)
         assert side is not None
-        out = [f"The war has run for {_months(max(1, turn - war.opened_turn + 1))}."]
+        out = [f"The war has run for {months_text(max(1, turn - war.opened_turn + 1))}."]
         lost = war.totals(side).members_lost
         if lost:
             out.append(f"It has cost us {lost} member{'' if lost == 1 else 's'}.")
@@ -299,7 +305,7 @@ def facts(state: CoreState, data: GameData, c: Counterpart) -> tuple[str, ...]:
         assert supplier is not None
         out = []
         if supplier.months_ordered:
-            out.append(f"We have ordered in {_months(supplier.months_ordered)}.")
+            out.append(f"We have ordered in {months_text(supplier.months_ordered)}.")
         out.append(f"We run {len(state.sub(Supply).sites)} production site(s).")
         return tuple(out)
     if c.about == PRODUCER:
@@ -307,7 +313,7 @@ def facts(state: CoreState, data: GameData, c: Counterpart) -> tuple[str, ...]:
         assert p is not None
         out = [f"We have bought {p.lots_bought} lots."]
         if p.months_on_time:
-            out.append(f"We have paid on time in {_months(p.months_on_time)}.")
+            out.append(f"We have paid on time in {months_text(p.months_on_time)}.")
         if present_in(state, data, data.balance.sitdowns.producer.home_region):
             out.append("We hold a plaza in the region.")
         return tuple(out)
@@ -327,7 +333,7 @@ def facts(state: CoreState, data: GameData, c: Counterpart) -> tuple[str, ...]:
     holder = council.holder(c.member_id)
     out = [f"The tribute rule is {council.rate_bp / 100:g}%."]
     if holder is not None:
-        out.append(f"You have held your plaza for {_months(max(1, turn - holder.since_turn))}.")
+        out.append(f"You have held your plaza for {months_text(max(1, turn - holder.since_turn))}.")
         if holder.months_counted and holder.share_12_cents >= holder.expected_12_cents:
             out.append("Your share has met what was expected.")
     return tuple(out)
