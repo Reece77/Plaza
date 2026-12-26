@@ -6,6 +6,20 @@ v2 work is listed under [Unreleased] until 2.0.0 (PL-M20). 1.0.x releases carry 
 
 ## [Unreleased] — v2, toward 2.0.0
 
+### PL-M15, sit-downs
+
+Brief `docs/tasks/PL-M15-sit-downs.md` (approved by Reece with all six defaults); ADR PL-0023. Plaza moves from sim-core v1.0.0 to **v1.1.0** for `simcore.talks` (SC-0023).
+
+- **Sit-downs** (`plaza/sim/sitdowns/`): the leader bargains with one counterpart at a time over a few rounds, with a hidden zone, patience and receptiveness: a truce with a rival at war (6 to 24 months), a supplier's or producer's price (3-12% or 4-16% off for a year), a rival's toll on our cargo (15-60% off for a year), or a council member's support on an open motion. A round is up to two moves and an ask; an agreed step stands until the leader closes; if the counterpart leaves the table, it is lost.
+- **Costs:** energy, heat on the leader (PL-M5a's `heat.leader.sitdown_bp`), a wait of 6 months before the same counterpart sits down again (12 if it left), and 5 points of a rival's regard if it left. In custody, the council only.
+- **Changed:** a truce may be proposed by word **once a month in each war**; each proposal takes a new draw, so asking until a rival agreed always worked. Proposing by word and the flat lobbying sit-down keep their results and are labelled "send word".
+- **What the player sees:** the Sit-downs screen, reached also from War, Council, Supply chain and Shipments; agreed terms in Explain (a site's inputs, a route's tolls, an import's landed cost, a motion); a report of each sit-down in History (text kind `sitdown_report`, the templates by default); `plaza inspect`. No chance, zone or patience is served.
+- **Schema v26** (`0026_sitdowns`): `sitdowns`, one record. **Stream** `sitdown` 61. **API:** `GET /sitdowns`; `open_sitdown`, `sitdown_round` and `close_sitdown` on `POST /actions`.
+- **sim-core v1.1.0** moved no recorded result: the golden snapshots, state cache, v1 window and no-reach record passed unchanged on the new pin alone.
+- **Golden snapshots**, **the state cache** and **the v1 window** are then re-recorded once: every state gains the `sitdowns` sub-state. Only its digest and the whole-state digest differ, on every recorded month. The no-reach record is not re-recorded.
+- **Practice save** `pt-sitdown` (seed 3, December 2008). `docs/playtest.md` lists sixteen positions.
+- **Readings** T-M15-1 to T-M15-5 for PL-M20 (`plaza/balance/sitdown_readings.py`): `docs/reports/PL-M15-readings.md`.
+
 ### PL-M14b, markets, Europe's agency and the price walk
 
 Brief `docs/tasks/PL-M14-corridors-and-markets.md`; ADR PL-0015, points 8-12. Built on PL-M14a.
