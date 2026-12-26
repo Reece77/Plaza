@@ -2,17 +2,7 @@
 // drawer with the screen's help entry: what it shows, what can be decided there and its
 // glossary terms; in a game, the guided first year can be replayed from here. Outside a game a
 // Help button sits at the top right. The achievement toast lives here too, on every screen.
-import {
-  Anchor,
-  Badge,
-  Button,
-  Drawer,
-  Group,
-  Notification,
-  Stack,
-  Text,
-  Title,
-} from '@mantine/core';
+import { Anchor, Badge, Button, Drawer, Group, Notification, Stack, Text } from '@mantine/core';
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router';
 import { isTypingTarget } from '../hooks/useGameHotkeys';
@@ -123,7 +113,12 @@ export function HelpLayer() {
         onClose={closeHelp}
         position="right"
         size="md"
-        title={<Title order={3}>{entry ? entry.title : 'Help'}</Title>}
+        title={
+          // The drawer's title is already a heading (h2), so this only sets how it looks.
+          <Text span fz="h3" lh="h3" fw={700}>
+            {entry ? entry.title : 'Help'}
+          </Text>
+        }
         data-testid="help-drawer"
       >
         {entry ? (

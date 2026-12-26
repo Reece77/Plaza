@@ -18,8 +18,6 @@ from plaza.db import saves
 from plaza.sim import org_actions as acts
 from plaza.sim.org_views import organisation_view, seats_view
 
-router = APIRouter()
-
 
 class UnitOut(BaseModel):
     id: int
@@ -383,6 +381,8 @@ def _seats_out(slug: str) -> list[SeatOut]:
 
 
 def register(router_errors: dict[int | str, dict[str, Any]]) -> APIRouter:
+    router = APIRouter()  # one per app: a shared one took the routes again each time (PL-M19c)
+
     @router.get(
         "/api/saves/{slug}/organisation",
         response_model=OrganisationOut,

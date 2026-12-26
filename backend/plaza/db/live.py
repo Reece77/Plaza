@@ -11,7 +11,8 @@ and modification time of the file and of its WAL). The rules:
   again.
 - It is replaced only after the commit, while the save's write lock is still held and no
   connection is open, so no other write lands between the commit and the stamp (TST M8r).
-- If the transaction raises, what was kept is dropped, so the next turn reads the save.
+- If the transaction raises, what was kept is dropped, so the next turn reads the save. An
+  action the rules refuse, before anything is written, keeps it (PL-M19c).
 - `PLAZA_STATE_CACHE_CHECK=1` reads the save anyway and fails on any difference from what
   was kept (on in the test suite: tests/conftest.py).
 """

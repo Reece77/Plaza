@@ -1,6 +1,6 @@
 # PL-M19c: CI capacity and v2 fixes (brief)
 
-Dec 26, 2026 · drafted by the PL-M19c session from Reece's instructions of 2026-12-26; **awaiting Reece's approval**
+Dec 26, 2026 · drafted by the PL-M19c session from Reece's instructions of 2026-12-26; **approved by Reece on 2026-12-26 with both defaults**
 
 **Goal:** the nightly calibration finishes on GitHub again and its guard reports; `check` is split into parallel jobs, each comfortably inside 30 minutes; and three small v2 defects are fixed. No game rule and no balance key changes. Merges as `pl-m19c-done`.
 
@@ -85,7 +85,7 @@ The router moves inside `register()`. The Help drawer's title becomes plain text
 
 ## Decisions made
 
-(Recorded as the work goes.)
+1. **Approval (Reece, 2026-12-26).** The brief is approved with the defaults of questions 1 and 2: the Overview's count stays as it is, and the nightly's skip rule is a follow-up.
 
 ## Follow-ups
 
