@@ -78,6 +78,10 @@ class Term:
     def runs(self, turn: int) -> bool:
         return self.from_turn <= turn <= self.until_turn
 
+    def left_bp(self) -> int:
+        """What a price or toll cut leaves to pay, in basis points."""
+        return 10_000 - self.value  # tunable-exempt: basis points in one
+
 
 @dataclass(frozen=True, slots=True)
 class Wait:

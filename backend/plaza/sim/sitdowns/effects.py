@@ -16,7 +16,7 @@ HUNDREDTHS: Final = 100  # tunable-exempt: council support is held in hundredths
 
 
 def cut(amount: int, term: Term | None) -> int:
-    return amount if term is None else amount * (BP - term.value) // BP
+    return amount if term is None else amount * term.left_bp() // BP
 
 
 def supplier_term(state: CoreState, supplier_id: int) -> Term | None:
