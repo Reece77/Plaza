@@ -6,6 +6,16 @@ v2 work is listed under [Unreleased] until 2.0.0 (PL-M20). 1.0.x releases carry 
 
 ## [Unreleased] — v2, toward 2.0.0
 
+### PL-M19c, CI capacity and v2 fixes
+
+Brief `docs/tasks/PL-M19c-ci-and-fixes.md` (approved by Reece with both defaults). No game rule, balance key or stream changes; golden snapshots, the state cache, the v1 window and the no-reach record are byte-identical.
+
+- **The nightly calibration runs in five shards** (`calibrate --shard K/N`, `--merge DIR`; `plaza/balance/shards.py`), merged into one table on the run's summary page and one guard. It had been cancelled at its 45-minute limit. The merge refuses a partial or mixed set.
+- **`check` runs in parallel jobs:** three test shards split by measured time, the turn-time budgets alone, and lint, types, API sync and the frontend. The required check is a summary job of the same name. `docs/ci.md`.
+- **A refused action keeps the save's kept state** (`plaza/db/saves.py`), so the next move in a long game no longer waits for a full read. Any other error still drops it.
+- **The People list shows active members only.** A deserter in their last month was listed, though no action could name them; Recruitment's sponsor list loses them too. The engine's headcount still includes them.
+- **Each API operation is registered once** however many apps a process makes (`org_routes`); the generated client is unchanged. The Help drawer's title is one heading.
+
 ### PL-M14b, markets, Europe's agency and the price walk
 
 Brief `docs/tasks/PL-M14-corridors-and-markets.md`; ADR PL-0015, points 8-12. Built on PL-M14a.

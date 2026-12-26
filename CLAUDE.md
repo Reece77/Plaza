@@ -53,7 +53,7 @@ Files ported from TST or PT (front-end components, tooling) carry a header namin
 ```text
 CLAUDE.md  AGENTS.md  README.md  CHANGELOG.md  Makefile  ruff.toml  .pre-commit-config.yaml
 Plaza.cmd  "Make desktop shortcut.cmd"   the launcher (tools/launcher.py)
-docs/        README (the design pack), roadmap, reuse map, spec, questions, research/, adr/, tasks/, data dictionary
+docs/        README (the design pack), ci, roadmap, reuse map, spec, questions, research/, adr/, tasks/, data dictionary
 backend/
   plaza/     sim/ (PURE: streams, books, state, turn, setup, interfaces), db/, api/, llm/,
              data/ (seed YAML), loader.py, cli.py, config.py
@@ -75,6 +75,7 @@ uv run pytest tests/golden --update-golden               # regenerate golden fil
 uv run pytest tests/unit/test_state_cache.py --update-state-cache   # re-record the state cache (same rule)
 cd frontend && pnpm install && pnpm gen:api && pnpm dev
 make check     # backend lint, types, tests, content rules, API sync, UI shell, frontend. Must pass.
+               # (CI runs it as parallel jobs behind one summary job, `check`: docs/ci.md)
 make e2e       # Playwright smoke tests (set PLAYWRIGHT_CHROMIUM_PATH in cloud sessions)
 make dev       # API and front end together
 ```
