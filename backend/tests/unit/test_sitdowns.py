@@ -479,3 +479,38 @@ def test_one_left_open_ends_on_what_stands_when_the_month_is_played(data: GameDa
     leader = game.state.sub(Heat).record("person", player_person(game.state))
     assert leader is not None
     assert any(p.source == "sitdowns" and p.added_bp == 150 for p in leader.parts)
+
+
+# --- draws ----------------------------------------------------------------------------------------
+
+
+def test_a_sit_down_moves_no_other_systems_draws_that_month(data: GameData) -> None:
+    """Criterion 7: row 61 is its own stream, so a sit-down closed with nothing changes only
+    what it costs (energy, the leader's heat and what reads it), and the month's other results
+    are the same draws."""
+    from simcore.state import sub_digests
+
+    from plaza.balance.game import Game
+
+    plain, sat = Game(data, 7), Game(data, 7)
+    sat.state = leave(sit(sat.state, data, "supplier", first_supplier(sat.state)), data)
+    plain.advance()
+    sat.advance()
+    a, b = sub_digests(plain.state), sub_digests(sat.state)
+    moved = {k for k in a if a[k] != b[k]}
+    assert "sitdowns" in moved
+    # the leader's energy and stress, heat, and the text the month queues
+    assert moved <= {"sitdowns", "heat", "leader", "members", "event_notes"}
+    assert plain.balances == sat.balances
+
+
+def test_the_same_seed_and_moves_give_the_same_sit_down(data: GameData) -> None:
+    state, war = at_war(data)
+    rid = war.other(PLAYER_ORG_ID)
+    for seed in range(5):
+        ends = []
+        for _ in range(2):
+            s = act(state, data, OpenSitdown("truce", rid), seed=seed)[0]
+            s = act(s, data, SitdownRound(("respect", "reason"), 0, 2), seed=seed)[0]
+            ends.append(state_digest(s))
+        assert ends[0] == ends[1]

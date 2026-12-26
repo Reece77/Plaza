@@ -125,3 +125,19 @@ Open `pt-sitdown`. From War, sit down with the rival, ask for 12 months, then pu
 4. **Tolls.** *Default:* the rival's toll on the player's cargo only. *Alternative:* also the toll the player charges that rival, as something to give in return.
 5. **Which council votes.** *Default:* every motion PL-M6 lets the leader lobby on, so December's agenda and also a challenge or an alliance vote. *Alternative:* December's agenda only, as your instructions word it.
 6. **Claude's part.** *Default:* it may word the final report only. *Alternative:* the player may also type free text, which Claude sorts into the listed moves, as Partner Track does.
+
+## Decisions made
+
+By the session, within the approved brief. The design ones are in ADR PL-0023.
+
+1. **Council support is a term in the `sitdowns` sub-state**, keyed by motion and member, not a new field on the motion's seat, so the council's records and tables are unchanged.
+2. **A rival that has offered a truce** accepts the usual one, or a shorter one, from the start; if it leaves the table, its offer goes with it.
+3. **A producer's cut starts with next month's offer** and covers 12 offers, because this month's was already made.
+4. **A new agreement replaces the one that runs** on the same subject.
+5. **The wait is kept per counterpart:** a rival's covers truce and toll, and a member's every motion.
+6. **Each fact is named once** in a sit-down, and topics turn with the month and the counterpart, without a draw.
+7. **Rivals that toll us** include those holding an import lane's plaza once the player has bought an import.
+8. **A sit-down that the month overtakes** (the war ended, or a war began) closes with nothing.
+9. **The mood word** comes only from the refused asks and presses on the player's own screen, never from the patience left.
+10. **The council reading is played by `importer`, not `cautious`.** `cautious` never holds a plaza beyond its home, so it can seat no one and the brief's T-M15-4 would have been empty.
+11. **A second, sparing overlay was added to the readings.** The brief's overlay sits down whenever it can, up to six times a month, and the leader's heat from it ends most of those games. The sparing overlay holds at most one a quarter. That makes 680 games, not 480.
