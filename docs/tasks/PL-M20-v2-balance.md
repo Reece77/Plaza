@@ -1,0 +1,216 @@
+# PL-M20: v2 balance (brief)
+
+Dec 27, 2026 · drafted by the PL-M20 session from Reece's instructions; **Phase 0 only: waiting for Reece's approval of the table, the bands and the split**
+
+**Goal:** Plaza's second balance pass. Every v2 system, and every v1 row left to this milestone, is tuned over the whole campaign, January 2006 to December 2035, on seeds 1-40, with events off and on, for every reference strategy, on sim-core v1.1.0 with exact draws. The order is Reece's: (1) the 30-year spine and the agency; (2) the economy; (3) conflict and forced entry; (4) people and governance; (5) v2's systems; (6) events. It ends with every row met, met within noise, or re-owned to v3 with a reason, and Plaza v2.0.0.
+
+**ADRs:** PL-0005, PL-0006, PL-0007, PL-0010, PL-0013 to PL-0023, PL-0008 (content rules, in full), SC-0011 and SC-0022 · **Rules:** CLAUDE.md section 11 (Partner Track's section 12, by analogy) · **Precedent:** `PL-M10-v1-balance.md`
+
+## State on 2026-12-27
+
+| Item | State |
+| --- | --- |
+| `main` | `b6a1dc0` (PL-M15 merged): `check`, `e2e`, `golden`, `determinism` and `windows` green |
+| Its scheduled nightly (run 51943216130) | **failed**: `test_the_campaign_averages_under_250_ms` read one year-30 month at 570 ms against 500. The nightly tests after it did not run on this commit. The five calibration shards and the v1 guard passed |
+| sim-core | pinned at `v1.1.0`, exact draws on |
+| `make calibrate` | 11 years, events off and on, sharded, guarded nightly |
+| `make calibrate-30` | 8 players, **events on only**, manual, no guard. No researcher, delegator, exit or sit-down player is in it |
+
+So the calibration Reece asked for does not exist yet. Sub-tasks 1 and 2 build it.
+
+**Where the readings come from.** "Now" below means `b6a1dc0`, seeds 1-40. The v1 rows are its nightly artifact. The 30-year rows, the exit rows and the research comparison were played for this brief (30 years, events on); the research comparison and the informant reading used throwaway scripts that are not committed. "Report" means the figure is an earlier milestone's and was not played again.
+
+## What Phase 0 found
+
+1. **"Still running in 2035" is often an empty campaign.** Aggressive is still running on 16 of 40 seeds in December 2035, but on 11 of those it has no active member, and on 13 it earned nothing that year. Warlord: 21 running, 13 with no active member. Importer: 19 and 9. The bold games in effect end when the first leader is convicted (median 2019 for aggressive). Whether the script fails to rebuild or the rules prevent it is not known yet (question 3).
+2. **Nobody is ever deposed.** In all 520 thirty-year games read here, no leader was deposed: these players never seat enough council to be voted out. "Captured or deposed" is in practice "captured".
+3. **Survival has two measures.** The first leader still in office (cautious 34, aggressive 3), and the campaign still running, successors included (cautious 38, aggressive 16). Question 2 picks one.
+4. **Informants cannot name the organisation.** `plaza/sim/informants.py:193` offers organisation 0, while cases and targets use organisation 1, so that intel is always dropped. The fix is one line, but **on its own it moves two met v1 rows out of band** (played for this brief, seeds 1-40, 11 years): T-S18-4, aggressive lost by 2016 on 33 of 40 against 14 (band 12-28); and T-M10-4, aggressive at 33 and warlord at 35 against 37 and 36 (band 36). Cautious's survival to 2016 falls from 38 to 33 (band 32). Every other v1 row I could read on it kept its verdict. Under Reece's rule this is a stop, so it is question 5.
+5. **No player tries for the Caribbean, or for a US market region.** The corridors player aims at Manzanillo, Guayaquil and Callao. It enters only the Pacific (17 of 40). The Andean corridor is entered on 0 of 40.
+
+## Headline targets (proposed; `docs/balance-targets.md`, "PL-M20's headline targets")
+
+Read over 2006-2035 with events on, and with events off beside them. They get runner ids (T-M20-1 to T-M20-8) in sub-task 1.
+
+| Id | Target | Proposed band | Now (events on) | Against the band |
+| --- | --- | --- | --- | --- |
+| **H-1** | A cautious strategy survives to 2035 | the first leader still in office in December 2035 on ≥ 28/40 | 34/40 (campaign running: 38) | inside |
+| **H-2** | An aggressive strategy grows faster but falls clearly more often | (a) revenue to date above cautious's at December 2008, 2016 and 2035 on ≥ 32/40 paired seeds; (b) captured or deposed by 2035 on at least 12 more seeds than cautious; (c) and on at most 34/40, so a bold game can be won (question 3) | (a) 40, 38, 38; (b) 37 against 6, 31 more; (c) 37 | (a), (b) inside; **(c) out** |
+| **H-3** | The launderer-to-exit strategy exits, but not always | exits on 10-25 of 40; at least 60% of failed reviews break on heat or scrutiny (question 7) | 24 of 40; heat 9, clean years 3, hidden case 2, known case 1: 80% | inside, one seed from the top |
+| **H-4** | Each strategy with research beats itself without it | per strategy: median revenue less research spending above 1.00x its plain self, ahead on ≥ 24/40 paired seeds, and first-leader survival no more than 4 seeds lower | cautious 1.05x, 29 seeds; aggressive 1.26x, **23**; launderer 1.15x, 26; warlord 1.24x, **23**; importer 1.20x, 26. Survival +3, -1, -4, 0, -2 | three inside; **aggressive and warlord out by one seed** |
+| **H-5** | Every corridor is within reach, and force works | (a) Andean, Pacific and Caribbean each entered, and US Midwest, US East and Europe each opened, by December 2035 on ≥ 24/40 by at least one reference player; (b) by force: a first plaza held abroad by December 2016 on ≥ 20/40, within 60 months (median) of the first attack toward it (question 4) | (a) Pacific 17, Andean 0, Caribbean 0, US Midwest 0, US East 0, Europe 37 (exporter); (b) region entered by 2016 on 16; months and holds not read yet | **out**, Europe apart |
+| **H-6** | Sit-downs are worth their heat, and no counterpart nearly always agrees | (a) over the five strategies at one sit-down a quarter, campaigns running in 2035 no more than 4 of 200 below plain play, and median revenue at least equal; (b) each counterpart agrees on 40-90% of sit-downs | (a) 103 of 200 against 124; revenue not read; (b) suppliers 97-100%, producers 97%, council 98%, tolls 76-79%, truces 82-88% (report) | **out**, tolls and truces apart |
+| **H-7** | Delegation earns within its band | T-M17-1 (0.85x to 1.2x cautious's revenue, survival within 4) and T-M17-3 (one owner earns ≥ 10% less), both at December 2016 as Reece set them; December 2035 printed beside | 1.49x; 1% less | **out**, both |
+| **H-8** | Year 30 stays fast | every month under 500 ms with every corridor, market and both agencies live, run alone, fastest of three | mean 285 ms, slowest month 369 ms (this container) | inside |
+
+The H-6 (a) figures use "campaign running", because that is all PL-M15's report counts; sub-task 1 re-reads them on question 2's measure.
+
+## The inventory
+
+Every item that names PL-M20 in a brief, report, ADR, data file or `docs/balance-targets.md`. Dispositions: **tune here**, **rule fix here**, **retire** (with its reason), **v3**. "Retire" for a reading means it stays printed but gets no band.
+
+### Phase 1: the spine and the agency
+
+| # | Item | Source | Now | Proposed disposition |
+| --- | --- | --- | --- | --- |
+| 1 | T-M13-2, survival to 2025 and 2035 | targets; PL-M13 report 1 | first leader, 2025 / 2035: cautious 34/34, launderer 28/28, importer 11/7, warlord 10/3, aggressive 9/3 | **tune here** (H-1, H-2) |
+| 2 | Empty campaigns after a conviction | Phase 0, finding 1 | aggressive 11 of 16, warlord 13 of 21, importer 9 of 19 | **tune here**, script first (question 3) |
+| 3 | T-M13-1, generated calendar | targets; `world_cycles.yaml` | 9.5 entries a game (7-12) | **tune here**: band 7-12 a game on every seed; the sizes move only if H-1 or H-2 needs them |
+| 4 | T-M13-4, budget and pressure bands | targets; PL-M13 report 2 | budget "lavish" for every strategy at 2025 and 2035 | **rule fix here**: re-cut the shown bands (`agency_views.BUDGET_BANDS`); a display change, no result moves |
+| 5 | Agency responses 2017-2025 | `agencies.yaml:50` | placeholders | **tune here**, only where H-1 or H-2 needs it |
+| 6 | Informant intel on the organisation | PL-M16 follow-up; `informants.py:193` | dropped every time | **rule fix here**, with a retune; it breaks two v1 rows on its own (question 5) |
+| 7 | Influence and informants in Europe read the home agency | Reece's phase 1; PL-M14 decision 15 | reach, exposure and informants read the FND, never the CNO | **rule fix here** (question 6) |
+| 8 | T-M16-1, reach's cost | targets; PL-M16 report | 17.9% of dirty spending; 35 games running against 39 (report; 10 years) | **tune here**: band 5-12%, running no more than 2 of 40 below plain |
+| 9 | T-M16-2, seized share with reach | as above | 16.5% against 16.9%, lower on 21 of 40 (report) | **tune here**: lower on ≥ 28/40 |
+| 10 | T-M16-3, cases with reach | as above | to action 17.55 against 20.25; convictions 7.60 against 8.75 (report) | **tune here**: convictions lower on ≥ 24/40 (21 now) |
+| 11 | T-M16-4, lines turned and exposed | as above | 0.28 turned, 5.17 exposed a game (report) | **tune here**: exposed 1-4 a game |
+| 12 | Every `influence.*` placeholder | `balance.yaml:970` | first values | **tune here**, through rows 8-11 |
+
+### Phase 2: the economy
+
+| # | Item | Source | Now | Proposed disposition |
+| --- | --- | --- | --- | --- |
+| 13 | T-M3c-1, named shipments at stage 2 | targets; PL-M10c decision 14 and follow-up | 0.29 a month (band 1-2) | **tune here**, read on a player that stays solvent (question 8) |
+| 14 | T-M3c-2, at stage 3 | as above | 2.44 (band 3-5) | as row 13 |
+| 15 | T-M9c-1, solvency | targets; PL-M10c decision 15 | growth failures on 3 seeds (band ≤ 2) for aggressive and warlord | **tune here**; otherwise met within noise |
+| 16 | T-M13-3, revenue by product | targets; PL-M13 report 3 | cautious and launderer sell cannabis only; fentanyl/heroin 0.9-1.4 | **tune here**: P-1's "no line is a trap" (T-M10-5) read again over 2017-2035. A strategy that follows demand is **v3** |
+| 17 | Cautious's revenue after the debates | PL-M13 report 4 | median year $26,280 in 2025, $16,962 in 2035 (report) | **tune here**, with row 16 |
+| 18 | Demand ceilings for methamphetamine and cocaine | dossier v2, 1.6 and 5 | half the logarithmic rise | **tune here**, only if row 16 misses |
+| 19 | T-M14-2, Europe | targets; PL-M14 report | share median 39%; $166,905 left there; first leader survives on 7 of 40 | **tune here**: share 20-50%; the cash left is **retired** (small against median revenue of $35.4 million) |
+| 20 | T-M14-3, the price walk | targets | medians 99-100%, range 82-117% | **retire**: inside its designed 70-130% on every seed; a unit test already holds the bounds |
+| 21 | The Accountant's lawful fronts earn far more than they launder | PL-M19 follow-up | not measured as a row | **tune here**, if H-3 or T-M10-1 (laundering pays) allows |
+| 22 | Rivals' cash below zero for years; T-M11-3 | PL-M11 decision and follow-up 1 | at 2035 289 of 620 live rivals know a node, mean 2.2, median 0 | **tune here**: `rival_cash_months` and rivals' income; band 25-60% of live rivals at 2035 (47% now) |
+
+### Phase 3: conflict and forced entry
+
+| # | Item | Source | Now | Proposed disposition |
+| --- | --- | --- | --- | --- |
+| 23 | T-M14-1, new regions | targets; PL-M14 decision 19, follow-up 3 | Pacific by 2016 on 16, by 2035 on 17; Andean 0; first leader survives on 8 | **tune here** (H-5): `conflict.*`, `corridors.projection` |
+| 24 | No player aims at the Caribbean or a US market region | Phase 0, finding 5 | 0 of 40 | **tune here**: goals added to the reference player's script |
+
+### Phase 4: people and governance
+
+| # | Item | Source | Now | Proposed disposition |
+| --- | --- | --- | --- | --- |
+| 25 | T-M17-1, delegation's revenue | targets; PL-M17 decision 14, follow-up 3 | 1.49x (band 0.85x-1.2x) | **tune here**, by owner settings first (question 9) |
+| 26 | T-M17-3, one owner for everything | targets; PL-M17 follow-up 4 | 1% less (band ≥ 10%) | **rule fix here**: a cost for each area past the second (question 9) |
+| 27 | T-M18-3, stress bites the reckless | targets; PL-M18 decision 14 | aggressive burns out on 2 of 40 (band ≥ 16), cautious 0 | **rule fix here**: a stress source from the organisation's heat (question 10) |
+| 28 | T-M18-4, heirs succeed | targets | 5 of 40 dynasty runs; 13 of 40 end with no successor (report) | **tune here**: band ≥ 4/40, and no successor on ≤ 12/40 |
+| 29 | T-M18-5, the cautious owner's temper | targets | 0.72x steady's revenue; raised months 82 against 86 (report) | **tune here**, with row 25: a band of ≥ 10% fewer raised months |
+| 30 | T-M18-6, dynasty to 2065 | `test_dynasty_nightly.py` | guard: 7 of seeds 1-10 reach 2065 (report) | **retire** as a PL-M20 item; stays a guard |
+
+### Phase 5: v2's systems
+
+| # | Item | Source | Now | Proposed disposition |
+| --- | --- | --- | --- | --- |
+| 31 | Research pays over 30 years, tiers II and III, a richer researcher | PL-M11 follow-ups 2 and 7 | H-4's readings; median research spending $48,000 (cautious) and $1,008,000 (aggressive) | **tune here** (H-4); buying security and finance nodes is added to the script |
+| 32 | T-M11-2, concealment decays | targets | 38 of 38 (band 30) | **met**; kept, and guarded |
+| 33 | T-M12-1, substitution pays | targets; PL-M12 report | 1.21x pooled, median 1.11x of 29 seeds | **tune here**: band median ≥ 1.05x |
+| 34 | T-M12-2, the first through gains share | as above | rivals 25.9% to 30.5%; the player 1.1% to 11.6% | **tune here**: band: the first through's share rises in ≥ 80% of rivals' races (95% now) |
+| 35 | T-M12-3, rivals through early | as above | median 1-2 rivals, margin 1-5 months | **retire**: descriptive; row 34 carries the target |
+| 36 | T-M12-4, lots without substituting | as above | 1 to 8 games a control | **retire**: too few games to judge at 40 seeds |
+| 37 | Era sizes | ADR PL-0022 | first values | **tune here**, through rows 33-34 |
+| 38 | T-M15-1, how sit-downs end | targets; PL-M15 report 3 | see H-6 (b) (report) | **tune here** (H-6) |
+| 39 | T-M15-2, wars and truces | targets | months at war 0.5-1.8 against 2.7-7.8 (report) | **retire**: sit-downs shorten wars under every strategy, as intended |
+| 40 | T-M15-3, prices and tolls | targets; report 5 | tolls 6-13% lower at one a quarter (report) | **retire**: descriptive; H-6 (a) carries the value |
+| 41 | T-M15-4, lobbying | targets; report 4 | 54% passed at sit-downs, 64% by word (report) | **tune here**: sit-downs no worse than by word |
+| 42 | T-M15-5, survival and heat | targets; report 1-2 | see H-6 (a) (report) | **tune here** (H-6) |
+| 43 | A player that pushes for the higher steps | PL-M15 follow-up | none | **tune here**: added in sub-task 2, so H-6 reads both ends |
+| 44 | T-M19-1 and T-M19-2, exits and failed reviews | targets; PL-M19 report | launderer-to-exit 24 (median 2026), cautious/exit 28 (2027); launderer/exit 21, the others 0 (report) | **tune here** (H-3). An exit for the bold strategies is **v3**: it needs a new kind of player |
+| 45 | T-M19-3, clean wealth retained | targets | $11.2 million (launderer-to-exit) | **retire** as a target; it feeds row 46 |
+| 46 | T-M19-4 and the score's caps | targets; ADR PL-0018; `balance.yaml:1208` | medians 470-488 with an exit, 328-402 without; wealth sits at its cap of 250 | **tune here**: the median exit scores below every cap |
+
+### Phase 6 and the guards
+
+| # | Item | Source | Now | Proposed disposition |
+| --- | --- | --- | --- | --- |
+| 47 | T-M13-5, events a year, 2017-2035 | targets; PL-M13 report 5 | cautious 6.4, launderer 6.2, aggressive 9.2, warlord 9.3, importer 9.8; 0.02-0.19 critical | **tune here**: T-M10-9's bands (4-9 and 7-14 a year) over 30 years; every strategy is inside today |
+| 48 | T-G-1, the campaign's turn time | the failed nightly | one month at 570 ms; three earlier runs 347, 461 and 440 | **rule fix here** (test only): time each month as `check-timing` does (question 11) |
+
+Every other v1-window row is **met** on `b6a1dc0` and keeps its verdict and band. The ones with no room, which the rule fixes are likeliest to move: T-M7b-1 (24, band 24), T-M10-5 (24, 24), T-M7c-1 (38, 38), T-M10-4 (warlord 36, 36), T-M11-1 (1.05x, 1.05x), T-M7d-1 (35, 34), T-M10-2 (37, 36), T-M5b-2 (26, 24).
+
+Named by earlier briefs for other owners, so left where they are: holder confidence, T-M10-6's empty council and counting named shipments by rank (PL-M10b); rivals buying reach, influence and corridors as delegation areas, and rivals' violence after 2010 (v3); a sim-core lift of automation (a sim-core session).
+
+## Rules this milestone works under
+
+- Seeds 1-40, bands as shares of 40. Bands are Reece's; none is widened or measured differently without Reece.
+- PL-M20 may change any value in `balance.yaml` and any value tagged **A** elsewhere. **S** and **D** values never change.
+- A strategy that lacks what a sensible player would do is fixed in its script, never in the game.
+- A rule fix goes in only with a test, and alone in its commit, followed by a full v1-window reading. **If it moves a met row out of its band, the work stops and comes to Reece.**
+- A key that acts before 2017 can move v1 rows; one gated on 2017 or later cannot. Later keys are tried first.
+- Each change is listed with its value before and after, its reading, and a CHANGELOG line.
+- Playtest verdicts are not an input (PL-M10b).
+
+## The split (question 1)
+
+The work comes to **30 sub-tasks**, past the limit of about 18, so it is proposed in two parts.
+
+### PL-M20a: the spine, the economy and conflict (14 sub-tasks, tag `pl-m20a-done`)
+
+1. **The 30-year runner.** H-1 to H-8 as runner rows with ids; events off and on; both survival measures; months from first attack to first hold; the exit and sit-down runners' players in the one job list; nightly shards and a 30-year guard; `docs/ci.md`.
+2. **The reference players.** Research on each of the five strategies; the richer researcher; Caribbean and US market goals; a sit-down player that pushes; the delegators at 30 years; a leader's successor who rebuilds.
+3. **Rule fix:** informants name the organisation (row 6), with its retune, if question 5 approves it.
+4. **Rule fix:** influence and informants read the agency whose ground they stand on (row 7).
+5. **Baseline.** The full reading, events off and on, as `docs/reports/PL-M20-baseline.md`. Every row above gets its real "now".
+6. **Phase 1, the spine:** rows 1-3 and 5.
+7. **Phase 1, the agency's shown bands and influence:** rows 4 and 8-12.
+8. **Close phase 1:** full reading and report.
+9. **Phase 2, shipments and solvency:** rows 13-15.
+10. **Phase 2, products, markets, fronts and rivals' income:** rows 16-19, 21 and 22.
+11. **Close phase 2.**
+12. **Phase 3, conflict and forced entry:** rows 23-24.
+13. **Close phase 3.**
+14. **Verify and merge PL-M20a:** golden snapshots, state caches and practice saves re-recorded once; nightly dispatched on the branch.
+
+### PL-M20b: people, v2's systems, events and the release (16 sub-tasks, tag `pl-m20-done`)
+
+15. **Phase 4, delegation:** rows 25, 26 and 29.
+16. **Phase 4, the leader:** row 27.
+17. **Phase 4, council and succession:** row 28.
+18. **Close phase 4.**
+19. **Phase 5, research:** rows 31-32.
+20. **Phase 5, precursor eras:** rows 33, 34 and 37.
+21. **Phase 5, sit-downs:** rows 38 and 41-43.
+22. **Phase 5, the exit and the score:** rows 44 and 46.
+23. **Close phase 5.**
+24. **Phase 6, events:** row 47.
+25. **Close phase 6.**
+26. **Turn time:** H-8, T-M11-4 and T-G-1 (row 48).
+27. **Snapshots and saves:** golden files, state caches and practice saves, once.
+28. **The final reading:** `docs/reports/PL-M20-calibration.md`; "Now" and "Status" filled in; the guard set to every met row.
+29. **Release documents:** CHANGELOG [2.0.0], versions, README, `docs/playtest.md`; the roadmap marked done (it is a hash-checked copy, so the Claude doc changes first).
+30. **Merge** with `Milestone-Tag: pl-m20-done`, and tag v2.0.0.
+
+## Acceptance criteria
+
+- [ ] H-1 to H-8 and every inventory row end met, met within noise, or re-owned to v3 with a reason.
+- [ ] Every v1-window row keeps its verdict, or is re-owned with a reason.
+- [ ] Each phase closes with a committed 40-seed reading and a CHANGELOG line.
+- [ ] Each rule fix has a test that fails without it.
+- [ ] Golden snapshots and state caches are re-recorded once (once a part, if split).
+- [ ] The nightly plays the 30-year rows and guards them, inside the job limits.
+- [ ] No migration, new stream row, screen or API route.
+- [ ] `make check` and `make e2e` pass; CI's `check`, `e2e` and `determinism` are green; the content-rules guard passes unweakened.
+
+## Questions for Reece (each with a proposed default)
+
+1. **The split.** *Default:* two parts, merged as `pl-m20a-done` and `pl-m20-done`, with snapshots re-recorded once in each; v2.0.0 comes only with the second. *Alternative:* one branch and one merge of 30 sub-tasks, with snapshots re-recorded once.
+2. **What "survives" means.** *Default:* the first leader still in office, as spec section 18's v1 row counts it. *Alternative:* the campaign still running, which counts empty organisations as survivors.
+3. **Can a bold game reach 2035?** *Default:* yes, sometimes: H-2 (c) caps aggressive's losses at 34 of 40, reached with keys gated on 2017 or later so the v1 rows hold. Successors' scripts are fixed first. If organisations still empty out, I bring you the cause before changing a rule. *Alternative:* drop (c) and accept that bold play ends before 2035 almost always.
+4. **What "every corridor" and "a sensible time" mean.** *Default:* as H-5: the three new corridors are entered, the three markets are opened, and force takes at most 60 months at the median. *Alternative:* a plaza held in all six regions, which is much harder and would need easier wars.
+5. **The informant fix.** *Default:* fix it in sub-task 3. The fix goes in together with a lower `agency.informants.intel_bp` (300 now), the monthly intel an informant gives, tuned until every v1 row is back in its band. If no value does that, I stop and report. *Alternative:* leave the rule as it is, record that informants never name the organisation, and re-own the fix to v3.
+6. **Europe's agency.** *Default:* reach and informants on European ground read the CNO. This reverses part of PL-M14 decision 15, and changes only games that trade in Europe. *Alternative:* keep the FND everywhere and tune around it.
+7. **"Scrutiny" in the exit.** The game has no failure called scrutiny. *Default:* it covers the clean-years condition (audits and asset traces) and open or hidden cases, beside heat. That leaves wealth as the only other way to fail, so the band can only miss if most failures are for money. *Alternative:* heat and clean years only (12 of 15 today, also 80%).
+8. **T-M3c.** *Default:* read both rows on the rebuilt, solvent player with the bands unchanged, and tune the named thresholds to it. This changes how the target is measured. *Alternative:* retire both, and leave named shipments to PL-M10b's count by rank.
+9. **Delegation.** *Default:* a cost for each area past an owner's second, for T-M17-3, and tuned owner energy for T-M17-1. PL-M17's prototype, in which owners hold production back when heat is raised, reached 1.24x but broke T-M17-2, so it stays out. *Alternative:* widen T-M17-1's top to 1.5x, on the ground that delegating well should beat cautious play.
+10. **Stress.** *Default:* the organisation's heat adds to the leader's monthly stress, and the shared recovery key stays as it is. *Alternative:* re-own T-M18-3 to v3.
+11. **T-G-1.** *Default:* each month is the fastest of three runs, as `check-timing` already does, with the 500 ms and 250 ms limits unchanged. This changes how the row is measured. *Alternative:* keep one run a month, and accept that a slow runner can fail the nightly.
+12. **The nightly's cost.** Events off and on for some 24 players is about 1,900 thirty-year games, or 10 to 15 core-hours a night by this session's timings. *Default:* the full set runs at each phase's close and weekly; the nightly guards the headline players with events on. *Alternative:* the full set every night, in about 12 more shards.
+
+## Decisions made
+
+None yet. Phase 0 changes no code and no key.
+
+## Follow-ups
+
+- `docs/tasks/README.md` still showed PL-M8 and PL-M16 as in progress; both are merged. Corrected with this brief.
