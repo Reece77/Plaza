@@ -425,7 +425,8 @@ class PlazaRecruiting:
         return 1.0
 
     def resigns(self, person: Person) -> bool:
-        return not person.founding_member
+        # PL-M20: nor does whoever leads now; a successor who left had no succession
+        return not (person.founding_member or person.is_founder)
 
     # searches
     def channel_terms(self, channel: str) -> ChannelDef:

@@ -14,6 +14,8 @@ Brief `docs/tasks/PL-M20-v2-balance.md` (approved by Reece, 2026-12-27, with all
 - **New reference players** (`plaza/balance/v2_players.py`): research on each of the five strategies, a sit-down player that asks for the highest step first, a campaign by Veracruz and Colón to Cartagena, and an exporter to the US Midwest and US East. The delegators, the exit player and the sit-down players now run in the same job list.
 - **The five strategies recover from their losses from January 2017**: they hire first while small, open sites where they hold ground, and name each new crew apart. Before 2017 they play exactly as before, so no v1 row moves.
 - **Influence and informants in Europe read Europe's agency** (its informant programmes, pressure, political cycle and shocks), not the FND. A game that never opens Europe is unchanged.
+- **A successor who leads never deserts.** Only the founder was barred, so a campaign could go on for years with no leader.
+- **A defaulted loan gains no more interest.** It stays owed; before, it grew for ever and took the shown monthly costs into the billions.
 
 ### PL-M15, sit-downs
 
