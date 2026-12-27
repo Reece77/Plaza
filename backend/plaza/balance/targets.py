@@ -1676,15 +1676,17 @@ GUARDED: Final[frozenset[str]] = frozenset(
 
 
 def guard_failures(
-    verdicts: dict[str, dict[str, object]], guarded: frozenset[str] = GUARDED
+    verdicts: dict[str, dict[str, object]], guarded: frozenset[str] | None = None
 ) -> list[str]:
     """Each guarded row whose verdict is not `met` (or, PL-M10c, a bounded known miss or a
-    reading within noise, still inside its bound), as a line for the job's log."""
+    reading within noise, still inside its bound), as a line for the job's log. `guarded` is the
+    30-year guard's rows; the v1 guard's when it is not given."""
     out = []
-    for tid in sorted(guarded):
+    met = "met at PL-M10's merge" if guarded is None else "met before"
+    for tid in sorted(GUARDED if guarded is None else guarded):
         row = verdicts.get(tid, {"reading": "not in the run", "verdict": "not read"})
         if row.get("verdict") not in ACCEPTED:
-            out.append(f"{tid}: {row.get('reading')} ({row.get('verdict')}; met before)")
+            out.append(f"{tid}: {row.get('reading')} ({row.get('verdict')}; {met})")
     return out
 
 

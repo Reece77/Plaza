@@ -53,7 +53,6 @@ from plaza.balance.shards import (
 )
 from plaza.balance.shards import save as save_shard
 from plaza.balance.targets import (
-    GUARDED,
     RUNS,
     STRATEGY_RUNS,
     TARGETS,
@@ -276,7 +275,7 @@ def _finish(
     sys.stdout.write(timing + "\n")
     for e in errors:
         sys.stderr.write(e + "\n")
-    rows = GUARDED_30 if thirty(years) else GUARDED
+    rows = GUARDED_30 if thirty(years) else None
     failed = guard_failures(js["targets"], rows) if guard else []  # type: ignore[arg-type]
     for line in failed:
         sys.stderr.write(f"guard: {line}\n")
