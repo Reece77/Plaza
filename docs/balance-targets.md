@@ -117,9 +117,9 @@ PL-M10 (brief `docs/tasks/PL-M10-v1-balance.md`, approved with every default) ju
 
 Spec §18's rows and T-M10-1 to T-M10-8 are judged on the strategies with events on, and read with events off beside them (question 7).
 
-## PL-M20's headline targets (PROPOSED: waiting for Reece's approval)
+## PL-M20's headline targets (Reece, 2026-12-27)
 
-PL-M20 (brief `docs/tasks/PL-M20-v2-balance.md`) proposes these for v2, over January 2006 to December 2035, seeds 1-40, thirty years, events on, with events off read beside them. No runner row or guard reads them yet: they become T-M20-1 to T-M20-8 in the brief's sub-task 1, once approved. "Now" is `b6a1dc0`, played for the brief; "report" marks an earlier milestone's figure. Question numbers are the brief's.
+PL-M20 (brief `docs/tasks/PL-M20-v2-balance.md`) sets these for v2, over January 2006 to December 2035, seeds 1-40, thirty years, events on, with events off read beside them. No runner row or guard reads them yet: they become T-M20-1 to T-M20-8 in the brief's sub-task 1. "Now" is `b6a1dc0`, played for the brief; "report" marks an earlier milestone's figure. Question numbers are the brief's.
 
 | Id | Target | Proposed band | Now (events on) | Against the band |
 | --- | --- | --- | --- | --- |

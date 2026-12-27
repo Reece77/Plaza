@@ -1,6 +1,6 @@
 # PL-M20: v2 balance (brief)
 
-Dec 27, 2026 · drafted by the PL-M20 session from Reece's instructions; **Phase 0 only: waiting for Reece's approval of the table, the bands and the split**
+Dec 27, 2026 · drafted by the PL-M20 session from Reece's instructions; **approved by Reece on 2026-12-27: the table, the bands, the split and all twelve defaults**
 
 **Goal:** Plaza's second balance pass. Every v2 system, and every v1 row left to this milestone, is tuned over the whole campaign, January 2006 to December 2035, on seeds 1-40, with events off and on, for every reference strategy, on sim-core v1.1.0 with exact draws. The order is Reece's: (1) the 30-year spine and the agency; (2) the economy; (3) conflict and forced entry; (4) people and governance; (5) v2's systems; (6) events. It ends with every row met, met within noise, or re-owned to v3 with a reason, and Plaza v2.0.0.
 
@@ -28,7 +28,7 @@ So the calibration Reece asked for does not exist yet. Sub-tasks 1 and 2 build i
 4. **Informants cannot name the organisation.** `plaza/sim/informants.py:193` offers organisation 0, while cases and targets use organisation 1, so that intel is always dropped. The fix is one line, but **on its own it moves two met v1 rows out of band** (played for this brief, seeds 1-40, 11 years): T-S18-4, aggressive lost by 2016 on 33 of 40 against 14 (band 12-28); and T-M10-4, aggressive at 33 and warlord at 35 against 37 and 36 (band 36). Cautious's survival to 2016 falls from 38 to 33 (band 32). Every other v1 row I could read on it kept its verdict. Under Reece's rule this is a stop, so it is question 5.
 5. **No player tries for the Caribbean, or for a US market region.** The corridors player aims at Manzanillo, Guayaquil and Callao. It enters only the Pacific (17 of 40). The Andean corridor is entered on 0 of 40.
 
-## Headline targets (proposed; `docs/balance-targets.md`, "PL-M20's headline targets")
+## Headline targets (approved; `docs/balance-targets.md`, "PL-M20's headline targets")
 
 Read over 2006-2035 with events on, and with events off beside them. They get runner ids (T-M20-1 to T-M20-8) in sub-task 1.
 
@@ -209,7 +209,7 @@ The work comes to **30 sub-tasks**, past the limit of about 18, so it is propose
 
 ## Decisions made
 
-None yet. Phase 0 changes no code and no key.
+1. **Approval (Reece, 2026-12-27).** The inventory's dispositions, the bands H-1 to H-8, the split into PL-M20a and PL-M20b, and the defaults of questions 1-12.
 
 ## Follow-ups
 
