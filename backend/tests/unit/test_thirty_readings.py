@@ -1,7 +1,7 @@
 """PL-M13 sub-task 9: the 30-year readings for PL-M20 (T-M13-1 to T-M13-5).
 
-The reading functions run on made-up `GameReading`s; the runner's 30-year mode plays only the
-five strategies' 30-year runs and reads only the T-M13 rows; the 11-year run leaves them
+The reading functions run on made-up `GameReading`s; the runner's 30-year mode plays only its
+30-year runs and reads only their rows; the 11-year run leaves them
 `not read`; and a short game fills the new fields as the readings expect."""
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ from plaza.balance.targets import (
     Target,
     survived_to,
 )
+from plaza.balance.v2 import FULL, GUARDED_30, HEADLINE, V2_TARGETS
 from plaza.balance.world_players import WORLD_PLAYERS
 from plaza.sim.data_models import GameData
 
@@ -37,21 +38,36 @@ def _by_id(tid: str) -> Target:
     return next(t for t in THIRTY_TARGETS if t.id == tid)
 
 
-def test_the_thirty_year_mode_plays_the_five_strategies_and_reads_only_t_m13() -> None:
+def test_the_thirty_year_mode_plays_its_scope_and_reads_only_its_rows() -> None:
     five = {f"{name}/30y" for name in STRATEGIES}
-    world = {f"{name}/30y" for name in WORLD_PLAYERS}  # PL-M14b: read only by T-M14 rows
-    assert set(runs_for(30)) == five | world | {"substituter/30y"}  # PL-M12: T-M12 rows only
-    assert set(THIRTY_RUNS) == five | {"substituter/30y"}
-    assert all(run.years_of(30) == 30 and run.off == () for run in THIRTY_RUNS.values())
-    assert [t.id for t in targets_for(30)] == [f"T-M14-{n}" for n in range(1, 4)] + [
+    world = {f"{name}/30y" for name in WORLD_PLAYERS}
+    full = runs_for(30)
+    assert set(full) == {*FULL, *THIRTY_RUNS, *WORLD_RUNS}
+    assert set(THIRTY_RUNS) == five | {"substituter/30y"} and set(WORLD_RUNS) == world
+    assert runs_for(30, "headline") == HEADLINE and five | world <= set(HEADLINE)
+    assert all(run.years_of(30) == 30 for run in full.values())
+    assert all(run.off == () for run in HEADLINE.values())
+    # the full set plays every headline run with events off too
+    assert {k for k, run in full.items() if run.off == ("events",)} == {
+        f"{k}/off" for k in HEADLINE
+    }
+    assert [t.id for t in targets_for(30)] == [
+        *(f"T-M20-{n}" for n in range(1, 9)),  # PL-M20: the headline targets
+        *(f"T-M14-{n}" for n in range(1, 4)),
         *(f"T-M13-{n}" for n in range(1, 6)),
         "T-M11-2",  # PL-M11: concealment decay by 2020
         "T-M11-3",  # PL-M11: rivals' nodes at 2016 and 2035
         *(f"T-M12-{n}" for n in range(1, 5)),  # PL-M12: the substitution race
     ]
     assert runs_for(11) is RUNS and targets_for(11) is TARGETS
-    assert not set(THIRTY_RUNS) & {key for key, _s, _y in jobs_for((1, 2), 11)}
-    assert {key for key, _s, _y in jobs_for((1, 2), 30)} == {*THIRTY_RUNS, *WORLD_RUNS}
+    assert not set(full) & {key for key, _s, _y in jobs_for((1, 2), 11)}
+    assert {key for key, _s, _y in jobs_for((1, 2), 30)} == set(full)
+
+
+def test_every_headline_row_reads_runs_the_nightly_plays() -> None:
+    for t in V2_TARGETS:
+        assert set(t.runs) <= set(HEADLINE)
+    assert {t.id for t in THIRTY_TARGETS} >= GUARDED_30
 
 
 def test_the_eleven_year_run_leaves_the_thirty_year_rows_not_read() -> None:

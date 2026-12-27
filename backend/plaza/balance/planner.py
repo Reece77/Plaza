@@ -155,6 +155,17 @@ def bills_due(state: CoreState) -> int:
     return loans + producers
 
 
+def interest_added(state: CoreState) -> int:
+    """Interest put onto loans last month instead of being paid (the Books screen's missed
+    instalments): last month's costs count it, and it took no cash."""
+    last = state.turn - 1
+    return sum(
+        loan.last_interest_cents
+        for loan in state.sub(Books).loans
+        if loan.last_missed and loan.last_turn == last
+    )
+
+
 def position_of(state: CoreState, balances: LedgerBalances, data: GameData) -> Position:
     """The month's position, from shown values only."""
     del data  # every figure here is read from the state and the books

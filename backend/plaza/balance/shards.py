@@ -29,6 +29,7 @@ class Shard:
     results: list[Result]
     seconds: float
     jobs: int
+    scope: str = "full"  # PL-M20: the 30-year mode's run list
 
 
 class ShardError(ValueError):
@@ -72,7 +73,7 @@ def merge(
     if not shards:
         raise ShardError("no shards to merge")
     first = shards[0]
-    for what in ("count", "commit", "seeds", "years"):
+    for what in ("count", "commit", "seeds", "years", "scope"):
         values = {getattr(s, what) for s in shards}
         if len(values) > 1:
             raise ShardError(f"the shards differ in {what}: {sorted(map(str, values))}")

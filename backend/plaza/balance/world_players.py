@@ -70,6 +70,7 @@ class CorridorsPlayer(Importer):
     INTENSITY: ClassVar[str] = "open_conflict"  # tunable-exempt
     WAR_SHARE: ClassVar[int] = 6  # tunable-exempt: a sixth of its cash a month to its wars
     unit: int | None = None
+    campaign_turn: int | None = None  # when its crew first set out (PL-M20: T-M20-5)
 
     def next_plaza(self) -> int | None:
         held = self.state.sub(Territory).held_ids()
@@ -99,8 +100,11 @@ class CorridorsPlayer(Importer):
         size = sum(m.unit_id == self.unit for m in org.members)
         for pid in sorted(self.root_free(), reverse=True)[: max(0, self.CREW_SIZE - size)]:
             self.attempt(MoveMember(pid, self.unit))
-        if self.state.sub(Territory).plaza_of_unit(self.unit) != target:
-            self.attempt(AssignUnit(self.unit, target))
+        moved = self.state.sub(Territory).plaza_of_unit(self.unit) != target and self.attempt(
+            AssignUnit(self.unit, target)
+        )
+        if moved and self.campaign_turn is None:
+            self.campaign_turn = self.state.turn
         dirty, _clean = cash(self.balances, PLAYER_ORG_ID)
         most = self.data.balance.conflict.max_spending_cents
         spend = max(0, min(most, dirty // self.WAR_SHARE))

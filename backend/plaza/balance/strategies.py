@@ -32,7 +32,9 @@ from collections.abc import Callable
 from dataclasses import replace
 from typing import ClassVar, Final
 
-from plaza.balance.planner import Budget, Policy, Want
+from simcore.org.models import OrgState
+
+from plaza.balance.planner import Budget, Policy, Position, Want, interest_added
 from plaza.balance.players import (
     HOME,
     MONTHS_PER_YEAR,
@@ -66,6 +68,7 @@ from plaza.sim.supply import tier_of
 from plaza.sim.supply_actions import AssignSiteCrew, OpenSite, SetSitePlan
 from plaza.sim.supply_state import Supply
 from plaza.sim.territory_actions import AssignUnit
+from plaza.sim.territory_state import Territory
 
 BP: Final = 10_000  # tunable-exempt: basis points in one
 CAUTIOUS: Final = Policy(buffer_months=6, reserve_months=6)  # tunable-exempt (brief Q2)
@@ -81,6 +84,77 @@ class Strategy(Growth):
     truce offers answered by `accepts_truce`."""
 
     SUCCESSOR_TURN: ClassVar[int] = 12  # tunable-exempt: January of the second year
+
+    # --- the long game (PL-M20) -----------------------------------------------------------------
+    # From January 2017 a strategy recovers from its losses as a sensible player would (TST rule
+    # 2). Before then it plays exactly as PL-M10 read it, so no v1 row can move.
+    LONG_GAME: ClassVar[int] = 132  # tunable-exempt: January 2017
+    REBUILD_BELOW: ClassVar[int] = 20  # tunable-exempt: members under which hiring comes first
+    KEPT_SITES: ClassVar[tuple[tuple[str, str, str, str], ...]] = (
+        ("field", "makeshift", "cannabis", "field_cultivation"),
+        ("field", "makeshift", "cannabis", "greenhouse_cultivation"),
+    )  # tunable-exempt: (site kind, tier, product, family): the two fields every start has
+
+    def long_game(self) -> bool:
+        return self.state.turn >= self.LONG_GAME
+
+    def rebuilding(self) -> bool:
+        members = self.state.sub(Members).active_ids(PLAYER_ORG_ID)
+        return self.long_game() and len(members) < self.REBUILD_BELOW
+
+    def rebuild_first(self, moves: list[Move]) -> list[Move]:
+        """While it is rebuilding, a successor and hires come before every other want."""
+        if not self.rebuilding():
+            return moves
+        return sorted(moves, key=lambda m: not m[0].key.startswith(("successor:", "hire:")))
+
+    def base_plaza(self) -> int:
+        """Where it opens sites: the home plaza at New game; in the long game the home plaza
+        while it is held, else the lowest-id plaza it holds."""
+        terr = self.state.sub(Territory)
+        held = terr.held_ids()
+        if not self.long_game() or not held:
+            return HOME
+        return terr.home_plaza_id if terr.home_plaza_id in held else min(held)
+
+    def unit_name(self, name: str) -> str:
+        """Unit names are unique, so in the long game each new crew's carries its id (before
+        2017 a second "Route" or "Site" crew is refused, as PL-M10 read it)."""
+        if not self.long_game():
+            return name
+        return f"{name} {self.state.sub(OrgState).next_unit_id}"
+
+    def position(self) -> Position:
+        """In the long game, interest added to a missed loan is not taken for a cash cost."""
+        p = super().position()
+        if not self.long_game():
+            return p
+        return replace(p, other_costs=max(0, p.other_costs - interest_added(self.state)))
+
+    def kept_sites(self) -> tuple[tuple[str, str, str, str], ...]:
+        return self.KEPT_SITES
+
+    def site_moves(self) -> list[Move]:
+        """A kept site that is not open (not yet opened, or lost to a raid) is a want of its
+        setup and running cost, once `SITE_CREW` members directly under the leader can crew it."""
+        base = self.base_plaza()
+        open_now = {(s.kind, s.family) for s in self.state.sub(Supply).sites if s.plaza_id == base}
+        out: list[Move] = []
+        for spec in self.kept_sites():
+            kind, tier_key, _product, family = spec
+            if (kind, family) in open_now or len(self.root_free()) < self.SITE_CREW:
+                continue
+            tier = tier_of(self.data, tier_key)
+            want = Want(f"site:{family}", tier.setup_cents, tier.running_cents)
+            out.append((want, self._open_site(spec)))
+        return out
+
+    def _open_site(self, spec: tuple[str, str, str, str]) -> Callable[[], None]:
+        def run() -> None:  # `staff_sites` crews it after the month's wants
+            kind, tier_key, product, family = spec
+            self.attempt(OpenSite(self.base_plaza(), kind, tier_key, product, family))
+
+        return run
 
     def accepts_truce(self) -> bool:
         return True
@@ -130,15 +204,15 @@ class Strategy(Growth):
         once they can fill its need, and each crew is topped up to it (PL-M10: a sensible
         player crews the routes that carry its cargo and cash home, TST rule 2; PL-M9c ran
         them uncrewed at half capacity). The Routes screen shows each crew and its factor."""
-        from simcore.org.models import OrgState
-
         need_of = self.data.balance.logistics.crew_needed
         spare = self._spare(self._route_weight)
         for route in sorted(self.state.sub(Logistics).routes, key=lambda r: r.route_id):
             need = need_of[route_def(self.data, route.route_id).method]
             unit = route.crew_unit_id
             if unit is None:
-                if len(spare) < need or not self.attempt(CreateUnit("crew", "Route")):
+                if len(spare) < need or not self.attempt(
+                    CreateUnit("crew", self.unit_name("Route"))
+                ):
                     continue
                 unit = max(u.id for u in active_units(self.state))
                 if not self.attempt(AssignRouteCrew(route.route_id, unit)):
@@ -158,8 +232,6 @@ class Strategy(Growth):
         kept two couriers). Members directly under the leader work the root's site, so as many
         as that site's need stay there, the oldest, and work as producers too. The Sites
         screen shows each crew's members and factor."""
-        from simcore.org.models import OrgState
-
         from plaza.sim.supply_state import ROOT_CREW
 
         root = self._spare(self._weight)
@@ -170,7 +242,9 @@ class Strategy(Growth):
                 if supply.site_of_unit(ROOT_CREW) is None:
                     self.attempt(AssignSiteCrew(site.id, ROOT_CREW))
                     continue
-                if len(root) < self.SITE_CREW or not self.attempt(CreateUnit("crew", "Site")):
+                if len(root) < self.SITE_CREW or not self.attempt(
+                    CreateUnit("crew", self.unit_name("Site"))
+                ):
                     continue
                 unit = max(u.id for u in active_units(self.state))
                 self.attempt(AssignSiteCrew(site.id, unit))
@@ -284,13 +358,15 @@ class Cautious(Strategy):
         laundering = self.laundering_moves()
         if self.hot():
             return laundering  # no growth while heat is raised or worse
-        return [
-            *self.successor_moves(),
-            *self.site_moves(),
-            *laundering,
-            *self.front_moves(),
-            *super().wants(),
-        ]
+        return self.rebuild_first(
+            [
+                *self.successor_moves(),
+                *self.site_moves(),
+                *laundering,
+                *self.front_moves(),
+                *super().wants(),
+            ]
+        )
 
     def moves(self) -> None:
         """No claims: the cautious player keeps to the plazas it starts with."""
@@ -311,27 +387,6 @@ class Cautious(Strategy):
         """The sites it keeps open in the home plaza, (kind, tier, product, family): the start
         field and the greenhouse."""
         return (("field", "makeshift", "cannabis", "field_cultivation"), self.GREENHOUSE)
-
-    def site_moves(self) -> list[Move]:
-        """A kept site that is not open (not yet opened, or lost to a raid) is a want of its
-        setup and running cost, once `SITE_CREW` members directly under the leader can crew it."""
-        open_now = {(s.kind, s.family) for s in self.state.sub(Supply).sites if s.plaza_id == HOME}
-        out: list[Move] = []
-        for spec in self.kept_sites():
-            kind, tier_key, _product, family = spec
-            if (kind, family) in open_now or len(self.root_free()) < self.SITE_CREW:
-                continue
-            tier = tier_of(self.data, tier_key)
-            want = Want(f"site:{family}", tier.setup_cents, tier.running_cents)
-            out.append((want, self._open_site(spec)))
-        return out
-
-    def _open_site(self, spec: tuple[str, str, str, str]) -> Callable[[], None]:
-        def run() -> None:  # `staff_sites` crews it after the month's wants
-            kind, tier_key, product, family = spec
-            self.attempt(OpenSite(HOME, kind, tier_key, product, family))
-
-        return run
 
     # --- fronts and laundering -------------------------------------------------------------
 
@@ -466,7 +521,7 @@ class Aggressive(Strategy, Labs):
         and not yet open, as PL-M7c's imports player holds (PL-M10: with several searches open
         a sensible player still hires in batches its sales can carry, and saves for the lab it
         plans, TST rule 2)."""
-        if self.lab_moves():
+        if self.lab_moves() and not self.rebuilding():
             return []
         return super().hires()[: self.HIRES_A_MONTH]
 
@@ -497,7 +552,8 @@ class Aggressive(Strategy, Labs):
             self.attempt(OpenSearch(free.pop(0), self._home_zone(), role, "vouched"))
 
     def wants(self) -> list[Move]:
-        return [*self.successor_moves(), *super().wants()]
+        kept = self.site_moves() if self.long_game() else []
+        return self.rebuild_first([*self.successor_moves(), *kept, *super().wants()])
 
 
 class Warlord(Aggressive):
@@ -588,7 +644,8 @@ class Importer(Strategy, ImportsPlayer):
         return toll_bp - self.CROSSING_MARGIN_BP if plaza_kind == "crossing" else toll_bp
 
     def wants(self) -> list[Move]:
-        return [*self.successor_moves(), *super().wants()]
+        kept = self.site_moves() if self.long_game() else []
+        return self.rebuild_first([*self.successor_moves(), *kept, *super().wants()])
 
 
 STRATEGIES: Final[dict[str, type[Strategy]]] = {

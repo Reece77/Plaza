@@ -14,10 +14,11 @@ Exits 0 when every game ran, whatever the verdicts (a miss is a reading, brief q
 exits 1 when a game raised. With `--guard` (the nightly job, PL-M10 sub-task 18) it also exits 1
 when a row in `targets.GUARDED`, met at PL-M10's merge, misses.
 
-`--years 30` (PL-M13 sub-task 9) is the 30-year mode: it plays only `targets.THIRTY_RUNS`, the
-five strategies to December 2035 with events on, and `targets.WORLD_RUNS` (PL-M14b), and reads
-only the T-M13, T-M11 30-year and T-M14 rows, readings for PL-M20. It is a manual run
-(`make calibrate-30`), not the nightly job's.
+`--years 30` is the 30-year mode (PL-M13; PL-M20): it plays only runs to December 2035 and reads
+only `targets.THIRTY_TARGETS`. `--scope headline` plays `v2.HEADLINE`, the players the headline
+targets read, with events on (the nightly job); `--scope full`, the default, adds events off and
+the players shown beside them (the weekly run, `make calibrate-30`). `--guard` then reads
+`v2.GUARDED_30`.
 
 `--shard K/N` (PL-M19c, the nightly's parallel jobs) plays every Nth game of the same job list,
 starting at the Kth, and writes only `shard-K-of-N.pickle`: each shard gets some seeds of every
@@ -52,6 +53,7 @@ from plaza.balance.shards import (
 )
 from plaza.balance.shards import save as save_shard
 from plaza.balance.targets import (
+    GUARDED,
     RUNS,
     STRATEGY_RUNS,
     TARGETS,
@@ -64,8 +66,11 @@ from plaza.balance.targets import (
     guard_failures,
     strategy_table,
 )
+from plaza.balance.v2 import FULL, GUARDED_30, HEADLINE
 
-ALL_RUNS: dict[str, Run] = {**RUNS, **THIRTY_RUNS, **WORLD_RUNS}
+SCOPES = ("full", "headline")
+FULL_30: dict[str, Run] = {**FULL, **THIRTY_RUNS, **WORLD_RUNS}
+ALL_RUNS: dict[str, Run] = {**RUNS, **FULL_30}
 
 
 def thirty(years: int) -> bool:
@@ -73,8 +78,10 @@ def thirty(years: int) -> bool:
     return years >= THIRTY_YEARS
 
 
-def runs_for(years: int) -> dict[str, Run]:
-    return {**THIRTY_RUNS, **WORLD_RUNS} if thirty(years) else RUNS
+def runs_for(years: int, scope: str = "full") -> dict[str, Run]:
+    if not thirty(years):
+        return RUNS
+    return HEADLINE if scope == "headline" else FULL_30
 
 
 def targets_for(years: int) -> tuple[Target, ...]:
@@ -99,9 +106,9 @@ def _game(job: Job) -> Result:
         return key, seed, traceback.format_exc()
 
 
-def jobs_for(seeds: tuple[int, ...], years: int) -> list[Job]:
+def jobs_for(seeds: tuple[int, ...], years: int, scope: str = "full") -> list[Job]:
     out = []
-    for key, run in runs_for(years).items():
+    for key, run in runs_for(years, scope).items():
         for seed in run.seeds_of(seeds):
             out.append((key, seed, years))
     return out
@@ -197,6 +204,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default="calibration")
     # PL-M10 sub-task 18: fail when a row met at PL-M10's merge misses (the nightly job)
     ap.add_argument("--guard", action="store_true")
+    ap.add_argument("--scope", choices=SCOPES, default="full")  # the 30-year mode's runs
     which = ap.add_mutually_exclusive_group()
     which.add_argument("--shard", type=shard_of, metavar="K/N")
     which.add_argument("--merge", type=Path, metavar="DIR")
@@ -207,7 +215,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.merge is not None:
         try:
             shards = load_shards(args.merge)
-            results = merge(shards, jobs_for)
+            scope = shards[0].scope if shards else "full"
+            results = merge(shards, lambda s, y: jobs_for(s, y, scope))
         except ShardError as refused:
             sys.stderr.write(f"merge: {refused}\n")
             _step_summary(f"**The calibration did not merge:** {refused}\n")
@@ -220,7 +229,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         return _finish(results, seeds, years, commit, timing, out, args.guard)
     seeds, years = _seeds(args.seeds), args.years
-    work = jobs_for(seeds, years)
+    work = jobs_for(seeds, years, args.scope)
     if args.shard:
         work = shard_jobs(work, *args.shard)
     start = time.perf_counter()
@@ -230,7 +239,7 @@ def main(argv: list[str] | None = None) -> int:
     if not args.shard:
         return _finish(results, seeds, years, _commit(), timing, out, args.guard)
     index, count = args.shard
-    shard = Shard(index, count, _commit(), seeds, years, results, elapsed, args.jobs)
+    shard = Shard(index, count, _commit(), seeds, years, results, elapsed, args.jobs, args.scope)
     save_shard(shard, out)
     sys.stdout.write(f"shard {index}/{count}, {timing}\n")
     errors = gather(results, years)[1]
@@ -267,15 +276,15 @@ def _finish(
     sys.stdout.write(timing + "\n")
     for e in errors:
         sys.stderr.write(e + "\n")
-    guarded = guard and not thirty(years)  # the guard reads the 11-year rows only
-    failed = guard_failures(js["targets"]) if guarded else []  # type: ignore[arg-type]
+    rows = GUARDED_30 if thirty(years) else GUARDED
+    failed = guard_failures(js["targets"], rows) if guard else []  # type: ignore[arg-type]
     for line in failed:
         sys.stderr.write(f"guard: {line}\n")
     # The heading and the one table of targets; the tables per strategy stay in the file.
     page = [md.partition("\n## Targets\n")[0], _targets_table(md), timing]
     page += [f"- error: {e.splitlines()[0]}" for e in errors]
     page += [f"- guard: {line}" for line in failed]
-    if guarded:
+    if guard:
         page.append(f"**Guard: {'failed' if failed or errors else 'passed'}**")
     _step_summary("\n\n".join(page))
     return 1 if errors or failed else 0
