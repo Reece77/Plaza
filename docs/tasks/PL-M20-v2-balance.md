@@ -234,6 +234,19 @@ The work comes to **30 sub-tasks**, past the limit of about 18, so it is propose
 16. **Confirmed on the full v1 set** (seeds 1-40, nightly run 52181576653 at `e4020e6`): with both rule fixes and tended plaza holders every v1-window row keeps its verdict. T-S18-4 reads 12 against 2, on the bottom edge of its band. The run's one failure is the no-reach record of item 17.
 17. **Five of the 15 long no-reach games differ from the record** (aggressive 1, 2 and 3, warlord 2, importer 2; nightly only). The two rule fixes are the whole cause: with both reverted all five match exactly, and with either kept some differ. The record is redone at PL-M20a's close, with the golden snapshots, so the nightly fails on these five until then.
 18. **The headline rows after items 5, 8, 9, 10 and 14** (same run, 30 years, events on). T-M20-1 met: 37 of 40, first leader in office on 31. T-M20-2 met: ahead on 40, 38 and 38, fallen 34 against 3, on the cap of 34. T-M20-3 out: 30 exits (band 10-25). T-M20-4 short only on `cautious`, ahead on 22 of 24. T-M20-5 out: Andean 0, Pacific 16, Caribbean 8, each US region and Europe 37; a first plaza abroad by force by 2016 on 3, 0 and 0 of 40. T-M20-6 out: 67 active against 83 of 200. T-M20-7 out (item 12). Active at December 2035: cautious 37, launderer 25, importer 10, aggressive 6, warlord 5; no strategy is deposed (item 15).
+19. **Sub-task 3 stopped: no `intel_bp` keeps every met v1 row in band** (question 5; seeds 1-40, 11 years, events on, on top of items 5 and 14). The fix is written and tested but not on the branch.
+
+    | `intel_bp` | Aggressive lost by 2016 (T-S18-4, band 12-28) | T-M10-4, lowest player (band 36) | T-M9c-1, most growth failures (band 2, bounded at 3) | Out of band |
+    |---|---|---|---|---|
+    | no fix (300) | 12 | 36 | 3 | none |
+    | 300 | 32 | 35 | 3 | T-S18-4, T-M10-4 |
+    | 150 | 30 | 36 | 4 | T-S18-4, T-M9c-1 |
+    | 75 | 28 | 35 | 3 | T-M10-4, T-M10-8 |
+    | 40 | 26 | 35 | 4 | T-M10-4, T-M9c-1 |
+    | 20 | 23 | 35 | 4 | T-M10-4, T-M9c-1 |
+    | 10 | 21 | 34 | 4 | T-M10-4, T-M9c-1 |
+
+    Lowering the key mostly delays the effect: intel fades 4% a month and an aggressive organisation has about 13 turned members by January 2014, so the organisation's intel reaches its 3,000 cap by 2010 at 300 and by 2014 at 20. On fresh seeds 41-80, 20 against no fix: T-S18-4 20 against 17; T-M9c-1 three growth failures both ways, so its extra seed is luck; T-M10-4 warlord 34 against 37, losing on fentanyl, so that one is a small real effect. Over all 80 seeds the warlord makes a margin on every line in 69 against 73.
 
 ## Follow-ups
 
