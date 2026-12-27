@@ -210,6 +210,9 @@ The work comes to **30 sub-tasks**, past the limit of about 18, so it is propose
 ## Decisions made
 
 1. **Approval (Reece, 2026-12-27).** The inventory's dispositions, the bands H-1 to H-8, the split into PL-M20a and PL-M20b, and the defaults of questions 1-12.
+2. **The 30-year job list (sub-task 1).** `headline` is 23 players with events on (920 games, each night); `full` adds events off and the players shown beside them (60 runs, 2,400 games; Sundays, on demand and at each phase's close). "Survives" also excludes a leader who has died; an exit counts as in office. T-M20-7 reads the delegators' 30-year games at December 2016, which are the 11-year games.
+3. **The strategies' long game (sub-task 2, script only).** From January 2017 the five strategies put a successor and hires first while they have fewer than 20 members, open sites at a plaza they hold rather than at the first home, reopen lost start sites, number each new crew's name (a second "Route" crew was refused), and do not count interest added to a missed loan as a cash cost. Before 2017 nothing changes: 24 games of 11 years are identical in every reading to `b6d0678`'s.
+4. **Whose ground it is (sub-task 4, question 6; replaces part of PL-M14 decision 15).** On Europe's plazas a line of reach turns by the CNO's programmes, its exposure presses the CNO, and it resets with the CNO's political cycle and dated shocks; the FND's generated surges do not reach it. A member posted in Europe is approached at the CNO's level. Courts reach is scaled down by the extradition eras of the agency whose target it is, and the CNO has none. The Influence screen's Explain shows the same agency. A game with no European office reads the FND everywhere, as before.
 
 ## Follow-ups
 

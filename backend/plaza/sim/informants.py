@@ -1,15 +1,15 @@
 """Informants, suspicions and heat's feeds into people (PL-M5b sub-tasks 8, 9 and 11; ADR
 PL-0006 section 4; spec 13.4; questions 9, 10 and 13).
 
-**Approach and flip.** Each month, in the people phase after PL-M5a's drift, every active
-member except the leader draws on row 27 `informant`, key `(person_id,)`, always in the same
-order: the approach uniform, the flip uniform and, in a suspicion month with a head of
-security seated, the suspicion uniform. The approach chance is the informant programmes level
-times the sum of four terms (personal heat above the line, loyalty below the line, pay below
-the market rate, an open case on the member, their site or route, or the organisation),
-divided by `level_divisor`, times the difficulty's approach multiplier, capped. Approached, a
-member flips when the second uniform is below `informant risk / 20 x flip_scale`. A flipped
-member is a hidden fact: `Enforcement.informants` is a `hidden_field()`.
+**Approach and flip.** Each month, in the people phase after PL-M5a's drift, every active member
+except the leader draws on row 27 `informant`, key `(person_id,)`, always in the same order: the
+approach uniform, the flip uniform and, in a suspicion month with a head of security seated, the
+suspicion uniform. The approach chance is the informant programmes level (of Europe's agency for a
+member posted there, PL-M20) times the sum of four terms (personal heat above the line, loyalty
+below the line, pay below the market rate, an open case on the member, their site or route, or the
+organisation), divided by `level_divisor`, times the difficulty's approach multiplier, capped.
+Approached, a member flips when the second uniform is below `informant risk / 20 x flip_scale`. A
+flipped member is a hidden fact: `Enforcement.informants` is a `hidden_field()`.
 
 **Intel.** Each month a flipped member who is active and not cut out adds `intel_bp x
 exposure` to every target they can name that has an open case or is in the year's target
@@ -44,7 +44,8 @@ from simcore.kernel.log import LogItem
 from simcore.kernel.rng import RngFactory
 from simcore.state import CoreState
 
-from plaza.sim.abroad import target_rows
+from plaza.sim.abroad import target_rows, targets_abroad
+from plaza.sim.abroad_state import Abroad
 from plaza.sim.agency import difficulty_terms, member_jobs
 from plaza.sim.agency_data import BP, SUSPICION_STEPS
 from plaza.sim.agency_state import AgencyState, Enforcement, Informant, PlazaCase, Suspicion
@@ -146,9 +147,10 @@ def approach_terms(
     )
 
 
-def approach_bp(state: CoreState, data: GameData, terms: ApproachTerms) -> int:
+def approach_bp(state: CoreState, data: GameData, terms: ApproachTerms, agency: AgencyState) -> int:
+    """`agency` is the one whose ground the member stands on (PL-M20)."""
     t = data.balance.agency.informants
-    level = state.sub(AgencyState).level("informant_programmes")
+    level = agency.level("informant_programmes")
     _budget, approach = difficulty_terms(state, data)
     chance = level * terms.total // t.level_divisor * approach // BP
     chance = scale(chance, player_factor_bp(state, data, "informant.recruit"))  # PL-M11
@@ -295,6 +297,8 @@ def informants_month(state: CoreState, rng: RngFactory, data: GameData) -> Infor
     leader = root_leader(state)
     active = [pid for pid in members.active_ids(PLAYER_ORG_ID) if pid != leader]
     jobs = member_jobs(state)
+    home, office = state.sub(AgencyState), state.sub(Abroad).agency
+    there = frozenset() if office is None else targets_abroad(state, data)
     readings = _suspicion_month(state, data)
     width = suspicion_width(state, data) if readings else 0
     flipped: list[int] = []
@@ -304,7 +308,8 @@ def informants_month(state: CoreState, rng: RngFactory, data: GameData) -> Infor
         u_approach = float(gen.random())
         u_flip = float(gen.random())
         if not enf.flipped(pid):
-            chance = approach_bp(state, data, approach_terms(state, data, pid, jobs))
+            agency = office if office is not None and ("person", pid) in there else home
+            chance = approach_bp(state, data, approach_terms(state, data, pid, jobs), agency)
             if u_approach * BP < chance:
                 person = members.person(pid)
                 risk = 1.0 if person is None else person.hidden[INFORMANT_RISK]

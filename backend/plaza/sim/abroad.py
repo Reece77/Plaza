@@ -176,6 +176,14 @@ def agency_for(state: CoreState, data: GameData, kind: str, target_id: int) -> A
     return state.sub(AgencyState)
 
 
+def on_ground(state: CoreState, data: GameData, plaza_id: int) -> tuple[AgencyState, GameData]:
+    """PL-M20: the agency whose ground a plaza is, and the data that agency's rules read."""
+    office = state.sub(Abroad).agency
+    if office is not None and plaza_id in europe_plazas(data):
+        return office, data.abroad
+    return state.sub(AgencyState), data
+
+
 def target_rows(state: CoreState) -> tuple[TargetRow, ...]:
     """The year's target rows of both agencies, the FND's first."""
     office = state.sub(Abroad).agency

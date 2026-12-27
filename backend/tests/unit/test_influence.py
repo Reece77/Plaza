@@ -591,9 +591,9 @@ def test_a_turned_line_exposes_itself_and_is_revealed(data: GameData) -> None:
 def test_turn_chance_reads_programmes_and_is_capped(data: GameData) -> None:
     state = _programmes(_played(data), 2)
     t = data.balance.influence.turn
-    assert turn_chance_bp(state, data, "police", 3) == min(t.max_bp, 20 * 3 * 2 // t.divisor)
-    assert turn_chance_bp(_programmes(state, 0), data, "police", 5) == 0
-    assert turn_chance_bp(_programmes(state, 5), data, "police", 5) <= t.max_bp
+    assert turn_chance_bp(state, data, HOME, "police", 3) == min(t.max_bp, 20 * 3 * 2 // t.divisor)
+    assert turn_chance_bp(_programmes(state, 0), data, HOME, "police", 5) == 0
+    assert turn_chance_bp(_programmes(state, 5), data, HOME, "police", 5) <= t.max_bp
 
 
 def test_turned_intel_stays_under_the_cap(data: GameData) -> None:

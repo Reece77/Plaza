@@ -110,6 +110,8 @@ def shock_this_month(state: CoreState, data: GameData, rng: RngFactory) -> bool:
         shock = data.policy_shocks.shock(response.shock)
         if shock is not None and tuple(shock.ym) == now and response.pressure_bp >= line:
             return True
+    if data.is_abroad:  # PL-M14b: the generated entries are the FND's
+        return False
     return any(
         e.ym == now and e.pressure_bp >= line
         for e in world.entries_due(rng, data, state.meta.start_ym, now)
@@ -119,24 +121,35 @@ def shock_this_month(state: CoreState, data: GameData, rng: RngFactory) -> bool:
 def resets(
     state: CoreState, data: GameData, rng: RngFactory
 ) -> tuple[CoreState, tuple[LogItem, ...]]:
+    """Each line resets with the cycle and the shocks of the agency whose ground it is on
+    (PL-M20: Europe's agency has its own of both)."""
+    from plaza.sim.abroad import on_ground
+
     terms = data.balance.influence.reset
     inf = state.sub(Influence)
-    holding = {ln.institution for ln in inf.lines if ln.points > 0}
-    shares: dict[str, int] = {}
     logs: list[LogItem] = []
-    cycle = bool(holding & set(terms.cycle)) and cycle_turns_over(state, data)
-    shock = bool(holding & set(terms.shock)) and shock_this_month(state, data, rng)
-    if cycle:
-        shares.update(terms.cycle)
-    if shock:
-        for k, v in terms.shock.items():
-            shares[k] = max(shares.get(k, 0), v)
+    cycle = shock = False
+    shares: dict[tuple[bool, str], int] = {}  # by (Europe's ground, institution)
+    held = [
+        (on_ground(state, data, ln.plaza_id)[1], ln.institution) for ln in inf.lines if ln.points
+    ]
+    for theirs in {d.is_abroad: d for d, _k in held}.values():
+        holding = {k for d, k in held if d.is_abroad == theirs.is_abroad}
+        if holding & set(terms.cycle) and cycle_turns_over(state, theirs):
+            cycle = True
+            shares.update({(theirs.is_abroad, k): v for k, v in terms.cycle.items()})
+        if holding & set(terms.shock) and shock_this_month(state, theirs, rng):
+            shock = True
+            for k, v in terms.shock.items():
+                where = (theirs.is_abroad, k)
+                shares[where] = max(shares.get(where, 0), v)
     if not shares:
         return state, ()
     effects: list[Effect] = []
     hit: dict[str, int] = {}
     for ln in sorted(inf.lines, key=lambda x: _order(data, x)):
-        share = shares.get(ln.institution, 0)
+        there = on_ground(state, data, ln.plaza_id)[1].is_abroad
+        share = shares.get((there, ln.institution), 0)
         loss = ln.points * share // BP
         if loss > 0:
             effects.append(
@@ -156,14 +169,17 @@ def resets(
 # --- informant risk and exposure (ADR PL-0016 section 4) ---------------------------------------
 
 
-def turn_chance_bp(state: CoreState, data: GameData, institution: str, level: int) -> int:
-    """A month's chance the line turns (hidden: reads the agency's programmes and the
-    difficulty; the screen shows only its band, from visible inputs)."""
+def turn_chance_bp(
+    state: CoreState, data: GameData, plaza_id: int, institution: str, level: int
+) -> int:
+    """A month's chance a line in the plaza turns (hidden: reads the programmes of the agency
+    whose ground it is, and the difficulty; the screen shows only its band, from visible
+    inputs)."""
+    from plaza.sim.abroad import on_ground
     from plaza.sim.agency import difficulty_terms
-    from plaza.sim.agency_state import AgencyState
 
     t = data.balance.influence.turn
-    programmes = state.sub(AgencyState).level("informant_programmes")
+    programmes = on_ground(state, data, plaza_id)[0].level("informant_programmes")
     _budget, approach = difficulty_terms(state, data)
     raw = t.per_level_bp.get(institution, 0) * level * programmes // t.divisor
     return min(t.max_bp, raw * approach // BP)
@@ -229,7 +245,9 @@ def draw_lines(
         u_turn, u_expose = float(gen.random()), float(gen.random())
         level = level_of(data, ln)
         turned = ln.turned
-        if not turned and u_turn * BP < turn_chance_bp(state, data, ln.institution, level):
+        if not turned and u_turn * BP < turn_chance_bp(
+            state, data, ln.plaza_id, ln.institution, level
+        ):
             turned = True
         if namers is None:
             namers = namer_plazas(state, data)
@@ -245,7 +263,8 @@ def draw_lines(
 def _expose(
     state: CoreState, data: GameData, ln: ReachLine, level: int
 ) -> tuple[CoreState, list[LogItem]]:
-    from plaza.sim.agency_state import AgencyState
+    from plaza.sim.abroad import on_ground
+    from plaza.sim.abroad_state import Abroad
     from plaza.sim.effects import heat_effect, heat_effects
     from plaza.sim.heat_state import PRESS_ID, Heat
 
@@ -265,10 +284,9 @@ def _expose(
     )
     record = Exposure(state.turn, ln.plaza_id, ln.institution, level, ln.turned)
     state = state.with_sub(replace(inf.put(lost), exposures=(*inf.exposures, record)))
-    ag = state.sub(AgencyState)
-    state = state.with_sub(
-        replace(ag, pressure_bp=min(BP, ag.pressure_bp + terms.exposed.pressure_bp))
-    )
+    ag, theirs = on_ground(state, data, ln.plaza_id)
+    ag = replace(ag, pressure_bp=min(BP, ag.pressure_bp + terms.exposed.pressure_bp))
+    state = state.with_sub(replace(state.sub(Abroad), agency=ag) if theirs.is_abroad else ag)
     if terms.exposed.press_bp > 0 and state.sub(Heat).record("press", PRESS_ID) is not None:
         press = heat_effect("press", PRESS_ID, "influence", terms.exposed.press_bp)
         state = heat_effects(data.balance.heat).apply(state, [press])

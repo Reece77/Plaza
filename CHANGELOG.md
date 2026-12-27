@@ -13,6 +13,7 @@ Brief `docs/tasks/PL-M20-v2-balance.md` (approved by Reece, 2026-12-27, with all
 - **The headline targets are rows** T-M20-1 to T-M20-8 (`plaza/balance/v2.py`), read by `calibrate --years 30`: `--scope headline` each night with events on, `--scope full` (events off too) on Sundays and at each phase's close, in twelve shards with a 30-year guard. `docs/ci.md`.
 - **New reference players** (`plaza/balance/v2_players.py`): research on each of the five strategies, a sit-down player that asks for the highest step first, a campaign by Veracruz and Colón to Cartagena, and an exporter to the US Midwest and US East. The delegators, the exit player and the sit-down players now run in the same job list.
 - **The five strategies recover from their losses from January 2017**: they hire first while small, open sites where they hold ground, and name each new crew apart. Before 2017 they play exactly as before, so no v1 row moves.
+- **Influence and informants in Europe read Europe's agency** (its informant programmes, pressure, political cycle and shocks), not the FND. A game that never opens Europe is unchanged.
 
 ### PL-M15, sit-downs
 
