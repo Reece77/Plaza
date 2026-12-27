@@ -3,6 +3,8 @@ the reference players they read."""
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 from simcore.org.models import OrgState
 
@@ -158,6 +160,35 @@ def test_a_strategy_appoints_a_holder_where_one_is_wanted(data: GameData) -> Non
     for _ in range(60):
         off.month()
     assert not off.state.sub(Council).holders
+
+
+def test_a_strategy_answers_its_holders_falling_confidence(data: GameData) -> None:
+    """Below the shown level it proposes a lower tribute rule and has a word with each holder;
+    three months below the line, it takes the least confident holder's plaza back and never
+    appoints that member again."""
+    game: Strategy = STRATEGIES["warlord"](data, 1)
+    while not game.state.sub(Council).holders or not game.state.sub(Council).open_motions():
+        game.month()
+        assert game.state.turn < 120
+    council = game.state.sub(Council)
+    motion = next(m for m in council.open_motions() if m.kind == "tribute")
+    (holder, *_) = council.holders
+    low = replace(council.put_holder(replace(holder, confidence=20.0)), months_low=0)
+    game.state = game.state.with_sub(low)
+    game.keep_council()
+    council = game.state.sub(Council)
+    now = council.motion(motion.id)
+    assert (
+        now is not None and now.proposal == council.rate_bp - data.balance.council.tribute.step_bp
+    )
+    assert any(s.sitdown for s in council.seats_of(motion.id))
+    assert council.holder(holder.person_id) is not None  # not yet below the line for long
+
+    game.state = game.state.with_sub(replace(council, months_low=game.TAKE_BACK_AFTER))
+    game.keep_council()
+    assert game.state.sub(Council).holder(holder.person_id) is None
+    game.appoint_holders()
+    assert game.state.sub(Council).holder(holder.person_id) is None
 
 
 def test_the_v1_window_plays_as_before_and_the_long_game_begins_in_2017(data: GameData) -> None:

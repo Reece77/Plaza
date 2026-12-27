@@ -54,8 +54,8 @@ from plaza.sim.conflict import working_members
 from plaza.sim.conflict_actions import AnswerTruce, ProposeTruce, SetWarIntensity
 from plaza.sim.conflict_state import Conflict, War
 from plaza.sim.council import penalised_plazas, rank_at_least, revealed_mid
-from plaza.sim.council_actions import AppointHolder
-from plaza.sim.council_state import LEADER, Council
+from plaza.sim.council_actions import AppointHolder, Lobby, Propose, RemoveHolder
+from plaza.sim.council_state import LEADER, NO_VOTE, Council
 from plaza.sim.fronts import dirty_for_clean, plausible_cents
 from plaza.sim.heat_views import organisation_view
 from plaza.sim.logistics import route_def
@@ -308,6 +308,8 @@ class Strategy(Growth):
 
     # --- plaza holders (PL-M20; Reece, 2026-12-27) ---------------------------------------------
     HOLDERS_FROM: ClassVar[int] = 0  # tunable-exempt: from the first month
+    KEEP_ABOVE: ClassVar[float] = 45.0  # tunable-exempt: shown confidence it acts below
+    TAKE_BACK_AFTER: ClassVar[int] = 3  # tunable-exempt: months shown below the line
 
     def unheld(self) -> list[int]:
         """The held plazas the Council screen shows losing control for want of a holder: the
@@ -319,7 +321,7 @@ class Strategy(Growth):
 
     def appoint_holders(self) -> None:
         """Each such plaza to the free member of rank whose shown loyalty is best (the revealed
-        range's midpoint; the lower id on a tie)."""
+        range's midpoint; the lower id on a tie), never one it took a plaza back from."""
         for plaza_id in self.unheld():
             state = self.state
             members, council = state.sub(Members), state.sub(Council)
@@ -331,15 +333,40 @@ class Strategy(Growth):
                 and council.holder(pid) is None
                 and (p := members.person(pid)) is not None
                 and rank_at_least(self.data, p.level, rank)
+                and pid not in {f.person_id for f in council.former}
             ]
             if not free:
                 return
             best = max(free, key=lambda p: (sum(revealed_mid(state, p, "loyalty")), -p.id))
             self.attempt(AppointHolder(plaza_id, best.id))
 
+    def keep_council(self) -> None:
+        """What the Council screen offers a leader whose holders are losing confidence. While the
+        December agenda is open and a holder is below `KEEP_ABOVE`, a tribute rule one step
+        lower, and a word with each holder. After `TAKE_BACK_AFTER` months below the deposition
+        line, the plaza of the least confident holder taken back."""
+        council = self.state.sub(Council)
+        if council.standing != LEADER or not council.holders:
+            return
+        cb = self.data.balance.council
+        lowest = min(council.holders, key=lambda h: (h.confidence, h.person_id))
+        if lowest.confidence < self.KEEP_ABOVE:
+            for m in council.open_motions():
+                if m.kind != "tribute":
+                    continue
+                rate = max(cb.tribute.min_rate_bp, council.rate_bp - cb.tribute.step_bp)
+                if m.proposal != rate:
+                    self.attempt(Propose(m.id, rate))
+                for s in council.seats_of(m.id):
+                    if s.fixed == NO_VOTE and not s.sitdown:
+                        self.attempt(Lobby(m.id, s.person_id, "sitdown"))
+        if council.months_low >= self.TAKE_BACK_AFTER and council.open_challenge() is None:
+            self.attempt(RemoveHolder(lowest.plaza_id))
+
     def before_turn(self) -> None:
         super().before_turn()
-        if self.active:
+        if self.active and self.state.turn >= self.HOLDERS_FROM:
+            self.keep_council()
             self.appoint_holders()
 
     def _promote(self, pid: int, rank: str) -> Callable[[], None]:

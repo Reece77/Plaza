@@ -221,6 +221,16 @@ The work comes to **30 sub-tasks**, past the limit of about 18, so it is propose
 10. **A fourth campaign player**, `us_corridors`, fights by the land border to Kansas City, Chicago, Baltimore and New York, beside `corridors` (Pacific, Andean), `caribbean` (Caribbean, Andean) and `us_exporter` (trade only). The nightly's headline set is now 24 players, 960 games.
 11. **H-1, H-2 and H-6 re-read on the new measure** (the headline games of item 7, replayed from the record, so without plaza holders or the rule fixes). T-M20-1: 37 of 40 active, first leader in office on 30; 28 of 40 is the right scale and stays. T-M20-2: (a) 40, 38 and 38; (b) fallen 36 against 3; (c) 36, two over the cap. T-M20-6 (a): 66 active with sit-downs against 86 without, of 200, so still out. T-M20-4 stays short only on `cautious`.
 12. **Delegated organisations stop trading.** The new measure shows what the first leader's survival hid. In the same games the delegator's median membership goes 19, 9 and 6 at December 2008, 2013 and 2016, against `cautious`'s 23, 21.5 and 22, and by 2016 it earns nothing on 28 of 38 seeds; T-M20-7 reads 27 fewer active organisations at 2016. The one-owner delegator does the same (21 of 38). Owned by sub-task 15 (delegation), which finds the cause first.
+13. **The two rule fixes move no met v1 row** (item 5; the full v1 set, seeds 1-40, nightly run 52177842659 at `57f7f67`). Its two new misses, T-S18-4 and T-M10-4, are the plaza holders of item 14: the same 11-year games with both fixes and no holders read 14 against 2, and 37, 36 and 37 (aggressive, warlord, importer), as before.
+14. **A player who appoints holders must also keep them.** Players that appointed and did no more were deposed by December 2016 on 23 of 40 seeds (aggressive), 17 (warlord) and 3 (importer), and T-S18-4 read 30 of 40 against a band of 12-28. Left alone a holder's confidence settles near 33, three points above the deposition line: a plaza short of full control earns about half the share the holder expects (-5 to -12), and high or severe heat takes 4 to 7. The players now answer what the Council screen shows. Below a confidence of 45 they propose a tribute rule one step lower in the agenda and have a word with each holder; after three of the six months below the line they take the least confident holder's plaza back and appoint another. This changes the player, not the game (seeds 1-40, 11 years, events on):
+
+    | Player | Deposed (aggressive, warlord, importer) | T-S18-4 aggressive | T-M10-4 (same three) |
+    |---|---|---|---|
+    | no holders | 0, 0, 0 | 14 | 37, 36, 37 |
+    | appoints only | 23, 17, 3 | 30, out | 36, 36, 35, out |
+    | and lowers tribute, lobbies | 7, 9, 2 | 17 | 37, 36, 35, out |
+    | and takes the plaza back (kept) | 0, 0, 0 | 12 | 37, 36, 37 |
+15. **For Reece: taking a plaza back ends any threat of deposition.** The month before a challenger would rise, the leader can remove the least confident holder at no cost but that plaza's missing-holder penalty until another is appointed. A player who does so is never deposed, so the reference players do not exercise deposition. A rule change (a cost to removing a holder, felt by the rest of the council) is a design question for sub-task 17; nothing is changed here.
 
 ## Follow-ups
 
