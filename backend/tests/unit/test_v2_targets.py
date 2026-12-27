@@ -8,17 +8,20 @@ from simcore.org.models import OrgState
 
 from plaza.balance.readings import GameReading, play
 from plaza.balance.research import Researcher
-from plaza.balance.rows import Readings, Target
+from plaza.balance.rows import Readings, Target, in_office, survives
 from plaza.balance.strategies import STRATEGIES, Strategy
-from plaza.balance.v2 import PLAIN, V2_TARGETS, in_office, running
+from plaza.balance.v2 import PLAIN, V2_TARGETS
 from plaza.balance.v2_players import V2_PLAYERS
+from plaza.sim.council_state import Council
 from plaza.sim.data_models import GameData
 from plaza.sim.sitdowns.state import SUPPLIER
+from plaza.sim.territory_state import Territory
 
 
 def _r(seed: int, months: int = 360, **kw: object) -> GameReading:
     r = GameReading("x", seed, 30, months=months)
     r.revenue = [100] * 30
+    r.members = [5] * 30
     for k, v in kw.items():
         setattr(r, k, v)
     return r
@@ -36,30 +39,36 @@ def _verdict(tid: str, rs: Readings) -> str:
     return _row(tid).read(rs)[1]
 
 
-def test_in_office_is_the_first_leader_and_running_is_the_campaign() -> None:
-    assert in_office(_r(1)) and running(_r(1))
+def test_survives_is_an_active_organisation_and_in_office_the_first_leader() -> None:
+    assert in_office(_r(1)) and survives(_r(1))
     for lost in ({"captured": 14}, {"deposed": 14}, {"died": 14}):
-        assert running(_r(1, **lost)) and not in_office(_r(1, **lost))
+        assert survives(_r(1, **lost)) and not in_office(_r(1, **lost))
         assert in_office(_r(1, **lost), 13)
-    out = _r(1, months=250, exit_year=21)
-    assert in_office(out) and running(out)
-    assert not in_office(_r(1, months=250)) and not running(_r(1, months=250))
+    assert not survives(_r(1, members=[5] * 29 + [0]))  # running, with no one left
+    assert not survives(_r(1, revenue=[100] * 29 + [0]))  # or earning nothing
+    assert not survives(_r(1, months=250)) and not in_office(_r(1, months=250))
+    assert survives(_r(1, months=250), 20)
 
 
-def test_cautious_needs_28_of_40_leaders_in_office() -> None:
-    lost = [_r(s, captured=20) for s in range(1, 13)]
-    kept = [_r(s) for s in range(13, 41)]
-    assert _verdict("T-M20-1", {"cautious/30y": lost + kept}) == "met"
-    assert _verdict("T-M20-1", {"cautious/30y": [*lost, _r(13, died=9), *kept[1:]]}) == "miss"
-    text, _v = _row("T-M20-1").read({"cautious/30y": kept, "cautious/30y/off": lost})
-    assert "28/28" in text and "events off: 0/12" in text
+GONE = [5] * 29 + [0]
+
+
+def test_cautious_needs_28_of_40_organisations_active() -> None:
+    fell = [_r(s, members=GONE) for s in range(1, 13)]
+    kept = [_r(s, captured=20) for s in range(13, 41)]
+    assert _verdict("T-M20-1", {"cautious/30y": fell + kept}) == "met"
+    assert _verdict("T-M20-1", {"cautious/30y": [*fell, _r(13, members=GONE), *kept[1:]]}) == "miss"
+    text, _v = _row("T-M20-1").read({"cautious/30y": kept, "cautious/30y/off": fell})
+    assert "28/28" in text and "first leader in office 0" in text and "events off: 0/12" in text
 
 
 @pytest.mark.parametrize(
-    ("lost", "verdict"), [(11, "miss"), (12, "met"), (34, "met"), (35, "miss")]
+    ("fell", "verdict"), [(11, "miss"), (12, "met"), (34, "met"), (35, "miss")]
 )
-def test_aggressive_falls_more_often_but_not_always(lost: int, verdict: str) -> None:
-    bold = [_r(s, revenue=[200] * 30, captured=12 if s <= lost else None) for s in range(1, 41)]
+def test_aggressive_falls_more_often_but_not_always(fell: int, verdict: str) -> None:
+    bold = [
+        _r(s, revenue=[200] * 30, members=GONE if s <= fell else [5] * 30) for s in range(1, 41)
+    ]
     assert _verdict("T-M20-2", {"cautious/30y": _forty(), "aggressive/30y": bold}) == verdict
 
 
@@ -93,6 +102,7 @@ def test_corridors_need_every_region_and_market_and_a_plaza_by_force() -> None:
     rs: Readings = {
         "corridors/30y": whole,
         "caribbean/30y": _forty(),
+        "us_corridors/30y": _forty(),
         "exporter/30y": _forty(),
         "us_exporter/30y": _forty(),
     }
@@ -129,6 +139,25 @@ def test_delegation_is_judged_at_2016() -> None:
     assert _verdict("T-M20-7", rs) == "met"
     rs["delegator/one/30y"] = _forty(revenue=[95] * 30)
     assert _verdict("T-M20-7", rs) == "miss"
+
+
+def test_a_strategy_appoints_a_holder_where_one_is_wanted(data: GameData) -> None:
+    """Reece, 2026-12-27: holders are appointed as a sensible player would, to each plaza that
+    loses control for want of one, so the council sits."""
+    game = STRATEGIES["warlord"](data, 1)
+    seen = 0
+    for _ in range(60):
+        game.month()
+        council = game.state.sub(Council)
+        seen = max(seen, len(council.holders))
+        for h in council.holders:
+            assert h.plaza_id != game.state.sub(Territory).home_plaza_id
+    assert seen > 0
+    off = STRATEGIES["warlord"](data, 1)
+    off.HOLDERS_FROM = 60  # type: ignore[misc]
+    for _ in range(60):
+        off.month()
+    assert not off.state.sub(Council).holders
 
 
 def test_the_v1_window_plays_as_before_and_the_long_game_begins_in_2017(data: GameData) -> None:

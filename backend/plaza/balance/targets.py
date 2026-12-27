@@ -45,7 +45,9 @@ from plaza.balance.rows import (
     Readings,
     Run,
     Target,
+    in_office,
     survived_to,
+    survives,
 )
 from plaza.balance.rows import count as _count
 from plaza.balance.rows import median as _median
@@ -761,9 +763,13 @@ def _survival_30(rs: Readings) -> tuple[str, str]:
         return NOT_THIRTY, "not read"
     parts = []
     for name, rows in runs:
-        a = sum(survived_to(r, HISTORY_YEARS) for r in rows)
-        b = sum(survived_to(r, THIRTY_YEARS) for r in rows)
-        parts.append(f"{name} {a}/{len(rows)} at 2025, {b}/{len(rows)} at 2035")
+        a, b = (sum(survives(r, y) for r in rows) for y in (HISTORY_YEARS, THIRTY_YEARS))
+        c, d = (sum(in_office(r, y) for r in rows) for y in (HISTORY_YEARS, THIRTY_YEARS))
+        out = sum(r.deposed is not None for r in rows)
+        parts.append(
+            f"{name} {a}/{len(rows)} at 2025, {b}/{len(rows)} at 2035 (first leader {c}, {d};"
+            f" deposed {out})"
+        )
     return "; ".join(parts), "reading"
 
 
@@ -1218,8 +1224,8 @@ THIRTY_TARGETS: Final[tuple[Target, ...]] = (
     ),
     Target(
         "T-M13-2",
-        "each strategy's survival, neither convicted nor deposed, at December 2025 and"
-        " December 2035",
+        "each strategy's survival, an active organisation, at December 2025 and December 2035,"
+        " with the first leader in office and how often it was deposed",
         FIVE_30,
         _survival_30,
     ),

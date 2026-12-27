@@ -77,14 +77,15 @@ def test_the_eleven_year_run_leaves_the_thirty_year_rows_not_read() -> None:
 
 
 def test_survival_counts_the_december_reached_and_no_loss_by_then() -> None:
-    whole = _reading(1, 360)
-    deposed = _reading(2, 360, deposed=22)
-    ended = _reading(3, 250)
+    org: dict[str, object] = {"members": [4] * 30, "revenue": [9] * 30}
+    whole = _reading(1, 360, **org)
+    deposed = _reading(2, 360, deposed=22, **org)
+    ended = _reading(3, 250, members=[4] * 20, revenue=[9] * 20)
     assert survived_to(whole, 30) and survived_to(deposed, 20) and survived_to(ended, 20)
     assert not survived_to(deposed, 30) and not survived_to(ended, 30)
     reading, verdict = _by_id("T-M13-2").read({"cautious/30y": [whole, deposed, ended]})
     assert verdict == "reading"
-    assert reading == "cautious 3/3 at 2025, 1/3 at 2035"
+    assert reading == "cautious 3/3 at 2025, 2/3 at 2035 (first leader 3, 1; deposed 1)"
 
 
 def test_the_calendar_reading_is_a_mean_and_range_by_kind() -> None:

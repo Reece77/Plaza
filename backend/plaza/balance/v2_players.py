@@ -7,6 +7,8 @@ no v1 row reads them; their numbers describe a player, not the game (tunable-exe
 - `{strategy}/pushing`: the sparing sit-down overlay asking for the highest step first.
 - `caribbean` (on `CorridorsPlayer`): the campaign by Veracruz and Colón to Cartagena, so it
   reaches the Andean region from the Caribbean side.
+- `us_corridors` (on `CorridorsPlayer`): the campaign by the land border to Kansas City and
+  Chicago, then to Baltimore and New York.
 - `us_exporter` (on `Aggressive`): opens the two trucking routes from Juárez into the US Midwest
   and US East once it has the members to crew them."""
 
@@ -52,6 +54,10 @@ class CaribbeanPlayer(CorridorsPlayer):
     GOALS: ClassVar[tuple[str, ...]] = ("veracruz", "colon", "cartagena")  # tunable-exempt
 
 
+class UsCorridorsPlayer(CorridorsPlayer):
+    GOALS: ClassVar[tuple[str, ...]] = ("kansas_city", "chicago", "baltimore", "new_york")
+
+
 class UsExporter(Aggressive):
     START: ClassVar[int] = 24  # tunable-exempt: January 2008, as `Exporter`'s
     MEMBERS: ClassVar[int] = 30  # tunable-exempt: crews for its v1 routes and these
@@ -77,5 +83,6 @@ V2_PLAYERS: Final[dict[str, Any]] = {
     **{f"{name}/research": _with(RichResearch, name) for name in STRATEGIES},
     **{f"{name}/pushing": _with(PushingOverlay, name) for name in ("aggressive", "importer")},
     "caribbean": CaribbeanPlayer,
+    "us_corridors": UsCorridorsPlayer,
     "us_exporter": UsExporter,
 }

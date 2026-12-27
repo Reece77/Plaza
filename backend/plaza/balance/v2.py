@@ -6,8 +6,9 @@ printed beside it when the full set was played. `HEADLINE` is the runs the night
 `FULL` adds events off, the eager and pushing sit-down players and the other exit players, for
 the weekly run and each phase's close (question 12).
 
-"Survives" is the first leader still in office (question 2): not convicted, not deposed, not
-dead, or out by a lawful exit. "Running" is the campaign still going, successors included."""
+"Survives" is an active organisation (Reece, 2026-12-27, question 2): in December of the year
+at least one active member, and revenue earned that year, successors included. The first leader
+still in office (not convicted, deposed or dead) is printed beside it."""
 
 from __future__ import annotations
 
@@ -18,7 +19,7 @@ from typing import Any, Final
 
 from plaza.balance.delegation import Delegator, DelegatorOne
 from plaza.balance.exit_reference import EXIT_PLAYERS
-from plaza.balance.readings import MONTHS_PER_YEAR, GameReading
+from plaza.balance.readings import GameReading
 from plaza.balance.rows import (
     NOT_THIRTY,
     SEEDS,
@@ -27,11 +28,13 @@ from plaza.balance.rows import (
     Readings,
     Run,
     Target,
+    in_office,
     median,
     need,
     net,
     of,
     paired,
+    survives,
     to_date,
 )
 from plaza.balance.sitdown_reference import SAT, SITDOWN_PLAYERS, WORD
@@ -58,6 +61,7 @@ _SPARING: Final = {k: v for k, v in SITDOWN_PLAYERS.items() if k.endswith("/spar
 _WORLD: Final[dict[str, Any]] = {
     **WORLD_PLAYERS,
     "caribbean": V2_PLAYERS["caribbean"],
+    "us_corridors": V2_PLAYERS["us_corridors"],
     "us_exporter": V2_PLAYERS["us_exporter"],
 }
 _DELEGATORS: Final[dict[str, Any]] = {"delegator": Delegator, "delegator/one": DelegatorOne}
@@ -82,19 +86,6 @@ FULL: Final[dict[str, Run]] = {
     **_runs(_BESIDE),
     **_runs(_HEADLINE, ("events",)),
 }
-
-
-def in_office(r: GameReading, year: int = THIRTY_YEARS) -> bool:
-    """The first leader still in office in December of `year` (question 2)."""
-    if r.lost_by(year) or (r.died is not None and r.died <= year):
-        return False
-    left = r.exit_year is not None and r.exit_year <= year
-    return left or r.months >= year * MONTHS_PER_YEAR
-
-
-def running(r: GameReading, year: int = THIRTY_YEARS) -> bool:
-    left = r.exit_year is not None and r.exit_year <= year
-    return left or r.months >= year * MONTHS_PER_YEAR
 
 
 def _hits(rows: list[GameReading], ok: Callable[[GameReading], bool]) -> int:
@@ -122,8 +113,8 @@ def _cautious(rs: Readings, end: str) -> Judged | None:
     rows = of(rs, key("cautious") + end)
     if not rows:
         return None
-    hit = _hits(rows, in_office)
-    text = f"{hit}/{len(rows)} (band 28/40); running {_hits(rows, running)}"
+    hit = _hits(rows, survives)
+    text = f"{hit}/{len(rows)} (band 28/40); first leader in office {_hits(rows, in_office)}"
     return text, hit >= need(28, len(rows))
 
 
@@ -140,11 +131,12 @@ def _aggressive(rs: Readings, end: str) -> Judged | None:
     for year in (3, V1_YEAR, THIRTY_YEARS):
         hit, n = paired(rs, a_key, c_key, _ahead_by(year))
         ahead.append(hit)
-    fell_a, fell_c = (_hits(rows, lambda r: r.lost_by(THIRTY_YEARS)) for rows in (a, c))
+    fell_a, fell_c = (len(rows) - _hits(rows, survives) for rows in (a, c))
+    held_a, held_c = (_hits(rows, in_office) for rows in (a, c))
     text = (
         f"(a) ahead at 2008, 2016 and 2035 on {ahead[0]}, {ahead[1]}, {ahead[2]} of {n} (band"
-        f" 32/40); (b) lost {fell_a} against {fell_c} (band 12 more); (c) {fell_a} (band at most"
-        f" 34/40); running {_hits(a, running)}"
+        f" 32/40); (b) fell {fell_a} against {fell_c} (band 12 more); (c) {fell_a} (band at most"
+        f" 34/40); first leader in office {held_a} against {held_c}"
     )
     ok = (
         min(ahead) >= need(32, n)
@@ -183,15 +175,18 @@ def _research(rs: Readings, end: str) -> Judged | None:
         base = median(p, to_date)
         ratio = median(w, net) / base if base else 0.0
         hit, n = paired(rs, with_key, plain_key, lambda x, y: net(x) > to_date(y))
-        lives = _hits(w, in_office) - _hits(p, in_office)
-        parts.append(f"{name} {ratio:.2f}x, ahead {hit}/{n}, survival {lives:+d}")
+        lives = _hits(w, survives) - _hits(p, survives)
+        first = _hits(w, in_office) - _hits(p, in_office)
+        parts.append(
+            f"{name} {ratio:.2f}x, ahead {hit}/{n}, survival {lives:+d} (first leader {first:+d})"
+        )
         ok &= ratio > 1.0 and hit >= need(24, n) and lives >= -need(4, n)
     return "; ".join(parts) + " (band above 1.00x, 24/40, no more than 4 lower)", ok
 
 
 REGIONS: Final = {2: "Andean", 3: "Pacific", 4: "Caribbean"}  # tunable-exempt: corridors.yaml
 MARKETS: Final = {2: "US Midwest", 3: "US East", 4: "Europe"}  # tunable-exempt: ids, as named
-CAMPAIGNERS: Final = ("corridors", "caribbean")
+CAMPAIGNERS: Final = ("corridors", "caribbean", "us_corridors")
 FORCE_MONTHS: Final = 60  # tunable-exempt: the band's median (question 4)
 
 
@@ -239,7 +234,7 @@ def _sitdowns(rs: Readings, end: str) -> Judged | None:
     if not plain or len(plain) != len(sat):
         return None
     n = len(plain)
-    lives, base = _hits(sat, in_office), _hits(plain, in_office)
+    lives, base = _hits(sat, survives), _hits(plain, survives)
     money, money_base = median(sat, to_date), median(plain, to_date)
     held: Counter[str] = Counter()
     for r in [*sat, *of(rs, key(SAT) + end)]:
@@ -249,8 +244,8 @@ def _sitdowns(rs: Readings, end: str) -> Judged | None:
         total = sum(c for k, c in held.items() if k.startswith(f"{about}."))
         shares[about] = held[f"{about}.agreed"] * 100 / total
     text = (
-        f"(a) in office {lives} against {base} of {n} (band 4 of 200 below), running"
-        f" {_hits(sat, running)} against {_hits(plain, running)}, median revenue"
+        f"(a) survive {lives} against {base} of {n} (band 4 of 200 below), first leader in"
+        f" office {_hits(sat, in_office)} against {_hits(plain, in_office)}, median revenue"
         f" {money / money_base if money_base else 0:.2f}x (band 1.00x); (b) agreed "
         + ", ".join(f"{k} {v:.0f}%" for k, v in shares.items())
         + " (band 40-90%)"
@@ -272,8 +267,12 @@ def _delegation(rs: Readings, end: str) -> Judged | None:
         base, spread = at(c, year), at(d, year)
         ratio = spread / base if base else 0.0
         less = 1 - at(one, year) / spread if spread else 0.0
-        lives = sum(in_office(r, year) for r in d) - sum(in_office(r, year) for r in c)
-        parts.append(f"{2005 + year}: {ratio:.2f}x, survival {lives:+d}, one owner {less:.0%} less")
+        lives = sum(survives(r, year) for r in d) - sum(survives(r, year) for r in c)
+        first = sum(in_office(r, year) for r in d) - sum(in_office(r, year) for r in c)
+        parts.append(
+            f"{2005 + year}: {ratio:.2f}x, survival {lives:+d} (first leader {first:+d}),"
+            f" one owner {less:.0%} less"
+        )
         if year == V1_YEAR:
             ok = 0.85 <= ratio <= 1.2 and lives >= -need(4, len(d)) and less >= 0.1
     return "; ".join(parts) + " (bands at 2016: 0.85-1.2x, 4 lower at most, 10%)", ok
@@ -295,14 +294,14 @@ GUARDED_30: Final[frozenset[str]] = frozenset({"T-M11-2", "T-M20-1"})
 V2_TARGETS: Final[tuple[Target, ...]] = (
     Target(
         "T-M20-1",
-        "a cautious strategy survives: the first leader in office in December 2035, 28 of 40",
+        "a cautious strategy survives: an active organisation in December 2035, 28 of 40",
         _keys("cautious"),
         _both(_cautious),
     ),
     Target(
         "T-M20-2",
         "an aggressive strategy grows faster but falls more often: ahead of cautious on 32 of"
-        " 40, lost on at least 12 more seeds and on at most 34 of 40",
+        " 40, fallen by 2035 on at least 12 more seeds and on at most 34 of 40",
         _keys("aggressive", "cautious"),
         _both(_aggressive),
     ),
@@ -328,7 +327,7 @@ V2_TARGETS: Final[tuple[Target, ...]] = (
     ),
     Target(
         "T-M20-6",
-        "one sit-down a quarter costs no more than 4 of 200 leaders and no revenue, and each"
+        "one sit-down a quarter costs no more than 4 of 200 organisations and no revenue, and each"
         " counterpart agrees on 40-90%",
         _keys(*_SPARING, SAT, *PLAIN),
         _both(_sitdowns),

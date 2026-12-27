@@ -53,7 +53,9 @@ from plaza.sim.books_views import front_type_views
 from plaza.sim.conflict import working_members
 from plaza.sim.conflict_actions import AnswerTruce, ProposeTruce, SetWarIntensity
 from plaza.sim.conflict_state import Conflict, War
-from plaza.sim.council import rank_at_least
+from plaza.sim.council import penalised_plazas, rank_at_least, revealed_mid
+from plaza.sim.council_actions import AppointHolder
+from plaza.sim.council_state import LEADER, Council
 from plaza.sim.fronts import dirty_for_clean, plausible_cents
 from plaza.sim.heat_views import organisation_view
 from plaza.sim.logistics import route_def
@@ -63,7 +65,7 @@ from plaza.sim.members import Members
 from plaza.sim.org_actions import CreateUnit, MoveMember
 from plaza.sim.recruitment import Recruitment, policy_pay
 from plaza.sim.state import PLAYER_ORG_ID
-from plaza.sim.structure import active_units
+from plaza.sim.structure import active_units, player_person
 from plaza.sim.supply import tier_of
 from plaza.sim.supply_actions import AssignSiteCrew, OpenSite, SetSitePlan
 from plaza.sim.supply_state import Supply
@@ -275,12 +277,15 @@ class Strategy(Growth):
 
     def successor_moves(self) -> list[Move]:
         """From `SUCCESSOR_TURN`, while no member holds the council's holder rank, the
-        longest-serving member promoted to it: a want costing the rise in their pay."""
+        longest-serving member promoted to it: a want costing the rise in their pay. PL-M20: and
+        while more plazas want a holder than members of that rank are free to hold one."""
         state, data = self.state, self.data
         if state.turn < self.SUCCESSOR_TURN:
             return []
         members = state.sub(Members)
         rank = data.balance.council.holder_min_rank
+        wanted = len(self.unheld()) + 1  # one more, for the successor
+        ranked, in_place = 0, False
         staff = []
         for e in members.employments:
             p = members.person(e.person_id)
@@ -289,15 +294,53 @@ class Strategy(Growth):
             if p.founding_member:
                 continue
             if rank_at_least(data, p.level, rank):
-                return []  # a successor is in place
+                ranked += state.sub(Council).holder(p.id) is None
+                in_place = True
+                continue
             staff.append((e.start_turn, p.id, e.salary_cents, p))
-        if not staff:
+        if not staff or (in_place and ranked >= wanted - 1):
             return []
         _start, pid, salary, person = min(staff, key=lambda x: (x[0], x[1]))
         policy = state.sub(Recruitment).pay_policy
         rise = policy_pay(data.balance, policy, replace(person, level=rank)) - salary
         monthly = max(0, -(-rise // MONTHS_PER_YEAR))
         return [(Want(f"successor:{pid}", 0, monthly), self._promote(pid, rank))]
+
+    # --- plaza holders (PL-M20; Reece, 2026-12-27) ---------------------------------------------
+    HOLDERS_FROM: ClassVar[int] = 0  # tunable-exempt: from the first month
+
+    def unheld(self) -> list[int]:
+        """The held plazas the Council screen shows losing control for want of a holder: the
+        leader holds `leader_direct_max` directly without loss, and a holder keeps most of a
+        plaza's tax, so a sensible player appoints to these and no others."""
+        if self.state.turn < self.HOLDERS_FROM or self.state.sub(Council).standing != LEADER:
+            return []
+        return sorted(penalised_plazas(self.state, self.data))
+
+    def appoint_holders(self) -> None:
+        """Each such plaza to the free member of rank whose shown loyalty is best (the revealed
+        range's midpoint; the lower id on a tie)."""
+        for plaza_id in self.unheld():
+            state = self.state
+            members, council = state.sub(Members), state.sub(Council)
+            rank = self.data.balance.council.holder_min_rank
+            free = [
+                p
+                for pid in members.active_ids(PLAYER_ORG_ID)
+                if pid != player_person(state)
+                and council.holder(pid) is None
+                and (p := members.person(pid)) is not None
+                and rank_at_least(self.data, p.level, rank)
+            ]
+            if not free:
+                return
+            best = max(free, key=lambda p: (sum(revealed_mid(state, p, "loyalty")), -p.id))
+            self.attempt(AppointHolder(plaza_id, best.id))
+
+    def before_turn(self) -> None:
+        super().before_turn()
+        if self.active:
+            self.appoint_holders()
 
     def _promote(self, pid: int, rank: str) -> Callable[[], None]:
         def run() -> None:

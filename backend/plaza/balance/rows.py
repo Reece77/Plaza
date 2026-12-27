@@ -96,3 +96,16 @@ def net(r: GameReading) -> int:
 def survived_to(r: GameReading, year: int) -> bool:
     """Reached December of `year` (1 = 2006) neither convicted nor deposed."""
     return r.months >= year * MONTHS_PER_YEAR and not r.lost_by(year)
+
+
+def survives(r: GameReading, year: int = THIRTY_YEARS) -> bool:
+    """An active organisation in December of `year` (Reece, 2026-12-27): at least one active
+    member and revenue earned that year, successors included."""
+    if r.months < year * MONTHS_PER_YEAR or len(r.members) < year:
+        return False
+    return r.members[year - 1] > 0 and r.revenue[year - 1] > 0
+
+
+def in_office(r: GameReading, year: int = THIRTY_YEARS) -> bool:
+    """The first leader still in office in December of `year`: not convicted, deposed or dead."""
+    return survived_to(r, year) and (r.died is None or r.died > year)

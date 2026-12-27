@@ -1,12 +1,12 @@
-"""No reach, no change (PL-M16 sub-task 2; acceptance criterion 3). With no reach bought,
-every sub-state but `influence`, the ledger balances and the month's log lines equal `main`'s
-before PL-M16 (`b501301`): `tests/fixtures/no_reach.json` holds each game's row (the
-sub-digests, a books digest and a log digest) hashed at each year's end and at its last month.
-PL-M11 re-recorded it for rivals' research (CHANGELOG.md); with that research off, the record is
-unchanged. PL-M14b's price walk moves every game from January 2026, so the games are played with
-it switched off, and one is played with it on up to then. PL-M20's strategies rebuild from January
-2017, a change to the players and not to the game, so they are played without it and the record
-stays as it was.
+"""No reach, no change (PL-M16 sub-task 2; acceptance criterion 3). With no reach bought, every
+sub-state but `influence`, the ledger balances and the month's log lines equal `main`'s before
+PL-M16 (`b501301`): `tests/fixtures/no_reach.json` holds each game's row (the sub-digests, a books
+digest and a log digest) hashed at each year's end and at its last month. PL-M11 re-recorded it
+for rivals' research (CHANGELOG.md); with that research off, the record is unchanged. PL-M14b's
+price walk moves every game from January 2026, so the games are played with it switched off, and
+one is played with it on up to then. PL-M20's strategies rebuild from January 2017 and appoint
+plaza holders, changes to the players and not to the game, so they are played without them and the
+record stays as it was.
 
 The default suite plays the empty game on seeds 1-3 and the cautious strategy on seed 1, for
 360 months; the nightly plays the five strategies on seeds 1-3 as well. A later milestone that
@@ -86,7 +86,8 @@ def play_rows(data: GameData, game: str, subs: list[str]) -> tuple[int, dict[str
             rows.append((state.turn, _row(state, balances, r.log_items, subs)))
     else:
         player: Any = STRATEGIES[name](data, int(seed))
-        player.LONG_GAME = MONTHS  # PL-M20's rebuild script is off: the record tests the engine
+        # PL-M20's changes to the players are off: the record tests the engine
+        player.LONG_GAME = player.HOLDERS_FROM = MONTHS
         for _ in range(MONTHS):
             if not player.active:
                 break
