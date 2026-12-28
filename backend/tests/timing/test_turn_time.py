@@ -38,13 +38,15 @@ YEAR_30 = 348  # tunable-exempt: January 2035, the campaign's 30th year
 # successor); with none of the agency's 2017-2025 answers and no generated years it still ends
 # on turn 307, so it is the demand history, not a response's size. Of seeds 6, 7 and 11-16 only
 # 7 and 12 play all 360 months; the gate moves to the lowest (brief note; Decisions made).
-SEED = 7  # tunable-exempt
+# PL-M20: informants' intel on the organisation counts, so the leader is captured sooner, and
+# this player has no successor. Of seeds 1-60 only 34 plays all 360 months.
+SEED = 34  # tunable-exempt
 RIVALS_UNGATED_FROM = 240  # tunable-exempt: January 2026, PL-M11's research timing gate
 REGIONS_ENTERED_ON = 240  # tunable-exempt: January 2026, PL-M14's corridors timing gate
 # PL-M14b: with all six other regions, the export markets and the CNO live from January 2026, seed
 # 7's load ends on turn 351. Of seeds 1-20, 1, 5, 9, 12 and 19 play all 360 months this way; the
-# lowest is used, as `SEED` was chosen.
-REGIONS_SEED = 1  # tunable-exempt
+# lowest is used, as `SEED` was chosen. PL-M20: of seeds 1-60 only 11 does.
+REGIONS_SEED = 11  # tunable-exempt
 TEMPLATES = Meter(LLMSettings(adapter="templates"))  # PL-M8: the default adapter, no meter file
 
 
