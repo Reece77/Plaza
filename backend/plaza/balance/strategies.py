@@ -291,7 +291,7 @@ class Strategy(Growth):
             p = members.person(e.person_id)
             if e.entity_id != PLAYER_ORG_ID or e.status != "active" or p is None:
                 continue
-            if p.founding_member:
+            if p.founding_member or p.id == player_person(state):  # the leader, first or later
                 continue
             if rank_at_least(data, p.level, rank):
                 ranked += state.sub(Council).holder(p.id) is None

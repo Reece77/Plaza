@@ -14,9 +14,14 @@ from plaza.balance.rows import Readings, Target, in_office, survives
 from plaza.balance.strategies import STRATEGIES, Strategy
 from plaza.balance.v2 import PLAIN, V2_TARGETS
 from plaza.balance.v2_players import V2_PLAYERS
+from plaza.sim.cases import repoint_root
+from plaza.sim.council import leader_lost, rank_at_least
 from plaza.sim.council_state import Council
 from plaza.sim.data_models import GameData
+from plaza.sim.members import LEADER_ID, Members
 from plaza.sim.sitdowns.state import SUPPLIER
+from plaza.sim.state import PLAYER_ORG_ID
+from plaza.sim.structure import player_person
 from plaza.sim.territory_state import Territory
 
 
@@ -160,6 +165,32 @@ def test_a_strategy_appoints_a_holder_where_one_is_wanted(data: GameData) -> Non
     for _ in range(60):
         off.month()
     assert not off.state.sub(Council).holders
+
+
+def test_a_strategy_names_a_successor_again_after_a_succession(data: GameData) -> None:
+    """PL-M20: a successor who leads was counted as their own successor, so nobody else was
+    ever promoted and the next conviction ended the campaign."""
+    game: Strategy = STRATEGIES["aggressive"](data, 1)
+    while game.state.turn < 24:
+        game.month()
+    lost, _log = leader_lost(game.state, data, "capture")
+    game.state = repoint_root(lost)
+    leader = player_person(game.state)
+    assert leader != LEADER_ID and game.state.meta.status == "active"
+    members = game.state.sub(Members)
+    rank = data.balance.council.holder_min_rank
+    others = [
+        p
+        for i in members.active_ids(PLAYER_ORG_ID)
+        if i != leader and (p := members.person(i)) is not None
+    ]
+    assert others and not any(rank_at_least(data, p.level, rank) for p in others)
+    ((want, promote),) = game.successor_moves()
+    assert want.key.startswith("successor:")
+    promote()
+    members = game.state.sub(Members)
+    named = members.person(int(want.key.split(":")[1]))
+    assert named is not None and named.id != leader and rank_at_least(data, named.level, rank)
 
 
 def test_a_strategy_answers_its_holders_falling_confidence(data: GameData) -> None:
