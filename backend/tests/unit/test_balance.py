@@ -249,11 +249,26 @@ def test_the_nightly_guard_names_each_guarded_row_that_misses(
     assert len(targets.guard_failures(verdicts)) == 1
 
 
+def test_a_trap_line_is_a_known_miss_down_to_35_of_40(monkeypatch: pytest.MonkeyPatch) -> None:
+    """PL-M20 (Reece, 2026-12-28): T-M10-4 is bounded at 35 for any one strategy."""
+    from plaza.balance import targets
+
+    monkeypatch.setattr(targets, "MARGIN_LINES", ())
+    monkeypatch.setattr(targets, "_of", lambda _rs, _key: [None] * 40)
+    monkeypatch.setattr(targets, "_count", lambda rows, _ok: (next(hits), len(rows)))
+    for worst, verdict in ((36, "met"), (35, targets.KNOWN_MISS), (34, "miss")):
+        hits = iter([40, 40, worst, 40, 40])
+        assert targets._no_trap_all({})[1] == verdict
+    hits = iter([34, 35, 40, 40, 40])
+    assert targets._no_trap_all({})[1] == "miss"
+
+
 def test_a_bounded_known_miss_passes_the_guard_only_down_to_its_bound(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """PL-M10c: T-M3c-1 and T-M3c-2 are known misses bounded at PL-M10c's reading, and T-M9c-1
-    is within noise bounded at its reading; the guard fails a reading beyond either bound."""
+    is within noise bounded at its reading; the guard fails a reading beyond either bound.
+    PL-M20 (Reece, 2026-12-28): T-M9c-1 is a known miss at 4 until phase 2 closes."""
     from plaza.balance import targets
 
     read = targets._m3c(2, 1.0, 2.0, 0.29)
@@ -265,7 +280,12 @@ def test_a_bounded_known_miss_passes_the_guard_only_down_to_its_bound(
     assert read({})[1] == "miss"
     monkeypatch.setattr(targets, "_named", lambda _rs, _key: {2: (1.5, 100)})
     assert read({})[1] == "met"
-    for worst, verdict in ((2, "met"), (3, targets.WITHIN_NOISE), (4, "miss")):
+    for worst, verdict in (
+        (2, "met"),
+        (3, targets.WITHIN_NOISE),
+        (4, targets.KNOWN_MISS),
+        (5, "miss"),
+    ):
         monkeypatch.setattr(targets, "_failures", lambda _rs, _p, w=worst: ("x", w))
         assert targets._solvency({}) == ("x", verdict)
     monkeypatch.setattr(targets, "GUARDED", frozenset({"T-M3c-1", "T-M9c-1"}))

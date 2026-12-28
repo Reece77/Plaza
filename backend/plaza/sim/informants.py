@@ -192,7 +192,7 @@ def nameable(state: CoreState, data: GameData) -> dict[int, frozenset[tuple[str,
     for pid in sorted(view.unit_of):
         circle = {pid} | set(known.get(pid, frozenset()))
         plazas = {where[q] for q in circle if q in where}
-        named: set[tuple[str, int]] = {("organisation", 0)}
+        named: set[tuple[str, int]] = {("organisation", PLAYER_ORG_ID)}
         named |= {("person", q) for q in circle if q != pid}
         named |= {("site", s.id) for s in supply.sites if s.plaza_id in plazas}
         named |= {("site", sites[q]) for q in circle if q in sites}

@@ -247,6 +247,8 @@ The work comes to **30 sub-tasks**, past the limit of about 18, so it is propose
     | 10 | 21 | 34 | 4 | T-M10-4, T-M9c-1 |
 
     Lowering the key mostly delays the effect: intel fades 4% a month and an aggressive organisation has about 13 turned members by January 2014, so the organisation's intel reaches its 3,000 cap by 2010 at 300 and by 2014 at 20. On fresh seeds 41-80, 20 against no fix: T-S18-4 20 against 17; T-M9c-1 three growth failures both ways, so its extra seed is luck; T-M10-4 warlord 34 against 37, losing on fentanyl, so that one is a small real effect. Over all 80 seeds the warlord makes a margin on every line in 69 against 73.
+20. **The informant fix goes in at `intel_bp` 20** (Reece, 2026-12-28; 300 before). T-M10-4 (35 of 40) and T-M9c-1 (four seeds) are known misses bounded at those readings, and sub-tasks 9 and 10 bring both back into band before phase 2 closes; if they cannot, I stop and report. The key acts on every target an informant can name, not only the organisation.
+21. **Snapshots until PL-M20a closes.** The fix changes seeded games, so golden snapshots, the state cache and the no-reach record differ from `e4020e6` on, where all matched. They are redone once, at the close, so `check` is red on the branch until then; each push's failures are read against this list, and any other failure is a fault: `test_golden_seed[3]`, `test_state_cache`, `test_no_reach_no_change[cautious/1]` and `[empty/3]`, and the long no-reach games of item 17 with any more this fix moves (nightly only).
 
 ## Follow-ups
 

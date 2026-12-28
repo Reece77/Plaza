@@ -17,6 +17,7 @@ Brief `docs/tasks/PL-M20-v2-balance.md` (approved by Reece, 2026-12-27, with all
 - **The five strategies recover from their losses from January 2017**: they hire first while small, open sites where they hold ground, and name each new crew apart. Before 2017 they play exactly as before, so no v1 row moves.
 - **Influence and informants in Europe read Europe's agency** (its informant programmes, pressure, political cycle and shocks), not the FND. A game that never opens Europe is unchanged.
 - **A successor who leads never deserts.** Only the founder was barred, so a campaign could go on for years with no leader.
+- **Informants' intel on the organisation counts.** It was dropped every month. `agency.informants.intel_bp` goes from 300 to 20 with it, on every target an informant can name.
 - **A defaulted loan gains no more interest.** It stays owed; before, it grew for ever and took the shown monthly costs into the billions.
 
 ### PL-M15, sit-downs
