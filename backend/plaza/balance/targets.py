@@ -74,6 +74,8 @@ RUNS: Final[dict[str, Run]] = {
     "m3c": Run(FrozenLogistics, ("agency", "rivals", "events"), 20, TEN),
     "m3c/events-on": Run(FrozenLogistics, ("agency", "rivals"), 20, TEN),
     "m3c/rivals-on": Run(FrozenLogistics, ("agency", "events"), 20, TEN),
+    # PL-M20 (question 8): the same player on the planner, solvent, on every seed
+    "m3c/solvent": Run(LogisticsPlayer, ("agency", "rivals", "events"), 20),
     # The earlier guards keep the players they were calibrated on, frozen (Reece, 2026-12-12:
     # PL-M9c decision 4). PL-M5a and PL-M5b: events off (PL-M8 question 7); on for PL-M8's caps
     "idle": Run(FrozenIdle, EV),
@@ -188,20 +190,25 @@ def _named(rs: Readings, key: str) -> dict[int, tuple[float, int]]:
 
 
 def _m3c(
-    stage: int, lo: float, hi: float, floor: float | None = None
+    stage: int,
+    lo: float,
+    hi: float,
+    floor: float | None = None,
+    player: str = "m3c",
+    beside: tuple[str, ...] = ("m3c/events-on", "m3c/rivals-on"),
 ) -> Callable[[Readings], tuple[str, str]]:
     """`floor` (PL-M10c): a known miss's bound; a reading below the band but at or above it is
-    a `KNOWN_MISS`, below it a miss."""
+    a `KNOWN_MISS`, below it a miss. `player` is the run judged, `beside` those printed."""
 
     def read(rs: Readings) -> tuple[str, str]:
-        by = _named(rs, "m3c")
+        by = _named(rs, player)
         if stage not in by:
             return "no months at this stage", "miss"
         mean, months = by[stage]
         extra = []
-        for k in ("m3c/events-on", "m3c/rivals-on"):
+        for k in beside:
             if stage in (o := _named(rs, k)):
-                extra.append(f"{k.split('/')[1]} {o[stage][0]:.2f}")
+                extra.append(f"{'frozen' if k == 'm3c' else k} {o[stage][0]:.2f}")
         text = f"{mean:.2f} a month over {months} months" + (
             f" ({', '.join(extra)})" if extra else ""
         )
@@ -1371,14 +1378,20 @@ TARGETS: Final[tuple[Target, ...]] = (
     Target(
         "T-M3c-1",
         "named shipments a month at stage 2: 1 to 2",
-        ("m3c", "m3c/events-on", "m3c/rivals-on"),
-        _m3c(2, 1.0, 2.0, KNOWN_FLOORS["T-M3c-1"]),
+        ("m3c/solvent", "m3c"),
+        _m3c(2, 1.0, 2.0, player="m3c/solvent", beside=("m3c",)),
     ),
     Target(
         "T-M3c-2",
         "named shipments a month at stage 3: 3 to 5",
-        ("m3c",),
-        _m3c(3, 3.0, 5.0, KNOWN_FLOORS["T-M3c-2"]),
+        ("m3c", "aggressive/events-on", "warlord/events-on"),
+        _m3c(
+            3,
+            3.0,
+            5.0,
+            KNOWN_FLOORS["T-M3c-2"],
+            beside=("aggressive/events-on", "warlord/events-on"),
+        ),
     ),
     Target("T-M3c-3", "nothing named at stage 1", ("m3c",), _stage1_none),
     Target(

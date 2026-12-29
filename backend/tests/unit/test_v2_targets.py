@@ -11,7 +11,7 @@ from simcore.org.models import OrgState
 from plaza.balance.readings import GameReading, play
 from plaza.balance.research import Researcher
 from plaza.balance.rows import Readings, Target, in_office, survives
-from plaza.balance.strategies import STRATEGIES, Strategy
+from plaza.balance.strategies import STRATEGIES, Aggressive, Strategy
 from plaza.balance.v2 import PLAIN, V2_TARGETS
 from plaza.balance.v2_players import V2_PLAYERS
 from plaza.sim.cases import repoint_root
@@ -248,3 +248,15 @@ def test_the_researcher_is_the_overlay_on_cautious(data: GameData) -> None:
     a = play(Researcher, data, 1, 2, "x")
     b = play(Researcher, data, 1, 2, "x")
     assert a == b
+
+
+def test_a_strategy_hires_nobody_on_a_part_months_costs(data: GameData) -> None:
+    """PL-M20: seed 23's bold player hired in its second month and was insolvent by its fourth."""
+    game = Aggressive(data, 23)
+    first: dict[str, int] = {}
+    for _ in range(5):
+        for want, _move in game.hires():
+            first.setdefault(want.key, game.state.turn)
+        game.month()
+    assert first and min(first.values()) >= game.FIRST_HIRE
+    assert not [t for t, key in game.granted if key.startswith("hire:") and t < game.FIRST_HIRE]

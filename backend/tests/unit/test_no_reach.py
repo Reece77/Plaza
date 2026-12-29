@@ -88,6 +88,7 @@ def play_rows(data: GameData, game: str, subs: list[str]) -> tuple[int, dict[str
         player: Any = STRATEGIES[name](data, int(seed))
         # PL-M20's changes to the players are off: the record tests the engine
         player.LONG_GAME = player.HOLDERS_FROM = MONTHS
+        player.FIRST_HIRE = 0
         for _ in range(MONTHS):
             if not player.active:
                 break

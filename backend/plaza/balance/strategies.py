@@ -87,6 +87,14 @@ class Strategy(Growth):
 
     SUCCESSOR_TURN: ClassVar[int] = 12  # tunable-exempt: January of the second year
 
+    FIRST_HIRE: ClassVar[int] = 3  # tunable-exempt: April 2006, see `hires`
+
+    def hires(self) -> list[Move]:
+        """None before `FIRST_HIRE` (PL-M20): last month's costs, which the budget reads, first
+        cover supply, cash runs and an instalment together in the third month. Hiring in the
+        second, on a part-month's costs, left seeds 17 and 23 insolvent by their own growth."""
+        return super().hires() if self.state.turn >= self.FIRST_HIRE else []
+
     # --- the long game (PL-M20) -----------------------------------------------------------------
     # From January 2017 a strategy recovers from its losses as a sensible player would (TST rule
     # 2). Before then it plays exactly as PL-M10 read it, so no v1 row can move.
