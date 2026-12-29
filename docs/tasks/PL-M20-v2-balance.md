@@ -273,6 +273,21 @@ The work comes to **30 sub-tasks**, past the limit of about 18, so it is propose
     | T-M16-4 exposed a game (1-4) | 5.78 | 7.17 | 3.05 | 3.88 |
 
     Two old values did little: a bold organisation has about a dozen turned members, so a line sat at the 15% monthly exposure ceiling, and a level-3 courts line took 4.5 points off a trial in the extradition era. That era still halves courts relief (PL-M16 question 6). The keys not listed keep their values. A game that buys no reach is unchanged.
+29. **Phase 1 is closed** (`docs/reports/PL-M20-phase-1.md`; run 52433458042 at `6cb05ae`): every row is met or settled, and no other row moved.
+30. **Shipments are named from $5,000 at stage 2 and $7,000 at stage 3** (cash $10,000 and $14,000; before, $10,000 and $2,000, cash $20,000 and $5,000). The old stage 3 value was fitted to a player whose production had collapsed. Seeds 1-40; thresholds are stage 2 / stage 3 cargo, cash twice that; the first column is the values before:
+
+    | Row (band) | $10,000 / $2,000 | $10,000 / $10,000 | $5,000 / $5,000 | $7,000 / $7,000 | **$5,000 / $7,000** |
+    |---|---|---|---|---|---|
+    | T-M3c-1, solvent player (1-2) | 0.68 | - | 1.10 | 1.03 | **1.10** |
+    | Stage 3, aggressive and warlord | 6.6, 6.8 | 4.4, 4.5 | 5.1, 5.1 | 4.4, 4.6 | **4.7, 4.8** |
+    | T-M10-4, lowest player (36) | 35 | 34 | 36 | 35 | **36** |
+    | T-M7c-3 (70%) | 27 of 38 | - | 25 | 26 | **25** |
+
+31. **The bold players hire from April 2006, not February** (script). In February the books show only a part-month's costs ($12,000 to $17,000, against $30,000 to $50,000 once supply, cash runs and an instalment run together), so with two months in hand seeds 17 and 23 hired themselves insolvent. T-M9c-1 is met: one growth failure a strategy at most (four before). On fresh seeds 41-80 T-M9c-1 is met too and T-M10-4 reads 38 or more.
+32. **T-M7c-3 is out by two seeds** (25 of 38 scored; 27 needed), moved by item 30. It is mostly luck: on fresh seeds 41-80 it reads 25 of 40 on the old thresholds and 27 on the new, so its true rate is near 65%. Sub-task 10 tunes the fentanyl and heroin lines (rows 16 to 18) and must bring it back before phase 2 closes; if it cannot, I stop and report.
+33. **T-S18-4 on fresh seeds.** It reads 22 of 40 on seeds 1-40, in its band of 12-28, and 29 on seeds 41-80, one above (20 before items 30 and 31). Bands are judged on 1-40. Phase 3 watches it.
+34. **For Reece: who T-M3c-2 is read on.** Question 8 put both rows on the rebuilt, solvent player. That player never reaches stage 3 in 20 years on any of 40 seeds. Proposed: read T-M3c-2 on the aggressive and warlord strategies, which do (4.70 and 4.83 a month; band 3-5). Until he answers the row stays on the frozen player, where it reads 0.25, and is a miss.
+35. **For Reece: the turn-time load.** Items 30 and 31 end the load's campaign again on seeds 34 and 11 (item 22), as further tuning will. Proposed: give the load's player a successor, so it reaches year 30 whatever the tuning; the budgets do not change.
 
 ## Follow-ups
 

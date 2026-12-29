@@ -87,12 +87,9 @@ class Strategy(Growth):
 
     SUCCESSOR_TURN: ClassVar[int] = 12  # tunable-exempt: January of the second year
 
-    FIRST_HIRE: ClassVar[int] = 3  # tunable-exempt: April 2006, see `hires`
+    FIRST_HIRE: ClassVar[int] = 0  # tunable-exempt: the first month it may hire in
 
     def hires(self) -> list[Move]:
-        """None before `FIRST_HIRE` (PL-M20): last month's costs, which the budget reads, first
-        cover supply, cash runs and an instalment together in the third month. Hiring in the
-        second, on a part-month's costs, left seeds 17 and 23 insolvent by their own growth."""
         return super().hires() if self.state.turn >= self.FIRST_HIRE else []
 
     # --- the long game (PL-M20) -----------------------------------------------------------------
@@ -588,6 +585,11 @@ class LaundererOver(Launderer):
 class Aggressive(Strategy, Labs):
     """PL-M5b's aggressive moves with PL-M7c's labs, at its budget's pace; any truce
     accepted."""
+
+    # tunable-exempt: April 2006 (PL-M20). Last month's costs, which the budget reads, first cover
+    # supply, cash runs and an instalment together in the third month. With two months' costs in
+    # hand, hiring in the second month left seeds 17 and 23 insolvent by their own growth.
+    FIRST_HIRE = 3
 
     policy = AGGRESSIVE
 

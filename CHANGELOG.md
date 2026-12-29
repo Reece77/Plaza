@@ -22,6 +22,9 @@ Brief `docs/tasks/PL-M20-v2-balance.md` (approved by Reece, 2026-12-27, with all
 - **Reach is cheaper, does more and is exposed less often** (`influence.*`): about a third of its price, stronger customs and courts relief, and at most 3% a month to be exposed (15% before). T-M16-1 to T-M16-4 have bands, judged by their runner.
 - **The agency's budget label moves over a campaign.** It read "lavish" for every player from 2008; it now runs from "lean" to "lavish". Display only.
 - **Baseline reading:** `docs/reports/PL-M20-baseline.md`. H-1 and H-2 are met.
+- **Phase 1 is closed:** `docs/reports/PL-M20-phase-1.md`. Every row is met or settled.
+- **Shipments are named from $5,000 of cargo at stage 2 and $7,000 from stage 3** ($10,000 and $2,000 before), and cash runs from $10,000 and $14,000. T-M3c-1 is met, read on a solvent player, and T-M10-4 is back in its band.
+- **The bold reference players hire from their third month**, once the books show a full month's costs. T-M9c-1 is met.
 - **A defaulted loan gains no more interest.** It stays owed; before, it grew for ever and took the shown monthly costs into the billions.
 
 ### PL-M15, sit-downs
