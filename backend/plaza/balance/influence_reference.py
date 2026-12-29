@@ -5,11 +5,13 @@ plaza it holds, and customs in every port or crossing where it may buy reach (it
 paths, its imports' arrivals). The brief's player buys police and courts wherever it crosses
 too; that player bought some 37 lines from its first year, paid none in full, built nothing
 and went under by year 7, so the reference player is narrowed (Decisions made, sub-task 10).
+PL-M20 gives it a budget: its bill never passes `SPEND_SHARE_BP` of last month's costs. Without
+one it put a twelfth of its cash into reach whatever reach cost, so no price moved T-M16-1.
 
 `python -m plaza.balance.influence_reference --seeds 1-40 --years 10 --out <dir>` plays each seed
-with and without reach and writes `influence.json` and `influence.md`. These are readings for
-PL-M20, never a guard. The player's level and choices are tunable-exempt: they describe a
-player, not the game.
+with and without reach and writes `influence.json` and `influence.md`, with PL-M20's bands
+(Reece, 2026-12-27) judged under the table. The player's level and choices are tunable-exempt:
+they describe a player, not the game.
 """
 
 from __future__ import annotations
@@ -29,6 +31,7 @@ from plaza.balance.strategies import Aggressive
 from plaza.sim.agency_data import STAGES
 from plaza.sim.agency_state import Enforcement
 from plaza.sim.books import DIRTY_CASH, cash
+from plaza.sim.books_state import Books
 from plaza.sim.cases import CONVICTED, PLEA
 from plaza.sim.data_models import GameData
 from plaza.sim.influence import (
@@ -47,6 +50,7 @@ from plaza.sim.territory_state import Territory
 LEVEL: Final = 3  # tunable-exempt: the reference player's level on every line it buys
 HELD_ONLY: Final = ("police", "courts")  # tunable-exempt: bought only where it holds
 AFFORD_MONTHS: Final = 12  # tunable-exempt: dirty cash it keeps against its whole reach bill
+SPEND_SHARE_BP: Final = 800  # tunable-exempt: the most of last month's costs its bill may be
 SEIZED: Final = ("seized", "partly_seized")
 ACTION: Final = STAGES.index("action")
 
@@ -64,6 +68,7 @@ class ReachAggressive(Aggressive):
             return
         held = {h.plaza_id for h in self.state.sub(Territory).holds if h.held}
         bill = self._bill(reach)
+        budget = self.state.sub(Books).last_month_costs_cents * SPEND_SHARE_BP // 10_000
         for pid in sorted(eligible_plazas(self.state, self.data)):
             plaza = plaza_of(self.data, pid)
             if plaza is None:
@@ -77,7 +82,7 @@ class ReachAggressive(Aggressive):
                 if line is not None and (line.target == LEVEL or line.cooling(self.state.turn)):
                     continue
                 added = cost_cents(self.data, plaza, institution, LEVEL)
-                if self._dirty() < AFFORD_MONTHS * (bill + added):
+                if bill + added > budget or self._dirty() < AFFORD_MONTHS * (bill + added):
                     continue
                 if self.attempt(SetReach(pid, institution, LEVEL)):
                     bill += added
@@ -179,6 +184,54 @@ def _mean(values: list[int]) -> float:
     return sum(values) / len(values) if values else 0.0
 
 
+COST_BAND: Final = (5.0, 12.0)  # tunable-exempt: % of dirty spending (T-M16-1)
+RUNNING_BELOW: Final = 2  # tunable-exempt: games active below plain play, of 40 (T-M16-1)
+SEIZED_LOWER: Final = 28  # tunable-exempt: paired seeds of 40 (T-M16-2)
+CONVICTED_LOWER: Final = 24  # tunable-exempt: paired seeds of 40 (T-M16-3)
+EXPOSED_BAND: Final = (1.0, 4.0)  # tunable-exempt: lines a game (T-M16-4)
+
+
+def _share(r: InfluenceReading) -> float:
+    return r.seized / r.named if r.named else 0.0
+
+
+def judge(readings: list[InfluenceReading]) -> list[tuple[str, str, str]]:
+    """(target, reading, verdict) of T-M16-1 to T-M16-4 over the seeds played both ways."""
+    plain = {r.seed: r for r in readings if r.player == "aggressive"}
+    reach = {r.seed: r for r in readings if r.player == "reach" and r.seed in plain}
+    n = len(reach)
+    if not n:
+        return []
+
+    def need(of_40: int) -> int:
+        return -(-of_40 * n // 40)
+
+    spent = sum(r.dirty_spent for r in reach.values())
+    cost = 100 * sum(r.protection for r in reach.values()) / spent if spent else 0.0
+    active = sum(r.status == "active" for r in reach.values())
+    before = sum(plain[s].status == "active" for s in reach)
+    seized = sum(_share(r) < _share(plain[s]) for s, r in reach.items())
+    convicted = sum(r.convictions < plain[s].convictions for s, r in reach.items())
+    exposed = _mean([r.exposed for r in reach.values()])
+    ok = (
+        COST_BAND[0] <= cost <= COST_BAND[1] and active >= before - RUNNING_BELOW * n // 40,
+        seized >= need(SEIZED_LOWER),
+        convicted >= need(CONVICTED_LOWER),
+        EXPOSED_BAND[0] <= exposed <= EXPOSED_BAND[1],
+    )
+    text = (
+        f"reach {cost:.1f}% of dirty spending (band 5-12%); active {active} against {before}"
+        " (at most 2 of 40 below)",
+        f"seized share lower on {seized}/{n} (band 28/40)",
+        f"convictions lower on {convicted}/{n} (band 24/40)",
+        f"{exposed:.2f} lines exposed a game (band 1-4)",
+    )
+    return [
+        (f"T-M16-{i}", t, "met" if good else "miss")
+        for i, (t, good) in enumerate(zip(text, ok, strict=True), 1)
+    ]
+
+
 def render(readings: list[InfluenceReading], years: int) -> str:
     by = {p: [r for r in readings if r.player == p] for p in ("aggressive", "reach")}
     rows = []
@@ -204,6 +257,10 @@ def render(readings: list[InfluenceReading], years: int) -> str:
             "convictions a game | T-M16-4 turned a game | exposed a game | lines held at the end |",
             "|---|---|---|---|---|---|---|---|---|---|---|",
             *rows,
+            "",
+            "| target | reading | verdict |",
+            "|---|---|---|",
+            *(f"| {t} | {text} | {v} |" for t, text, v in judge(readings)),
             "",
         ]
     )

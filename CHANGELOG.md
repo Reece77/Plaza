@@ -19,6 +19,9 @@ Brief `docs/tasks/PL-M20-v2-balance.md` (approved by Reece, 2026-12-27, with all
 - **Influence and informants in Europe read Europe's agency** (its informant programmes, pressure, political cycle and shocks), not the FND. A game that never opens Europe is unchanged.
 - **A successor who leads never deserts.** Only the founder was barred, so a campaign could go on for years with no leader.
 - **Informants' intel on the organisation counts.** It was dropped every month. `agency.informants.intel_bp` goes from 300 to 20 with it, on every target an informant can name.
+- **Reach is cheaper, does more and is exposed less often** (`influence.*`): about a third of its price, stronger customs and courts relief, and at most 3% a month to be exposed (15% before). T-M16-1 to T-M16-4 have bands, judged by their runner.
+- **The agency's budget label moves over a campaign.** It read "lavish" for every player from 2008; it now runs from "lean" to "lavish". Display only.
+- **Baseline reading:** `docs/reports/PL-M20-baseline.md`. H-1 and H-2 are met.
 - **A defaulted loan gains no more interest.** It stays owed; before, it grew for ever and took the shown monthly costs into the billions.
 
 ### PL-M15, sit-downs

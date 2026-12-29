@@ -747,6 +747,9 @@ def _thirty(rs: Readings) -> list[tuple[str, list[GameReading]]]:
     return [(key.split("/")[0], rs[key]) for key in FIVE_30 if rs.get(key)]
 
 
+CALENDAR_BAND: Final = (7, 12)  # tunable-exempt: entries a game, Reece's band (PL-M20 row 3)
+
+
 def _calendar(rs: Readings) -> tuple[str, str]:
     """T-M13-1: the calendar is the seed's, so one strategy's games read it for every seed."""
     runs = _thirty(rs)
@@ -760,8 +763,13 @@ def _calendar(rs: Readings) -> tuple[str, str]:
         parts.append(f"{k} {statistics.fmean(xs):.1f} ({min(xs)}-{max(xs)})")
     total = [sum(r.world_kinds.values()) for r in rows]
     parts.append(f"all {statistics.fmean(total):.1f} ({min(total)}-{max(total)})")
-    return f"a game, 2026-2035, mean (range) over {len(rows)} seeds: " + "; ".join(parts), (
-        "reading"
+    lo, hi = CALENDAR_BAND
+    ok = all(lo <= n <= hi for n in total)
+    return (
+        f"a game, 2026-2035, mean (range) over {len(rows)} seeds: "
+        + "; ".join(parts)
+        + f" (band {lo}-{hi} on every seed)",
+        "met" if ok else "miss",
     )
 
 
@@ -1227,7 +1235,8 @@ THIRTY_TARGETS: Final[tuple[Target, ...]] = (
     ),
     Target(
         "T-M13-1",
-        "the generated calendar: entries by kind a game, 2026-2035 (mean, range)",
+        "the generated calendar: 7 to 12 entries a game, 2026-2035, on every seed (by kind: mean,"
+        " range)",
         FIVE_30,
         _calendar,
     ),
@@ -1273,24 +1282,29 @@ THIRTY_TARGETS: Final[tuple[Target, ...]] = (
 )
 
 
-# --- PL-M16's readings (T-M16-1 to T-M16-4): read by their own runner, for PL-M20 ----------
+# --- PL-M16's rows (T-M16-1 to T-M16-4), with PL-M20's bands: read by their own runner -------
 
-NOT_INFLUENCE = "read by uv run python -m plaza.balance.influence_reference (PL-M16-readings.md)"
+NOT_INFLUENCE = "read by uv run python -m plaza.balance.influence_reference (PL-M20-phase-1.md)"
 INFLUENCE_TARGETS: Final[tuple[Target, ...]] = (
-    Target("T-M16-1", "reach's cost as a share of dirty spending", (), _not_read(NOT_INFLUENCE)),
+    Target(
+        "T-M16-1",
+        "reach costs 5-12% of dirty spending, and at most 2 of 40 fewer campaigns stay active",
+        (),
+        _not_read(NOT_INFLUENCE),
+    ),
     Target(
         "T-M16-2",
-        "named shipments seized a month, with and without reach",
+        "the seized share of named shipments is lower with reach on 28 of 40",
         (),
         _not_read(NOT_INFLUENCE),
     ),
     Target(
         "T-M16-3",
-        "cases reaching action, and convictions, a game, with and without reach",
+        "convictions a game are fewer with reach on 24 of 40",
         (),
         _not_read(NOT_INFLUENCE),
     ),
-    Target("T-M16-4", "lines turned and lines exposed a game", (), _not_read(NOT_INFLUENCE)),
+    Target("T-M16-4", "1 to 4 lines exposed a game", (), _not_read(NOT_INFLUENCE)),
 )
 
 

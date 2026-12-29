@@ -251,6 +251,28 @@ The work comes to **30 sub-tasks**, past the limit of about 18, so it is propose
 21. **Snapshots until PL-M20a closes.** The fix changes seeded games, so golden snapshots, the state cache and the no-reach record differ from `e4020e6` on, where all matched. They are redone once, at the close, so `check` is red on the branch until then; each push's failures are read against this list, and any other failure is a fault: `test_golden_seed[3]`, `test_state_cache`, `test_no_reach_no_change[cautious/1]` and `[empty/3]`, and the long no-reach games of item 17 with any more this fix moves (nightly only).
 22. **The turn-time loads change seed** (7 to 34; every region live, 1 to 11), as PL-M10 and PL-M13 did, with the budgets unchanged. The load's player has no successor, so its campaign ends when the leader is convicted, which item 20 makes likelier; on the old seeds three `check-timing` tests and the nightly's campaign test stopped on turns 147 to 248. Of seeds 1-60 only 34 and 11 play all 360 months. If later tuning ends these too, the load needs a successor, which changes what it measures: a question for Reece.
 23. **The late collapse was mostly the players' (sub-task 6, script only; question 3).** Every lost campaign of the five strategies ends as `no_successor`, many with 60 to 90 members and over $1 million in hand. After a first succession the players counted the new leader, who is of rank, as the successor in place, and never promoted anyone again. They now look past whoever leads. On seeds 1-6 of `aggressive` and `importer`, campaigns that reach December 2035 go from 0 to 7 of 12. The first full 30-year set (nightly run 52403484112 at `cff4474`, 2,480 games) was played before this, so the baseline report uses the set played after it. That run's v1 set stands for item 20: every row keeps its verdict but T-M10-4 (35) and T-M9c-1 (4), both at their bounds with events off included.
+24. **The baseline** is `docs/reports/PL-M20-baseline.md` (run 52409125660 at `42c49a3`). H-1 and H-2 are met: cautious 32 of 40, aggressive fallen on 24 against 8. So rows 1, 2, 3 and 5 need no key: the scripts and two rule fixes settle them, and the agency's 2017-2025 responses keep their values. T-M13-1 is now judged in the runner on its band, 7-12 entries on every seed.
+25. **The no-reach record: every difference is explained.** All 14 of the nightly's long games now differ. With the rule fixes undone eight match; the other six match once item 23's script is also undone.
+26. **The shown budget** (row 4; display only). The budget runs from about 11,000 in 2006 to between 43,000 and 120,000 in 2035, and the top label began at 13,000. The cuts are now 14,000, 20,000 and 60,000: "lean" in 2006, "steady" by 2010, "growing" by 2025, and in 2035 "growing" against cautious and launderer but "lavish" against the bold strategies (seeds 1-8).
+27. **The reach player gets a budget** (rows 8-11, script). It put a twelfth of its cash into reach whatever reach cost: at a quarter, half and twice the price T-M16-1 read 18.3%, 19.3% and 17.7%, so no key could move the row. It now keeps its bill under 8% of last month's costs, as a sensible player would. This decides most of T-M16-1's cost half, so the row's real test is the other half and rows 9 to 11: whether reach is worth having at that budget.
+28. **Reach at that budget** (seeds 1-40, 10 years; before, then after):
+
+    | Key (`influence.*`) | Before | After |
+    |---|---|---|
+    | `cost_cents` police, customs, courts, politics | $3,000, $6,000, $8,000, $8,000 | $1,000, $2,000, $2,500, $2,500 |
+    | `relief.seizure` a level, cap | 800, 4,000 | 1,500, 6,000 |
+    | `relief.case_late` a level, cap | 300, 1,500 | 1,500, 6,000 |
+    | `exposure.scale_bp`, `max_bp` | 1,000, 1,500 | 150, 300 |
+
+    | Row (band) | Before | With the budget only | After | After, seeds 41-80 |
+    |---|---|---|---|---|
+    | T-M16-1 cost (5-12%) | 19.0% | 10.7% | 11.0% | 11.5% |
+    | T-M16-1 active (at most 2 below) | 38 against 39 | 36 against 39 | 38 against 39 | 38 against 39 |
+    | T-M16-2 seized share lower (28) | 28 | 22 | 29 | 30 |
+    | T-M16-3 convictions lower (24) | 25 | 20 | 25 | 28 |
+    | T-M16-4 exposed a game (1-4) | 5.78 | 7.17 | 3.05 | 3.88 |
+
+    Two old values did little: a bold organisation has about a dozen turned members, so a line sat at the 15% monthly exposure ceiling, and a level-3 courts line took 4.5 points off a trial in the extradition era. That era still halves courts relief (PL-M16 question 6). The keys not listed keep their values. A game that buys no reach is unchanged.
 
 ## Follow-ups
 

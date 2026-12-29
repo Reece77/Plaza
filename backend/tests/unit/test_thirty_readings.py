@@ -93,10 +93,22 @@ def test_the_calendar_reading_is_a_mean_and_range_by_kind() -> None:
         _reading(1, 360, world_kinds={"enforcement_surge": 2, "analytics_era": 1}),
         _reading(2, 360, world_kinds={"enforcement_surge": 4}),
     ]
-    reading, _v = _by_id("T-M13-1").read({"cautious/30y": rows})
+    reading, verdict = _by_id("T-M13-1").read({"cautious/30y": rows})
+    assert verdict == "miss"  # under 7 entries
     assert "analytics_era 0.5 (0-1)" in reading
     assert "enforcement_surge 3.0 (2-4)" in reading
     assert "all 3.5 (3-4)" in reading
+
+
+def test_the_calendar_is_met_only_when_every_seed_is_in_its_band() -> None:
+    def read(*totals: int) -> str:
+        rows = [
+            _reading(i, 360, world_kinds={"enforcement_surge": n}) for i, n in enumerate(totals, 1)
+        ]
+        return _by_id("T-M13-1").read({"cautious/30y": rows})[1]
+
+    assert read(7, 12) == "met"
+    assert read(7, 13) == "miss"
 
 
 def test_revenue_shares_split_the_history_from_the_generated_years() -> None:
