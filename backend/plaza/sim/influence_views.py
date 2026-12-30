@@ -55,9 +55,9 @@ def exposure_band(data: GameData, institution: str, level: int) -> str:
     )
 
 
-def risk_band(state: CoreState, data: GameData, institution: str, level: int) -> str:
+def risk_band(state: CoreState, data: GameData, plaza_id: int, institution: str, level: int) -> str:
     b = data.balance.influence.bands
-    return _band(b.labels, b.risk_bp, turn_chance_bp(state, data, institution, level))
+    return _band(b.labels, b.risk_bp, turn_chance_bp(state, data, plaza_id, institution, level))
 
 
 def months_to_target(data: GameData, line: ReachLine) -> int:
@@ -145,7 +145,7 @@ def line_view(state: CoreState, data: GameData, line: ReachLine, eligible: bool)
         paid_cents=line.paid_cents,
         unpaid_cents=line.unpaid_cents,
         exposure_band=exposure_band(data, inst.key, level),
-        risk_band=risk_band(state, data, inst.key, level),
+        risk_band=risk_band(state, data, plaza.id, inst.key, level),
         cooling=cooling,
         cooling_until=format_turn(line.cooldown_until, state.meta.start_ym) if cooling else None,
     )
@@ -235,8 +235,8 @@ def explain_line(
 ) -> InfluenceExplain:
     """A line's numbers by term: the cost, build or decay, the resets, each relief in points
     with where it applies, and the two bands' terms. Never a chance read from a hidden fact."""
+    from plaza.sim.abroad import on_ground
     from plaza.sim.agency import difficulty_terms
-    from plaza.sim.agency_state import AgencyState
 
     plaza = plaza_of(data, plaza_id)
     inst = data.influence.institution(institution)
@@ -244,6 +244,7 @@ def explain_line(
         raise InfluenceRuleError("no such line of reach")
     terms = data.balance.influence
     line = state.sub(Influence).line(plaza_id, institution) or ReachLine(plaza_id, institution)
+    agency, theirs = on_ground(state, data, plaza_id)
     eligible = plaza_id in eligible_plazas(state, data)
     level = terms.level_of(line.points)
     base = terms.cost_cents[institution]
@@ -273,7 +274,7 @@ def explain_line(
                 "Lost when the political cycle turns over",
                 terms.reset.cycle[institution],
                 "bp",
-                _next_cycle(state, data),
+                _next_cycle(state, theirs),
             )
         )
     if institution in terms.reset.shock:
@@ -315,11 +316,13 @@ def explain_line(
         ExplainLine("Level held", level, "level"),
         ExplainLine(
             "The agency's informant programmes",
-            state.sub(AgencyState).level("informant_programmes"),
+            agency.level("informant_programmes"),
             "level",
         ),
         ExplainLine("The difficulty's approach factor, per cent", approach * 100 // BP, "count"),
-        ExplainLine("Informant risk", 0, "label", risk_band(state, data, institution, level)),
+        ExplainLine(
+            "Informant risk", 0, "label", risk_band(state, data, plaza_id, institution, level)
+        ),
     )
     return InfluenceExplain(
         plaza.name,

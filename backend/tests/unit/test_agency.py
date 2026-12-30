@@ -373,6 +373,22 @@ def test_the_informant_month_is_seeded(cased: CoreState, data: GameData) -> None
     assert {s.person_id for s in enf.suspicions} <= active
 
 
+def test_an_informant_feeds_a_case_on_the_organisation(cased: CoreState, data: GameData) -> None:
+    """PL-M20: members named organisation 0, and the player's is 1, so what an informant gave
+    on the organisation was dropped every month."""
+    from plaza.sim.informants import nameable
+
+    assert all(("organisation", PLAYER_ORG_ID) in names for names in nameable(cased, data).values())
+    enf = cased.sub(Enforcement)
+    member = max(cased.sub(Members).active_ids(PLAYER_ORG_ID))
+    first = next(pc for pc in enf.cases if pc.open)
+    case = replace(first, case=replace(first.case, kind="organisation", subject_id=PLAYER_ORG_ID))
+    turned = replace(enf, cases=(case,), intel=(), informants=(Informant(member, cased.turn),))
+    out = informants_month(cased.with_sub(turned), rng_factory(3), data).state.sub(Enforcement)
+    assert out.intel_on("organisation", PLAYER_ORG_ID) > 0
+    assert member in out.cases[0].fed_by
+
+
 def _with_decay(data: GameData, rate: int) -> GameData:
     from simcore.data import DataSet
 

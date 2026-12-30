@@ -4,6 +4,13 @@ import { expect, test } from '@playwright/test';
 // recruit, make an offer, press Continue, and find the new member on People with pay and a
 // sponsor. Then set a pay policy and promote a member.
 test('recruit a member, set the pay policy, promote', async ({ page }) => {
+  // A fixed seed: on about 1 seed in 130 the recruit accepts and deserts in the same month, so
+  // People, which lists active members, rightly leaves them out (PL-M20a).
+  await page.route('**/api/saves', async (route) => {
+    if (route.request().method() !== 'POST') return route.fallback();
+    const body = route.request().postDataJSON() as Record<string, unknown>;
+    return route.continue({ postData: JSON.stringify({ ...body, seed: 1 }) });
+  });
   await page.goto('/');
   await page.getByRole('link', { name: 'New game' }).click();
   await page.getByLabel('Organisation name').fill('Recruit Test Org');
@@ -54,8 +61,8 @@ test('recruit a member, set the pay policy, promote', async ({ page }) => {
   await page.getByTestId('set-pay-policy').click();
   await expect(page.getByTestId('pay-policy')).toContainText('lag (80%');
 
-  // Promote an associate (the starting lookout or the new recruit). The game's seed is
-  // random here and crew may desert, so the row is chosen by rank, not by position.
+  // Promote an associate (the starting lookout or the new recruit), chosen by rank: crew may
+  // desert, so not by position.
   await page.getByRole('link', { name: 'People', exact: true }).click();
   await page
     .getByTestId('person-row')

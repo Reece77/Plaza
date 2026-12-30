@@ -12,7 +12,7 @@ from typing import Final, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from plaza.sim.agency_data import STAGES
+from plaza.sim.agency_data import CASE_KINDS, STAGES
 from plaza.sim.rivals_data import INTENSITIES
 
 BP: Final = 10_000  # tunable-exempt: basis points in one
@@ -79,6 +79,7 @@ class AllianceTerms(_Strict):
 
 class AgencyTerms(_Strict):
     stand_down_stage: str  # a case at this stage or later on either side stands both down
+    stand_down_kinds: tuple[str, ...]  # PL-M20: the kinds of case that do
     war_utility_bp: int = Field(ge=0)  # added to each side's target utility while at war
     all_out_utility_bp: int = Field(ge=0)  # and while all-out
 
@@ -116,6 +117,8 @@ class ConflictBalance(_Strict):
             raise ValueError(f"conflict.intensities must be exactly {list(INTENSITIES)}")
         if self.agency.stand_down_stage not in STAGES:
             raise ValueError(f"conflict.agency.stand_down_stage must be one of {list(STAGES)}")
+        if not set(self.agency.stand_down_kinds) <= set(CASE_KINDS):
+            raise ValueError(f"conflict.agency.stand_down_kinds must be among {list(CASE_KINDS)}")
         factors = [self.intensities[k].factor for k in INTENSITIES]
         if factors != sorted(factors):
             raise ValueError("conflict.intensities: factors must rise with intensity")

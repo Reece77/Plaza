@@ -641,6 +641,24 @@ def _captured(data: GameData, holders: int = 3) -> tuple[Game, int, list[int]]:
     return game, successor, [p for p in people if p != successor]
 
 
+def test_a_successor_who_leads_never_deserts(
+    data: GameData, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """PL-M20: only the founder was barred, so a successor could desert with no succession after
+    it, and the campaign went on without a leader. Here every desertion roll succeeds."""
+    from simcore.hiring import phases
+
+    from plaza.sim.members import Members
+    from plaza.sim.structure import root_leader
+
+    game, successor, others = _captured(data)
+    monkeypatch.setattr(phases, "roll_succeeds", lambda _roll, _chance: True)
+    game.advance(2)
+    left = set(game.state.sub(Members).active_ids(PLAYER_ORG_ID))
+    assert successor in left and not left & set(others)
+    assert root_leader(game.state) == successor
+
+
 def test_after_a_capture_the_council_view_reads_the_successor(data: GameData) -> None:
     game, successor, others = _captured(data)
     view = council_view(game.state, data)

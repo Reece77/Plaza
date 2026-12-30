@@ -68,6 +68,7 @@ from plaza.sim.supply_views import (
 )
 from plaza.sim.territory_actions import AssignUnit
 from plaza.sim.territory_actions import apply_action as terr_action
+from plaza.sim.world_data import Product
 from tests.support import play, started
 
 HOME, CULIACAN = 4, 1
@@ -394,11 +395,30 @@ def test_demand_price_and_saturation(data: GameData) -> None:
     assert demand_lots(series, 100, -BP) == 0
     q = [quality_factor_bp(data, cannabis, market, q) for q in (0, 2500, 5000, 7500)]
     assert q == sorted(q) and q[1] == BP  # standard is the reference
-    alone = price_terms(data, cannabis, market, 5000, 0, 1000)
-    half = price_terms(data, cannabis, market, 5000, 500, 1000)
-    full = price_terms(data, cannabis, market, 5000, 1000, 1000)
+    alone = price_terms(data, cannabis, market, 5000, 0, 1000, year=2006)
+    half = price_terms(data, cannabis, market, 5000, 500, 1000, year=2006)
+    full = price_terms(data, cannabis, market, 5000, 1000, 1000, year=2006)
     assert alone.price_cents > half.price_cents > full.price_cents > 0
     assert full.saturation_bp == BP - series.saturation_bp
+
+
+def test_a_lines_later_saturation_starts_in_january_of_its_year(data: GameData) -> None:
+    """PL-M20: cannabis saturates less from 2017, on every seed's market; before it, and on a
+    line without a later value, the price is as it was."""
+    market = data.markets.markets[0]
+    cannabis, heroin = (data.products.product(k) for k in ("cannabis", "heroin"))
+    assert cannabis is not None and heroin is not None
+    series = market.series("cannabis")
+    assert series is not None and series.later_saturation is not None
+    later = series.later_saturation
+    assert later.saturation_bp < series.saturation_bp
+
+    def left(product: Product, year: int) -> int:
+        return price_terms(data, product, market, 5000, 1000, 1000, year=year).saturation_bp
+
+    assert left(cannabis, later.from_year - 1) == BP - series.saturation_bp
+    assert left(cannabis, later.from_year) == left(cannabis, 2035) == BP - later.saturation_bp
+    assert left(heroin, 2006) == left(heroin, 2035)
 
 
 def test_sales_sell_stock_up_to_demand_and_the_cap(data: GameData) -> None:

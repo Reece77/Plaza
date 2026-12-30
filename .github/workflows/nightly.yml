@@ -6,28 +6,46 @@ name: nightly
 on:
   schedule:
     - cron: "23 5 * * *" # 05:23 UTC
+    - cron: "41 8 * * 0" # Sundays 08:41 UTC: the full 30-year set alone (PL-M20)
   workflow_dispatch:
+    inputs:
+      thirty:
+        description: "The 30-year runs: the headline players, or the full set (events off too)"
+        type: choice
+        options: [headline, full]
+        default: headline
 
 permissions:
   contents: read
 
 jobs:
-  # Skip the scheduled run when `main` has not changed in the last 25 hours (TST's rule).
+  # Skip a scheduled run when `main` has not changed since the last one (TST's rule): 25 hours
+  # for the nightly, eight days for the weekly. `run` is the nightly's own jobs; `thirty` is the
+  # 30-year runs' scope, empty to skip them.
   changed:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       run: ${{ steps.check.outputs.run }}
+      thirty: ${{ steps.check.outputs.thirty }}
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 50
+          fetch-depth: 200
       - id: check
+        env:
+          EVENT: ${{ github.event_name }}
+          CRON: ${{ github.event.schedule }}
+          SCOPE: ${{ inputs.thirty }}
         run: |
-          if [ "${{ github.event_name }}" != "schedule" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          n=$(git log --since="25 hours ago" --oneline | wc -l)
-          echo "commits on main in the last 25 hours: $n"
-          if [ "$n" -gt 0 ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
+          out() { echo "run=$1" >> "$GITHUB_OUTPUT"; echo "thirty=$2" >> "$GITHUB_OUTPUT"; }
+          if [ "$EVENT" != "schedule" ]; then out true "${SCOPE:-headline}"; exit 0; fi
+          if [ "$CRON" = "41 8 * * 0" ]; then since="8 days ago"; else since="25 hours ago"; fi
+          n=$(git log --since="$since" --oneline | wc -l)
+          echo "commits on main since $since: $n"
+          if [ "$n" -eq 0 ]; then out false "";
+          elif [ "$CRON" = "41 8 * * 0" ]; then out false full;
+          else out true headline; fi
 
   nightly:
     needs: changed
@@ -109,5 +127,72 @@ jobs:
         if: always()
         with:
           name: calibration
+          path: calibration/
+          if-no-files-found: warn
+
+  # PL-M20: thirty years, seeds 1-40, one job list in twelve shards: the headline players with
+  # events on each night, the full set on Sundays and on demand (`thirty: full`), then one table
+  # and the 30-year guard (`plaza.balance.v2.GUARDED_30`).
+  thirty-shard:
+    name: thirty (shard ${{ matrix.shard }}/12)
+    needs: changed
+    if: needs.changed.outputs.thirty != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --project backend --locked
+      - name: Play shard ${{ matrix.shard }} of 12
+        working-directory: backend
+        env:
+          SCOPE: ${{ needs.changed.outputs.thirty }}
+        run: >-
+          uv run python -m plaza.balance.calibrate --years 30 --scope "$SCOPE"
+          --shard ${{ matrix.shard }}/12 --out ../calibration
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: thirty-shard-${{ matrix.shard }}
+          path: calibration/
+          if-no-files-found: warn
+          retention-days: 7
+
+  thirty:
+    needs: [changed, thirty-shard]
+    if: always() && needs.changed.outputs.thirty != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --project backend --locked
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: thirty-shard-*
+          path: shards
+      - name: Merge the shards, write the readings and guard them
+        working-directory: backend
+        run: uv run python -m plaza.balance.calibrate --merge ../shards --out ../calibration --guard
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: calibration-30
           path: calibration/
           if-no-files-found: warn

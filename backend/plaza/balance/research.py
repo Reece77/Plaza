@@ -20,7 +20,7 @@ from typing import Final
 
 from plaza.balance.planner import Want
 from plaza.balance.players import Move
-from plaza.balance.strategies import Cautious
+from plaza.balance.strategies import Cautious, Strategy
 from plaza.sim.research.actions import StartResearch
 from plaza.sim.research.config import Node
 from plaza.sim.research.projects import can_start
@@ -44,9 +44,9 @@ SALES_KEYS: Final = frozenset(  # tunable-exempt: the keys that reach what the p
 PAYBACK_SHARE_BP: Final = 2500  # tunable-exempt: a node costs at most a quarter of a year's sales
 
 
-class Researcher(Cautious):
-    """Cautious play, plus one research project per branch from January 2007, paid from
-    spare cash only."""
+class ResearchOverlay(Strategy):
+    """The research behaviour, mixed in before a strategy (PL-M20): its play, plus one
+    research project per branch from January 2007, paid from spare cash only."""
 
     def setup(self) -> None:
         super().setup()
@@ -109,3 +109,7 @@ class Researcher(Cautious):
             self.attempt(StartResearch(node.key, None if pick is None else pick[2]))
 
         return run
+
+
+class Researcher(ResearchOverlay, Cautious):
+    """PL-M11's researcher: the overlay on cautious play."""

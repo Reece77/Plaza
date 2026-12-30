@@ -6,15 +6,15 @@ before the first month (as PL-M3b's suppliers), so no existing draw moves. Nothi
 draws: a missed instalment and a default follow from the dirty cash held.
 
 **A loan** (`borrow`): up to the financier's limit less what is owed it; dirty cash in, a
-liability (`D2100_financier_loans`). **Each month**, before the fronts take anything, every
-loan not repaid is due its principal share plus the month's interest at the financier's
-rate. With the dirty cash to cover it, it is paid (`D2100` and `D5250_financier_interest`
-against `D1000_cash`). Otherwise the instalment is missed: the interest is added to the loan
-(`D5250` against `D2100`), and the financier remembers. At `default_after_missed` missed in a
-row the loan **defaults**: it stays owed, the financier's rate rises by `rate_step_bp`, and it
-lends nothing for `memory_months`. A financier whose record of missed instalments passes its
-hidden **patience** lends no more (Reece's decision 8); the player learns that only from the
-record.
+liability (`D2100_financier_loans`). **Each month**, before the fronts take anything, every loan
+not repaid is due its principal share plus the month's interest at the financier's rate. With the
+dirty cash to cover it, it is paid (`D2100` and `D5250_financier_interest` against `D1000_cash`).
+Otherwise the instalment is missed: the interest is added to the loan (`D5250` against `D2100`),
+and the financier remembers. At `default_after_missed` missed in a row the loan **defaults**: it
+stays owed and gains no more interest (PL-M20: it grew for ever), the financier's rate rises by
+`rate_step_bp`, and it lends nothing for `memory_months`. A financier whose record of missed
+instalments passes its hidden **patience** lends no more (Reece's decision 8); the player learns
+that only from the record.
 """
 
 from __future__ import annotations
@@ -171,8 +171,9 @@ def rate_bp_of(state: CoreState, data: GameData, rate_bp: int) -> int:
 
 def instalment(loan: Loan, rate_bp: int) -> tuple[int, int]:
     """(principal, interest) due this month: the principal share (all of it in the last month
-    or after the term) and a month's interest on what is outstanding."""
-    interest = loan.outstanding_cents * rate_bp // BP
+    or after the term) and a month's interest on what is outstanding, none once it has
+    defaulted."""
+    interest = 0 if loan.status == "defaulted" else loan.outstanding_cents * rate_bp // BP
     if loan.months_left <= 1:
         return loan.outstanding_cents, interest
     return min(loan.outstanding_cents, loan.principal_share_cents), interest

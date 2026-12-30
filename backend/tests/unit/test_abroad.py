@@ -282,7 +282,7 @@ def test_the_office_starts_with_europe_and_draws_nothing_before(
 
 def test_the_office_opens_cases_in_europe_only(data: GameData) -> None:
     """Thirteen years with Europe entered and its two routes kept hot each December."""
-    game = Game(data)
+    game = Game(data, 1)  # PL-M20: seed 7's campaign ends in 2018 since conflict.k_bp rose
     game.act(OpenRouteAction(TO_ANTWERP))
     game.act(OpenRouteAction(CASH_FROM_ANTWERP))
     for region in (4, 7):  # Europe is reached from the Caribbean

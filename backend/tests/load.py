@@ -8,6 +8,11 @@ January from the second year, form a crew of the `CREW` newest members directly 
 assign it to the lowest-id unaligned plaza next to one held (a claim). The player draws
 nothing of its own; the actions' draws are the game's.
 
+`succession` (PL-M20; the turn-time loads only): the player also keeps a successor in rank, as a
+player who means to reach 2035 does, and whoever leads opens the searches. Without it the load
+ended whenever the leader was convicted, so each retune of the agency sent the gate to look for a
+new seed, and by PL-M20 only one of 60 was left.
+
 `act` applies one action and returns the new state: the pure dispatcher (`pure_act`) or the
 save's `run_action`, so the same player drives both.
 """
@@ -33,8 +38,9 @@ from sqlalchemy.orm import Session
 
 from plaza.db import saves
 from plaza.db.state_io import insert_new, write_log
-from plaza.sim.actions import Action, MakeOffer, Meet, OpenSearch, apply_action
+from plaza.sim.actions import Action, MakeOffer, Meet, OpenSearch, Promote, apply_action
 from plaza.sim.books import cash, chart
+from plaza.sim.council import rank_at_least
 from plaza.sim.data_models import GameData
 from plaza.sim.decisions import Decisions
 from plaza.sim.members import LEADER_ID, Members
@@ -44,6 +50,7 @@ from plaza.sim.rivals_state import Rivals
 from plaza.sim.setup import new_game
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.streams import rng_factory
+from plaza.sim.structure import player_person
 from plaza.sim.territory import neighbour_ids
 from plaza.sim.territory_actions import AssignUnit
 from plaza.sim.territory_state import Territory
@@ -69,13 +76,39 @@ def _try(act: Act, state: CoreState, action: Action) -> CoreState:
         return state
 
 
-def _recruit(state: CoreState, data: GameData, act: Act, target: int = TARGET) -> CoreState:
+def _name_successor(state: CoreState, data: GameData, act: Act, leader: int) -> CoreState:
+    """While nobody but the leader is of the council's holder rank, the longest-serving member
+    who can be promoted to it is."""
+    rank = data.balance.council.holder_min_rank
+    members = state.sub(Members)
+    staff = []
+    for e in members.employments:
+        person = members.person(e.person_id)
+        if e.entity_id != PLAYER_ORG_ID or e.status != "active" or person is None:
+            continue
+        if person.id == leader or person.founding_member:
+            continue
+        if rank_at_least(data, person.level, rank):
+            return state
+        staff.append((e.start_turn, person.id))
+    if not staff:
+        return state
+    _start, pid = min(staff)
+    for _ in data.roles.ranks:  # one rank a step, never past `rank`
+        person = state.sub(Members).person(pid)
+        if person is None or rank_at_least(data, person.level, rank):
+            break
+        state = _try(act, state, Promote(pid))
+    return state
+
+
+def _recruit(
+    state: CoreState, data: GameData, act: Act, target: int = TARGET, leader: int = LEADER_ID
+) -> CoreState:
     rec, members = state.sub(Recruitment), state.sub(Members)
     count = len(members.active_ids(PLAYER_ORG_ID))
     if not any(s.status == "open" for s in rec.searches):
-        state = _try(
-            act, state, OpenSearch(LEADER_ID, _home_zone(state, data), "courier", "vouched")
-        )
+        state = _try(act, state, OpenSearch(leader, _home_zone(state, data), "courier", "vouched"))
     rec = state.sub(Recruitment)
     pending = {o.candidate_id for o in rec.offers if o.status == "pending"}
     for c in rec.candidates:
@@ -102,13 +135,13 @@ def _claim_target(state: CoreState, data: GameData) -> int | None:
     return free[0] if free else None
 
 
-def _crew(state: CoreState, data: GameData, act: Act) -> CoreState:
+def _crew(state: CoreState, data: GameData, act: Act, leader: int = LEADER_ID) -> CoreState:
     org = state.sub(OrgState)
     in_unit = {m.person_id for m in org.members}
     root = [
         pid
         for pid in state.sub(Members).active_ids(PLAYER_ORG_ID)
-        if pid != LEADER_ID and pid not in in_unit
+        if pid != leader and pid not in in_unit
     ]
     if len(root) < CREW:
         return state
@@ -122,12 +155,21 @@ def _crew(state: CoreState, data: GameData, act: Act) -> CoreState:
     return _try(act, state, AssignUnit(unit_id, target))
 
 
-def month_actions(state: CoreState, data: GameData, act: Act, target: int = TARGET) -> CoreState:
+def month_actions(
+    state: CoreState,
+    data: GameData,
+    act: Act,
+    target: int = TARGET,
+    succession: bool = False,
+) -> CoreState:
     """The player's actions for the month about to be played (`target`: the headcount the
     player recruits to; PL-M3c's logistics reference raises it to reach stage 3)."""
-    state = _recruit(state, data, act, target)
+    leader = player_person(state) if succession else LEADER_ID
+    state = _recruit(state, data, act, target, leader)
     if state.turn >= FIRST_CREW_TURN and state.turn % 12 == 0:
-        state = _crew(state, data, act)
+        state = _crew(state, data, act, leader)
+    if succession and state.turn >= FIRST_CREW_TURN:
+        state = _name_successor(state, data, act, leader)
     return state
 
 
@@ -135,7 +177,8 @@ class PureGame:
     """The pure sim in memory, driven by the player; the ledger entries and log are kept so
     the game can be written into a save (the timing gate's fixture)."""
 
-    def __init__(self, data: GameData, seed: int = 1) -> None:
+    def __init__(self, data: GameData, seed: int = 1, succession: bool = False) -> None:
+        self.succession = succession
         game = new_game(
             name=f"load{seed}",
             master_seed=seed,
@@ -166,7 +209,7 @@ class PureGame:
     target = TARGET
 
     def month(self) -> TurnResult:
-        self.state = month_actions(self.state, self.data, self._act, self.target)
+        self.state = month_actions(self.state, self.data, self._act, self.target, self.succession)
         result = advance_turn(self.state, Decisions(), self.rng, self.data, self.balances)
         self.state, self.balances = result.new_state, dict(result.balances)
         self.entries.extend(result.ledger_entries)
@@ -189,7 +232,7 @@ def enter_all_regions(game: PureGame) -> None:
 
 
 KEPT_EVERY: Final = 240  # tunable-exempt: months between the positions `played` keeps
-_KEPT: dict[tuple[int, int], tuple[GameData, dict[int, PureGame]]] = {}
+_KEPT: dict[tuple[int, int, bool], tuple[GameData, dict[int, PureGame]]] = {}
 
 
 def _copy_of(game: PureGame) -> PureGame:
@@ -202,13 +245,13 @@ def _copy_of(game: PureGame) -> PureGame:
     return twin
 
 
-def played(data: GameData, seed: int, months: int) -> PureGame:
+def played(data: GameData, seed: int, months: int, succession: bool = False) -> PureGame:
     """The load played `months` months. PL-M14: the timing tests start from the same campaign,
     so its position is kept at `months` and every `KEPT_EVERY` months, and a later call plays
     on from the last one it can use (the same game: it is seeded and its randomness derived)."""
-    _data, kept = _KEPT.setdefault((id(data), seed), (data, {}))
+    _data, kept = _KEPT.setdefault((id(data), seed, succession), (data, {}))
     start = max((t for t in kept if t <= months), default=None)
-    game = PureGame(data, seed) if start is None else _copy_of(kept[start])
+    game = PureGame(data, seed, succession) if start is None else _copy_of(kept[start])
     for turn in range(start or 0, months):
         game.month()
         if (turn + 1) % KEPT_EVERY == 0:
@@ -225,6 +268,7 @@ def written_save(
     seed: int = 1,
     switch: tuple[int, GameData] | None = None,
     enter_all: int | None = None,
+    succession: bool = False,
 ) -> Path:
     """The load played `months` months in the pure sim, then written into a new save by the
     reference writer (the timing gate's fixture; the equivalence tests show the pure route
@@ -232,7 +276,7 @@ def written_save(
     turn with other data (the research timing gate's ungated rivals). PL-M14: `enter_all`, the
     turn at which every unentered region is entered (the corridors timing gate)."""
     turns = [months, *(t for t in (enter_all, switch and switch[0]) if t is not None)]
-    game = played(data, seed, min(turns))
+    game = played(data, seed, min(turns), succession)
     for turn in range(min(turns), months):
         if turn == enter_all:
             enter_all_regions(game)
@@ -260,18 +304,20 @@ def save_act(path: Path, data: GameData) -> Act:
     return act
 
 
-def save_month(path: Path, data: GameData) -> CoreState:
+def save_month(path: Path, data: GameData, succession: bool = False) -> CoreState:
     """The player's actions on the save for the coming month (not the turn itself)."""
     state, _ = saves.read_state(path)
-    return month_actions(state, data, save_act(path, data))
+    return month_actions(state, data, save_act(path, data), succession=succession)
 
 
-def campaign_reading(path: Path, data: GameData, turns: int = 360) -> list[float]:
+def campaign_reading(
+    path: Path, data: GameData, turns: int = 360, succession: bool = False
+) -> list[float]:
     """Play `turns` months of the load through the save at `path`; return each month's
     `run_turn` time in seconds (only the turn is timed, as in decision 18)."""
     times: list[float] = []
     for _ in range(turns):
-        save_month(path, data)
+        save_month(path, data, succession)
         start = time.perf_counter()
         saves.run_turn(path, data)
         times.append(time.perf_counter() - start)

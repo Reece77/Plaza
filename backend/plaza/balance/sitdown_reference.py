@@ -35,6 +35,7 @@ class SitdownOverlay(Game):
     """The sit-down behaviour, mixed in before a strategy."""
 
     ABOUT: ClassVar[tuple[str, ...]] = (TRUCE, SUPPLIER, PRODUCER, TOLL)
+    ASK: ClassVar[int] = FIRST_ASK  # the step it asks for first
 
     def before_turn(self) -> None:
         super().before_turn()
@@ -61,7 +62,7 @@ class SitdownOverlay(Game):
     def sit(self, c: CounterpartView) -> None:
         if not self.attempt(OpenSitdown(c.about, c.subject_id, c.member_id)):
             return  # too little energy left, or an earlier sit-down changed the month
-        for ask in range(FIRST_ASK, -1, -1):
+        for ask in range(self.ASK, -1, -1):
             now = self._table()
             if now is None or any(s.standing for s in now.steps):
                 break

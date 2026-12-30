@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import statistics
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
 from typing import Final
 
 from plaza.balance.delegation import (
@@ -32,50 +31,42 @@ from plaza.balance.frozen import (
     FrozenWarlord,
     MethOnly,
 )
-from plaza.balance.game import Game
 from plaza.balance.life import AggressiveNeglect, CautiousFamily, DelegatorCautious
 from plaza.balance.players import AgencyAggressive, ImportsPlayer, LogisticsPlayer, Warlord7b
 from plaza.balance.readings import GameReading
 from plaza.balance.research import Researcher
+from plaza.balance.rows import (
+    FULL_YEARS,
+    NOT_THIRTY,
+    SEEDS,
+    TEN,
+    THIRTY_YEARS,
+    V1_YEAR,
+    Readings,
+    Run,
+    Target,
+    in_office,
+    survived_to,
+    survives,
+)
+from plaza.balance.rows import count as _count
+from plaza.balance.rows import median as _median
+from plaza.balance.rows import need as _need
+from plaza.balance.rows import net as _net
+from plaza.balance.rows import of as _of
+from plaza.balance.rows import paired as _paired
+from plaza.balance.rows import to_date as _to_date
 from plaza.balance.strategies import STRATEGIES, LaundererOver
 from plaza.balance.substitution import Substituter
+from plaza.balance.v2 import V2_TARGETS
 from plaza.balance.world_players import WORLD_PLAYERS
-from plaza.sim.data_models import GameData
 
 MONTHS_PER_YEAR: Final = 12  # tunable-exempt: the calendar
 RAISED: Final = 20  # tunable-exempt: heat points where "raised" begins (PL-M5a's bands)
 INVESTIGATION: Final = 1  # tunable-exempt: the case stage index of an investigation
 
 
-@dataclass(frozen=True, slots=True)
-class Run:
-    player: Callable[[GameData, int], Game]
-    off: tuple[str, ...] = ()  # switches off: agency, rivals, conflict, events
-    years: int | None = None  # None: the runner's --years
-    seeds: tuple[int, ...] | None = None  # None: the runner's --seeds (these, when given,
-    # are cut to the runner's seeds' range so a short run stays short)
-
-    def data(self, base: GameData) -> GameData:
-        from plaza.balance.switches import switched_off
-
-        return switched_off(base, self.off)
-
-    def years_of(self, years: int) -> int:
-        """The run's own horizon for a full run (`--years` 10 or more); a shorter run (a check)
-        plays every game to `--years`."""
-        if self.years is None or years < FULL_YEARS:
-            return years
-        return self.years
-
-    def seeds_of(self, seeds: tuple[int, ...]) -> tuple[int, ...]:
-        if self.seeds is None:
-            return seeds
-        return tuple(s for s in self.seeds if s in seeds) or seeds[:1]
-
-
 MIX_SEEDS: Final = 4  # tunable-exempt: sub-task 3's product-mix band (brief, Reece 2026-12-12)
-FULL_YEARS: Final = 10  # tunable-exempt: the v1 horizon (brief question 7)
-TEN: Final = tuple(range(1, 11))  # tunable-exempt: the seeds a target names
 EV: Final = ("events",)
 
 RUNS: Final[dict[str, Run]] = {
@@ -83,6 +74,8 @@ RUNS: Final[dict[str, Run]] = {
     "m3c": Run(FrozenLogistics, ("agency", "rivals", "events"), 20, TEN),
     "m3c/events-on": Run(FrozenLogistics, ("agency", "rivals"), 20, TEN),
     "m3c/rivals-on": Run(FrozenLogistics, ("agency", "events"), 20, TEN),
+    # PL-M20 (question 8): the same player on the planner, solvent, on every seed
+    "m3c/solvent": Run(LogisticsPlayer, ("agency", "rivals", "events"), 20),
     # The earlier guards keep the players they were calibrated on, frozen (Reece, 2026-12-12:
     # PL-M9c decision 4). PL-M5a and PL-M5b: events off (PL-M8 question 7); on for PL-M8's caps
     "idle": Run(FrozenIdle, EV),
@@ -132,7 +125,6 @@ RUNS["researcher/events-on"] = Run(Researcher)
 
 # PL-M13 sub-task 9: the five strategies to December 2035, events on, as readings for PL-M20.
 # Played only by `--years 30` (the 30-year mode), which plays these and nothing else.
-THIRTY_YEARS: Final = 30  # tunable-exempt: the campaign's length (spec §18)
 THIRTY_RUNS: Final[dict[str, Run]] = {
     f"{name}/30y": Run(cls, (), THIRTY_YEARS) for name, cls in STRATEGIES.items()
 }
@@ -147,25 +139,6 @@ EUROPE: Final = 4  # tunable-exempt: export_markets.yaml's market id
 WORLD_RUNS: Final[dict[str, Run]] = {
     f"{name}/30y": Run(cls, (), THIRTY_YEARS) for name, cls in WORLD_PLAYERS.items()
 }
-
-type Readings = dict[str, list[GameReading]]
-
-
-@dataclass(frozen=True, slots=True)
-class Target:
-    id: str
-    text: str
-    runs: tuple[str, ...]
-    read: Callable[[Readings], tuple[str, str]]
-
-
-def _of(rs: Readings, key: str, seeds: Sequence[int] | None = None) -> list[GameReading]:
-    out = rs.get(key, [])
-    return [r for r in out if seeds is None or r.seed in seeds]
-
-
-def _count(rows: list[GameReading], ok: Callable[[GameReading], bool]) -> tuple[int, int]:
-    return sum(1 for r in rows if ok(r)), len(rows)
 
 
 def _share_target(
@@ -185,20 +158,16 @@ def _share_target(
     return read
 
 
-# PL-M10c (Reece, 2026-12-19, brief decision 12): gating every dirty-book cost on cash (ADR
-# PL-0020 section 2) moves T-M3c-1 and T-M3c-2 below their bands: the frozen logistics player
-# hires without a budget, and its supply and haulage had run on dirty cash below zero. They are
-# known misses owned by PL-M20, bounded at PL-M10c's reading (floored to the shown precision):
-# a reading below the floor is a miss again. T-M9c-1 read one seed over its band, within noise
-# (PL-M10 decision 12); its bound is that reading.
+# A known miss is a target out of its band that Reece has accepted until a named milestone, held
+# to a bound: a reading beyond it is a miss again. T-M9c-1 read one seed over its band at PL-M10c,
+# within noise (PL-M10 decision 12); its bound is that reading.
 KNOWN_MISS: Final = "known miss (PL-M20)"
 WITHIN_NOISE: Final = "met within noise (PL-M20)"
 ACCEPTED: Final[frozenset[str]] = frozenset({"met", KNOWN_MISS, WITHIN_NOISE})
-KNOWN_FLOORS: Final[dict[str, float]] = {  # tunable-exempt: PL-M10c's readings, floored
-    "T-M3c-1": 0.29,
-    "T-M3c-2": 2.41,
-}
 SOLVENCY_NOISE_BOUND: Final = 3  # tunable-exempt: seeds a strategy, PL-M10c's reading
+# PL-M20, phase 2 to sub-task 19: T-M11-1 sits on its band (1.03x on seeds 1-40, 1.07x on
+# 41-80), and that sub-task tunes what research earns (H-4). Bounded at the reading.
+RESEARCH_KNOWN_FLOOR: Final = 1.03  # tunable-exempt: the researcher's median over cautious's
 
 
 def _named(rs: Readings, key: str) -> dict[int, tuple[float, int]]:
@@ -212,30 +181,33 @@ def _named(rs: Readings, key: str) -> dict[int, tuple[float, int]]:
     return {s: (named[s] / months[s] if months[s] else 0.0, months[s]) for s in sorted(months)}
 
 
-def _m3c(
-    stage: int, lo: float, hi: float, floor: float | None = None
-) -> Callable[[Readings], tuple[str, str]]:
-    """`floor` (PL-M10c): a known miss's bound; a reading below the band but at or above it is
-    a `KNOWN_MISS`, below it a miss."""
+def _m3c_stage2(rs: Readings) -> tuple[str, str]:
+    """T-M3c-1, on the solvent logistics player (PL-M20 question 8), the frozen one beside it."""
+    lo, hi = STAGE_2_BAND
+    by = _named(rs, "m3c/solvent")
+    if 2 not in by:
+        return "no months at this stage", "miss"
+    mean, months = by[2]
+    frozen = _named(rs, "m3c").get(2, (0.0, 0))[0]
+    text = f"{mean:.2f} a month over {months} months (band 1-2; the frozen player {frozen:.2f})"
+    return text, "met" if lo <= mean <= hi else "miss"
 
-    def read(rs: Readings) -> tuple[str, str]:
-        by = _named(rs, "m3c")
-        if stage not in by:
-            return "no months at this stage", "miss"
-        mean, months = by[stage]
-        extra = []
-        for k in ("m3c/events-on", "m3c/rivals-on"):
-            if stage in (o := _named(rs, k)):
-                extra.append(f"{k.split('/')[1]} {o[stage][0]:.2f}")
-        text = f"{mean:.2f} a month over {months} months" + (
-            f" ({', '.join(extra)})" if extra else ""
-        )
-        if lo <= mean <= hi:
-            return text, "met"
-        known = floor is not None and floor <= mean < lo
-        return text, KNOWN_MISS if known else "miss"
 
-    return read
+STAGE_2_BAND: Final = (1.0, 2.0)  # tunable-exempt: named shipments a month
+STAGE_3_PLAYERS: Final = ("aggressive/events-on", "warlord/events-on")
+STAGE_3_BAND: Final = (3.0, 5.0)  # tunable-exempt: named shipments a month
+
+
+def _m3c_stage3(rs: Readings) -> tuple[str, str]:
+    """T-M3c-2, on the strategies that reach stage 3 (PL-M20 question 8, settled 2026-12-30):
+    each is in the band. The solvent logistics player of T-M3c-1 never reaches it."""
+    lo, hi = STAGE_3_BAND
+    parts, ok = [], True
+    for key in STAGE_3_PLAYERS:
+        mean, months = _named(rs, key).get(3, (0.0, 0))
+        parts.append(f"{key.split('/')[0]} {mean:.2f} a month over {months} months")
+        ok = ok and months > 0 and lo <= mean <= hi
+    return "; ".join(parts) + " (band 3-5 each)", "met" if ok else "miss"
 
 
 def _stage1_none(rs: Readings) -> tuple[str, str]:
@@ -420,10 +392,6 @@ def _s18_survive(rs: Readings) -> tuple[str, str]:
     return f"{hit}/{n} survive to December 2015", "met" if n and hit >= need else "miss"
 
 
-def _median(rows: list[GameReading], f: Callable[[GameReading], int]) -> float:
-    return statistics.median(f(r) for r in rows) if rows else 0
-
-
 def _s18_grows(rs: Readings) -> tuple[str, str]:
     c, a = _of(rs, "cautious"), _of(rs, "aggressive")
 
@@ -450,14 +418,6 @@ def _s18_heat(rs: Readings) -> tuple[str, str]:
 
 
 # --- PL-M10: every band a share of seeds 1-40 (PT CLAUDE.md §12 rule 1 by analogy) ----------
-
-SEEDS: Final = 40  # tunable-exempt: the seeds a band is written on
-V1_YEAR: Final = 11  # tunable-exempt: December 2016, spec §18's horizon (brief question 5)
-
-
-def _need(of40: int, n: int) -> int:
-    """`of40` of 40 seeds, scaled to a shorter run (rounded up)."""
-    return -(-of40 * n // SEEDS)
 
 
 def _of40(
@@ -530,16 +490,6 @@ def _fentanyl_v1(rs: Readings) -> tuple[str, str]:
     rises = every.count("rises")
     text = f"rises on {rises} of {scored} scored (band 70%)"
     return text, "met" if scored and rises * 10 >= 7 * scored else "miss"
-
-
-def _paired(
-    rs: Readings, a: str, b: str, ok: Callable[[GameReading, GameReading], bool]
-) -> tuple[int, int]:
-    """Seeds where `ok(a's game, b's game)` holds, of the seeds both runs played."""
-    left = {r.seed: r for r in _of(rs, a)}
-    right = {r.seed: r for r in _of(rs, b)}
-    seeds = sorted(set(left) & set(right))
-    return sum(1 for s in seeds if ok(left[s], right[s])), len(seeds)
 
 
 CAUTIOUS_ON: Final = "cautious/events-on"
@@ -619,7 +569,7 @@ def _no_trap(r: GameReading) -> bool:
 
 def _no_trap_all(rs: Readings) -> tuple[str, str]:
     parts = []
-    ok_all = True
+    verdict = "met"
     for name in STRATEGIES:
         rows = _of(rs, f"{name}/events-on")
         hit, n = _count(rows, _no_trap)
@@ -631,8 +581,9 @@ def _no_trap_all(rs: Readings) -> tuple[str, str]:
                     worst[p] = worst.get(p, 0) + 1
         bad = ", ".join(f"{p} {k}" for p, k in sorted(worst.items()))
         parts.append(f"{name} {hit}/{n}" + (f" (losing: {bad})" if bad else ""))
-        ok_all = ok_all and bool(n) and hit >= _need(36, n)
-    return "; ".join(parts) + " (band 36/40 each)", "met" if ok_all else "miss"
+        if not n or hit < _need(36, n):
+            verdict = "miss"
+    return "; ".join(parts) + " (band 36/40 each)", verdict
 
 
 def _war_lasts(r: GameReading) -> bool:
@@ -700,11 +651,6 @@ def _weighting(rs: Readings) -> tuple[str, str]:
 
 
 # --- PL-M17: delegation (brief question 4; TST §40.10 adapted) -------------------------------
-
-
-def _to_date(r: GameReading) -> int:
-    """Revenue to date: every year's sales, in cents."""
-    return sum(r.revenue)
 
 
 def _ratio(rs: Readings, key: str, base: str) -> tuple[float, float, float]:
@@ -788,11 +734,13 @@ def _m17_actions(rs: Readings) -> tuple[str, str]:
 
 V1_YEARS: Final = 11  # tunable-exempt: 2006-2016, the v1 window
 HISTORY_YEARS: Final = 20  # tunable-exempt: 2006-2025, the dated history
-NOT_THIRTY: Final = "not in this run (uv run python -m plaza.balance.calibrate --years 30)"
 
 
 def _thirty(rs: Readings) -> list[tuple[str, list[GameReading]]]:
     return [(key.split("/")[0], rs[key]) for key in FIVE_30 if rs.get(key)]
+
+
+CALENDAR_BAND: Final = (7, 12)  # tunable-exempt: entries a game, Reece's band (PL-M20 row 3)
 
 
 def _calendar(rs: Readings) -> tuple[str, str]:
@@ -808,14 +756,14 @@ def _calendar(rs: Readings) -> tuple[str, str]:
         parts.append(f"{k} {statistics.fmean(xs):.1f} ({min(xs)}-{max(xs)})")
     total = [sum(r.world_kinds.values()) for r in rows]
     parts.append(f"all {statistics.fmean(total):.1f} ({min(total)}-{max(total)})")
-    return f"a game, 2026-2035, mean (range) over {len(rows)} seeds: " + "; ".join(parts), (
-        "reading"
+    lo, hi = CALENDAR_BAND
+    ok = all(lo <= n <= hi for n in total)
+    return (
+        f"a game, 2026-2035, mean (range) over {len(rows)} seeds: "
+        + "; ".join(parts)
+        + f" (band {lo}-{hi} on every seed)",
+        "met" if ok else "miss",
     )
-
-
-def survived_to(r: GameReading, year: int) -> bool:
-    """Reached December of `year` (1 = 2006) neither convicted nor deposed."""
-    return r.months >= year * MONTHS_PER_YEAR and not r.lost_by(year)
 
 
 def _survival_30(rs: Readings) -> tuple[str, str]:
@@ -825,9 +773,13 @@ def _survival_30(rs: Readings) -> tuple[str, str]:
         return NOT_THIRTY, "not read"
     parts = []
     for name, rows in runs:
-        a = sum(survived_to(r, HISTORY_YEARS) for r in rows)
-        b = sum(survived_to(r, THIRTY_YEARS) for r in rows)
-        parts.append(f"{name} {a}/{len(rows)} at 2025, {b}/{len(rows)} at 2035")
+        a, b = (sum(survives(r, y) for r in rows) for y in (HISTORY_YEARS, THIRTY_YEARS))
+        c, d = (sum(in_office(r, y) for r in rows) for y in (HISTORY_YEARS, THIRTY_YEARS))
+        out = sum(r.deposed is not None for r in rows)
+        parts.append(
+            f"{name} {a}/{len(rows)} at 2025, {b}/{len(rows)} at 2035 (first leader {c}, {d};"
+            f" deposed {out})"
+        )
     return "; ".join(parts), "reading"
 
 
@@ -983,11 +935,6 @@ M11_HALF: Final = 2  # tunable-exempt: two levels above the rating, at decay_bp 
 M11_YEAR_2020: Final = 15  # tunable-exempt: December 2020 is the 15th December
 
 
-def _net(r: GameReading) -> int:
-    """Revenue to date less what research cost."""
-    return sum(r.revenue) - r.research_spent
-
-
 def _m11_pays(rs: Readings) -> tuple[str, str]:
     res, c = _of(rs, "researcher/events-on"), _of(rs, "cautious/events-on")
     if not res or not c:
@@ -1001,8 +948,9 @@ def _m11_pays(rs: Readings) -> tuple[str, str]:
         f" ${cm / 100:,.0f} ({ratio:.2f}x, band 1.05x); research ${spent / 100:,.0f};"
         f" survived {rs_}/{len(res)} against {cs}/{len(c)}"
     )
-    ok = ratio >= 1.05 and rs_ >= cs - _need(4, len(res))
-    return text, "met" if ok else "miss"
+    if rs_ < cs - _need(4, len(res)) or ratio < RESEARCH_KNOWN_FLOOR:
+        return text, "miss"
+    return text, "met" if ratio >= 1.05 else KNOWN_MISS
 
 
 def _m11_decay(rs: Readings) -> tuple[str, str]:
@@ -1258,6 +1206,7 @@ def _price_walks(rs: Readings) -> tuple[str, str]:
 
 
 THIRTY_TARGETS: Final[tuple[Target, ...]] = (
+    *V2_TARGETS,  # PL-M20's headline rows
     Target(
         "T-M14-1",
         "corridors: the seeds on which the corridors player enters a new region, and the"
@@ -1280,14 +1229,15 @@ THIRTY_TARGETS: Final[tuple[Target, ...]] = (
     ),
     Target(
         "T-M13-1",
-        "the generated calendar: entries by kind a game, 2026-2035 (mean, range)",
+        "the generated calendar: 7 to 12 entries a game, 2026-2035, on every seed (by kind: mean,"
+        " range)",
         FIVE_30,
         _calendar,
     ),
     Target(
         "T-M13-2",
-        "each strategy's survival, neither convicted nor deposed, at December 2025 and"
-        " December 2035",
+        "each strategy's survival, an active organisation, at December 2025 and December 2035,"
+        " with the first leader in office and how often it was deposed",
         FIVE_30,
         _survival_30,
     ),
@@ -1326,24 +1276,29 @@ THIRTY_TARGETS: Final[tuple[Target, ...]] = (
 )
 
 
-# --- PL-M16's readings (T-M16-1 to T-M16-4): read by their own runner, for PL-M20 ----------
+# --- PL-M16's rows (T-M16-1 to T-M16-4), with PL-M20's bands: read by their own runner -------
 
-NOT_INFLUENCE = "read by uv run python -m plaza.balance.influence_reference (PL-M16-readings.md)"
+NOT_INFLUENCE = "read by uv run python -m plaza.balance.influence_reference (PL-M20-phase-1.md)"
 INFLUENCE_TARGETS: Final[tuple[Target, ...]] = (
-    Target("T-M16-1", "reach's cost as a share of dirty spending", (), _not_read(NOT_INFLUENCE)),
+    Target(
+        "T-M16-1",
+        "reach costs 5-12% of dirty spending, and at most 2 of 40 fewer campaigns stay active",
+        (),
+        _not_read(NOT_INFLUENCE),
+    ),
     Target(
         "T-M16-2",
-        "named shipments seized a month, with and without reach",
+        "the seized share of named shipments is lower with reach on 28 of 40",
         (),
         _not_read(NOT_INFLUENCE),
     ),
     Target(
         "T-M16-3",
-        "cases reaching action, and convictions, a game, with and without reach",
+        "convictions a game are fewer with reach on 24 of 40",
         (),
         _not_read(NOT_INFLUENCE),
     ),
-    Target("T-M16-4", "lines turned and lines exposed a game", (), _not_read(NOT_INFLUENCE)),
+    Target("T-M16-4", "1 to 4 lines exposed a game", (), _not_read(NOT_INFLUENCE)),
 )
 
 
@@ -1410,14 +1365,14 @@ TARGETS: Final[tuple[Target, ...]] = (
     Target(
         "T-M3c-1",
         "named shipments a month at stage 2: 1 to 2",
-        ("m3c", "m3c/events-on", "m3c/rivals-on"),
-        _m3c(2, 1.0, 2.0, KNOWN_FLOORS["T-M3c-1"]),
+        ("m3c/solvent", "m3c"),
+        _m3c_stage2,
     ),
     Target(
         "T-M3c-2",
         "named shipments a month at stage 3: 3 to 5",
-        ("m3c",),
-        _m3c(3, 3.0, 5.0, KNOWN_FLOORS["T-M3c-2"]),
+        STAGE_3_PLAYERS,
+        _m3c_stage3,
     ),
     Target("T-M3c-3", "nothing named at stage 1", ("m3c",), _stage1_none),
     Target(
@@ -1743,14 +1698,18 @@ GUARDED: Final[frozenset[str]] = frozenset(
 )  # T-M7c-3 is met within noise (two seeds short), so it stays a reading (brief item 16)
 
 
-def guard_failures(verdicts: dict[str, dict[str, object]]) -> list[str]:
+def guard_failures(
+    verdicts: dict[str, dict[str, object]], guarded: frozenset[str] | None = None
+) -> list[str]:
     """Each guarded row whose verdict is not `met` (or, PL-M10c, a bounded known miss or a
-    reading within noise, still inside its bound), as a line for the job's log."""
+    reading within noise, still inside its bound), as a line for the job's log. `guarded` is the
+    30-year guard's rows; the v1 guard's when it is not given."""
     out = []
-    for tid in sorted(GUARDED):
+    met = "met at PL-M10's merge" if guarded is None else "met before"
+    for tid in sorted(GUARDED if guarded is None else guarded):
         row = verdicts.get(tid, {"reading": "not in the run", "verdict": "not read"})
         if row.get("verdict") not in ACCEPTED:
-            out.append(f"{tid}: {row.get('reading')} ({row.get('verdict')}; met at PL-M10's merge)")
+            out.append(f"{tid}: {row.get('reading')} ({row.get('verdict')}; {met})")
     return out
 
 

@@ -31,7 +31,7 @@ from simcore.org.models import OrgState
 from simcore.state import CoreState
 
 from plaza.balance.game import Game
-from plaza.balance.planner import Budget, Policy, Shed, Want, plan, position_of
+from plaza.balance.planner import Budget, Policy, Position, Shed, Want, plan, position_of
 from plaza.sim.actions import Action, MakeOffer, Meet, OpenSearch, WithdrawOffer
 from plaza.sim.books import cash
 from plaza.sim.books_actions import Borrow, SetLaundering
@@ -108,11 +108,14 @@ class Planned(Game):
     def moves(self) -> None:
         """Free moves after the month's spending (a crew formed, a claim made)."""
 
+    def position(self) -> Position:
+        return position_of(self.state, self.balances, self.data)
+
     def before_turn(self) -> None:
         super().before_turn()
         self.prepare()
         wants = self.wants()
-        position = position_of(self.state, self.balances, self.data)
+        position = self.position()
         budget = plan(position, tuple(w for w, _ in wants), self.policy, self.reserves())
         self.budget = budget
         self.shed(budget.shed)
@@ -548,6 +551,13 @@ class Labs(LogisticsPlayer):
         ("fentanyl", "synthetic_opioid_era", "Fentanyl lab", 84),
     )  # tunable-exempt: (product, family, crew name, from turn): January 2007 and 2013
 
+    def base_plaza(self) -> int:
+        """Where it opens its sites."""
+        return HOME
+
+    def unit_name(self, name: str) -> str:
+        return name
+
     def _made(self) -> set[str]:
         return {s.product for s in self.state.sub(Supply).sites}
 
@@ -577,10 +587,12 @@ class Labs(LogisticsPlayer):
     def _open_lab(self, product: str, family: str, name: str) -> Callable[[], None]:
         def run() -> None:
             before = {s.id for s in self.state.sub(Supply).sites}
-            if not self.attempt(OpenSite(HOME, "small_lab", "small_lab", product, family)):
+            if not self.attempt(
+                OpenSite(self.base_plaza(), "small_lab", "small_lab", product, family)
+            ):
                 return
             new = [s.id for s in self.state.sub(Supply).sites if s.id not in before]
-            if not new or not self.attempt(CreateUnit("crew", name)):
+            if not new or not self.attempt(CreateUnit("crew", self.unit_name(name))):
                 return
             unit = max(u.id for u in active_units(self.state))
             newest = sorted(self.state.sub(Members).active_ids(PLAYER_ORG_ID))[-2:]

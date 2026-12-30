@@ -51,7 +51,9 @@ TERM_LABELS: Final[dict[str, str]] = {
 }
 TERM_BANDS: Final = ((7000, "high"), (4000, "moderate"), (1500, "low"), (0, "none"))
 PRESSURE_BANDS: Final = ((6000, "intense"), (3000, "high"), (1000, "moderate"), (0, "low"))
-BUDGET_BANDS: Final = ((13000, "lavish"), (11000, "growing"), (9000, "steady"), (0, "lean"))
+# Cut over the whole campaign (PL-M20): the budget starts near 11,000 and passes 100,000 by 2035;
+# the first cuts (13,000 the highest) read "lavish" for every player from 2008.
+BUDGET_BANDS: Final = ((60000, "lavish"), (20000, "growing"), (14000, "steady"), (0, "lean"))
 CAPABILITY_LABELS: Final[dict[str, str]] = {
     "surveillance": "Surveillance",
     "informant_programmes": "Informant programmes",

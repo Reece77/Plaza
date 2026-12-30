@@ -67,11 +67,14 @@ def test_the_summary_job_needs_every_other_job() -> None:
         assert f"needs.{job}.result" in str(summary["steps"])
 
 
-def test_the_nightly_merges_every_calibration_shard() -> None:
+@pytest.mark.parametrize("name", ["calibration", "thirty"])
+def test_the_nightly_merges_every_calibration_shard(name: str) -> None:
     jobs = _jobs("nightly.yml")
-    shards = jobs["calibration-shard"]["strategy"]["matrix"]["shard"]
+    play = jobs[f"{name}-shard"]
+    shards = play["strategy"]["matrix"]["shard"]
     assert shards == list(range(1, len(shards) + 1))
-    assert f"--shard ${{{{ matrix.shard }}}}/{len(shards)}" in _commands(jobs["calibration-shard"])
-    assert "calibration-shard" in jobs["calibration"]["needs"]
-    merge = _commands(jobs["calibration"])
+    assert f"--shard ${{{{ matrix.shard }}}}/{len(shards)}" in _commands(play)
+    assert ("--years 30" in _commands(play)) == (name == "thirty")
+    assert f"{name}-shard" in jobs[name]["needs"]
+    merge = _commands(jobs[name])
     assert "--merge" in merge and "--guard" in merge

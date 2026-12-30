@@ -29,6 +29,8 @@ from plaza.sim.automation.state import Automation
 from plaza.sim.books import cash, totals_by_type
 from plaza.sim.books_state import Books
 from plaza.sim.conflict_state import Conflict
+from plaza.sim.corridors import region_of
+from plaza.sim.corridors_data import BASE_REGION
 from plaza.sim.corridors_state import Corridors
 from plaza.sim.council_state import Council
 from plaza.sim.data_models import GameData
@@ -41,12 +43,13 @@ from plaza.sim.fronts import LEADER_ACCOUNT
 from plaza.sim.heat_state import Heat
 from plaza.sim.imports_state import Imports
 from plaza.sim.leader.state import Leader
+from plaza.sim.legitimacy.state import Legitimacy
 from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.research.projects import RESEARCH_ACCOUNT
 from plaza.sim.research.state import Research
 from plaza.sim.rivals_state import Rivals
-from plaza.sim.state import PLAYER_ORG_ID, last_turn
+from plaza.sim.state import LAWFUL_EXIT, PLAYER_ORG_ID, last_turn
 from plaza.sim.streams import rng_factory
 from plaza.sim.structure import player_person
 from plaza.sim.supply_state import Supply
@@ -57,6 +60,7 @@ MONTHS_PER_YEAR: Final = 12  # tunable-exempt: the calendar
 BP: Final = 10_000  # tunable-exempt: basis points in one
 RAISED_POINTS: Final = 20  # tunable-exempt: heat points where "raised" begins (PL-M5a's bands)
 LEADER_LEVELS: Final = ("lieutenant", "council", "leader")  # tunable-exempt: leader-level ranks
+SITDOWN_ENDS: Final = ("agreed", "closed", "walked")  # log templates
 INSOLVENT_RUN: Final = 3  # tunable-exempt: the solvency target's run of months (brief Q6)
 RACE_FROM: Final = 120  # tunable-exempt: January 2016, a year before any control acts (PL-M12)
 LOOKBACK: Final = 3  # tunable-exempt: months before a run read for its cause (decisions)
@@ -164,6 +168,14 @@ class GameReading:
     cash_abroad: int = 0  # cents held in the export markets at the game's end
     price_walk: list[tuple[int, str, int]] = field(default_factory=list)  # (market id, product,
     # price) at the game's end, in bp of what the still price (hidden; scored only)
+
+    # PL-M20's readings (T-M20-3, T-M20-5, T-M20-6)
+    campaign_turn: int | None = None  # when a campaign player's crew first set out
+    held_abroad: tuple[int, bool] | None = None  # (turn, taken in a war) of the first plaza
+    # held outside the northern corridor
+    sitdowns: dict[str, int] = field(default_factory=dict)  # "supplier.agreed" and so on
+    exit_year: int | None = None  # year of a lawful exit
+    exit_failures: list[str] = field(default_factory=list)  # conditions failed reviews broke on
 
     @property
     def survived(self) -> bool:
@@ -294,6 +306,10 @@ def play(
             if item.turn != turn:
                 continue
             params = dict(item.params)
+            how = (item.template or "").removeprefix("sitdown_")
+            if how != item.template and how in SITDOWN_ENDS:
+                key = f"{params['about']}.{how}"
+                r.sitdowns[key] = r.sitdowns.get(key, 0) + 1
             if item.template == "leader_burnout" and _in_office(state):
                 r.burnouts.append(year)
             if item.template == "leader_warned":
@@ -342,6 +358,12 @@ def play(
                     r.losses.append((turn, "war"))
                     break
         held_before = held_now
+        if r.held_abroad is None:
+            abroad = sorted(p for p in held_now if region_of(data, p) != BASE_REGION)
+            if abroad:
+                wars = state.sub(Conflict).wars
+                forced = any((p, PLAYER_ORG_ID) in w.taken for w in wars for p in abroad)
+                r.held_abroad = (turn, forced)
         # money: insolvency at the month's end
         dirty, _clean = cash(game.balances, PLAYER_ORG_ID)
         books = state.sub(Books)
@@ -444,6 +466,12 @@ def play(
     r.price_walk = list(ab.prices)
     r.granted = list(getattr(game, "granted", []))
     r.status = state.meta.status
+    r.campaign_turn = getattr(game, "campaign_turn", None)
+    if r.status == LAWFUL_EXIT:
+        r.exit_year = year_of(state.turn - 1)
+    r.exit_failures = [
+        c for a in state.sub(Legitimacy).attempts if a.outcome == "failed" for c in a.causes
+    ]
     enf = state.sub(Enforcement)
     for c in enf.cases:
         if c.kind == "rival":

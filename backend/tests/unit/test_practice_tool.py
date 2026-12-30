@@ -75,3 +75,31 @@ def test_all_stops_at_the_first_failure(
 def test_all_takes_no_scenario_or_name(extra: list[str], save_dir: Path) -> None:
     assert _tool().main(["--all", *extra, "--save-dir", str(save_dir)]) == 2
     assert not save_dir.exists() or not any(save_dir.iterdir())
+
+
+def test_a_missed_seeds_save_is_removed_only_after_its_backup(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """PL-M20: a seed that misses at a December limit is deleted while the periodic backup may
+    still read it, which Windows refuses; the removal waits for it."""
+    import threading
+
+    from simcore_db import backup
+
+    path = tmp_path / "missed.plaza.sqlite"
+    path.write_bytes(b"save")
+    reading, finish = threading.Event(), threading.Event()
+    seen: list[bool] = []
+
+    def slow_copy(src: Path, dst: Path) -> Path:
+        reading.set()
+        finish.wait(10)
+        seen.append(src.exists())
+        return dst
+
+    monkeypatch.setattr(backup, "_copy", slow_copy)
+    backup.periodic_backup_in_background(path, 12, 1, suffix=".plaza.sqlite")
+    assert reading.wait(10)
+    threading.Timer(0.05, finish.set).start()
+    practice._remove(path)
+    assert seen == [True] and not path.exists()

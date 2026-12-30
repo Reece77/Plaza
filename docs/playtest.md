@@ -5,21 +5,21 @@ PL-M5c, with two more from PL-M9a, one from PL-M17, one from PL-M18, one from PL
 | Save | Position | Seed | Reached |
 | --- | --- | --- | --- |
 | `pt-start` | A new game, accountant background: one site, one route, a retail front, nine members. | 1 | January 2006 |
-| `pt-growth` | Stage 2 (24 members), a cell, three sites, four routes, the retail front and named shipments on the road. An investigation is already open on a route. | 1 | January 2009 |
-| `pt-heat` | An aggressive organisation at **raised** heat, an investigation open, and **exactly one member who has turned**. The head of security reads every member, so the Agency screen shows many readings: finding the informant is the exercise. | 10 | January 2011 |
+| `pt-growth` | Stage 2 (26 members), a cell, three sites, four routes, the retail front and named shipments on the road. An investigation is already open on a route. | 1 | January 2009 |
+| `pt-heat` | An aggressive organisation at **raised** heat, an investigation open, and **exactly one member who has turned**. The head of security reads every member, so the Agency screen shows many readings: finding the informant is the exercise. | 2 | August 2011 |
 | `pt-council` | December 2012: two seated holders whose confidence averages about 34, in the band 30-40 just above the deposition line of 30, with November's agenda open. | 21 | December 2012 |
-| `pt-captured` | The leader in custody before conviction (a case on the leader at trial), with a lieutenant who could succeed. | 4 | August 2013 |
-| `pt-war` | An **open war**: the organisation sent its war crew into a rival's plaza next to its own in January 2010 and fights at **open conflict**. A month has been fought, so the war report shows a front. A truce sit-down may be proposed. | 1 | February 2010 |
+| `pt-captured` | The leader in custody before conviction (a case on the leader at trial), with a lieutenant who could succeed. | 1 | July 2010 |
+| `pt-war` | An **open war**: the organisation sent its war crew into a rival's plaza next to its own in January 2010 and fights at **open conflict**. A month has been fought, so the war report shows a front. A truce sit-down may be proposed. | 2 | February 2010 |
 | `pt-import` | A **cocaine lot bought** from an off-map producer and **in transit** to a crossing plaza (Nogales), due this month, with a **second producer's offer** open beside it. | 1 | October 2007 |
 | `pt-auto` | Stage 2 (21 members), three sites, four routes and a retail front; **every seat filled** and someone who may own each area, but **nothing automated** yet. | 1 | August 2007 |
 | `pt-family` | A leader with **a partner and children** (accountant background), played until the **first adult heir has just come of age** and has not yet been brought in. | 15 | July 2010 |
-| `pt-research` | Stage 2 (32 members), three sites, four routes and a retail front, with **two research projects running** (Lean supply I in production, Throughput I in logistics, each half done with a researcher) and no war. Heat is raised and the agency has surveillance open. | 1 | August 2009 |
+| `pt-research` | Stage 2 (27 members), three sites, four routes and a retail front, with **two research projects running** (Yield I in production, Routing I in logistics, each well past half done with a researcher), low heat, no war and no open case. | 2 | January 2009 |
 | `pt-substitution` | Mid-2017, with **a fentanyl lab running** and the **first substitution race open** since March: its research can start, its whole cost is in cash, and NPP and 4-ANPP are controlled from October. No war. | 3 | June 2017 |
 | `pt-coast` | **Mazatlán held** by the organisation's Coast crew, next to **Manzanillo** and the Pacific corridor, which is still an estimate: no one has entered it. | 28 | December 2008 |
-| `exit-ready` | A **lawful group** with every exit condition met and nothing declared. Declared at once and played on with Continue alone, the review ends in a **lawful exit**. | 8 | February 2019 |
-| `exit-fails` | The same position on another seed. Declared at once and played on, the review **fails**. | 18 | February 2019 |
+| `exit-ready` | A **lawful group** with every exit condition met and nothing declared. Declared at once and played on with Continue alone, the review ends in a **lawful exit**. | 10 | May 2019 |
+| `exit-fails` | The same position on another seed. Declared at once and played on, the review **fails**. | 19 | June 2021 |
 | `pt-europe` | **Cocaine selling in Europe**: bought from an Andean producer, landed at Colón and shipped to **Antwerp**, with its cash waiting there and a cash run open to bring it home. Four products still sell in the US Southwest. | 1 | December 2007 |
-| `pt-sitdown` | **Three people to sit down with**: a rival in an open war, a council member before the December vote, and the suppliers. No one has been sat down with. | 3 | December 2008 |
+| `pt-sitdown` | **Three people to sit down with**: a rival in an open war, a council member before the December vote, and the suppliers. No one has been sat down with. | 3 | December 2010 |
 
 ## Building the saves
 

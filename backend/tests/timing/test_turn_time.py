@@ -1,5 +1,5 @@
 """Turn time (PL-M3a.1; Partner Track's T12 pattern): decision 18's load (tests/load.py) on
-seed 7 (seed 9 at PL-M10, seed 1 before), through the save, at the player's fsync setting and
+`SEED`, its player keeping a successor (PL-M20), through the save, at the player's fsync setting and
 without the suite's state check.
 
 - `make check-timing` (alone, after the parallel suite): the campaign is played in the pure
@@ -38,13 +38,15 @@ YEAR_30 = 348  # tunable-exempt: January 2035, the campaign's 30th year
 # successor); with none of the agency's 2017-2025 answers and no generated years it still ends
 # on turn 307, so it is the demand history, not a response's size. Of seeds 6, 7 and 11-16 only
 # 7 and 12 play all 360 months; the gate moves to the lowest (brief note; Decisions made).
-SEED = 7  # tunable-exempt
+# PL-M20: stronger informants ended the load on all but one of seeds 1-60, so (Reece, 2026-12-30)
+# its player keeps a successor (tests/load.py, `succession`): seeds 1-10 then all play 360 months.
+# Seed 9 has the most members in year 30 of the ten, so the most to time.
+SEED = 9  # tunable-exempt
 RIVALS_UNGATED_FROM = 240  # tunable-exempt: January 2026, PL-M11's research timing gate
 REGIONS_ENTERED_ON = 240  # tunable-exempt: January 2026, PL-M14's corridors timing gate
-# PL-M14b: with all six other regions, the export markets and the CNO live from January 2026, seed
-# 7's load ends on turn 351. Of seeds 1-20, 1, 5, 9, 12 and 19 play all 360 months this way; the
-# lowest is used, as `SEED` was chosen.
-REGIONS_SEED = 1  # tunable-exempt
+# PL-M14b: with all six other regions, the export markets and the CNO live from January 2026.
+# PL-M20: with a successor nine of seeds 1-10 play 360 months this way; seed 9 is again the largest.
+REGIONS_SEED = 9  # tunable-exempt
 TEMPLATES = Meter(LLMSettings(adapter="templates"))  # PL-M8: the default adapter, no meter file
 
 
@@ -59,7 +61,9 @@ def player_save_settings(monkeypatch: pytest.MonkeyPatch) -> None:
 def played_29_years(tmp_path_factory: pytest.TempPathFactory, data: GameData) -> Path:
     """The load played to December 2034, once: the tests that start from the same 29 years
     (the plain load, everything automated, reach everywhere) each time their own copy."""
-    return written_save(tmp_path_factory.mktemp("year29"), data, "year29", YEAR_30, seed=SEED)
+    return written_save(
+        tmp_path_factory.mktemp("year29"), data, "year29", YEAR_30, succession=True, seed=SEED
+    )
 
 
 @pytest.fixture
@@ -88,7 +92,7 @@ def test_year_30_turns_stay_under_500_ms(
         path = saves.open_save(save_dir, f"run{run}")  # read once, at open
         times = []
         for _ in range(12):
-            save_month(path, data)
+            save_month(path, data, True)
             start = time.perf_counter()
             saves.run_turn(path, data)
             write_month(path, data, TemplateAdapter(), TEMPLATES)  # PL-M8: the event service
@@ -126,7 +130,7 @@ def test_year_30_turns_stay_under_500_ms_with_everything_automated(
         assert len(automated) >= 4, automated
         times = []
         for _ in range(12):
-            save_month(copy, data)
+            save_month(copy, data, True)
             start = time.perf_counter()
             saves.run_turn(copy, data)
             write_month(copy, data, TemplateAdapter(), TEMPLATES)
@@ -160,7 +164,13 @@ def test_year_30_turns_stay_under_500_ms_with_research(
 
     ungated = rival_research_ungated(data)
     source = written_save(
-        save_dir, data, "research29", YEAR_30, seed=SEED, switch=(RIVALS_UNGATED_FROM, ungated)
+        save_dir,
+        data,
+        "research29",
+        YEAR_30,
+        succession=True,
+        seed=SEED,
+        switch=(RIVALS_UNGATED_FROM, ungated),
     )
     data = ungated  # year 30 too
     runs: list[list[float]] = []
@@ -178,7 +188,7 @@ def test_year_30_turns_stay_under_500_ms_with_research(
         assert any(nodes) and research.rival_projects, nodes
         times = []
         for _ in range(12):
-            save_month(copy, data)
+            save_month(copy, data, True)
             start = time.perf_counter()
             saves.run_turn(copy, data)
             write_month(copy, data, TemplateAdapter(), TEMPLATES)
@@ -205,7 +215,13 @@ def test_year_30_turns_stay_under_500_ms_with_every_corridor_live(
     from plaza.sim.rivals_state import Rivals
 
     source = written_save(
-        save_dir, data, "regions29", YEAR_30, seed=REGIONS_SEED, enter_all=REGIONS_ENTERED_ON
+        save_dir,
+        data,
+        "regions29",
+        YEAR_30,
+        succession=True,
+        seed=REGIONS_SEED,
+        enter_all=REGIONS_ENTERED_ON,
     )
     runs: list[list[float]] = []
     rivals = 0
@@ -218,7 +234,7 @@ def test_year_30_turns_stay_under_500_ms_with_every_corridor_live(
         rivals = len(state.sub(Rivals).active())
         times = []
         for _ in range(12):
-            save_month(copy, data)
+            save_month(copy, data, True)
             start = time.perf_counter()
             saves.run_turn(copy, data)
             write_month(copy, data, TemplateAdapter(), TEMPLATES)
@@ -305,8 +321,17 @@ def test_the_campaign_averages_under_250_ms(
 ) -> None:
     from tests.support import make_save
 
+    # PL-M20 (question 11, approved by Reece): each month of year 30 is the fastest of three
+    # plays, as `check-timing` reads it, so one stall of a shared runner is no miss.
     path = make_save(save_dir, data, slug="campaign", seed=SEED)
-    times = campaign_reading(path, data)
+    times = campaign_reading(path, data, turns=YEAR_30, succession=True)
+    plays = []
+    for run in range(RUNS):
+        _copy(path, f"campaign{run}")
+        copy = saves.open_save(save_dir, f"campaign{run}")
+        assert saves.read_state(copy)[0].turn == YEAR_30  # the copy holds every month played
+        plays.append(campaign_reading(copy, data, turns=12, succession=True))
+    times += [min(month) for month in zip(*plays, strict=True)]
     print("\n" + reading_table(times))
     assert statistics.mean(times) < CAMPAIGN_MEAN_BUDGET_S
     assert max(times[YEAR_30:]) < YEAR_30_BUDGET_S
@@ -345,7 +370,7 @@ def test_year_30_turns_stay_under_500_ms_with_reach_everywhere(
         held = sum(1 for ln in start_reach.lines if ln.points > 0)
         times = []
         for _ in range(12):
-            save_month(copy, data)
+            save_month(copy, data, True)
             start = time.perf_counter()
             saves.run_turn(copy, data)
             write_month(copy, data, TemplateAdapter(), TEMPLATES)
@@ -390,7 +415,13 @@ def test_year_30_turns_stay_under_500_ms_with_every_era_live(
 
     sure = with_eras(data, rival_start_bp=10_000)
     source = written_save(
-        save_dir, data, "eras29", YEAR_30, seed=SEED, switch=(RIVALS_UNGATED_FROM, sure)
+        save_dir,
+        data,
+        "eras29",
+        YEAR_30,
+        succession=True,
+        seed=SEED,
+        switch=(RIVALS_UNGATED_FROM, sure),
     )
     data = sure
     runs: list[list[float]] = []
@@ -411,7 +442,7 @@ def test_year_30_turns_stay_under_500_ms_with_every_era_live(
         saves.update_state(copy, lambda _s, st, r=research: st.with_sub(r))  # type: ignore[misc]
         times = []
         for _ in range(12):
-            save_month(copy, data)
+            save_month(copy, data, True)
             start = time.perf_counter()
             saves.run_turn(copy, data)
             write_month(copy, data, TemplateAdapter(), TEMPLATES)

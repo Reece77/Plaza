@@ -399,12 +399,13 @@ logistics: # routes, shipments and cash home (PL-M3c; spec 8); every number a ba
     delay_months: 1 # months a delay adds
   stage_members: [20, 60, 200] # active members (the leader included) from which stages 2, 3 and 4 begin (spec 3)
   named_threshold: # a consignment worth at least this is named, by stage 1-4 (null: nothing named; Reece's decision 5)
-    # Calibrated by tests/logistics_reference.py over seeds 1-10 (PL-M3c sub-task 10): stage 2
-    # averages 1.47 named a month, stage 3 3.76 (PL-0011: about 4). Stage 3's is lower than
-    # stage 2's because late-game production is small (PL-M3b's scale; for PL-M10). Stage 4 is
-    # not reached by any reference: it repeats stage 3 (unchanged at PL-M10; T-M3c-4 retired).
-    cargo_cents: [null, 1000000, 200000, 200000] # value at the reference price ($10,000 / $2,000 / $2,000)
-    cash_cents: [null, 2000000, 500000, 500000] # cash in one run ($20,000 / $5,000 / $5,000)
+    # PL-M20: on players that stay solvent, stage 2 averages 1.10 named a month (the solvent
+    # logistics player) and stage 3 4.7-4.8 (the aggressive and warlord strategies; PL-0011:
+    # about 4). Before it stage 3's were lower than stage 2's, calibrated on a player whose
+    # production collapsed: $10,000 / $2,000 / $2,000 of cargo and $20,000 / $5,000 / $5,000 of
+    # cash. Stage 4 is reached by no reference and repeats stage 3 (T-M3c-4 retired).
+    cargo_cents: [null, 500000, 700000, 700000] # value at the reference price ($5,000 / $7,000 / $7,000)
+    cash_cents: [null, 1000000, 1400000, 1400000] # cash in one run ($10,000 / $14,000 / $14,000)
   start_route: 1 # the route a New game opens, uncrewed, carrying cash (Reece's decision 7)
   smuggler_risk_bp: 300 # the Smuggler's cut to the start route's stored risk (spec 2.1)
   smuggler_cost_bp: 2000 # bp cut from the start route's haul cost for the Smuggler
@@ -622,7 +623,7 @@ agency:
     level_divisor: 4 # the sum x the informant programmes level / 4
     approach_max_bp: 500 # at most 5% a month
     flip_scale: 0.6 # approached, a member flips when u < informant risk / 20 x 0.6
-    intel_bp: 300 # intel a month on each case a flipped member can name, at exposure 100
+    intel_bp: 20 # intel a month on each case a flipped member can name, at exposure 100; 300 before PL-M20, when what they gave on the organisation was dropped
     intel_max_bp: 3000 # intel on a target never passes 30 points of odds, from informants or informing rivals (PL-M10: rivals' informing passed it before)
     intel_decay_bp: 400 # each target's intel loses 4% a month, rounded up, before the month's intel is added: a lone report halves in about 17 months (new in PL-M10; intel never fell before; 500 left T-S18-4 at 11, 300 took T-M10-2 to 34)
     reveal_on_expel_bp: 3000 # expelling an informant reveals it 30% of the time
@@ -824,7 +825,7 @@ conflict: # wars, truces and alliances (PL-M7b; ADR PL-0010; brief questions 12-
     pressure: { factor: 1, cost_cents: 200000, loss_bp: 50, heat_bp: 100, leader_heat_bp: 30, press_bp: 0, loyalty_bp: 0 } # $2,000 a committed member a month; 0.5% of committed members lost at the other side's full share
     open_conflict: { factor: 2, cost_cents: 500000, loss_bp: 150, heat_bp: 300, leader_heat_bp: 100, press_bp: 0, loyalty_bp: -100 } # $5,000; 1.5%; local loyalty -1 point a month
     all_out: { factor: 4, cost_cents: 1200000, loss_bp: 400, heat_bp: 800, leader_heat_bp: 300, press_bp: 300, loyalty_bp: -300 } # $12,000; 4%; press +3 points a month; loyalty -3
-  k_bp: 600 # the shift's scale: control points a month at factor 1 and full strength advantage (PL-0010 section 3)
+  k_bp: 1000 # the shift's scale: control points a month at factor 1 and full strength advantage (PL-0010 section 3); 600 before PL-M20: a rival's control recovered almost as fast as a won war took it, and only 4 of 40 campaigns took a plaza abroad by 2016 (T-M20-5)
   noise_sd_bp: 300 # sd of a contested plaza's monthly local events, 3 control points
   max_shift_bp: 2500 # war_shift clamps a month's change to 25 control points
   capture_control_bp: 2000 # the taker holds a captured plaza at control 20, contested (question 14)
@@ -864,6 +865,9 @@ conflict: # wars, truces and alliances (PL-M7b; ADR PL-0010; brief questions 12-
     break_threshold_bp: 5000 # the council's yes weight of the weight cast to break an alliance
   agency: # sub-tasks 20 and 22
     stand_down_stage: trial # a case at trial on either side stands both down (action before PL-M10: the warlord's route and member cases reached action within a month of its war opening)
+    # PL-M20 (H-5): a route or a site at trial stood wars down too; one was open in 14-33% of months, and
+    # taking a plaza needs six or more in a row, so stronger attackers rarely finished.
+    stand_down_kinds: [organisation, person, rival] # the kinds of case that stand a war down
     war_utility_bp: 0 # points on each side's target utility while at war (250 before PL-M10, 500 before PL-M7b's calibration: with the agency's PL-M10 weights a war needs no extra pull to draw cases)
     all_out_utility_bp: 0 # points added while all-out (750 before PL-M10, 1500 before PL-M7b's calibration; as above)
   ai: # a rival's war by rule (sub-task 16)
@@ -967,24 +971,24 @@ holiday: # PL-M17 Holiday: Continue until a date or an interruption (TST formula
   default_months: 6 # the end month the dialog offers first
   default_stop: major # stop on an event at or above this severity (critical always stops)
   stop_cash_months: 3 # stop the first time dirty cash at home falls below 3 months of costs
-influence: # PL-M16 influence and corruption (ADR PL-0016; spec 13.5). Every number is [A], a placeholder for PL-M20
+influence: # PL-M16 influence and corruption (ADR PL-0016; spec 13.5). Every number is [A], tuned or kept by PL-M20 (T-M16-1 to T-M16-4)
   points_per_level: 2000 # points of reach a level; a line's level is points // this (0-5)
   max_level: 5 # the highest level a player may set
   build_bp: 500 # points a paid line below its target gains a month (level 1 in 4 months, level 5 in 20)
   decay_bp: 1000 # points an unpaid line, or a line above its target, loses a month
   cooldown_months: 12 # months after an exposure before the same line can be bought again
   cost_cents: # dirty cash a target level costs a month at a plaza's trade of 10,000 bp (times trade / 10,000)
-    police: 300000 # $3,000
-    customs: 600000 # $6,000
-    courts: 800000 # $8,000
-    politics: 800000 # $8,000
+    police: 100000 # $1,000 (3,000 before PL-M20)
+    customs: 200000 # $2,000 (6,000 before PL-M20)
+    courts: 250000 # $2,500 (8,000 before PL-M20)
+    politics: 250000 # $2,500 (8,000 before PL-M20)
   relief: # what a level of reach lowers, and the most it can (the odds_relief effect's clamp)
     case_discovery: { per_level_bp: 300, cap_bp: 1500 } # police: discovery chance a month added to hidden cases venued in the plaza
     raid_equipment: { per_level_bp: 800, cap_bp: 4000 } # police: bp taken off a raid's equipment-seizure chance in the plaza
     raid_arrests: { per_level_bp: 1, cap_bp: 1, from_level: 3 } # police: crew arrests a raid in the plaza takes fewer (a count, not bp), from level 3
     heat_relief: { per_level_bp: 40, cap_bp: 200 } # police: heat points a month off each site and member record in the plaza (the corruption HeatRelief source)
-    seizure: { per_level_bp: 800, cap_bp: 4000 } # customs: bp taken off the seizure factor of routes through the plaza and lanes arriving there (x0.92 a level)
-    case_late: { per_level_bp: 300, cap_bp: 1500 } # courts: odds points off cases venued in the plaza at indictment and trial
+    seizure: { per_level_bp: 1500, cap_bp: 6000 } # customs: bp taken off the seizure factor of routes through the plaza and lanes arriving there (x0.85 at level 1; 800 and 4000 before PL-M20)
+    case_late: { per_level_bp: 1500, cap_bp: 6000 } # courts: odds points off cases venued in the plaza at indictment and trial (300 and 1500 before PL-M20: 4.5 points at level 3 in the extradition era)
     case_early: { per_level_bp: 300, cap_bp: 1500 } # politics: odds points off cases venued in the plaza at surveillance and investigation
   extradition_courts_bp: 5000 # courts relief is this share in the extradition and designation eras (question 6)
   reset: # political cycles and enforcement shocks take part of reach (question 4)
@@ -998,8 +1002,8 @@ influence: # PL-M16 influence and corruption (ADR PL-0016; spec 13.5). Every num
     intel_bp: 300 # intel a month a turned line gives on the organisation and each wanted target venued in its plaza (under agency.informants.intel_max_bp)
   exposure: # a line's exposure value is level x per_level_bp; with namers it can be exposed and lost
     per_level_bp: { police: 1000, customs: 800, courts: 600, politics: 1200 } # exposure value a level
-    scale_bp: 1000 # the month's chance = exposure value x namers x scale_bp / 10,000 (police 3, one namer: 3% a month)
-    max_bp: 1500 # the month's chance never passes 15%
+    scale_bp: 150 # the month's chance = exposure value x namers x scale_bp / 10,000 (police 3, one namer: 0.45% a month; 1000 before PL-M20)
+    max_bp: 300 # the month's chance never passes 3% (1500 before PL-M20, which a dozen flipped members always reached)
   exposed: # what an exposed line costs beyond the line itself
     pressure_bp: 1000 # the agency's pressure rises 10 points
     press_bp: 1000 # press attention rises 10 points (press source influence)

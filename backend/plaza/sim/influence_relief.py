@@ -17,7 +17,7 @@ from typing import Final
 
 from simcore.state import CoreState
 
-from plaza.sim.agency_state import EXTRADITION_ERAS, AgencyState
+from plaza.sim.agency_state import EXTRADITION_ERAS
 from plaza.sim.data_models import GameData
 from plaza.sim.heat_state import HeatRecord
 from plaza.sim.influence_data import BP
@@ -98,7 +98,9 @@ def case_reach_bp(
     state: CoreState, data: GameData, kind: str, target_id: int, stage_index: int
 ) -> int:
     """The `reach` term of a case's odds at a stage: politics reach at surveillance and
-    investigation, courts reach at indictment and trial (scaled in the extradition eras)."""
+    investigation, courts reach at indictment and trial (scaled in the extradition eras of the
+    agency whose target it is: PL-M20)."""
+    from plaza.sim.abroad import agency_for
     from plaza.sim.agency_data import STAGES
 
     if kind == "rival" or not state.sub(Influence).relief:
@@ -108,7 +110,7 @@ def case_reach_bp(
         return case_relief(state, data, kind, target_id, "case_early")
     if stage in LATE_STAGES:
         bp = case_relief(state, data, kind, target_id, "case_late")
-        if state.sub(AgencyState).era in EXTRADITION_ERAS:
+        if agency_for(state, data, kind, target_id).era in EXTRADITION_ERAS:
             bp = bp * data.balance.influence.extradition_courts_bp // BP
         return bp
     return 0

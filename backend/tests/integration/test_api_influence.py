@@ -67,14 +67,14 @@ def test_reach_by_plaza_and_a_target_set(save_dir: Path, data: GameData) -> None
     view = client.get("/api/saves/inf/influence").json()
     juarez = next(p for p in view["plazas"] if p["plaza_id"] == JUAREZ)
     customs = next(ln for ln in juarez["lines"] if ln["institution"] == "customs")
-    assert (customs["target"], customs["level"], customs["cost_cents"]) == (3, 0, 4_500_000)
+    assert (customs["target"], customs["level"], customs["cost_cents"]) == (3, 0, 1_500_000)
     assert customs["months_to_target"] == 12
-    assert view["monthly_cost_cents"] == 4_500_000
+    assert view["monthly_cost_cents"] == 1_500_000
 
     explain = client.get(f"/api/saves/inf/influence/explain/{JUAREZ}/customs")
     assert explain.status_code == 200, explain.text
     body = explain.json()
-    assert body["cost"][-3]["value"] == 4_500_000
+    assert body["cost"][-3]["value"] == 1_500_000
     assert any("Seizure odds" in ln["label"] for ln in body["relief"])
     assert any(ln["label"] == "Lost in an enforcement shock's month" for ln in body["resets"])
 

@@ -18,7 +18,7 @@ One brief per milestone, in roadmap order (`docs/roadmap.md`). The session named
 | [PL-M5a-heat.md](PL-M5a-heat.md) | PL-M5a, heat | merged (`pl-m5a-done`) |
 | [PL-M5b-agency-and-cases.md](PL-M5b-agency-and-cases.md) | PL-M5b, the agency and cases | merged (`pl-m5b-done`) |
 | [PL-M5c-playtest-readiness.md](PL-M5c-playtest-readiness.md) | PL-M5c, playtest readiness | merged (`pl-m5c-done`) |
-| [PL-M8-events-and-llm.md](PL-M8-events-and-llm.md) | PL-M8, events and the LLM | approved, in progress |
+| [PL-M8-events-and-llm.md](PL-M8-events-and-llm.md) | PL-M8, events and the LLM | merged (`pl-m8-done`) |
 | [PL-M7d-cut-and-quality.md](PL-M7d-cut-and-quality.md) | PL-M7d, cut and quality | merged |
 | [PL-M9a-playtest-tools.md](PL-M9a-playtest-tools.md) | PL-M9a, playtest tools | merged (`pl-m9a-done`) |
 | [PL-M9d-presentation.md](PL-M9d-presentation.md) | PL-M9d, presentation | merged (`pl-m9d-done`) |
@@ -28,10 +28,11 @@ One brief per milestone, in roadmap order (`docs/roadmap.md`). The session named
 | [PL-M17-delegation.md](PL-M17-delegation.md) | PL-M17, delegation everywhere | merged (`pl-m17-done`) |
 | [PL-M10c-v1-rule-fixes.md](PL-M10c-v1-rule-fixes.md) | PL-M10c, v1 rule fixes (Plaza v1.0.1) | merged (`pl-m10c-done`, `v1.0.1`) |
 | [PL-M11-research-tree.md](PL-M11-research-tree.md) | PL-M11, the research tree | merged (`pl-m11-done`) |
-| [PL-M16-influence.md](PL-M16-influence.md) | PL-M16, influence and corruption | approved, in progress |
+| [PL-M16-influence.md](PL-M16-influence.md) | PL-M16, influence and corruption | merged (`pl-m16-done`) |
 | [PL-M18-leader-life.md](PL-M18-leader-life.md) | PL-M18, the leader's life and succession | merged (`pl-m18-done`) |
 | [PL-M12-precursor-eras.md](PL-M12-precursor-eras.md) | PL-M12, precursor eras and substitution | merged (`pl-m12-done`) |
 | [PL-M14-corridors-and-markets.md](PL-M14-corridors-and-markets.md) | PL-M14, corridors and markets | merged (`pl-m14a-done`, `pl-m14-done`) |
 | [PL-M19-legitimacy-exit.md](PL-M19-legitimacy-exit.md) | PL-M19, the legitimacy exit | merged (`pl-m19-done`) |
 | [PL-M15-sit-downs.md](PL-M15-sit-downs.md) | PL-M15, sit-downs (sim-core v1.1.0) | merged (`pl-m15-done`) |
 | [PL-M19c-ci-and-fixes.md](PL-M19c-ci-and-fixes.md) | PL-M19c, CI capacity and v2 fixes | merged (`pl-m19c-done`) |
+| [PL-M20-v2-balance.md](PL-M20-v2-balance.md) | PL-M20, v2 balance (Plaza v2.0.0) | PL-M20a done (`pl-m20a-done`); PL-M20b next |

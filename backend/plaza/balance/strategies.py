@@ -32,7 +32,9 @@ from collections.abc import Callable
 from dataclasses import replace
 from typing import ClassVar, Final
 
-from plaza.balance.planner import Budget, Policy, Want
+from simcore.org.models import OrgState
+
+from plaza.balance.planner import Budget, Policy, Position, Want, interest_added
 from plaza.balance.players import (
     HOME,
     MONTHS_PER_YEAR,
@@ -51,7 +53,9 @@ from plaza.sim.books_views import front_type_views
 from plaza.sim.conflict import working_members
 from plaza.sim.conflict_actions import AnswerTruce, ProposeTruce, SetWarIntensity
 from plaza.sim.conflict_state import Conflict, War
-from plaza.sim.council import rank_at_least
+from plaza.sim.council import penalised_plazas, rank_at_least, revealed_mid
+from plaza.sim.council_actions import AppointHolder, Lobby, Propose, RemoveHolder
+from plaza.sim.council_state import LEADER, NO_VOTE, Council
 from plaza.sim.fronts import dirty_for_clean, plausible_cents
 from plaza.sim.heat_views import organisation_view
 from plaza.sim.logistics import route_def
@@ -61,11 +65,12 @@ from plaza.sim.members import Members
 from plaza.sim.org_actions import CreateUnit, MoveMember
 from plaza.sim.recruitment import Recruitment, policy_pay
 from plaza.sim.state import PLAYER_ORG_ID
-from plaza.sim.structure import active_units
+from plaza.sim.structure import active_units, player_person
 from plaza.sim.supply import tier_of
 from plaza.sim.supply_actions import AssignSiteCrew, OpenSite, SetSitePlan
 from plaza.sim.supply_state import Supply
 from plaza.sim.territory_actions import AssignUnit
+from plaza.sim.territory_state import Territory
 
 BP: Final = 10_000  # tunable-exempt: basis points in one
 CAUTIOUS: Final = Policy(buffer_months=6, reserve_months=6)  # tunable-exempt (brief Q2)
@@ -81,6 +86,82 @@ class Strategy(Growth):
     truce offers answered by `accepts_truce`."""
 
     SUCCESSOR_TURN: ClassVar[int] = 12  # tunable-exempt: January of the second year
+
+    FIRST_HIRE: ClassVar[int] = 0  # tunable-exempt: the first month it may hire in
+
+    def hires(self) -> list[Move]:
+        return super().hires() if self.state.turn >= self.FIRST_HIRE else []
+
+    # --- the long game (PL-M20) -----------------------------------------------------------------
+    # From January 2017 a strategy recovers from its losses as a sensible player would (TST rule
+    # 2). Before then it plays exactly as PL-M10 read it, so no v1 row can move.
+    LONG_GAME: ClassVar[int] = 132  # tunable-exempt: January 2017
+    REBUILD_BELOW: ClassVar[int] = 20  # tunable-exempt: members under which hiring comes first
+    KEPT_SITES: ClassVar[tuple[tuple[str, str, str, str], ...]] = (
+        ("field", "makeshift", "cannabis", "field_cultivation"),
+        ("field", "makeshift", "cannabis", "greenhouse_cultivation"),
+    )  # tunable-exempt: (site kind, tier, product, family): the two fields every start has
+
+    def long_game(self) -> bool:
+        return self.state.turn >= self.LONG_GAME
+
+    def rebuilding(self) -> bool:
+        members = self.state.sub(Members).active_ids(PLAYER_ORG_ID)
+        return self.long_game() and len(members) < self.REBUILD_BELOW
+
+    def rebuild_first(self, moves: list[Move]) -> list[Move]:
+        """While it is rebuilding, a successor and hires come before every other want."""
+        if not self.rebuilding():
+            return moves
+        return sorted(moves, key=lambda m: not m[0].key.startswith(("successor:", "hire:")))
+
+    def base_plaza(self) -> int:
+        """Where it opens sites: the home plaza at New game; in the long game the home plaza
+        while it is held, else the lowest-id plaza it holds."""
+        terr = self.state.sub(Territory)
+        held = terr.held_ids()
+        if not self.long_game() or not held:
+            return HOME
+        return terr.home_plaza_id if terr.home_plaza_id in held else min(held)
+
+    def unit_name(self, name: str) -> str:
+        """Unit names are unique, so in the long game each new crew's carries its id (before
+        2017 a second "Route" or "Site" crew is refused, as PL-M10 read it)."""
+        if not self.long_game():
+            return name
+        return f"{name} {self.state.sub(OrgState).next_unit_id}"
+
+    def position(self) -> Position:
+        """In the long game, interest added to a missed loan is not taken for a cash cost."""
+        p = super().position()
+        if not self.long_game():
+            return p
+        return replace(p, other_costs=max(0, p.other_costs - interest_added(self.state)))
+
+    def kept_sites(self) -> tuple[tuple[str, str, str, str], ...]:
+        return self.KEPT_SITES
+
+    def site_moves(self) -> list[Move]:
+        """A kept site that is not open (not yet opened, or lost to a raid) is a want of its
+        setup and running cost, once `SITE_CREW` members directly under the leader can crew it."""
+        base = self.base_plaza()
+        open_now = {(s.kind, s.family) for s in self.state.sub(Supply).sites if s.plaza_id == base}
+        out: list[Move] = []
+        for spec in self.kept_sites():
+            kind, tier_key, _product, family = spec
+            if (kind, family) in open_now or len(self.root_free()) < self.SITE_CREW:
+                continue
+            tier = tier_of(self.data, tier_key)
+            want = Want(f"site:{family}", tier.setup_cents, tier.running_cents)
+            out.append((want, self._open_site(spec)))
+        return out
+
+    def _open_site(self, spec: tuple[str, str, str, str]) -> Callable[[], None]:
+        def run() -> None:  # `staff_sites` crews it after the month's wants
+            kind, tier_key, product, family = spec
+            self.attempt(OpenSite(self.base_plaza(), kind, tier_key, product, family))
+
+        return run
 
     def accepts_truce(self) -> bool:
         return True
@@ -130,15 +211,15 @@ class Strategy(Growth):
         once they can fill its need, and each crew is topped up to it (PL-M10: a sensible
         player crews the routes that carry its cargo and cash home, TST rule 2; PL-M9c ran
         them uncrewed at half capacity). The Routes screen shows each crew and its factor."""
-        from simcore.org.models import OrgState
-
         need_of = self.data.balance.logistics.crew_needed
         spare = self._spare(self._route_weight)
         for route in sorted(self.state.sub(Logistics).routes, key=lambda r: r.route_id):
             need = need_of[route_def(self.data, route.route_id).method]
             unit = route.crew_unit_id
             if unit is None:
-                if len(spare) < need or not self.attempt(CreateUnit("crew", "Route")):
+                if len(spare) < need or not self.attempt(
+                    CreateUnit("crew", self.unit_name("Route"))
+                ):
                     continue
                 unit = max(u.id for u in active_units(self.state))
                 if not self.attempt(AssignRouteCrew(route.route_id, unit)):
@@ -158,8 +239,6 @@ class Strategy(Growth):
         kept two couriers). Members directly under the leader work the root's site, so as many
         as that site's need stay there, the oldest, and work as producers too. The Sites
         screen shows each crew's members and factor."""
-        from simcore.org.models import OrgState
-
         from plaza.sim.supply_state import ROOT_CREW
 
         root = self._spare(self._weight)
@@ -170,7 +249,9 @@ class Strategy(Growth):
                 if supply.site_of_unit(ROOT_CREW) is None:
                     self.attempt(AssignSiteCrew(site.id, ROOT_CREW))
                     continue
-                if len(root) < self.SITE_CREW or not self.attempt(CreateUnit("crew", "Site")):
+                if len(root) < self.SITE_CREW or not self.attempt(
+                    CreateUnit("crew", self.unit_name("Site"))
+                ):
                     continue
                 unit = max(u.id for u in active_units(self.state))
                 self.attempt(AssignSiteCrew(site.id, unit))
@@ -201,29 +282,97 @@ class Strategy(Growth):
 
     def successor_moves(self) -> list[Move]:
         """From `SUCCESSOR_TURN`, while no member holds the council's holder rank, the
-        longest-serving member promoted to it: a want costing the rise in their pay."""
+        longest-serving member promoted to it: a want costing the rise in their pay. PL-M20: and
+        while more plazas want a holder than members of that rank are free to hold one."""
         state, data = self.state, self.data
         if state.turn < self.SUCCESSOR_TURN:
             return []
         members = state.sub(Members)
         rank = data.balance.council.holder_min_rank
+        wanted = len(self.unheld()) + 1  # one more, for the successor
+        ranked, in_place = 0, False
         staff = []
         for e in members.employments:
             p = members.person(e.person_id)
             if e.entity_id != PLAYER_ORG_ID or e.status != "active" or p is None:
                 continue
-            if p.founding_member:
+            if p.founding_member or p.id == player_person(state):  # the leader, first or later
                 continue
             if rank_at_least(data, p.level, rank):
-                return []  # a successor is in place
+                ranked += state.sub(Council).holder(p.id) is None
+                in_place = True
+                continue
             staff.append((e.start_turn, p.id, e.salary_cents, p))
-        if not staff:
+        if not staff or (in_place and ranked >= wanted - 1):
             return []
         _start, pid, salary, person = min(staff, key=lambda x: (x[0], x[1]))
         policy = state.sub(Recruitment).pay_policy
         rise = policy_pay(data.balance, policy, replace(person, level=rank)) - salary
         monthly = max(0, -(-rise // MONTHS_PER_YEAR))
         return [(Want(f"successor:{pid}", 0, monthly), self._promote(pid, rank))]
+
+    # --- plaza holders (PL-M20; Reece, 2026-12-27) ---------------------------------------------
+    HOLDERS_FROM: ClassVar[int] = 0  # tunable-exempt: from the first month
+    KEEP_ABOVE: ClassVar[float] = 45.0  # tunable-exempt: shown confidence it acts below
+    TAKE_BACK_AFTER: ClassVar[int] = 3  # tunable-exempt: months shown below the line
+
+    def unheld(self) -> list[int]:
+        """The held plazas the Council screen shows losing control for want of a holder: the
+        leader holds `leader_direct_max` directly without loss, and a holder keeps most of a
+        plaza's tax, so a sensible player appoints to these and no others."""
+        if self.state.turn < self.HOLDERS_FROM or self.state.sub(Council).standing != LEADER:
+            return []
+        return sorted(penalised_plazas(self.state, self.data))
+
+    def appoint_holders(self) -> None:
+        """Each such plaza to the free member of rank whose shown loyalty is best (the revealed
+        range's midpoint; the lower id on a tie), never one it took a plaza back from."""
+        for plaza_id in self.unheld():
+            state = self.state
+            members, council = state.sub(Members), state.sub(Council)
+            rank = self.data.balance.council.holder_min_rank
+            free = [
+                p
+                for pid in members.active_ids(PLAYER_ORG_ID)
+                if pid != player_person(state)
+                and council.holder(pid) is None
+                and (p := members.person(pid)) is not None
+                and rank_at_least(self.data, p.level, rank)
+                and pid not in {f.person_id for f in council.former}
+            ]
+            if not free:
+                return
+            best = max(free, key=lambda p: (sum(revealed_mid(state, p, "loyalty")), -p.id))
+            self.attempt(AppointHolder(plaza_id, best.id))
+
+    def keep_council(self) -> None:
+        """What the Council screen offers a leader whose holders are losing confidence. While the
+        December agenda is open and a holder is below `KEEP_ABOVE`, a tribute rule one step
+        lower, and a word with each holder. After `TAKE_BACK_AFTER` months below the deposition
+        line, the plaza of the least confident holder taken back."""
+        council = self.state.sub(Council)
+        if council.standing != LEADER or not council.holders:
+            return
+        cb = self.data.balance.council
+        lowest = min(council.holders, key=lambda h: (h.confidence, h.person_id))
+        if lowest.confidence < self.KEEP_ABOVE:
+            for m in council.open_motions():
+                if m.kind != "tribute":
+                    continue
+                rate = max(cb.tribute.min_rate_bp, council.rate_bp - cb.tribute.step_bp)
+                if m.proposal != rate:
+                    self.attempt(Propose(m.id, rate))
+                for s in council.seats_of(m.id):
+                    if s.fixed == NO_VOTE and not s.sitdown:
+                        self.attempt(Lobby(m.id, s.person_id, "sitdown"))
+        if council.months_low >= self.TAKE_BACK_AFTER and council.open_challenge() is None:
+            self.attempt(RemoveHolder(lowest.plaza_id))
+
+    def before_turn(self) -> None:
+        super().before_turn()
+        if self.active and self.state.turn >= self.HOLDERS_FROM:
+            self.keep_council()
+            self.appoint_holders()
 
     def _promote(self, pid: int, rank: str) -> Callable[[], None]:
         def run() -> None:
@@ -284,13 +433,15 @@ class Cautious(Strategy):
         laundering = self.laundering_moves()
         if self.hot():
             return laundering  # no growth while heat is raised or worse
-        return [
-            *self.successor_moves(),
-            *self.site_moves(),
-            *laundering,
-            *self.front_moves(),
-            *super().wants(),
-        ]
+        return self.rebuild_first(
+            [
+                *self.successor_moves(),
+                *self.site_moves(),
+                *laundering,
+                *self.front_moves(),
+                *super().wants(),
+            ]
+        )
 
     def moves(self) -> None:
         """No claims: the cautious player keeps to the plazas it starts with."""
@@ -311,27 +462,6 @@ class Cautious(Strategy):
         """The sites it keeps open in the home plaza, (kind, tier, product, family): the start
         field and the greenhouse."""
         return (("field", "makeshift", "cannabis", "field_cultivation"), self.GREENHOUSE)
-
-    def site_moves(self) -> list[Move]:
-        """A kept site that is not open (not yet opened, or lost to a raid) is a want of its
-        setup and running cost, once `SITE_CREW` members directly under the leader can crew it."""
-        open_now = {(s.kind, s.family) for s in self.state.sub(Supply).sites if s.plaza_id == HOME}
-        out: list[Move] = []
-        for spec in self.kept_sites():
-            kind, tier_key, _product, family = spec
-            if (kind, family) in open_now or len(self.root_free()) < self.SITE_CREW:
-                continue
-            tier = tier_of(self.data, tier_key)
-            want = Want(f"site:{family}", tier.setup_cents, tier.running_cents)
-            out.append((want, self._open_site(spec)))
-        return out
-
-    def _open_site(self, spec: tuple[str, str, str, str]) -> Callable[[], None]:
-        def run() -> None:  # `staff_sites` crews it after the month's wants
-            kind, tier_key, product, family = spec
-            self.attempt(OpenSite(HOME, kind, tier_key, product, family))
-
-        return run
 
     # --- fronts and laundering -------------------------------------------------------------
 
@@ -456,6 +586,11 @@ class Aggressive(Strategy, Labs):
     """PL-M5b's aggressive moves with PL-M7c's labs, at its budget's pace; any truce
     accepted."""
 
+    # tunable-exempt: April 2006 (PL-M20). Last month's costs, which the budget reads, first cover
+    # supply, cash runs and an instalment together in the third month. With two months' costs in
+    # hand, hiring in the second month left seeds 17 and 23 insolvent by their own growth.
+    FIRST_HIRE = 3
+
     policy = AGGRESSIVE
 
     SEARCHES: ClassVar[int] = 3  # tunable-exempt: vouched searches it keeps open at once
@@ -466,7 +601,7 @@ class Aggressive(Strategy, Labs):
         and not yet open, as PL-M7c's imports player holds (PL-M10: with several searches open
         a sensible player still hires in batches its sales can carry, and saves for the lab it
         plans, TST rule 2)."""
-        if self.lab_moves():
+        if self.lab_moves() and not self.rebuilding():
             return []
         return super().hires()[: self.HIRES_A_MONTH]
 
@@ -497,7 +632,8 @@ class Aggressive(Strategy, Labs):
             self.attempt(OpenSearch(free.pop(0), self._home_zone(), role, "vouched"))
 
     def wants(self) -> list[Move]:
-        return [*self.successor_moves(), *super().wants()]
+        kept = self.site_moves() if self.long_game() else []
+        return self.rebuild_first([*self.successor_moves(), *kept, *super().wants()])
 
 
 class Warlord(Aggressive):
@@ -588,7 +724,8 @@ class Importer(Strategy, ImportsPlayer):
         return toll_bp - self.CROSSING_MARGIN_BP if plaza_kind == "crossing" else toll_bp
 
     def wants(self) -> list[Move]:
-        return [*self.successor_moves(), *super().wants()]
+        kept = self.site_moves() if self.long_game() else []
+        return self.rebuild_first([*self.successor_moves(), *kept, *super().wants()])
 
 
 STRATEGIES: Final[dict[str, type[Strategy]]] = {

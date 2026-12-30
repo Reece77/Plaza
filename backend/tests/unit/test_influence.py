@@ -136,7 +136,7 @@ def test_a_cooling_line_is_refused(data: GameData) -> None:
 def test_cost_is_level_base_and_trade(data: GameData) -> None:
     juarez = plaza_of(data, JUAREZ)
     assert juarez is not None
-    assert cost_cents(data, juarez, "customs", 3) == 4_500_000  # $45,000 a month
+    assert cost_cents(data, juarez, "customs", 3) == 1_500_000  # $15,000 a month
 
 
 def test_a_paid_line_posts_to_protection_and_builds(data: GameData) -> None:
@@ -146,9 +146,9 @@ def test_a_paid_line_posts_to_protection_and_builds(data: GameData) -> None:
     (entry,) = out.entries
     assert sum(ln.amount for ln in entry.lines) == 0
     debit = next(ln for ln in entry.lines if ln.account == PROTECTION)
-    assert debit.amount == 4_500_000 and dict(debit.dims) == {"plaza": "ciudad_juarez"}
+    assert debit.amount == 1_500_000 and dict(debit.dims) == {"plaza": "ciudad_juarez"}
     line = out.state.sub(Influence).line(JUAREZ, "customs")
-    assert line is not None and line.points == 500 and line.paid_cents == 4_500_000
+    assert line is not None and line.points == 500 and line.paid_cents == 1_500_000
     for _ in range(30):
         out = costs_month(out.state, data, CASH)
     line = out.state.sub(Influence).line(JUAREZ, "customs")
@@ -160,9 +160,9 @@ def test_unpaid_reach_is_recorded_and_decays(data: GameData) -> None:
     state = with_lines(g.state, ReachLine(JUAREZ, "customs", points=3000, target=3))
     out = costs_month(state, data, 1_000_000)
     line = out.state.sub(Influence).line(JUAREZ, "customs")
-    assert line is not None and line.points == 2000 and line.unpaid_cents == 3_500_000
+    assert line is not None and line.points == 2000 and line.unpaid_cents == 500_000
     unpaid = [u for u in out.state.sub(Books).unpaid if u.kind == "influence"]
-    assert [(u.target, u.cents) for u in unpaid] == [(JUAREZ, 3_500_000)]
+    assert [(u.target, u.cents) for u in unpaid] == [(JUAREZ, 500_000)]
     assert [i.template for i in out.log] == ["costs_unpaid"]
     assert sum(ln.amount for e in out.entries for ln in e.lines if ln.amount > 0) == 1_000_000
 
@@ -245,7 +245,7 @@ def test_the_effects_clamp_and_refuse(data: GameData) -> None:
     reg = influence_effects(data)
     state = started(data)
     big = reg.apply(state, [Effect.of(ODDS_RELIEF, HOME, key="seizure", bp=BP)])
-    assert big.sub(Influence).relief_on(HOME, "seizure") == 4000  # the cap
+    assert big.sub(Influence).relief_on(HOME, "seizure") == 6000  # the cap
     with pytest.raises(InvalidEffectError):
         reg.apply(state, [Effect.of(ODDS_RELIEF, HOME, key="trial", bp=100)])
     with pytest.raises(InvalidEffectError):
@@ -591,9 +591,9 @@ def test_a_turned_line_exposes_itself_and_is_revealed(data: GameData) -> None:
 def test_turn_chance_reads_programmes_and_is_capped(data: GameData) -> None:
     state = _programmes(_played(data), 2)
     t = data.balance.influence.turn
-    assert turn_chance_bp(state, data, "police", 3) == min(t.max_bp, 20 * 3 * 2 // t.divisor)
-    assert turn_chance_bp(_programmes(state, 0), data, "police", 5) == 0
-    assert turn_chance_bp(_programmes(state, 5), data, "police", 5) <= t.max_bp
+    assert turn_chance_bp(state, data, HOME, "police", 3) == min(t.max_bp, 20 * 3 * 2 // t.divisor)
+    assert turn_chance_bp(_programmes(state, 0), data, HOME, "police", 5) == 0
+    assert turn_chance_bp(_programmes(state, 5), data, HOME, "police", 5) <= t.max_bp
 
 
 def test_turned_intel_stays_under_the_cap(data: GameData) -> None:

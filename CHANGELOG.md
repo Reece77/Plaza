@@ -6,6 +6,34 @@ v2 work is listed under [Unreleased] until 2.0.0 (PL-M20). 1.0.x releases carry 
 
 ## [Unreleased] — v2, toward 2.0.0
 
+### PL-M20a, v2 balance: the spine, the economy and conflict (in progress)
+
+Brief `docs/tasks/PL-M20-v2-balance.md` (approved by Reece, 2026-12-27, with all twelve defaults).
+
+- **The headline targets are rows** T-M20-1 to T-M20-8 (`plaza/balance/v2.py`), read by `calibrate --years 30`: `--scope headline` each night with events on, `--scope full` (events off too) on Sundays and at each phase's close, in twelve shards with a 30-year guard. `docs/ci.md`.
+- **New reference players** (`plaza/balance/v2_players.py`): research on each of the five strategies, a sit-down player that asks for the highest step first, a campaign by Veracruz and Colón to Cartagena, and an exporter to the US Midwest and US East. The delegators, the exit player and the sit-down players now run in the same job list.
+- **"Survives" is an active organisation in December 2035** (Reece), successors included, with the first leader in office and depositions reported beside it.
+- **The reference players name a successor again after every succession**, so a second conviction no longer ends a campaign that has people to lead it.
+- **The reference players appoint plaza holders** where a plaza loses control for want of one, and answer a holder's falling confidence with a lower tribute rule, a word before the vote and, last, by taking the plaza back.
+- **The five strategies recover from their losses from January 2017**: they hire first while small, open sites where they hold ground, and name each new crew apart. Before 2017 they play exactly as before, so no v1 row moves.
+- **Influence and informants in Europe read Europe's agency** (its informant programmes, pressure, political cycle and shocks), not the FND. A game that never opens Europe is unchanged.
+- **Wars move control faster** (`conflict.k_bp` 600 → 1000), and the agency stands a war down for a case against people, not a route or a site, and for all-out war only when both sides fight one. The campaign players spend on wars as the War screen's figures suggest.
+- **Phase 3 closed** (`docs/reports/PL-M20-phase-3.md`): every corridor and market is within some player's reach, and a plaza abroad can be taken by force within about four years.
+- **Golden files, the state cache, the v1 window and the no-reach record are regenerated once, at PL-M20a's close**, because its three phases change results: the agency and informants, named shipments, cannabis from 2017, fentanyl's market and costs, and wars.
+- **A successor who leads never deserts.** Only the founder was barred, so a campaign could go on for years with no leader.
+- **Informants' intel on the organisation counts.** It was dropped every month. `agency.informants.intel_bp` goes from 300 to 20 with it, on every target an informant can name.
+- **Reach is cheaper, does more and is exposed less often** (`influence.*`): about a third of its price, stronger customs and courts relief, and at most 3% a month to be exposed (15% before). T-M16-1 to T-M16-4 have bands, judged by their runner.
+- **The agency's budget label moves over a campaign.** It read "lavish" for every player from 2008; it now runs from "lean" to "lavish". Display only.
+- **Baseline reading:** `docs/reports/PL-M20-baseline.md`. H-1 and H-2 are met.
+- **Phase 2 is closed:** `docs/reports/PL-M20-phase-2.md`. Its rows are met or settled; T-M11-1 (1.03x, band 1.05x) passes to the research sub-task.
+- **Phase 1 is closed:** `docs/reports/PL-M20-phase-1.md`. Every row is met or settled.
+- **Shipments are named from $5,000 of cargo at stage 2 and $7,000 from stage 3** ($10,000 and $2,000 before), and cash runs from $10,000 and $14,000. T-M3c-1 is met, read on a solvent player, and T-M10-4 is back in its band.
+- **The bold reference players hire from their third month**, once the books show a full month's costs. T-M9c-1 is met.
+- **Cannabis no longer loses money from 2017:** its price falls by at most 30% as the market fills, not 60% (`later_saturation` in `markets.yaml`). 2006-2016 are unchanged.
+- **Fentanyl's market starts smaller and its supply costs less** (250 lots, 300 before; 6000 bp, 8000 before), so its rise over heroin shows and the line still pays.
+- **The practice-save tool waits for a running backup** before it removes a seed that missed its position (Windows refused).
+- **A defaulted loan gains no more interest.** It stays owed; before, it grew for ever and took the shown monthly costs into the billions.
+
 ### PL-M15, sit-downs
 
 Brief `docs/tasks/PL-M15-sit-downs.md` (approved by Reece with all six defaults); ADR PL-0023. Plaza moves from sim-core v1.0.0 to **v1.1.0** for `simcore.talks` (SC-0023).

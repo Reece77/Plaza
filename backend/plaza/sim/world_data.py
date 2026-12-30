@@ -200,11 +200,19 @@ class DemandPoint(_Strict):
     spend_bn: int | None = Field(default=None, ge=0)
 
 
+class LaterSaturation(_Strict):
+    """PL-M20: a line's saturation from January of `from_year`."""
+
+    from_year: int
+    saturation_bp: int = Field(ge=0, le=10_000)
+
+
 class DemandSeries(_Strict):
     product: str
     base_year: int
     base_lots: int = Field(gt=0)  # PL-M3b: a month's demand in lots at index 100
     saturation_bp: int = Field(ge=0, le=10_000)  # PL-M3b: price fall at the whole of demand
+    later_saturation: LaterSaturation | None = None  # PL-M20: replaces it from a year on
     points: tuple[DemandPoint, ...] = Field(min_length=1)
 
     @model_validator(mode="after")
@@ -216,6 +224,12 @@ class DemandSeries(_Strict):
         if base is None or base.index != INDEX_BASE:
             raise ValueError(f"demand for {self.product}: the base year's index must be 100")
         return self
+
+    def saturation(self, year: int) -> int:
+        later = self.later_saturation
+        return (
+            self.saturation_bp if later is None or year < later.from_year else later.saturation_bp
+        )
 
     def index(self, year: int) -> int | None:
         return next((p.index for p in self.points if p.year == year), None)

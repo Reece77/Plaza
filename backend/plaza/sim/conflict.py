@@ -840,8 +840,8 @@ def _collapses(m: _Month, org_id: int) -> bool:
 
 
 def _agency_pressure(state: CoreState, data: GameData, war: War) -> bool:
-    """A case at `stand_down_stage` or later on either side, or attention "targeted" on both
-    while the war is all-out."""
+    """A case of a kind in `stand_down_kinds` at `stand_down_stage` or later on either side, or
+    attention "targeted" on both while both fight all-out."""
     terms = data.balance.conflict
     line = STAGES.index(terms.agency.stand_down_stage)
     enf = state.sub(Enforcement)
@@ -852,10 +852,10 @@ def _agency_pressure(state: CoreState, data: GameData, war: War) -> bool:
                 continue
             if org != PLAYER_ORG_ID and not (on_rival and pc.case.subject_id == org):
                 continue
-            if pc.case.stage_index >= line:
+            if pc.case.kind in terms.agency.stand_down_kinds and pc.case.stage_index >= line:
                 return True
-    if "all_out" not in (war.attacker_intensity, war.defender_intensity):
-        return False
+    if not (war.attacker_intensity == war.defender_intensity == "all_out"):
+        return False  # PL-M20: one side alone, the losing one, could end any war by escalating
     rows = {(r.kind, r.target_id): r.attention for r in target_rows(state)}
 
     def targeted(org: int) -> bool:

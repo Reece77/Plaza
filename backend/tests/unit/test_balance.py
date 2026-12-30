@@ -14,6 +14,7 @@ import contextlib
 import dataclasses
 from collections.abc import Callable
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -249,30 +250,68 @@ def test_the_nightly_guard_names_each_guarded_row_that_misses(
     assert len(targets.guard_failures(verdicts)) == 1
 
 
+def test_a_trap_line_on_five_seeds_of_any_strategy_is_a_miss(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """T-M10-4: 36 of 40 for each strategy (its PL-M20 bound of 35 ended with phase 2)."""
+    from plaza.balance import targets
+
+    monkeypatch.setattr(targets, "MARGIN_LINES", ())
+    monkeypatch.setattr(targets, "_of", lambda _rs, _key: [None] * 40)
+    monkeypatch.setattr(targets, "_count", lambda rows, _ok: (next(hits), len(rows)))
+    for worst, verdict in ((36, "met"), (35, "miss")):
+        hits = iter([40, 40, worst, 40, 40])
+        assert targets._no_trap_all({})[1] == verdict
+    hits = iter([35, 40, 40, 40, 40])
+    assert targets._no_trap_all({})[1] == "miss"
+
+
+def test_named_shipments_are_judged_on_players_that_stay_solvent(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """PL-M20 question 8: T-M3c-1 on the solvent logistics player, whatever the frozen one reads;
+    T-M3c-2 on the aggressive and warlord strategies, each in the band."""
+    from plaza.balance import targets
+
+    by: dict[str, dict[int, tuple[float, int]]] = {}
+    monkeypatch.setattr(targets, "_named", lambda _rs, key: by.get(key, {}))
+    by["m3c"] = {2: (1.5, 100)}
+    assert targets._m3c_stage2({})[1] == "miss"  # the solvent player has no month at stage 2
+    for mean, verdict in ((0.9, "miss"), (1.1, "met"), (2.1, "miss")):
+        by["m3c/solvent"] = {2: (mean, 100)}
+        assert targets._m3c_stage2({})[1] == verdict
+    a, w = targets.STAGE_3_PLAYERS
+    by[a] = {3: (4.7, 100)}
+    assert targets._m3c_stage3({})[1] == "miss"  # the warlord reaches no stage 3
+    for mean, verdict in ((2.9, "miss"), (4.8, "met"), (5.1, "miss")):
+        by[w] = {3: (mean, 100)}
+        assert targets._m3c_stage3({})[1] == verdict
+
+
 def test_a_bounded_known_miss_passes_the_guard_only_down_to_its_bound(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """PL-M10c: T-M3c-1 and T-M3c-2 are known misses bounded at PL-M10c's reading, and T-M9c-1
-    is within noise bounded at its reading; the guard fails a reading beyond either bound."""
+    """PL-M10c: T-M9c-1 is within noise, bounded at its reading; the guard fails a reading
+    beyond a bound. PL-M20: T-M11-1 is a known miss down to 1.03x until sub-task 19."""
     from plaza.balance import targets
 
-    read = targets._m3c(2, 1.0, 2.0, 0.29)
-    monkeypatch.setattr(
-        targets, "_named", lambda _rs, _key: {2: (0.30, 100)} if _key == "m3c" else {}
-    )
-    assert read({})[1] == targets.KNOWN_MISS
-    monkeypatch.setattr(targets, "_named", lambda _rs, _key: {2: (0.28, 100)})
-    assert read({})[1] == "miss"
-    monkeypatch.setattr(targets, "_named", lambda _rs, _key: {2: (1.5, 100)})
-    assert read({})[1] == "met"
-    for worst, verdict in ((2, "met"), (3, targets.WITHIN_NOISE), (4, "miss")):
+    for worst, verdict in (
+        (2, "met"),
+        (3, targets.WITHIN_NOISE),
+        (4, "miss"),
+    ):
         monkeypatch.setattr(targets, "_failures", lambda _rs, _p, w=worst: ("x", w))
         assert targets._solvency({}) == ("x", verdict)
-    monkeypatch.setattr(targets, "GUARDED", frozenset({"T-M3c-1", "T-M9c-1"}))
+    monkeypatch.setattr(targets, "_of", lambda _rs, key: [SimpleNamespace(survived=True)] * 40)
+    for net, verdict in ((10_500, "met"), (10_300, targets.KNOWN_MISS), (10_290, "miss")):
+        medians = iter([net, 10_000, 0])  # the researcher's, cautious's, and research spending
+        monkeypatch.setattr(targets, "_median", lambda _rows, _what, m=medians: next(m))
+        assert targets._m11_pays({})[1] == verdict
+    monkeypatch.setattr(targets, "GUARDED", frozenset({"T-M11-1", "T-M9c-1"}))
     verdicts: dict[str, dict[str, object]] = {
-        "T-M3c-1": {"reading": "0.29", "verdict": targets.KNOWN_MISS},
+        "T-M11-1": {"reading": "1.03x", "verdict": targets.KNOWN_MISS},
         "T-M9c-1": {"reading": "3 seeds", "verdict": targets.WITHIN_NOISE},
     }
     assert targets.guard_failures(verdicts) == []
-    verdicts["T-M3c-1"]["verdict"] = "miss"
+    verdicts["T-M11-1"]["verdict"] = "miss"
     assert len(targets.guard_failures(verdicts)) == 1

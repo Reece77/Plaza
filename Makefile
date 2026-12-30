@@ -59,7 +59,7 @@ nightly-timing:
 calibrate:
 	cd backend && uv run python -m plaza.balance.calibrate --out ../calibration
 
-# PL-M13 sub-task 9: the five strategies to December 2035, events on (readings for PL-M20)
+# PL-M20: the full 30-year set, events on and off (2,480 games: hours on one machine; docs/ci.md)
 calibrate-30:
 	cd backend && uv run python -m plaza.balance.calibrate --years 30 --out ../calibration-30
 

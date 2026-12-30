@@ -456,6 +456,28 @@ def test_instalments_missed_default_and_refusal(data: GameData) -> None:
     assert not refuses(data, replace(f2, missed=0), out.turn + terms.memory_months)
 
 
+def test_a_defaulted_loan_stays_owed_and_gains_no_interest(data: GameData) -> None:
+    """PL-M20: interest added every month for ever took the shown costs into the billions."""
+    game = Game(data)
+    game.act(Borrow(1, 1_000_000))
+    state = game.state
+    owed = []
+    for n in range(24):
+        month = loans_month(_set_turn(state, n), data, 0)
+        state = month.state
+        loan = state.sub(Books).loan(1)
+        assert loan is not None
+        owed.append(loan.outstanding_cents)
+    last = data.balance.books.financiers.default_after_missed - 1
+    assert owed[0] < owed[last] == owed[-1]
+    assert loan.status == "defaulted" and loan.last_interest_cents == 0 and month.entries == ()
+    # it can still be paid off, for what it came to at the default
+    paid = loans_month(state, data, 10_000_000)
+    _balanced(paid.entries)
+    assert paid.dirty_cash == 10_000_000 - instalment(loan, 500)[0]
+    assert instalment(loan, 500)[1] == 0
+
+
 def test_a_financier_past_its_patience_lends_no_more(data: GameData) -> None:
     f = Game(data).state.sub(Books).financier(1)
     assert f is not None
