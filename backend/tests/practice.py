@@ -738,7 +738,7 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             "an open war over a contested plaza in 2010, at open conflict, a truce possible",
             "smuggler",
             AggressiveGame,
-            (1, 2, 3, 4),  # PL-M9a: 17 of seeds 1-20 reach it; the first four are kept
+            (2, 3, 4, 6),  # PL-M20: the player attacks on these; on 1, 5 and 8 a rival did
             59,  # December 2010
             _war_before,
             lambda state, data, _balances: war_ready(state, data),
@@ -780,7 +780,7 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             "stage 2 in 2009 with two research projects running and no war",
             "accountant",
             ReferenceGame,
-            (1, 2, 3, 4),  # PL-M11: the first seed that reaches it is pinned (docs/playtest.md)
+            (2, 3, 4, 1),  # PL-M20: two half-done projects and a quiet organisation on each
             47,  # December 2009
             _research_before,
             lambda state, data, _balances: research_ready(state, data),
@@ -810,7 +810,7 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             "a lawful group with every exit condition met: declare, and the review ends well",
             "accountant",
             ReadyPlayer,  # type: ignore[arg-type]
-            (8, 2, 1, 9),  # PL-M19: played on with no move, all four end in a lawful exit
+            (10, 2, 9, 18),  # PL-M20: played on with no move, all four end in a lawful exit
             240,  # January 2026
             _none,
             exit_ready,
@@ -820,7 +820,7 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             "a lawful group with every exit condition met: declare, and the review fails",
             "accountant",
             ReadyPlayer,  # type: ignore[arg-type]
-            (18, 5, 12, 19),  # PL-M19: played on with no move, a condition breaks
+            (19, 5, 20, 39),  # PL-M20: played on with no move, a condition breaks
             240,  # January 2026
             _none,
             exit_ready,

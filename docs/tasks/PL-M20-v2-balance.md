@@ -318,6 +318,9 @@ The work comes to **30 sub-tasks**, past the limit of about 18, so it is propose
     | 1100 | 27 | 38 | 35 (46) | T-M9c-1 only within noise; T-M10-4 on its line twice |
 
     `corridors.projection` is unchanged: it scales members only, and money is most of a campaign's strength.
+51. **Phase 3 is closed** (`docs/reports/PL-M20-phase-3.md`; run 52680318624 at `93a4003`). H-5 is met on every count. H-2 is met at 13 more falls (12 needed) with events on, and reads 11 with events off, which is printed and not judged. PL-M20b watches it.
+52. **Pinned again**, since campaigns moved: the Europe cases test (seed 7 → 1) and the director's caps (aggressive 3 → 4), whose games now end early; and the practice saves `pt-war` (1 → 2: on seed 1 a rival attacks first), `pt-research` (1 → 2: seed 1's project, "Consistency I", shares a word with a hidden trait that the printout test forbids), `exit-ready` (8 → 10: seed 8 no longer reaches it) and `exit-fails` (18 → 19: seed 18's review now succeeds). Every exit seed was played out. `docs/playtest.md` also listed `pt-heat`, `pt-captured` and `pt-sitdown` with out-of-date seeds or dates.
+53. **The snapshots are re-recorded once for PL-M20a**: golden, state cache, v1 window and no-reach.
 
 ## Follow-ups
 

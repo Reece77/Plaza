@@ -18,6 +18,8 @@ Brief `docs/tasks/PL-M20-v2-balance.md` (approved by Reece, 2026-12-27, with all
 - **The five strategies recover from their losses from January 2017**: they hire first while small, open sites where they hold ground, and name each new crew apart. Before 2017 they play exactly as before, so no v1 row moves.
 - **Influence and informants in Europe read Europe's agency** (its informant programmes, pressure, political cycle and shocks), not the FND. A game that never opens Europe is unchanged.
 - **Wars move control faster** (`conflict.k_bp` 600 → 1000), and the agency stands a war down for a case against people, not a route or a site, and for all-out war only when both sides fight one. The campaign players spend on wars as the War screen's figures suggest.
+- **Phase 3 closed** (`docs/reports/PL-M20-phase-3.md`): every corridor and market is within some player's reach, and a plaza abroad can be taken by force within about four years.
+- **Golden files, the state cache, the v1 window and the no-reach record are regenerated once, at PL-M20a's close**, because its three phases change results: the agency and informants, named shipments, cannabis from 2017, fentanyl's market and costs, and wars.
 - **A successor who leads never deserts.** Only the founder was barred, so a campaign could go on for years with no leader.
 - **Informants' intel on the organisation counts.** It was dropped every month. `agency.informants.intel_bp` goes from 300 to 20 with it, on every target an informant can name.
 - **Reach is cheaper, does more and is exposed less often** (`influence.*`): about a third of its price, stronger customs and courts relief, and at most 3% a month to be exposed (15% before). T-M16-1 to T-M16-4 have bands, judged by their runner.
