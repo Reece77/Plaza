@@ -54,6 +54,7 @@ from plaza.sim.logistics_state import Logistics
 from plaza.sim.members import Members
 from plaza.sim.org_actions import AppointSeat, OpenPlan, SetCompartment, SetUnitLeader
 from plaza.sim.recruitment import recruit_rank_mix
+from plaza.sim.research.projects import family_open
 from plaza.sim.state import PLAYER_ORG_ID, CellLevels
 from plaza.sim.structure import (
     CELL,
@@ -65,12 +66,16 @@ from plaza.sim.structure import (
     staff,
 )
 from plaza.sim.supply import available, slot_accepts, tier_of
-from plaza.sim.supply_actions import SetSitePlan, UpgradeSite
-from plaza.sim.supply_state import Supplier, Supply
+from plaza.sim.supply_actions import AssignSiteCrew, OpenSite, SetSitePlan, UpgradeSite
+from plaza.sim.supply_crews import site_of_members
+from plaza.sim.supply_data import product_site_kinds
+from plaza.sim.supply_state import ROOT_CREW, Supplier, Supply
 from plaza.sim.supply_views import explain_margin
+from plaza.sim.territory_state import Territory
 
 BP: Final = 10_000  # tunable-exempt: basis points in one
 RUNNING_LINE: Final = "Running cost a lot"  # the Markets screen's Explain line
+CREW: Final = "crew"  # tunable-exempt: the unit kind that works a site
 LEADS: Final = ("crew", "cell")  # unit kinds a leader is named for
 LEADERSHIP: Final = {"leadership": 1.0}  # tunable-exempt: the shown attribute a leader is picked by
 SITE_ROLE: Final = "producer"  # tunable-exempt: the role a site crew's plan hires
@@ -181,8 +186,9 @@ def cautious(look: Look) -> bool:
 def production(look: Look) -> list[Move]:
     """Each site's plan a step toward what its product earns (lower on a loss, on stock piling
     up or on cash stranded away; higher on a profit), suppliers with a poor record replaced,
-    the last import repeated with the cheapest offer, and an upgrade proposed for a site at
-    full plan that earns.
+    the last import repeated with the cheapest offer, and, when the player has turned upgrades
+    on, one proposed for a site at full plan that earns. PL-M20b: a site with no crew is given
+    an idle one, and a crew whose site was lost is proposed a new one.
 
     PL-M18: a cautious owner at raised heat or worse steps every plan down and never up,
     repeats no import and proposes no upgrade; their mistake is to hold every plan."""
@@ -194,6 +200,7 @@ def production(look: Look) -> list[Move]:
     earned = margins(state, data)
     piling = piling_up(state, bal.stock_months)
     away = stranded(state, look.balances)
+    grow = look.rail("propose_upgrades") > 0  # PL-M20b: off unless the player turns it on
     out: list[Move] = []
     for site in sorted(state.sub(Supply).sites, key=lambda s: s.id):
         plan = site.plan_pct
@@ -212,15 +219,85 @@ def production(look: Look) -> list[Move]:
             if changes:
                 text += f", {len(changes)} supplier(s) replaced"
             out.append(Move(SetSitePlan(site.id, plan, None, changes), text))
-        if margin is not None and margin > 0 and site.plan_pct == 100 and not away:
+        if grow and margin is not None and margin > 0 and site.plan_pct == 100 and not away:
             tiers = data.balance.supply.site_kinds[site.kind].tiers  # type: ignore[index]
             here = tiers.index(site.tier)
             if here + 1 < len(tiers):
                 nxt = tier_of(data, tiers[here + 1])
                 text = f"Upgrade site {site.id} to {nxt.name}: it runs at full plan and earns"
                 out.append(Move(UpgradeSite(site.id, nxt.key), text))
+    if look.right:
+        out += _crews(look) or _reopen(look)
     out += _imports(look)
     return out
+
+
+def _idle_crews(state: CoreState) -> list[tuple[int, int]]:
+    """(unit id, plaza id) of each crew that could work a site and works none: the root in the
+    home plaza while it is held, then each crew of members assigned to a held plaza with no
+    site and no route, in id order."""
+    supply, terr = state.sub(Supply), state.sub(Territory)
+    held = terr.held_ids()
+    out: list[tuple[int, int]] = []
+    if terr.home_plaza_id in held and supply.site_of_unit(ROOT_CREW) is None:
+        out.append((ROOT_CREW, terr.home_plaza_id))
+    for unit in active_units(state):
+        plaza = terr.plaza_of_unit(unit.id)
+        if (
+            unit.kind == CREW
+            and plaza in held
+            and supply.site_of_unit(unit.id) is None
+            and state.sub(Logistics).route_of_unit(unit.id) is None
+            and _members_of(state, unit.id)
+        ):
+            assert plaza is not None
+            out.append((unit.id, plaza))
+    return out
+
+
+def _crews(look: Look) -> list[Move]:
+    """PL-M20b: each site without a crew worked by an idle one of its plaza."""
+    state = look.state
+    idle = _idle_crews(state)
+    out: list[Move] = []
+    for site in sorted(state.sub(Supply).sites, key=lambda s: s.id):
+        if site.crew_unit_id is not None:
+            continue
+        crew = next((c for c in idle if c[1] == site.plaza_id), None)
+        if crew is None:
+            continue
+        idle.remove(crew)
+        unit = state.sub(OrgState).unit(crew[0])
+        name = "The leader's own crew" if unit is None else unit.name
+        out.append(Move(AssignSiteCrew(site.id, crew[0]), f"{name} works site {site.id}"))
+    return out
+
+
+def _reopen(look: Look) -> list[Move]:
+    """PL-M20b: a crew left without a site (a raid closed it) is proposed a new one in its own
+    plaza: the product last sold, at the lowest tier, by the first open process no site of the
+    plaza runs. One a month; the site is crewed the month after it opens."""
+    state, data = look.state, look.data
+    supply = state.sub(Supply)
+    if any(s.crew_unit_id is None for s in supply.sites):
+        return []
+    sold = {m.product: m.turn for m in supply.markets if m.sold_lots > 0}
+    for _unit, plaza in _idle_crews(state):
+        for key in sorted(sold, key=lambda k: (-sold[k], k)):
+            product = data.products.product(key)
+            assert product is not None
+            kinds = product_site_kinds(product, data.balance.supply.site_kinds)
+            families = [f.key for f in data.process_families.families if f.product == key]
+            running = {s.family for s in supply.sites if s.plaza_id == plaza}
+            ready = [f for f in families if family_open(state, data, f)]
+            if not kinds or not ready:
+                continue
+            family = next((f for f in ready if f not in running), ready[0])
+            tier = data.balance.supply.site_kinds[kinds[0]].tiers[0]  # type: ignore[index]
+            name = tier_of(data, tier).name.lower()
+            text = f"Open a {name} {product.name} site: a crew has none to work"
+            return [Move(OpenSite(plaza, kinds[0], tier, key, family), text)]
+    return []
 
 
 def _held_back(look: Look) -> list[Move]:
@@ -504,7 +581,11 @@ def _shortfalls(state: CoreState, data: GameData) -> list[tuple[int, str, int]]:
         if site.crew_unit_id is None:
             continue
         need = math.ceil(tier_of(data, site.tier).crew_needed)
-        short = need - len(_members_of(state, site.crew_unit_id))
+        if site.crew_unit_id == ROOT_CREW:  # PL-M20b: no unit; the members outside every crew
+            worked = site_of_members(state, org_view(state))
+            short = need - sum(1 for site_id in worked.values() if site_id == site.id)
+        else:
+            short = need - len(_members_of(state, site.crew_unit_id))
         if short > 0:
             out.append((site.crew_unit_id, SITE_ROLE, short))
     crew_needed = data.balance.logistics.crew_needed
@@ -521,7 +602,9 @@ def _shortfalls(state: CoreState, data: GameData) -> list[tuple[int, str, int]]:
 def _plans(look: Look) -> list[Move]:
     state, data = look.state, look.data
     org = state.sub(OrgState)
-    busy = {p.unit_id for p in org.plans if p.status == "active"}
+    busy = {
+        ROOT_CREW if p.unit_id is None else p.unit_id for p in org.plans if p.status == "active"
+    }
     target_max = data.balance.org.plan_target_max
     wrong = next((r for r in WRONG_ROLES if recruit_rank_mix(data, r)), None)
     out: list[Move] = []
@@ -535,12 +618,16 @@ def _plans(look: Look) -> list[Move]:
         owner = lead if lead is not None and may_own_plan(state, lead) else look.owner_id
         if not may_own_plan(state, owner):
             continue
+        root = unit_id == ROOT_CREW
+        if root and org.led_unit(owner) is not None:
+            continue  # their hires would join the unit they lead, not the leader's own crew
         if not look.right and wrong is not None:
             role = wrong
         target = min(short, target_max)
-        name = "the unit" if unit is None else unit.name
+        name = "the leader's own crew" if unit is None else unit.name
         text = f"A plan to hire {target} {role}(s) for {name}"
-        out.append(Move(OpenPlan(owner, role, target, unit_id=unit_id), text))
+        joins = None if root else unit_id
+        out.append(Move(OpenPlan(owner, role, target, unit_id=joins), text))
     return out
 
 

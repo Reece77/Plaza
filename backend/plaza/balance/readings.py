@@ -38,6 +38,7 @@ from plaza.sim.events_catalog import CRISES, ENGINE_QUEUED
 from plaza.sim.events_state import EventNotes
 from plaza.sim.events_story import PROGRESS
 from plaza.sim.events_world import SHIPMENT_LOST
+from plaza.sim.family.heirs import heir_ids
 from plaza.sim.family.state import Family
 from plaza.sim.fronts import LEADER_ACCOUNT
 from plaza.sim.heat_state import Heat
@@ -143,7 +144,8 @@ class GameReading:
     burnouts: list[int] = field(default_factory=list)  # year of each burnout
     warnings: int = 0  # warnings at very high personal heat
     died: int | None = None  # year the (first) leader died
-    heir_successions: int = 0  # successions an heir won
+    heir_successions: int = 0  # successions an heir won with the late leader's estate (a death)
+    heirs_chosen: int = 0  # PL-M20b: every succession an heir won, after a capture or a death
     partner_left: int | None = None  # year a partner first left
     relationship_low: list[float] = field(default_factory=list)  # each year's lowest bond
     # PL-M11's readings (research)
@@ -274,6 +276,7 @@ def play(
     for _ in range(years * MONTHS_PER_YEAR):
         if game.state.meta.status != "active":
             break
+        leader, heirs = player_person(game.state), heir_ids(game.state)
         try:
             game.month()
         except SimError:
@@ -289,6 +292,8 @@ def play(
         turn = state.turn - 1
         year = year_of(turn)
         r.months += 1
+        led_by = player_person(state)
+        r.heirs_chosen += led_by != leader and led_by in heirs
         if turn >= RACE_FROM:
             race.watch(state)
         # enforcement (PL-M5b's reading)

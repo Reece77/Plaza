@@ -411,8 +411,9 @@ export function AutomationScreen() {
       </Group>
       <Text size="sm" c="dimmed">
         An owner decides each month within the area&apos;s limit a decision; one-offs come to you as
-        proposals. Each owner has {energy} points of a month to spend across the areas they run.
-        Their results show how well they run it.
+        proposals. Each owner has {energy} points of a month to spend across the areas they run, and
+        runs every one of them less well past {automation.data.free_areas}. Their results show how
+        well they run it.
       </Text>
       {action.error && <Alert color="red">{action.error.message}</Alert>}
       <AreaTable areas={areas} act={act} busy={busy} />

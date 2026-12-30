@@ -81,6 +81,12 @@ def personal_band(state: CoreState, data: GameData, person_id: int) -> int:
     return band_of(data.balance.heat, heat.value("person", person_id)) if heat.started else 0
 
 
+def organisation_band(state: CoreState, data: GameData) -> int:
+    """The organisation's shown heat band, 0 (low) to 4 (extreme)."""
+    heat = state.sub(Heat)
+    return band_of(data.balance.heat, heat.org_bp) if heat.started else 0
+
+
 def stress_parts(
     state: CoreState, data: GameData, person_id: int, inputs: StressInputs
 ) -> tuple[StressPart, ...]:
@@ -97,6 +103,10 @@ def stress_parts(
     band = personal_band(state, data, person_id)
     if band >= sb.heat_from_band:
         parts.append(StressPart("personal_heat", sb.heat_band * (band - sb.heat_from_band + 1)))
+    band = organisation_band(state, data)  # PL-M20b
+    if band >= sb.org_heat_from_band:
+        points = sb.org_heat_band * (band - sb.org_heat_from_band + 1)
+        parts.append(StressPart("organisation_heat", points))
     if case_against(state, person_id):
         parts.append(StressPart("case", sb.case))
     if in_war(state):

@@ -919,9 +919,9 @@ def _m18_temper(rs: Readings) -> tuple[str, str]:
     raised_d = statistics.median(r.raised_months for r in d)
     text = (
         f"cautious owners: median ${cm / 100:,.0f} ({ratio:.2f}x steady's ${dm / 100:,.0f});"
-        f" raised months median {raised_c:g} against {raised_d:g}"
+        f" raised months median {raised_c:g} against {raised_d:g} (band 10% fewer)"
     )
-    return text, "reading"
+    return text, "met" if raised_c <= 0.9 * raised_d else "miss"  # PL-M20, inventory row 29
 
 
 def _not_read(why: str) -> Callable[[Readings], tuple[str, str]]:
@@ -1648,7 +1648,7 @@ TARGETS: Final[tuple[Target, ...]] = (
     ),
     Target(
         "T-M18-5",
-        "the temper: delegator/cautious against delegator, raised months and revenue",
+        "the temper: cautious owners have at least 10% fewer raised months than steady ones",
         ("delegator/cautious", "delegator"),
         _m18_temper,
     ),

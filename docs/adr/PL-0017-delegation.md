@@ -72,3 +72,11 @@ Reece accepted PL-M18's question 11 (PL-M17 follow-up 3). Each owner has a **tem
 - **Cautious** changes only the production area's right course while the organisation's shown heat band is at `automation.temper.cautious_from_band` (raised) or worse: each site's plan steps down one step and never up, the last import is not repeated, and no upgrade is proposed. The month's mistake is to hold every plan where it is.
 
 The temper reads only a shown value (the heat band), so section 5 holds. ADR PL-0021 records the rest of PL-M18.
+
+## Amendment 2 (PL-M20b, 2026-12-30)
+
+- **Workload.** An owner runs `automation.free_areas` (2) areas without loss. Each area past that takes `automation.overload_bp` (1000, two points of score out of 20) off the skill share of **every** area they run (Reece, PL-M20 question 9). The Automation screen says how many areas are free.
+- **Sites.** The production owner gives a site without a crew an idle crew of its plaza (ordinary). A crew that has lost its site is proposed a new one at the lowest tier, making the product last sold (a one-off, so always the player's say).
+- **Upgrades** are an owner setting, `propose_upgrades`, off by default. A bigger site is the player's decision, because it multiplies revenue and heat.
+- **Hiring** counts the leader's own crew by its members and hires for it. It has no unit, so it had always counted as empty and its plan was always refused, which also kept every other crew from a plan.
+- Not adopted: holding production back at raised heat for steady owners. The bands are met without it.

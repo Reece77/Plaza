@@ -28,6 +28,7 @@ from plaza.sim.members import Members
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.structure import SECOND_IN_COMMAND, root_leader, staff
 
+BP: Final = 10_000  # tunable-exempt: basis points in one
 type OwnerKind = Literal["seat", "second_in_command", "lead"]
 SCORE_SCALE: Final = 20.0  # tunable-exempt: attributes run 1-20; skill share = score / 20
 
@@ -75,8 +76,20 @@ def true_score(state: CoreState, data: GameData, area: AreaDef, person_id: int) 
 
 
 def skill_share(state: CoreState, data: GameData, area: AreaDef, person_id: int) -> float:
-    """`run_areas`' skill share, 0..1."""
-    return true_score(state, data, area, person_id) / SCORE_SCALE
+    """`run_areas`' skill share, 0..1, less the owner's overload (PL-M20b)."""
+    share = true_score(state, data, area, person_id) / SCORE_SCALE
+    return max(0.0, share - overload(data, state.sub(Automation), person_id))
+
+
+def areas_past(data: GameData, automation: Automation, person_id: int) -> int:
+    """The areas a member runs past the ones they can run without loss (PL-M20b)."""
+    return max(0, len(automation.areas_of(person_id)) - data.balance.automation.free_areas)
+
+
+def overload(data: GameData, automation: Automation, person_id: int) -> float:
+    """The skill share an owner loses on every area they run, for the areas past
+    `automation.free_areas` (PL-M20b, question 9)."""
+    return areas_past(data, automation, person_id) * data.balance.automation.overload_bp / BP
 
 
 def shown_fit(state: CoreState, data: GameData, area: AreaDef, person_id: int) -> FitBand:

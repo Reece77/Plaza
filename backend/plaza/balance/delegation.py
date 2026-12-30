@@ -27,6 +27,7 @@ from typing import ClassVar, Final
 from simcore.people.models import AttrSet, Person, Personality, Skills
 
 from plaza.balance.strategies import Cautious
+from plaza.sim.actions import Promote
 from plaza.sim.automation import owners as own
 from plaza.sim.automation.actions import AnswerProposal, AutomateAll, SetAreaOwner
 from plaza.sim.automation.state import Automation, Proposal
@@ -62,8 +63,10 @@ class Delegator(Cautious):
             return
         if self.state.turn == AUTOMATE_FROM:
             self.automate()
-        elif self.state.turn % MONTHS_PER_YEAR == 0:
-            self.reautomate()  # each January: any area left without an owner is given again
+        elif self.state.turn % MONTHS_PER_YEAR == 0 or self.ownerless():
+            # each January, and in any month an area has lost its owner (PL-M20b: the digest and
+            # the Automation screen show it; until then it waited for January)
+            self.reautomate()
         self.answer_proposals()
 
     # --- automating --------------------------------------------------------------------------
@@ -77,6 +80,9 @@ class Delegator(Cautious):
             self.spread()
         if self.owner_score is not None:
             self.set_owner_scores(self.owner_score)
+
+    def ownerless(self) -> bool:
+        return len(self.owners()) < len(self.data.automation.areas)
 
     def reautomate(self) -> None:
         self.fill_seats()  # a seat left empty is filled again, as a delegating player would
@@ -105,12 +111,18 @@ class Delegator(Cautious):
         for seat, area in SEATS:
             if seat in held:
                 continue
-            for pid in self._ranked(area):
-                if pid in seated:
-                    continue
+            free = [pid for pid in self._ranked(area) if pid not in seated]
+            for pid in free:
                 if self.attempt(AppointSeat(seat, pid)):
                     seated.add(pid)
                     break
+            else:  # PL-M20b: nobody free has the rank, so the best fit is promoted to it
+                if (
+                    free
+                    and self.attempt(Promote(free[0]))
+                    and self.attempt(AppointSeat(seat, free[0]))
+                ):
+                    seated.add(free[0])
 
     def owners(self) -> dict[str, int]:
         return {

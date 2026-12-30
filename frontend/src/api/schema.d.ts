@@ -2236,6 +2236,8 @@ export interface components {
         AutomationOut: {
             /** Owner Energy */
             owner_energy: number;
+            /** Free Areas */
+            free_areas: number;
             /** Areas */
             areas: components["schemas"]["AreaOut"][];
             /** Proposals */

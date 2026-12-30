@@ -938,6 +938,8 @@ automation: # PL-M17 delegation everywhere (ADR PL-0017; TST formulas.md 40, in 
   proposal_months: 3 # an unanswered proposal lapses as declined ("expired") after 3 months
   cooloff_months: 6 # months before an owner proposes a declined or expired move again
   owner_energy: 100 # energy points an owner spends on their areas a month, in the player's priority order (TST 40.3)
+  free_areas: 2 # areas one owner runs without loss (PL-M20b, Reece's question 9)
+  overload_bp: 1000 # bp of skill share an owner loses on EVERY area they run for each area past free_areas (1000 = 2 points of score of 20)
   cut_share_bp: 1000 # laying off 10% or more of a unit in a month is a one-off (TST 40.2)
   lead_min_rank: member # an area lead's lowest rank (the seats' own minimum)
   spread: 0.282 # sd of the owner's month quality q = area score / 20 + noise (sim-core run_areas)
@@ -1026,6 +1028,8 @@ leader: # PL-M18 the leader's life (ADR PL-0021; spec 2.2-2.3; TST formulas.md 3
     energy_load: 30.0 # points for a whole budget used above comfort (TST 32.1's 30)
     heat_from_band: 2 # the leader's own heat band (index, 2 high) from which heat strains
     heat_band: 3.0 # points a band at or above it (high 3, severe 6, extreme 9)
+    org_heat_from_band: 2 # the organisation's heat band (index, 2 high) from which it strains the leader (PL-M20b, Reece's question 10)
+    org_heat_band: 4.5 # points a band at or above it (high 4.5, severe 9, extreme 13.5; 6 burnt out 36 of 40 aggressive leaders by 2016, 4 only 11)
     case: 6.0 # an open case against the leader past investigation, or the leader in custody
     war: 4.0 # the organisation in a war
     low_confidence: 4.0 # the holders' weight-averaged confidence below council.confidence.low

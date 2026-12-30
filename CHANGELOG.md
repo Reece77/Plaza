@@ -11,6 +11,10 @@ v2 work is listed under [Unreleased] until 2.0.0 (PL-M20). 1.0.x releases carry 
 Brief `docs/tasks/PL-M20-v2-balance.md` (approved by Reece, 2026-12-27, with all twelve defaults).
 
 - **The headline targets are rows** T-M20-1 to T-M20-8 (`plaza/balance/v2.py`), read by `calibrate --years 30`: `--scope headline` each night with events on, `--scope full` (events off too) on Sundays and at each phase's close, in twelve shards with a 30-year guard. `docs/ci.md`.
+- **Delegated organisations keep going.** Owners now hire for the leader's own crew (a bug stopped every hiring plan while it worked a site), propose a new site for a crew that lost its own, and crew idle sites.
+- **One owner for everything costs something:** past two areas, an owner runs every one of them less well.
+- **Site upgrades are proposed only if you turn them on** in the production area's settings. T-M17-1 and T-M17-3 are met, both misses since PL-M17.
+- **A hot organisation wears its leader down.** From high heat up, the organisation's heat adds to the leader's monthly stress, and the Leader screen says so. T-M18-3 is met.
 - **New reference players** (`plaza/balance/v2_players.py`): research on each of the five strategies, a sit-down player that asks for the highest step first, a campaign by Veracruz and Colón to Cartagena, and an exporter to the US Midwest and US East. The delegators, the exit player and the sit-down players now run in the same job list.
 - **"Survives" is an active organisation in December 2035** (Reece), successors included, with the first leader in office and depositions reported beside it.
 - **The reference players name a successor again after every succession**, so a second conviction no longer ends a campaign that has people to lead it.

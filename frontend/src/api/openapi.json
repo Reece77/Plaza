@@ -8481,6 +8481,10 @@
             "type": "integer",
             "title": "Owner Energy"
           },
+          "free_areas": {
+            "type": "integer",
+            "title": "Free Areas"
+          },
           "areas": {
             "items": {
               "$ref": "#/components/schemas/AreaOut"
@@ -8499,6 +8503,7 @@
         "type": "object",
         "required": [
           "owner_energy",
+          "free_areas",
           "areas",
           "proposals"
         ],
