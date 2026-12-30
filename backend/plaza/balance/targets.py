@@ -158,19 +158,12 @@ def _share_target(
     return read
 
 
-# PL-M10c (Reece, 2026-12-19, brief decision 12): gating every dirty-book cost on cash (ADR
-# PL-0020 section 2) moves T-M3c-1 and T-M3c-2 below their bands: the frozen logistics player
-# hires without a budget, and its supply and haulage had run on dirty cash below zero. They are
-# known misses owned by PL-M20, bounded at PL-M10c's reading (floored to the shown precision):
-# a reading below the floor is a miss again. T-M9c-1 read one seed over its band, within noise
-# (PL-M10 decision 12); its bound is that reading.
+# A known miss is a target out of its band that Reece has accepted until a named milestone, held
+# to a bound: a reading beyond it is a miss again. T-M9c-1 read one seed over its band at PL-M10c,
+# within noise (PL-M10 decision 12); its bound is that reading.
 KNOWN_MISS: Final = "known miss (PL-M20)"
 WITHIN_NOISE: Final = "met within noise (PL-M20)"
 ACCEPTED: Final[frozenset[str]] = frozenset({"met", KNOWN_MISS, WITHIN_NOISE})
-KNOWN_FLOORS: Final[dict[str, float]] = {  # tunable-exempt: PL-M10c's readings, floored
-    "T-M3c-1": 0.29,
-    "T-M3c-2": 2.41,
-}
 SOLVENCY_NOISE_BOUND: Final = 3  # tunable-exempt: seeds a strategy, PL-M10c's reading
 # PL-M20 (Reece, 2026-12-28): what informants give on the organisation now counts, which moves
 # T-M9c-1 and T-M10-4 one seed out; known misses at these readings until phase 2 closes.
@@ -189,35 +182,33 @@ def _named(rs: Readings, key: str) -> dict[int, tuple[float, int]]:
     return {s: (named[s] / months[s] if months[s] else 0.0, months[s]) for s in sorted(months)}
 
 
-def _m3c(
-    stage: int,
-    lo: float,
-    hi: float,
-    floor: float | None = None,
-    player: str = "m3c",
-    beside: tuple[str, ...] = ("m3c/events-on", "m3c/rivals-on"),
-) -> Callable[[Readings], tuple[str, str]]:
-    """`floor` (PL-M10c): a known miss's bound; a reading below the band but at or above it is
-    a `KNOWN_MISS`, below it a miss. `player` is the run judged, `beside` those printed."""
+def _m3c_stage2(rs: Readings) -> tuple[str, str]:
+    """T-M3c-1, on the solvent logistics player (PL-M20 question 8), the frozen one beside it."""
+    lo, hi = STAGE_2_BAND
+    by = _named(rs, "m3c/solvent")
+    if 2 not in by:
+        return "no months at this stage", "miss"
+    mean, months = by[2]
+    frozen = _named(rs, "m3c").get(2, (0.0, 0))[0]
+    text = f"{mean:.2f} a month over {months} months (band 1-2; the frozen player {frozen:.2f})"
+    return text, "met" if lo <= mean <= hi else "miss"
 
-    def read(rs: Readings) -> tuple[str, str]:
-        by = _named(rs, player)
-        if stage not in by:
-            return "no months at this stage", "miss"
-        mean, months = by[stage]
-        extra = []
-        for k in beside:
-            if stage in (o := _named(rs, k)):
-                extra.append(f"{'frozen' if k == 'm3c' else k} {o[stage][0]:.2f}")
-        text = f"{mean:.2f} a month over {months} months" + (
-            f" ({', '.join(extra)})" if extra else ""
-        )
-        if lo <= mean <= hi:
-            return text, "met"
-        known = floor is not None and floor <= mean < lo
-        return text, KNOWN_MISS if known else "miss"
 
-    return read
+STAGE_2_BAND: Final = (1.0, 2.0)  # tunable-exempt: named shipments a month
+STAGE_3_PLAYERS: Final = ("aggressive/events-on", "warlord/events-on")
+STAGE_3_BAND: Final = (3.0, 5.0)  # tunable-exempt: named shipments a month
+
+
+def _m3c_stage3(rs: Readings) -> tuple[str, str]:
+    """T-M3c-2, on the strategies that reach stage 3 (PL-M20 question 8, settled 2026-12-30):
+    each is in the band. The solvent logistics player of T-M3c-1 never reaches it."""
+    lo, hi = STAGE_3_BAND
+    parts, ok = [], True
+    for key in STAGE_3_PLAYERS:
+        mean, months = _named(rs, key).get(3, (0.0, 0))
+        parts.append(f"{key.split('/')[0]} {mean:.2f} a month over {months} months")
+        ok = ok and months > 0 and lo <= mean <= hi
+    return "; ".join(parts) + " (band 3-5 each)", "met" if ok else "miss"
 
 
 def _stage1_none(rs: Readings) -> tuple[str, str]:
@@ -1379,19 +1370,13 @@ TARGETS: Final[tuple[Target, ...]] = (
         "T-M3c-1",
         "named shipments a month at stage 2: 1 to 2",
         ("m3c/solvent", "m3c"),
-        _m3c(2, 1.0, 2.0, player="m3c/solvent", beside=("m3c",)),
+        _m3c_stage2,
     ),
     Target(
         "T-M3c-2",
         "named shipments a month at stage 3: 3 to 5",
-        ("m3c", "aggressive/events-on", "warlord/events-on"),
-        _m3c(
-            3,
-            3.0,
-            5.0,
-            KNOWN_FLOORS["T-M3c-2"],
-            beside=("aggressive/events-on", "warlord/events-on"),
-        ),
+        STAGE_3_PLAYERS,
+        _m3c_stage3,
     ),
     Target("T-M3c-3", "nothing named at stage 1", ("m3c",), _stage1_none),
     Target(

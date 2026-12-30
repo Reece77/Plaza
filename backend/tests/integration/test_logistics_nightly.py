@@ -15,7 +15,8 @@ from tests.logistics_reference import readings
     reason=(
         "PL-M10c (Reece, 2026-12-19): with every dirty-book cost gated on cash (ADR PL-0020 "
         "section 2) this player, which hires without a budget, reads 0.29 at stage 2 and 2.41 "
-        "at stage 3; T-M3c-1 and T-M3c-2 are known misses owned by PL-M20"
+        "at stage 3. PL-M20 (question 8) reads T-M3c-1 and T-M3c-2 on players that stay "
+        "solvent, in the guarded calibration"
     ),
 )
 def test_named_shipments_by_stage() -> None:
