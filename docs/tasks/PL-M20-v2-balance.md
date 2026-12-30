@@ -321,6 +321,7 @@ The work comes to **30 sub-tasks**, past the limit of about 18, so it is propose
 51. **Phase 3 is closed** (`docs/reports/PL-M20-phase-3.md`; run 52680318624 at `93a4003`). H-5 is met on every count. H-2 is met at 13 more falls (12 needed) with events on, and reads 11 with events off, which is printed and not judged. PL-M20b watches it.
 52. **Pinned again**, since campaigns moved: the Europe cases test (seed 7 → 1) and the director's caps (aggressive 3 → 4), whose games now end early; and the practice saves `pt-war` (1 → 2: on seed 1 a rival attacks first), `pt-research` (1 → 2: seed 1's project, "Consistency I", shares a word with a hidden trait that the printout test forbids), `exit-ready` (8 → 10: seed 8 no longer reaches it) and `exit-fails` (18 → 19: seed 18's review now succeeds). Every exit seed was played out. `docs/playtest.md` also listed `pt-heat`, `pt-captured` and `pt-sitdown` with out-of-date seeds or dates.
 53. **The snapshots are re-recorded once for PL-M20a**: golden, state cache, v1 window and no-reach.
+54. **Row 48 is done early** (from sub-task 26): the nightly's campaign timing takes each month of year 30 as the fastest of three plays, as question 11 approved, with both limits unchanged. The 360-month mean keeps one play of the first 29 years, which one stall cannot move. One month of the closing nightly took 567 ms on a slow runner (run mean 232 ms); alone in this container the same game's slowest month is 301 ms and its mean 139 ms.
 
 ## Follow-ups
 

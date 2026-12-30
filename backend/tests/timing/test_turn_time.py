@@ -321,8 +321,17 @@ def test_the_campaign_averages_under_250_ms(
 ) -> None:
     from tests.support import make_save
 
+    # PL-M20 (question 11, approved by Reece): each month of year 30 is the fastest of three
+    # plays, as `check-timing` reads it, so one stall of a shared runner is no miss.
     path = make_save(save_dir, data, slug="campaign", seed=SEED)
-    times = campaign_reading(path, data, succession=True)
+    times = campaign_reading(path, data, turns=YEAR_30, succession=True)
+    plays = []
+    for run in range(RUNS):
+        _copy(path, f"campaign{run}")
+        copy = saves.open_save(save_dir, f"campaign{run}")
+        assert saves.read_state(copy)[0].turn == YEAR_30  # the copy holds every month played
+        plays.append(campaign_reading(copy, data, turns=12, succession=True))
+    times += [min(month) for month in zip(*plays, strict=True)]
     print("\n" + reading_table(times))
     assert statistics.mean(times) < CAMPAIGN_MEAN_BUDGET_S
     assert max(times[YEAR_30:]) < YEAR_30_BUDGET_S
