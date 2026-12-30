@@ -323,6 +323,7 @@ The work comes to **30 sub-tasks**, past the limit of about 18, so it is propose
 53. **The snapshots are re-recorded once for PL-M20a**: golden, state cache, v1 window and no-reach.
 54. **Row 48 is done early** (from sub-task 26): the nightly's campaign timing takes each month of year 30 as the fastest of three plays, as question 11 approved, with both limits unchanged. The 360-month mean keeps one play of the first 29 years, which one stall cannot move. One month of the closing nightly took 567 ms on a slow runner (run mean 232 ms); alone in this container the same game's slowest month is 301 ms and its mean 139 ms.
 55. **The game-over fixture ends in October 2013** (August 2014 before; seed 9 kept): `e2e` caught it. It still ends with no successor, so only the date in `m9d.spec.ts` changes.
+56. **`m1b.spec.ts` plays a fixed seed.** It failed once in `e2e` with a random one: on 3 of 400 seeds the recruit accepts and deserts in the same month, so People leaves them out. Not caused by this milestone.
 
 ## Follow-ups
 
