@@ -825,7 +825,7 @@ conflict: # wars, truces and alliances (PL-M7b; ADR PL-0010; brief questions 12-
     pressure: { factor: 1, cost_cents: 200000, loss_bp: 50, heat_bp: 100, leader_heat_bp: 30, press_bp: 0, loyalty_bp: 0 } # $2,000 a committed member a month; 0.5% of committed members lost at the other side's full share
     open_conflict: { factor: 2, cost_cents: 500000, loss_bp: 150, heat_bp: 300, leader_heat_bp: 100, press_bp: 0, loyalty_bp: -100 } # $5,000; 1.5%; local loyalty -1 point a month
     all_out: { factor: 4, cost_cents: 1200000, loss_bp: 400, heat_bp: 800, leader_heat_bp: 300, press_bp: 300, loyalty_bp: -300 } # $12,000; 4%; press +3 points a month; loyalty -3
-  k_bp: 600 # the shift's scale: control points a month at factor 1 and full strength advantage (PL-0010 section 3)
+  k_bp: 1000 # the shift's scale: control points a month at factor 1 and full strength advantage (PL-0010 section 3); 600 before PL-M20: a rival's control recovered almost as fast as a won war took it, and only 4 of 40 campaigns took a plaza abroad by 2016 (T-M20-5)
   noise_sd_bp: 300 # sd of a contested plaza's monthly local events, 3 control points
   max_shift_bp: 2500 # war_shift clamps a month's change to 25 control points
   capture_control_bp: 2000 # the taker holds a captured plaza at control 20, contested (question 14)
@@ -865,6 +865,9 @@ conflict: # wars, truces and alliances (PL-M7b; ADR PL-0010; brief questions 12-
     break_threshold_bp: 5000 # the council's yes weight of the weight cast to break an alliance
   agency: # sub-tasks 20 and 22
     stand_down_stage: trial # a case at trial on either side stands both down (action before PL-M10: the warlord's route and member cases reached action within a month of its war opening)
+    # PL-M20 (H-5): a route or a site at trial stood wars down too; one was open in 14-33% of months, and
+    # taking a plaza needs six or more in a row, so stronger attackers rarely finished.
+    stand_down_kinds: [organisation, person, rival] # the kinds of case that stand a war down
     war_utility_bp: 0 # points on each side's target utility while at war (250 before PL-M10, 500 before PL-M7b's calibration: with the agency's PL-M10 weights a war needs no extra pull to draw cases)
     all_out_utility_bp: 0 # points added while all-out (750 before PL-M10, 1500 before PL-M7b's calibration; as above)
   ai: # a rival's war by rule (sub-task 16)

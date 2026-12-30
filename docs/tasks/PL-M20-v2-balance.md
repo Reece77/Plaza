@@ -307,6 +307,17 @@ The work comes to **30 sub-tasks**, past the limit of about 18, so it is propose
 45. **Phase 2 is closed** (`docs/reports/PL-M20-phase-2.md`; run 52665882652 at `4f6e73d`). T-M9c-1 and T-M10-4 are met, so their bounds of 2026-12-28 are removed. Over 2017-2035 cannabis earns at the median for every strategy but still loses on some seeds; no band was approved for those years.
 46. **T-M11-1 is re-owned to sub-task 19**, a known miss bounded at 1.03x (band 1.05x): seeds 1-40 read 1.03x and seeds 41-80 1.07x. Research barely pays for a cautious player, which H-4 already tunes there.
 47. **H-2 has no seed to spare after phase 2:** aggressive falls on 18 of 40 against cautious's 6 (12 more needed). Phase 3 watches it, with T-S18-4 (item 33).
+48. **Row 23, first the script** (`CorridorsPlayer`, so all three campaigners). It fought with ten members and a sixth of its cash, where $2,000 of war spending buys the strength of about two members at $5,000 each a month; it left claims unstaffed, held a rich cash pile through slow wars and took every truce. It now claims and secures with ten, fights with four, buys twice the rival's strength as the War screen shows it, goes all-out while its cash carries six months of that, and refuses truces until its cash runs down. Tried and dropped: waiting to rebuild to 16, 20 or 24 members before a war (Andean 11, 4 and 4 of 20 seeds, against 12), 3 or 4 times the rival's strength (no better).
+49. **Two rule fixes in the agency's stand-down, each with a test** (`tests/unit/test_conflict.py`). (a) A route or a site at trial no longer ends the organisation's wars; a case against the organisation, a member or a rival still does (new key `conflict.agency.stand_down_kinds`). One of the player's cases was at trial in 14-33% of months. (b) Attention "targeted" on both sides ends a war only when **both** fight all-out. Before, either side's choice was enough, so a losing rival ended the war by escalating, every third month, and kept its plaza.
+50. **Row 24: `conflict.k_bp` 600 → 1000.** A won war took control about as fast as the rival recovered it. Seeds 1-40, `corridors`:
+
+    | `k_bp` | Andean | Pacific | Force by 2016 (median months) | v1 rows |
+    |---|---|---|---|---|
+    | 900 | 22 | 36 | 33 (40s) | all met |
+    | **1000** | **25** | **38** | **34 (47)** | all met |
+    | 1100 | 27 | 38 | 35 (46) | T-M9c-1 only within noise; T-M10-4 on its line twice |
+
+    `corridors.projection` is unchanged: it scales members only, and money is most of a campaign's strength.
 
 ## Follow-ups
 

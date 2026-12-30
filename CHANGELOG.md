@@ -17,6 +17,7 @@ Brief `docs/tasks/PL-M20-v2-balance.md` (approved by Reece, 2026-12-27, with all
 - **The reference players appoint plaza holders** where a plaza loses control for want of one, and answer a holder's falling confidence with a lower tribute rule, a word before the vote and, last, by taking the plaza back.
 - **The five strategies recover from their losses from January 2017**: they hire first while small, open sites where they hold ground, and name each new crew apart. Before 2017 they play exactly as before, so no v1 row moves.
 - **Influence and informants in Europe read Europe's agency** (its informant programmes, pressure, political cycle and shocks), not the FND. A game that never opens Europe is unchanged.
+- **Wars move control faster** (`conflict.k_bp` 600 → 1000), and the agency stands a war down for a case against people, not a route or a site, and for all-out war only when both sides fight one. The campaign players spend on wars as the War screen's figures suggest.
 - **A successor who leads never deserts.** Only the founder was barred, so a campaign could go on for years with no leader.
 - **Informants' intel on the organisation counts.** It was dropped every month. `agency.informants.intel_bp` goes from 300 to 20 with it, on every target an informant can name.
 - **Reach is cheaper, does more and is exposed less often** (`influence.*`): about a third of its price, stronger customs and courts relief, and at most 3% a month to be exposed (15% before). T-M16-1 to T-M16-4 have bands, judged by their runner.

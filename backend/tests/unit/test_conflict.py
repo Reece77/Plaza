@@ -4,15 +4,19 @@ Explain."""
 from __future__ import annotations
 
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 from simcore.kernel.ledger import apply_entries
 from simcore.org.models import OrgState
 from simcore.state import CoreState
 
+from plaza.sim import conflict as conflict_rules
 from plaza.sim import rivals_ai
 from plaza.sim.actions import apply_action
 from plaza.sim.agency import candidates, war_term_bp
+from plaza.sim.agency_data import STAGES
+from plaza.sim.agency_state import TARGETED, Enforcement
 from plaza.sim.books import chart
 from plaza.sim.conflict import (
     break_alliance,
@@ -423,6 +427,45 @@ def test_the_shipped_war_terms_add_nothing(data: GameData) -> None:
     hot = act(state, data, SetWarIntensity(war.id, "all_out"))
     expected = terms.war_utility_bp + terms.all_out_utility_bp
     assert war_term_bp(hot, data, "rival", war.defender) == expected
+
+
+@pytest.mark.parametrize(
+    ("kind", "stage", "stops"),
+    [
+        ("organisation", "trial", True),
+        ("person", "trial", True),
+        ("route", "trial", False),  # PL-M20: it is about one route, not the war's sides
+        ("site", "trial", False),
+        ("organisation", "indictment", False),
+    ],
+)
+def test_only_a_trial_of_people_stands_a_war_down(
+    data: GameData, kind: str, stage: str, stops: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    state, war = at_war(data)
+    assert not conflict_rules._agency_pressure(state, data, war)
+    case = SimpleNamespace(kind=kind, subject_id=1, stage_index=STAGES.index(stage))
+    monkeypatch.setattr(Enforcement, "open_cases", lambda _self: (SimpleNamespace(case=case),))
+    assert conflict_rules._agency_pressure(state, data, war) is stops
+
+
+def test_one_side_cannot_end_a_war_by_going_all_out(
+    data: GameData, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """PL-M20: with both sides targeted, a losing rival's escalation ended every war at once."""
+    state, war = at_war(data)
+    rows = (
+        SimpleNamespace(kind="organisation", target_id=PLAYER_ORG_ID, attention=TARGETED),
+        SimpleNamespace(kind="rival", target_id=war.defender, attention=TARGETED),
+    )
+    monkeypatch.setattr(conflict_rules, "target_rows", lambda _state: rows)
+    for mine, theirs, stops in (
+        ("open_conflict", "all_out", False),
+        ("all_out", "open_conflict", False),
+        ("all_out", "all_out", True),
+    ):
+        w = replace(war, attacker_intensity=mine, defender_intensity=theirs)
+        assert conflict_rules._agency_pressure(state, data, w) is stops
 
 
 # --- views and Explain (sub-task 23) -----------------------------------------------------------
