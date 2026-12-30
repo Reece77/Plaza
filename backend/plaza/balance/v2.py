@@ -39,6 +39,7 @@ from plaza.balance.rows import (
 )
 from plaza.balance.sitdown_reference import SAT, SITDOWN_PLAYERS, WORD
 from plaza.balance.strategies import STRATEGIES
+from plaza.balance.substitution import Substituter
 from plaza.balance.v2_players import V2_PLAYERS
 from plaza.balance.world_players import WORLD_PLAYERS
 
@@ -73,6 +74,7 @@ _HEADLINE: Final[dict[str, Any]] = {
     **_SPARING,
     SAT: SITDOWN_PLAYERS[SAT],
     **_DELEGATORS,
+    "substituter": Substituter,  # for the guard on T-M12-1 and T-M12-2
 }
 _BESIDE: Final[dict[str, Any]] = {
     **{k: v for k, v in SITDOWN_PLAYERS.items() if k.endswith("/sitdowns")},
@@ -287,9 +289,13 @@ def _keys(*players: str) -> tuple[str, ...]:
     return tuple(key(p) for p in players)
 
 
-# The 30-year guard: the rows inside their bands, which must stay there. A row joins when its
-# phase closes (PL-M20's brief); T-M11-2 was met at PL-M11.
-GUARDED_30: Final[frozenset[str]] = frozenset({"T-M11-2", "T-M20-1"})
+# The 30-year guard: every row met at PL-M20's close, which must stay met.
+GUARDED_30: Final[frozenset[str]] = frozenset(
+    {
+        *("T-M11-2", "T-M12-1", "T-M12-2", "T-M13-1", "T-M13-5"),
+        *(f"T-M20-{n}" for n in range(1, 8)),  # T-M20-8 is `make check-timing`'s
+    }
+)
 
 V2_TARGETS: Final[tuple[Target, ...]] = (
     Target(

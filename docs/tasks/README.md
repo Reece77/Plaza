@@ -35,4 +35,4 @@ One brief per milestone, in roadmap order (`docs/roadmap.md`). The session named
 | [PL-M19-legitimacy-exit.md](PL-M19-legitimacy-exit.md) | PL-M19, the legitimacy exit | merged (`pl-m19-done`) |
 | [PL-M15-sit-downs.md](PL-M15-sit-downs.md) | PL-M15, sit-downs (sim-core v1.1.0) | merged (`pl-m15-done`) |
 | [PL-M19c-ci-and-fixes.md](PL-M19c-ci-and-fixes.md) | PL-M19c, CI capacity and v2 fixes | merged (`pl-m19c-done`) |
-| [PL-M20-v2-balance.md](PL-M20-v2-balance.md) | PL-M20, v2 balance (Plaza v2.0.0) | PL-M20a done (`pl-m20a-done`); PL-M20b next |
+| [PL-M20-v2-balance.md](PL-M20-v2-balance.md) | PL-M20, v2 balance (Plaza v2.0.0) | PL-M20a merged (`pl-m20a-done`); PL-M20b ready to merge |

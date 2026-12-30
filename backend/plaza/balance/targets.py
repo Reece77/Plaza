@@ -1698,7 +1698,7 @@ TARGETS: Final[tuple[Target, ...]] = (
 )
 
 
-# PL-M10 sub-task 18: the rows met at PL-M10's merge. The nightly `calibration` job runs the
+# The rows met at PL-M10's merge and at PL-M20's close. The nightly `calibration` job runs the
 # runner with `--guard`, which fails when one of these misses; known misses stay readings.
 GUARDED: Final[frozenset[str]] = frozenset(
     {
@@ -1706,8 +1706,11 @@ GUARDED: Final[frozenset[str]] = frozenset(
         *("T-M7b-1", "T-M7b-2", "T-M7c-1", "T-M7d-1", "T-M8-1", "T-M9c-1"),
         *("T-S18-1", "T-S18-2", "T-S18-3", "T-S18-4"),
         *(f"T-M10-{n}" for n in range(1, 11)),
+        # PL-M20's close: the v2 rows, and T-M7c-3, met again at its phase 2
+        *("T-M7c-3", "T-M11-1", "T-M18-2", "T-M18-3", "T-M18-5"),
+        *(f"T-M17-{n}" for n in range(1, 6)),
     }
-)  # T-M7c-3 is met within noise (two seeds short), so it stays a reading (brief item 16)
+)
 
 
 def guard_failures(
@@ -1717,11 +1720,10 @@ def guard_failures(
     reading within noise, still inside its bound), as a line for the job's log. `guarded` is the
     30-year guard's rows; the v1 guard's when it is not given."""
     out = []
-    met = "met at PL-M10's merge" if guarded is None else "met before"
     for tid in sorted(GUARDED if guarded is None else guarded):
         row = verdicts.get(tid, {"reading": "not in the run", "verdict": "not read"})
         if row.get("verdict") not in ACCEPTED:
-            out.append(f"{tid}: {row.get('reading')} ({row.get('verdict')}; {met})")
+            out.append(f"{tid}: {row.get('reading')} ({row.get('verdict')}; met before)")
     return out
 
 

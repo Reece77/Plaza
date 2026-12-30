@@ -16,8 +16,8 @@ PL-M5c, with two more from PL-M9a, one from PL-M17, one from PL-M18, one from PL
 | `pt-research` | Stage 2 (27 members), three sites, four routes and a retail front, with **two research projects running** (Yield I in production, Routing I in logistics, each well past half done with a researcher), low heat, no war and no open case. | 2 | January 2009 |
 | `pt-substitution` | Mid-2017, with **a fentanyl lab running** and the **first substitution race open** since March: its research can start, its whole cost is in cash, and NPP and 4-ANPP are controlled from October. No war. | 3 | June 2017 |
 | `pt-coast` | **Mazatlán held** by the organisation's Coast crew, next to **Manzanillo** and the Pacific corridor, which is still an estimate: no one has entered it. | 28 | December 2008 |
-| `exit-ready` | A **lawful group** with every exit condition met and nothing declared. Declared at once and played on with Continue alone, the review ends in a **lawful exit**. | 10 | May 2019 |
-| `exit-fails` | The same position on another seed. Declared at once and played on, the review **fails**. | 19 | June 2021 |
+| `exit-ready` | A **lawful group** with every exit condition met and nothing declared. Declared at once and played on with Continue alone, the review ends in a **lawful exit**. | 28 | October 2022 |
+| `exit-fails` | The same position on another seed. Declared at once and played on, the review **fails**. | 10 | February 2021 |
 | `pt-europe` | **Cocaine selling in Europe**: bought from an Andean producer, landed at Colón and shipped to **Antwerp**, with its cash waiting there and a cash run open to bring it home. Four products still sell in the US Southwest. | 1 | December 2007 |
 | `pt-sitdown` | **Three people to sit down with**: a rival in an open war, a council member before the December vote, and the suppliers. No one has been sat down with. | 3 | December 2010 |
 
@@ -33,7 +33,7 @@ uv run --project backend python tools/practice_save.py pt-council my-council    
 uv run --project backend python tools/practice_save.py --list                      # the scenarios
 ```
 
-Each build takes a few seconds (under ten on a laptop; the two exit saves play thirteen years and take a minute or two; the nightly test fails if any takes three minutes). It prints the save's path and its position, using only what the screens show. `--all` builds every scenario under its own name and stops at the first one that fails.
+Each build takes a few seconds (under ten on a laptop; the two exit saves play fifteen to seventeen years and take a minute or two; the nightly test fails if any takes three minutes). It prints the save's path and its position, using only what the screens show. `--all` builds every scenario under its own name and stops at the first one that fails.
 
 **On Windows**, `make practice-saves` works in PowerShell and in cmd (PL-M9a: the Makefile's recipes avoid shell-only syntax, and the `windows` CI job runs them through cmd.exe). Without make, run the `--all` line above from the repository's folder. The saves go to the game's save folder (`saves/`, or `PLAZA_SAVE_DIR`); `--save-dir` writes elsewhere. A name already in use is refused unless you pass `--replace`, so a game in progress is never overwritten by accident.
 
@@ -48,7 +48,16 @@ With the launcher (Windows):
 
 From a terminal instead: `make dev`, then open http://localhost:5173 and go to **Saves**.
 
+## What to try in v2
+
+Three things only a long game shows, each from a new game with the start "January 2006" (or a scenario start, to save the first years):
+
+- **Reach December 2035.** Name a successor early and keep another member of holder rank: over thirty years most first leaders are convicted, step down or are removed, and the organisation plays on. A careful organisation is still active at the end in about four games of five, a bold one in about half.
+- **Leave lawfully.** The exit asks for $3 million in businesses that have run clean for seven years, low heat and no open case, then a year's review. Start buying businesses about ten years before you mean to leave.
+- **Hand areas over.** One owner runs two areas well and more of them less well; site upgrades are proposed only if you turn them on in the production area's settings.
+
 ## What to try
+
 
 - **`pt-start`**: the first year. Recruit, set pay, open a crew, read the Overview's Explain.
 - **`pt-growth`**: Organisation (the cell, seats), Shipments (named results), Supply chain, Books (the front, laundering), and Investigations for the open case.
@@ -69,10 +78,10 @@ From a terminal instead: `make dev`, then open http://localhost:5173 and go to *
 
 ## When a build fails
 
-A scenario plays its pinned seed and, if that misses the position, three fallback seeds. `pt-war` and `pt-import` follow the same rule. Their players never propose a truce or take the second offer: those choices are left to you. If all miss, it exits naming the position it could not reach. Balance work (PL-M10) can move a seed; the nightly test `tests/integration/test_practice_saves.py` then fails and the seed is re-pinned in `backend/tests/practice.py`.
+A scenario plays its pinned seed and, if that misses the position, three fallback seeds. `pt-war` and `pt-import` follow the same rule. Their players never propose a truce or take the second offer: those choices are left to you. If all miss, it exits naming the position it could not reach. Balance work (PL-M10, PL-M20) can move a seed; the nightly test `tests/integration/test_practice_saves.py` then fails and the seed is re-pinned in `backend/tests/practice.py`.
 
 ## Scenario starts and a game-over save (PL-M9d)
 
 The two scenario starts, **A network, January 2010** and **An organisation, January 2013**, are in New game's start picker. They are not practice saves: each is a new game of your own (your names, background and difficulty), built through the real save path from January 2006 to its handover month while New game shows the progress (about half a minute for 2010, and a minute or more for 2013). It earns achievements from the handover on. The Chronicle and Statistics show the earlier months as "before you took charge". From a terminal: `uv run plaza new-game --name net --start network_2010` (or `organisation_2013`).
 
-For "what brought us down", build the game-over save: `cd backend && uv run python -m tests.presentation_fixture <save dir> ended` (seed 3, about two minutes; the game ends in August 2017 when no successor can be found). Then load `ended` from Saves and follow the game-over banner's link.
+For "what brought us down", build the game-over save: `cd backend && uv run python -m tests.presentation_fixture <save dir> ended` (seed 9, about a minute and a half; the game ends in October 2013 when no successor can be found). Then load `ended` from Saves and follow the game-over banner's link.

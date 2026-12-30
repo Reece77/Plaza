@@ -351,6 +351,10 @@ The work comes to **30 sub-tasks**, past the limit of about 18, so it is propose
 65. **Sub-task 22, the exit (rows 44, H-3): seven clean years, not five** (`legitimacy.clean_months` 60 → 84, inside PL-M19's 36-84). Launderer-to-exit exits on **22 of 40** (28 before; band 10-25), and every failed review breaks on heat. Raising the threshold to $3.5 or $4 million left 27; six years gives 25, on the line; eight, 18. Cautious/exit exits on 17, launderer/exit on 5.
 66. **Row 46, the score:** the median exit sat on the cap of clean wealth retained. It now earns 5 points for each $400,000 ($200,000 before) and scores 215 of 250; no part of the median exit is at its cap (total 499; cautious/exit 405, launderer/exit 518).
 67. **Row 47, events, has its verdict:** T-M13-5 is judged on each strategy's mean, 4-9 a year for cautious and launderer and 7-14 for the other three, which is the reading the inventory called inside. No event key changes.
+68. **Phases 5 and 6 are closed** on one reading (`docs/reports/PL-M20-phase-5.md`, `-6.md`; run 52743628813 at `043c708`): every row with a band is met, with events on and off. The final reading is `docs/reports/PL-M20-calibration.md`.
+69. **Sub-task 26, turn time (H-8, T-M11-4): met.** `make check-timing`, alone: the slowest month of year 30 takes 301 ms with every region live (limit 500), 225 with research everywhere.
+70. **Every met row is guarded** (sub-task 28): ten rows join the 11-year guard and ten the 30-year one. T-M12-1 and T-M12-2 need the substituter, so it joins the headline players (25, 1,000 games a night; the full set is 63 runs).
+71. **Snapshots, once for PL-M20b:** golden, the state cache and the v1 window come out identical, and only the no-reach record changes (the nine strategy games, from sub-task 16's stress). The exit practice saves are pinned again for seven clean years: `exit-ready` 28, 16, 18, 14 and `exit-fails` 10, 40, 20, 5, each declared and played out.
 
 ## Follow-ups
 

@@ -245,7 +245,7 @@ def test_the_nightly_guard_names_each_guarded_row_that_misses(
         "T-M10-2": {"reading": "30/40", "verdict": "miss"},
         "T-M8-1": {"reading": "1 breach", "verdict": "miss"},  # not guarded: a reading
     }
-    assert targets.guard_failures(verdicts) == ["T-M10-2: 30/40 (miss; met at PL-M10's merge)"]
+    assert targets.guard_failures(verdicts) == ["T-M10-2: 30/40 (miss; met before)"]
     del verdicts["T-M10-2"]  # a guarded row the run did not read fails too
     assert len(targets.guard_failures(verdicts)) == 1
 

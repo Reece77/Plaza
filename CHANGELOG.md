@@ -2,9 +2,11 @@
 
 Golden snapshots and the state cache are regenerated only with a line here saying why.
 
-v2 work is listed under [Unreleased] until 2.0.0 (PL-M20). 1.0.x releases carry v1 fixes only.
+v2 work was listed under [Unreleased] until 2.0.0 (PL-M20); v3 work is listed there from now on. 2.0.x releases carry v2 fixes only.
 
-## [Unreleased] — v2, toward 2.0.0
+## [2.0.0] — Plaza v2 (2026-12-30)
+
+Plaza v2.0.0 on sim-core v1.1.0: the full campaign, January 2006 to December 2035. It holds everything merged since v1.0.0 as v2 work (PL-M11 to PL-M19c) and PL-M20, its balance: seeds 1-40, thirty years, events on and off, every reference strategy (brief `docs/tasks/PL-M20-v2-balance.md`; reports `docs/reports/PL-M20-phase-1.md` to `-phase-6.md` and `PL-M20-calibration.md`).
 
 ### PL-M20b, v2 balance: people, v2's systems, events and the release (in progress)
 
@@ -18,6 +20,8 @@ The same brief, sub-tasks 15 to 30.
 - **Research pays a careful player.** Consistency I and II raise the quality ceiling 10% and 20% (5% and 10%), and Throughput I and II route capacity 20% and 40% (10% and 20%). T-M11-1 and T-M20-4 are met.
 - **Sit-downs are no longer a formality.** Suppliers, producers and council members agree about three times in four, not nearly always; a council member's support is worth more when it is won.
 - **The lawful exit asks for seven clean years, not five,** and the score counts clean wealth at half the rate, so a good exit no longer sits at the cap.
+- **Phases 5 and 6 are closed:** `docs/reports/PL-M20-phase-5.md` and `-6.md`. Every row with a band is met over thirty years, with events on and off (`docs/reports/PL-M20-calibration.md`), and the nightly guards them all.
+- **The no-reach record is regenerated once, at PL-M20b's close:** the organisation's heat now strains its leader, which changes the bold strategies' games. Golden files, the state cache and the v1 window are identical.
 
 ### PL-M20a, v2 balance: the spine, the economy and conflict (tag `pl-m20a-done`)
 
