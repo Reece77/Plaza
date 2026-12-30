@@ -34,6 +34,7 @@ from plaza.sim.structure import player_person
 STRESS_LABELS: Final[dict[str, str]] = {
     "energy": "Energy used above comfort",
     "personal_heat": "Personal heat",
+    "organisation_heat": "The organisation's heat",
     "case": "A case against the leader",
     "war": "The organisation at war",
     "low_confidence": "The council's confidence low",

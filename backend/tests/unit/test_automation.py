@@ -5,6 +5,7 @@ proposals, the owner's month quality, routine events, hidden values, and the idl
 
 from __future__ import annotations
 
+import math
 from dataclasses import replace
 from functools import cache
 
@@ -32,15 +33,21 @@ from plaza.sim.automation.actions import (
     SetGuardrail,
 )
 from plaza.sim.automation.config import AREA_KEYS
-from plaza.sim.automation.rules import RULES, Look
+from plaza.sim.automation.rules import RULES, Look, _shortfalls
 from plaza.sim.automation.state import AreaSetting, Automation, Proposal
 from plaza.sim.conflict_actions import CONFLICT_ACTION_TYPES
 from plaza.sim.data_models import GameData
 from plaza.sim.errors import AutomationRuleError
 from plaza.sim.members import Members
-from plaza.sim.org_actions import AppointSeat
+from plaza.sim.org_actions import AppointSeat, OpenPlan
 from plaza.sim.state import PLAYER_ORG_ID
 from plaza.sim.streams import AUTOMATION_STREAM, rng_factory
+from plaza.sim.structure import org_view
+from plaza.sim.supply import tier_of
+from plaza.sim.supply_actions import AssignSiteCrew, OpenSite, UpgradeSite
+from plaza.sim.supply_crews import site_of_members
+from plaza.sim.supply_state import ROOT_CREW, Supply
+from plaza.sim.territory_state import Territory
 
 
 def _put(members: Members, person: Person) -> Members:
@@ -417,3 +424,96 @@ def test_a_one_off_shows_what_it_costs() -> None:
     assert commitment(g.state, data(), up, g.balances) == step > 0
     ftype = data().front_types.types[0]
     assert commitment(g.state, data(), BuyFront(ftype.key, 1), g.balances) == ftype.price_cents
+
+
+# --- PL-M20b: sites reopened, the leader's own crew hired for, and overload ---------------------
+
+
+def _look(g: Game, area: str, *, right: bool = True, **rails: int) -> Look:
+    setting = g.state.sub(Automation).setting(area)
+    setting = replace(setting, guardrails=tuple(sorted(rails.items())))
+    assert setting.owner_id is not None
+    return Look(g.state, g.data, g.balances, setting, setting.owner_id, right)
+
+
+def _without_sites(g: Game) -> None:
+    g.state = g.state.with_sub(replace(g.state.sub(Supply), sites=()))
+
+
+def test_a_crew_without_a_site_is_proposed_a_new_one_and_then_works_it() -> None:
+    g = played(3, 6)
+    _without_sites(g)
+    moves = [m.action for m in RULES["production"](_look(g, "production"))]
+    opened = [a for a in moves if isinstance(a, OpenSite)]
+    assert len(opened) == 1  # one a month, though every crew has none
+    assert opened[0].plaza_id == g.state.sub(Territory).home_plaza_id
+    assert "open_site" in g.data.automation.area("production").one_off  # always the player's say
+    assert g.attempt(opened[0])
+    assert g.state.sub(Supply).sites[0].crew_unit_id is None
+    after = [m.action for m in RULES["production"](_look(g, "production"))]
+    assert not [a for a in after if isinstance(a, OpenSite)]  # the new site is crewed first
+    crews = [a for a in after if isinstance(a, AssignSiteCrew)]
+    assert len(crews) == 1
+    assert g.attempt(crews[0])
+    assert g.state.sub(Supply).sites[0].crew_unit_id == crews[0].unit_id
+
+
+def test_a_wrong_month_reopens_nothing() -> None:
+    g = played(3, 6)
+    _without_sites(g)
+    moves = RULES["production"](_look(g, "production", right=False))
+    assert not [m for m in moves if isinstance(m.action, (OpenSite, AssignSiteCrew))]
+
+
+def test_upgrades_are_proposed_only_when_the_player_turns_them_on() -> None:
+    for month in range(3, 12):
+        g = played(3, month)
+        off = RULES["production"](_look(g, "production"))
+        on = RULES["production"](_look(g, "production", propose_upgrades=1))
+        assert not [m for m in off if isinstance(m.action, UpgradeSite)]
+        if [m for m in on if isinstance(m.action, UpgradeSite)]:
+            return
+    raise AssertionError("no month in which a site at full plan earned")
+
+
+def test_the_leaders_own_crew_is_counted_and_hired_for() -> None:
+    """The root works a site as `ROOT_CREW`, which is no unit: its members were counted as none
+    and its plan refused, so no plan was opened for any crew while it worked one."""
+    g = played(3, 6)
+    org = g.state.sub(OrgState)
+    root_site = g.state.sub(Supply).site_of_unit(ROOT_CREW)
+    assert root_site is not None
+    worked = site_of_members(g.state, org_view(g.state))
+    here = sum(1 for s in worked.values() if s == root_site.id)
+    need = math.ceil(tier_of(g.data, root_site.tier).crew_needed)
+    short = dict((u, n) for u, _r, n in _shortfalls(g.state, g.data)).get(ROOT_CREW, 0)
+    assert short == max(0, need - here)
+    # an industrial site needs more than it has: a plan the dispatcher takes, for no unit
+    bigger = replace(root_site, tier="industrial")
+    g.state = g.state.with_sub(g.state.sub(Supply).put_site(bigger))
+    plans = [
+        m
+        for m in RULES["recruitment"](_look(g, "recruitment", plans_per_month=5))
+        if isinstance(m.action, OpenPlan) and m.action.unit_id is None
+    ]
+    owner = g.state.sub(Automation).setting("recruitment").owner_id
+    assert owner is not None and org.led_unit(owner) is None
+    assert len(plans) == 1 and "leader's own crew" in plans[0].text
+    assert g.attempt(plans[0].action)
+
+
+def test_an_owner_past_two_areas_runs_every_one_less_well() -> None:
+    g = played(1, 1)
+    bal = data().balance.automation
+    second = 2
+    for area in AREA_KEYS:
+        g.attempt(SetAreaOwner(area, None))
+    shares = []
+    for n, area in enumerate(AREA_KEYS, start=1):
+        assert g.attempt(SetAreaOwner(area, second))
+        first = data().automation.area(AREA_KEYS[0])
+        shares.append(own.skill_share(g.state, data(), first, second))
+        assert own.areas_past(data(), g.state.sub(Automation), second) == max(0, n - 2)
+    assert shares[0] == shares[1]
+    lost = [shares[0] - s for s in shares]
+    assert lost == pytest.approx([0, 0, *(bal.overload_bp / 10_000 * k for k in (1, 2, 3))])

@@ -106,6 +106,8 @@ class AutomationBalance(_Strict):
     proposal_months: int = Field(ge=1)  # an unanswered proposal expires after this
     cooloff_months: int = Field(ge=0)  # no new proposal of the same move after a decline
     owner_energy: int = Field(ge=1)  # each owner's energy a month across their areas
+    free_areas: int = Field(ge=1)  # areas one owner runs without loss (PL-M20b)
+    overload_bp: int = Field(ge=0, le=10_000)  # skill share lost on each area per area past them
     cut_share_bp: int = Field(ge=0)  # cutting this share of a unit in a month is a one-off
     lead_min_rank: str = Field(pattern=KEY_PATTERN)  # an area lead's lowest rank
     spread: float = Field(ge=0)  # sd of the owner's month quality (run_areas)

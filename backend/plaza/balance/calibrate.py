@@ -12,7 +12,7 @@ Both carry the commit, the seeds and the years; only the `timing` line varies by
 
 Exits 0 when every game ran, whatever the verdicts (a miss is a reading, brief question 9);
 exits 1 when a game raised. With `--guard` (the nightly job, PL-M10 sub-task 18) it also exits 1
-when a row in `targets.GUARDED`, met at PL-M10's merge, misses.
+when a row in `targets.GUARDED` misses.
 
 `--years 30` is the 30-year mode (PL-M13; PL-M20): it plays only runs to December 2035 and reads
 only `targets.THIRTY_TARGETS`. `--scope headline` plays `v2.HEADLINE`, the players the headline
@@ -201,7 +201,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--years", type=int, default=11)  # PL-M10: to December 2016 (spec §18)
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
     ap.add_argument("--out", default="calibration")
-    # PL-M10 sub-task 18: fail when a row met at PL-M10's merge misses (the nightly job)
+    # PL-M10 sub-task 18: fail when a guarded row misses (the nightly job)
     ap.add_argument("--guard", action="store_true")
     ap.add_argument("--scope", choices=SCOPES, default="full")  # the 30-year mode's runs
     which = ap.add_mutually_exclusive_group()

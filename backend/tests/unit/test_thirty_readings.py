@@ -67,7 +67,10 @@ def test_the_thirty_year_mode_plays_its_scope_and_reads_only_its_rows() -> None:
 def test_every_headline_row_reads_runs_the_nightly_plays() -> None:
     for t in V2_TARGETS:
         assert set(t.runs) <= set(HEADLINE)
-    assert {t.id for t in THIRTY_TARGETS} >= GUARDED_30
+    rows = {t.id: t for t in THIRTY_TARGETS}
+    assert set(rows) >= GUARDED_30
+    for tid in GUARDED_30 - {"T-M13-1"}:  # T-M13-1 reads whichever of its runs were played
+        assert set(rows[tid].runs) <= set(HEADLINE), tid
 
 
 def test_the_eleven_year_run_leaves_the_thirty_year_rows_not_read() -> None:
@@ -138,8 +141,9 @@ def test_events_a_year_read_2017_on_over_the_years_played() -> None:
         _reading(1, 360, events_by_year=[9] * 11 + [4] * 19, criticals_by_year=[0] * 29 + [19]),
         _reading(2, 144, events_by_year=[9] * 11 + [6], criticals_by_year=[0] * 12),
     ]
-    reading, _v = _by_id("T-M13-5").read({"cautious/30y": rows})
-    assert reading == "cautious 4.1/yr, 0.95 critical/yr"
+    reading, verdict = _by_id("T-M13-5").read({"cautious/30y": rows})
+    assert reading == "cautious 4.1/yr (band 4-9), 0.95 critical/yr" and verdict == "met"
+    assert _by_id("T-M13-5").read({"aggressive/30y": rows})[1] == "miss"  # its band is 7-14
 
 
 @pytest.mark.parametrize("name", ["cautious"])

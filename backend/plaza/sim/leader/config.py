@@ -146,6 +146,8 @@ class StressBalance(_Strict):
     energy_load: float = Field(ge=0)
     heat_from_band: int = Field(ge=0, le=4)
     heat_band: float = Field(ge=0)
+    org_heat_from_band: int = Field(ge=0, le=4)  # PL-M20b: the organisation's heat band
+    org_heat_band: float = Field(ge=0)
     case: float = Field(ge=0)
     war: float = Field(ge=0)
     low_confidence: float = Field(ge=0)

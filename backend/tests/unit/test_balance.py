@@ -245,7 +245,7 @@ def test_the_nightly_guard_names_each_guarded_row_that_misses(
         "T-M10-2": {"reading": "30/40", "verdict": "miss"},
         "T-M8-1": {"reading": "1 breach", "verdict": "miss"},  # not guarded: a reading
     }
-    assert targets.guard_failures(verdicts) == ["T-M10-2: 30/40 (miss; met at PL-M10's merge)"]
+    assert targets.guard_failures(verdicts) == ["T-M10-2: 30/40 (miss; met before)"]
     del verdicts["T-M10-2"]  # a guarded row the run did not read fails too
     assert len(targets.guard_failures(verdicts)) == 1
 
@@ -292,7 +292,7 @@ def test_a_bounded_known_miss_passes_the_guard_only_down_to_its_bound(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """PL-M10c: T-M9c-1 is within noise, bounded at its reading; the guard fails a reading
-    beyond a bound. PL-M20: T-M11-1 is a known miss down to 1.03x until sub-task 19."""
+    beyond a bound. PL-M20b: T-M11-1 is judged on its band alone again."""
     from plaza.balance import targets
 
     for worst, verdict in (
@@ -303,13 +303,13 @@ def test_a_bounded_known_miss_passes_the_guard_only_down_to_its_bound(
         monkeypatch.setattr(targets, "_failures", lambda _rs, _p, w=worst: ("x", w))
         assert targets._solvency({}) == ("x", verdict)
     monkeypatch.setattr(targets, "_of", lambda _rs, key: [SimpleNamespace(survived=True)] * 40)
-    for net, verdict in ((10_500, "met"), (10_300, targets.KNOWN_MISS), (10_290, "miss")):
+    for net, verdict in ((10_500, "met"), (10_490, "miss")):
         medians = iter([net, 10_000, 0])  # the researcher's, cautious's, and research spending
         monkeypatch.setattr(targets, "_median", lambda _rows, _what, m=medians: next(m))
         assert targets._m11_pays({})[1] == verdict
     monkeypatch.setattr(targets, "GUARDED", frozenset({"T-M11-1", "T-M9c-1"}))
     verdicts: dict[str, dict[str, object]] = {
-        "T-M11-1": {"reading": "1.03x", "verdict": targets.KNOWN_MISS},
+        "T-M11-1": {"reading": "1.05x", "verdict": "met"},
         "T-M9c-1": {"reading": "3 seeds", "verdict": targets.WITHIN_NOISE},
     }
     assert targets.guard_failures(verdicts) == []

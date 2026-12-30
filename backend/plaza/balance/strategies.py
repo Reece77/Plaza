@@ -86,6 +86,7 @@ class Strategy(Growth):
     truce offers answered by `accepts_truce`."""
 
     SUCCESSOR_TURN: ClassVar[int] = 12  # tunable-exempt: January of the second year
+    SUCCESSORS: ClassVar[int] = 1  # tunable-exempt: members of holder rank kept, at least
 
     FIRST_HIRE: ClassVar[int] = 0  # tunable-exempt: the first month it may hire in
 
@@ -290,7 +291,7 @@ class Strategy(Growth):
         members = state.sub(Members)
         rank = data.balance.council.holder_min_rank
         wanted = len(self.unheld()) + 1  # one more, for the successor
-        ranked, in_place = 0, False
+        ranked, in_place = 0, 0
         staff = []
         for e in members.employments:
             p = members.person(e.person_id)
@@ -300,10 +301,10 @@ class Strategy(Growth):
                 continue
             if rank_at_least(data, p.level, rank):
                 ranked += state.sub(Council).holder(p.id) is None
-                in_place = True
+                in_place += 1
                 continue
             staff.append((e.start_turn, p.id, e.salary_cents, p))
-        if not staff or (in_place and ranked >= wanted - 1):
+        if not staff or (in_place >= self.SUCCESSORS and ranked >= wanted - 1):
             return []
         _start, pid, salary, person = min(staff, key=lambda x: (x[0], x[1]))
         policy = state.sub(Recruitment).pay_policy

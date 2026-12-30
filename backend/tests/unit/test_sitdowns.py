@@ -389,10 +389,11 @@ def test_a_members_support_moves_that_vote_alone(data: GameData) -> None:
     opened = sit(state, data, "council", motions[0], a)
     assert opened.sub(Council).sitdowns_used == 1
     agreed = leave(talk(rig(opened, bar_bp=ANY), data, ask=3), data)
-    assert last(agreed) == ("agreed", 3, 60)
+    support = data.balance.sitdowns.table("council").values
+    assert last(agreed) == ("agreed", 3, support[3])
     after = predict(agreed, data, motions[0])
     lobby = {t.person_id: t.lobby for t in after.terms}
-    assert lobby == {a: 0.6, b: 0.0}
+    assert lobby == {a: support[3] / 100, b: 0.0}
     assert after.pass_bp > first[motions[0]].pass_bp
     assert predict(agreed, data, motions[1]) == first[motions[1]]
     with pytest.raises(CouncilRuleError, match="already sat down"):
@@ -461,7 +462,7 @@ def test_in_custody_only_the_council_sits_down_at_the_reduced_share(data: GameDa
         sit(held, data, "supplier", first_supplier(held))
     share = data.balance.agency.custody.influence_bp / 10_000
     lobby = {t.person_id: t.lobby for t in predict(held, data, motion).terms}
-    assert lobby[a] == pytest.approx(0.3 * share)
+    assert lobby[a] == pytest.approx(data.balance.sitdowns.table("council").values[1] / 100 * share)
 
 
 def test_one_left_open_ends_on_what_stands_when_the_month_is_played(data: GameData) -> None:

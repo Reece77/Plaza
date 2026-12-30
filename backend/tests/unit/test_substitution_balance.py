@@ -117,8 +117,13 @@ def test_the_readings_compute(data: GameData) -> None:
         SUBSTITUTER: [game("s", 300, [mine])],
     }
     text, verdict = _target("T-M12-1").read(rs)
-    assert verdict == "reading" and text.startswith("pooled 1.50x ($9 against $6) over 3")
-    text, _ = _target("T-M12-2").read(rs)
+    assert verdict == "met" and text.startswith("pooled 1.50x ($9 against $6) over 3")
+    level = {**rs, SUBSTITUTER: [game("s", 208, [mine])]}  # 1.04x, a hundredth under the band
+    assert _target("T-M12-1").read(level)[1] == "miss"
+    text, verdict = _target("T-M12-2").read(rs)
+    assert verdict == "met" and text.endswith("a rival's share rose in 100% (band 80%)")
+    fell = {**rs, "aggressive/30y": [game("a", 200, [race] * 3 + [{**race, "share_after_bp": 1}])]}
+    assert _target("T-M12-2").read(fell)[1] == "miss"  # three of four
     assert "a rival first: 20.0% before, 26.0% after (medians of 1 races; rose in 1)" in text
     assert (
         "the substituter first: 20.0% before, 19.0% after (medians of 1 races; rose in 0)" in text

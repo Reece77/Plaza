@@ -29,7 +29,7 @@ Brief decisions 48 to 50 have the trials, the rejected settings included.
 - **H-1** 32 of 40 (34 before; band 28).
 - **T-S18-4** 25 of 40 against 2 (23 before; band 12-28).
 - **T-M10-5**, a war lasts: 35 of 40 (28). **T-M7b-2** 34 (31).
-- **T-M11-1** still 1.03x, the known miss that sub-task 19 owns. H-3 (28 exits), H-4 (cautious ahead on 23; the other four pass), H-6 (b) and H-7 still miss and belong to PL-M20b.
+- **T-M11-1** 1.02x, which sub-task 19 owns. *(Corrected 2026-12-30: this line said 1.03x, a known miss. The reading was 1.02x, below the known miss's bound, so the row was a miss when PL-M20a merged.)* H-3 (28 exits), H-4 (cautious ahead on 23; the other four pass), H-6 (b) and H-7 still miss and belong to PL-M20b.
 - No v1-window row changed its verdict.
 
 ## Pinned games

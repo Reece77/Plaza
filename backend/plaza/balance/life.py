@@ -38,18 +38,32 @@ class CautiousFamily(Cautious):
             if heir.joined_turn == NEVER:
                 self.attempt(BringInHeir(heir.index))
         if self.state.turn % 12 == 0:  # tunable-exempt: each January, one rank a year
-            rank = self.data.balance.council.holder_min_rank
-            members = self.state.sub(Members)
-            for pid in heir_ids(self.state):
-                person = members.person(pid)
-                if person is not None and not rank_at_least(self.data, person.level, rank):
-                    self.attempt(Promote(pid))
+            self.raise_heirs()
+
+    def raise_heirs(self) -> bool:
+        """Each heir below holder rank promoted one rank; True while one was."""
+        rank = self.data.balance.council.holder_min_rank
+        members = self.state.sub(Members)
+        raised = False
+        for pid in heir_ids(self.state):
+            person = members.person(pid)
+            if person is not None and not rank_at_least(self.data, person.level, rank):
+                raised = self.attempt(Promote(pid)) or raised
+        return raised
 
 
 class DynastyFamily(CautiousFamily):
-    """T-M18-4 and T-M18-6: the family player to December 2065."""
+    """T-M18-4 and T-M18-6: the family player to December 2065. PL-M20b: it plays for the
+    succession, as someone who chose a dynasty would: each heir goes straight to holder rank,
+    and two members of that rank are kept, so losing one never leaves nobody to succeed."""
 
     dynasty = True
+    SUCCESSORS = 2  # tunable-exempt: a successor and a spare
+
+    def before_turn(self) -> None:
+        super().before_turn()
+        while self.raise_heirs():
+            pass
 
 
 class AggressiveNeglect(Aggressive):

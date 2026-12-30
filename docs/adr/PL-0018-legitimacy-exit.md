@@ -31,3 +31,7 @@
 | 60 | `asset_trace` | `(org_id)` | the month's trace: whether it lands, then on which business |
 
 **What stays out.** Nothing in the data, screens or comments says how an audit or a trace is met or avoided (PL-0008): the terms are chances and shares. Playing on as the lawful group is v3.
+
+## Amendment (PL-M20b, 2026-12-30)
+
+`clean_months` is 84 (60 before): seven clean years. Clean wealth retained scores 5 points for each $400,000 ($200,000 before). The conditions and the score's caps are unchanged (PL-M20 brief, decisions 65 and 66).

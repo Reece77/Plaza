@@ -255,6 +255,21 @@ def test_energy_above_comfort_strains_and_family_time_and_rest_relieve() -> None
     assert rested == (StressPart("rest", -sb.rest),)
 
 
+def test_the_organisations_heat_strains_the_leader_by_its_band() -> None:
+    """PL-M20b (question 10): nothing below `org_heat_from_band`, then a step a band."""
+    g = game()
+    d = data()
+    sb = d.balance.leader.stress
+    pid = player_person(g.state)
+    floors = (0, *d.balance.heat.bands)
+    for band, floor in enumerate(floors):
+        g.state = g.state.with_sub(replace(g.state.sub(Heat), started=True, org_bp=floor))
+        parts = {p.key: p.points for p in stress_parts(g.state, d, pid, _inputs())}
+        want = sb.org_heat_band * max(0, band - sb.org_heat_from_band + 1)
+        assert parts.get("organisation_heat", 0.0) == want
+    assert want > 0
+
+
 def test_apply_stress_uses_sim_cores_burnout_thresholds() -> None:
     d = data()
     g = game()

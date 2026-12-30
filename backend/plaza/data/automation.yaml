@@ -22,10 +22,11 @@ areas:
     weights: { production: 0.5, management: 0.3, judgement: 0.2 }
     kpis: [output_lots, lots_sold, supply_cents]
     event_categories: [operations]
-    guardrails: []
-    ordinary: [set_site_plan, buy_import]
+    guardrails:
+      - { key: propose_upgrades, label: "Propose site upgrades (0 no, 1 yes): bigger sites earn more and draw more heat", default: 0, min: 0, max: 1 }
+    ordinary: [set_site_plan, buy_import, assign_site_crew]
     one_off: [open_site, upgrade_site, close_site]
-    does: "Runs each site's plan to what its product earns and what sells, keeps the suppliers that deliver, and repeats an import when its product paid."
+    does: "Runs each site's plan to what its product earns and what sells, keeps the suppliers that deliver, repeats an import when its product paid, and proposes a new site for a crew that lost its own."
   - key: logistics
     label: Logistics
     seat: head_of_logistics

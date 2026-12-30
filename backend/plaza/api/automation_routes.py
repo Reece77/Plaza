@@ -249,6 +249,7 @@ class ProposalOut(BaseModel):
 
 class AutomationOut(BaseModel):
     owner_energy: int
+    free_areas: int  # areas one owner runs before every area they run suffers (PL-M20b)
     areas: list[AreaOut]
     proposals: list[ProposalOut]
 
@@ -475,6 +476,7 @@ def automation_view(
         )
     return AutomationOut(
         owner_energy=bal.owner_energy,
+        free_areas=bal.free_areas,
         areas=areas,
         proposals=[_proposal_out(state, data, p) for p in auto.waiting()],
     )

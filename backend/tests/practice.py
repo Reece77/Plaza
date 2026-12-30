@@ -810,7 +810,7 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             "a lawful group with every exit condition met: declare, and the review ends well",
             "accountant",
             ReadyPlayer,  # type: ignore[arg-type]
-            (10, 2, 9, 18),  # PL-M20: played on with no move, all four end in a lawful exit
+            (28, 16, 18, 14),  # PL-M20: played on with no move, all four end in a lawful exit
             240,  # January 2026
             _none,
             exit_ready,
@@ -820,7 +820,7 @@ SCENARIOS: Final[dict[str, Scenario]] = {
             "a lawful group with every exit condition met: declare, and the review fails",
             "accountant",
             ReadyPlayer,  # type: ignore[arg-type]
-            (19, 5, 20, 39),  # PL-M20: played on with no move, a condition breaks
+            (10, 40, 20, 5),  # PL-M20: played on with no move, a condition breaks
             240,  # January 2026
             _none,
             exit_ready,

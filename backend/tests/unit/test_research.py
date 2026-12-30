@@ -359,4 +359,4 @@ def test_explain_breakdowns_gain_a_research_line(data: GameData) -> None:
     cost = explain_cost(state, data, 1)
     assert any(x.label.startswith("Research: Routing I") for x in cost.notes)
     cap = explain_capacity(state, data, 1)
-    assert ("Research: Throughput I", 1000) in [(x.label, x.value) for x in cap.lines]
+    assert ("Research: Throughput I", 2000) in [(x.label, x.value) for x in cap.lines]
