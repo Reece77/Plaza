@@ -98,7 +98,7 @@ def test_every_kind_has_its_words(data: GameData) -> None:
         "6% off the price",
         "8% off the price",
         "30% off the toll",
-        "Support of +0.30 in the vote",
+        "Support of +0.55 in the vote",
     ]
 
 

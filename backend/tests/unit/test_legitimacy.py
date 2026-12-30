@@ -226,7 +226,7 @@ def test_scrutiny_and_findings(data: GameData) -> None:
     bal = data.balance.legitimacy
     assert scrutiny_bp(bal, 0, 2010) == BP < scrutiny_bp(bal, 5000, 2010)
     assert scrutiny_bp(bal, 5000, 2010) < scrutiny_bp(bal, BP, 2010) < scrutiny_bp(bal, BP, 2022)
-    assert finding_bp(bal, 0) == BP > finding_bp(bal, 30) > finding_bp(bal, 60)
+    assert finding_bp(bal, 0) == BP > finding_bp(bal, 30) > finding_bp(bal, bal.clean_months)
     assert finding_bp(bal, 600) == bal.scrutiny.finding_floor_bp
 
 
@@ -234,9 +234,10 @@ def test_nearness_rises_with_wealth_and_record_and_peaks_in_review(calm: GameDat
     def near(**kw: int) -> int:
         return nearness_bp(group_game(calm, **kw).state, calm)
 
-    assert near(clean_months=0) == 0 < near(clean_months=30) < near(clean_months=60) == BP
+    full = calm.balance.legitimacy.clean_months
+    assert near(clean_months=0) == 0 < near(clean_months=30) < near(clean_months=full) == BP
     assert near(built=MILLION, clean_months=30) < near(built=2 * MILLION, clean_months=30)
-    game = group_game(calm, clean_months=60)
+    game = group_game(calm)
     game.attempt(DeclareExit())
     assert group(game).nearness_bp == BP
 

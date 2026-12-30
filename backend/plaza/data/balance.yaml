@@ -1193,7 +1193,7 @@ corridors: # regions beyond the northern corridor (PL-M14; ADR PL-0015); every n
     ally_toll_bp: 5000 # an ally takes half its usual toll on the player's cargo
 legitimacy: # PL-M19 the legitimacy exit (ADR PL-0018); with no group founded no key here changes a game
   threshold_cents: 300000000 # cents of book value the group's businesses must hold ($3,000,000)
-  clean_months: 60 # months a business must have run clean to count
+  clean_months: 84 # months a business must have run clean to count (60 before PL-M20: the launderer-to-exit exited on 28 of 40 seeds; 22 now)
   review_months: 12 # months every condition must hold after the exit is declared
   wait_months: 24 # months before another declaration after a failed review
   build_months: 3 # months a new level takes before it earns
@@ -1219,7 +1219,7 @@ legitimacy: # PL-M19 the legitimacy exit (ADR PL-0018); with no group founded no
     survival: { points: 5, per: 12, cap: 150 } # 12 months played
     clean_wealth: { points: 1, per: 20000000, cap: 100 } # $200,000 of clean income, all time
     legacy: { points: 1, per: 1, cap: 100 } # a point of the leader's respect (0-100)
-    wealth_retained: { points: 5, per: 20000000, cap: 250 } # $200,000 of clean wealth held at the end
+    wealth_retained: { points: 5, per: 40000000, cap: 250 } # $400,000 of clean wealth held at the end ($200,000 before PL-M20: the median exit sat at the cap)
     since_last_case: { points: 10, per: 12, cap: 100 } # 12 months since the last known case closed
 sitdowns: # PL-M15 sit-downs (ADR PL-0023); every number is a first value for PL-M20 (A); with no sit-down held no key here changes a game
   energy: 10 # energy points a sit-down takes; a council member's takes leader.energy.sitdown and counts to council.lobby.sitdowns_per_meeting
@@ -1271,14 +1271,14 @@ sitdowns: # PL-M15 sit-downs (ADR PL-0023); every number is a first value for PL
     months: 0 # the step is the length itself
   supplier: # a supplier's price
     values: [300, 600, 900, 1200] # bp off the price
-    chance_bp: [8000, 6000, 3500, 1500] # before anything is said
+    chance_bp: [5000, 3500, 2000, 800] # before anything is said (8000, 6000, 3500, 1500 before PL-M20: suppliers agreed at 100% of sit-downs)
     months: 12 # months the cut runs
     per_month_bp: 50 # added for each month the player has ordered from it
     record_cap_bp: 1500 # the most the record adds
     clean_months: 6 # months ordered that count as a clean payment record
   producer: # a producer's price, on its offers from the next month
     values: [400, 800, 1200, 1600] # bp off the price
-    chance_bp: [8000, 6000, 3500, 1500]
+    chance_bp: [5500, 3800, 2200, 900] # (8000, 6000, 3500, 1500 before PL-M20: 97% agreed)
     months: 12
     on_time_bp: 100 # added for each month paid on time
     late_bp: 300 # taken for each month paid late
@@ -1292,7 +1292,7 @@ sitdowns: # PL-M15 sit-downs (ADR PL-0023); every number is a first value for PL
     temper_weight_bp: 2000 # moved by the personality's truce_bp, from its middle to either end
     relation_weight_bp: 3000 # moved by the relation, from 0 to 100 either way
   council: # a member's support on one open motion
-    values: [15, 30, 45, 60] # hundredths added to the member's vote (council.lobby.sitdown_utility is 30)
-    chance_bp: [9500, 7500, 4500, 2000]
+    values: [40, 55, 70, 85] # hundredths added to the member's vote (a word's council.lobby.sitdown_utility is 30; an ask can be refused, so the easiest is worth more; 15, 30, 45, 60 before PL-M20)
+    chance_bp: [7000, 5500, 3300, 1500] # (9500, 7500, 4500, 2000 before PL-M20: 99% agreed)
     months: 0 # as long as the motion is open
     confidence_weight_bp: 2500 # moved by confidence, from 50 to 0 or 100

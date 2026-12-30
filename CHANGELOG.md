@@ -15,6 +15,9 @@ Brief `docs/tasks/PL-M20-v2-balance.md` (approved by Reece, 2026-12-27, with all
 - **One owner for everything costs something:** past two areas, an owner runs every one of them less well.
 - **Site upgrades are proposed only if you turn them on** in the production area's settings. T-M17-1 and T-M17-3 are met, both misses since PL-M17.
 - **A hot organisation wears its leader down.** From high heat up, the organisation's heat adds to the leader's monthly stress, and the Leader screen says so. T-M18-3 is met.
+- **Research pays a careful player.** Consistency I and II raise the quality ceiling 10% and 20% (5% and 10%), and Throughput I and II route capacity 20% and 40% (10% and 20%). T-M11-1 and T-M20-4 are met.
+- **Sit-downs are no longer a formality.** Suppliers, producers and council members agree about three times in four, not nearly always; a council member's support is worth more when it is won.
+- **The lawful exit asks for seven clean years, not five,** and the score counts clean wealth at half the rate, so a good exit no longer sits at the cap.
 - **New reference players** (`plaza/balance/v2_players.py`): research on each of the five strategies, a sit-down player that asks for the highest step first, a campaign by Veracruz and Colón to Cartagena, and an exporter to the US Midwest and US East. The delegators, the exit player and the sit-down players now run in the same job list.
 - **"Survives" is an active organisation in December 2035** (Reece), successors included, with the first leader in office and depositions reported beside it.
 - **The reference players name a successor again after every succession**, so a second conviction no longer ends a campaign that has people to lead it.

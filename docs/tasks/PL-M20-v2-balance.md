@@ -335,6 +335,22 @@ The work comes to **30 sub-tasks**, past the limit of about 18, so it is propose
 59. **Sub-task 16, stress (row 27): T-M18-3 is met.** The organisation's heat strains its leader from the high band up (`leader.stress.org_heat_from_band` 2, `org_heat_band` 4.5 points a band), and the Leader screen names it. The recovery key is unchanged, as question 10 says. Leaders burnt out by 2016, seeds 1-40: aggressive 26, cautious 0 (band 16 at least, 8 at most). At 4 points aggressive read 11, at 5, 32 and at 6, 36. Every v1-window row keeps its verdict at 4.5 (at 6 too).
 60. **Sub-task 17, succession (row 28).** With heirs and lieutenants lost to desertion, defection and arrest as anyone is, 19 of 40 dynasties ended with no successor (band 12 at most). The game is sound; the dynasty player kept one possible successor and raised an heir one rank a year. It now keeps two members of holder rank and raises heirs at once: **12 of 40**, on the line.
 61. **For Reece: how T-M18-4 counts an heir.** `heir_successions` counts only heirs who inherit a *dead* leader's estate, so it misses every heir who takes over from a captured one. By that count an heir succeeds in 2 of 40 dynasties (band 4 at least: a miss). Counting every succession an heir wins, which is what the target's text says, it is **16 of 40**. Both are now read (`heirs_chosen` is the second); the measure is not changed without Reece's word.
+62. **Sub-task 19, research (row 31).** Stronger yield (up to 1000, 2000 and 3000 bp) took T-M11-1 only to 1.042x, because a cautious player holds production down for its heat. Better quality and room on its routes sell more of what it already makes: Consistency 500 and 1000 → **1000 and 2000** bp, Throughput 1000 and 2000 → **2000 and 4000** bp. Seeds 1-40 (41-80 read 1.07x on T-M11-1 as well):
+
+    | Reading | Before | After | Band |
+    |---|---|---|---|
+    | T-M11-1 (researcher, 11 years) | 1.02x | **1.09x** | 1.05x |
+    | H-4 cautious, 30 years | 1.04x, ahead on 23 | **1.15x, 26** | above 1.00x, 24 |
+    | H-4 launderer | - | **1.14x, 25** | the same |
+    | H-4 aggressive, warlord, importer | passed | **1.52x, 35; 1.54x, 33; 1.18x, 32** | the same |
+
+    Survival rises in all five (+1 to +11 of 40). Every v1-window row keeps its verdict, although rivals research too. The bounded known miss of item 46 is removed: T-M11-1 is judged on its band alone.
+63. **Sub-task 20, eras (rows 33, 34, 37): the era sizes stay as they are.** On seeds 1-40 substituting pays 1.15x at the median seed (band 1.05x; 1.21x pooled), and a rival first through gains share in 95% of 175 races of the aggressive strategy (band 80%). Both rows now carry their approved bands.
+64. **Sub-task 21, sit-downs (rows 38, 41-43; H-6b).** Suppliers, producers and council members agreed at 97-100% of sit-downs. Their chances fall: suppliers 8000/6000/3500/1500 → 5000/3500/2000/800, producers → 5500/3800/2200/900, the council 9500/7500/4500/2000 → 7000/5500/3300/1500. On seeds 1-20 suppliers agree at 76%, tolls at 80%, truces at 88%; council members at 76% on 1-40.
+    Lobbying at a table then passed fewer motions than a word (61% against 64%), since its easiest ask was worth half a word and could be refused. Its values rise from 15/30/45/60 hundredths of a vote to **40/55/70/85**: 65.4% pass at sit-downs and 64.9% by word (T-M15-4 met).
+65. **Sub-task 22, the exit (rows 44, H-3): seven clean years, not five** (`legitimacy.clean_months` 60 → 84, inside PL-M19's 36-84). Launderer-to-exit exits on **22 of 40** (28 before; band 10-25), and every failed review breaks on heat. Raising the threshold to $3.5 or $4 million left 27; six years gives 25, on the line; eight, 18. Cautious/exit exits on 17, launderer/exit on 5.
+66. **Row 46, the score:** the median exit sat on the cap of clean wealth retained. It now earns 5 points for each $400,000 ($200,000 before) and scores 215 of 250; no part of the median exit is at its cap (total 499; cautious/exit 405, launderer/exit 518).
+67. **Row 47, events, has its verdict:** T-M13-5 is judged on each strategy's mean, 4-9 a year for cautious and launderer and 7-14 for the other three, which is the reading the inventory called inside. No event key changes.
 
 ## Follow-ups
 

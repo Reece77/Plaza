@@ -165,9 +165,6 @@ KNOWN_MISS: Final = "known miss (PL-M20)"
 WITHIN_NOISE: Final = "met within noise (PL-M20)"
 ACCEPTED: Final[frozenset[str]] = frozenset({"met", KNOWN_MISS, WITHIN_NOISE})
 SOLVENCY_NOISE_BOUND: Final = 3  # tunable-exempt: seeds a strategy, PL-M10c's reading
-# PL-M20, phase 2 to sub-task 19: T-M11-1 sits on its band (1.03x on seeds 1-40, 1.07x on
-# 41-80), and that sub-task tunes what research earns (H-4). Bounded at the reading.
-RESEARCH_KNOWN_FLOOR: Final = 1.03  # tunable-exempt: the researcher's median over cautious's
 
 
 def _named(rs: Readings, key: str) -> dict[int, tuple[float, int]]:
@@ -590,17 +587,19 @@ def _war_lasts(r: GameReading) -> bool:
     return r.first_war is not None and r.first_war[1] >= 3
 
 
+EVENT_BANDS: Final = {  # tunable-exempt: T-M8-2's bands, events a year
+    "cautious": (4.0, 9.0),
+    "launderer": (4.0, 9.0),
+    "aggressive": (7.0, 14.0),
+    "warlord": (7.0, 14.0),
+    "importer": (7.0, 14.0),
+}
+
+
 def _events_band(rs: Readings) -> tuple[str, str]:
-    bands = {
-        "cautious": (4.0, 9.0),
-        "launderer": (4.0, 9.0),
-        "aggressive": (7.0, 14.0),
-        "warlord": (7.0, 14.0),
-        "importer": (7.0, 14.0),
-    }
     parts = []
     ok_all = True
-    for name, (lo, hi) in bands.items():
+    for name, (lo, hi) in EVENT_BANDS.items():
         rows = [r for r in _of(rs, f"{name}/events-on") if r.months]
         hit = sum(1 for r in rows if lo <= r.events * MONTHS_PER_YEAR / r.months <= hi)
         per = [r.events * MONTHS_PER_YEAR / r.months for r in rows]
@@ -847,11 +846,12 @@ def _bands_30(rs: Readings) -> tuple[str, str]:
 
 
 def _events_30(rs: Readings) -> tuple[str, str]:
-    """T-M13-5: events and criticals a year over 2017-2035, a game's played years only."""
+    """T-M13-5: events and criticals a year over 2017-2035, a game's played years only; each
+    strategy's events in T-M10-7's band (PL-M20, inventory row 47)."""
     runs = _thirty(rs)
     if not runs:
         return NOT_THIRTY, "not read"
-    parts = []
+    parts, inside = [], []
     for name, rows in runs:
         years = events = crits = 0
         for r in rows:
@@ -860,8 +860,13 @@ def _events_30(rs: Readings) -> tuple[str, str]:
             events += sum(r.events_by_year[later])
             crits += sum(r.criticals_by_year[later])
         if years:
-            parts.append(f"{name} {events / years:.1f}/yr, {crits / years:.2f} critical/yr")
-    return "; ".join(parts), "reading"
+            lo, hi = EVENT_BANDS[name]
+            inside.append(lo <= events / years <= hi)
+            parts.append(
+                f"{name} {events / years:.1f}/yr (band {lo:g}-{hi:g}),"
+                f" {crits / years:.2f} critical/yr"
+            )
+    return "; ".join(parts), "met" if inside and all(inside) else "miss"
 
 
 # --- PL-M18: the leader's life (brief question 12) ------------------------------------------
@@ -948,9 +953,7 @@ def _m11_pays(rs: Readings) -> tuple[str, str]:
         f" ${cm / 100:,.0f} ({ratio:.2f}x, band 1.05x); research ${spent / 100:,.0f};"
         f" survived {rs_}/{len(res)} against {cs}/{len(c)}"
     )
-    if rs_ < cs - _need(4, len(res)) or ratio < RESEARCH_KNOWN_FLOOR:
-        return text, "miss"
-    return text, "met" if ratio >= 1.05 else KNOWN_MISS
+    return text, "met" if ratio >= 1.05 and rs_ >= cs - _need(4, len(res)) else "miss"
 
 
 def _m11_decay(rs: Readings) -> tuple[str, str]:
@@ -1009,6 +1012,11 @@ def _mid(xs: Sequence[int | float]) -> str:
     return f"{statistics.median(xs):g}" if xs else "-"
 
 
+# PL-M20's bands (inventory rows 33 and 34)
+SUBSTITUTION_PAYS: Final = 1.05  # tunable-exempt: median seed's revenue over not substituting
+FIRST_THROUGH_GAINS: Final = 0.8  # tunable-exempt: share of rivals' races whose leader gains
+
+
 def _m12_revenue(rs: Readings) -> tuple[str, str]:
     """T-M12-1: synthetic revenue from 2017, over the years both players' games still ran."""
     mine = {r.seed: r for r in _of(rs, SUBSTITUTER)}
@@ -1029,14 +1037,14 @@ def _m12_revenue(rs: Readings) -> tuple[str, str]:
     pooled = f"{totals[0] / totals[1]:.2f}x" if totals[1] else "-"
     return (
         f"pooled {pooled} (${totals[0] // 100:,} against ${totals[1] // 100:,}) over {years}"
-        f" game-years from 2017; median of {len(ratios)} seeds {_mid(ratios)}x",
-        "reading",
+        f" game-years from 2017; median of {len(ratios)} seeds {_mid(ratios)}x (band 1.05x)",
+        "met" if ratios and statistics.median(ratios) >= SUBSTITUTION_PAYS else "miss",
     )
 
 
 def _m12_share(rs: Readings) -> tuple[str, str]:
     """T-M12-2: the first through's share of lots sold, the year before and the year after."""
-    parts = []
+    parts, rose_share = [], 0.0
     for who, keys, player in (
         ("a rival first", FIVE_30, False),
         ("the substituter first", (SUBSTITUTER,), True),
@@ -1051,13 +1059,16 @@ def _m12_share(rs: Readings) -> tuple[str, str]:
             and (b := _num(race, "share_after_bp")) is not None
         ]
         rose = sum(b > a for a, b in pairs)
+        if not player and pairs:
+            rose_share = rose / len(pairs)
         parts.append(
             f"{who}: {_pc([a for a, _ in pairs])} before, {_pc([b for _, b in pairs])} after"
             f" (medians of {len(pairs)} races; rose in {rose})"
         )
     if not any(_of(rs, key) for key in FIVE_30):
         return NOT_THIRTY, "not read"
-    return "; ".join(parts), "reading"
+    text = "; ".join(parts) + f"; a rival's share rose in {rose_share:.0%} (band 80%)"
+    return text, "met" if rose_share >= FIRST_THROUGH_GAINS else "miss"
 
 
 def _pc(xs: list[int]) -> str:
@@ -1255,7 +1266,8 @@ THIRTY_TARGETS: Final[tuple[Target, ...]] = (
     ),
     Target(
         "T-M13-5",
-        "events a year and criticals, 2017-2035, by strategy",
+        "events a year, 2017-2035: 4-9 for cautious and launderer, 7-14 for aggressive, warlord"
+        " and importer; criticals beside them",
         FIVE_30,
         _events_30,
     ),

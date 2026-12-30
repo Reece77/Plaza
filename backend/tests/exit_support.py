@@ -62,22 +62,23 @@ def group_game(
     data: GameData,
     *,
     seed: int = 3,
-    clean_months: int = 60,
+    clean_months: int | None = None,
     built: int = 4 * MILLION,
     cash: int = MILLION,
     fronts: int = 1,
 ) -> Game:
-    """A game with `fronts` retail businesses in the group, each `clean_months` clean and
+    """A game with `fronts` retail businesses in the group, each `clean_months` clean (the years
+    the exit asks for, unless given) and
     holding `built` in one seasoned level, and organisation heat at 0."""
+    needed = data.balance.legitimacy.clean_months
+    clean = needed if clean_months is None else clean_months
     game = Game(data, seed)
     price = data.front_types.types[0].price_cents
     books, group = game.state.sub(Books), Legitimacy(founded_turn=0)
     first = books.next_front_id
     for fid in range(first, first + fronts):
         books = books.put_front(Front(fid, "retail", HOME, 0, price))
-        group = group.put(
-            Business(fid, 0, clean_months=clean_months, levels=(BuiltLevel(-20, built),))
-        )
+        group = group.put(Business(fid, 0, clean_months=clean, levels=(BuiltLevel(-20, built),)))
     game.state = game.state.with_sub(replace(books, next_front_id=first + fronts)).with_sub(group)
     game.state = game.state.with_sub(replace(game.state.sub(Heat), org_bp=0))
     post(game, FRONTS, price * fronts)

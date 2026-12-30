@@ -138,8 +138,9 @@ def test_events_a_year_read_2017_on_over_the_years_played() -> None:
         _reading(1, 360, events_by_year=[9] * 11 + [4] * 19, criticals_by_year=[0] * 29 + [19]),
         _reading(2, 144, events_by_year=[9] * 11 + [6], criticals_by_year=[0] * 12),
     ]
-    reading, _v = _by_id("T-M13-5").read({"cautious/30y": rows})
-    assert reading == "cautious 4.1/yr, 0.95 critical/yr"
+    reading, verdict = _by_id("T-M13-5").read({"cautious/30y": rows})
+    assert reading == "cautious 4.1/yr (band 4-9), 0.95 critical/yr" and verdict == "met"
+    assert _by_id("T-M13-5").read({"aggressive/30y": rows})[1] == "miss"  # its band is 7-14
 
 
 @pytest.mark.parametrize("name", ["cautious"])
