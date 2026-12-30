@@ -55,7 +55,7 @@ families:
     era: "The emerging synthetic of the 2010s"  # [A] dossier 2
     available_from: [2013, 1]  # [A] with fentanyl (products.yaml)
     accepts: [npp, anpp]  # [A]
-    cost_bp: 8000  # [A] PL-M10: 10000 before, so a fentanyl lab opened in 2013 clears its supply
+    cost_bp: 6000  # [A] PL-M20: 8000 before (10000 before PL-M10), so a lab opened in 2013 clears its supply in a smaller market
     quality_ceiling_bp: 9000  # [A]
     heat: 5  # [A]
   - id: 6
@@ -80,7 +80,7 @@ families:
     era: "The era that follows a further round of precursor controls"  # [A]
     available_from: [2019, 10]  # [A] 24 months after its control lands
     accepts: [fentanyl_2a, fentanyl_2b, fentanyl_2c]  # [A]
-    cost_bp: 8000  # [A] as the family it replaces
+    cost_bp: 6000  # [A] as the family it replaces
     quality_ceiling_bp: 9000  # [A] as the family it replaces
     heat: 5  # [A]
   - id: 8
@@ -90,7 +90,7 @@ families:
     era: "The era that follows a further round of precursor controls"  # [A]
     available_from: [2024, 11]  # [A] 24 months after its control lands
     accepts: [fentanyl_3a, fentanyl_3b]  # [A]
-    cost_bp: 8000  # [A] as the family it replaces
+    cost_bp: 6000  # [A] as the family it replaces
     quality_ceiling_bp: 9000  # [A] as the family it replaces
     heat: 5  # [A]
   - id: 9
@@ -100,7 +100,7 @@ families:
     era: "The era that follows a further round of precursor controls"  # [A]
     available_from: [2026, 12]  # [A] 24 months after its control lands
     accepts: [fentanyl_4]  # [A]
-    cost_bp: 8000  # [A] as the family it replaces
+    cost_bp: 6000  # [A] as the family it replaces
     quality_ceiling_bp: 9000  # [A] as the family it replaces
     heat: 5  # [A]
   - id: 10
@@ -140,7 +140,7 @@ families:
     era: "The era that follows a further round of precursor controls"  # [A]
     available_from: null  # [A] dated by a generated control
     accepts: [fentanyl_5]  # [A]
-    cost_bp: 8000  # [A] as the family it replaces
+    cost_bp: 6000  # [A] as the family it replaces
     quality_ceiling_bp: 9000  # [A] as the family it replaces
     heat: 5  # [A]
   - id: 14
@@ -150,7 +150,7 @@ families:
     era: "The era that follows a further round of precursor controls"  # [A]
     available_from: null  # [A] dated by a generated control
     accepts: [fentanyl_6]  # [A]
-    cost_bp: 8000  # [A] as the family it replaces
+    cost_bp: 6000  # [A] as the family it replaces
     quality_ceiling_bp: 9000  # [A] as the family it replaces
     heat: 5  # [A]
   - id: 15
@@ -160,7 +160,7 @@ families:
     era: "The era that follows a further round of precursor controls"  # [A]
     available_from: null  # [A] dated by a generated control
     accepts: [fentanyl_7]  # [A]
-    cost_bp: 8000  # [A] as the family it replaces
+    cost_bp: 6000  # [A] as the family it replaces
     quality_ceiling_bp: 9000  # [A] as the family it replaces
     heat: 5  # [A]
   - id: 16

@@ -25,6 +25,8 @@ Brief `docs/tasks/PL-M20-v2-balance.md` (approved by Reece, 2026-12-27, with all
 - **Phase 1 is closed:** `docs/reports/PL-M20-phase-1.md`. Every row is met or settled.
 - **Shipments are named from $5,000 of cargo at stage 2 and $7,000 from stage 3** ($10,000 and $2,000 before), and cash runs from $10,000 and $14,000. T-M3c-1 is met, read on a solvent player, and T-M10-4 is back in its band.
 - **The bold reference players hire from their third month**, once the books show a full month's costs. T-M9c-1 is met.
+- **Cannabis no longer loses money from 2017:** its price falls by at most 30% as the market fills, not 60% (`later_saturation` in `markets.yaml`). 2006-2016 are unchanged.
+- **Fentanyl's market starts smaller and its supply costs less** (250 lots, 300 before; 6000 bp, 8000 before), so its rise over heroin shows and the line still pays.
 - **A defaulted loan gains no more interest.** It stays owed; before, it grew for ever and took the shown monthly costs into the billions.
 
 ### PL-M15, sit-downs

@@ -134,11 +134,14 @@ def test_supply_invariants(steps: list[tuple[SupplyAction, bool]], cash: int, se
     demand=st.integers(1, 10**6),
     a=st.integers(0, 10**6),
     b=st.integers(0, 10**6),
+    year=st.integers(2006, 2035),
 )
-def test_price_falls_as_the_share_rises(quality: int, demand: int, a: int, b: int) -> None:
+def test_price_falls_as_the_share_rises(
+    quality: int, demand: int, a: int, b: int, year: int
+) -> None:
     market = DATA.markets.markets[0]
     for product in DATA.products.products:
         lo, hi = sorted((min(a, demand), min(b, demand)))
-        p_lo = price_terms(DATA, product, market, quality, lo, demand).price_cents
-        p_hi = price_terms(DATA, product, market, quality, hi, demand).price_cents
+        p_lo = price_terms(DATA, product, market, quality, lo, demand, year=year).price_cents
+        p_hi = price_terms(DATA, product, market, quality, hi, demand, year=year).price_cents
         assert 0 <= p_hi <= p_lo

@@ -30,6 +30,9 @@ markets:
         base_year: 2006  # [D]
         base_lots: 20000  # [A] PL-M3b: a month's demand in lots at index 100, a balance-tuned fiction
         saturation_bp: 6000  # [A] PL-M3b: the price falls this far when the player supplies all demand
+        # PL-M20 (T-M13-3): from 2017 demand is a small part of 2006's and rivals' lots fill it; at 6000
+        # the price fell below haulage, and the line lost money on nearly every seed.
+        later_saturation: { from_year: 2017, saturation_bp: 3000 }  # [A]
         points:
           - { year: 2006, spend_bn: 34, national: 100, index: 100 }  # [S] spend, [D] indexes
           - { year: 2007, spend_bn: 33, national: 97, index: 97 }  # [S] spend, [D] indexes
@@ -82,7 +85,7 @@ markets:
       # (1.0, 1.8, 3.1 and 6.2 per 100,000).
       - product: fentanyl
         base_year: 2013  # [D]
-        base_lots: 300  # [A] PL-M3b
+        base_lots: 250  # [A] PL-M20: 300 before; a thinner first year, so the line's rise over heroin shows (T-M7c-3)
         saturation_bp: 7000  # [A] PL-M3b
         points:
           - { year: 2013, index: 100 }  # [D] from the CDC rate [S]

@@ -298,6 +298,8 @@ The work comes to **30 sub-tasks**, past the limit of about 18, so it is propose
     | fentanyl `base_lots` 200, `saturation_bp` 9000 | 31 | fentanyl loses money: T-M10-4 17, 19 and 26 of 40 |
     | heroin `base_lots` 400, `saturation_bp` 9000 | 30 | heroin loses money: T-M10-4 0 of 40 |
     | cannabis `saturation_bp` 3000 alone | 25 | 2017-2035 earns again, but T-M9c-1 reads four growth failures (one before) |
+40. **T-M7c-3: fentanyl's market is 250 lots (300) and its families' supply costs 6000 (8000)**, the later families included, as each replaces it. The bold players on seeds 1-40: T-M7c-3 27 of 38, T-M10-4 37, 38 and 37 of 40, growth failures 2, 1 and 0. All met.
+41. **Row 16: cannabis's saturation falls to 3000 from January 2017** (6000 before then), in a new optional field, `later_saturation`, with a test. Changing it for the whole campaign (item 39) moved v1 rows; this leaves 2006-2016 as it was by construction. The reason: far fewer sellers stay in a market that has lost most of its demand.
 
 ## Follow-ups
 

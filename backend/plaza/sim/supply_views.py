@@ -750,7 +750,16 @@ def explain_margin(
     theirs = rivals_sold(state, data, market.id, product.key)  # PL-M7a: saturation reads all
     total = month.sold_lots + theirs
     level = market_price_bp(state, market, product.key)  # PL-M14b
-    terms = price_terms(data, product, market, month.quality_bp, total, month.demand_lots, level)
+    terms = price_terms(
+        data,
+        product,
+        market,
+        month.quality_bp,
+        total,
+        month.demand_lots,
+        level,
+        year=ym(state, month.turn)[0],
+    )
     sites = [
         s for s in state.sub(Supply).sites if s.product == product.key and s.last_turn == month.turn
     ]

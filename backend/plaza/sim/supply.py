@@ -731,10 +731,13 @@ def price_terms(
     sold: int,
     demand: int,
     level_bp: int = BP,
+    *,
+    year: int,
 ) -> PriceTerms:
-    """`level_bp` (PL-M14b): the market's price against the reference (`market_price_bp`)."""
+    """`level_bp` (PL-M14b): the market's price against the reference (`market_price_bp`).
+    `year` (PL-M20): the year of the sale, for a line whose saturation changes."""
     series = demand_series(market, product.key)
-    sat = 0 if series is None else series.saturation_bp
+    sat = 0 if series is None else series.saturation(year)
     left = BP - (sat * sold // demand if demand > 0 else 0)
     return PriceTerms(
         ref_cents=product.ref_price_cents * level_bp // BP,
@@ -792,7 +795,9 @@ def sales_month(state: CoreState, rng: RngFactory, data: GameData) -> SupplyMont
             )
             sold, rival_sold = sale.sold, sale.rival_sold
             total = sold + sum(rival_sold.values())
-            terms = price_terms(data, product, market, sale.quality_bp, total, demand, level)
+            terms = price_terms(
+                data, product, market, sale.quality_bp, total, demand, level, year=year
+            )
             own = mq.brand_value(state, data, PLAYER_ORG_ID, market.id, product.key)
             factor = mq.price_factor_bp(data, own)
             price = terms.price_cents * factor // BP
@@ -801,7 +806,14 @@ def sales_month(state: CoreState, rng: RngFactory, data: GameData) -> SupplyMont
             for rid, lots in sorted(rival_sold.items()):
                 rcut = mq.terms_of(data).cut(sale.rival_levels[rid])
                 rp = price_terms(
-                    data, product, market, mq.quality_sold(rq, rcut), total, demand, level
+                    data,
+                    product,
+                    market,
+                    mq.quality_sold(rq, rcut),
+                    total,
+                    demand,
+                    level,
+                    year=year,
                 ).price_cents
                 rp = rp * sale.rival_factors[rid][0] // BP
                 state = record_sales(state, product.key, {rid: lots}, rp)
