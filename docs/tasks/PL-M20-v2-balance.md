@@ -300,6 +300,10 @@ The work comes to **30 sub-tasks**, past the limit of about 18, so it is propose
     | cannabis `saturation_bp` 3000 alone | 25 | 2017-2035 earns again, but T-M9c-1 reads four growth failures (one before) |
 40. **T-M7c-3: fentanyl's market is 250 lots (300) and its families' supply costs 6000 (8000)**, the later families included, as each replaces it. The bold players on seeds 1-40: T-M7c-3 27 of 38, T-M10-4 37, 38 and 37 of 40, growth failures 2, 1 and 0. All met.
 41. **Row 16: cannabis's saturation falls to 3000 from January 2017** (6000 before then), in a new optional field, `later_saturation`, with a test. Changing it for the whole campaign (item 39) moved v1 rows; this leaves 2006-2016 as it was by construction. The reason: far fewer sellers stay in a market that has lost most of its demand.
+    A lower value earns more a lot, but at 2000 fewer organisations reach 2035 (cautious 13 of 20 seeds against 17, launderer 11 against 14), which would press on H-1. At 3000 the line earns on 32 of 36 games over 2017-2035.
+42. **The v1 window moves from 2013, for item 40 only.** `v1_window.json` differs in 2013-2016 on seeds 1-3; with the cannabis change alone all 33 records match. It is re-recorded with the other snapshots at PL-M20a's close.
+43. **Row 21 keeps its values.** On the launderer-to-exit strategy (seeds 1-8) the fronts' lawful profit is about 2% of what they launder in 2008, 8% in 2015, 17% in 2020 and half in 2025, never more. It is lawful revenue, not profit, that passes the laundered sum in long games.
+44. **A bug in the practice-save tool, found by the `windows` check:** a seed that misses was deleted while December's background backup still read it. It now waits, with a test. It showed because `exit-ready`'s pinned seed no longer reaches its position; practice seeds are pinned again at the close (sub-task 14).
 
 ## Follow-ups
 

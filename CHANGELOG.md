@@ -27,6 +27,7 @@ Brief `docs/tasks/PL-M20-v2-balance.md` (approved by Reece, 2026-12-27, with all
 - **The bold reference players hire from their third month**, once the books show a full month's costs. T-M9c-1 is met.
 - **Cannabis no longer loses money from 2017:** its price falls by at most 30% as the market fills, not 60% (`later_saturation` in `markets.yaml`). 2006-2016 are unchanged.
 - **Fentanyl's market starts smaller and its supply costs less** (250 lots, 300 before; 6000 bp, 8000 before), so its rise over heroin shows and the line still pays.
+- **The practice-save tool waits for a running backup** before it removes a seed that missed its position (Windows refused).
 - **A defaulted loan gains no more interest.** It stays owed; before, it grew for ever and took the shown monthly costs into the billions.
 
 ### PL-M15, sit-downs
