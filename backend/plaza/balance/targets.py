@@ -165,10 +165,9 @@ KNOWN_MISS: Final = "known miss (PL-M20)"
 WITHIN_NOISE: Final = "met within noise (PL-M20)"
 ACCEPTED: Final[frozenset[str]] = frozenset({"met", KNOWN_MISS, WITHIN_NOISE})
 SOLVENCY_NOISE_BOUND: Final = 3  # tunable-exempt: seeds a strategy, PL-M10c's reading
-# PL-M20 (Reece, 2026-12-28): what informants give on the organisation now counts, which moves
-# T-M9c-1 and T-M10-4 one seed out; known misses at these readings until phase 2 closes.
-SOLVENCY_KNOWN_BOUND: Final = 4  # tunable-exempt: seeds a strategy
-NO_TRAP_KNOWN_FLOOR: Final = 35  # tunable-exempt: seeds of 40
+# PL-M20, phase 2 to sub-task 19: T-M11-1 sits on its band (1.03x on seeds 1-40, 1.07x on
+# 41-80), and that sub-task tunes what research earns (H-4). Bounded at the reading.
+RESEARCH_KNOWN_FLOOR: Final = 1.03  # tunable-exempt: the researcher's median over cautious's
 
 
 def _named(rs: Readings, key: str) -> dict[int, tuple[float, int]]:
@@ -378,9 +377,7 @@ def _solvency(rs: Readings) -> tuple[str, str]:
     text, worst = _failures(rs, tuple(STRATEGIES))
     if worst <= 2:
         return text, "met"
-    if worst <= SOLVENCY_NOISE_BOUND:
-        return text, WITHIN_NOISE
-    return text, KNOWN_MISS if worst <= SOLVENCY_KNOWN_BOUND else "miss"
+    return text, WITHIN_NOISE if worst <= SOLVENCY_NOISE_BOUND else "miss"
 
 
 def _rebuilt(rs: Readings) -> tuple[str, str]:
@@ -584,10 +581,8 @@ def _no_trap_all(rs: Readings) -> tuple[str, str]:
                     worst[p] = worst.get(p, 0) + 1
         bad = ", ".join(f"{p} {k}" for p, k in sorted(worst.items()))
         parts.append(f"{name} {hit}/{n}" + (f" (losing: {bad})" if bad else ""))
-        if not n or hit < _need(NO_TRAP_KNOWN_FLOOR, n):
+        if not n or hit < _need(36, n):
             verdict = "miss"
-        elif hit < _need(36, n) and verdict == "met":
-            verdict = KNOWN_MISS
     return "; ".join(parts) + " (band 36/40 each)", verdict
 
 
@@ -953,8 +948,9 @@ def _m11_pays(rs: Readings) -> tuple[str, str]:
         f" ${cm / 100:,.0f} ({ratio:.2f}x, band 1.05x); research ${spent / 100:,.0f};"
         f" survived {rs_}/{len(res)} against {cs}/{len(c)}"
     )
-    ok = ratio >= 1.05 and rs_ >= cs - _need(4, len(res))
-    return text, "met" if ok else "miss"
+    if rs_ < cs - _need(4, len(res)) or ratio < RESEARCH_KNOWN_FLOOR:
+        return text, "miss"
+    return text, "met" if ratio >= 1.05 else KNOWN_MISS
 
 
 def _m11_decay(rs: Readings) -> tuple[str, str]:

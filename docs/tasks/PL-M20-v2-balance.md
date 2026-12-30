@@ -304,6 +304,9 @@ The work comes to **30 sub-tasks**, past the limit of about 18, so it is propose
 42. **The v1 window moves from 2013, for item 40 only.** `v1_window.json` differs in 2013-2016 on seeds 1-3; with the cannabis change alone all 33 records match. It is re-recorded with the other snapshots at PL-M20a's close.
 43. **Row 21 keeps its values.** On the launderer-to-exit strategy (seeds 1-8) the fronts' lawful profit is about 2% of what they launder in 2008, 8% in 2015, 17% in 2020 and half in 2025, never more. It is lawful revenue, not profit, that passes the laundered sum in long games.
 44. **A bug in the practice-save tool, found by the `windows` check:** a seed that misses was deleted while December's background backup still read it. It now waits, with a test. It showed because `exit-ready`'s pinned seed no longer reaches its position; practice seeds are pinned again at the close (sub-task 14).
+45. **Phase 2 is closed** (`docs/reports/PL-M20-phase-2.md`; run 52665882652 at `4f6e73d`). T-M9c-1 and T-M10-4 are met, so their bounds of 2026-12-28 are removed. Over 2017-2035 cannabis earns at the median for every strategy but still loses on some seeds; no band was approved for those years.
+46. **T-M11-1 is re-owned to sub-task 19**, a known miss bounded at 1.03x (band 1.05x): seeds 1-40 read 1.03x and seeds 41-80 1.07x. Research barely pays for a cautious player, which H-4 already tunes there.
+47. **H-2 has no seed to spare after phase 2:** aggressive falls on 18 of 40 against cautious's 6 (12 more needed). Phase 3 watches it, with T-S18-4 (item 33).
 
 ## Follow-ups
 

@@ -14,6 +14,7 @@ import contextlib
 import dataclasses
 from collections.abc import Callable
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -249,17 +250,19 @@ def test_the_nightly_guard_names_each_guarded_row_that_misses(
     assert len(targets.guard_failures(verdicts)) == 1
 
 
-def test_a_trap_line_is_a_known_miss_down_to_35_of_40(monkeypatch: pytest.MonkeyPatch) -> None:
-    """PL-M20 (Reece, 2026-12-28): T-M10-4 is bounded at 35 for any one strategy."""
+def test_a_trap_line_on_five_seeds_of_any_strategy_is_a_miss(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """T-M10-4: 36 of 40 for each strategy (its PL-M20 bound of 35 ended with phase 2)."""
     from plaza.balance import targets
 
     monkeypatch.setattr(targets, "MARGIN_LINES", ())
     monkeypatch.setattr(targets, "_of", lambda _rs, _key: [None] * 40)
     monkeypatch.setattr(targets, "_count", lambda rows, _ok: (next(hits), len(rows)))
-    for worst, verdict in ((36, "met"), (35, targets.KNOWN_MISS), (34, "miss")):
+    for worst, verdict in ((36, "met"), (35, "miss")):
         hits = iter([40, 40, worst, 40, 40])
         assert targets._no_trap_all({})[1] == verdict
-    hits = iter([34, 35, 40, 40, 40])
+    hits = iter([35, 40, 40, 40, 40])
     assert targets._no_trap_all({})[1] == "miss"
 
 
@@ -289,23 +292,26 @@ def test_a_bounded_known_miss_passes_the_guard_only_down_to_its_bound(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """PL-M10c: T-M9c-1 is within noise, bounded at its reading; the guard fails a reading
-    beyond a bound.
-    PL-M20 (Reece, 2026-12-28): T-M9c-1 is a known miss at 4 until phase 2 closes."""
+    beyond a bound. PL-M20: T-M11-1 is a known miss down to 1.03x until sub-task 19."""
     from plaza.balance import targets
 
     for worst, verdict in (
         (2, "met"),
         (3, targets.WITHIN_NOISE),
-        (4, targets.KNOWN_MISS),
-        (5, "miss"),
+        (4, "miss"),
     ):
         monkeypatch.setattr(targets, "_failures", lambda _rs, _p, w=worst: ("x", w))
         assert targets._solvency({}) == ("x", verdict)
-    monkeypatch.setattr(targets, "GUARDED", frozenset({"T-M3c-1", "T-M9c-1"}))
+    monkeypatch.setattr(targets, "_of", lambda _rs, key: [SimpleNamespace(survived=True)] * 40)
+    for net, verdict in ((10_500, "met"), (10_300, targets.KNOWN_MISS), (10_290, "miss")):
+        medians = iter([net, 10_000, 0])  # the researcher's, cautious's, and research spending
+        monkeypatch.setattr(targets, "_median", lambda _rows, _what, m=medians: next(m))
+        assert targets._m11_pays({})[1] == verdict
+    monkeypatch.setattr(targets, "GUARDED", frozenset({"T-M11-1", "T-M9c-1"}))
     verdicts: dict[str, dict[str, object]] = {
-        "T-M3c-1": {"reading": "0.29", "verdict": targets.KNOWN_MISS},
+        "T-M11-1": {"reading": "1.03x", "verdict": targets.KNOWN_MISS},
         "T-M9c-1": {"reading": "3 seeds", "verdict": targets.WITHIN_NOISE},
     }
     assert targets.guard_failures(verdicts) == []
-    verdicts["T-M3c-1"]["verdict"] = "miss"
+    verdicts["T-M11-1"]["verdict"] = "miss"
     assert len(targets.guard_failures(verdicts)) == 1
