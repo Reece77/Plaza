@@ -6,18 +6,24 @@ v2 work is listed under [Unreleased] until 2.0.0 (PL-M20). 1.0.x releases carry 
 
 ## [Unreleased] — v2, toward 2.0.0
 
-### PL-M20a, v2 balance: the spine, the economy and conflict (in progress)
+### PL-M20b, v2 balance: people, v2's systems, events and the release (in progress)
 
-Brief `docs/tasks/PL-M20-v2-balance.md` (approved by Reece, 2026-12-27, with all twelve defaults).
+The same brief, sub-tasks 15 to 30.
 
-- **The headline targets are rows** T-M20-1 to T-M20-8 (`plaza/balance/v2.py`), read by `calibrate --years 30`: `--scope headline` each night with events on, `--scope full` (events off too) on Sundays and at each phase's close, in twelve shards with a 30-year guard. `docs/ci.md`.
 - **Delegated organisations keep going.** Owners now hire for the leader's own crew (a bug stopped every hiring plan while it worked a site), propose a new site for a crew that lost its own, and crew idle sites.
 - **One owner for everything costs something:** past two areas, an owner runs every one of them less well.
 - **Site upgrades are proposed only if you turn them on** in the production area's settings. T-M17-1 and T-M17-3 are met, both misses since PL-M17.
 - **A hot organisation wears its leader down.** From high heat up, the organisation's heat adds to the leader's monthly stress, and the Leader screen says so. T-M18-3 is met.
+- **Phase 4 is closed:** `docs/reports/PL-M20-phase-4.md`. The people rows are met; which count T-M18-4 is judged on is with Reece.
 - **Research pays a careful player.** Consistency I and II raise the quality ceiling 10% and 20% (5% and 10%), and Throughput I and II route capacity 20% and 40% (10% and 20%). T-M11-1 and T-M20-4 are met.
 - **Sit-downs are no longer a formality.** Suppliers, producers and council members agree about three times in four, not nearly always; a council member's support is worth more when it is won.
 - **The lawful exit asks for seven clean years, not five,** and the score counts clean wealth at half the rate, so a good exit no longer sits at the cap.
+
+### PL-M20a, v2 balance: the spine, the economy and conflict (tag `pl-m20a-done`)
+
+Brief `docs/tasks/PL-M20-v2-balance.md` (approved by Reece, 2026-12-27, with all twelve defaults).
+
+- **The headline targets are rows** T-M20-1 to T-M20-8 (`plaza/balance/v2.py`), read by `calibrate --years 30`: `--scope headline` each night with events on, `--scope full` (events off too) on Sundays and at each phase's close, in twelve shards with a 30-year guard. `docs/ci.md`.
 - **New reference players** (`plaza/balance/v2_players.py`): research on each of the five strategies, a sit-down player that asks for the highest step first, a campaign by Veracruz and Colón to Cartagena, and an exporter to the US Midwest and US East. The delegators, the exit player and the sit-down players now run in the same job list.
 - **"Survives" is an active organisation in December 2035** (Reece), successors included, with the first leader in office and depositions reported beside it.
 - **The reference players name a successor again after every succession**, so a second conviction no longer ends a campaign that has people to lead it.
