@@ -901,8 +901,11 @@ def build(
 
 
 def _remove(path: Path) -> None:
+    from simcore_db import backup
+
     from plaza.db import live
 
+    backup.wait(path)  # PL-M20: December's backup may still be reading it (Windows refuses then)
     live.forget(path)
     for suffix in ("", "-wal", "-shm"):
         Path(f"{path}{suffix}").unlink(missing_ok=True)
