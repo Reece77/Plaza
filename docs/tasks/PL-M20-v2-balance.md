@@ -288,6 +288,16 @@ The work comes to **30 sub-tasks**, past the limit of about 18, so it is propose
 33. **T-S18-4 on fresh seeds.** It reads 22 of 40 on seeds 1-40, in its band of 12-28, and 29 on seeds 41-80, one above (20 before items 30 and 31). Bands are judged on 1-40. Phase 3 watches it.
 34. **T-M3c-2 is read on the aggressive and warlord strategies** (Reece, 2026-12-30, left to me). The rebuilt solvent logistics player of question 8 never reaches stage 3 in 20 years on any of 40 seeds; these two do (4.70 and 4.83 a month), and each must be in the unchanged band of 3-5. T-M3c-1 stays on the solvent logistics player.
 35. **The turn-time load keeps a successor** (Reece, 2026-12-30, left to me): `tests/load.py`, `succession`, off for every other user of the load. Seeds 1-10 then all play 360 months, and nine of ten with every region entered; before, one seed of 60 did. Both loads move to seed 9, the largest organisation in year 30. The budgets do not change.
+36. **Year 30 is fast on the new load:** all six turn-time readings pass, alone (slowest month 235 ms, every region live; limit 500).
+37. **Row 16: from 2017 cannabis is a trap.** Subtracting each seed's 11-year game from its 30-year one (run 52433458042) gives each line's margin over 2017-2035. Cannabis loses $40 to $70 a lot at the median, on 182 of 183 games that sell it; heroin, fentanyl, cocaine and methamphetamine earn on nearly all. When demand falls to 5-10% of its peak, rivals' lots fill it and `saturation_bp` 6000 takes the price below haulage. It is also part of row 17: cannabis is the only line cautious and launderer sell.
+38. **Row 22 is met and keeps its values:** 43-46% of live rivals know a node at December 2035 (band 25-60%).
+39. **Rejected for T-M7c-3 and row 16**, seeds 1-40 (the first two with cannabis `saturation_bp` 3000):
+
+    | Setting | T-M7c-3 (27 of 38) | Why not |
+    |---|---|---|
+    | fentanyl `base_lots` 200, `saturation_bp` 9000 | 31 | fentanyl loses money: T-M10-4 17, 19 and 26 of 40 |
+    | heroin `base_lots` 400, `saturation_bp` 9000 | 30 | heroin loses money: T-M10-4 0 of 40 |
+    | cannabis `saturation_bp` 3000 alone | 25 | 2017-2035 earns again, but T-M9c-1 reads four growth failures (one before) |
 
 ## Follow-ups
 
